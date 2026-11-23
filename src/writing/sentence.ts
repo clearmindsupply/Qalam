@@ -1,13 +1,17 @@
 import { apply, bcx, bcy, bh, bw, IDENT, invert, type Sim } from '../core/geom';
 import { strokeBox, strokeLength, type Stroke } from '../ink/types';
 import type { ScriptConfig } from '../script/types';
-import { layoutLine, textWidth, type LineLayout } from './layout';
-import { getRefInfo, scoreWriting, type ScoreResult, type WriteMode } from './scorer';
+import { drawText, layoutLine, textWidth, type LineLayout } from './layout';
+import { distanceTransform, makeCanvas, readBitmap } from './raster';
+import { dotsIn, getRefInfo, scoreWriting, singleDotArea, type ScoreResult, type WriteMode } from './scorer';
 
 /**
  * Sentence writing: the ink is split into words and each word is scored on its own, so the
  * learner hears and sees which word is right and which needs another try.
  */
+
+/** Dot placement allowance, in ems, for a word scored inside a sentence. */
+const SENTENCE_DOT_REACH = 0.7;
 
 const PUNCT = /[،؛؟.!,?;:]/g;
 
@@ -72,7 +76,18 @@ export function scoreWord(
   // learner sees. Copy and recall then search size and position from there.
   const layout = words.length === 1 ? line : wordSlots(line, text, opt.script)[index].layout;
   const result = strokes.length
-    ? scoreWriting({ strokes, text: word, layout, script: opt.script, mode: opt.mode, names: opt.names, passScore: opt.passScore })
+    ? scoreWriting({
+        strokes,
+        text: word,
+        layout,
+        script: opt.script,
+        mode: opt.mode,
+        names: opt.names,
+        passScore: opt.passScore,
+        // Within a line a browser can place a word's dots a little differently from the word
+        // drawn alone, which is what each word is scored against, so allow more room.
+        dotReach: words.length > 1 ? SENTENCE_DOT_REACH : undefined,
+      })
     : null;
   const pass = opt.passScore ?? 60;
   return { word, index, strokeIds: strokes.map((s) => s.id), result, layout, ok: !!result && result.score >= pass };
@@ -100,33 +115,102 @@ export function groupByWord(strokes: Stroke[], words: string[], first: number, l
     slots = wordSlots(RL, restText, opt.script);
     ref = getRefInfo(restText, RL, opt.script);
   }
-  const wordAt = (x: number) => {
-    let best = -1,
+  const L = ref.layout;
+  // Each word drawn alone in its place, as a distance map: how far any point is from that word's ink.
+  const maps = rest.map((w, k) => {
+    const { ctx } = makeCanvas(L.w, L.h);
+    ctx.fillStyle = '#000';
+    drawText(ctx, w, slots[k].layout, opt.script);
+    const bm = readBitmap(ctx);
+    return { w: bm.w, h: bm.h, dt: distanceTransform(bm) };
+  });
+  const distTo = (k: number, x: number, y: number) => {
+    const m = maps[k];
+    const xi = Math.min(m.w - 1, Math.max(0, Math.round(x))),
+      yi = Math.min(m.h - 1, Math.max(0, Math.round(y)));
+    // Outside the pad the map knows nothing; fall back to straight distance from the word's box.
+    const off = Math.hypot(x - xi, y - yi);
+    return m.dt[yi * m.w + xi] / 3 + off;
+  };
+  /** The word whose model ink is closest to these points. */
+  const nearestWord = (pts: [number, number][]) => {
+    let best = 0,
       bestD = Infinity;
-    slots.forEach((sl, k) => {
-      const d = x < sl.x0 ? sl.x0 - x : x > sl.x1 ? x - sl.x1 : 0;
+    for (let k = 0; k < rest.length; k++) {
+      const d = pts.reduce((a, [x, y]) => a + distTo(k, x, y), 0) / Math.max(1, pts.length);
       if (d < bestD) {
         bestD = d;
         best = k;
       }
-    });
+    }
     return best;
   };
+  const wordAt = (x: number, y: number) => nearestWord([[x, y]]);
+  const sample = (s: Stroke): [number, number][] => {
+    const step = Math.max(1, Math.floor(s.points.length / 24));
+    const out: [number, number][] = [];
+    for (let i = 0; i < s.points.length; i += step) out.push(apply(toRef, s.points[i].x, s.points[i].y));
+    return out;
+  };
   // Model dots that belong to the words being split, with the word each one belongs to.
-  const dots = ref.dots.map((c) => ({ x: c.cx, y: c.cy, k: wordAt(c.cx) })).filter((d) => d.k >= 0);
+  // A piece where the font drew dots touching stands for several dots.
+  const unit = ref.dots.length ? singleDotArea(ref.layout, opt.script) : 1;
+  const dots = ref.dots
+    .map((c) => ({ x: c.cx, y: c.cy, k: wordAt(c.cx, c.cy), room: dotsIn(c, unit) }))
+    // In a traced line the model also holds words already checked; keep only these words' dots.
+    .filter((d) => distTo(d.k, d.x, d.y) < 2);
   const em = ref.layout.fontSize;
   const groups: Stroke[][] = rest.map(() => []);
+  const small: { s: Stroke; x: number; y: number }[] = [];
   for (const s of strokes) {
     const b = strokeBox(s);
     const [x, y] = apply(toRef, bcx(b), bcy(b));
-    const small = Math.max(bw(b), bh(b)) * toRef.s < 0.26 * em && strokeLength(s) * toRef.s < 0.5 * em;
-    let k = wordAt(x);
-    if (small && dots.length) {
-      const near = dots.reduce((a, d) => (Math.hypot(d.x - x, d.y - y) < Math.hypot(a.x - x, a.y - y) ? d : a));
-      if (Math.hypot(near.x - x, near.y - y) < 0.6 * em) k = near.k;
-    }
-    groups[Math.max(0, k)].push(s);
+    if (Math.max(bw(b), bh(b)) * toRef.s < 0.26 * em && strokeLength(s) * toRef.s < 0.5 * em) small.push({ s, x, y });
+    // Body strokes go to the word whose model ink they lie along, not just the word they are
+    // centred over: a letter's stroke can reach past its word into the space.
+    else groups[nearestWord(sample(s))].push(s);
   }
+  // Line up each word's body on its own, which is tighter than lining up the whole line,
+  // and judge each written dot by where it falls against each word's own model dots.
+  const local = rest.map((w, k) => {
+    const lay = slots[k].layout;
+    const wref = getRefInfo(w, lay, opt.script);
+    if (!groups[k].length || !wref.dots.length) return null;
+    const fit = scoreWriting({ strokes: groups[k], text: w, layout: lay, script: opt.script, mode: opt.mode });
+    if (!fit) return null;
+    const u = singleDotArea(lay, opt.script);
+    return { toRef: invert(fit.refToInk), em: lay.fontSize, dots: wref.dots.map((c) => ({ x: c.cx, y: c.cy, room: dotsIn(c, u) })) };
+  });
+  // Pair written dots with model dots closest first, so each model dot takes one written
+  // dot (or as many as it stands for) and a neighbour's dot is not pulled into the wrong word.
+  const pairs: { i: number; k: number; j: number; dist: number }[] = [];
+  small.forEach((m, i) => {
+    const b = strokeBox(m.s);
+    local.forEach((lw, k) => {
+      if (!lw) return;
+      const [x, y] = apply(lw.toRef, bcx(b), bcy(b));
+      lw.dots.forEach((d, j) => pairs.push({ i, k, j, dist: Math.hypot(d.x - x, d.y - y) / lw.em }));
+    });
+  });
+  pairs.sort((a, b) => a.dist - b.dist);
+  const placed = new Set<number>();
+  const room = local.map((lw) => lw?.dots.map((d) => d.room) ?? []);
+  for (const p of pairs) {
+    if (p.dist >= 0.6 || placed.has(p.i) || room[p.k][p.j] <= 0) continue;
+    placed.add(p.i);
+    room[p.k][p.j]--;
+    groups[p.k].push(small[p.i].s);
+  }
+  // Extra marks: the nearest model dot's word, or the word they sit over.
+  small.forEach((m, i) => {
+    if (placed.has(i)) return;
+    const near = dots.length ? dots.reduce((a, d) => (Math.hypot(d.x - m.x, d.y - m.y) < Math.hypot(a.x - m.x, a.y - m.y) ? d : a)) : null;
+    const k = near && Math.hypot(near.x - m.x, near.y - m.y) < 0.6 * em ? near.k : wordAt(m.x, m.y);
+    groups[k].push(m.s);
+  });
+  // Keep each word's strokes in writing order.
+  const order = new Map(strokes.map((s, i) => [s, i]));
+  for (const g of groups) g.sort((a, b) => order.get(a)! - order.get(b)!);
   return groups;
 }
 

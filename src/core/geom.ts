@@ -42,10 +42,10 @@ export const compose = (a: Sim, b: Sim): Sim => ({
 
 export const invert = (m: Sim): Sim => ({ s: 1 / m.s, tx: -m.tx / m.s, ty: -m.ty / m.s });
 
-export function shuffle<T>(arr: T[]): T[] {
+export function shuffle<T>(arr: T[], rand: () => number = Math.random): T[] {
   const a = arr.slice();
   for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(rand() * (i + 1));
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;

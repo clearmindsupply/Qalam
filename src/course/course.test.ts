@@ -3,6 +3,7 @@ import { speechFor } from '../audio/speech';
 import { splitWords } from '../writing/sentence';
 import type { Exercise } from '../exercises/types';
 import { ALL_LESSONS, findLesson, MODULES, nextAfter, partSet } from '.';
+import type { CourseLesson } from './types';
 import { PARTS } from './types';
 import { VOCAB, written } from './vocab';
 
@@ -91,8 +92,8 @@ describe('course lessons', () => {
     }
   });
 
-  it('writing items are full sentences', () => {
-    for (const l of ALL_LESSONS)
+  it('writing items in conversation modules are full sentences', () => {
+    for (const l of MODULES.filter((m) => m.focus === 'conversation').flatMap((m) => m.lessons))
       for (const p of PARTS)
         for (const ex of l.parts[p.id])
           if (ex.kind === 'write') expect(splitWords(ex.text).length, `${l.id} ${p.id} ${ex.text}`).toBeGreaterThanOrEqual(2);
@@ -104,6 +105,7 @@ describe('course lessons', () => {
         for (const ex of l.parts[p.id]) {
           if (ex.kind !== 'write') continue;
           for (const { text, say } of [{ text: ex.text, say: ex.say }, ...(ex.answers ?? [])]) {
+            if ([...text].length === 1) continue; // a single letter is spoken by its name
             const words = splitWords(text);
             const says = splitWords(say ?? '');
             expect(says.map(bare), `${l.id} ${text}`).toEqual(words);
@@ -163,7 +165,26 @@ describe('course lessons', () => {
     expect(findLesson('nope')).toBeUndefined();
     expect(nextAfter('m1-l1', 'written')).toEqual({ lessonId: 'm1-l1', part: 'drag' });
     expect(nextAfter('m1-l1', 'together')).toEqual({ lessonId: 'm1-l2', part: 'written' });
+    expect(nextAfter('ab-u10', 'together')).toEqual({ lessonId: 'm1-l1', part: 'written' });
+    expect(nextAfter('m1-l5', 'together')).toEqual({ lessonId: 'ak1-c1', part: 'written' });
     expect(nextAfter(ALL_LESSONS.at(-1)!.id, 'together')).toBeNull();
-    expect(partSet(ALL_LESSONS[0], 'listen').title).toBe('Greetings: Listen and write');
+    expect(partSet(findLesson('m1-l1')!.lesson, 'listen').title).toBe('Greetings: Listen and write');
+  });
+
+  it('modules are numbered in study order', () => {
+    expect(MODULES.map((m) => m.number)).toEqual(MODULES.map((_, i) => i + 1));
+  });
+
+  it('the letters module only asks for letters already taught', () => {
+    const allowed = new Set<string>([' ']);
+    for (const l of MODULES.find((m) => m.focus === 'letters')!.lessons as CourseLesson[]) {
+      for (const ch of l.letters ?? []) allowed.add(ch);
+      for (const p of PARTS)
+        for (const ex of l.parts[p.id]) {
+          const texts =
+            ex.kind === 'write' ? [ex.text, ...(ex.answers ?? []).map((a) => a.text)] : ex.kind === 'build' ? [ex.word, ...ex.extra] : [];
+          for (const t of texts) for (const ch of t) expect(allowed.has(ch), `${l.id} ${p.id} ${t}: ${ch} not taught yet`).toBe(true);
+        }
+    }
   });
 });

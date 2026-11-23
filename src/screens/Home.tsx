@@ -1,37 +1,37 @@
-import { SAMPLE_SETS } from '../content/sample';
-import { MODULES } from '../course';
-import { partsDone, useProgress } from '../course/progress';
-import { PARTS } from '../course/types';
-import { Icon } from '../exercises/ui';
+import { useRef, type KeyboardEvent } from 'react';
+import { ALL_LESSONS, MODULES } from '../course';
+import { DRILLS, drillPool, type Drill } from '../course/drills';
+import { partsDone, useProgress, type Progress } from '../course/progress';
+import { PARTS, type PartId } from '../course/types';
+import { Icon, Mixed } from '../exercises/ui';
 
-const GLYPH: Record<string, string> = {
-  trace: 'ب',
-  copy: 'باب',
-  recall: 'ت',
-  wordbank: 'أنا',
-  match: 'ج',
-  build: 'كتاب',
-  mixed: 'قلم',
-};
+export type HomeTab = 'course' | 'practice';
 
-const NOTE: Record<string, string> = {
-  trace: 'Follow the faint model with the pen.',
-  copy: 'Look at the model, then write it on the line.',
-  recall: 'Hear or read the prompt, then write it with no model.',
-  wordbank: 'Tap or drag word tiles into order.',
-  match: 'Pair letters with sounds and words with meanings.',
-  build: 'Drag letters into place and watch them join.',
-  mixed: 'One of each, the way a real lesson will flow.',
-};
+const TABS: { id: HomeTab; label: string; ar: string; route: string }[] = [
+  { id: 'course', label: 'Course', ar: 'الدروس', route: '' },
+  { id: 'practice', label: 'Practice', ar: 'تمرين', route: 'practice' },
+];
 
-export function Home({ go }: { go: (route: string) => void }) {
-  const progress = useProgress();
-  const groups = [
-    { label: 'Writing', ids: ['trace', 'copy', 'recall'] },
-    { label: 'Free writing', ids: ['free'] },
-    { label: 'Arranging', ids: ['wordbank', 'match', 'build'] },
-    { label: 'Together', ids: ['mixed'] },
-  ];
+/** The first part not yet finished, in course order. */
+function nextUp(progress: Progress): { lessonId: string; title: string; part: PartId; partLabel: string } | null {
+  for (const l of ALL_LESSONS) {
+    const p = PARTS.find((x) => !progress[l.id]?.[x.id]);
+    if (p) return { lessonId: l.id, title: l.title, part: p.id, partLabel: p.label };
+  }
+  return null;
+}
+
+export function Home({ go, tab, scope = 'all' }: { go: (route: string) => void; tab: HomeTab; scope?: string }) {
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const onTabKey = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    const j = (i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length;
+    tabRefs.current[j]?.focus();
+    go(TABS[j].route);
+  };
+
   return (
     <div className="home">
       <header className="home-head">
@@ -51,23 +51,79 @@ export function Home({ go }: { go: (route: string) => void }) {
         </nav>
       </header>
 
+      <div className="tabs" role="tablist" aria-label="Home">
+        {TABS.map((t, i) => (
+          <button
+            key={t.id}
+            ref={(el) => {
+              tabRefs.current[i] = el;
+            }}
+            type="button"
+            role="tab"
+            id={`tab-${t.id}`}
+            aria-selected={tab === t.id}
+            aria-controls={`panel-${t.id}`}
+            tabIndex={tab === t.id ? 0 : -1}
+            className={`tab ${tab === t.id ? 'is-on' : ''}`}
+            onClick={() => go(t.route)}
+            onKeyDown={(e) => onTabKey(e, i)}
+          >
+            <span className="tab-ar" lang="ar" aria-hidden="true">
+              {t.ar}
+            </span>
+            <span className="tab-en">{t.label}</span>
+          </button>
+        ))}
+      </div>
+
+      <section className="sheet" role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
+        {tab === 'course' ? <CourseTab go={go} /> : <PracticeTab go={go} scope={scope} />}
+      </section>
+    </div>
+  );
+}
+
+function CourseTab({ go }: { go: (route: string) => void }) {
+  const progress = useProgress();
+  const next = nextUp(progress);
+  return (
+    <>
+      {next && (
+        <div className="continue">
+          <div className="continue-text">
+            <span className="continue-label">{Object.keys(progress).length ? 'Pick up where you left off' : 'Start here'}</span>
+            <span className="continue-what">
+              <Mixed text={`${next.title}: ${next.partLabel}`} />
+            </span>
+          </div>
+          <button type="button" className="btn btn-primary" onClick={() => go(`course/${next.lessonId}/${next.part}`)}>
+            {Object.keys(progress).length ? 'Continue' : 'Start'}
+          </button>
+        </div>
+      )}
+
       {MODULES.map((m) => (
-        <section key={m.id} className="home-group module" aria-labelledby={`mod-${m.id}`}>
-          <h2 id={`mod-${m.id}`}>
-            Module {m.number}: {m.title}
-          </h2>
-          <p className="module-summary">{m.summary}</p>
+        <section key={m.id} className="module" aria-labelledby={`mod-${m.id}`}>
+          <div className="module-head">
+            <h2 id={`mod-${m.id}`}>
+              Module {m.number}: {m.title}
+            </h2>
+            {m.follows && <p className="module-follows">{m.follows}</p>}
+            <p className="module-summary">{m.summary}</p>
+          </div>
           <ul className="set-list">
             {m.lessons.map((l) => {
               const n = partsDone(progress, l.id);
               return (
                 <li key={l.id}>
                   <button type="button" className="set-row lesson-row" onClick={() => go(`course/${l.id}`)}>
-                    <span className="lesson-num" aria-hidden="true">
-                      {l.number}
+                    <span className={`lesson-num ${n === PARTS.length ? 'is-done' : ''}`} aria-hidden="true">
+                      {n === PARTS.length ? Icon.check() : l.number}
                     </span>
                     <span className="set-text">
-                      <span className="set-title">{l.title}</span>
+                      <span className="set-title">
+                        <Mixed text={l.title} />
+                      </span>
                       <span className="set-note">
                         {l.goal}{' '}
                         <span className={`lesson-progress ${n === PARTS.length ? 'is-done' : ''}`}>
@@ -85,51 +141,90 @@ export function Home({ go }: { go: (route: string) => void }) {
           </ul>
         </section>
       ))}
+    </>
+  );
+}
 
-      <h2 className="home-section">Practice the mechanics</h2>
-      <p className="home-intro">Sample letters and words for trying each kind of exercise on its own.</p>
+const GROUPS: { id: Drill['group']; ar: string }[] = [
+  { id: 'Writing', ar: 'كتابة' },
+  { id: 'Listening', ar: 'استماع' },
+  { id: 'Arranging', ar: 'ترتيب' },
+];
 
-      {groups.map((g) => (
-        <section key={g.label} className="home-group" aria-labelledby={`g-${g.label}`}>
-          <h2 id={`g-${g.label}`}>{g.label}</h2>
-          <ul className="set-list">
-            {g.ids.map((id) => {
-              if (id === 'free')
-                return (
-                  <li key={id}>
-                    <button type="button" className="set-row" onClick={() => go('free')}>
-                      <span className="set-text">
-                        <span className="set-title">Free write with Claude</span>
-                        <span className="set-note">
-                          Write anything. Claude reads it, corrects it, marks each mistake, and keeps track of what you repeat.
-                        </span>
-                      </span>
-                      <span className="set-glyph" lang="ar" aria-hidden="true">
-                        اكتب
-                      </span>
-                    </button>
-                  </li>
-                );
-              const s = SAMPLE_SETS.find((x) => x.id === id)!;
+function PracticeTab({ go, scope }: { go: (route: string) => void; scope: string }) {
+  const scopes = [{ id: 'all', label: 'Whole course' }, ...MODULES.map((m) => ({ id: m.id, label: m.title }))];
+  const active = scopes.some((s) => s.id === scope) ? scope : 'all';
+  return (
+    <>
+      <div className="practice-head">
+        <p className="practice-intro">Drill one skill at a time. Each round picks items from the course at random.</p>
+        <div className="scope" role="radiogroup" aria-label="Practice from">
+          {scopes.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              role="radio"
+              aria-checked={active === s.id}
+              className={`chip ${active === s.id ? 'is-on' : ''}`}
+              onClick={() => go(s.id === 'all' ? 'practice' : `practice/${s.id}`)}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {GROUPS.map((g) => (
+        <section key={g.id} className="drill-group" aria-labelledby={`dg-${g.id}`}>
+          <h2 id={`dg-${g.id}`}>
+            {g.id}{' '}
+            <span lang="ar" className="drill-group-ar" aria-hidden="true">
+              {g.ar}
+            </span>
+          </h2>
+          <div className="drill-grid">
+            {DRILLS.filter((d) => d.group === g.id).map((d) => {
+              const n = drillPool(d.id, active).length;
               return (
-                <li key={id}>
-                  <button type="button" className="set-row" onClick={() => go(`run/${id}`)}>
-                    <span className="set-text">
-                      <span className="set-title">{s.title}</span>
-                      <span className="set-note">
-                        {NOTE[id]} {s.exercises.length} items.
-                      </span>
-                    </span>
-                    <span className="set-glyph" lang="ar" aria-hidden="true">
-                      {GLYPH[id]}
-                    </span>
-                  </button>
-                </li>
+                <button
+                  key={d.id}
+                  type="button"
+                  className="drill"
+                  disabled={!n}
+                  onClick={() => go(`drill/${d.id}/${active}`)}
+                  aria-label={`${d.label}. ${d.note} ${n} items to draw from.`}
+                >
+                  <span className="drill-glyph" lang="ar" aria-hidden="true">
+                    {d.glyph}
+                  </span>
+                  <span className="drill-label">{d.label}</span>
+                  <span className="drill-note">{d.note}</span>
+                  <span className="drill-count">{n ? `${n} to draw from` : 'Nothing here yet'}</span>
+                </button>
               );
             })}
-          </ul>
+          </div>
         </section>
       ))}
-    </div>
+
+      <section className="drill-group" aria-labelledby="dg-claude">
+        <h2 id="dg-claude">
+          With Claude{' '}
+          <span lang="ar" className="drill-group-ar" aria-hidden="true">
+            كتابة حرة
+          </span>
+        </h2>
+        <div className="drill-grid">
+          <button type="button" className="drill" onClick={() => go('free')}>
+            <span className="drill-glyph" lang="ar" aria-hidden="true">
+              اكتب
+            </span>
+            <span className="drill-label">Free write</span>
+            <span className="drill-note">Write anything. Claude reads it, corrects it, and tracks the mistakes you repeat.</span>
+            <span className="drill-count">Needs a Claude API key</span>
+          </button>
+        </div>
+      </section>
+    </>
   );
 }

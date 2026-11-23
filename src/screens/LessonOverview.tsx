@@ -5,7 +5,7 @@ import { findLesson } from '../course';
 import { useProgress } from '../course/progress';
 import { PARTS } from '../course/types';
 import { entry, written } from '../course/vocab';
-import { Icon } from '../exercises/ui';
+import { Icon, Mixed } from '../exercises/ui';
 
 /**
  * A lesson's start page: the conversation it teaches, the new words, and its four parts.
@@ -81,7 +81,9 @@ export function LessonOverview({ lessonId, go }: { lessonId: string; go: (route:
 
       <div className="lesson-head">
         <div>
-          <h1 className="lesson-title">{lesson.title}</h1>
+          <h1 className="lesson-title">
+            <Mixed text={lesson.title} />
+          </h1>
           <p className="lesson-goal">{lesson.goal}</p>
         </div>
         <p className="lesson-title-ar" lang="ar" dir="rtl">
@@ -195,7 +197,7 @@ export function LessonOverview({ lessonId, go }: { lessonId: string; go: (route:
       {nextLesson && (
         <footer className="lesson-foot">
           <button type="button" className="btn btn-quiet" onClick={() => go(`course/${nextLesson.id}`)}>
-            Next: lesson {nextLesson.number}, {nextLesson.title}
+            Next: lesson {nextLesson.number}, <Mixed text={nextLesson.title} />
           </button>
         </footer>
       )}

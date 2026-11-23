@@ -336,7 +336,7 @@ const DOT_REACH = 0.45;
 const SIDE_WORD: Record<Side, string> = { above: 'above', below: 'below', inside: 'inside the curve' };
 const dotsWord = (n: number) => (n === 1 ? 'dot' : 'dots');
 
-function checkDots(strokes: Stroke[], ref: RefInfo, T: Sim, single: boolean): DotCheck {
+function checkDots(strokes: Stroke[], ref: RefInfo, T: Sim, single: boolean, reachEm = DOT_REACH): DotCheck {
   const { E, isDot } = dotClassifier(ref, T, strokes);
   const dotStrokes = strokes.filter(isDot);
   const expected = ref.dotCount;
@@ -354,7 +354,7 @@ function checkDots(strokes: Stroke[], ref: RefInfo, T: Sim, single: boolean): Do
     if (!countOk) return { expected, got, ok: false, hint: `This word has ${expected} ${dotsWord(expected)}. You wrote ${got}.` };
     // In a word the dots also say which letters these are (ت versus ق), so each dot written
     // must sit near one of the model's dots once the ink is lined up, and the other way round.
-    const reach = DOT_REACH * ref.layout.fontSize;
+    const reach = reachEm * ref.layout.fontSize;
     const inkPts = dotStrokes.map((s) => apply(T, bcx(strokeBox(s)), bcy(strokeBox(s))));
     const refPts = ref.dots.map((c): [number, number] => [c.cx, c.cy]);
     const near = (p: [number, number], set: [number, number][]) => set.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) <= reach);
@@ -403,6 +403,8 @@ export interface ScoreInput {
   names?: Record<string, string>;
   /** Score needed to pass. Wrong dots or a look-alike letter keep the score below it. */
   passScore?: number;
+  /** How far, in ems, a dot in a word may sit from the model's dot. Defaults to 0.45. */
+  dotReach?: number;
 }
 
 interface Fit {
@@ -439,7 +441,7 @@ export function scoreWriting(inp: ScoreInput): ScoreResult | null {
   let score = shapeScore(fit.ev.F);
 
   const pass = inp.passScore ?? 60;
-  const dots = script.checkDots ? checkDots(strokes, fit.ref, fit.T, single) : null;
+  const dots = script.checkDots ? checkDots(strokes, fit.ref, fit.T, single, inp.dotReach) : null;
   // In Arabic, wrong dots make a different letter, so the attempt cannot pass.
   if (dots && !dots.ok) score = Math.min(Math.round(score * 0.85), pass - 1);
 

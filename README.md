@@ -12,9 +12,18 @@ Settings and course progress are saved in Edge on this device.
 
 ## What works
 
+**Home screen**
+
+- Two tabs, Course and Practice, styled as tabs on a notebook sheet. Arrow keys move between them.
+- Course lists the modules and lessons with progress, and a card at the top picks up at the first unfinished part.
+- Practice has a button for each practice method: Trace, Copy, Write from memory, Listen and write, Listen and answer, Build a sentence, Match pairs, Build a word, and Free write with Claude. Choose the whole course or one module; each round draws items at random from it (`src/course/drills.ts`), and New round draws again.
+
 **Course** (`src/course/`)
 
-- Module 1, First conversations: five lessons (Greetings, Names, Do you speak Arabic?, Where are you from?, What's this?) in Modern Standard Arabic as it is spoken, without most final case endings.
+- Module 1, Letters and sounds: nine units that follow the letter order of the Alif Baa textbook (third edition), units 2 to 10, including the numerals, shadda, the definite article, alif maqṣūra, and tanwīn. Each unit only asks you to write letters already taught, which a unit test enforces.
+- Module 2, First conversations: five lessons (Greetings, Names, Do you speak Arabic?, Where are you from?, What's this?) in Modern Standard Arabic as it is spoken, without most final case endings.
+- Module 3, Al-Kitaab Part One: chapters 1 to 5, following the textbook's topics and grammar in its order: introductions and nisba adjectives, family with pronouns and plurals, the extended family with idafa, food with the present tense and لا, and weather with هذا and هذه and the tens.
+- The conversations, characters, sentences, and exercises are written for Qalam. Nothing is copied from the textbooks, which are the publisher's copyrighted material; the modules follow their sequence so the app lines up with a class that uses them.
 - Each lesson opens with its conversation between a man and a woman. Play it all, or one line at a time, in a man's and a woman's voice. Transliteration and English can be shown or hidden. The new words are listed with their vowelled spelling, and tapping one plays it.
 - Every writing item is a full sentence from the lesson's conversation, such as بخير شكرا or أنا من أمريكا.
 - Four parts per lesson: **Write** (trace, copy, then write from memory), **Drag and drop** (build sentences in both directions, match meanings, build words from letters), **Listen and write** (hear a word and write it, or hear a question and write your answer, with Play and Slow buttons and what was said shown after checking), and **All together** (a mixed round that brings back earlier lessons).
@@ -121,7 +130,7 @@ src/
   writing/     line layout and guides, the scorer, raster helpers, the Show me animation
   dnd/         drag engine and FLIP animation hook
   exercises/   WritingExercise, WordBank, MatchPairs, LetterBuilder, Runner, shared UI
-  course/      course types, vocabulary, exercise builders, Module 1 lessons, saved progress
+  course/      course types, vocabulary, exercise and letter builders, the three modules, practice drills, saved progress
   content/     sample.ts: sample sets for each exercise type; vocalized.ts: vowelled forms for speech
   screens/     Home, Lesson overview, Free write, Pen check, Settings
   ai/          Claude API client, page image export, audit prompt and schema, writing profile, practice sets
@@ -138,7 +147,7 @@ Adding another writing system (Korean, Devanagari) means adding a `ScriptConfig`
 - Show me animates parts of the letter, not true stroke paths. Authored stroke-order data per letter would replace it.
 - Speech uses Edge's voices. The Arabic natural voices need an internet connection; offline speech needs an Arabic voice installed in Windows.
 - Free write needs an internet connection and a Claude API key. Everything else works offline.
-- One module so far, and no spaced repetition yet.
+- Al-Kitaab chapters 6 to 13 are not written yet, and there is no spaced repetition yet.
 - A dot written far enough off its spot to rest on a neighboring letter can be read as part of that letter, and the dot count then comes up short. The reverse also happens: a short piece of a letter written with a separate pen stroke, away from the body, can be counted as a dot.
 - Sentences are written on one line. Longer sentences would need a second line on the pad.
 - The course teaches Modern Standard Arabic. Spoken dialects are not covered yet.
