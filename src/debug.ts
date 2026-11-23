@@ -25,12 +25,20 @@ export function installDebug() {
       const bm = readBitmap(ctx);
       const sk = thin(bm);
       const { labels, comps } = components(sk);
+      const solid = components(bm);
       const out: { x: number; y: number }[][] = [];
       for (const c of comps) {
         const pts: { x: number; y: number }[] = [];
         for (let y = c.box.y0; y < c.box.y1; y++)
           for (let x = c.box.x0; x < c.box.x1; x++) if (labels[y * sk.w + x] === c.id) pts.push({ x, y });
         const isDot = Math.hypot(c.box.x1 - c.box.x0, c.box.y1 - c.box.y0) < 0.24 * L.fontSize;
+        // Two dots the font drew touching are written by a person as two taps.
+        const blob = solid.comps.find((b) => b.id === solid.labels[pts[0].y * sk.w + pts[0].x]);
+        if (isDot && blob && blob.box.x1 - blob.box.x0 > 1.6 * (blob.box.y1 - blob.box.y0)) {
+          const q = (blob.box.x1 - blob.box.x0) / 4;
+          out.push([{ x: blob.box.x0 + q, y: blob.cy }], [{ x: blob.box.x1 - q, y: blob.cy }]);
+          continue;
+        }
         // Greedy nearest-neighbour walk starting from the rightmost point (Arabic flow).
         pts.sort((a, b) => b.x - a.x);
         let path = [pts.shift()!];
