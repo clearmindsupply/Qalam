@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Letters and sounds module: nine units in the letter order of Alif Baa (third edition), units 2 to 10, from the long vowels to alif maqṣūra and tanwīn, with the Eastern Arabic numerals. Each unit writes only letters taught so far, and has its own short conversation.
+- Al-Kitaab Part One module: chapters 1 to 5 with the textbook's topics and grammar in its order (nisba adjectives, pronouns and plurals, idafa, the present tense and لا, weather, هذا and هذه, the tens). Conversations, characters, and exercises are original.
+- Home screen with Course and Practice tabs. Course has a card that picks up at the first unfinished part. Practice has a button for each method (trace, copy, write from memory, listen and write, listen and answer, build a sentence, match pairs, build a word, free write with Claude), each drawing a random round from the whole course or one module, with a New round button.
+- Numerals are read aloud by name.
+
 - Module 1, First conversations: five lessons built around short conversations (greetings, names, speaking and understanding Arabic, where you are from, naming things), each practiced in four parts: Write, Drag and drop, Listen and write, and All together.
 - Lesson page with the conversation played line by line in a man's and a woman's voice, transliteration and English you can hide, and the new words with audio.
 - Listen and write exercises: the Arabic plays when the item opens, with Play and Slow buttons, and what was said and what it means are shown after checking. Some items accept more than one correct answer.
@@ -17,7 +22,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - In a word, each dot must sit near one of the model's dots, so a different word with the same number of dots no longer passes.
 - The top guide line now leaves room for the hamza on أ, which was being cut off in the model.
-- The home screen leads with the course; the sample sets move under Practice the mechanics.
+- The home screen leads with the course. The sample sets are no longer on the home screen; Practice draws from the course instead.
+- First conversations is now module 2, after Letters and sounds.
 
 ## [0.1.0] - 2026-11-23
 

@@ -25,15 +25,15 @@ type Heard = Sentence | { voc: string; en: string };
 const heardOf = (h: Heard) => ('keys' in h ? { voc: vocOf(h), en: h.en } : h);
 
 export function trace(s: Sentence): WriteExercise {
-  return { kind: 'write', mode: 'trace', text: textOf(s), prompt: `Trace “${s.en}” (${trOf(s)}).`, say: vocOf(s) };
+  return { kind: 'write', mode: 'trace', text: textOf(s), prompt: `Trace “${s.en}” (${trOf(s)}).`, say: vocOf(s), en: s.en };
 }
 
 export function copy(s: Sentence): WriteExercise {
-  return { kind: 'write', mode: 'copy', text: textOf(s), prompt: `Copy “${s.en}” (${trOf(s)}).`, say: vocOf(s) };
+  return { kind: 'write', mode: 'copy', text: textOf(s), prompt: `Copy “${s.en}” (${trOf(s)}).`, say: vocOf(s), en: s.en };
 }
 
 export function recall(s: Sentence, prompt?: string): WriteExercise {
-  return { kind: 'write', mode: 'recall', text: textOf(s), prompt: prompt ?? `Write in Arabic: “${s.en}”`, say: vocOf(s) };
+  return { kind: 'write', mode: 'recall', text: textOf(s), prompt: prompt ?? `Write in Arabic: “${s.en}”`, say: vocOf(s), en: s.en };
 }
 
 /** Hear a sentence, write it down. */
@@ -47,6 +47,7 @@ export function dictate(s: Sentence): WriteExercise {
     prompt: 'Write what you hear.',
     audio: voc,
     say: voc,
+    en: s.en,
     reveal: { ar: voc, en: s.en },
   };
 }
@@ -64,6 +65,7 @@ export function respond(heard: Heard, prompt: string, answers: Sentence[]): Writ
     prompt,
     audio: h.voc,
     say: vocOf(model),
+    en: model.en,
     reveal: { ar: h.voc, en: h.en },
   };
 }

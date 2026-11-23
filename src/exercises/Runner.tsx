@@ -4,7 +4,7 @@ import { LetterBuilder } from './LetterBuilder';
 import { MatchPairs } from './MatchPairs';
 import { WordBank } from './WordBank';
 import { WritingExercise } from './WritingExercise';
-import { Icon } from './ui';
+import { Icon, Mixed } from './ui';
 
 function render(ex: Exercise, onDone: (ok: boolean) => void) {
   switch (ex.kind) {
@@ -94,7 +94,9 @@ export function Runner({ set, onExit, onFinish, exitLabel = 'Back to start', nex
           <p className="summary-glyph" lang="ar" aria-hidden="true">
             أحسنت
           </p>
-          <h2>{set.title} complete</h2>
+          <h2>
+            <Mixed text={set.title} /> complete
+          </h2>
           <p className="ex-sub">
             {firstTry} of {total} right on the first try.
           </p>

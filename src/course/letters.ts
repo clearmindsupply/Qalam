@@ -70,18 +70,19 @@ const NUMBER_WORDS: Record<string, string> = {
 const nameOf = (ch: string) => ARABIC_LETTER_NAMES[ch] ?? (DIGITS[ch] ? `the number ${DIGITS[ch]}` : ch);
 const soundOf = (ch: string) => LETTER_SOUNDS[ch] ?? '';
 const spoken = (ch: string) => LETTER_NAMES_AR[ch];
-const describe = (ch: string) => (DIGITS[ch] ? `${NUMBER_WORDS[DIGITS[ch]]} (${DIGITS[ch]})` : `${nameOf(ch)}, the ${soundOf(ch)} sound`);
+export const describe = (ch: string) =>
+  DIGITS[ch] ? `${NUMBER_WORDS[DIGITS[ch]]} (${DIGITS[ch]})` : `${nameOf(ch)}, the ${soundOf(ch)} sound`;
 
 export function traceLetter(ch: string): WriteExercise {
-  return { kind: 'write', mode: 'trace', text: ch, prompt: `Trace ${describe(ch)}.`, say: spoken(ch) };
+  return { kind: 'write', mode: 'trace', text: ch, prompt: `Trace ${describe(ch)}.`, say: spoken(ch), en: describe(ch) };
 }
 
 export function copyLetter(ch: string): WriteExercise {
-  return { kind: 'write', mode: 'copy', text: ch, prompt: `Copy ${describe(ch)}.`, say: spoken(ch) };
+  return { kind: 'write', mode: 'copy', text: ch, prompt: `Copy ${describe(ch)}.`, say: spoken(ch), en: describe(ch) };
 }
 
 export function recallLetter(ch: string): WriteExercise {
-  return { kind: 'write', mode: 'recall', text: ch, prompt: `Write ${describe(ch)}.`, say: spoken(ch) };
+  return { kind: 'write', mode: 'recall', text: ch, prompt: `Write ${describe(ch)}.`, say: spoken(ch), en: describe(ch) };
 }
 
 /** Hear a letter's name (or a number), write it. */
@@ -95,6 +96,7 @@ export function dictateLetter(ch: string): WriteExercise {
     prompt: DIGITS[ch] ? 'Write the number you hear.' : 'Write the letter you hear.',
     audio: name,
     say: name,
+    en: describe(ch),
     reveal: { ar: name, en: describe(ch) },
   };
 }

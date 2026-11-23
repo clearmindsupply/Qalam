@@ -5,10 +5,13 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(FAKE_SPEECH);
 });
 
-test('home lists the module and its lessons, and a lesson opens to its conversation and parts', async ({ page }) => {
+test('home lists the modules and their lessons, and a lesson opens to its conversation and parts', async ({ page }) => {
   await open(page);
-  await expect(page.getByRole('heading', { name: 'Module 1: First conversations' })).toBeVisible();
-  await expect(page.locator('.lesson-row')).toHaveCount(5);
+  await expect(page.getByRole('tab', { name: /Course/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('heading', { name: 'Module 1: Letters and sounds' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Module 2: First conversations' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Module 3: Al-Kitaab Part One' })).toBeVisible();
+  await expect(page.locator('.lesson-row')).toHaveCount(19);
   await page.locator('.lesson-row', { hasText: 'Greetings' }).click();
 
   await expect(page).toHaveURL(/#\/course\/m1-l1$/);
@@ -17,6 +20,58 @@ test('home lists the module and its lessons, and a lesson opens to its conversat
   await expect(page.locator('.line-ar').first()).toHaveText('السَّلامُ عَلَيْكُم.');
   await expect(page.locator('.part-row')).toHaveCount(4);
   await expect(page.locator('.part-row .set-title')).toHaveText(['Write', 'Drag and drop', 'Listen and write', 'All together']);
+});
+
+test('the continue card starts at the first unfinished part', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('.continue')).toContainText('Start here');
+  await page.getByRole('button', { name: 'Start' }).click();
+  await expect(page).toHaveURL(/#\/course\/ab-u2\/written$/);
+  await expect(page.getByRole('heading', { name: 'Trace' })).toBeVisible();
+});
+
+test('the practice tab has a button for every practice method', async ({ page }) => {
+  await open(page);
+  await page.getByRole('tab', { name: /Practice/ }).click();
+  await expect(page).toHaveURL(/#\/practice$/);
+  await expect(page.getByRole('tab', { name: /Practice/ })).toHaveAttribute('aria-selected', 'true');
+  for (const name of [
+    'Trace',
+    'Copy',
+    'Write from memory',
+    'Listen and write',
+    'Listen and answer',
+    'Build a sentence',
+    'Match pairs',
+    'Build a word',
+    'Free write',
+  ])
+    await expect(page.locator('.drill .drill-label', { hasText: new RegExp(`^${name}$`) })).toHaveCount(1);
+  await expect(page.locator('.drill:disabled')).toHaveCount(0);
+});
+
+test('a practice drill runs a round from the chosen module, then offers a new round', async ({ page }) => {
+  await open(page, 'practice');
+  await page.getByRole('radio', { name: 'Letters and sounds' }).click();
+  await expect(page).toHaveURL(/#\/practice\/ab$/);
+  await page.locator('.drill', { hasText: 'Match pairs' }).click();
+  await expect(page).toHaveURL(/#\/drill\/match\/ab\/?/);
+  await expect(page.locator('.runner-count')).toHaveText('0/4');
+  while ((await page.locator('.summary').count()) === 0) await page.getByRole('button', { name: 'Skip' }).first().click();
+  await expect(page.getByRole('heading', { name: /Match pairs complete/ })).toBeVisible();
+  await page.getByRole('button', { name: 'New round' }).click();
+  await expect(page).toHaveURL(/#\/drill\/match\/ab\/2$/);
+  await expect(page.locator('.runner-count')).toHaveText('0/4');
+  await page.getByRole('button', { name: 'Close lesson' }).click();
+  await expect(page).toHaveURL(/#\/practice\/ab$/);
+});
+
+test('arrow keys move between the home tabs', async ({ page }) => {
+  await open(page);
+  await page.getByRole('tab', { name: /Course/ }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page).toHaveURL(/#\/practice$/);
+  await expect(page.getByRole('tab', { name: /Practice/ })).toBeFocused();
 });
 
 test('the conversation plays line by line in a man’s and a woman’s voice', async ({ page }) => {

@@ -93,6 +93,23 @@ export const Icon = {
     ),
 };
 
+/** English text with Arabic runs set in the Naskh face and isolated for direction. */
+export function Mixed({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/([\u0600-\u06FF]+(?:[\s،]+[\u0600-\u06FF]+)*)/).map((part, i) =>
+        /[\u0600-\u06FF]/.test(part) ? (
+          <bdi key={i} className="ar-inline" lang="ar">
+            {part}
+          </bdi>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  );
+}
+
 /** Speaker button. Letters are read by name and words from their vowelled form (see audio/speech.ts). */
 export function SpeakButton({ text, vocalized, label = 'Play audio' }: { text: string; vocalized?: string; label?: string }) {
   const u = speechFor(text, vocalized);

@@ -1,0 +1,134 @@
+import { shuffle } from '../core/geom';
+import type { Exercise, ExerciseSet, WriteExercise } from '../exercises/types';
+import { MODULES } from '.';
+
+/**
+ * Practice drills: one kind of exercise at a time, drawn from the course. Writing drills
+ * reuse every sentence, word, and letter the course asks for, in whichever mode the drill
+ * practices; the drag-and-drop and answer drills reuse the course's own items.
+ */
+
+export type DrillId = 'trace' | 'copy' | 'recall' | 'dictation' | 'respond' | 'wordbank' | 'match' | 'build';
+
+export interface Drill {
+  id: DrillId;
+  label: string;
+  /** A sample of what the drill looks like, in Arabic */
+  glyph: string;
+  note: string;
+  group: 'Writing' | 'Listening' | 'Arranging';
+  /** Items per round */
+  size: number;
+}
+
+export const DRILLS: Drill[] = [
+  { id: 'trace', label: 'Trace', glyph: 'ب', note: 'Follow a faint model with the pen.', group: 'Writing', size: 8 },
+  { id: 'copy', label: 'Copy', glyph: 'باب', note: 'Look at the model, then write it on the line.', group: 'Writing', size: 8 },
+  {
+    id: 'recall',
+    label: 'Write from memory',
+    glyph: 'أنا',
+    note: 'Read the meaning, then write the Arabic with no model.',
+    group: 'Writing',
+    size: 8,
+  },
+  {
+    id: 'dictation',
+    label: 'Listen and write',
+    glyph: 'إملاء',
+    note: 'Hear a letter, word, or sentence and write it down.',
+    group: 'Listening',
+    size: 8,
+  },
+  { id: 'respond', label: 'Listen and answer', glyph: 'جواب', note: 'Hear a question and write your answer.', group: 'Listening', size: 6 },
+  {
+    id: 'wordbank',
+    label: 'Build a sentence',
+    glyph: 'جملة',
+    note: 'Drag word tiles into order, in Arabic or English.',
+    group: 'Arranging',
+    size: 8,
+  },
+  {
+    id: 'match',
+    label: 'Match pairs',
+    glyph: 'زوج',
+    note: 'Pair letters with sounds and words with meanings.',
+    group: 'Arranging',
+    size: 4,
+  },
+  { id: 'build', label: 'Build a word', glyph: 'كلمة', note: 'Drag letters into place and watch them join.', group: 'Arranging', size: 6 },
+];
+
+export const findDrill = (id: string) => DRILLS.find((d) => d.id === id);
+
+/** 'all' or a module id */
+export type DrillScope = string;
+
+function exercisesIn(scope: DrillScope): Exercise[] {
+  const modules = scope === 'all' ? MODULES : MODULES.filter((m) => m.id === scope);
+  return modules.flatMap((m) => m.lessons.flatMap((l) => Object.values(l.parts).flat()));
+}
+
+/** Every distinct thing the course asks to be written, once each. */
+function writables(scope: DrillScope): WriteExercise[] {
+  const seen = new Map<string, WriteExercise>();
+  for (const ex of exercisesIn(scope)) if (ex.kind === 'write' && ex.en && !seen.has(ex.text)) seen.set(ex.text, ex);
+  return [...seen.values()];
+}
+
+const isLetter = (text: string) => [...text].length === 1;
+
+function asMode(ex: WriteExercise, id: 'trace' | 'copy' | 'recall' | 'dictation'): WriteExercise {
+  const base = { kind: 'write' as const, text: ex.text, say: ex.say, en: ex.en };
+  const what = isLetter(ex.text) ? ex.en : `“${ex.en}”`;
+  // No second full stop after a meaning that already ends in one.
+  const end = /[.?!]$/.test(ex.en ?? '') ? '' : '.';
+  switch (id) {
+    case 'trace':
+      return { ...base, mode: 'trace', prompt: `Trace ${what}${end}` };
+    case 'copy':
+      return { ...base, mode: 'copy', prompt: `Copy ${what}${end}` };
+    case 'recall':
+      return { ...base, mode: 'recall', prompt: isLetter(ex.text) ? `Write ${what}${end}` : `Write in Arabic: ${what}` };
+    case 'dictation':
+      return {
+        ...base,
+        mode: 'recall',
+        title: 'Listen and write',
+        prompt: 'Write what you hear.',
+        audio: ex.say,
+        reveal: ex.say && ex.en ? { ar: ex.say, en: ex.en } : undefined,
+      };
+  }
+}
+
+/** Everything a drill can draw from in this scope. */
+export function drillPool(id: DrillId, scope: DrillScope): Exercise[] {
+  switch (id) {
+    case 'trace':
+    case 'copy':
+    case 'recall':
+      return writables(scope).map((ex) => asMode(ex, id));
+    case 'dictation':
+      return writables(scope)
+        .filter((ex) => ex.say)
+        .map((ex) => asMode(ex, 'dictation'));
+    case 'respond':
+      return exercisesIn(scope).filter((ex) => ex.kind === 'write' && ex.title === 'Listen and answer');
+    case 'wordbank':
+    case 'match':
+    case 'build':
+      return exercisesIn(scope).filter((ex) => ex.kind === id);
+  }
+}
+
+/** A fresh round of one drill: a random handful from the pool. */
+export function drillSet(id: DrillId, scope: DrillScope, rand: () => number = Math.random): ExerciseSet | null {
+  const drill = findDrill(id);
+  if (!drill) return null;
+  const pool = drillPool(id, scope);
+  if (!pool.length) return null;
+  const picked = shuffle(pool, rand).slice(0, drill.size);
+  return { id: `drill-${id}-${scope}`, title: drill.label, exercises: picked };
+}

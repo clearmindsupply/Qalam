@@ -12,6 +12,8 @@ export interface WriteExercise {
   prompt: string;
   /** Vowelled Arabic to speak with the speaker button */
   say?: string;
+  /** What the text means or names, in English (lets practice drills reuse the item) */
+  en?: string;
   /** Overrides the heading (for example "Listen and write") */
   title?: string;
   /** Listen-and-write: vowelled Arabic played when the exercise opens. The prompt then hides the written form. */
