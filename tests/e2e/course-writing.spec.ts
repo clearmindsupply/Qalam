@@ -105,7 +105,27 @@ async function scoreAll(page: import('@playwright/test').Page, cases: Case[]) {
               return [st.id, st.points.length, Math.round(cx), Math.round(cy), size.toFixed(2), near.toFixed(2)];
             })
             .filter((x: unknown[]) => Number(x[4]) < 0.3);
-          return JSON.stringify({ word: w.word, fs: Math.round(fs), dots, small });
+          // Every stroke in the word, as [id, points, x0, y0, x1, y1] in model coordinates.
+          const all = strokes
+            .filter((st: { id: number }) => ww.strokeIds.includes(st.id))
+            .map((st: { id: number; points: { x: number; y: number }[] }) => {
+              const xs = st.points.map((p) => (p.x - T.tx) / T.s),
+                ys = st.points.map((p) => (p.y - T.ty) / T.s);
+              return [st.id, st.points.length, ...[Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)].map(Math.round)];
+            });
+          const mb = ref.mainBox;
+          return JSON.stringify({
+            word: w.word,
+            fs: Math.round(fs),
+            size,
+            T: [T.s.toFixed(3), Math.round(T.tx), Math.round(T.ty)],
+            P: ww.result.precision.toFixed(2),
+            R: ww.result.recall.toFixed(2),
+            model: [mb.x0, mb.y0, mb.x1, mb.y1].map(Math.round),
+            dots,
+            small,
+            all,
+          });
         })
         .join(' ');
       return {
