@@ -31,7 +31,10 @@ async function scoreAll(page: import('@playwright/test').Page, cases: Case[]) {
     let seed = 7;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
     return cases.map((c) => {
-      const src = q.skeletonStrokes(c.drawn, W, H);
+      // Learners write at their own size, and copy and recall scoring ignores size, so draw
+      // those larger than the pad: at pad size the font's dots in long phrases can touch and
+      // thin into one blob, which no pen would produce.
+      const src = c.mode === 'trace' ? q.skeletonStrokes(c.drawn, W, H) : q.skeletonStrokes(c.drawn, 1700, 600);
       const L = q.layoutLine(W, H, c.target, q.arabic);
       const em = src.layout.fontSize;
       const strokes = src.parts.map((pp: { x: number; y: number }[], i: number) => {
@@ -64,7 +67,7 @@ test('every course word written correctly passes', async ({ page }) => {
     page,
     [...items].map(([t, mode]) => ({ drawn: t, target: t, mode })),
   );
-  for (const r of res) expect(r.score, `${r.mode} ${r.target}`).toBeGreaterThanOrEqual(60);
+  for (const r of res) expect(r.score, `${r.mode} ${r.target} ${JSON.stringify(r.dots)}`).toBeGreaterThanOrEqual(60);
 });
 
 test('dots a little off their spot are not called misplaced', async ({ page }) => {
