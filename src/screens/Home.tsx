@@ -1,4 +1,7 @@
 import { SAMPLE_SETS } from '../content/sample';
+import { MODULES } from '../course';
+import { partsDone, useProgress } from '../course/progress';
+import { PARTS } from '../course/types';
 import { Icon } from '../exercises/ui';
 
 const GLYPH: Record<string, string> = {
@@ -22,6 +25,7 @@ const NOTE: Record<string, string> = {
 };
 
 export function Home({ go }: { go: (route: string) => void }) {
+  const progress = useProgress();
   const groups = [
     { label: 'Writing', ids: ['trace', 'copy', 'recall'] },
     { label: 'Free writing', ids: ['free'] },
@@ -47,7 +51,43 @@ export function Home({ go }: { go: (route: string) => void }) {
         </nav>
       </header>
 
-      <p className="home-intro">Writing and drag-and-drop mechanics with a few sample letters and words. Course content comes next.</p>
+      {MODULES.map((m) => (
+        <section key={m.id} className="home-group module" aria-labelledby={`mod-${m.id}`}>
+          <h2 id={`mod-${m.id}`}>
+            Module {m.number}: {m.title}
+          </h2>
+          <p className="module-summary">{m.summary}</p>
+          <ul className="set-list">
+            {m.lessons.map((l) => {
+              const n = partsDone(progress, l.id);
+              return (
+                <li key={l.id}>
+                  <button type="button" className="set-row lesson-row" onClick={() => go(`course/${l.id}`)}>
+                    <span className="lesson-num" aria-hidden="true">
+                      {l.number}
+                    </span>
+                    <span className="set-text">
+                      <span className="set-title">{l.title}</span>
+                      <span className="set-note">
+                        {l.goal}{' '}
+                        <span className={`lesson-progress ${n === PARTS.length ? 'is-done' : ''}`}>
+                          {n === PARTS.length ? 'All four parts done.' : n ? `${n} of ${PARTS.length} parts done.` : ''}
+                        </span>
+                      </span>
+                    </span>
+                    <span className="set-glyph" lang="ar" aria-hidden="true">
+                      {l.titleAr}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+
+      <h2 className="home-section">Practice the mechanics</h2>
+      <p className="home-intro">Sample letters and words for trying each kind of exercise on its own.</p>
 
       {groups.map((g) => (
         <section key={g.label} className="home-group" aria-labelledby={`g-${g.label}`}>

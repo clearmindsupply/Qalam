@@ -1,6 +1,6 @@
 # Qalam
 
-Pen-first language learning, starting with Arabic. This first build covers the two core mechanics: handwriting on a scored writing pad, and Duolingo-style drag-and-drop exercises. The letters and words in it are samples for testing those mechanics. Course content comes next.
+Pen-first language learning, starting with Arabic. Lessons are built around short conversations, and every lesson is practiced four ways: writing the words by hand on a scored pad, arranging them with drag and drop, hearing Arabic and writing what was said or an answer to it, and a mixed round with earlier lessons.
 
 ## Open it on the Surface
 
@@ -8,9 +8,18 @@ Double-click `Open Qalam.cmd`. It opens `dist/index.html` in its own Edge window
 
 Start with **Pen check** to confirm the pen is coming through: it shows pointer type, pressure, tilt, the eraser end, and sample rate.
 
-Settings are saved. Progress is not saved yet.
+Settings and course progress are saved in Edge on this device.
 
 ## What works
+
+**Course** (`src/course/`)
+
+- Module 1, First conversations: five lessons (Greetings, Names, Do you speak Arabic?, Where are you from?, What's this?) in Modern Standard Arabic as it is spoken, without most final case endings.
+- Each lesson opens with its conversation between a man and a woman. Play it all, or one line at a time, in a man's and a woman's voice. Transliteration and English can be shown or hidden. The new words are listed with their vowelled spelling, and tapping one plays it.
+- Four parts per lesson: **Write** (trace, copy, then write from memory), **Drag and drop** (build sentences in both directions, match meanings, build words from letters), **Listen and write** (hear a word and write it, or hear a question and write your answer, with Play and Slow buttons and what was said shown after checking), and **All together** (a mixed round that brings back earlier lessons).
+- Answers can have more than one correct form: asked how you are, both بخير and الحمد لله count.
+- Finishing a part checks it off on the lesson and on the home screen, with your best first-try count. The summary leads to the next part, then the next lesson.
+- All vocabulary lives in `src/course/vocab.ts` with its vowelled form, transliteration, and meaning, so every Arabic item the course speaks is read correctly. Unit tests check that each vowelled form spells the same word as what is written, and browser tests check that every word the course asks you to write can pass the scorer and that a different course word does not.
 
 **Writing pad**
 
@@ -31,7 +40,7 @@ Settings are saved. Progress is not saved yet.
 
 - The model is rendered from the bundled Noto Naskh Arabic font and compared with the ink on an 80 by 80 grid. Precision asks whether the ink stays on the letter, recall asks whether every part of the letter is covered, and an economy check stops scribbling from scoring well.
 - Copy and memory modes search scale and position, so size and placement do not matter. Trace mode keeps position.
-- Dots get their own check: count and side (above, below, inside the curve). A dash counts as two dots and a caret as three, the way people actually write them. Wrong dots cannot pass, because in Arabic they make a different letter.
+- Dots get their own check: count and side (above, below, inside the curve). In a word, each dot also has to sit near one of the model's dots, so writing كتاب when asked for قلم fails even though both have the same number of dots. A dash counts as two dots and a caret as three, the way people actually write them. Wrong dots cannot pass, because in Arabic they make a different letter.
 - Look-alike letters: if the ink fits ب, ت, or ث better than the target, the feedback says so.
 - Hints for writing a stroke left to right and for adding dots before the body.
 - After checking, the model appears in green over the ink and parts that were missed are marked in red.
@@ -56,11 +65,15 @@ Settings are saved. Progress is not saved yet.
 - A single letter is read by its name (ب is read as باء), never as a bare character.
 - Words and sentences are read from fully vowelled text so the voice says them correctly. Sample items use `src/content/vocalized.ts`; Claude returns vowelled text for its corrections and practice words.
 - Every tile, card, and letter you choose is spoken in its own language. Transliteration such as "th" is not spoken. After you check an answer, the correct word or sentence is spoken.
-- The app prefers Edge's Saudi Arabic natural voice for MSA. Pick another in Settings.
+- The app prefers Edge's Saudi Arabic natural voice for MSA. Pick another in Settings. Course conversations use a man's and a woman's Arabic voice when Edge has both, and shift the pitch when it has only one.
 
 **Lesson runner**
 
 - Progress bar, Check bar with Enter as the main key, missed items come back once at the end, and a summary.
+
+**Practice the mechanics**
+
+- Below the course on the home screen, sample sets try each exercise type on its own.
 
 ## Set up Claude for free write
 
@@ -101,12 +114,13 @@ src/
   writing/     line layout and guides, the scorer, raster helpers, the Show me animation
   dnd/         drag engine and FLIP animation hook
   exercises/   WritingExercise, WordBank, MatchPairs, LetterBuilder, Runner, shared UI
-  content/     sample.ts: the test items (replace with real course content)
-  screens/     Home, Free write, Pen check, Settings
-tests/e2e/     Playwright browser tests (scorer calibration, pen pad, drag and drop, speech, free write)
-.github/       CI workflow, Dependabot, PR and issue templates
+  course/      course types, vocabulary, exercise builders, Module 1 lessons, saved progress
+  content/     sample.ts: sample sets for each exercise type; vocalized.ts: vowelled forms for speech
+  screens/     Home, Lesson overview, Free write, Pen check, Settings
   ai/          Claude API client, page image export, audit prompt and schema, writing profile, practice sets
   audio/       speech rules (letter names, vowelled text), browser voices, sound effects
+tests/e2e/     Playwright browser tests (scorer calibration, pen pad, drag and drop, speech, free write, course)
+.github/       CI workflow, Dependabot, PR and issue templates
 ```
 
 Adding another writing system (Korean, Devanagari) means adding a `ScriptConfig` with its font, guide-line characters, writing direction, and look-alike groups. The pad, scorer, and drag engine do not change.
@@ -117,4 +131,6 @@ Adding another writing system (Korean, Devanagari) means adding a `ScriptConfig`
 - Show me animates parts of the letter, not true stroke paths. Authored stroke-order data per letter would replace it.
 - Speech uses Edge's voices. The Arabic natural voices need an internet connection; offline speech needs an Arabic voice installed in Windows.
 - Free write needs an internet connection and a Claude API key. Everything else works offline.
-- No saved progress, spaced repetition, or curriculum yet, by design for this stage.
+- One module so far, and no spaced repetition yet.
+- A dot written far enough off its spot to rest on a neighboring letter can be read as part of that letter, and the dot count then comes up short.
+- The course teaches Modern Standard Arabic. Spoken dialects are not covered yet.

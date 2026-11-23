@@ -1,6 +1,6 @@
 import { getSettings } from '../core/settings';
 import { VOCALIZED } from '../content/vocalized';
-import { speak } from './tts';
+import { speak, type SpeakOptions } from './tts';
 
 /**
  * Decides what the voice should actually say for a piece of text, so it matches what is
@@ -82,7 +82,7 @@ export function sayChoice(text: string, vocalized?: string) {
 }
 
 /** Speak on request (speaker buttons), regardless of the setting. */
-export function sayNow(text: string, vocalized?: string): boolean {
+export function sayNow(text: string, vocalized?: string, opts: SpeakOptions = {}): boolean {
   const u = speechFor(text, vocalized);
-  return u ? speak(u.text, u.lang) : false;
+  return u ? speak(u.text, u.lang, opts) : false;
 }

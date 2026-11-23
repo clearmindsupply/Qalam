@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { sfx } from '../audio/sfx';
-import { sayChoice } from '../audio/speech';
+import { sayChoice, sayNow } from '../audio/speech';
+import { stopSpeaking } from '../audio/tts';
 import { updateSettings, useSettings } from '../core/settings';
 import { InkPad, type InkPadHandle } from '../ink/InkPad';
 import { arabic, ARABIC_LETTER_NAMES } from '../script/arabic';
@@ -42,6 +43,22 @@ export function WritingExercise({ ex, onDone }: { ex: WriteExercise; onDone: (ok
   const [tool, setTool] = useState<'ink' | 'erase'>('ink');
   const [result, setResult] = useState<ScoreResult | null>(null);
   const [demoing, setDemoing] = useState(false);
+  /** The accepted answer the ink matched best */
+  const [matchedText, setMatchedText] = useState(ex.text);
+  const listening = !!ex.audio;
+  const title = ex.title ?? TITLES[ex.mode];
+
+  const play = useCallback((slow = false) => ex.audio && sayNow(ex.audio, ex.audio, slow ? { rate: 0.6 } : {}), [ex.audio]);
+
+  // Listen-and-write items play their audio as they open.
+  useEffect(() => {
+    if (!ex.audio) return;
+    const t = setTimeout(() => play(), 350);
+    return () => {
+      clearTimeout(t);
+      stopSpeaking();
+    };
+  }, [ex.audio, play]);
 
   const drawBackground = useCallback(
     (ctx: CanvasRenderingContext2D, w: number, h: number) => {
@@ -79,28 +96,37 @@ export function WritingExercise({ ex, onDone }: { ex: WriteExercise; onDone: (ok
     const L = layout.current,
       p = pad.current;
     if (!L || !p) return;
-    const r = scoreWriting({
-      strokes: p.strokes(),
-      text: ex.text,
-      layout: L,
-      script,
-      mode: ex.mode,
-      names: ARABIC_LETTER_NAMES,
-      passScore: settings.passScore,
-    });
-    if (!r) return;
+    // Score against every accepted answer and keep the closest one.
+    let best: { r: ScoreResult; text: string; L: LineLayout } | null = null;
+    for (const text of [ex.text, ...(ex.answers ?? [])]) {
+      const TL = text === ex.text ? L : layoutLine(L.w, L.h, text, script);
+      const r = scoreWriting({
+        strokes: p.strokes(),
+        text,
+        layout: TL,
+        script,
+        mode: ex.mode,
+        names: ARABIC_LETTER_NAMES,
+        passScore: settings.passScore,
+      });
+      if (r && (!best || r.score > best.r.score)) best = { r, text, L: TL };
+    }
+    if (!best) return;
+    const { r, text } = best;
     stopDemo();
     p.clearOverlay();
-    drawFeedback(p.overlay()!, r, ex.text, L, script);
+    drawFeedback(p.overlay()!, r, text, best.L, script);
     setResult(r);
+    setMatchedText(text);
     sfx(r.score >= settings.passScore ? 'good' : 'bad');
-    setTimeout(() => sayChoice(ex.text, ex.say), 400);
+    setTimeout(() => sayChoice(text, text === ex.text ? ex.say : undefined), 400);
   };
 
   const retry = () => {
     pad.current?.reset();
     pad.current?.clearOverlay();
     setResult(null);
+    setMatchedText(ex.text);
     setTool('ink');
   };
 
@@ -125,11 +151,22 @@ export function WritingExercise({ ex, onDone }: { ex: WriteExercise; onDone: (ok
       <div className="ex-body write-body">
         <div className="write-head">
           <div>
-            <h2 className="ex-title">{TITLES[ex.mode]}</h2>
+            <h2 className="ex-title">{title}</h2>
             <p className="ex-sub">{ex.prompt}</p>
           </div>
           <div className="write-head-side">
-            <SpeakButton text={ex.text} vocalized={ex.say} label="Hear it" />
+            {listening ? (
+              <div className="listen-btns">
+                <button type="button" className="btn btn-secondary listen-play" onClick={() => play()}>
+                  {Icon.speaker()} Play
+                </button>
+                <button type="button" className="btn btn-quiet listen-slow" onClick={() => play(true)}>
+                  Slow
+                </button>
+              </div>
+            ) : (
+              <SpeakButton text={ex.text} vocalized={ex.say} label="Hear it" />
+            )}
             {ex.mode === 'copy' && (
               <div className="model-card" lang="ar" dir="rtl" aria-label="Model to copy">
                 {ex.text}
@@ -150,7 +187,7 @@ export function WritingExercise({ ex, onDone }: { ex: WriteExercise; onDone: (ok
           }}
           tool={tool}
           locked={!!result}
-          label={`Writing pad. ${TITLES[ex.mode]} ${ex.text}`}
+          label={listening ? `Writing pad. ${title}` : `Writing pad. ${title} ${ex.text}`}
         />
 
         <div className="pad-tools" role="toolbar" aria-label="Pen tools">
@@ -203,22 +240,41 @@ export function WritingExercise({ ex, onDone }: { ex: WriteExercise; onDone: (ok
         title={result ? titleFor(result, settings.passScore) : undefined}
         detail={
           result ? (
-            result.hints.length ? (
-              <ul className="hints">
-                {result.hints.map((h) => (
-                  <li key={h}>{withArabic(h)}</li>
-                ))}
-              </ul>
-            ) : result.missed.length > 3 ? (
-              'Green shows the model. Red marks parts you missed.'
-            ) : passed ? (
-              'Green shows the model under your writing.'
-            ) : (
-              'Compare with the green model and try again.'
-            )
+            <>
+              {ex.reveal && (
+                <p className="reveal">
+                  <bdi lang="ar" className="reveal-ar">
+                    {ex.reveal.ar}
+                  </bdi>{' '}
+                  <span className="reveal-en">{ex.reveal.en}</span>
+                  {ex.answers?.length ? (
+                    <>
+                      {' '}
+                      <span className="reveal-answer">
+                        Answer: <bdi lang="ar">{matchedText}</bdi>
+                      </span>
+                    </>
+                  ) : null}
+                </p>
+              )}
+              {feedbackFor(result, passed)}
+            </>
           ) : undefined
         }
       />
     </div>
   );
+}
+
+function feedbackFor(result: ScoreResult, passed: boolean) {
+  if (result.hints.length)
+    return (
+      <ul className="hints">
+        {result.hints.map((h) => (
+          <li key={h}>{withArabic(h)}</li>
+        ))}
+      </ul>
+    );
+  if (result.missed.length > 3) return 'Green shows the model. Red marks parts you missed.';
+  return passed ? 'Green shows the model under your writing.' : 'Compare with the green model and try again.';
 }
