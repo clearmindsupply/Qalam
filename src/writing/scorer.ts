@@ -58,7 +58,7 @@ const refCache = new Map<string, RefInfo>();
 const dotAreaCache = new Map<string, number>();
 
 /** Area of one dot in this font at this size, measured from the dot of ب. */
-function singleDotArea(L: LineLayout, script: ScriptConfig): number {
+export function singleDotArea(L: LineLayout, script: ScriptConfig): number {
   const key = `${script.id}|${Math.round(L.fontSize)}`;
   const hit = dotAreaCache.get(key);
   if (hit) return hit;
@@ -77,7 +77,7 @@ function singleDotArea(L: LineLayout, script: ScriptConfig): number {
  * How many dots one dot-sized piece of the model stands for. At some sizes the font's two
  * dots touch and render as one piece (wide), and three dots as one larger piece.
  */
-function dotsIn(c: Comp, unit: number) {
+export function dotsIn(c: Comp, unit: number) {
   if (bw(c.box) > 1.6 * bh(c.box)) return 2;
   if (c.area > 2.4 * unit) return 3;
   return 1;

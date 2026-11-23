@@ -1,6 +1,6 @@
 import { arabic, ARABIC_LETTER_NAMES } from './script/arabic';
 import { layoutLine } from './writing/layout';
-import { getRefInfo, scoreWriting } from './writing/scorer';
+import { dotsIn, getRefInfo, scoreWriting, singleDotArea } from './writing/scorer';
 import { scoreSentence } from './writing/sentence';
 import { components, makeCanvas, readBitmap, thin } from './writing/raster';
 import { drawText } from './writing/layout';
@@ -26,19 +26,16 @@ export function installDebug() {
       const sk = thin(bm);
       const { labels, comps } = components(sk);
       const solid = components(bm);
+      const ref = getRefInfo(text, L, arabic);
       const out: { x: number; y: number }[][] = [];
       for (const c of comps) {
         const pts: { x: number; y: number }[] = [];
         for (let y = c.box.y0; y < c.box.y1; y++)
           for (let x = c.box.x0; x < c.box.x1; x++) if (labels[y * sk.w + x] === c.id) pts.push({ x, y });
         const isDot = Math.hypot(c.box.x1 - c.box.x0, c.box.y1 - c.box.y0) < 0.24 * L.fontSize;
-        // Two dots the font drew touching are written by a person as two taps.
+        // Dots are written as taps below, one per dot of the model, the way a person writes them.
         const blob = solid.comps.find((b) => b.id === solid.labels[pts[0].y * sk.w + pts[0].x]);
-        if (isDot && blob && blob.box.x1 - blob.box.x0 > 1.6 * (blob.box.y1 - blob.box.y0)) {
-          const q = (blob.box.x1 - blob.box.x0) / 4;
-          out.push([{ x: blob.box.x0 + q, y: blob.cy }], [{ x: blob.box.x1 - q, y: blob.cy }]);
-          continue;
-        }
+        if (isDot && blob && ref.dots.some((d) => d.box.x0 === blob.box.x0 && d.box.y0 === blob.box.y0)) continue;
         // Greedy nearest-neighbour walk starting from the rightmost point (Arabic flow).
         pts.sort((a, b) => b.x - a.x);
         let path = [pts.shift()!];
@@ -66,6 +63,22 @@ export function installDebug() {
           path.push(pts.splice(bi, 1)[0]);
         }
         keep(path);
+      }
+      // One tap per dot. Where the font drew dots touching, tap each of them.
+      const unit = singleDotArea(L, arabic);
+      for (const d of ref.dots) {
+        const n = dotsIn(d, unit);
+        const w = d.box.x1 - d.box.x0;
+        if (n === 1) out.push([{ x: d.cx, y: d.cy }]);
+        else if (n === 2) out.push([{ x: d.box.x0 + w / 4, y: d.cy }], [{ x: d.box.x1 - w / 4, y: d.cy }]);
+        else {
+          const h = d.box.y1 - d.box.y0;
+          out.push(
+            [{ x: d.cx, y: d.box.y0 + h / 4 }],
+            [{ x: d.box.x0 + w / 4, y: d.box.y1 - h / 4 }],
+            [{ x: d.box.x1 - w / 4, y: d.box.y1 - h / 4 }],
+          );
+        }
       }
       return { layout: L, parts: out };
     },
