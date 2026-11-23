@@ -10,6 +10,9 @@ import { dotsIn, getRefInfo, scoreWriting, singleDotArea, type ScoreResult, type
  * learner hears and sees which word is right and which needs another try.
  */
 
+/** Dot placement allowance, in ems, for a word scored inside a sentence. */
+const SENTENCE_DOT_REACH = 0.7;
+
 const PUNCT = /[،؛؟.!,?;:]/g;
 
 /** Words of a line of text, ignoring punctuation. */
@@ -73,7 +76,18 @@ export function scoreWord(
   // learner sees. Copy and recall then search size and position from there.
   const layout = words.length === 1 ? line : wordSlots(line, text, opt.script)[index].layout;
   const result = strokes.length
-    ? scoreWriting({ strokes, text: word, layout, script: opt.script, mode: opt.mode, names: opt.names, passScore: opt.passScore })
+    ? scoreWriting({
+        strokes,
+        text: word,
+        layout,
+        script: opt.script,
+        mode: opt.mode,
+        names: opt.names,
+        passScore: opt.passScore,
+        // Within a line a browser can place a word's dots a little differently from the word
+        // drawn alone, which is what each word is scored against, so allow more room.
+        dotReach: words.length > 1 ? SENTENCE_DOT_REACH : undefined,
+      })
     : null;
   const pass = opt.passScore ?? 60;
   return { word, index, strokeIds: strokes.map((s) => s.id), result, layout, ok: !!result && result.score >= pass };
