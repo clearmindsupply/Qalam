@@ -36,9 +36,11 @@ async function scoreAll(page: import('@playwright/test').Page, cases: Case[]) {
       // Learners write at their own size, and copy and recall scoring ignores size, so draw
       // those larger than the pad: at pad size the font's dots in long phrases can touch and
       // thin into one blob, which no pen would produce.
-      const src = c.mode === 'trace' ? q.skeletonStrokes(c.drawn, W, H) : q.skeletonStrokes(c.drawn, 1700, 600);
+      const src = c.mode === 'trace' ? q.skeletonStrokes(c.drawn, W, H) : q.skeletonStrokes(c.drawn, 2400, 840);
       const L = q.layoutLine(W, H, c.target, q.arabic);
       const em = src.layout.fontSize;
+      // The wobble is in model pixels, so scale it with the drawing size.
+      const k = c.mode === 'trace' ? 1 : 1.4;
       const strokes = src.parts.map((pp: { x: number; y: number }[], i: number) => {
         const dot = pp.length <= 25;
         // Dots above move further up and dots below further down, so a moved dot never lands on a letter.
@@ -50,8 +52,8 @@ async function scoreAll(page: import('@playwright/test').Page, cases: Case[]) {
           points: pp
             .filter((_, j) => j % 2 === 0)
             .map((p, j) => ({
-              x: p.x + sx + 6 * Math.sin(p.y / 23) + (rnd() - 0.5) * 3,
-              y: p.y + sy + 6 * Math.sin(p.x / 31) + (rnd() - 0.5) * 3,
+              x: p.x + sx + k * (6 * Math.sin(p.y / (23 * k)) + (rnd() - 0.5) * 3),
+              y: p.y + sy + k * (6 * Math.sin(p.x / (31 * k)) + (rnd() - 0.5) * 3),
               p: 0.5,
               t: j,
             })),
@@ -76,7 +78,7 @@ test('every course sentence written correctly passes', async ({ page }) => {
     page,
     [...items].map(([t, mode]) => ({ drawn: t, target: t, mode })),
   );
-  for (const r of res) expect(r.score, `${r.mode} ${r.target} (${r.words})`).toBeGreaterThanOrEqual(60);
+  for (const r of res) expect(r.score, `${r.mode} ${r.target} (${r.words}) ${r.dotHints}`).toBeGreaterThanOrEqual(60);
 });
 
 test('dots a little off their spot are not called misplaced', async ({ page }) => {
