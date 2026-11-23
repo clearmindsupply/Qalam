@@ -156,19 +156,36 @@ export function groupByWord(strokes: Stroke[], words: string[], first: number, l
     // centred over: a letter's stroke can reach past its word into the space.
     else groups[nearestWord(sample(s))].push(s);
   }
+  // Line up each word's body on its own, which is tighter than lining up the whole line,
+  // and judge each written dot by where it falls against each word's own model dots.
+  const local = rest.map((w, k) => {
+    const lay = slots[k].layout;
+    const wref = getRefInfo(w, lay, opt.script);
+    if (!groups[k].length || !wref.dots.length) return null;
+    const fit = scoreWriting({ strokes: groups[k], text: w, layout: lay, script: opt.script, mode: opt.mode });
+    if (!fit) return null;
+    const u = singleDotArea(lay, opt.script);
+    return { toRef: invert(fit.refToInk), em: lay.fontSize, dots: wref.dots.map((c) => ({ x: c.cx, y: c.cy, room: dotsIn(c, u) })) };
+  });
   // Pair written dots with model dots closest first, so each model dot takes one written
   // dot (or as many as it stands for) and a neighbour's dot is not pulled into the wrong word.
-  const pairs = small
-    .flatMap((m, i) => dots.map((d, j) => ({ i, j, dist: Math.hypot(d.x - m.x, d.y - m.y) })))
-    .filter((p) => p.dist < 0.6 * em)
-    .sort((a, b) => a.dist - b.dist);
+  const pairs: { i: number; k: number; j: number; dist: number }[] = [];
+  small.forEach((m, i) => {
+    const b = strokeBox(m.s);
+    local.forEach((lw, k) => {
+      if (!lw) return;
+      const [x, y] = apply(lw.toRef, bcx(b), bcy(b));
+      lw.dots.forEach((d, j) => pairs.push({ i, k, j, dist: Math.hypot(d.x - x, d.y - y) / lw.em }));
+    });
+  });
+  pairs.sort((a, b) => a.dist - b.dist);
   const placed = new Set<number>();
-  const room = dots.map((d) => d.room);
+  const room = local.map((lw) => lw?.dots.map((d) => d.room) ?? []);
   for (const p of pairs) {
-    if (placed.has(p.i) || room[p.j] <= 0) continue;
+    if (p.dist >= 0.6 || placed.has(p.i) || room[p.k][p.j] <= 0) continue;
     placed.add(p.i);
-    room[p.j]--;
-    groups[dots[p.j].k].push(small[p.i].s);
+    room[p.k][p.j]--;
+    groups[p.k].push(small[p.i].s);
   }
   // Extra marks: the nearest model dot's word, or the word they sit over.
   small.forEach((m, i) => {
