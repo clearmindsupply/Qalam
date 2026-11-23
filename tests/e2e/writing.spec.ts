@@ -1,0 +1,77 @@
+import { expect, test } from '@playwright/test';
+import { inkPixels, open, pen, penSession, penStroke, writeOnPad } from './helpers';
+
+test('tracing ب with the pen passes and shows the model', async ({ page }) => {
+  await open(page, 'run/trace');
+  const c = await penSession(page);
+  await writeOnPad(page, c, 'ب', { warp: 5 });
+  await page.getByRole('button', { name: 'Check' }).click();
+  await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'correct');
+  await expect(page.locator('.result-title')).toHaveText('Excellent');
+});
+
+test('copying ث as ت is flagged as a different letter', async ({ page }) => {
+  await open(page, 'run/copy');
+  const c = await penSession(page);
+  await writeOnPad(page, c, 'ت', { warp: 4 });
+  await page.getByRole('button', { name: 'Check' }).click();
+  await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'wrong');
+  await expect(page.locator('.result-title')).toHaveText('Different letter');
+  await expect(page.locator('.hints')).toContainText('looks more like');
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'idle');
+  expect(await inkPixels(page)).toBe(0);
+});
+
+test('Show me animates and the next stroke clears it', async ({ page }) => {
+  await open(page, 'run/copy');
+  const showMe = page.getByRole('button', { name: 'Show me' });
+  await showMe.click();
+  await expect(showMe).toBeDisabled();
+  await expect(showMe).toBeEnabled({ timeout: 8000 });
+  const c = await penSession(page);
+  const box = (await page.locator('.pad').boundingBox())!;
+  await penStroke(c, [
+    [box.x + 300, box.y + 200],
+    [box.x + 400, box.y + 210],
+  ]);
+  const overlay = await page.evaluate(() => {
+    const cv = document.querySelectorAll<HTMLCanvasElement>('.pad canvas')[3];
+    return cv
+      .getContext('2d')!
+      .getImageData(0, 0, cv.width, cv.height)
+      .data.some((v, i) => i % 4 === 3 && v > 0);
+  });
+  expect(overlay).toBe(false);
+});
+
+test('pen check: eraser, undo, and palm rejection', async ({ page }) => {
+  await open(page, 'pen');
+  const c = await penSession(page);
+  const box = (await page.locator('.lab-pad').boundingBox())!;
+  const line = (y: number) => Array.from({ length: 60 }, (_, i): [number, number] => [box.x + 150 + i * 5, box.y + y]);
+  await penStroke(c, line(150));
+  await penStroke(c, line(300));
+  const two = await inkPixels(page, '.lab-pad');
+  await expect(page.locator('.lab-read')).toContainText('pen');
+
+  await page.locator('.lab-tools').getByRole('button', { name: 'Eraser' }).click();
+  await penStroke(
+    c,
+    Array.from({ length: 25 }, (_, i): [number, number] => [box.x + 300, box.y + 100 + i * 5]),
+  );
+  const one = await inkPixels(page, '.lab-pad');
+  expect(one).toBeLessThan(two * 0.7);
+
+  await page.locator('.lab-tools').getByRole('button', { name: 'Undo' }).click();
+  expect(await inkPixels(page, '.lab-pad')).toBe(two);
+
+  // After the pen has been used, a finger or palm on the pad does not draw.
+  await page.locator('.lab-tools').getByRole('button', { name: 'Eraser' }).click();
+  await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + 150, y: box.y + 450 }] });
+  for (let i = 0; i < 20; i++)
+    await c.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: box.x + 150 + i * 10, y: box.y + 450 }] });
+  await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  expect(await inkPixels(page, '.lab-pad')).toBe(two);
+  await pen(c, 'mouseMoved', [box.x + 10, box.y + 10], 0);
+});
