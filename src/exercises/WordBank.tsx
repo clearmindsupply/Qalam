@@ -18,7 +18,10 @@ const norm = (s: string) =>
  * with the pen to place it at an exact position. The answer line runs right to left for Arabic.
  */
 export function WordBank({ ex, onDone }: { ex: WordBankExercise; onDone: (ok: boolean) => void }) {
-  const tiles = useMemo(() => shuffle(ex.tiles.map((text, i) => ({ id: `w${i}`, text }))), [ex]);
+  const tiles = useMemo(
+    () => shuffle(ex.tiles.map((t, i) => ({ id: `w${i}`, ...(typeof t === 'string' ? { text: t, say: undefined } : t) }))),
+    [ex],
+  );
   const byId = useMemo(() => new Map(tiles.map((t) => [t.id, t])), [tiles]);
   const [answer, setAnswer] = useState<string[]>([]);
   const [preview, setPreview] = useState<number | null>(null);
@@ -52,7 +55,7 @@ export function WordBank({ ex, onDone }: { ex: WordBankExercise; onDone: (ok: bo
   /** Last gap position shown while dragging: dropping puts the tile exactly where the gap was. */
   const shownGap = useRef<number | null>(null);
 
-  const say = (id: string) => sayChoice(byId.get(id)!.text);
+  const say = (id: string) => sayChoice(byId.get(id)!.text, byId.get(id)!.say);
 
   const dnd = useDragEngine({
     disabled: state !== 'idle',
@@ -99,8 +102,8 @@ export function WordBank({ ex, onDone }: { ex: WordBankExercise; onDone: (ok: bo
     setState(ok ? 'correct' : 'wrong');
     sfx(ok ? 'good' : 'bad');
     // Then say the Arabic sentence of this exercise, so the learner hears the right answer.
-    const arabicSentence = ex.answerLang === 'ar' ? ex.answers[0].join(' ') : ex.prompt;
-    setTimeout(() => sayChoice(arabicSentence), 450);
+    const [sentence, vowelled] = ex.answerLang === 'ar' ? [ex.answers[0].join(' '), ex.answerSay] : [ex.prompt, ex.promptSay];
+    setTimeout(() => sayChoice(sentence, vowelled), 450);
   };
 
   const dragging = dnd.dragging;
@@ -133,7 +136,7 @@ export function WordBank({ ex, onDone }: { ex: WordBankExercise; onDone: (ok: bo
       <div className="ex-body">
         <h2 className="ex-title">{ex.answerLang === 'ar' ? 'Write this in Arabic' : 'Write this in English'}</h2>
         <div className="prompt-bubble">
-          {promptRtl && <SpeakButton text={ex.prompt} />}
+          {promptRtl && <SpeakButton text={ex.prompt} vocalized={ex.promptSay} />}
           <p lang={ex.promptLang} dir={promptRtl ? 'rtl' : 'ltr'} className={promptRtl ? 'ar' : ''}>
             {ex.prompt}
           </p>

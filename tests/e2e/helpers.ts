@@ -97,16 +97,26 @@ export const FAKE_SPEECH = `
     { name: 'Microsoft Hamed Online (Natural) - Arabic (Saudi Arabia)', lang: 'ar-SA', voiceURI: 'hamed' },
     { name: 'Microsoft Aria Online (Natural) - English (United States)', lang: 'en-US', voiceURI: 'aria' },
   ];
-  window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; this.lang = ''; this.voice = null; this.rate = 1; } };
+  window.__utterances = [];
+  window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; this.lang = ''; this.voice = null; this.rate = 1; this.pitch = 1; } };
   Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: {
     getVoices: () => voices,
-    speak: (u) => window.__spoken.push({ text: u.text, lang: u.lang, voice: u.voice && u.voice.voiceURI }),
+    speak: (u) => {
+      window.__spoken.push({ text: u.text, lang: u.lang, voice: u.voice && u.voice.voiceURI });
+      window.__utterances.push({ text: u.text, voice: u.voice && u.voice.voiceURI, rate: u.rate, pitch: u.pitch });
+      // Finish "speaking" shortly after, like a real voice, so code that waits for the end moves on.
+      setTimeout(() => u.onend && u.onend(), 20);
+    },
     cancel() {}, addEventListener() {}, removeEventListener() {},
   } });
 `;
 
 export const spoken = (page: Page) =>
   page.evaluate(() => (window as unknown as { __spoken: { text: string; lang: string; voice: string }[] }).__spoken);
+
+/** Everything spoken, with the rate and pitch each line used. */
+export const utterances = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __utterances: { text: string; voice: string; rate: number; pitch: number }[] }).__utterances);
 
 /** Count inked pixels on the pad's dry ink layer. */
 export const inkPixels = (page: Page, pad = '.pad') =>

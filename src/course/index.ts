@@ -1,0 +1,31 @@
+import type { ExerciseSet } from '../exercises/types';
+import { MODULE_1 } from './module1';
+import { PARTS, type CourseLesson, type CourseModule, type PartId } from './types';
+
+export const MODULES: CourseModule[] = [MODULE_1];
+
+export const ALL_LESSONS: CourseLesson[] = MODULES.flatMap((m) => m.lessons);
+
+export function findLesson(id: string): { module: CourseModule; lesson: CourseLesson } | undefined {
+  for (const module of MODULES) {
+    const lesson = module.lessons.find((l) => l.id === id);
+    if (lesson) return { module, lesson };
+  }
+  return undefined;
+}
+
+export const isPart = (p: string): p is PartId => PARTS.some((x) => x.id === p);
+
+export function partSet(lesson: CourseLesson, part: PartId): ExerciseSet {
+  const label = PARTS.find((p) => p.id === part)!.label;
+  return { id: `${lesson.id}-${part}`, title: `${lesson.title}: ${label}`, exercises: lesson.parts[part] };
+}
+
+/** The part after this one in the lesson, or the next lesson's first part. */
+export function nextAfter(lessonId: string, part: PartId): { lessonId: string; part: PartId } | null {
+  const i = PARTS.findIndex((p) => p.id === part);
+  if (i < PARTS.length - 1) return { lessonId, part: PARTS[i + 1].id };
+  const k = ALL_LESSONS.findIndex((l) => l.id === lessonId);
+  const next = ALL_LESSONS[k + 1];
+  return next ? { lessonId: next.id, part: PARTS[0].id } : null;
+}

@@ -10,8 +10,16 @@ export interface WriteExercise {
   text: string;
   /** Instruction shown above the pad */
   prompt: string;
-  /** Arabic text to speak with the speaker button (e.g. the letter name) */
+  /** Vowelled Arabic to speak with the speaker button */
   say?: string;
+  /** Overrides the heading (for example "Listen and write") */
+  title?: string;
+  /** Listen-and-write: vowelled Arabic played when the exercise opens. The prompt then hides the written form. */
+  audio?: string;
+  /** Other written answers that also count as correct */
+  answers?: string[];
+  /** Shown after checking: what was said and what it means */
+  reveal?: { ar: string; en: string };
 }
 
 export interface WordBankExercise {
@@ -19,10 +27,14 @@ export interface WordBankExercise {
   prompt: string;
   promptLang: Lang;
   answerLang: Lang;
-  /** Correct tiles plus distractors, in any order (shuffled on screen) */
-  tiles: string[];
+  /** Correct tiles plus distractors, in any order (shuffled on screen). `say` is vowelled text for speech. */
+  tiles: (string | { text: string; say?: string })[];
   /** Accepted answers as tile sequences */
   answers: string[][];
+  /** Vowelled form of an Arabic prompt, for speech */
+  promptSay?: string;
+  /** Vowelled form of the Arabic answer, spoken after checking */
+  answerSay?: string;
 }
 
 export interface MatchExercise {

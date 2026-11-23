@@ -4,6 +4,18 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- Module 1, First conversations: five lessons built around short conversations (greetings, names, speaking and understanding Arabic, where you are from, naming things), each practiced in four parts: Write, Drag and drop, Listen and write, and All together.
+- Lesson page with the conversation played line by line in a man's and a woman's voice, transliteration and English you can hide, and the new words with audio.
+- Listen and write exercises: the Arabic plays when the item opens, with Play and Slow buttons, and what was said and what it means are shown after checking. Some items accept more than one correct answer.
+- Course progress saved in the browser, shown on each lesson and on the home screen, and a button to move on to the next part or lesson.
+
+### Changed
+
+- In a word, each dot must sit near one of the model's dots, so a different word with the same number of dots no longer passes.
+- The home screen leads with the course; the sample sets move under Practice the mechanics.
+
 ## [0.1.0] - 2026-11-23
 
 First build: the core mechanics with sample items.

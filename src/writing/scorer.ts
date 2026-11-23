@@ -269,6 +269,9 @@ function majority(sides: Side[]): Side | null {
   return (Object.keys(n) as Side[]).sort((a, b) => n[b] - n[a])[0];
 }
 
+/** How far, in ems, a dot in a word may sit from the model's dot and still count. */
+const DOT_REACH = 0.45;
+
 const SIDE_WORD: Record<Side, string> = { above: 'above', below: 'below', inside: 'inside the curve' };
 const dotsWord = (n: number) => (n === 1 ? 'dot' : 'dots');
 
@@ -287,8 +290,16 @@ function checkDots(strokes: Stroke[], ref: RefInfo, T: Sim, single: boolean): Do
   const got = countOk ? expected : expected < lo ? lo : hi;
 
   if (!single) {
-    if (countOk) return { expected, got, ok: true, hint: null };
-    return { expected, got, ok: false, hint: `This word has ${expected} ${dotsWord(expected)}. You wrote ${got}.` };
+    if (!countOk) return { expected, got, ok: false, hint: `This word has ${expected} ${dotsWord(expected)}. You wrote ${got}.` };
+    // In a word the dots also say which letters these are (ت versus ق), so each dot written
+    // must sit near one of the model's dots once the ink is lined up, and the other way round.
+    const reach = DOT_REACH * ref.layout.fontSize;
+    const inkPts = dotStrokes.map((s) => apply(T, bcx(strokeBox(s)), bcy(strokeBox(s))));
+    const refPts = ref.dots.map((c): [number, number] => [c.cx, c.cy]);
+    const near = (p: [number, number], set: [number, number][]) => set.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) <= reach);
+    const placed = inkPts.every((p) => near(p, refPts)) && refPts.every((p) => near(p, inkPts));
+    if (placed) return { expected, got, ok: true, hint: null };
+    return { expected, got, ok: false, hint: 'Some dots are not where the model has them. Compare with the green model.' };
   }
 
   const refH = bh(ref.mainBox);

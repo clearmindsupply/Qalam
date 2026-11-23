@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Exercise, ExerciseSet } from './types';
 import { LetterBuilder } from './LetterBuilder';
 import { MatchPairs } from './MatchPairs';
@@ -23,7 +23,18 @@ function render(ex: Exercise, onDone: (ok: boolean) => void) {
  * Plays a set of exercises in order, Duolingo style: a progress bar on top, one exercise
  * at a time, and anything missed comes back once at the end.
  */
-export function Runner({ set, onExit }: { set: ExerciseSet; onExit: () => void }) {
+export interface RunnerProps {
+  set: ExerciseSet;
+  onExit: () => void;
+  /** Called once each time the set is finished */
+  onFinish?: (firstTry: number, total: number) => void;
+  /** Label for the button that leaves after finishing */
+  exitLabel?: string;
+  /** Optional button to move on after finishing */
+  next?: { label: string; go: () => void };
+}
+
+export function Runner({ set, onExit, onFinish, exitLabel = 'Back to start', next }: RunnerProps) {
   const [queue, setQueue] = useState(() => set.exercises.map((ex, i) => ({ ex, key: `${i}`, retry: false })));
   const [pos, setPos] = useState(0);
   const [firstTry, setFirstTry] = useState(0);
@@ -45,6 +56,17 @@ export function Runner({ set, onExit }: { set: ExerciseSet; onExit: () => void }
 
   const finished = pos >= queue.length;
   const progress = Math.min(1, doneCount / total);
+
+  const reported = useRef(false);
+  useEffect(() => {
+    if (!finished) {
+      reported.current = false;
+      return;
+    }
+    if (reported.current) return;
+    reported.current = true;
+    onFinish?.(firstTry, total);
+  }, [finished, firstTry, total, onFinish]);
 
   return (
     <div className="runner">
@@ -78,11 +100,11 @@ export function Runner({ set, onExit }: { set: ExerciseSet; onExit: () => void }
           </p>
           <div className="summary-actions">
             <button type="button" className="btn btn-secondary" onClick={onExit}>
-              Back to start
+              {exitLabel}
             </button>
             <button
               type="button"
-              className="btn btn-primary"
+              className={next ? 'btn btn-secondary' : 'btn btn-primary'}
               onClick={() => {
                 setQueue(set.exercises.map((ex, i) => ({ ex, key: `${i}-again`, retry: false })));
                 setPos(0);
@@ -92,6 +114,11 @@ export function Runner({ set, onExit }: { set: ExerciseSet; onExit: () => void }
             >
               Practice again
             </button>
+            {next && (
+              <button type="button" className="btn btn-primary" onClick={next.go}>
+                {next.label}
+              </button>
+            )}
           </div>
         </div>
       ) : (
