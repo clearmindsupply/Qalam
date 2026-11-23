@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Al-Kitaab Part One chapters 6 to 13: free time with verbal nouns and the dual, the superlative, the past tense with ما, the daily routine with ordinals, the comparative with أن and إذا, relative clauses with قال and يقول, the future with لن, and لم with أنّ and إنّ. The module now follows the whole of Part One.
+
 - Letters and sounds module: nine units in the letter order of Alif Baa (third edition), units 2 to 10, from the long vowels to alif maqṣūra and tanwīn, with the Eastern Arabic numerals. Each unit writes only letters taught so far, and has its own short conversation.
 - Al-Kitaab Part One module: chapters 1 to 5 with the textbook's topics and grammar in its order (nisba adjectives, pronouns and plurals, idafa, the present tense and لا, weather, هذا and هذه, the tens). Conversations, characters, and exercises are original.
 - Home screen with Course and Practice tabs. Course has a card that picks up at the first unfinished part. Practice has a button for each method (trace, copy, write from memory, listen and write, listen and answer, build a sentence, match pairs, build a word, free write with Claude), each drawing a random round from the whole course or one module, with a New round button.
@@ -19,6 +21,9 @@ All notable changes to this project are documented here. The format follows [Kee
 - Check word: after writing a word, check it on its own. It is spoken aloud, marked right or wrong, and a wrong word can be rewritten with one tap. Checking the whole sentence marks each word and names the ones to fix.
 
 ### Changed
+
+- Writing items are four words at most, so a sentence fits on one line of the pad. Longer sentences stay in the drag-and-drop exercises.
+- When a whole sentence is checked, each small mark goes first to the word whose written letters it sits over, which keeps dots near a word boundary with the right word.
 
 - In a word, each dot must sit near one of the model's dots, so a different word with the same number of dots no longer passes.
 - The top guide line now leaves room for the hamza on أ, which was being cut off in the model.

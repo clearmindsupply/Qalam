@@ -22,7 +22,8 @@ Settings and course progress are saved in Edge on this device.
 
 - Module 1, Letters and sounds: nine units that follow the letter order of the Alif Baa textbook (third edition), units 2 to 10, including the numerals, shadda, the definite article, alif maqṣūra, and tanwīn. Each unit only asks you to write letters already taught, which a unit test enforces.
 - Module 2, First conversations: five lessons (Greetings, Names, Do you speak Arabic?, Where are you from?, What's this?) in Modern Standard Arabic as it is spoken, without most final case endings.
-- Module 3, Al-Kitaab Part One: chapters 1 to 5, following the textbook's topics and grammar in its order: introductions and nisba adjectives, family with pronouns and plurals, the extended family with idafa, food with the present tense and لا, and weather with هذا and هذه and the tens.
+- Module 3, Al-Kitaab Part One: all 13 chapters, following the textbook's topics and grammar in its order: introductions and nisba adjectives; family with pronouns and plurals; the extended family with idafa; food with the present tense and لا; weather with هذا, هذه, and the tens; free time with verbal nouns and the dual; the superlative; the past tense with ما; the daily routine with ordinals; the comparative, أن with a verb, and إذا; relative clauses with قال and يقول; the future with لن; and لم with أنّ and إنّ.
+- Writing items are at most four words so they fit on one line of the pad; longer sentences appear in the drag-and-drop exercises.
 - The conversations, characters, sentences, and exercises are written for Qalam. Nothing is copied from the textbooks, which are the publisher's copyrighted material; the modules follow their sequence so the app lines up with a class that uses them.
 - Each lesson opens with its conversation between a man and a woman. Play it all, or one line at a time, in a man's and a woman's voice. Transliteration and English can be shown or hidden. The new words are listed with their vowelled spelling, and tapping one plays it.
 - Every writing item is a full sentence from the lesson's conversation, such as بخير شكرا or أنا من أمريكا.
@@ -147,7 +148,7 @@ Adding another writing system (Korean, Devanagari) means adding a `ScriptConfig`
 - Show me animates parts of the letter, not true stroke paths. Authored stroke-order data per letter would replace it.
 - Speech uses Edge's voices. The Arabic natural voices need an internet connection; offline speech needs an Arabic voice installed in Windows.
 - Free write needs an internet connection and a Claude API key. Everything else works offline.
-- Al-Kitaab chapters 6 to 13 are not written yet, and there is no spaced repetition yet.
+- Al-Kitaab Part Two is not written yet, and there is no spaced repetition yet.
 - A dot written far enough off its spot to rest on a neighboring letter can be read as part of that letter, and the dot count then comes up short. The reverse also happens: a short piece of a letter written with a separate pen stroke, away from the body, can be counted as a dot.
 - Sentences are written on one line. Longer sentences would need a second line on the pad.
 - The course teaches Modern Standard Arabic. Spoken dialects are not covered yet.

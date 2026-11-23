@@ -99,6 +99,15 @@ describe('course lessons', () => {
           if (ex.kind === 'write') expect(splitWords(ex.text).length, `${l.id} ${p.id} ${ex.text}`).toBeGreaterThanOrEqual(2);
   });
 
+  it('writing items fit on one line of the pad: four words at most', () => {
+    for (const l of ALL_LESSONS)
+      for (const p of PARTS)
+        for (const ex of l.parts[p.id])
+          if (ex.kind === 'write')
+            for (const t of [ex.text, ...(ex.answers ?? []).map((a) => a.text)])
+              expect(splitWords(t).length, `${l.id} ${p.id} ${t}`).toBeLessThanOrEqual(4);
+  });
+
   it('each written word has its own vowelled form, so checking a word can speak it', () => {
     for (const l of ALL_LESSONS)
       for (const p of PARTS)
