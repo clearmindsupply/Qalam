@@ -61,8 +61,39 @@ async function scoreAll(page: import('@playwright/test').Page, cases: Case[]) {
       });
       const r = q.scoreSentence({ strokes, text: c.target, layout: L, script: q.arabic, mode: c.mode, names: q.names, passScore: 60 });
       const words = r.words as { word: string; ok: boolean; result: { score: number; dots: { hint: string | null } | null } | null }[];
+      // Diagnostics for a failing word: where each small stroke sits relative to the model's dots.
+      const diag = words
+        .filter((w) => !w.ok && w.result)
+        .map((w) => {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          const ww = w as any;
+          const ref = q.getRefInfo(w.word, ww.layout, q.arabic);
+          const T = ww.result.refToInk;
+          const fs = ww.layout.fontSize;
+          const dots = ref.dots.map((d: { cx: number; cy: number; box: { x0: number; x1: number; y0: number; y1: number } }) => [
+            Math.round(d.cx),
+            Math.round(d.cy),
+            d.box.x1 - d.box.x0,
+            d.box.y1 - d.box.y0,
+          ]);
+          const small = strokes
+            .filter((st: { id: number }) => ww.strokeIds.includes(st.id))
+            .map((st: { id: number; points: { x: number; y: number }[] }) => {
+              const xs = st.points.map((p) => p.x),
+                ys = st.points.map((p) => p.y);
+              const cx = ((Math.min(...xs) + Math.max(...xs)) / 2 - T.tx) / T.s,
+                cy = ((Math.min(...ys) + Math.max(...ys)) / 2 - T.ty) / T.s;
+              const size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) / T.s / fs;
+              const near = Math.min(...ref.dots.map((d: { cx: number; cy: number }) => Math.hypot(d.cx - cx, d.cy - cy))) / fs;
+              return [st.id, st.points.length, Math.round(cx), Math.round(cy), size.toFixed(2), near.toFixed(2)];
+            })
+            .filter((x: unknown[]) => Number(x[4]) < 0.3);
+          return JSON.stringify({ word: w.word, fs: Math.round(fs), dots, small });
+        })
+        .join(' ');
       return {
         ...c,
+        diag,
         score: r.score as number,
         words: words.map((w) => `${w.word}:${w.result?.score ?? 'none'}`).join(' '),
         bad: words.filter((w) => !w.ok).map((w) => w.word),
@@ -78,7 +109,7 @@ test('every course sentence written correctly passes', async ({ page }) => {
     page,
     [...items].map(([t, mode]) => ({ drawn: t, target: t, mode })),
   );
-  for (const r of res) expect(r.score, `${r.mode} ${r.target} (${r.words}) ${r.dotHints}`).toBeGreaterThanOrEqual(60);
+  for (const r of res) expect(r.score, `${r.mode} ${r.target} (${r.words}) ${r.dotHints} ${r.diag}`).toBeGreaterThanOrEqual(60);
 });
 
 test('dots a little off their spot are not called misplaced', async ({ page }) => {
