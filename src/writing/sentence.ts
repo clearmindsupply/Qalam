@@ -1,0 +1,167 @@
+import { apply, bcx, bcy, bh, bw, IDENT, invert, type Sim } from '../core/geom';
+import { strokeBox, strokeLength, type Stroke } from '../ink/types';
+import type { ScriptConfig } from '../script/types';
+import { layoutLine, textWidth, type LineLayout } from './layout';
+import { getRefInfo, scoreWriting, type ScoreResult, type WriteMode } from './scorer';
+
+/**
+ * Sentence writing: the ink is split into words and each word is scored on its own, so the
+ * learner hears and sees which word is right and which needs another try.
+ */
+
+const PUNCT = /[،؛؟.!,?;:]/g;
+
+/** Words of a line of text, ignoring punctuation. */
+export const splitWords = (text: string) => text.replace(PUNCT, ' ').trim().split(/\s+/).filter(Boolean);
+
+export interface WordSlot {
+  /** The line layout with its centre moved onto this word */
+  layout: LineLayout;
+  x0: number;
+  x1: number;
+}
+
+/** Where each word of a line sits on the pad: same size and baseline, its own centre. */
+export function wordSlots(L: LineLayout, text: string, script: ScriptConfig): WordSlot[] {
+  const words = splitWords(text);
+  const line = words.join(' ');
+  const total = textWidth(line, script, L.fontSize);
+  const rtl = script.dir === 'rtl';
+  return words.map((w, k) => {
+    const before = k ? textWidth(`${words.slice(0, k).join(' ')} `, script, L.fontSize) : 0;
+    const width = textWidth(w, script, L.fontSize);
+    const start = rtl ? L.centerX + total / 2 - before : L.centerX - total / 2 + before;
+    const x0 = rtl ? start - width : start;
+    return { layout: { ...L, centerX: x0 + width / 2 }, x0, x1: x0 + width };
+  });
+}
+
+interface Common {
+  script: ScriptConfig;
+  mode: WriteMode;
+  names?: Record<string, string>;
+  passScore?: number;
+}
+
+export interface WordScore {
+  word: string;
+  index: number;
+  strokeIds: number[];
+  /** Null when nothing was written for this word */
+  result: ScoreResult | null;
+  /** Layout the word was scored against, for drawing its model */
+  layout: LineLayout;
+  ok: boolean;
+}
+
+/**
+ * Score one word. Trace keeps the word's place in the line; copy and recall find the best
+ * size and position, so a word can be written anywhere and at any size.
+ * `word` overrides the word at `index`, to try an alternative answer at the same place.
+ */
+export function scoreWord(
+  strokes: Stroke[],
+  words: string[],
+  index: number,
+  line: LineLayout,
+  text: string,
+  opt: Common,
+  word = words[index],
+): WordScore {
+  // Each word is drawn at the line's size and in its place in the line, like the model the
+  // learner sees. Copy and recall then search size and position from there.
+  const layout = words.length === 1 ? line : wordSlots(line, text, opt.script)[index].layout;
+  const result = strokes.length
+    ? scoreWriting({ strokes, text: word, layout, script: opt.script, mode: opt.mode, names: opt.names, passScore: opt.passScore })
+    : null;
+  const pass = opt.passScore ?? 60;
+  return { word, index, strokeIds: strokes.map((s) => s.id), result, layout, ok: !!result && result.score >= pass };
+}
+
+/**
+ * Give each stroke to a word, once the ink is lined up with the model. Body strokes go to
+ * the word they sit over. Dots and hamzas go to the word of the nearest model dot, since a
+ * dot over the first letter of a word can sit closer to the space than to its own word.
+ */
+export function groupByWord(strokes: Stroke[], words: string[], first: number, line: LineLayout, text: string, opt: Common): Stroke[][] {
+  const rest = words.slice(first);
+  if (rest.length <= 1) return [strokes];
+  let slots: WordSlot[];
+  let toRef: Sim = IDENT;
+  let ref;
+  if (opt.mode === 'trace') {
+    slots = wordSlots(line, text, opt.script).slice(first);
+    ref = getRefInfo(text, line, opt.script);
+  } else {
+    const restText = rest.join(' ');
+    const RL = layoutLine(line.w, line.h, restText, opt.script);
+    const fit = strokes.length ? scoreWriting({ strokes, text: restText, layout: RL, script: opt.script, mode: opt.mode }) : null;
+    if (fit) toRef = invert(fit.refToInk);
+    slots = wordSlots(RL, restText, opt.script);
+    ref = getRefInfo(restText, RL, opt.script);
+  }
+  const wordAt = (x: number) => {
+    let best = -1,
+      bestD = Infinity;
+    slots.forEach((sl, k) => {
+      const d = x < sl.x0 ? sl.x0 - x : x > sl.x1 ? x - sl.x1 : 0;
+      if (d < bestD) {
+        bestD = d;
+        best = k;
+      }
+    });
+    return best;
+  };
+  // Model dots that belong to the words being split, with the word each one belongs to.
+  const dots = ref.dots.map((c) => ({ x: c.cx, y: c.cy, k: wordAt(c.cx) })).filter((d) => d.k >= 0);
+  const em = ref.layout.fontSize;
+  const groups: Stroke[][] = rest.map(() => []);
+  for (const s of strokes) {
+    const b = strokeBox(s);
+    const [x, y] = apply(toRef, bcx(b), bcy(b));
+    const small = Math.max(bw(b), bh(b)) * toRef.s < 0.26 * em && strokeLength(s) * toRef.s < 0.5 * em;
+    let k = wordAt(x);
+    if (small && dots.length) {
+      const near = dots.reduce((a, d) => (Math.hypot(d.x - x, d.y - y) < Math.hypot(a.x - x, a.y - y) ? d : a));
+      if (Math.hypot(near.x - x, near.y - y) < 0.6 * em) k = near.k;
+    }
+    groups[Math.max(0, k)].push(s);
+  }
+  return groups;
+}
+
+export interface SentenceScore {
+  text: string;
+  words: WordScore[];
+  score: number;
+  passed: boolean;
+}
+
+/**
+ * Score a whole line. Words the learner already checked one by one keep their strokes;
+ * the rest of the ink is split among the remaining words by position.
+ */
+export function scoreSentence(
+  inp: Common & { strokes: Stroke[]; text: string; layout: LineLayout; checked?: number[][] },
+): SentenceScore | null {
+  const strokes = inp.strokes.filter((s) => s.points.length);
+  if (!strokes.length) return null;
+  const words = splitWords(inp.text);
+  const byId = new Map(strokes.map((s) => [s.id, s]));
+  const fixed = (inp.checked ?? []).slice(0, words.length).map((ids) => ids.map((id) => byId.get(id)).filter((s): s is Stroke => !!s));
+  const used = new Set(fixed.flat().map((s) => s.id));
+  const rest = strokes.filter((s) => !used.has(s.id));
+  const groups = fixed.slice();
+  if (groups.length < words.length) groups.push(...groupByWord(rest, words, groups.length, inp.layout, inp.text, inp));
+  else if (rest.length) groups[groups.length - 1] = [...groups[groups.length - 1], ...rest];
+
+  const scored = words.map((_, k) => scoreWord(groups[k] ?? [], words, k, inp.layout, inp.text, inp));
+  const pass = inp.passScore ?? 60;
+  // Longer words count for more of the line's score.
+  const weight = (w: string) => [...w].length;
+  const total = words.reduce((a, w) => a + weight(w), 0) || 1;
+  let score = Math.round(scored.reduce((a, s) => a + (s.result?.score ?? 0) * weight(s.word), 0) / total);
+  const passed = scored.every((s) => s.ok);
+  if (!passed) score = Math.min(score, pass - 1);
+  return { text: inp.text, words: scored, score, passed };
+}

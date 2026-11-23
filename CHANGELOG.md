@@ -10,10 +10,13 @@ All notable changes to this project are documented here. The format follows [Kee
 - Lesson page with the conversation played line by line in a man's and a woman's voice, transliteration and English you can hide, and the new words with audio.
 - Listen and write exercises: the Arabic plays when the item opens, with Play and Slow buttons, and what was said and what it means are shown after checking. Some items accept more than one correct answer.
 - Course progress saved in the browser, shown on each lesson and on the home screen, and a button to move on to the next part or lesson.
+- Sentence writing: every writing item in the course is now a full sentence. A row of word chips above the pad shows each word's status.
+- Check word: after writing a word, check it on its own. It is spoken aloud, marked right or wrong, and a wrong word can be rewritten with one tap. Checking the whole sentence marks each word and names the ones to fix.
 
 ### Changed
 
 - In a word, each dot must sit near one of the model's dots, so a different word with the same number of dots no longer passes.
+- The top guide line now leaves room for the hamza on أ, which was being cut off in the model.
 - The home screen leads with the course; the sample sets move under Practice the mechanics.
 
 ## [0.1.0] - 2026-11-23

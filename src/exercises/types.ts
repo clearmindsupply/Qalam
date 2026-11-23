@@ -6,7 +6,7 @@ export type Lang = 'ar' | 'en';
 export interface WriteExercise {
   kind: 'write';
   mode: WriteMode;
-  /** What the learner must write */
+  /** What the learner must write: a letter, a word, or a sentence (words split on spaces, no punctuation) */
   text: string;
   /** Instruction shown above the pad */
   prompt: string;
@@ -16,8 +16,8 @@ export interface WriteExercise {
   title?: string;
   /** Listen-and-write: vowelled Arabic played when the exercise opens. The prompt then hides the written form. */
   audio?: string;
-  /** Other written answers that also count as correct */
-  answers?: string[];
+  /** Other written answers that also count as correct, with vowelled forms for speech */
+  answers?: { text: string; say?: string }[];
   /** Shown after checking: what was said and what it means */
   reveal?: { ar: string; en: string };
 }

@@ -11,6 +11,8 @@ export interface InkPadHandle {
   reset(): void;
   undo(): void;
   redo(): void;
+  /** Remove these strokes, with an undo record (like the eraser) */
+  removeStrokes(ids: number[]): void;
   size(): { w: number; h: number };
   overlay(): CanvasRenderingContext2D | null;
   clearOverlay(): void;
@@ -337,6 +339,15 @@ export const InkPad = forwardRef<InkPadHandle, InkPadProps>(function InkPad(prop
         else if (a.type === 'erase') strokes.current = strokes.current.filter((s) => !a.removed.some((r) => r.stroke === s));
         else strokes.current = [];
         undoStack.current.push(a);
+        redrawDry();
+        notify();
+      },
+      removeStrokes: (ids: number[]) => {
+        const removed = strokes.current.map((stroke, index) => ({ stroke, index })).filter((r) => ids.includes(r.stroke.id));
+        if (!removed.length) return;
+        undoStack.current.push({ type: 'erase', removed });
+        strokes.current = strokes.current.filter((s) => !ids.includes(s.id));
+        redoStack.current = [];
         redrawDry();
         notify();
       },

@@ -1887,3 +1887,122 @@ input[role='switch']:checked::before {
     display: none;
   }
 }
+
+/* sentence writing: one chip per word, checked one at a time */
+
+.write-body.has-words {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+
+.word-row {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  min-height: 52px;
+}
+
+.word-strip {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wslot {
+  display: flex;
+}
+
+.wslot-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 2px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--tile-edge);
+  background: #fff;
+  font-size: 26px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.wslot-blank {
+  display: block;
+  width: 72px;
+  height: 48px;
+  border-radius: 12px;
+  border: 2px dashed var(--tile-edge);
+}
+
+.wslot-mark {
+  display: inline-grid;
+  place-items: center;
+}
+
+.wslot-mark svg {
+  width: 18px;
+  height: 18px;
+}
+
+.wslot.is-current .wslot-btn,
+.wslot.is-current .wslot-blank {
+  border-color: var(--saffron);
+  border-style: solid;
+  background: var(--saffron-bg);
+}
+
+.wslot.is-todo .wslot-btn {
+  color: var(--ink-3);
+}
+
+.wslot.is-ok .wslot-btn {
+  border-color: #9fd0b2;
+  background: var(--green-bg);
+  color: var(--green);
+}
+
+.wslot.is-bad .wslot-btn {
+  border-color: #efb3a9;
+  background: var(--red-bg);
+  color: var(--red);
+}
+
+.word-note {
+  margin: 0;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.word-note bdi {
+  font-size: 1.45em;
+  line-height: 1.2;
+}
+
+.word-note.is-ok {
+  color: var(--green);
+  font-weight: 600;
+}
+
+.word-note.is-bad {
+  color: var(--red);
+}
+
+.word-rewrite {
+  min-height: 40px;
+  padding: 6px 12px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.tool-word:not(:disabled) {
+  border-color: var(--ink);
+  font-weight: 600;
+}

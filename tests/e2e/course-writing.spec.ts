@@ -3,15 +3,17 @@ import { ALL_LESSONS } from '../../src/course';
 import { open } from './helpers';
 
 /**
- * Every word and phrase the course asks learners to write must be scoreable: written from
- * the font's own skeleton with a little wobble it passes, and a different course word fails.
+ * Every sentence the course asks learners to write must be scoreable: written from the
+ * font's own skeleton with a little wobble it passes, word by word, and a sentence with a
+ * different word in it fails on that word.
  */
 
 const items = new Map<string, 'trace' | 'copy' | 'recall'>();
 for (const l of ALL_LESSONS)
   for (const exs of Object.values(l.parts))
     for (const ex of exs)
-      if (ex.kind === 'write') for (const t of [ex.text, ...(ex.answers ?? [])]) if (!items.has(t)) items.set(t, ex.mode);
+      if (ex.kind === 'write')
+        for (const t of [ex.text, ...(ex.answers ?? []).map((a) => a.text)]) if (!items.has(t)) items.set(t, ex.mode);
 
 interface Case {
   drawn: string;
@@ -34,9 +36,24 @@ async function scoreAll(page: import('@playwright/test').Page, cases: Case[]) {
       // Learners write at their own size, and copy and recall scoring ignores size, so draw
       // those larger than the pad: at pad size the font's dots in long phrases can touch and
       // thin into one blob, which no pen would produce.
-      const src = c.mode === 'trace' ? q.skeletonStrokes(c.drawn, W, H) : q.skeletonStrokes(c.drawn, 1700, 600);
+      // Font renderers differ in when a dot touches its letter at a given size, so pick a
+      // drawing size where the model shows as many dots as it does on the pad: the synthetic
+      // writer should write every dot, as a person does.
+      const dotsAt = (w: number, h: number) => q.getRefInfo(c.drawn, q.layoutLine(w, h, c.drawn, q.arabic), q.arabic).dotCount;
+      const want = dotsAt(W, H);
+      const size =
+        c.mode === 'trace'
+          ? [W, H]
+          : ([
+              [2400, 840],
+              [1700, 600],
+              [W, H],
+            ].find(([w, h]) => dotsAt(w, h) === want) ?? [W, H]);
+      const src = q.skeletonStrokes(c.drawn, size[0], size[1]);
       const L = q.layoutLine(W, H, c.target, q.arabic);
       const em = src.layout.fontSize;
+      // The wobble is in model pixels, so scale it with the drawing size.
+      const k = c.mode === 'trace' ? 1 : size[0] / 1700;
       const strokes = src.parts.map((pp: { x: number; y: number }[], i: number) => {
         const dot = pp.length <= 25;
         // Dots above move further up and dots below further down, so a moved dot never lands on a letter.
@@ -48,41 +65,79 @@ async function scoreAll(page: import('@playwright/test').Page, cases: Case[]) {
           points: pp
             .filter((_, j) => j % 2 === 0)
             .map((p, j) => ({
-              x: p.x + sx + 6 * Math.sin(p.y / 23) + (rnd() - 0.5) * 3,
-              y: p.y + sy + 6 * Math.sin(p.x / 31) + (rnd() - 0.5) * 3,
+              x: p.x + sx + k * (6 * Math.sin(p.y / (23 * k)) + (rnd() - 0.5) * 3),
+              y: p.y + sy + k * (6 * Math.sin(p.x / (31 * k)) + (rnd() - 0.5) * 3),
               p: 0.5,
               t: j,
             })),
         };
       });
-      const r = q.scoreWriting({ strokes, text: c.target, layout: L, script: q.arabic, mode: c.mode, names: q.names, passScore: 60 });
-      return { ...c, score: r.score as number, dots: r.dots as { hint: string | null } | null };
+      const r = q.scoreSentence({ strokes, text: c.target, layout: L, script: q.arabic, mode: c.mode, names: q.names, passScore: 60 });
+      const words = r.words as { word: string; ok: boolean; result: { score: number; dots: { hint: string | null } | null } | null }[];
+      // Diagnostics for a failing word: where each small stroke sits relative to the model's dots.
+      const diag = words
+        .filter((w) => !w.ok && w.result)
+        .map((w) => {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          const ww = w as any;
+          const ref = q.getRefInfo(w.word, ww.layout, q.arabic);
+          const T = ww.result.refToInk;
+          const fs = ww.layout.fontSize;
+          const dots = ref.dots.map((d: { cx: number; cy: number; box: { x0: number; x1: number; y0: number; y1: number } }) => [
+            Math.round(d.cx),
+            Math.round(d.cy),
+            d.box.x1 - d.box.x0,
+            d.box.y1 - d.box.y0,
+          ]);
+          const small = strokes
+            .filter((st: { id: number }) => ww.strokeIds.includes(st.id))
+            .map((st: { id: number; points: { x: number; y: number }[] }) => {
+              const xs = st.points.map((p) => p.x),
+                ys = st.points.map((p) => p.y);
+              const cx = ((Math.min(...xs) + Math.max(...xs)) / 2 - T.tx) / T.s,
+                cy = ((Math.min(...ys) + Math.max(...ys)) / 2 - T.ty) / T.s;
+              const size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) / T.s / fs;
+              const near = Math.min(...ref.dots.map((d: { cx: number; cy: number }) => Math.hypot(d.cx - cx, d.cy - cy))) / fs;
+              return [st.id, st.points.length, Math.round(cx), Math.round(cy), size.toFixed(2), near.toFixed(2)];
+            })
+            .filter((x: unknown[]) => Number(x[4]) < 0.3);
+          return JSON.stringify({ word: w.word, fs: Math.round(fs), dots, small });
+        })
+        .join(' ');
+      return {
+        ...c,
+        diag,
+        score: r.score as number,
+        words: words.map((w) => `${w.word}:${w.result?.score ?? 'none'}`).join(' '),
+        bad: words.filter((w) => !w.ok).map((w) => w.word),
+        dotHints: words.map((w) => w.result?.dots?.hint ?? '').join(' '),
+      };
     });
   }, cases);
 }
 
-test('every course word written correctly passes', async ({ page }) => {
+test('every course sentence written correctly passes', async ({ page }) => {
   await open(page);
   const res = await scoreAll(
     page,
     [...items].map(([t, mode]) => ({ drawn: t, target: t, mode })),
   );
-  for (const r of res) expect(r.score, `${r.mode} ${r.target} ${JSON.stringify(r.dots)}`).toBeGreaterThanOrEqual(60);
+  for (const r of res) expect(r.score, `${r.mode} ${r.target} (${r.words}) ${r.dotHints} ${r.diag}`).toBeGreaterThanOrEqual(60);
 });
 
 test('dots a little off their spot are not called misplaced', async ({ page }) => {
   await open(page);
-  const words = ['بيت', 'كتاب', 'شكرا', 'بخير', 'قليلا', 'عفوا', 'الإنجليزية', 'أنا من مصر'];
+  const words = ['بيت', 'كتاب', 'شكرا', 'بخير', 'قليلا', 'عفوا', 'الإنجليزية', 'أنا من مصر', 'هل هذا بيت'];
   const res = await scoreAll(
     page,
     words.flatMap((t) => [0.2, -0.2].map((dx) => ({ drawn: t, target: t, mode: 'copy', dotShift: [dx, 0.1] as [number, number] }))),
   );
   // A dot nudged onto a neighbouring letter can still read as part of that letter, which the
   // dot count handles; the placement check itself must allow this much drift.
-  for (const r of res) expect(r.dots?.hint ?? '', `${r.target} dots moved ${r.dotShift}`).not.toMatch(/not where the model/);
+  for (const r of res) expect(r.dotHints, `${r.target} dots moved ${r.dotShift}`).not.toMatch(/not where the model/);
 });
 
-test('writing a different course word does not pass', async ({ page }) => {
+test('a different word does not pass', async ({ page }) => {
   await open(page);
   const pairs: [string, string][] = [
     ['قلم', 'كتاب'],
@@ -100,5 +155,23 @@ test('writing a different course word does not pass', async ({ page }) => {
       { drawn: b, target: a, mode: 'recall' },
     ]),
   );
-  for (const r of res) expect(r.score, `${r.drawn} for ${r.target}`).toBeLessThan(60);
+  for (const r of res) expect(r.score, `${r.drawn} for ${r.target} (${r.words}) ${r.dotHints}`).toBeLessThan(60);
+});
+
+test('one wrong word in a sentence fails that word and only that word', async ({ page }) => {
+  await open(page);
+  const cases: [string, string, string][] = [
+    ['هذا كتاب', 'هذا قلم', 'قلم'],
+    ['أنا من أمريكا', 'أنا من مصر', 'مصر'],
+    ['بخير شكرا', 'عفوا شكرا', 'عفوا'],
+    ['نعم هذا باب', 'نعم هذا بيت', 'بيت'],
+  ];
+  const res = await scoreAll(
+    page,
+    cases.map(([drawn, target]) => ({ drawn, target, mode: 'copy' })),
+  );
+  res.forEach((r, i) => {
+    expect(r.score, `${r.drawn} for ${r.target} (${r.words})`).toBeLessThan(60);
+    expect(r.bad, `${r.drawn} for ${r.target} (${r.words})`).toEqual([cases[i][2]]);
+  });
 });

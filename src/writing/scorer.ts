@@ -1,5 +1,5 @@
 import { apply, bcx, bcy, bdiag, bh, bw, compose, IDENT, invert, union, unionAll, type Box, type Sim } from '../core/geom';
-import { strokeBox, strokeLength, strokesBox, type Stroke } from '../ink/types';
+import { strokeBox, strokeLength, strokesBox, type InkPoint, type Stroke } from '../ink/types';
 import type { ScriptConfig } from '../script/types';
 import { drawText, layoutLine, type LineLayout } from './layout';
 import { components, distanceTransform, makeCanvas, readBitmap, thin, type Bitmap, type Comp } from './raster';
@@ -49,10 +49,39 @@ export interface RefInfo {
   mainBox: Box;
   /** Area-weighted vertical centre of the letter body */
   massY: number;
+  /** Number of dots in the model. Can be more than dots.length when the font draws two dots touching. */
+  dotCount: number;
 }
 
 const N = 80;
 const refCache = new Map<string, RefInfo>();
+const dotAreaCache = new Map<string, number>();
+
+/** Area of one dot in this font at this size, measured from the dot of ب. */
+export function singleDotArea(L: LineLayout, script: ScriptConfig): number {
+  const key = `${script.id}|${Math.round(L.fontSize)}`;
+  const hit = dotAreaCache.get(key);
+  if (hit) return hit;
+  const side = Math.ceil(L.fontSize * 1.6);
+  const { ctx } = makeCanvas(side, side);
+  ctx.fillStyle = '#000';
+  drawText(ctx, 'ب', { ...L, w: side, h: side, centerX: side / 2, baseline: side * 0.55 }, script);
+  const { comps } = components(readBitmap(ctx));
+  const solid = comps.filter((c) => c.area > 3).sort((a, b) => a.area - b.area);
+  const area = solid.length > 1 ? solid[0].area : Math.max(1, (0.09 * L.fontSize) ** 2);
+  dotAreaCache.set(key, area);
+  return area;
+}
+
+/**
+ * How many dots one dot-sized piece of the model stands for. At some sizes the font's two
+ * dots touch and render as one piece (wide), and three dots as one larger piece.
+ */
+export function dotsIn(c: Comp, unit: number) {
+  if (bw(c.box) > 1.6 * bh(c.box)) return 2;
+  if (c.area > 2.4 * unit) return 3;
+  return 1;
+}
 
 export function getRefInfo(text: string, L: LineLayout, script: ScriptConfig): RefInfo {
   const key = `${script.id}|${text}|${L.w}x${L.h}|${L.fontSize.toFixed(3)}|${L.centerX.toFixed(1)}`;
@@ -76,8 +105,10 @@ export function getRefInfo(text: string, L: LineLayout, script: ScriptConfig): R
   const box = unionAll(solid.map((c) => c.box)) ?? mainBox;
   const totalA = main.reduce((a, c) => a + c.area, 0) || 1;
   const massY = main.reduce((a, c) => a + c.cy * c.area, 0) / totalA;
+  const unit = dots.length ? singleDotArea(L, script) : 1;
+  const dotCount = dots.reduce((a, c) => a + dotsIn(c, unit), 0);
   if (refCache.size > 200) refCache.clear();
-  const info: RefInfo = { text, layout: L, w: bm.w, h: bm.h, labels, box, main, dots, mainBox, massY };
+  const info: RefInfo = { text, layout: L, w: bm.w, h: bm.h, labels, box, main, dots, mainBox, massY, dotCount };
   refCache.set(key, info);
   return info;
 }
@@ -200,9 +231,10 @@ function fitFree(strokes: Stroke[], inkBox: Box, ref: RefInfo, G: Sim, rg: RefGr
 /**
  * Decides which strokes are dots. A short stroke counts as a dot unless it lies on the
  * model's body once the ink is lined up with the model: then it is a piece of the letter
- * written with a pen lift (for example the teeth of س written separately).
+ * written with a pen lift (for example the teeth of س written separately). A tiny mark is
+ * a touch-up only when it also sits on the learner's own writing.
  */
-function dotClassifier(ref: RefInfo, T: Sim) {
+function dotClassifier(ref: RefInfo, T: Sim, strokes: Stroke[]) {
   const E = ref.layout.fontSize / T.s; // one em in ink coordinates
   const mainIds = new Set(ref.main.map((c) => c.id));
   const r = Math.max(2, Math.round(0.05 * ref.layout.fontSize));
@@ -228,14 +260,43 @@ function dotClassifier(ref: RefInfo, T: Sim) {
     }
     return on >= share * n;
   };
+  const segDist = (px: number, py: number, a: InkPoint, b: InkPoint) => {
+    const dx = b.x - a.x,
+      dy = b.y - a.y;
+    const l2 = dx * dx + dy * dy;
+    const t = l2 ? Math.max(0, Math.min(1, ((px - a.x) * dx + (py - a.y) * dy) / l2)) : 0;
+    return Math.hypot(px - (a.x + t * dx), py - (a.y + t * dy));
+  };
+  /** Does this mark rest on the learner's own longer strokes? */
+  const onOwnInk = (s: Stroke) => {
+    const others = strokes.filter((o) => o !== s && strokeLength(o) >= 0.12 * E);
+    const tol = 0.04 * E;
+    const step = Math.max(1, Math.floor(s.points.length / 12));
+    let on = 0,
+      n = 0;
+    for (let i = 0; i < s.points.length; i += step) {
+      const p = s.points[i];
+      n++;
+      if (others.some((o) => o.points.some((q, j) => segDist(p.x, p.y, o.points[Math.max(0, j - 1)], q) <= tol))) on++;
+    }
+    return n > 0 && on >= 0.85 * n;
+  };
+  // A tiny mark right where the model has a dot is that dot, even when it touches the letter.
+  const atModelDot = (s: Stroke) => {
+    const b = strokeBox(s);
+    const [x, y] = apply(T, bcx(b), bcy(b));
+    return ref.dots.some((c) => Math.hypot(c.cx - x, c.cy - y) <= 0.1 * ref.layout.fontSize);
+  };
   return {
     E,
     isDot(s: Stroke) {
       const b = strokeBox(s);
       const len = strokeLength(s);
       if (Math.max(bw(b), bh(b)) >= 0.26 * E || len >= 0.5 * E) return false;
-      // Longer short strokes on the body are pieces of it; tiny ones only if they sit squarely on it (touch-ups).
-      return len >= 0.12 * E ? !onBody(s, r, 0.6) : !onBody(s, Math.max(1, r >> 1), 0.85);
+      // Longer short strokes on the body are pieces of it. Tiny ones are touch-ups only if they
+      // sit squarely on the model's body and on the learner's own strokes, away from any model dot.
+      if (len >= 0.12 * E) return !onBody(s, r, 0.6);
+      return !(onBody(s, Math.max(1, r >> 1), 0.85) && onOwnInk(s)) || atModelDot(s);
     },
   };
 }
@@ -276,9 +337,9 @@ const SIDE_WORD: Record<Side, string> = { above: 'above', below: 'below', inside
 const dotsWord = (n: number) => (n === 1 ? 'dot' : 'dots');
 
 function checkDots(strokes: Stroke[], ref: RefInfo, T: Sim, single: boolean): DotCheck {
-  const { E, isDot } = dotClassifier(ref, T);
+  const { E, isDot } = dotClassifier(ref, T, strokes);
   const dotStrokes = strokes.filter(isDot);
-  const expected = ref.dots.length;
+  const expected = ref.dotCount;
   let lo = 0,
     hi = 0;
   dotStrokes.forEach((s) => {
@@ -406,7 +467,7 @@ export function scoreWriting(inp: ScoreInput): ScoreResult | null {
   if (dots?.hint && !confusedWith) hints.push(dots.hint);
 
   // Stroke direction and order.
-  const { isDot } = dotClassifier(fit.ref, fit.T);
+  const { isDot } = dotClassifier(fit.ref, fit.T, strokes);
   const mains = strokes.filter((s) => !isDot(s));
   if (mains.length) {
     const longest = mains.reduce((a, b) => (strokeLength(b) > strokeLength(a) ? b : a));
