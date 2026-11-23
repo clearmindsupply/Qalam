@@ -36,11 +36,24 @@ async function scoreAll(page: import('@playwright/test').Page, cases: Case[]) {
       // Learners write at their own size, and copy and recall scoring ignores size, so draw
       // those larger than the pad: at pad size the font's dots in long phrases can touch and
       // thin into one blob, which no pen would produce.
-      const src = c.mode === 'trace' ? q.skeletonStrokes(c.drawn, W, H) : q.skeletonStrokes(c.drawn, 2400, 840);
+      // Font renderers differ in when a dot touches its letter at a given size, so pick a
+      // drawing size where the model shows as many dots as it does on the pad: the synthetic
+      // writer should write every dot, as a person does.
+      const dotsAt = (w: number, h: number) => q.getRefInfo(c.drawn, q.layoutLine(w, h, c.drawn, q.arabic), q.arabic).dotCount;
+      const want = dotsAt(W, H);
+      const size =
+        c.mode === 'trace'
+          ? [W, H]
+          : ([
+              [2400, 840],
+              [1700, 600],
+              [W, H],
+            ].find(([w, h]) => dotsAt(w, h) === want) ?? [W, H]);
+      const src = q.skeletonStrokes(c.drawn, size[0], size[1]);
       const L = q.layoutLine(W, H, c.target, q.arabic);
       const em = src.layout.fontSize;
       // The wobble is in model pixels, so scale it with the drawing size.
-      const k = c.mode === 'trace' ? 1 : 1.4;
+      const k = c.mode === 'trace' ? 1 : size[0] / 1700;
       const strokes = src.parts.map((pp: { x: number; y: number }[], i: number) => {
         const dot = pp.length <= 25;
         // Dots above move further up and dots below further down, so a moved dot never lands on a letter.
