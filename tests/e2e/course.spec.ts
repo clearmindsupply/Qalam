@@ -1,6 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { FAKE_SPEECH, open, penSession, spoken, utterances, writeOnPad } from './helpers';
 
+// Writing a sentence with the simulated pen takes a while, more so with tests running in parallel.
+test.describe.configure({ timeout: 90_000 });
+
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(FAKE_SPEECH);
 });
@@ -155,7 +158,6 @@ test('listen and answer accepts any of the listed answers', async ({ page }) => 
 });
 
 test('check each word as you go: it is spoken, marked, and a wrong one can be rewritten', async ({ page }) => {
-  test.setTimeout(90_000);
   await open(page, 'course/m1-l1/written');
   await page.getByRole('button', { name: 'Skip' }).click();
   await expect(page.locator('.model-card')).toHaveText('وعليكم السلام');

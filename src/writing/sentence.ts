@@ -2,7 +2,7 @@ import { apply, bcx, bcy, bh, bw, IDENT, invert, type Sim } from '../core/geom';
 import { strokeBox, strokeLength, type Stroke } from '../ink/types';
 import type { ScriptConfig } from '../script/types';
 import { layoutLine, textWidth, type LineLayout } from './layout';
-import { getRefInfo, scoreWriting, type ScoreResult, type WriteMode } from './scorer';
+import { dotsIn, getRefInfo, scoreWriting, singleDotArea, type ScoreResult, type WriteMode } from './scorer';
 
 /**
  * Sentence writing: the ink is split into words and each word is scored on its own, so the
@@ -113,20 +113,42 @@ export function groupByWord(strokes: Stroke[], words: string[], first: number, l
     return best;
   };
   // Model dots that belong to the words being split, with the word each one belongs to.
-  const dots = ref.dots.map((c) => ({ x: c.cx, y: c.cy, k: wordAt(c.cx) })).filter((d) => d.k >= 0);
+  // A piece where the font drew dots touching stands for several dots.
+  const unit = ref.dots.length ? singleDotArea(ref.layout, opt.script) : 1;
+  const dots = ref.dots.map((c) => ({ x: c.cx, y: c.cy, k: wordAt(c.cx), room: dotsIn(c, unit) })).filter((d) => d.k >= 0);
   const em = ref.layout.fontSize;
   const groups: Stroke[][] = rest.map(() => []);
+  const small: { s: Stroke; x: number; y: number }[] = [];
   for (const s of strokes) {
     const b = strokeBox(s);
     const [x, y] = apply(toRef, bcx(b), bcy(b));
-    const small = Math.max(bw(b), bh(b)) * toRef.s < 0.26 * em && strokeLength(s) * toRef.s < 0.5 * em;
-    let k = wordAt(x);
-    if (small && dots.length) {
-      const near = dots.reduce((a, d) => (Math.hypot(d.x - x, d.y - y) < Math.hypot(a.x - x, a.y - y) ? d : a));
-      if (Math.hypot(near.x - x, near.y - y) < 0.6 * em) k = near.k;
-    }
-    groups[Math.max(0, k)].push(s);
+    if (Math.max(bw(b), bh(b)) * toRef.s < 0.26 * em && strokeLength(s) * toRef.s < 0.5 * em) small.push({ s, x, y });
+    else groups[Math.max(0, wordAt(x))].push(s);
   }
+  // Pair written dots with model dots closest first, so each model dot takes one written
+  // dot (or as many as it stands for) and a neighbour's dot is not pulled into the wrong word.
+  const pairs = small
+    .flatMap((m, i) => dots.map((d, j) => ({ i, j, dist: Math.hypot(d.x - m.x, d.y - m.y) })))
+    .filter((p) => p.dist < 0.6 * em)
+    .sort((a, b) => a.dist - b.dist);
+  const placed = new Set<number>();
+  const room = dots.map((d) => d.room);
+  for (const p of pairs) {
+    if (placed.has(p.i) || room[p.j] <= 0) continue;
+    placed.add(p.i);
+    room[p.j]--;
+    groups[dots[p.j].k].push(small[p.i].s);
+  }
+  // Extra marks: the nearest model dot's word, or the word they sit over.
+  small.forEach((m, i) => {
+    if (placed.has(i)) return;
+    const near = dots.length ? dots.reduce((a, d) => (Math.hypot(d.x - m.x, d.y - m.y) < Math.hypot(a.x - m.x, a.y - m.y) ? d : a)) : null;
+    const k = near && Math.hypot(near.x - m.x, near.y - m.y) < 0.6 * em ? near.k : wordAt(m.x);
+    groups[Math.max(0, k)].push(m.s);
+  });
+  // Keep each word's strokes in writing order.
+  const order = new Map(strokes.map((s, i) => [s, i]));
+  for (const g of groups) g.sort((a, b) => order.get(a)! - order.get(b)!);
   return groups;
 }
 
