@@ -1,1 +1,106 @@
 # Qalam
+
+Pen-first language learning, starting with Arabic. This first build covers the two core mechanics: handwriting on a scored writing pad, and Duolingo-style drag-and-drop exercises. The letters and words in it are samples for testing those mechanics. Course content comes next.
+
+## Open it on the Surface
+
+Double-click `Open Qalam.cmd`. It opens `dist/index.html` in its own Edge window, with no install and no internet needed. To keep it handy, right-click the file, choose Show more options, then Send to, then Desktop (create shortcut).
+
+Start with **Pen check** to confirm the pen is coming through: it shows pointer type, pressure, tilt, the eraser end, and sample rate.
+
+Settings are saved. Progress is not saved yet.
+
+## What works
+
+**Writing pad**
+- Pressure-sensitive ink with two styles: a round pen and a chisel "qalam" nib held at an angle like a reed pen.
+- Palm rejection: once the pen has touched a pad, finger and palm touches are ignored. A palm that lands just before the pen is dropped when the pen arrives.
+- The pen's eraser end and barrel button erase whole strokes. Undo and redo with the toolbar or Ctrl+Z and Ctrl+Y.
+- Edge's low-latency ink (Delegated Ink Trails) draws the newest ink ahead of the app. Turn it off in Settings if it ever leaves stray trails.
+- Notebook guides: ascender and descender lines, the body line, a solid baseline, and the margin on the right as in Arabic notebooks.
+
+**Writing exercises**
+- Trace: write over a faint model.
+- Copy: the model sits beside the pad.
+- Write from memory: a prompt and audio, no model.
+- Show me: animates the model part by part in writing order (right to left, tall strokes top to bottom, dots last) with a pen tip riding the edge.
+
+**Handwriting scoring** (`src/writing/scorer.ts`)
+- The model is rendered from the bundled Noto Naskh Arabic font and compared with the ink on an 80 by 80 grid. Precision asks whether the ink stays on the letter, recall asks whether every part of the letter is covered, and an economy check stops scribbling from scoring well.
+- Copy and memory modes search scale and position, so size and placement do not matter. Trace mode keeps position.
+- Dots get their own check: count and side (above, below, inside the curve). A dash counts as two dots and a caret as three, the way people actually write them. Wrong dots cannot pass, because in Arabic they make a different letter.
+- Look-alike letters: if the ink fits ب, ت, or ث better than the target, the feedback says so.
+- Hints for writing a stroke left to right and for adding dots before the body.
+- After checking, the model appears in green over the ink and parts that were missed are marked in red.
+
+**Drag and drop** (`src/dnd/`)
+- Built on pointer events, so it works the same with the pen, a finger, and a mouse. HTML5 drag-and-drop is avoided because it does not fire for pen or touch.
+- Every tile also works by tapping, and by Enter or Space from the keyboard.
+- Tiles glide to their new place (FLIP animation) and a gap opens where a dragged tile will land.
+- Exercises: build a sentence from word tiles (right to left for Arabic answers, left to right for English), match pairs, and build a word from letter tiles. In the last one the line above the slots shows the letters joining as they are placed, which teaches the connected forms.
+
+**Free write with Claude** (`src/ai/`, `src/screens/FreeWrite.tsx`)
+- Write anything on a ruled page and tap Check with Claude. The app sends a clean picture of the ink to the Claude API and gets back what Claude read (mistakes included), the corrected text, an English translation, and each mistake as a numbered box on the page. Tap an item in the list to highlight its box.
+- Mistakes cover handwriting (letter shape, dots, joining, size, baseline, spacing) and language (spelling, grammar, word choice).
+- Optional "what you meant to write" field helps Claude tell a handwriting slip from a language mistake.
+- It learns what you keep getting wrong: every check updates a local tally of recurring patterns (for example "dots on ت"). The top patterns go along with the next check, and Claude reports whether each one improved. "Practice these" turns flagged letters and words into a copy and recall set on the regular writing pad.
+- Uses structured JSON output, and the image is sized to Claude's own resize rule so its boxes land exactly on your ink.
+
+**Voice**
+- A single letter is read by its name (ب is read as باء), never as a bare character.
+- Words and sentences are read from fully vowelled text so the voice says them correctly. Sample items use `src/content/vocalized.ts`; Claude returns vowelled text for its corrections and practice words.
+- Every tile, card, and letter you choose is spoken in its own language. Transliteration such as "th" is not spoken. After you check an answer, the correct word or sentence is spoken.
+- The app prefers Edge's Saudi Arabic natural voice for MSA. Pick another in Settings.
+
+**Lesson runner**
+- Progress bar, Check bar with Enter as the main key, missed items come back once at the end, and a summary.
+
+## Set up Claude for free write
+
+1. Create an API key at platform.claude.com/settings/keys. API use is billed separately from a Claude subscription. Give the key an expiration and set a spend limit in the Console.
+2. In the app, open Settings, paste the key under "Claude (free write)", and tap Test connection.
+3. Sonnet 5.5 is the default model. Opus 5.5 reads messy pages more carefully at about twice the cost. A one-page check typically uses a few thousand tokens; the app shows the tokens and an estimated cost after each check.
+
+What leaves the device: only when you tap Check, a picture of your ink, your optional "meant to write" text, and the short list of recurring patterns, sent to api.anthropic.com. The key is stored in Edge on this device (turn off "Remember the key" to forget it when the window closes).
+
+The app calls the API straight from the browser with your own key, which is fine for a personal tool. A public release needs a small back end that holds the key and forwards requests, so users never see it.
+
+## Develop
+
+You need Node 20 or newer. On the Surface, install the Windows ARM64 build from nodejs.org, or work on the Pop!_OS machine.
+
+```
+npm install
+npm run dev      # http://localhost:5173 with live reload
+npm run build    # type-checks, then writes the single file dist/index.html
+```
+
+`Open Qalam.cmd` always opens whatever is in `dist/`, so run the build after changes.
+
+In the Edge dev console (F12), `window.__qalam` exposes `scoreWriting`, `layoutLine`, `getRefInfo`, and `skeletonStrokes` for tuning the scorer.
+
+## Layout
+
+```
+src/
+  core/        settings (saved in the browser), bundled font, geometry helpers
+  script/      ScriptConfig per writing system; arabic.ts is the only one so far
+  ink/         InkPad (pen input, palm rejection, eraser, undo) and stroke rendering
+  writing/     line layout and guides, the scorer, raster helpers, the Show me animation
+  dnd/         drag engine and FLIP animation hook
+  exercises/   WritingExercise, WordBank, MatchPairs, LetterBuilder, Runner, shared UI
+  content/     sample.ts: the test items (replace with real course content)
+  screens/     Home, Free write, Pen check, Settings
+  ai/          Claude API client, page image export, audit prompt and schema, writing profile, practice sets
+  audio/       speech rules (letter names, vowelled text), browser voices, sound effects
+```
+
+Adding another writing system (Korean, Devanagari) means adding a `ScriptConfig` with its font, guide-line characters, writing direction, and look-alike groups. The pad, scorer, and drag engine do not change.
+
+## Known limits
+
+- The scorer is calibrated on synthetic strokes. It needs real handwriting from the Surface pen to tune. The pass score can be changed in Settings meanwhile.
+- Show me animates parts of the letter, not true stroke paths. Authored stroke-order data per letter would replace it.
+- Speech uses Edge's voices. The Arabic natural voices need an internet connection; offline speech needs an Arabic voice installed in Windows.
+- Free write needs an internet connection and a Claude API key. Everything else works offline.
+- No saved progress, spaced repetition, or curriculum yet, by design for this stage.

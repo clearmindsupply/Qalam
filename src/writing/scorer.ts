@@ -1,0 +1,426 @@
+import { apply, bcx, bcy, bdiag, bh, bw, compose, IDENT, invert, union, unionAll, type Box, type Sim } from '../core/geom';
+import { strokeBox, strokeLength, strokesBox, type Stroke } from '../ink/types';
+import type { ScriptConfig } from '../script/types';
+import { drawText, layoutLine, type LineLayout } from './layout';
+import { components, distanceTransform, makeCanvas, readBitmap, thin, type Bitmap, type Comp } from './raster';
+
+/**
+ * Handwriting scorer.
+ *
+ * The target text is rendered from the bundled font and compared with the learner's ink on a
+ * small grid. Precision asks "is the ink on the letter?", recall asks "is every part of the
+ * letter covered?". Dots, look-alike letters, and stroke direction get their own checks because
+ * those are the mistakes that matter most in Arabic. Nothing here is Arabic-specific beyond
+ * what the ScriptConfig provides.
+ */
+
+export type WriteMode = 'trace' | 'copy' | 'recall';
+type Side = 'above' | 'below' | 'inside';
+
+export interface DotCheck {
+  expected: number;
+  got: number;
+  ok: boolean;
+  hint: string | null;
+}
+
+export interface ScoreResult {
+  score: number;
+  precision: number;
+  recall: number;
+  /** Maps the reference layout onto the learner's ink, for the feedback overlay */
+  refToInk: Sim;
+  /** Parts of the reference the ink did not cover, in pad coordinates */
+  missed: [number, number][];
+  hints: string[];
+  confusedWith: string | null;
+  dots: DotCheck | null;
+}
+
+export interface RefInfo {
+  text: string;
+  layout: LineLayout;
+  w: number;
+  h: number;
+  labels: Int32Array;
+  box: Box;
+  main: Comp[];
+  dots: Comp[];
+  mainBox: Box;
+  /** Area-weighted vertical centre of the letter body */
+  massY: number;
+}
+
+const N = 80;
+const refCache = new Map<string, RefInfo>();
+
+export function getRefInfo(text: string, L: LineLayout, script: ScriptConfig): RefInfo {
+  const key = `${script.id}|${text}|${L.w}x${L.h}|${L.fontSize.toFixed(3)}|${L.centerX.toFixed(1)}`;
+  const hit = refCache.get(key);
+  if (hit) return hit;
+  const { ctx } = makeCanvas(L.w, L.h);
+  ctx.fillStyle = '#000';
+  drawText(ctx, text, L, script);
+  const bm = readBitmap(ctx);
+  const { labels, comps } = components(bm);
+  const solid = comps.filter((c) => c.area > 3);
+  // Naskh dots are fat, so tell them apart by size relative to the font, not by area.
+  const isDot = (c: Comp) => {
+    const w = bw(c.box), h = bh(c.box);
+    return bdiag(c.box) < 0.24 * L.fontSize && Math.max(w, h) < 2.5 * Math.max(1, Math.min(w, h));
+  };
+  const dots = solid.filter(isDot);
+  const main = solid.filter((c) => !isDot(c));
+  const mainBox = unionAll(main.map((c) => c.box)) ?? { x0: 0, y0: 0, x1: 1, y1: 1 };
+  const box = unionAll(solid.map((c) => c.box)) ?? mainBox;
+  const totalA = main.reduce((a, c) => a + c.area, 0) || 1;
+  const massY = main.reduce((a, c) => a + c.cy * c.area, 0) / totalA;
+  if (refCache.size > 200) refCache.clear();
+  const info: RefInfo = { text, layout: L, w: bm.w, h: bm.h, labels, box, main, dots, mainBox, massY };
+  refCache.set(key, info);
+  return info;
+}
+
+// ---------- grid rendering ----------
+
+function gridFor(box: Box, margin = 0.12): Sim {
+  const side = Math.max(bw(box), bh(box), 1) * (1 + 2 * margin);
+  const s = N / side;
+  return { s, tx: N / 2 - bcx(box) * s, ty: N / 2 - bcy(box) * s };
+}
+
+interface RefGrid {
+  bm: Bitmap;
+  dt: Float32Array;
+  skel: number[];
+  /** Average font stroke width in grid pixels */
+  sw: number;
+}
+
+function refGrid(text: string, L: LineLayout, script: ScriptConfig, G: Sim): RefGrid {
+  const { ctx } = makeCanvas(N, N);
+  ctx.setTransform(G.s, 0, 0, G.s, G.tx, G.ty);
+  ctx.fillStyle = '#000';
+  drawText(ctx, text, L, script);
+  const bm = readBitmap(ctx);
+  const sk = thin(bm);
+  const skel: number[] = [];
+  for (let i = 0; i < N * N; i++) if (sk.data[i]) skel.push(i);
+  // Thinning can erase very small blobs such as dots: keep one pixel for each.
+  const { labels, comps } = components(bm);
+  const covered = new Set<number>(skel.map((i) => labels[i]));
+  for (const c of comps) if (!covered.has(c.id)) skel.push(Math.min(N - 1, c.cy | 0) * N + Math.min(N - 1, c.cx | 0));
+  let area = 0;
+  for (let i = 0; i < N * N; i++) area += bm.data[i];
+  return { bm, dt: distanceTransform(bm), skel, sw: Math.max(1, area / Math.max(1, skel.length)) };
+}
+
+function inkGrid(strokes: Stroke[], T: Sim): Bitmap {
+  const { ctx } = makeCanvas(N, N);
+  ctx.strokeStyle = '#000';
+  ctx.fillStyle = '#000';
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  for (const s of strokes) {
+    const pts = s.points.map((p) => apply(T, p.x, p.y));
+    if (pts.length === 1 || strokeLength(s) * T.s < 1.5) {
+      ctx.beginPath();
+      ctx.arc(pts[0][0], pts[0][1], 1.6, 0, Math.PI * 2);
+      ctx.fill();
+      continue;
+    }
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.stroke();
+  }
+  return readBitmap(ctx, 60);
+}
+
+interface Eval {
+  P: number;
+  R: number;
+  F: number;
+  missed: number[];
+}
+
+const credit = (d: number, tol: number) => (d <= tol ? 1 : Math.max(0, 1 - (d - tol) / tol));
+
+function evaluate(ref: RefGrid, ink: Bitmap): Eval {
+  const tolP = 0.35 * ref.sw + 0.75;
+  const tolR = 0.5 * ref.sw + 1.25;
+  let pSum = 0, pN = 0;
+  for (let i = 0; i < N * N; i++)
+    if (ink.data[i]) {
+      pSum += credit(ref.dt[i], tolP);
+      pN++;
+    }
+  const inkDT = distanceTransform(ink);
+  let rSum = 0;
+  const missed: number[] = [];
+  for (const i of ref.skel) {
+    const c = credit(inkDT[i], tolR);
+    rSum += c;
+    if (c < 0.35) missed.push(i);
+  }
+  const P = pN ? pSum / pN : 0;
+  const R = ref.skel.length ? rSum / ref.skel.length : 0;
+  // Economy: far more ink than the letter needs (scribbling over it) should not score well.
+  const inkSkel = thin(ink).data.reduce((a, v) => a + v, 0);
+  const ratio = inkSkel / Math.max(1, ref.skel.length);
+  const econ = ratio <= 1.3 ? 1 : Math.max(0, 1 - (ratio - 1.3) * 0.9);
+  const F = P + R > 0 ? ((2 * P * R) / (P + R)) * econ : 0;
+  return { P, R, F, missed };
+}
+
+/** Free writing: find the scale and offset that best lines the ink up with the reference. */
+function fitFree(strokes: Stroke[], inkBox: Box, ref: RefInfo, G: Sim, rg: RefGrid) {
+  const rd = bdiag(ref.box);
+  const s0 = rd / Math.max(bdiag(inkBox), 1);
+  const best: { v: { T: Sim; ev: Eval; k: number; dx: number; dy: number } | null } = { v: null };
+  const tryOne = (k: number, dx: number, dy: number) => {
+    const s = s0 * k;
+    const T: Sim = { s, tx: bcx(ref.box) + dx * rd - bcx(inkBox) * s, ty: bcy(ref.box) + dy * rd - bcy(inkBox) * s };
+    const ev = evaluate(rg, inkGrid(strokes, compose(G, T)));
+    if (!best.v || ev.F > best.v.ev.F) best.v = { T, ev, k, dx, dy };
+  };
+  for (const k of [0.88, 1, 1.12]) for (const dx of [-0.06, 0, 0.06]) for (const dy of [-0.06, 0, 0.06]) tryOne(k, dx, dy);
+  const { k, dx, dy } = best.v!;
+  for (const k2 of [k * 0.95, k * 1.05]) for (const dx2 of [dx - 0.025, dx, dx + 0.025]) for (const dy2 of [dy - 0.025, dy, dy + 0.025]) tryOne(k2, dx2, dy2);
+  for (const dx2 of [dx - 0.025, dx + 0.025]) for (const dy2 of [dy - 0.025, dy, dy + 0.025]) tryOne(k, dx2, dy2);
+  return best.v!;
+}
+
+// ---------- dots ----------
+
+/**
+ * Decides which strokes are dots. A short stroke counts as a dot unless it lies on the
+ * model's body once the ink is lined up with the model: then it is a piece of the letter
+ * written with a pen lift (for example the teeth of س written separately).
+ */
+function dotClassifier(ref: RefInfo, T: Sim) {
+  const E = ref.layout.fontSize / T.s; // one em in ink coordinates
+  const mainIds = new Set(ref.main.map((c) => c.id));
+  const r = Math.max(2, Math.round(0.05 * ref.layout.fontSize));
+  const onBody = (s: Stroke, rad: number, share: number) => {
+    const step = Math.max(1, Math.floor(s.points.length / 24));
+    const stepPx = Math.max(1, rad >> 1);
+    let on = 0, n = 0;
+    for (let i = 0; i < s.points.length; i += step) {
+      const [x, y] = apply(T, s.points[i].x, s.points[i].y);
+      const cx = Math.round(x), cy = Math.round(y);
+      n++;
+      let hit = false;
+      for (let dy = -rad; dy <= rad && !hit; dy += stepPx)
+        for (let dx = -rad; dx <= rad && !hit; dx += stepPx) {
+          const gx = cx + dx, gy = cy + dy;
+          if (gx < 0 || gy < 0 || gx >= ref.w || gy >= ref.h) continue;
+          if (mainIds.has(ref.labels[gy * ref.w + gx])) hit = true;
+        }
+      if (hit) on++;
+    }
+    return on >= share * n;
+  };
+  return {
+    E,
+    isDot(s: Stroke) {
+      const b = strokeBox(s);
+      const len = strokeLength(s);
+      if (Math.max(bw(b), bh(b)) >= 0.26 * E || len >= 0.5 * E) return false;
+      // Longer short strokes on the body are pieces of it; tiny ones only if they sit squarely on it (touch-ups).
+      return len >= 0.12 * E ? !onBody(s, r, 0.6) : !onBody(s, Math.max(1, r >> 1), 0.85);
+    },
+  };
+}
+
+/** How many dots one small stroke could stand for: a dash is often two dots, a caret three. */
+function dotRange(s: Stroke, E: number): [number, number] {
+  const b = strokeBox(s);
+  const w = bw(b), h = bh(b), len = strokeLength(s);
+  if (Math.max(w, h) < 0.08 * E) return [1, 1];
+  const first = s.points[0], last = s.points[s.points.length - 1];
+  const caret =
+    w > 1.2 * h && len > 1.25 * w && Math.abs(last.x - first.x) > 0.6 * w &&
+    first.y > b.y0 + 0.55 * h && last.y > b.y0 + 0.55 * h;
+  if (caret) return [3, 3];
+  if (w > 2 * h && w > 0.16 * E) return [1, 2];
+  return [1, 1];
+}
+
+function sideOf(cy: number, massY: number, h: number): Side {
+  if (cy < massY - 0.08 * h) return 'above';
+  if (cy > massY + 0.08 * h) return 'below';
+  return 'inside';
+}
+
+function majority(sides: Side[]): Side | null {
+  if (!sides.length) return null;
+  const n = { above: 0, below: 0, inside: 0 };
+  sides.forEach((s) => n[s]++);
+  return (Object.keys(n) as Side[]).sort((a, b) => n[b] - n[a])[0];
+}
+
+const SIDE_WORD: Record<Side, string> = { above: 'above', below: 'below', inside: 'inside the curve' };
+const dotsWord = (n: number) => (n === 1 ? 'dot' : 'dots');
+
+function checkDots(strokes: Stroke[], ref: RefInfo, T: Sim, single: boolean): DotCheck {
+  const { E, isDot } = dotClassifier(ref, T);
+  const dotStrokes = strokes.filter(isDot);
+  const expected = ref.dots.length;
+  let lo = 0, hi = 0;
+  dotStrokes.forEach((s) => {
+    const [a, b] = dotRange(s, E);
+    lo += a;
+    hi += b;
+  });
+  const countOk = expected >= lo && expected <= hi;
+  const got = countOk ? expected : expected < lo ? lo : hi;
+
+  if (!single) {
+    if (countOk) return { expected, got, ok: true, hint: null };
+    return { expected, got, ok: false, hint: `This word has ${expected} ${dotsWord(expected)}. You wrote ${got}.` };
+  }
+
+  const refH = bh(ref.mainBox);
+  const refSide = majority(ref.dots.map((c) => sideOf(c.cy, ref.massY, refH)));
+  // Judge the learner's dots against the model body lined up with their ink, so an
+  // unfinished body does not flip the answer.
+  const toInk = invert(T);
+  const inkMass = ref.massY * toInk.s + toInk.ty;
+  const inkSide = majority(dotStrokes.map((s) => sideOf(bcy(strokeBox(s)), inkMass, refH * toInk.s)));
+
+  if (expected === 0 && got > 0) return { expected, got, ok: false, hint: 'This letter has no dots.' };
+  if (expected > 0 && got === 0)
+    return { expected, got, ok: false, hint: `Add the ${expected === 1 ? 'dot' : `${expected} dots`} ${SIDE_WORD[refSide ?? 'above']}.` };
+  if (!countOk)
+    return {
+      expected,
+      got,
+      ok: false,
+      hint: `This letter has ${expected} ${dotsWord(expected)} ${SIDE_WORD[refSide ?? 'above']}. You wrote ${got}.`,
+    };
+  if (refSide && inkSide && refSide !== inkSide && refSide !== 'inside' && inkSide !== 'inside')
+    return {
+      expected,
+      got,
+      ok: false,
+      hint: `The ${expected === 1 ? 'dot goes' : 'dots go'} ${SIDE_WORD[refSide]}, not ${SIDE_WORD[inkSide]}.`,
+    };
+  return { expected, got, ok: true, hint: null };
+}
+
+// ---------- main entry ----------
+
+export interface ScoreInput {
+  strokes: Stroke[];
+  text: string;
+  layout: LineLayout;
+  script: ScriptConfig;
+  mode: WriteMode;
+  /** Optional display names for look-alike hints */
+  names?: Record<string, string>;
+  /** Score needed to pass. Wrong dots or a look-alike letter keep the score below it. */
+  passScore?: number;
+}
+
+interface Fit {
+  T: Sim;
+  G: Sim;
+  ev: Eval;
+  ref: RefInfo;
+}
+
+function fitTarget(strokes: Stroke[], inkBox: Box, text: string, L: LineLayout, script: ScriptConfig, mode: WriteMode): Fit {
+  const ref = getRefInfo(text, L, script);
+  if (mode === 'trace') {
+    const G = gridFor(union(ref.box, inkBox));
+    const rg = refGrid(text, L, script, G);
+    return { T: IDENT, G, ev: evaluate(rg, inkGrid(strokes, G)), ref };
+  }
+  const G = gridFor(ref.box);
+  const rg = refGrid(text, L, script, G);
+  const f = fitFree(strokes, inkBox, ref, G, rg);
+  return { T: f.T, G, ev: f.ev, ref };
+}
+
+const shapeScore = (F: number) => Math.round(100 * Math.pow(F, 0.75));
+
+export function scoreWriting(inp: ScoreInput): ScoreResult | null {
+  const { text, layout: L, script, mode } = inp;
+  const strokes = inp.strokes.filter((s) => s.points.length);
+  const inkBox = strokesBox(strokes);
+  if (!inkBox) return null;
+  const single = [...text.replace(/\s/g, '')].length === 1;
+
+  const fit = fitTarget(strokes, inkBox, text, L, script, mode);
+  const hints: string[] = [];
+  let score = shapeScore(fit.ev.F);
+
+  const pass = inp.passScore ?? 60;
+  const dots = script.checkDots ? checkDots(strokes, fit.ref, fit.T, single) : null;
+  // In Arabic, wrong dots make a different letter, so the attempt cannot pass.
+  if (dots && !dots.ok) score = Math.min(Math.round(score * 0.85), pass - 1);
+
+  // Look-alike letters: does the ink match a sibling better than the target?
+  let confusedWith: string | null = null;
+  const group = single && mode !== 'trace' ? script.confusables.find((g) => g.includes(text)) : undefined;
+  if (group) {
+    let bestSib: { ch: string; F: number } | null = null;
+    for (const ch of group) {
+      if (ch === text) continue;
+      const sl = layoutLine(L.w, L.h, ch, script);
+      const sf = fitTarget(strokes, inkBox, ch, sl, script, mode);
+      const sDots = checkDots(strokes, sf.ref, sf.T, true);
+      const dotsFavourSibling = dots && !dots.ok && sDots.ok && sf.ev.F >= fit.ev.F - 0.08;
+      const shapeFavoursSibling = sf.ev.F > fit.ev.F + 0.06 && sDots.ok;
+      if ((dotsFavourSibling || shapeFavoursSibling) && (!bestSib || sf.ev.F > bestSib.F)) bestSib = { ch, F: sf.ev.F };
+    }
+    if (bestSib) {
+      confusedWith = bestSib.ch;
+      score = Math.min(score, pass - 15);
+      const name = inp.names?.[bestSib.ch];
+      hints.push(`This looks more like ${bestSib.ch}${name ? ` (${name})` : ''}. Check the dots.`);
+    }
+  }
+  if (dots?.hint && !confusedWith) hints.push(dots.hint);
+
+  // Stroke direction and order.
+  const { isDot } = dotClassifier(fit.ref, fit.T);
+  const mains = strokes.filter((s) => !isDot(s));
+  if (mains.length) {
+    const longest = mains.reduce((a, b) => (strokeLength(b) > strokeLength(a) ? b : a));
+    const b = strokeBox(longest);
+    if (bw(b) > 2 * bh(b) && longest.points.length > 3) {
+      const dx = longest.points[longest.points.length - 1].x - longest.points[0].x;
+      if (script.flow === 'rtl' && dx > 0.4 * bw(b)) hints.push('Arabic is written right to left. Start this stroke on the right.');
+      if (script.flow === 'ltr' && dx < -0.4 * bw(b)) hints.push('Start this stroke on the left.');
+    }
+    if (script.checkDots && isDot(strokes[0]) && mains.length && strokes.indexOf(mains[0]) > 0)
+      hints.push('Write the body first, then add the dots.');
+  }
+  if (!hints.length && fit.ev.R < 0.7 && fit.ev.P >= 0.7) hints.push('Part of the shape is missing. The red marks show where.');
+  if (!hints.length && fit.ev.P < 0.6 && fit.ev.R >= 0.7) hints.push('Some strokes wander off the letter. Keep the shape tighter.');
+
+  const toInk = compose(invert(fit.T), invert(fit.G));
+  const missed = fit.ev.missed.map((i) => apply(toInk, (i % N) + 0.5, Math.floor(i / N) + 0.5));
+
+  return {
+    score: Math.max(0, Math.min(100, score)),
+    precision: fit.ev.P,
+    recall: fit.ev.R,
+    refToInk: invert(fit.T),
+    missed,
+    hints,
+    confusedWith,
+    dots,
+  };
+}
+
+export function verdictFor(score: number, pass: number) {
+  if (score >= 88) return 'Excellent';
+  if (score >= 75) return 'Nice work';
+  if (score >= pass) return 'Good enough';
+  if (score >= pass - 15) return 'Close';
+  return 'Not quite';
+}

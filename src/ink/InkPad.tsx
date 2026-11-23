@@ -1,0 +1,372 @@
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef } from 'react';
+import { getSettings, useSettings } from '../core/settings';
+import { drawStroke, INK_COLOR, type InkStyle } from './render';
+import type { InkPoint, PointerKind, Stroke } from './types';
+
+export interface InkPadHandle {
+  strokes(): Stroke[];
+  /** Clear with an undo record (user action) */
+  clear(): void;
+  /** Clear ink and history (new attempt) */
+  reset(): void;
+  undo(): void;
+  redo(): void;
+  size(): { w: number; h: number };
+  overlay(): CanvasRenderingContext2D | null;
+  clearOverlay(): void;
+  redrawBackground(): void;
+}
+
+export interface InkPadProps {
+  /** Guides and ghost text, drawn under the ink. Called again on every resize. */
+  drawBackground?: (ctx: CanvasRenderingContext2D, w: number, h: number) => void;
+  onChange?: (strokes: Stroke[]) => void;
+  onStrokeStart?: () => void;
+  /** Raw pointer samples, for the pen check screen */
+  onSample?: (e: PointerEvent, phase: 'down' | 'move' | 'up', coalesced: number) => void;
+  tool?: 'ink' | 'erase';
+  locked?: boolean;
+  className?: string;
+  label?: string;
+}
+
+type Action =
+  | { type: 'add'; stroke: Stroke }
+  | { type: 'erase'; removed: { stroke: Stroke; index: number }[] }
+  | { type: 'clear'; strokes: Stroke[] };
+
+interface Active {
+  pid: number;
+  kind: PointerKind;
+  rect: DOMRect;
+  stroke: Stroke | null;
+  erase: { stroke: Stroke; index: number }[] | null;
+}
+
+/** Surface Pen eraser end reports buttons bit 32; the barrel button (bit 2) also erases. */
+const isEraserEvent = (ev: PointerEvent) =>
+  ev.pointerType === 'pen' && ((ev.buttons & 32) !== 0 || ev.button === 5 || (ev.buttons & 2) !== 0);
+
+/** Once the pen has been used anywhere in the app, touches on pads count as palms. */
+let penSeen = false;
+
+function segDist(px: number, py: number, a: InkPoint, b: InkPoint) {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const len2 = dx * dx + dy * dy;
+  let t = len2 ? ((px - a.x) * dx + (py - a.y) * dy) / len2 : 0;
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(px - (a.x + t * dx), py - (a.y + t * dy));
+}
+
+function strokeHit(s: Stroke, x: number, y: number, r: number) {
+  const pts = s.points;
+  if (pts.length === 1) return Math.hypot(pts[0].x - x, pts[0].y - y) <= r;
+  for (let i = 1; i < pts.length; i++) if (segDist(x, y, pts[i - 1], pts[i]) <= r) return true;
+  return false;
+}
+
+export const InkPad = forwardRef<InkPadHandle, InkPadProps>(function InkPad(props, ref) {
+  const { tool = 'ink', locked = false, className, label, drawBackground } = props;
+  const settings = useSettings();
+  const propsRef = useRef(props);
+  propsRef.current = props;
+
+  const boxRef = useRef<HTMLDivElement>(null);
+  const bgRef = useRef<HTMLCanvasElement>(null);
+  const dryRef = useRef<HTMLCanvasElement>(null);
+  const wetRef = useRef<HTMLCanvasElement>(null);
+  const overRef = useRef<HTMLCanvasElement>(null);
+
+  const size = useRef({ w: 0, h: 0, dpr: 1 });
+  const strokes = useRef<Stroke[]>([]);
+  const undoStack = useRef<Action[]>([]);
+  const redoStack = useRef<Action[]>([]);
+  const active = useRef<Active | null>(null);
+  const nextId = useRef(1);
+  // undefined = not requested yet, null = unavailable or pending
+  const presenter = useRef<{ updateInkTrailStartPoint(e: PointerEvent, s: object): void } | null | undefined>(undefined);
+
+  const ctxOf = (c: HTMLCanvasElement | null) => c?.getContext('2d') ?? null;
+  const style = (): InkStyle => {
+    const s = getSettings();
+    return { color: INK_COLOR, size: s.nibSize, style: s.penStyle, nibAngle: s.nibAngle };
+  };
+  const notify = () => propsRef.current.onChange?.(strokes.current.slice());
+
+  const redrawDry = useCallback(() => {
+    const ctx = ctxOf(dryRef.current);
+    if (!ctx) return;
+    const { w, h } = size.current;
+    ctx.clearRect(0, 0, w, h);
+    const st = style();
+    for (const s of strokes.current) drawStroke(ctx, s, st, true);
+  }, []);
+
+  const redrawBg = useCallback(() => {
+    const ctx = ctxOf(bgRef.current);
+    if (!ctx) return;
+    const { w, h } = size.current;
+    ctx.clearRect(0, 0, w, h);
+    if (w && h) propsRef.current.drawBackground?.(ctx, w, h);
+  }, []);
+
+  const renderWet = () => {
+    const ctx = ctxOf(wetRef.current);
+    const a = active.current;
+    if (!ctx) return;
+    const { w, h } = size.current;
+    ctx.clearRect(0, 0, w, h);
+    if (a?.stroke) drawStroke(ctx, a.stroke, style(), false);
+  };
+
+  // Size all four layers to the container at device pixel ratio.
+  useEffect(() => {
+    const box = boxRef.current!;
+    const resize = () => {
+      const r = box.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.round(r.width), h = Math.round(r.height);
+      if (w === size.current.w && h === size.current.h && dpr === size.current.dpr) return;
+      size.current = { w, h, dpr };
+      for (const c of [bgRef.current, dryRef.current, wetRef.current, overRef.current]) {
+        if (!c) continue;
+        c.width = Math.max(1, Math.round(w * dpr));
+        c.height = Math.max(1, Math.round(h * dpr));
+        c.style.width = `${w}px`;
+        c.style.height = `${h}px`;
+        c.getContext('2d')!.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      redrawBg();
+      redrawDry();
+    };
+    const ro = new ResizeObserver(resize);
+    ro.observe(box);
+    resize();
+    return () => ro.disconnect();
+  }, [redrawBg, redrawDry]);
+
+  useEffect(() => {
+    redrawBg();
+  }, [drawBackground, redrawBg]);
+
+  useEffect(() => {
+    redrawDry();
+  }, [settings.penStyle, settings.nibSize, settings.nibAngle, redrawDry]);
+
+  // Edge on Windows: let the OS draw the newest ink between frames (Delegated Ink Trails API).
+  useEffect(() => {
+    if (!settings.lowLatency || presenter.current !== undefined) return;
+    const ink = (navigator as unknown as { ink?: { requestPresenter(o: object): Promise<never> } }).ink;
+    if (!ink?.requestPresenter || !overRef.current) {
+      presenter.current = null;
+      return;
+    }
+    presenter.current = null;
+    ink
+      .requestPresenter({ presentationArea: overRef.current })
+      .then((p) => {
+        presenter.current = p;
+      })
+      .catch(() => {
+        presenter.current = null;
+      });
+  }, [settings.lowLatency]);
+
+  const trail = (ev: PointerEvent) => {
+    const p = presenter.current;
+    if (!p || ev.pointerType !== 'pen' || !getSettings().lowLatency) return;
+    try {
+      p.updateInkTrailStartPoint(ev, { color: INK_COLOR, diameter: Math.max(1, Math.round(getSettings().nibSize * 0.8)) });
+    } catch {
+      /* trail is cosmetic */
+    }
+  };
+
+  const toPoint = (ev: PointerEvent, rect: DOMRect, kind: PointerKind): InkPoint => ({
+    x: ev.clientX - rect.left,
+    y: ev.clientY - rect.top,
+    p: kind === 'pen' ? Math.max(0.05, ev.pressure || 0.05) : 0.5,
+    t: ev.timeStamp,
+  });
+
+  const eraseAt = (x: number, y: number, rec: { stroke: Stroke; index: number }[]) => {
+    const r = Math.max(10, getSettings().nibSize * 1.6);
+    let hit = false;
+    for (let i = strokes.current.length - 1; i >= 0; i--) {
+      if (strokeHit(strokes.current[i], x, y, r)) {
+        rec.push({ stroke: strokes.current[i], index: i });
+        strokes.current.splice(i, 1);
+        hit = true;
+      }
+    }
+    return hit;
+  };
+
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    const ev = e.nativeEvent;
+    const kind = (ev.pointerType || 'mouse') as PointerKind;
+    if (kind === 'pen') penSeen = true;
+    propsRef.current.onSample?.(ev, 'down', 1);
+    if (locked) return;
+    if (kind === 'touch' && getSettings().penOnly && penSeen) return; // palm rejection
+    if (kind === 'mouse' && ev.button !== 0) return;
+    if (active.current) {
+      // A palm that landed before the pen: drop its stroke and let the pen take over.
+      if (kind === 'pen' && active.current.kind === 'touch' && getSettings().penOnly) {
+        active.current = null;
+        const { w, h } = size.current;
+        ctxOf(wetRef.current)?.clearRect(0, 0, w, h);
+      } else return; // one stroke at a time
+    }
+    e.preventDefault();
+    try {
+      boxRef.current!.setPointerCapture(ev.pointerId);
+    } catch {
+      /* ignore */
+    }
+    const rect = boxRef.current!.getBoundingClientRect();
+    propsRef.current.onStrokeStart?.();
+
+    if (tool === 'erase' || isEraserEvent(ev)) {
+      const rec: { stroke: Stroke; index: number }[] = [];
+      active.current = { pid: ev.pointerId, kind, rect, stroke: null, erase: rec };
+      const pt = toPoint(ev, rect, kind);
+      if (eraseAt(pt.x, pt.y, rec)) {
+        redrawDry();
+        notify();
+      }
+      return;
+    }
+    const stroke: Stroke = { id: nextId.current++, kind, points: [toPoint(ev, rect, kind)] };
+    active.current = { pid: ev.pointerId, kind, rect, stroke, erase: null };
+    renderWet();
+  };
+
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const ev = e.nativeEvent;
+    const co = typeof ev.getCoalescedEvents === 'function' ? ev.getCoalescedEvents() : [];
+    propsRef.current.onSample?.(ev, 'move', co.length || 1);
+    const a = active.current;
+    if (!a || a.pid !== ev.pointerId) return;
+    const list = co.length ? co : [ev];
+    if (a.erase) {
+      let hit = false;
+      for (const c of list) {
+        const pt = toPoint(c, a.rect, a.kind);
+        hit = eraseAt(pt.x, pt.y, a.erase) || hit;
+      }
+      if (hit) {
+        redrawDry();
+        notify();
+      }
+      return;
+    }
+    const pts = a.stroke!.points;
+    for (const c of list) {
+      const pt = toPoint(c, a.rect, a.kind);
+      const last = pts[pts.length - 1];
+      if (Math.abs(pt.x - last.x) + Math.abs(pt.y - last.y) < 0.3) continue;
+      pts.push(pt);
+    }
+    renderWet();
+    trail(ev);
+  };
+
+  const finish = (e: React.PointerEvent<HTMLDivElement>) => {
+    const ev = e.nativeEvent;
+    propsRef.current.onSample?.(ev, 'up', 1);
+    const a = active.current;
+    if (!a || a.pid !== ev.pointerId) return;
+    active.current = null;
+    try {
+      boxRef.current?.releasePointerCapture(ev.pointerId);
+    } catch {
+      /* ignore */
+    }
+    if (a.erase) {
+      if (a.erase.length) {
+        undoStack.current.push({ type: 'erase', removed: a.erase });
+        redoStack.current = [];
+      }
+      return;
+    }
+    const s = a.stroke!;
+    strokes.current.push(s);
+    undoStack.current.push({ type: 'add', stroke: s });
+    redoStack.current = [];
+    const { w, h } = size.current;
+    ctxOf(wetRef.current)?.clearRect(0, 0, w, h);
+    const dctx = ctxOf(dryRef.current);
+    if (dctx) drawStroke(dctx, s, style(), true);
+    notify();
+  };
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      strokes: () => strokes.current.slice(),
+      clear: () => {
+        if (!strokes.current.length) return;
+        undoStack.current.push({ type: 'clear', strokes: strokes.current });
+        strokes.current = [];
+        redoStack.current = [];
+        redrawDry();
+        notify();
+      },
+      reset: () => {
+        strokes.current = [];
+        undoStack.current = [];
+        redoStack.current = [];
+        redrawDry();
+        notify();
+      },
+      undo: () => {
+        const a = undoStack.current.pop();
+        if (!a) return;
+        if (a.type === 'add') strokes.current = strokes.current.filter((s) => s !== a.stroke);
+        else if (a.type === 'erase') for (const r of a.removed.slice().reverse()) strokes.current.splice(r.index, 0, r.stroke);
+        else strokes.current = a.strokes.slice();
+        redoStack.current.push(a);
+        redrawDry();
+        notify();
+      },
+      redo: () => {
+        const a = redoStack.current.pop();
+        if (!a) return;
+        if (a.type === 'add') strokes.current.push(a.stroke);
+        else if (a.type === 'erase') strokes.current = strokes.current.filter((s) => !a.removed.some((r) => r.stroke === s));
+        else strokes.current = [];
+        undoStack.current.push(a);
+        redrawDry();
+        notify();
+      },
+      size: () => ({ w: size.current.w, h: size.current.h }),
+      overlay: () => ctxOf(overRef.current),
+      clearOverlay: () => {
+        const { w, h } = size.current;
+        ctxOf(overRef.current)?.clearRect(0, 0, w, h);
+      },
+      redrawBackground: redrawBg,
+    }),
+    [redrawDry, redrawBg],
+  );
+
+  return (
+    <div
+      ref={boxRef}
+      className={`inkpad ${locked ? 'is-locked' : ''} ${tool === 'erase' ? 'is-erasing' : ''} ${className ?? ''}`}
+      role="img"
+      aria-label={label ?? 'Writing pad'}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={finish}
+      onPointerCancel={finish}
+      onContextMenu={(e) => e.preventDefault()}
+    >
+      <canvas ref={bgRef} />
+      <canvas ref={dryRef} />
+      <canvas ref={wetRef} />
+      <canvas ref={overRef} />
+    </div>
+  );
+});
