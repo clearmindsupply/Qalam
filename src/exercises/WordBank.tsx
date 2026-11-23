@@ -7,7 +7,11 @@ import { useFlip } from '../dnd/useFlip';
 import type { WordBankExercise } from './types';
 import { CheckBar, SpeakButton, type CheckState } from './ui';
 
-const norm = (s: string) => s.toLowerCase().replace(/[.,!?؟،]/g, '').trim();
+const norm = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[.,!?؟،]/g, '')
+    .trim();
 
 /**
  * Sentence builder. Tap a tile to move it between the bank and the answer line, or drag it
@@ -24,19 +28,29 @@ export function WordBank({ ex, onDone }: { ex: WordBankExercise; onDone: (ok: bo
   const flip = useFlip(root);
   const rtl = ex.answerLang === 'ar';
 
-  /** Where a tile dropped at (x, y) would land in the answer line, ignoring the dragged tile. */
+  /**
+   * Where a tile dropped at (x, y) would land in the answer line, ignoring the dragged tile.
+   * Uses layout offsets rather than on-screen rects so tiles still gliding (FLIP) do not
+   * shift the answer.
+   */
   const insertionIndex = (x: number, y: number, dragId: string) => {
-    const nodes = Array.from(line.current?.querySelectorAll<HTMLElement>('[data-answer-tile]') ?? []).filter(
-      (n) => n.dataset.answerTile !== dragId,
-    );
+    const el = line.current;
+    if (!el) return 0;
+    const r = el.getBoundingClientRect();
+    const px = x - r.left - el.clientLeft,
+      py = y - r.top - el.clientTop;
+    const nodes = Array.from(el.querySelectorAll<HTMLElement>('[data-answer-tile]')).filter((n) => n.dataset.answerTile !== dragId);
     for (let i = 0; i < nodes.length; i++) {
-      const r = nodes[i].getBoundingClientRect();
-      if (y < r.top - 6) return i;
-      const sameRow = y <= r.bottom + 6;
-      if (sameRow && (rtl ? x > r.left + r.width / 2 : x < r.left + r.width / 2)) return i;
+      const n = nodes[i];
+      if (py < n.offsetTop - 6) return i;
+      const sameRow = py <= n.offsetTop + n.offsetHeight + 6;
+      const mid = n.offsetLeft + n.offsetWidth / 2;
+      if (sameRow && (rtl ? px > mid : px < mid)) return i;
     }
     return nodes.length;
   };
+  /** Last gap position shown while dragging: dropping puts the tile exactly where the gap was. */
+  const shownGap = useRef<number | null>(null);
 
   const say = (id: string) => sayChoice(byId.get(id)!.text);
 
@@ -52,13 +66,16 @@ export function WordBank({ ex, onDone }: { ex: WordBankExercise; onDone: (ok: bo
     },
     onHover: (e) => {
       const next = e.zone === 'answer' ? insertionIndex(e.x, e.y, e.id) : null;
+      shownGap.current = next;
       setPreview((p) => (p === next ? p : next));
     },
     onDrop: (e) => {
       flip.setOrigin(e.id, e.rect);
       setPreview(null);
+      const gap = shownGap.current;
+      shownGap.current = null;
       if (e.zone === 'answer') {
-        const idx = insertionIndex(e.x, e.y, e.id);
+        const idx = gap ?? insertionIndex(e.x, e.y, e.id);
         if (!answer.includes(e.id)) say(e.id);
         setAnswer((a) => {
           const rest = a.filter((x) => x !== e.id);
@@ -70,7 +87,10 @@ export function WordBank({ ex, onDone }: { ex: WordBankExercise; onDone: (ok: bo
         setAnswer((a) => a.filter((x) => x !== e.id));
       }
     },
-    onCancel: () => setPreview(null),
+    onCancel: () => {
+      shownGap.current = null;
+      setPreview(null);
+    },
   });
 
   const check = () => {
