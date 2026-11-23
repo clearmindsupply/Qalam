@@ -57,7 +57,8 @@ function outlineToPath(points: number[][]): string {
 function drawQalam(ctx: CanvasRenderingContext2D, stroke: Stroke, st: InkStyle) {
   const pts = smooth(stroke.points);
   const a = (st.nibAngle * Math.PI) / 180;
-  const ex = Math.cos(a), ey = -Math.sin(a);
+  const ex = Math.cos(a),
+    ey = -Math.sin(a);
   const nibW = st.size * 1.7;
   const isPen = stroke.kind === 'pen';
   const half = (p: InkPoint) => (nibW * (isPen ? 0.6 + 0.4 * p.p : 0.85)) / 2;
@@ -67,7 +68,8 @@ function drawQalam(ctx: CanvasRenderingContext2D, stroke: Stroke, st: InkStyle) 
     // Keep a consistent winding so overlapping quads union instead of cancelling.
     let area = 0;
     for (let i = 0; i < q.length; i++) {
-      const [x0, y0] = q[i], [x1, y1] = q[(i + 1) % q.length];
+      const [x0, y0] = q[i],
+        [x1, y1] = q[(i + 1) % q.length];
       area += x0 * y1 - x1 * y0;
     }
     const poly = area < 0 ? q.slice().reverse() : q;
@@ -77,8 +79,11 @@ function drawQalam(ctx: CanvasRenderingContext2D, stroke: Stroke, st: InkStyle) 
   };
 
   if (pts.length === 1) {
-    const p = pts[0], h = half(p), t = nibW * 0.18;
-    const nx = -ey * t, ny = ex * t;
+    const p = pts[0],
+      h = half(p),
+      t = nibW * 0.18;
+    const nx = -ey * t,
+      ny = ex * t;
     quad([
       [p.x + ex * h + nx, p.y + ey * h + ny],
       [p.x + ex * h - nx, p.y + ey * h - ny],
@@ -87,8 +92,10 @@ function drawQalam(ctx: CanvasRenderingContext2D, stroke: Stroke, st: InkStyle) 
     ]);
   }
   for (let i = 1; i < pts.length; i++) {
-    const p0 = pts[i - 1], p1 = pts[i];
-    const h0 = half(p0), h1 = half(p1);
+    const p0 = pts[i - 1],
+      p1 = pts[i];
+    const h0 = half(p0),
+      h1 = half(p1);
     quad([
       [p0.x + ex * h0, p0.y + ey * h0],
       [p1.x + ex * h1, p1.y + ey * h1],
@@ -113,7 +120,9 @@ function smooth(points: InkPoint[]): InkPoint[] {
   if (points.length < 3) return points;
   const out: InkPoint[] = [points[0]];
   for (let i = 1; i < points.length - 1; i++) {
-    const a = points[i - 1], b = points[i], c = points[i + 1];
+    const a = points[i - 1],
+      b = points[i],
+      c = points[i + 1];
     out.push({ x: (a.x + 2 * b.x + c.x) / 4, y: (a.y + 2 * b.y + c.y) / 4, p: b.p, t: b.t });
   }
   out.push(points[points.length - 1]);

@@ -61,7 +61,8 @@ export function WritingExercise({ ex, onDone }: { ex: WriteExercise; onDone: (ok
   useEffect(() => () => demoStop.current?.(), []);
 
   const showMe = () => {
-    const L = layout.current, ctx = pad.current?.overlay();
+    const L = layout.current,
+      ctx = pad.current?.overlay();
     if (!L || !ctx) return;
     stopDemo();
     pad.current!.clearOverlay();
@@ -75,7 +76,8 @@ export function WritingExercise({ ex, onDone }: { ex: WriteExercise; onDone: (ok
   };
 
   const check = () => {
-    const L = layout.current, p = pad.current;
+    const L = layout.current,
+      p = pad.current;
     if (!L || !p) return;
     const r = scoreWriting({
       strokes: p.strokes(),
@@ -106,8 +108,11 @@ export function WritingExercise({ ex, onDone }: { ex: WriteExercise; onDone: (ok
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!(e.ctrlKey || e.metaKey) || result) return;
-      if (e.key.toLowerCase() === 'z') (e.shiftKey ? pad.current?.redo() : pad.current?.undo(), e.preventDefault());
-      if (e.key.toLowerCase() === 'y') (pad.current?.redo(), e.preventDefault());
+      const key = e.key.toLowerCase();
+      if (key !== 'z' && key !== 'y') return;
+      e.preventDefault();
+      if (key === 'y' || e.shiftKey) pad.current?.redo();
+      else pad.current?.undo();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);

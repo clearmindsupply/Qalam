@@ -100,7 +100,8 @@ export function FreeWrite({ onExit, go }: { onExit: () => void; go: (route: stri
       ctx.lineWidth = on ? 3 : 2;
       ctx.strokeStyle = SEVERITY_COLOR[iss.severity];
       ctx.stroke();
-      const bx = Math.min(w - 14, x2 + 6), by = Math.max(14, y1 - 6);
+      const bx = Math.min(w - 14, x2 + 6),
+        by = Math.max(14, y1 - 6);
       ctx.setLineDash([]);
       ctx.beginPath();
       ctx.arc(bx, by, 12, 0, Math.PI * 2);
@@ -190,7 +191,10 @@ export function FreeWrite({ onExit, go }: { onExit: () => void; go: (route: stri
     panel = (
       <section className="fw-block">
         <h3>Connect Claude</h3>
-        <p>Free writing sends a picture of your page to Claude, which reads it, corrects it, and marks each mistake. It needs your Claude API key.</p>
+        <p>
+          Free writing sends a picture of your page to Claude, which reads it, corrects it, and marks each mistake. It needs your Claude API
+          key.
+        </p>
         <button type="button" className="btn btn-primary" onClick={() => go('settings')}>
           Add API key
         </button>
@@ -335,7 +339,13 @@ export function FreeWrite({ onExit, go }: { onExit: () => void; go: (route: stri
                     </button>
                   ))}
                   {r.practice.words.map((w) => (
-                    <button key={w.text} type="button" className="fw-chip" onClick={() => sayNow(w.text, w.vocalized)} aria-label={`Hear ${w.text}`}>
+                    <button
+                      key={w.text}
+                      type="button"
+                      className="fw-chip"
+                      onClick={() => sayNow(w.text, w.vocalized)}
+                      aria-label={`Hear ${w.text}`}
+                    >
                       {w.text}
                     </button>
                   ))}
@@ -358,7 +368,10 @@ export function FreeWrite({ onExit, go }: { onExit: () => void; go: (route: stri
       <>
         <section className="fw-block">
           <h3>Write anything</h3>
-          <p>A sentence about your day, words from class, a short paragraph. Then check it. Claude tells you what it read, corrects it, and marks each mistake on the page.</p>
+          <p>
+            A sentence about your day, words from class, a short paragraph. Then check it. Claude tells you what it read, corrects it, and
+            marks each mistake on the page.
+          </p>
         </section>
         {profilePanel}
       </>
@@ -379,7 +392,12 @@ export function FreeWrite({ onExit, go }: { onExit: () => void; go: (route: stri
         <section className="free-main">
           <label className="free-intent">
             <span>What you meant to write, if you want to say (English or Arabic)</span>
-            <input dir="auto" value={intended} onChange={(e) => setIntended(e.target.value)} placeholder="For example: I live in Virginia and I study Arabic." />
+            <input
+              dir="auto"
+              value={intended}
+              onChange={(e) => setIntended(e.target.value)}
+              placeholder="For example: I live in Virginia and I study Arabic."
+            />
           </label>
           <InkPad
             ref={pad}
@@ -396,7 +414,12 @@ export function FreeWrite({ onExit, go }: { onExit: () => void; go: (route: stri
             <button type="button" className="tool" onClick={() => pad.current?.undo()}>
               {Icon.undo()} Undo
             </button>
-            <button type="button" className={`tool ${tool === 'erase' ? 'is-on' : ''}`} aria-pressed={tool === 'erase'} onClick={() => setTool((t) => (t === 'erase' ? 'ink' : 'erase'))}>
+            <button
+              type="button"
+              className={`tool ${tool === 'erase' ? 'is-on' : ''}`}
+              aria-pressed={tool === 'erase'}
+              onClick={() => setTool((t) => (t === 'erase' ? 'ink' : 'erase'))}
+            >
               {Icon.eraser()} Eraser
             </button>
             <button
@@ -413,7 +436,14 @@ export function FreeWrite({ onExit, go }: { onExit: () => void; go: (route: stri
             <span className="tool-sep" />
             <div className="seg" role="radiogroup" aria-label="Pen style">
               {(['pen', 'qalam'] as const).map((s) => (
-                <button key={s} type="button" role="radio" aria-checked={settings.penStyle === s} className={settings.penStyle === s ? 'is-on' : ''} onClick={() => updateSettings({ penStyle: s })}>
+                <button
+                  key={s}
+                  type="button"
+                  role="radio"
+                  aria-checked={settings.penStyle === s}
+                  className={settings.penStyle === s ? 'is-on' : ''}
+                  onClick={() => updateSettings({ penStyle: s })}
+                >
                   {s === 'pen' ? 'Pen' : 'Qalam nib'}
                 </button>
               ))}

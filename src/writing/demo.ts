@@ -24,9 +24,12 @@ const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) /
 
 function makeSprite(c: Comp, ref: RefInfo, text: string, L: LineLayout, script: ScriptConfig, dpr: number, color: string) {
   const pad = 3;
-  const x0 = Math.max(0, c.box.x0 - pad), y0 = Math.max(0, c.box.y0 - pad);
-  const x1 = Math.min(ref.w, c.box.x1 + pad), y1 = Math.min(ref.h, c.box.y1 + pad);
-  const w = x1 - x0, h = y1 - y0;
+  const x0 = Math.max(0, c.box.x0 - pad),
+    y0 = Math.max(0, c.box.y0 - pad);
+  const x1 = Math.min(ref.w, c.box.x1 + pad),
+    y1 = Math.min(ref.h, c.box.y1 + pad);
+  const w = x1 - x0,
+    h = y1 - y0;
 
   // Mask of this component (slightly dilated), then crisp text clipped to it at device resolution.
   const { canvas: mask, ctx: mctx } = makeCanvas(w, h);
@@ -36,7 +39,8 @@ function makeSprite(c: Comp, ref: RefInfo, text: string, L: LineLayout, script: 
       let on = false;
       for (let dy = -2; dy <= 2 && !on; dy++)
         for (let dx = -2; dx <= 2 && !on; dx++) {
-          const gx = x0 + x + dx, gy = y0 + y + dy;
+          const gx = x0 + x + dx,
+            gy = y0 + y + dy;
           if (gx < 0 || gy < 0 || gx >= ref.w || gy >= ref.h) continue;
           if (ref.labels[gy * ref.w + gx] === c.id) on = true;
         }
@@ -56,19 +60,31 @@ function makeSprite(c: Comp, ref: RefInfo, text: string, L: LineLayout, script: 
   const steps = tall ? h : w;
   const edge = new Array<number>(steps).fill(NaN);
   for (let i = 0; i < steps; i++) {
-    let sum = 0, n = 0;
+    let sum = 0,
+      n = 0;
     if (tall) {
       const gy = y0 + i;
-      for (let gx = c.box.x0; gx < c.box.x1; gx++) if (ref.labels[gy * ref.w + gx] === c.id) (sum += gx), n++;
+      for (let gx = c.box.x0; gx < c.box.x1; gx++)
+        if (ref.labels[gy * ref.w + gx] === c.id) {
+          sum += gx;
+          n++;
+        }
     } else {
       const gx = x0 + i;
-      for (let gy = c.box.y0; gy < c.box.y1; gy++) if (ref.labels[gy * ref.w + gx] === c.id) (sum += gy), n++;
+      for (let gy = c.box.y0; gy < c.box.y1; gy++)
+        if (ref.labels[gy * ref.w + gx] === c.id) {
+          sum += gy;
+          n++;
+        }
     }
     if (n) edge[i] = sum / n;
   }
   // Fill gaps with the nearest known value.
   let lastVal = edge.find((v) => !Number.isNaN(v)) ?? (tall ? (x0 + x1) / 2 : (y0 + y1) / 2);
-  for (let i = 0; i < steps; i++) (Number.isNaN(edge[i]) ? (edge[i] = lastVal) : (lastVal = edge[i]));
+  for (let i = 0; i < steps; i++) {
+    if (Number.isNaN(edge[i])) edge[i] = lastVal;
+    else lastVal = edge[i];
+  }
 
   return { box: { x0, y0, x1, y1 }, canvas, tall, edge };
 }
@@ -102,7 +118,8 @@ export function playDemo(ctx: CanvasRenderingContext2D, text: string, L: LineLay
 
   const draw = (sp: Sprite, p: number, tip: boolean) => {
     const { box } = sp;
-    const w = bw(box), h = bh(box);
+    const w = bw(box),
+      h = bh(box);
     ctx.save();
     ctx.beginPath();
     if (sp.tall) ctx.rect(box.x0, box.y0, w, h * p);

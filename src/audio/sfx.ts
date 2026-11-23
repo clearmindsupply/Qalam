@@ -9,7 +9,17 @@ export function sfx(kind: 'good' | 'bad' | 'pop') {
     ac ??= new AudioContext();
     const t = ac.currentTime;
     const notes: [number, number][] =
-      kind === 'good' ? [[784, 0], [1175, 0.09]] : kind === 'bad' ? [[247, 0], [208, 0.11]] : [[660, 0]];
+      kind === 'good'
+        ? [
+            [784, 0],
+            [1175, 0.09],
+          ]
+        : kind === 'bad'
+          ? [
+              [247, 0],
+              [208, 0.11],
+            ]
+          : [[660, 0]];
     for (const [f, dt] of notes) {
       const osc = ac.createOscillator();
       const g = ac.createGain();

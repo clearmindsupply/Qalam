@@ -16,7 +16,8 @@ export function makeCanvas(w: number, h: number) {
 }
 
 export function readBitmap(ctx: CanvasRenderingContext2D, threshold = 110): Bitmap {
-  const w = ctx.canvas.width, h = ctx.canvas.height;
+  const w = ctx.canvas.width,
+    h = ctx.canvas.height;
   const img = ctx.getImageData(0, 0, w, h).data;
   const data = new Uint8Array(w * h);
   for (let i = 0; i < w * h; i++) data[i] = img[i * 4 + 3] >= threshold ? 1 : 0;
@@ -24,7 +25,10 @@ export function readBitmap(ctx: CanvasRenderingContext2D, threshold = 110): Bitm
 }
 
 export function bitmapBox(bm: Bitmap): Box | null {
-  let x0 = bm.w, y0 = bm.h, x1 = -1, y1 = -1;
+  let x0 = bm.w,
+    y0 = bm.h,
+    x1 = -1,
+    y1 = -1;
   for (let y = 0; y < bm.h; y++)
     for (let x = 0; x < bm.w; x++)
       if (bm.data[y * bm.w + x]) {
@@ -54,12 +58,19 @@ export function components(bm: Bitmap): { labels: Int32Array; comps: Comp[] } {
   for (let i = 0; i < w * h; i++) {
     if (!data[i] || labels[i]) continue;
     next++;
-    let area = 0, sx = 0, sy = 0, x0 = w, y0 = h, x1 = 0, y1 = 0;
+    let area = 0,
+      sx = 0,
+      sy = 0,
+      x0 = w,
+      y0 = h,
+      x1 = 0,
+      y1 = 0;
     labels[i] = next;
     stack.push(i);
     while (stack.length) {
       const j = stack.pop()!;
-      const x = j % w, y = (j / w) | 0;
+      const x = j % w,
+        y = (j / w) | 0;
       area++;
       sx += x;
       sy += y;
@@ -70,7 +81,8 @@ export function components(bm: Bitmap): { labels: Int32Array; comps: Comp[] } {
       for (let dy = -1; dy <= 1; dy++)
         for (let dx = -1; dx <= 1; dx++) {
           if (!dx && !dy) continue;
-          const nx = x + dx, ny = y + dy;
+          const nx = x + dx,
+            ny = y + dy;
           if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
           const k = ny * w + nx;
           if (data[k] && !labels[k]) {
@@ -98,13 +110,25 @@ export function thin(bm: Bitmap): Bitmap {
         for (let x = 1; x < w - 1; x++) {
           const i = y * w + x;
           if (!d[i]) continue;
-          const p2 = d[i - w], p3 = d[i - w + 1], p4 = d[i + 1], p5 = d[i + w + 1];
-          const p6 = d[i + w], p7 = d[i + w - 1], p8 = d[i - 1], p9 = d[i - w - 1];
+          const p2 = d[i - w],
+            p3 = d[i - w + 1],
+            p4 = d[i + 1],
+            p5 = d[i + w + 1];
+          const p6 = d[i + w],
+            p7 = d[i + w - 1],
+            p8 = d[i - 1],
+            p9 = d[i - w - 1];
           const B = p2 + p3 + p4 + p5 + p6 + p7 + p8 + p9;
           if (B < 2 || B > 6) continue;
           const A =
-            (!p2 && p3 ? 1 : 0) + (!p3 && p4 ? 1 : 0) + (!p4 && p5 ? 1 : 0) + (!p5 && p6 ? 1 : 0) +
-            (!p6 && p7 ? 1 : 0) + (!p7 && p8 ? 1 : 0) + (!p8 && p9 ? 1 : 0) + (!p9 && p2 ? 1 : 0);
+            (!p2 && p3 ? 1 : 0) +
+            (!p3 && p4 ? 1 : 0) +
+            (!p4 && p5 ? 1 : 0) +
+            (!p5 && p6 ? 1 : 0) +
+            (!p6 && p7 ? 1 : 0) +
+            (!p7 && p8 ? 1 : 0) +
+            (!p8 && p9 ? 1 : 0) +
+            (!p9 && p2 ? 1 : 0);
           if (A !== 1) continue;
           if (pass === 0 ? p2 * p4 * p6 || p4 * p6 * p8 : p2 * p4 * p8 || p2 * p6 * p8) continue;
           rm.push(i);

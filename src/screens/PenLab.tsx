@@ -86,7 +86,14 @@ export function PenLab({ onExit }: { onExit: () => void }) {
         <h1 className="lab-title">Pen check</h1>
       </header>
       <div className="lab-body">
-        <InkPad ref={pad} className="pad lab-pad" drawBackground={drawBackground} onSample={onSample} tool={tool} label="Free writing pad" />
+        <InkPad
+          ref={pad}
+          className="pad lab-pad"
+          drawBackground={drawBackground}
+          onSample={onSample}
+          tool={tool}
+          label="Free writing pad"
+        />
         <aside className="lab-side">
           <dl className="lab-read">
             {row('type', 'Input')}
@@ -109,13 +116,19 @@ export function PenLab({ onExit }: { onExit: () => void }) {
             </div>
           </dl>
           <p className="lab-note">
-            Flip the pen to erase with the eraser end, or hold the barrel button. With palm rejection on, finger touches on the pad are ignored once the pen has been used.
+            Flip the pen to erase with the eraser end, or hold the barrel button. With palm rejection on, finger touches on the pad are
+            ignored once the pen has been used.
           </p>
           <div className="lab-tools">
             <button type="button" className="tool" onClick={() => pad.current?.undo()}>
               {Icon.undo()} Undo
             </button>
-            <button type="button" className={`tool ${tool === 'erase' ? 'is-on' : ''}`} aria-pressed={tool === 'erase'} onClick={() => setTool((t) => (t === 'erase' ? 'ink' : 'erase'))}>
+            <button
+              type="button"
+              className={`tool ${tool === 'erase' ? 'is-on' : ''}`}
+              aria-pressed={tool === 'erase'}
+              onClick={() => setTool((t) => (t === 'erase' ? 'ink' : 'erase'))}
+            >
               {Icon.eraser()} Eraser
             </button>
             <button type="button" className="tool" onClick={() => pad.current?.clear()}>
@@ -124,14 +137,27 @@ export function PenLab({ onExit }: { onExit: () => void }) {
           </div>
           <div className="seg seg-block" role="radiogroup" aria-label="Pen style">
             {(['pen', 'qalam'] as const).map((st) => (
-              <button key={st} type="button" role="radio" aria-checked={settings.penStyle === st} className={settings.penStyle === st ? 'is-on' : ''} onClick={() => updateSettings({ penStyle: st })}>
+              <button
+                key={st}
+                type="button"
+                role="radio"
+                aria-checked={settings.penStyle === st}
+                className={settings.penStyle === st ? 'is-on' : ''}
+                onClick={() => updateSettings({ penStyle: st })}
+              >
                 {st === 'pen' ? 'Pen' : 'Qalam nib'}
               </button>
             ))}
           </div>
           <label className="field">
             <span>Ink width {settings.nibSize}px</span>
-            <input type="range" min={3} max={20} value={settings.nibSize} onChange={(e) => updateSettings({ nibSize: Number(e.target.value) })} />
+            <input
+              type="range"
+              min={3}
+              max={20}
+              value={settings.nibSize}
+              onChange={(e) => updateSettings({ nibSize: Number(e.target.value) })}
+            />
           </label>
         </aside>
       </div>

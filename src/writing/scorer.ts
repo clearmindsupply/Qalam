@@ -66,7 +66,8 @@ export function getRefInfo(text: string, L: LineLayout, script: ScriptConfig): R
   const solid = comps.filter((c) => c.area > 3);
   // Naskh dots are fat, so tell them apart by size relative to the font, not by area.
   const isDot = (c: Comp) => {
-    const w = bw(c.box), h = bh(c.box);
+    const w = bw(c.box),
+      h = bh(c.box);
     return bdiag(c.box) < 0.24 * L.fontSize && Math.max(w, h) < 2.5 * Math.max(1, Math.min(w, h));
   };
   const dots = solid.filter(isDot);
@@ -150,7 +151,8 @@ const credit = (d: number, tol: number) => (d <= tol ? 1 : Math.max(0, 1 - (d - 
 function evaluate(ref: RefGrid, ink: Bitmap): Eval {
   const tolP = 0.35 * ref.sw + 0.75;
   const tolR = 0.5 * ref.sw + 1.25;
-  let pSum = 0, pN = 0;
+  let pSum = 0,
+    pN = 0;
   for (let i = 0; i < N * N; i++)
     if (ink.data[i]) {
       pSum += credit(ref.dt[i], tolP);
@@ -187,7 +189,8 @@ function fitFree(strokes: Stroke[], inkBox: Box, ref: RefInfo, G: Sim, rg: RefGr
   };
   for (const k of [0.88, 1, 1.12]) for (const dx of [-0.06, 0, 0.06]) for (const dy of [-0.06, 0, 0.06]) tryOne(k, dx, dy);
   const { k, dx, dy } = best.v!;
-  for (const k2 of [k * 0.95, k * 1.05]) for (const dx2 of [dx - 0.025, dx, dx + 0.025]) for (const dy2 of [dy - 0.025, dy, dy + 0.025]) tryOne(k2, dx2, dy2);
+  for (const k2 of [k * 0.95, k * 1.05])
+    for (const dx2 of [dx - 0.025, dx, dx + 0.025]) for (const dy2 of [dy - 0.025, dy, dy + 0.025]) tryOne(k2, dx2, dy2);
   for (const dx2 of [dx - 0.025, dx + 0.025]) for (const dy2 of [dy - 0.025, dy, dy + 0.025]) tryOne(k, dx2, dy2);
   return best.v!;
 }
@@ -206,15 +209,18 @@ function dotClassifier(ref: RefInfo, T: Sim) {
   const onBody = (s: Stroke, rad: number, share: number) => {
     const step = Math.max(1, Math.floor(s.points.length / 24));
     const stepPx = Math.max(1, rad >> 1);
-    let on = 0, n = 0;
+    let on = 0,
+      n = 0;
     for (let i = 0; i < s.points.length; i += step) {
       const [x, y] = apply(T, s.points[i].x, s.points[i].y);
-      const cx = Math.round(x), cy = Math.round(y);
+      const cx = Math.round(x),
+        cy = Math.round(y);
       n++;
       let hit = false;
       for (let dy = -rad; dy <= rad && !hit; dy += stepPx)
         for (let dx = -rad; dx <= rad && !hit; dx += stepPx) {
-          const gx = cx + dx, gy = cy + dy;
+          const gx = cx + dx,
+            gy = cy + dy;
           if (gx < 0 || gy < 0 || gx >= ref.w || gy >= ref.h) continue;
           if (mainIds.has(ref.labels[gy * ref.w + gx])) hit = true;
         }
@@ -237,12 +243,14 @@ function dotClassifier(ref: RefInfo, T: Sim) {
 /** How many dots one small stroke could stand for: a dash is often two dots, a caret three. */
 function dotRange(s: Stroke, E: number): [number, number] {
   const b = strokeBox(s);
-  const w = bw(b), h = bh(b), len = strokeLength(s);
+  const w = bw(b),
+    h = bh(b),
+    len = strokeLength(s);
   if (Math.max(w, h) < 0.08 * E) return [1, 1];
-  const first = s.points[0], last = s.points[s.points.length - 1];
+  const first = s.points[0],
+    last = s.points[s.points.length - 1];
   const caret =
-    w > 1.2 * h && len > 1.25 * w && Math.abs(last.x - first.x) > 0.6 * w &&
-    first.y > b.y0 + 0.55 * h && last.y > b.y0 + 0.55 * h;
+    w > 1.2 * h && len > 1.25 * w && Math.abs(last.x - first.x) > 0.6 * w && first.y > b.y0 + 0.55 * h && last.y > b.y0 + 0.55 * h;
   if (caret) return [3, 3];
   if (w > 2 * h && w > 0.16 * E) return [1, 2];
   return [1, 1];
@@ -268,7 +276,8 @@ function checkDots(strokes: Stroke[], ref: RefInfo, T: Sim, single: boolean): Do
   const { E, isDot } = dotClassifier(ref, T);
   const dotStrokes = strokes.filter(isDot);
   const expected = ref.dots.length;
-  let lo = 0, hi = 0;
+  let lo = 0,
+    hi = 0;
   dotStrokes.forEach((s) => {
     const [a, b] = dotRange(s, E);
     lo += a;

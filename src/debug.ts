@@ -37,10 +37,14 @@ export function installDebug() {
         };
         while (pts.length) {
           const last = path[path.length - 1];
-          let bi = 0, bd = Infinity;
+          let bi = 0,
+            bd = Infinity;
           for (let i = 0; i < pts.length; i++) {
             const d = (pts[i].x - last.x) ** 2 + (pts[i].y - last.y) ** 2;
-            if (d < bd) (bd = d), (bi = i);
+            if (d < bd) {
+              bd = d;
+              bi = i;
+            }
           }
           if (bd > 144 && !isDot) {
             keep(path);

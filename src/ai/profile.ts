@@ -100,7 +100,10 @@ export function recordAudit(r: AuditResult) {
   profile = {
     sessions: profile.sessions + 1,
     patterns,
-    history: [{ at: now, transcription: r.transcription, corrected: r.corrected, issues: r.issues.length }, ...profile.history].slice(0, 30),
+    history: [{ at: now, transcription: r.transcription, corrected: r.corrected, issues: r.issues.length }, ...profile.history].slice(
+      0,
+      30,
+    ),
   };
   save();
 }

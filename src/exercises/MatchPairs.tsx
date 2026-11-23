@@ -37,7 +37,8 @@ export function MatchPairs({ ex, onDone }: { ex: MatchExercise; onDone: (ok: boo
   const voice = (c: Card) => sayChoice(c.text);
 
   const attempt = (x: string, y: string) => {
-    const a = byId.get(x)!, b = byId.get(y)!;
+    const a = byId.get(x)!,
+      b = byId.get(y)!;
     if (a.side === b.side) return false;
     if (a.pair === b.pair) {
       setMatched((m) => new Set(m).add(a.pair));

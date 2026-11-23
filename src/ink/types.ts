@@ -17,7 +17,10 @@ export interface Stroke {
 }
 
 export function strokeBox(s: Stroke): Box {
-  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  let x0 = Infinity,
+    y0 = Infinity,
+    x1 = -Infinity,
+    y1 = -Infinity;
   for (const p of s.points) {
     if (p.x < x0) x0 = p.x;
     if (p.y < y0) y0 = p.y;
