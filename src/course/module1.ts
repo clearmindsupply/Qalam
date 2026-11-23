@@ -302,7 +302,8 @@ const whatsThis: CourseLesson = {
 
 export const MODULE_1: CourseModule = {
   id: 'm1',
-  number: 1,
+  number: 2,
+  focus: 'conversation',
   title: 'First conversations',
   summary: 'Greet people, trade names, say where you are from, and ask about the things around you.',
   lessons: [greetings, names, understanding, whereFrom, whatsThis],

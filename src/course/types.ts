@@ -29,6 +29,8 @@ export interface CourseLesson {
   dialogue: DialogueLine[];
   /** Vocabulary keys introduced in this lesson */
   words: string[];
+  /** Letters (or numerals) this lesson introduces, for the alphabet module */
+  letters?: string[];
   parts: Record<PartId, Exercise[]>;
 }
 
@@ -37,5 +39,9 @@ export interface CourseModule {
   number: number;
   title: string;
   summary: string;
+  /** Letters modules write letters and words; conversation modules write full sentences. */
+  focus: 'letters' | 'conversation';
+  /** The textbook sequence the module follows, shown under its title */
+  follows?: string;
   lessons: CourseLesson[];
 }

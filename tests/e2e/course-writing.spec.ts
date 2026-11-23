@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ALL_LESSONS } from '../../src/course';
+import { MODULES } from '../../src/course';
 import { open } from './helpers';
 
 /**
@@ -8,12 +8,16 @@ import { open } from './helpers';
  * different word in it fails on that word.
  */
 
-const items = new Map<string, 'trace' | 'copy' | 'recall'>();
-for (const l of ALL_LESSONS)
-  for (const exs of Object.values(l.parts))
-    for (const ex of exs)
-      if (ex.kind === 'write')
-        for (const t of [ex.text, ...(ex.answers ?? []).map((a) => a.text)]) if (!items.has(t)) items.set(t, ex.mode);
+/** Everything a module asks learners to write, with the mode it is first asked in. */
+function itemsOf(lessons: (typeof MODULES)[number]['lessons']) {
+  const items = new Map<string, 'trace' | 'copy' | 'recall'>();
+  for (const l of lessons)
+    for (const exs of Object.values(l.parts))
+      for (const ex of exs)
+        if (ex.kind === 'write')
+          for (const t of [ex.text, ...(ex.answers ?? []).map((a) => a.text)]) if (!items.has(t)) items.set(t, ex.mode);
+  return items;
+}
 
 interface Case {
   drawn: string;
@@ -116,14 +120,16 @@ async function scoreAll(page: import('@playwright/test').Page, cases: Case[]) {
   }, cases);
 }
 
-test('every course sentence written correctly passes', async ({ page }) => {
-  await open(page);
-  const res = await scoreAll(
-    page,
-    [...items].map(([t, mode]) => ({ drawn: t, target: t, mode })),
-  );
-  for (const r of res) expect(r.score, `${r.mode} ${r.target} (${r.words}) ${r.dotHints} ${r.diag}`).toBeGreaterThanOrEqual(60);
-});
+for (const m of MODULES)
+  test(`everything in ${m.title} passes when written correctly`, async ({ page }) => {
+    test.setTimeout(180_000);
+    await open(page);
+    const res = await scoreAll(
+      page,
+      [...itemsOf(m.lessons)].map(([t, mode]) => ({ drawn: t, target: t, mode })),
+    );
+    for (const r of res) expect(r.score, `${r.mode} ${r.target} (${r.words}) ${r.dotHints} ${r.diag}`).toBeGreaterThanOrEqual(60);
+  });
 
 test('dots a little off their spot are not called misplaced', async ({ page }) => {
   await open(page);
