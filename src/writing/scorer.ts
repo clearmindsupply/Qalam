@@ -259,14 +259,21 @@ function dotClassifier(ref: RefInfo, T: Sim) {
     }
     return on >= share * n;
   };
+  // A tiny mark right where the model has a dot is that dot, even when it touches the letter.
+  const atModelDot = (s: Stroke) => {
+    const b = strokeBox(s);
+    const [x, y] = apply(T, bcx(b), bcy(b));
+    return ref.dots.some((c) => Math.hypot(c.cx - x, c.cy - y) <= 0.1 * ref.layout.fontSize);
+  };
   return {
     E,
     isDot(s: Stroke) {
       const b = strokeBox(s);
       const len = strokeLength(s);
       if (Math.max(bw(b), bh(b)) >= 0.26 * E || len >= 0.5 * E) return false;
-      // Longer short strokes on the body are pieces of it; tiny ones only if they sit squarely on it (touch-ups).
-      return len >= 0.12 * E ? !onBody(s, r, 0.6) : !onBody(s, Math.max(1, r >> 1), 0.85);
+      // Longer short strokes on the body are pieces of it; tiny ones only if they sit squarely
+      // on it away from any model dot (touch-ups).
+      return len >= 0.12 * E ? !onBody(s, r, 0.6) : !onBody(s, Math.max(1, r >> 1), 0.85) || atModelDot(s);
     },
   };
 }
