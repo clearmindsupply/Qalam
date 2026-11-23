@@ -34,10 +34,14 @@ export function setFont(ctx: CanvasRenderingContext2D, script: ScriptConfig, px:
 export function measureScript(script: ScriptConfig): LineMetrics {
   const hit = metricsCache.get(script.id);
   if (hit) return hit;
-  const size = 100, W = 360, H = 400, base = 250;
+  const size = 100,
+    W = 360,
+    H = 400,
+    base = 250;
   const { ctx } = makeCanvas(W, H);
   const extent = (chars: string) => {
-    let top = base, bottom = base;
+    let top = base,
+      bottom = base;
     for (const ch of chars) {
       ctx.clearRect(0, 0, W, H);
       setFont(ctx, script, size);

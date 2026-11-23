@@ -76,7 +76,10 @@ h2 {
   font-weight: 600;
   font-size: 16px;
   cursor: pointer;
-  transition: transform 0.06s, box-shadow 0.06s, background-color 0.15s;
+  transition:
+    transform 0.06s,
+    box-shadow 0.06s,
+    background-color 0.15s;
   min-height: 48px;
 }
 
@@ -389,7 +392,9 @@ h2 {
   background: var(--sheet);
   border: 1px solid var(--rule);
   border-radius: 18px;
-  box-shadow: 0 1px 0 #fff inset, 0 1px 3px rgba(28, 37, 65, 0.06);
+  box-shadow:
+    0 1px 0 #fff inset,
+    0 1px 3px rgba(28, 37, 65, 0.06);
   overflow: hidden;
 }
 
@@ -654,7 +659,10 @@ h2 {
   user-select: none;
   -webkit-user-select: none;
   white-space: nowrap;
-  transition: background-color 0.15s, border-color 0.15s, opacity 0.2s;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    opacity 0.2s;
 }
 
 .tile:hover:not(:disabled) {
@@ -718,6 +726,7 @@ h2 {
 }
 
 .answer-line {
+  position: relative;
   min-height: 140px;
   display: flex;
   flex-wrap: wrap;
@@ -790,10 +799,18 @@ h2 {
 }
 
 @keyframes shake {
-  20% { transform: translateX(-6px); }
-  40% { transform: translateX(6px); }
-  60% { transform: translateX(-4px); }
-  80% { transform: translateX(3px); }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
 }
 
 /* ---------- build a word ---------- */
@@ -832,7 +849,9 @@ h2 {
   border: 2px dashed var(--rule-strong);
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.55);
-  transition: background-color 0.15s, border-color 0.15s;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
 }
 
 .slot.is-target {

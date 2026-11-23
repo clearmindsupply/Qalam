@@ -13,6 +13,7 @@ Settings are saved. Progress is not saved yet.
 ## What works
 
 **Writing pad**
+
 - Pressure-sensitive ink with two styles: a round pen and a chisel "qalam" nib held at an angle like a reed pen.
 - Palm rejection: once the pen has touched a pad, finger and palm touches are ignored. A palm that lands just before the pen is dropped when the pen arrives.
 - The pen's eraser end and barrel button erase whole strokes. Undo and redo with the toolbar or Ctrl+Z and Ctrl+Y.
@@ -20,12 +21,14 @@ Settings are saved. Progress is not saved yet.
 - Notebook guides: ascender and descender lines, the body line, a solid baseline, and the margin on the right as in Arabic notebooks.
 
 **Writing exercises**
+
 - Trace: write over a faint model.
 - Copy: the model sits beside the pad.
 - Write from memory: a prompt and audio, no model.
 - Show me: animates the model part by part in writing order (right to left, tall strokes top to bottom, dots last) with a pen tip riding the edge.
 
 **Handwriting scoring** (`src/writing/scorer.ts`)
+
 - The model is rendered from the bundled Noto Naskh Arabic font and compared with the ink on an 80 by 80 grid. Precision asks whether the ink stays on the letter, recall asks whether every part of the letter is covered, and an economy check stops scribbling from scoring well.
 - Copy and memory modes search scale and position, so size and placement do not matter. Trace mode keeps position.
 - Dots get their own check: count and side (above, below, inside the curve). A dash counts as two dots and a caret as three, the way people actually write them. Wrong dots cannot pass, because in Arabic they make a different letter.
@@ -34,12 +37,14 @@ Settings are saved. Progress is not saved yet.
 - After checking, the model appears in green over the ink and parts that were missed are marked in red.
 
 **Drag and drop** (`src/dnd/`)
+
 - Built on pointer events, so it works the same with the pen, a finger, and a mouse. HTML5 drag-and-drop is avoided because it does not fire for pen or touch.
 - Every tile also works by tapping, and by Enter or Space from the keyboard.
 - Tiles glide to their new place (FLIP animation) and a gap opens where a dragged tile will land.
 - Exercises: build a sentence from word tiles (right to left for Arabic answers, left to right for English), match pairs, and build a word from letter tiles. In the last one the line above the slots shows the letters joining as they are placed, which teaches the connected forms.
 
 **Free write with Claude** (`src/ai/`, `src/screens/FreeWrite.tsx`)
+
 - Write anything on a ruled page and tap Check with Claude. The app sends a clean picture of the ink to the Claude API and gets back what Claude read (mistakes included), the corrected text, an English translation, and each mistake as a numbered box on the page. Tap an item in the list to highlight its box.
 - Mistakes cover handwriting (letter shape, dots, joining, size, baseline, spacing) and language (spelling, grammar, word choice).
 - Optional "what you meant to write" field helps Claude tell a handwriting slip from a language mistake.
@@ -47,12 +52,14 @@ Settings are saved. Progress is not saved yet.
 - Uses structured JSON output, and the image is sized to Claude's own resize rule so its boxes land exactly on your ink.
 
 **Voice**
+
 - A single letter is read by its name (ب is read as باء), never as a bare character.
 - Words and sentences are read from fully vowelled text so the voice says them correctly. Sample items use `src/content/vocalized.ts`; Claude returns vowelled text for its corrections and practice words.
 - Every tile, card, and letter you choose is spoken in its own language. Transliteration such as "th" is not spoken. After you check an answer, the correct word or sentence is spoken.
 - The app prefers Edge's Saudi Arabic natural voice for MSA. Pick another in Settings.
 
 **Lesson runner**
+
 - Progress bar, Check bar with Enter as the main key, missed items come back once at the end, and a summary.
 
 ## Set up Claude for free write
@@ -67,15 +74,20 @@ The app calls the API straight from the browser with your own key, which is fine
 
 ## Develop
 
-You need Node 20 or newer. On the Surface, install the Windows ARM64 build from nodejs.org, or work on the Pop!_OS machine.
+You need Node 20 or newer (`.nvmrc` pins 22). On the Surface, install the Windows ARM64 build from nodejs.org, or work on the Pop!_OS machine.
 
 ```
-npm install
+git clone https://github.com/clearmindsupply/Qalam.git
+cd Qalam
+npm ci
 npm run dev      # http://localhost:5173 with live reload
 npm run build    # type-checks, then writes the single file dist/index.html
+npm run check    # everything CI runs: types, lint, format, unit tests, build, browser tests
 ```
 
 `Open Qalam.cmd` always opens whatever is in `dist/`, so run the build after changes.
+
+Tests: unit tests live next to the code (`src/**/*.test.ts`, run with `npm test`); browser tests live in `tests/e2e` (run with `npm run test:e2e` after a build) and drive the built app with real pen, touch, mouse, and keyboard events. See CONTRIBUTING.md for branches, commits, pull requests, and releases.
 
 In the Edge dev console (F12), `window.__qalam` exposes `scoreWriting`, `layoutLine`, `getRefInfo`, and `skeletonStrokes` for tuning the scorer.
 
@@ -91,6 +103,8 @@ src/
   exercises/   WritingExercise, WordBank, MatchPairs, LetterBuilder, Runner, shared UI
   content/     sample.ts: the test items (replace with real course content)
   screens/     Home, Free write, Pen check, Settings
+tests/e2e/     Playwright browser tests (scorer calibration, pen pad, drag and drop, speech, free write)
+.github/       CI workflow, Dependabot, PR and issue templates
   ai/          Claude API client, page image export, audit prompt and schema, writing profile, practice sets
   audio/       speech rules (letter names, vowelled text), browser voices, sound effects
 ```

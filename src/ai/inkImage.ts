@@ -26,9 +26,12 @@ export function renderInkImage(strokes: Stroke[], baselines: number[], padW: num
   const box = strokesBox(strokes);
   if (!box) return null;
   const margin = 28;
-  const x0 = Math.max(0, box.x0 - margin), y0 = Math.max(0, box.y0 - margin);
-  const x1 = Math.min(padW, box.x1 + margin), y1 = Math.min(padH, box.y1 + margin);
-  const bw = Math.max(1, x1 - x0), bh = Math.max(1, y1 - y0);
+  const x0 = Math.max(0, box.x0 - margin),
+    y0 = Math.max(0, box.y0 - margin);
+  const x1 = Math.min(padW, box.x1 + margin),
+    y1 = Math.min(padH, box.y1 + margin);
+  const bw = Math.max(1, x1 - x0),
+    bh = Math.max(1, y1 - y0);
 
   // Short pages are scaled up so letters have enough pixels to read; large ones are scaled to the budget.
   const up = Math.max(1, Math.min(2.5, 1200 / Math.max(bw, bh)));
@@ -50,7 +53,8 @@ export function renderInkImage(strokes: Stroke[], baselines: number[], padW: num
   }
   ctx.setTransform(s, 0, 0, s, -x0 * s, -y0 * s);
   const st = getSettings();
-  for (const stroke of strokes) drawStroke(ctx, stroke, { color: '#111111', size: st.nibSize, style: st.penStyle, nibAngle: st.nibAngle }, true);
+  for (const stroke of strokes)
+    drawStroke(ctx, stroke, { color: '#111111', size: st.nibSize, style: st.penStyle, nibAngle: st.nibAngle }, true);
 
   const base64 = canvas.toDataURL('image/png').split(',')[1];
   return { base64, width: w, height: h, scale: s, ox: x0, oy: y0 };

@@ -31,9 +31,7 @@ export interface InkPadProps {
 }
 
 type Action =
-  | { type: 'add'; stroke: Stroke }
-  | { type: 'erase'; removed: { stroke: Stroke; index: number }[] }
-  | { type: 'clear'; strokes: Stroke[] };
+  { type: 'add'; stroke: Stroke } | { type: 'erase'; removed: { stroke: Stroke; index: number }[] } | { type: 'clear'; strokes: Stroke[] };
 
 interface Active {
   pid: number;
@@ -51,7 +49,8 @@ const isEraserEvent = (ev: PointerEvent) =>
 let penSeen = false;
 
 function segDist(px: number, py: number, a: InkPoint, b: InkPoint) {
-  const dx = b.x - a.x, dy = b.y - a.y;
+  const dx = b.x - a.x,
+    dy = b.y - a.y;
   const len2 = dx * dx + dy * dy;
   let t = len2 ? ((px - a.x) * dx + (py - a.y) * dy) / len2 : 0;
   t = Math.max(0, Math.min(1, t));
@@ -125,7 +124,8 @@ export const InkPad = forwardRef<InkPadHandle, InkPadProps>(function InkPad(prop
     const resize = () => {
       const r = box.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
-      const w = Math.round(r.width), h = Math.round(r.height);
+      const w = Math.round(r.width),
+        h = Math.round(r.height);
       if (w === size.current.w && h === size.current.h && dpr === size.current.dpr) return;
       size.current = { w, h, dpr };
       for (const c of [bgRef.current, dryRef.current, wetRef.current, overRef.current]) {

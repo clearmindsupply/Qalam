@@ -57,13 +57,25 @@ function ClaudeSection() {
           <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noreferrer">
             platform.claude.com/settings/keys
           </a>
-          . API use is billed separately from a Claude subscription. Give the key an expiration and set a spend limit in the Console. The key is kept in Edge on this device and sent only to api.anthropic.com.
+          . API use is billed separately from a Claude subscription. Give the key an expiration and set a spend limit in the Console. The
+          key is kept in Edge on this device and sent only to api.anthropic.com.
         </small>
       </label>
-      <Toggle label="Remember the key on this device" note="Off: the key is forgotten when the app window closes." checked={c.remember} onChange={(v) => updateClaude({ remember: v })} />
+      <Toggle
+        label="Remember the key on this device"
+        note="Off: the key is forgotten when the app window closes."
+        checked={c.remember}
+        onChange={(v) => updateClaude({ remember: v })}
+      />
       <label className="field">
         <span>Workspace ID (only if Claude asks for one)</span>
-        <input type="text" spellCheck={false} value={c.workspaceId} placeholder="wrkspc_…" onChange={(e) => updateClaude({ workspaceId: e.target.value })} />
+        <input
+          type="text"
+          spellCheck={false}
+          value={c.workspaceId}
+          placeholder="wrkspc_…"
+          onChange={(e) => updateClaude({ workspaceId: e.target.value })}
+        />
         <small>Needed only for keys that are not scoped to a single workspace.</small>
       </label>
       <label className="field">
@@ -87,7 +99,14 @@ function ClaudeSection() {
               ['high', 'Thorough'],
             ] as [Effort, string][]
           ).map(([v, label]) => (
-            <button key={v} type="button" role="radio" aria-checked={c.effort === v} className={c.effort === v ? 'is-on' : ''} onClick={() => updateClaude({ effort: v })}>
+            <button
+              key={v}
+              type="button"
+              role="radio"
+              aria-checked={c.effort === v}
+              className={c.effort === v ? 'is-on' : ''}
+              onClick={() => updateClaude({ effort: v })}
+            >
               {label}
             </button>
           ))}
@@ -109,7 +128,8 @@ function ClaudeSection() {
       <div className="field">
         <span>Writing history</span>
         <small>
-          {profile.sessions} {profile.sessions === 1 ? 'page' : 'pages'} checked, {Object.keys(profile.patterns).length} recurring patterns tracked on this device.
+          {profile.sessions} {profile.sessions === 1 ? 'page' : 'pages'} checked, {Object.keys(profile.patterns).length} recurring patterns
+          tracked on this device.
         </small>
         <span>
           <button type="button" className="btn btn-quiet" onClick={() => clearProfile()} disabled={!profile.sessions}>
@@ -139,7 +159,14 @@ export function Settings({ onExit }: { onExit: () => void }) {
             <span>Ink style</span>
             <div className="seg" role="radiogroup" aria-label="Ink style">
               {(['pen', 'qalam'] as const).map((st) => (
-                <button key={st} type="button" role="radio" aria-checked={s.penStyle === st} className={s.penStyle === st ? 'is-on' : ''} onClick={() => updateSettings({ penStyle: st })}>
+                <button
+                  key={st}
+                  type="button"
+                  role="radio"
+                  aria-checked={s.penStyle === st}
+                  className={s.penStyle === st ? 'is-on' : ''}
+                  onClick={() => updateSettings({ penStyle: st })}
+                >
                   {st === 'pen' ? 'Pen' : 'Qalam nib'}
                 </button>
               ))}
@@ -152,11 +179,27 @@ export function Settings({ onExit }: { onExit: () => void }) {
           {s.penStyle === 'qalam' && (
             <label className="field">
               <span>Nib angle {s.nibAngle}°</span>
-              <input type="range" min={20} max={90} value={s.nibAngle} onChange={(e) => updateSettings({ nibAngle: Number(e.target.value) })} />
+              <input
+                type="range"
+                min={20}
+                max={90}
+                value={s.nibAngle}
+                onChange={(e) => updateSettings({ nibAngle: Number(e.target.value) })}
+              />
             </label>
           )}
-          <Toggle label="Palm rejection" note="Ignore finger and palm touches on the pad once the pen has been used." checked={s.penOnly} onChange={(v) => updateSettings({ penOnly: v })} />
-          <Toggle label="Low-latency ink" note="Lets Windows draw the newest ink ahead of the app in Edge. Turn off if you see stray trails." checked={s.lowLatency} onChange={(v) => updateSettings({ lowLatency: v })} />
+          <Toggle
+            label="Palm rejection"
+            note="Ignore finger and palm touches on the pad once the pen has been used."
+            checked={s.penOnly}
+            onChange={(v) => updateSettings({ penOnly: v })}
+          />
+          <Toggle
+            label="Low-latency ink"
+            note="Lets Windows draw the newest ink ahead of the app in Edge. Turn off if you see stray trails."
+            checked={s.lowLatency}
+            onChange={(v) => updateSettings({ lowLatency: v })}
+          />
         </section>
 
         <ClaudeSection />
@@ -165,7 +208,14 @@ export function Settings({ onExit }: { onExit: () => void }) {
           <h2>Grading</h2>
           <label className="field">
             <span>Handwriting score to pass: {s.passScore}</span>
-            <input type="range" min={40} max={90} step={5} value={s.passScore} onChange={(e) => updateSettings({ passScore: Number(e.target.value) })} />
+            <input
+              type="range"
+              min={40}
+              max={90}
+              step={5}
+              value={s.passScore}
+              onChange={(e) => updateSettings({ passScore: Number(e.target.value) })}
+            />
           </label>
         </section>
 
@@ -196,7 +246,8 @@ export function Settings({ onExit }: { onExit: () => void }) {
               </span>
             ) : (
               <small>
-                No Arabic voice found. In Edge, the Arabic natural voices appear here when you are online. For offline speech, add an Arabic voice in Windows Settings under Time and language, then Speech.
+                No Arabic voice found. In Edge, the Arabic natural voices appear here when you are online. For offline speech, add an Arabic
+                voice in Windows Settings under Time and language, then Speech.
               </small>
             )}
           </label>

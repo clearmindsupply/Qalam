@@ -2,8 +2,7 @@ import { callClaude, ClaudeError, getClaude, textOf } from './claude';
 import type { InkImage } from './inkImage';
 
 export type IssueCategory =
-  | 'letter_shape' | 'dots' | 'joining' | 'proportion' | 'baseline' | 'spacing'
-  | 'spelling' | 'grammar' | 'word_choice' | 'other';
+  'letter_shape' | 'dots' | 'joining' | 'proportion' | 'baseline' | 'spacing' | 'spelling' | 'grammar' | 'word_choice' | 'other';
 
 export interface AuditIssue {
   category: IssueCategory;
@@ -118,7 +117,18 @@ const SCHEMA = {
       },
     },
   },
-  required: ['legible', 'transcription', 'corrected', 'vocalized', 'translation', 'summary', 'strengths', 'issues', 'practice', 'recurring'],
+  required: [
+    'legible',
+    'transcription',
+    'corrected',
+    'vocalized',
+    'translation',
+    'summary',
+    'strengths',
+    'issues',
+    'practice',
+    'recurring',
+  ],
   additionalProperties: false,
 };
 
@@ -126,16 +136,22 @@ const ARABIC_LETTER = /^[\u0621-\u064A]$/;
 const HARAKAT = /[\u064B-\u0652\u0670]/g;
 const ARABIC_WORD = /^[\u0621-\u0652\u0670]{1,14}$/;
 
-const arr = <T,>(v: unknown, f: (x: unknown) => x is T): T[] => (Array.isArray(v) ? v.filter(f) : []);
+const arr = <T>(v: unknown, f: (x: unknown) => x is T): T[] => (Array.isArray(v) ? v.filter(f) : []);
 const isStr = (x: unknown): x is string => typeof x === 'string';
 
-function sanitize(raw: Record<string, unknown>, img: InkImage): AuditResult {
+/** Validate and clean Claude's JSON. Exported for tests. */
+export function sanitizeAudit(raw: Record<string, unknown>, img: Pick<InkImage, 'width' | 'height'>): AuditResult {
   const issues = arr(raw.issues, (x): x is Record<string, unknown> => !!x && typeof x === 'object').map((i) => {
     let box = arr(i.box, (n): n is number => typeof n === 'number' && Number.isFinite(n));
     if (box.length !== 4) box = [];
     else {
       const [a, b, c, d] = box;
-      box = [Math.max(0, Math.min(a, c)), Math.max(0, Math.min(b, d)), Math.min(img.width, Math.max(a, c)), Math.min(img.height, Math.max(b, d))];
+      box = [
+        Math.max(0, Math.min(a, c)),
+        Math.max(0, Math.min(b, d)),
+        Math.min(img.width, Math.max(a, c)),
+        Math.min(img.height, Math.max(b, d)),
+      ];
     }
     const category = (Object.keys(CATEGORY_LABEL).includes(String(i.category)) ? i.category : 'other') as IssueCategory;
     return {
@@ -159,15 +175,30 @@ function sanitize(raw: Record<string, unknown>, img: InkImage): AuditResult {
     strengths: arr(raw.strengths, isStr).slice(0, 3),
     issues,
     practice: {
-      letters: [...new Set(arr(practice.letters, isStr).map((s) => s.trim()).filter((l) => ARABIC_LETTER.test(l)))].slice(0, 4),
+      letters: [
+        ...new Set(
+          arr(practice.letters, isStr)
+            .map((s) => s.trim())
+            .filter((l) => ARABIC_LETTER.test(l)),
+        ),
+      ].slice(0, 4),
       words: arr(practice.words, (x): x is { text: string; vocalized: string } => !!x && typeof x === 'object')
-        .map((w) => ({ text: String(w.text ?? '').trim().replace(HARAKAT, ''), vocalized: String(w.vocalized ?? '').trim() }))
+        .map((w) => ({
+          text: String(w.text ?? '')
+            .trim()
+            .replace(HARAKAT, ''),
+          vocalized: String(w.vocalized ?? '').trim(),
+        }))
         .filter((w, i, all) => ARABIC_WORD.test(w.text) && all.findIndex((o) => o.text === w.text) === i)
         .slice(0, 4),
     },
-    recurring: arr(raw.recurring, (x): x is { pattern: string; status: AuditResult['recurring'][number]['status'] } =>
-      !!x && typeof x === 'object' && isStr((x as { pattern?: unknown }).pattern) &&
-      ['improved', 'still_present', 'not_tested'].includes(String((x as { status?: unknown }).status)),
+    recurring: arr(
+      raw.recurring,
+      (x): x is { pattern: string; status: AuditResult['recurring'][number]['status'] } =>
+        !!x &&
+        typeof x === 'object' &&
+        isStr((x as { pattern?: unknown }).pattern) &&
+        ['improved', 'still_present', 'not_tested'].includes(String((x as { status?: unknown }).status)),
     ),
   };
 }
@@ -217,7 +248,7 @@ export async function auditWriting(
     throw new ClaudeError("Claude's reply could not be read. Try again.", 'parse');
   }
   return {
-    result: sanitize(raw, img),
+    result: sanitizeAudit(raw, img),
     usage: { input: resp.usage?.input_tokens ?? 0, output: resp.usage?.output_tokens ?? 0 },
     model: c.model,
   };

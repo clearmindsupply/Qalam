@@ -22,7 +22,8 @@ export function resizedSize(width: number, height: number, maxEdge = 2576, maxTo
     return [w, h];
   }
   const aspect = width / height;
-  let lo = 1, hi = width;
+  let lo = 1,
+    hi = width;
   while (lo + 1 < hi) {
     const mid = Math.floor((lo + hi) / 2);
     if (fits(mid, Math.max(roundTiesToEven(mid / aspect), 1))) lo = mid;

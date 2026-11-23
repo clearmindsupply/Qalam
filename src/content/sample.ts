@@ -7,13 +7,25 @@ import type { BuildExercise, Exercise, ExerciseSet, MatchExercise, WordBankExerc
  */
 
 const trace = (text: string, name: string, say: string): WriteExercise => ({
-  kind: 'write', mode: 'trace', text, prompt: `Trace ${name}.`, say,
+  kind: 'write',
+  mode: 'trace',
+  text,
+  prompt: `Trace ${name}.`,
+  say,
 });
 const copy = (text: string, name: string, say: string): WriteExercise => ({
-  kind: 'write', mode: 'copy', text, prompt: `Copy ${name} onto the line.`, say,
+  kind: 'write',
+  mode: 'copy',
+  text,
+  prompt: `Copy ${name} onto the line.`,
+  say,
 });
 const recall = (text: string, prompt: string, say: string): WriteExercise => ({
-  kind: 'write', mode: 'recall', text, prompt, say,
+  kind: 'write',
+  mode: 'recall',
+  text,
+  prompt,
+  say,
 });
 
 const W = {
@@ -35,32 +47,65 @@ const W = {
 
 const B: Record<string, WordBankExercise> = {
   student: {
-    kind: 'wordbank', prompt: 'I am a student.', promptLang: 'en', answerLang: 'ar',
-    tiles: ['أنا', 'طالب', 'هو', 'بيت', 'كتاب'], answers: [['أنا', 'طالب']],
+    kind: 'wordbank',
+    prompt: 'I am a student.',
+    promptLang: 'en',
+    answerLang: 'ar',
+    tiles: ['أنا', 'طالب', 'هو', 'بيت', 'كتاب'],
+    answers: [['أنا', 'طالب']],
   },
   bigBook: {
-    kind: 'wordbank', prompt: 'هذا كتاب كبير', promptLang: 'ar', answerLang: 'en',
+    kind: 'wordbank',
+    prompt: 'هذا كتاب كبير',
+    promptLang: 'ar',
+    answerLang: 'en',
     tiles: ['This', 'is', 'a', 'big', 'book', 'house', 'small', 'the'],
     answers: [['This', 'is', 'a', 'big', 'book']],
   },
   house: {
-    kind: 'wordbank', prompt: 'The house is beautiful.', promptLang: 'en', answerLang: 'ar',
-    tiles: ['البيت', 'جميل', 'الكتاب', 'كبير', 'هذا'], answers: [['البيت', 'جميل']],
+    kind: 'wordbank',
+    prompt: 'The house is beautiful.',
+    promptLang: 'en',
+    answerLang: 'ar',
+    tiles: ['البيت', 'جميل', 'الكتاب', 'كبير', 'هذا'],
+    answers: [['البيت', 'جميل']],
   },
   name: {
-    kind: 'wordbank', prompt: 'اسمي سارة', promptLang: 'ar', answerLang: 'en',
-    tiles: ['My', 'name', 'is', 'Sara', 'Her', 'house', 'am'], answers: [['My', 'name', 'is', 'Sara']],
+    kind: 'wordbank',
+    prompt: 'اسمي سارة',
+    promptLang: 'ar',
+    answerLang: 'en',
+    tiles: ['My', 'name', 'is', 'Sara', 'Her', 'house', 'am'],
+    answers: [['My', 'name', 'is', 'Sara']],
   },
 };
 
 const M: Record<string, MatchExercise> = {
   sounds: {
-    kind: 'match', prompt: 'Match each letter to its sound.', aLang: 'ar', bLang: 'en',
-    pairs: [{ a: 'ب', b: 'b' }, { a: 'ت', b: 't' }, { a: 'ث', b: 'th' }, { a: 'ج', b: 'j' }, { a: 'خ', b: 'kh' }],
+    kind: 'match',
+    prompt: 'Match each letter to its sound.',
+    aLang: 'ar',
+    bLang: 'en',
+    pairs: [
+      { a: 'ب', b: 'b' },
+      { a: 'ت', b: 't' },
+      { a: 'ث', b: 'th' },
+      { a: 'ج', b: 'j' },
+      { a: 'خ', b: 'kh' },
+    ],
   },
   words: {
-    kind: 'match', prompt: 'Match the words.', aLang: 'ar', bLang: 'en',
-    pairs: [{ a: 'باب', b: 'door' }, { a: 'بيت', b: 'house' }, { a: 'كتاب', b: 'book' }, { a: 'قلم', b: 'pen' }, { a: 'ولد', b: 'boy' }],
+    kind: 'match',
+    prompt: 'Match the words.',
+    aLang: 'ar',
+    bLang: 'en',
+    pairs: [
+      { a: 'باب', b: 'door' },
+      { a: 'بيت', b: 'house' },
+      { a: 'كتاب', b: 'book' },
+      { a: 'قلم', b: 'pen' },
+      { a: 'ولد', b: 'boy' },
+    ],
   },
 };
 

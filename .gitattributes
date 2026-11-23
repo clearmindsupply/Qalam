@@ -1,0 +1,9 @@
+# Normalize line endings in the repo; Windows scripts keep CRLF on checkout.
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.png binary
+*.woff2 binary
+
+# The built app is generated; collapse it in GitHub diffs.
+dist/** linguist-generated=true

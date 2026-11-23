@@ -85,7 +85,11 @@ export function useClaude(): ClaudeConfig {
 export type ClaudeErrorKind = 'network' | 'auth' | 'config' | 'rate' | 'busy' | 'refused' | 'truncated' | 'parse' | 'aborted' | 'other';
 
 export class ClaudeError extends Error {
-  constructor(message: string, public kind: ClaudeErrorKind, public status?: number) {
+  constructor(
+    message: string,
+    public kind: ClaudeErrorKind,
+    public status?: number,
+  ) {
     super(message);
   }
 }
@@ -98,7 +102,11 @@ function toError(status: number, data: ApiError | null): ClaudeError {
   const msg = data?.error?.message ?? '';
   if (status === 401) {
     if (/CORS requests are not allowed/i.test(msg))
-      return new ClaudeError('This key belongs to an organization that blocks requests from browser apps. Use a key from an organization without that setting.', 'config', status);
+      return new ClaudeError(
+        'This key belongs to an organization that blocks requests from browser apps. Use a key from an organization without that setting.',
+        'config',
+        status,
+      );
     return new ClaudeError('Claude did not accept the API key. Check it in Settings.', 'auth', status);
   }
   if (status === 400 && /workspace/i.test(msg))
@@ -148,7 +156,8 @@ export async function callClaude(body: object, signal?: AbortSignal): Promise<Me
 /** The final text of a response. Thinking blocks, if any, are skipped. */
 export function textOf(resp: MessageResponse): string {
   if (resp.stop_reason === 'refusal') throw new ClaudeError('Claude declined to review this page.', 'refused');
-  if (resp.stop_reason === 'max_tokens') throw new ClaudeError('The reply was cut off. Try Quick depth, or check a shorter page.', 'truncated');
+  if (resp.stop_reason === 'max_tokens')
+    throw new ClaudeError('The reply was cut off. Try Quick depth, or check a shorter page.', 'truncated');
   return resp.content?.find((b) => b.type === 'text')?.text ?? '';
 }
 

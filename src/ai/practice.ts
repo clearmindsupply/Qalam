@@ -11,7 +11,8 @@ export function makePracticeSet(letters: string[], words: { text: string; vocali
     exercises.push({ kind: 'write', mode: 'copy', text: l, prompt: `Copy ${name}.` });
     exercises.push({ kind: 'write', mode: 'recall', text: l, prompt: `Write ${name} from memory.` });
   }
-  for (const w of words) exercises.push({ kind: 'write', mode: 'copy', text: w.text, prompt: 'Copy this word from your writing.', say: w.vocalized });
+  for (const w of words)
+    exercises.push({ kind: 'write', mode: 'copy', text: w.text, prompt: 'Copy this word from your writing.', say: w.vocalized });
   const set: ExerciseSet = { id: 'practice', title: 'Practice from your writing', exercises };
   try {
     localStorage.setItem(KEY, JSON.stringify(set));

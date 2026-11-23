@@ -52,7 +52,14 @@ export function Runner({ set, onExit }: { set: ExerciseSet; onExit: () => void }
         <button type="button" className="icon-btn" onClick={onExit} aria-label="Close lesson">
           {Icon.close()}
         </button>
-        <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={doneCount} aria-label={set.title}>
+        <div
+          className="progress"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={total}
+          aria-valuenow={doneCount}
+          aria-label={set.title}
+        >
           <div className="progress-fill" style={{ transform: `scaleX(${progress})` }} />
         </div>
         <span className="runner-count">

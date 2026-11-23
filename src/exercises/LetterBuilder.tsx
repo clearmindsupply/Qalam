@@ -122,11 +122,18 @@ export function LetterBuilder({ ex, onDone }: { ex: BuildExercise; onDone: (ok: 
         detail={
           state === 'wrong' ? (
             <>
-              The word is <span className="ar" lang="ar">{ex.word}</span>. Start from the right.
+              The word is{' '}
+              <span className="ar" lang="ar">
+                {ex.word}
+              </span>
+              . Start from the right.
             </>
           ) : (
             <>
-              <span className="ar" lang="ar">{ex.word}</span> means {ex.gloss}.
+              <span className="ar" lang="ar">
+                {ex.word}
+              </span>{' '}
+              means {ex.gloss}.
             </>
           )
         }

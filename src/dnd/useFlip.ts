@@ -23,15 +23,16 @@ export function useFlip(root: RefObject<HTMLElement>) {
       const r = anim ? node.getBoundingClientRect() : visual;
       next.set(key, r);
       const p = prev.current.get(key);
-      const from = origins.current.get(key) ??
-        (p ? new DOMRect(p.left + visual.left - r.left, p.top + visual.top - r.top, p.width, p.height) : null);
+      const from =
+        origins.current.get(key) ?? (p ? new DOMRect(p.left + visual.left - r.left, p.top + visual.top - r.top, p.width, p.height) : null);
       if (!from || reduce) return;
-      const dx = from.left - r.left, dy = from.top - r.top;
+      const dx = from.left - r.left,
+        dy = from.top - r.top;
       if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
-      const a = node.animate(
-        [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }],
-        { duration: 300, easing: 'cubic-bezier(.2,.9,.25,1)' },
-      );
+      const a = node.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }], {
+        duration: 300,
+        easing: 'cubic-bezier(.2,.9,.25,1)',
+      });
       running.current.set(node, a);
       a.onfinish = () => running.current.delete(node);
     });

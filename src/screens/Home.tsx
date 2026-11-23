@@ -47,9 +47,7 @@ export function Home({ go }: { go: (route: string) => void }) {
         </nav>
       </header>
 
-      <p className="home-intro">
-        Writing and drag-and-drop mechanics with a few sample letters and words. Course content comes next.
-      </p>
+      <p className="home-intro">Writing and drag-and-drop mechanics with a few sample letters and words. Course content comes next.</p>
 
       {groups.map((g) => (
         <section key={g.label} className="home-group" aria-labelledby={`g-${g.label}`}>
@@ -62,7 +60,9 @@ export function Home({ go }: { go: (route: string) => void }) {
                     <button type="button" className="set-row" onClick={() => go('free')}>
                       <span className="set-text">
                         <span className="set-title">Free write with Claude</span>
-                        <span className="set-note">Write anything. Claude reads it, corrects it, marks each mistake, and keeps track of what you repeat.</span>
+                        <span className="set-note">
+                          Write anything. Claude reads it, corrects it, marks each mistake, and keeps track of what you repeat.
+                        </span>
                       </span>
                       <span className="set-glyph" lang="ar" aria-hidden="true">
                         اكتب
