@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { speechFor } from '../audio/speech';
+import { splitWords } from '../writing/sentence';
 import type { Exercise } from '../exercises/types';
 import { ALL_LESSONS, findLesson, MODULES, nextAfter, partSet } from '.';
 import { PARTS } from './types';
@@ -21,7 +22,7 @@ function expectVowelled(voc: string, where: string) {
 function arabicStrings(ex: Exercise): { text: string; say?: string }[] {
   switch (ex.kind) {
     case 'write':
-      return [{ text: ex.text, say: ex.say }, ...(ex.answers ?? []).map((text) => ({ text }))];
+      return [{ text: ex.text, say: ex.say }, ...(ex.answers ?? [])];
     case 'wordbank':
       return ex.tiles
         .map((t) => (typeof t === 'string' ? { text: t } : t))
@@ -88,6 +89,26 @@ describe('course lessons', () => {
         }
       }
     }
+  });
+
+  it('writing items are full sentences', () => {
+    for (const l of ALL_LESSONS)
+      for (const p of PARTS)
+        for (const ex of l.parts[p.id])
+          if (ex.kind === 'write') expect(splitWords(ex.text).length, `${l.id} ${p.id} ${ex.text}`).toBeGreaterThanOrEqual(2);
+  });
+
+  it('each written word has its own vowelled form, so checking a word can speak it', () => {
+    for (const l of ALL_LESSONS)
+      for (const p of PARTS)
+        for (const ex of l.parts[p.id]) {
+          if (ex.kind !== 'write') continue;
+          for (const { text, say } of [{ text: ex.text, say: ex.say }, ...(ex.answers ?? [])]) {
+            const words = splitWords(text);
+            const says = splitWords(say ?? '');
+            expect(says.map(bare), `${l.id} ${text}`).toEqual(words);
+          }
+        }
   });
 
   it('listening items play vowelled audio and reveal what was said', () => {

@@ -7,7 +7,8 @@ export const arabic: ScriptConfig = {
   dir: 'rtl',
   font: AR_FONT,
   metrics: {
-    ascender: 'الكط',
+    // أ is here so the hamza above a tall alif never runs off the top of the pad.
+    ascender: 'الكطأ',
     descender: 'يجعنموقس',
     body: 'سش',
   },

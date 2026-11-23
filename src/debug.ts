@@ -1,6 +1,7 @@
 import { arabic, ARABIC_LETTER_NAMES } from './script/arabic';
 import { layoutLine } from './writing/layout';
 import { getRefInfo, scoreWriting } from './writing/scorer';
+import { scoreSentence } from './writing/sentence';
 import { components, makeCanvas, readBitmap, thin } from './writing/raster';
 import { drawText } from './writing/layout';
 
@@ -15,6 +16,7 @@ export function installDebug() {
     layoutLine,
     getRefInfo,
     scoreWriting,
+    scoreSentence,
     /** Ordered skeleton paths of the model text at pad scale, one array per connected part. */
     skeletonStrokes(text: string, w: number, h: number) {
       const L = layoutLine(w, h, text, arabic);
@@ -32,8 +34,10 @@ export function installDebug() {
         // Greedy nearest-neighbour walk starting from the rightmost point (Arabic flow).
         pts.sort((a, b) => b.x - a.x);
         let path = [pts.shift()!];
+        // Short body fragments left by thinning are dropped: kept, they would look like dots.
+        const minLen = Math.max(40, 0.32 * L.fontSize);
         const keep = (p: { x: number; y: number }[]) => {
-          if (isDot || p.length >= 40) out.push(p);
+          if (isDot || p.length >= minLen) out.push(p);
         };
         while (pts.length) {
           const last = path[path.length - 1];

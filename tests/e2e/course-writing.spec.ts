@@ -3,15 +3,17 @@ import { ALL_LESSONS } from '../../src/course';
 import { open } from './helpers';
 
 /**
- * Every word and phrase the course asks learners to write must be scoreable: written from
- * the font's own skeleton with a little wobble it passes, and a different course word fails.
+ * Every sentence the course asks learners to write must be scoreable: written from the
+ * font's own skeleton with a little wobble it passes, word by word, and a sentence with a
+ * different word in it fails on that word.
  */
 
 const items = new Map<string, 'trace' | 'copy' | 'recall'>();
 for (const l of ALL_LESSONS)
   for (const exs of Object.values(l.parts))
     for (const ex of exs)
-      if (ex.kind === 'write') for (const t of [ex.text, ...(ex.answers ?? [])]) if (!items.has(t)) items.set(t, ex.mode);
+      if (ex.kind === 'write')
+        for (const t of [ex.text, ...(ex.answers ?? []).map((a) => a.text)]) if (!items.has(t)) items.set(t, ex.mode);
 
 interface Case {
   drawn: string;
@@ -55,34 +57,41 @@ async function scoreAll(page: import('@playwright/test').Page, cases: Case[]) {
             })),
         };
       });
-      const r = q.scoreWriting({ strokes, text: c.target, layout: L, script: q.arabic, mode: c.mode, names: q.names, passScore: 60 });
-      return { ...c, score: r.score as number, dots: r.dots as { hint: string | null } | null };
+      const r = q.scoreSentence({ strokes, text: c.target, layout: L, script: q.arabic, mode: c.mode, names: q.names, passScore: 60 });
+      const words = r.words as { word: string; ok: boolean; result: { score: number; dots: { hint: string | null } | null } | null }[];
+      return {
+        ...c,
+        score: r.score as number,
+        words: words.map((w) => `${w.word}:${w.result?.score ?? 'none'}`).join(' '),
+        bad: words.filter((w) => !w.ok).map((w) => w.word),
+        dotHints: words.map((w) => w.result?.dots?.hint ?? '').join(' '),
+      };
     });
   }, cases);
 }
 
-test('every course word written correctly passes', async ({ page }) => {
+test('every course sentence written correctly passes', async ({ page }) => {
   await open(page);
   const res = await scoreAll(
     page,
     [...items].map(([t, mode]) => ({ drawn: t, target: t, mode })),
   );
-  for (const r of res) expect(r.score, `${r.mode} ${r.target} ${JSON.stringify(r.dots)}`).toBeGreaterThanOrEqual(60);
+  for (const r of res) expect(r.score, `${r.mode} ${r.target} (${r.words})`).toBeGreaterThanOrEqual(60);
 });
 
 test('dots a little off their spot are not called misplaced', async ({ page }) => {
   await open(page);
-  const words = ['بيت', 'كتاب', 'شكرا', 'بخير', 'قليلا', 'عفوا', 'الإنجليزية', 'أنا من مصر'];
+  const words = ['بيت', 'كتاب', 'شكرا', 'بخير', 'قليلا', 'عفوا', 'الإنجليزية', 'أنا من مصر', 'هل هذا بيت'];
   const res = await scoreAll(
     page,
     words.flatMap((t) => [0.2, -0.2].map((dx) => ({ drawn: t, target: t, mode: 'copy', dotShift: [dx, 0.1] as [number, number] }))),
   );
   // A dot nudged onto a neighbouring letter can still read as part of that letter, which the
   // dot count handles; the placement check itself must allow this much drift.
-  for (const r of res) expect(r.dots?.hint ?? '', `${r.target} dots moved ${r.dotShift}`).not.toMatch(/not where the model/);
+  for (const r of res) expect(r.dotHints, `${r.target} dots moved ${r.dotShift}`).not.toMatch(/not where the model/);
 });
 
-test('writing a different course word does not pass', async ({ page }) => {
+test('a different word does not pass', async ({ page }) => {
   await open(page);
   const pairs: [string, string][] = [
     ['قلم', 'كتاب'],
@@ -100,5 +109,23 @@ test('writing a different course word does not pass', async ({ page }) => {
       { drawn: b, target: a, mode: 'recall' },
     ]),
   );
-  for (const r of res) expect(r.score, `${r.drawn} for ${r.target}`).toBeLessThan(60);
+  for (const r of res) expect(r.score, `${r.drawn} for ${r.target} (${r.words}) ${r.dotHints}`).toBeLessThan(60);
+});
+
+test('one wrong word in a sentence fails that word and only that word', async ({ page }) => {
+  await open(page);
+  const cases: [string, string, string][] = [
+    ['هذا كتاب', 'هذا قلم', 'قلم'],
+    ['أنا من أمريكا', 'أنا من مصر', 'مصر'],
+    ['بخير شكرا', 'عفوا شكرا', 'عفوا'],
+    ['نعم هذا باب', 'نعم هذا بيت', 'بيت'],
+  ];
+  const res = await scoreAll(
+    page,
+    cases.map(([drawn, target]) => ({ drawn, target, mode: 'copy' })),
+  );
+  res.forEach((r, i) => {
+    expect(r.score, `${r.drawn} for ${r.target} (${r.words})`).toBeLessThan(60);
+    expect(r.bad, `${r.drawn} for ${r.target} (${r.words})`).toEqual([cases[i][2]]);
+  });
 });

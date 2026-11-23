@@ -6,51 +6,64 @@ import { entry, written } from './vocab';
  * lesson plan and every Arabic string carries its vowelled form for speech.
  */
 
-type Heard = string | { voc: string; en: string };
-const heardOf = (h: Heard) => (typeof h === 'string' ? { voc: entry(h).voc, en: entry(h).en } : h);
-
-export function trace(key: string): WriteExercise {
-  const e = entry(key);
-  return { kind: 'write', mode: 'trace', text: written(key), prompt: `Trace “${e.en}” (${e.tr}).`, say: e.voc };
+/**
+ * A sentence to write, built from vocabulary keys so its written and vowelled forms always
+ * match word for word. `en` is how it reads in English.
+ */
+export interface Sentence {
+  keys: string[];
+  en: string;
 }
 
-export function copy(key: string, prompt?: string): WriteExercise {
-  const e = entry(key);
-  return { kind: 'write', mode: 'copy', text: written(key), prompt: prompt ?? `Copy “${e.en}” (${e.tr}).`, say: e.voc };
+export const S = (en: string, ...keys: string[]): Sentence => ({ en, keys });
+
+export const textOf = (s: Sentence) => s.keys.map(written).join(' ');
+export const vocOf = (s: Sentence) => s.keys.map((k) => entry(k).voc).join(' ');
+const trOf = (s: Sentence) => s.keys.map((k) => entry(k).tr).join(' ');
+
+type Heard = Sentence | { voc: string; en: string };
+const heardOf = (h: Heard) => ('keys' in h ? { voc: vocOf(h), en: h.en } : h);
+
+export function trace(s: Sentence): WriteExercise {
+  return { kind: 'write', mode: 'trace', text: textOf(s), prompt: `Trace “${s.en}” (${trOf(s)}).`, say: vocOf(s) };
 }
 
-export function recall(key: string, prompt?: string): WriteExercise {
-  const e = entry(key);
-  return { kind: 'write', mode: 'recall', text: written(key), prompt: prompt ?? `Write the Arabic for “${e.en}”.`, say: e.voc };
+export function copy(s: Sentence): WriteExercise {
+  return { kind: 'write', mode: 'copy', text: textOf(s), prompt: `Copy “${s.en}” (${trOf(s)}).`, say: vocOf(s) };
 }
 
-/** Hear a word or phrase, write it down. */
-export function dictate(key: string): WriteExercise {
-  const e = entry(key);
+export function recall(s: Sentence, prompt?: string): WriteExercise {
+  return { kind: 'write', mode: 'recall', text: textOf(s), prompt: prompt ?? `Write in Arabic: “${s.en}”`, say: vocOf(s) };
+}
+
+/** Hear a sentence, write it down. */
+export function dictate(s: Sentence): WriteExercise {
+  const voc = vocOf(s);
   return {
     kind: 'write',
     mode: 'recall',
     title: 'Listen and write',
-    text: written(key),
+    text: textOf(s),
     prompt: 'Write what you hear.',
-    audio: e.voc,
-    say: e.voc,
-    reveal: { ar: e.voc, en: e.en },
+    audio: voc,
+    say: voc,
+    reveal: { ar: voc, en: s.en },
   };
 }
 
-/** Hear a question or remark, write your answer. The first answer key is the model; others also count. */
-export function respond(heard: Heard, prompt: string, answerKeys: string[]): WriteExercise {
+/** Hear a question or remark, write your answer. The first answer is the model; the others also count. */
+export function respond(heard: Heard, prompt: string, answers: Sentence[]): WriteExercise {
   const h = heardOf(heard);
+  const [model, ...others] = answers;
   return {
     kind: 'write',
     mode: 'recall',
     title: 'Listen and answer',
-    text: written(answerKeys[0]),
-    answers: answerKeys.slice(1).map(written),
+    text: textOf(model),
+    answers: others.map((a) => ({ text: textOf(a), say: vocOf(a) })),
     prompt,
     audio: h.voc,
-    say: entry(answerKeys[0]).voc,
+    say: vocOf(model),
     reveal: { ar: h.voc, en: h.en },
   };
 }

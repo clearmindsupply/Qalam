@@ -16,6 +16,7 @@ Settings and course progress are saved in Edge on this device.
 
 - Module 1, First conversations: five lessons (Greetings, Names, Do you speak Arabic?, Where are you from?, What's this?) in Modern Standard Arabic as it is spoken, without most final case endings.
 - Each lesson opens with its conversation between a man and a woman. Play it all, or one line at a time, in a man's and a woman's voice. Transliteration and English can be shown or hidden. The new words are listed with their vowelled spelling, and tapping one plays it.
+- Every writing item is a full sentence from the lesson's conversation, such as بخير شكرا or أنا من أمريكا.
 - Four parts per lesson: **Write** (trace, copy, then write from memory), **Drag and drop** (build sentences in both directions, match meanings, build words from letters), **Listen and write** (hear a word and write it, or hear a question and write your answer, with Play and Slow buttons and what was said shown after checking), and **All together** (a mixed round that brings back earlier lessons).
 - Answers can have more than one correct form: asked how you are, both بخير and الحمد لله count.
 - Finishing a part checks it off on the lesson and on the home screen, with your best first-try count. The summary leads to the next part, then the next lesson.
@@ -35,6 +36,12 @@ Settings and course progress are saved in Edge on this device.
 - Copy: the model sits beside the pad.
 - Write from memory: a prompt and audio, no model.
 - Show me: animates the model part by part in writing order (right to left, tall strokes top to bottom, dots last) with a pen tip riding the edge.
+
+**Sentence writing** (`src/writing/sentence.ts`)
+
+- Chips above the pad show each word of the sentence: green when right, red when it needs another try, and highlighted for the next word. In write-from-memory and listening items the words stay hidden until checked. Tap a chip to hear the word.
+- **Check word**: write a word, then tap Check word. The app scores just that word, says it aloud, and marks it. If it is wrong, Rewrite it removes that word's ink so you can try again. Erasing or undoing a checked word unchecks it.
+- **Check** scores the whole sentence. Ink not yet checked word by word is split among the remaining words by where it sits, and dots and hamzas go with the word whose model dot they sit nearest. Each word is scored on its own, every word must pass, and the feedback names the words to fix.
 
 **Handwriting scoring** (`src/writing/scorer.ts`)
 
@@ -132,5 +139,6 @@ Adding another writing system (Korean, Devanagari) means adding a `ScriptConfig`
 - Speech uses Edge's voices. The Arabic natural voices need an internet connection; offline speech needs an Arabic voice installed in Windows.
 - Free write needs an internet connection and a Claude API key. Everything else works offline.
 - One module so far, and no spaced repetition yet.
-- A dot written far enough off its spot to rest on a neighboring letter can be read as part of that letter, and the dot count then comes up short.
+- A dot written far enough off its spot to rest on a neighboring letter can be read as part of that letter, and the dot count then comes up short. The reverse also happens: a short piece of a letter written with a separate pen stroke, away from the body, can be counted as a dot.
+- Sentences are written on one line. Longer sentences would need a second line on the pad.
 - The course teaches Modern Standard Arabic. Spoken dialects are not covered yet.
