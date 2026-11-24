@@ -118,12 +118,15 @@ export const spoken = (page: Page) =>
 export const utterances = (page: Page) =>
   page.evaluate(() => (window as unknown as { __utterances: { text: string; voice: string; rate: number; pitch: number }[] }).__utterances);
 
-/** Count inked pixels on the pad's dry ink layer. */
-export const inkPixels = (page: Page, pad = '.pad') =>
-  page.evaluate((sel) => {
-    const c = document.querySelectorAll<HTMLCanvasElement>(`${sel} canvas`)[1];
-    const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
-    let n = 0;
-    for (let i = 3; i < d.length; i += 4) if (d[i] > 60) n++;
-    return n;
-  }, pad);
+/** Count inked pixels on one of the pad's layers: 1 is the dry ink, 3 the feedback overlay. */
+export const inkPixels = (page: Page, pad = '.pad', layer = 1) =>
+  page.evaluate(
+    ([sel, i]) => {
+      const c = document.querySelectorAll<HTMLCanvasElement>(`${sel} canvas`)[i];
+      const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+      let n = 0;
+      for (let i = 3; i < d.length; i += 4) if (d[i] > 60) n++;
+      return n;
+    },
+    [pad, layer] as const,
+  );

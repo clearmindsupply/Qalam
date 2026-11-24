@@ -9,8 +9,8 @@ import { arabic, ARABIC_LETTER_NAMES } from '../script/arabic';
 import { playDemo } from '../writing/demo';
 import { drawFeedback, drawGhost, drawGuides } from '../writing/guides';
 import { layoutLine, type LineLayout } from '../writing/layout';
-import { verdictFor, type ScoreResult } from '../writing/scorer';
-import { scoreSentence, scoreWord, splitWords, type SentenceScore, type WordScore } from '../writing/sentence';
+import { scoreWriting, verdictFor, type ScoreResult } from '../writing/scorer';
+import { splitWords } from '../writing/sentence';
 import type { WriteExercise } from './types';
 import { CheckBar, Icon, ScoreRing, SpeakButton } from './ui';
 
@@ -62,10 +62,35 @@ function candidate(text: string, say?: string): Candidate {
   return { text, say, words, says: words.map((_, i) => (sw.length === words.length ? sw[i] : undefined)) };
 }
 
-type Checked = WordScore & { say?: string };
+/** Something the pad's ink can be scored against: a whole answer, or the next word of one. */
+interface Target {
+  text: string;
+  say?: string;
+}
 
-const wordHint = (w: WordScore) => w.result?.hints[0] ?? (w.result ? 'Compare with the green model.' : 'This word is missing.');
+/** A word of a sentence that has been written and set into the answer line. */
+interface SetWord {
+  word: string;
+  say?: string;
+  score: number;
+  /** Right on its first check */
+  firstTry: boolean;
+  /** Filled in after the learner chose to skip it */
+  skipped: boolean;
+}
 
+interface Attempt {
+  target: Target;
+  result: ScoreResult;
+  layout: LineLayout;
+  ok: boolean;
+}
+
+/**
+ * A writing exercise. A letter or a single word is written whole and checked once. A
+ * sentence is written one word at a time: each word is checked and spoken on its own, then
+ * set in print in the answer line above the pad, and the pad clears for the next word.
+ */
 export function WritingExercise({ ex, onDone }: { ex: WriteExercise; onDone: (ok: boolean) => void }) {
   const settings = useSettings();
   const script = arabic;
@@ -74,23 +99,38 @@ export function WritingExercise({ ex, onDone }: { ex: WriteExercise; onDone: (ok
   const demoStop = useRef<(() => void) | null>(null);
   const [inkIds, setInkIds] = useState<number[]>([]);
   const [tool, setTool] = useState<'ink' | 'erase'>('ink');
-  const [result, setResult] = useState<SentenceScore | null>(null);
-  const [matched, setMatched] = useState<Candidate | null>(null);
-  const [checks, setChecks] = useState<Checked[]>([]);
   const [demoing, setDemoing] = useState(false);
+  /** The last check of what is on the pad, kept while it is shown */
+  const [attempt, setAttempt] = useState<Attempt | null>(null);
+  /** Whether the item now on the pad has been checked wrong before */
+  const [missed, setMissed] = useState(false);
+  const [setWords, setSetWords] = useState<SetWord[]>([]);
+  const [fresh, setFresh] = useState(-1);
+  const [status, setStatus] = useState('');
 
   const listening = !!ex.audio;
   const title = ex.title ?? TITLES[ex.mode];
   const candidates = useMemo(() => [candidate(ex.text, ex.say), ...(ex.answers ?? []).map((a) => candidate(a.text, a.say))], [ex]);
   const multi = candidates.some((c) => c.words.length > 1);
-  // Answers still possible given the words already checked.
-  const live = candidates.filter((c) => checks.every((ch, i) => c.words[i] === ch.word));
+  const pass = settings.passScore;
+  const opts = { script, mode: ex.mode, names: ARABIC_LETTER_NAMES, passScore: pass };
+
+  // Sentence state: the answers still possible given the words set so far.
+  const k = setWords.length;
+  const live = candidates.filter((c) => setWords.every((w, i) => c.words[i] === w.word));
+  const matched = multi ? live.find((c) => c.words.length === k) : undefined;
+  const finished = multi && !!matched;
   const shown = matched ?? live[0] ?? candidates[0];
-  const checkedIds = new Set(checks.flatMap((c) => c.strokeIds));
-  const fresh = inkIds.filter((id) => !checkedIds.has(id));
-  const maxWords = Math.max(0, ...live.map((c) => c.words.length));
-  const opts = { script, mode: ex.mode, names: ARABIC_LETTER_NAMES, passScore: settings.passScore };
-  const revealWords = ex.mode !== 'recall';
+  const targets: Target[] = [];
+  if (!multi) targets.push(...candidates.map((c) => ({ text: c.text, say: c.say })));
+  else
+    for (const c of live) if (c.words[k] && !targets.some((t) => t.text === c.words[k])) targets.push({ text: c.words[k], say: c.says[k] });
+  // Once the last word is set, the pad keeps its layout rather than jumping to the whole line.
+  const current = targets[0]?.text ?? setWords.at(-1)?.word ?? ex.text;
+
+  // Single items finish on a passing check; sentences when the last word is set.
+  const singleDone = !multi && !!attempt?.ok;
+  const locked = finished || !!attempt;
 
   const play = useCallback((slow = false) => ex.audio && sayNow(ex.audio, ex.audio, slow ? { rate: 0.6 } : {}), [ex.audio]);
 
@@ -104,28 +144,27 @@ export function WritingExercise({ ex, onDone }: { ex: WriteExercise; onDone: (ok
     };
   }, [ex.audio, play]);
 
+  // The pad is laid out for what is being written now: the whole item, or the next word.
   const drawBackground = useCallback(
     (ctx: CanvasRenderingContext2D, w: number, h: number) => {
-      const L = layoutLine(w, h, ex.text, script);
+      const L = layoutLine(w, h, current, script);
       layout.current = L;
       drawGuides(ctx, L);
-      if (ex.mode === 'trace') drawGhost(ctx, ex.text, L, script);
+      if (ex.mode === 'trace' && !finished) drawGhost(ctx, current, L, script);
     },
-    [ex.text, ex.mode, script],
+    [current, ex.mode, finished, script],
   );
 
-  // The green model goes over each word that has been checked.
-  const paintChecks = useCallback(() => {
+  // The green model goes over checked ink. The bar below grows when it shows a result, which
+  // resizes the pad and clears its overlay, so this runs again after every resize too.
+  const paintFeedback = useCallback(() => {
     const p = pad.current,
       ctx = p?.overlay();
-    if (!p || !ctx) return;
+    if (!p || !ctx || demoStop.current) return;
     p.clearOverlay();
-    const words = result ? result.words : checks;
-    for (const w of words) if (w.result) drawFeedback(ctx, w.result, w.word, w.layout, script);
-  }, [result, checks, script]);
-  useEffect(() => {
-    if (!demoStop.current) paintChecks();
-  }, [paintChecks]);
+    if (attempt) drawFeedback(ctx, attempt.result, attempt.target.text, attempt.layout, script);
+  }, [attempt, script]);
+  useEffect(paintFeedback, [paintFeedback]);
 
   const stopDemo = () => {
     demoStop.current?.();
@@ -141,7 +180,7 @@ export function WritingExercise({ ex, onDone }: { ex: WriteExercise; onDone: (ok
     stopDemo();
     pad.current!.clearOverlay();
     setDemoing(true);
-    demoStop.current = playDemo(ctx, ex.text, L, script, {
+    demoStop.current = playDemo(ctx, current, L, script, {
       color: 'rgba(28, 37, 65, 0.55)',
       tip: '#E0A526',
       reduced: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
@@ -149,84 +188,97 @@ export function WritingExercise({ ex, onDone }: { ex: WriteExercise; onDone: (ok
     });
   };
 
-  /** Check the word just written: the strokes since the last checked word. */
-  const checkWord = () => {
-    const L = layout.current,
-      p = pad.current;
-    if (!L || !p || result) return;
-    const strokes = p.strokes().filter((s) => !checkedIds.has(s.id));
-    if (!strokes.length) return;
-    const k = checks.length;
-    let best: Checked | null = null;
-    const seen = new Set<string>();
-    for (const c of live) {
-      const word = c.words[k];
-      if (!word || seen.has(word)) continue;
-      seen.add(word);
-      const w = scoreWord(strokes, c.words, k, c.text === ex.text ? L : layoutLine(L.w, L.h, c.text, script), c.text, opts);
-      if (!best || (w.result?.score ?? 0) > (best.result?.score ?? 0)) best = { ...w, say: c.says[k] };
-    }
-    if (!best) return;
-    stopDemo();
-    setChecks([...checks, best]);
-    sfx(best.ok ? 'good' : 'bad');
-    sayNow(best.word, best.say);
+  const clearPad = () => {
+    pad.current?.reset();
+    pad.current?.clearOverlay();
+    setInkIds([]);
+    setTool('ink');
   };
 
-  const rewriteLast = () => {
-    const last = checks[checks.length - 1];
-    if (last) pad.current?.removeStrokes(last.strokeIds);
+  /** Put a word into the answer line and get the pad ready for the next one. */
+  const setWord = (t: Target, score: number, skipped: boolean) => {
+    setSetWords((ws) => [...ws, { word: t.text, say: t.say, score, firstTry: !missed && !skipped, skipped }]);
+    setFresh(k);
+    setMissed(false);
+    setAttempt(null);
+    clearPad();
   };
 
   const check = () => {
     const L = layout.current,
       p = pad.current;
-    if (!L || !p) return;
+    if (!L || !p || locked) return;
     const strokes = p.strokes();
-    let best: { s: SentenceScore; c: Candidate } | null = null;
-    for (const c of checks.length ? live : candidates) {
-      const s = scoreSentence({
-        ...opts,
-        strokes,
-        text: c.text,
-        layout: c.text === ex.text ? L : layoutLine(L.w, L.h, c.text, script),
-        checked: checks.map((ch) => ch.strokeIds),
-      });
-      if (s && (!best || Number(s.passed) - Number(best.s.passed) > 0 || (s.passed === best.s.passed && s.score > best.s.score)))
-        best = { s, c };
+    if (!strokes.length) return;
+    let best: Attempt | null = null;
+    for (const t of targets) {
+      const tl = t.text === current ? L : layoutLine(L.w, L.h, t.text, script);
+      const result = scoreWriting({ ...opts, strokes, text: t.text, layout: tl });
+      if (!result) continue;
+      const ok = result.score >= pass;
+      if (!best || Number(ok) > Number(best.ok) || (ok === best.ok && result.score > best.result.score))
+        best = { target: t, result, layout: tl, ok };
     }
     if (!best) return;
     stopDemo();
-    setResult(best.s);
-    setMatched(best.c);
-    sfx(best.s.passed ? 'good' : 'bad');
-    const { text, say } = best.c;
-    setTimeout(() => sayChoice(text, say), 400);
+    sfx(best.ok ? 'good' : 'bad');
+
+    if (!multi) {
+      setAttempt(best);
+      if (!best.ok) setMissed(true);
+      setTimeout(() => sayChoice(best.target.text, best.target.say), 400);
+      return;
+    }
+    // The word is spoken either way, so the learner hears what it should be.
+    sayNow(best.target.text, best.target.say);
+    if (best.ok) {
+      const last = live.some((c) => c.words.length === k + 1 && c.words[k] === best.target.text);
+      setStatus(`Right: ${best.target.text}.${last ? '' : ' Write the next word.'}`);
+      setWord(best.target, best.result.score, false);
+      if (last) {
+        const c = live.find((x) => x.words.length === k + 1 && x.words[k] === best.target.text)!;
+        setTimeout(() => sayChoice(c.text, c.say), 1100);
+      }
+    } else {
+      setStatus('');
+      setAttempt(best);
+      setMissed(true);
+    }
   };
 
-  const retry = () => {
-    pad.current?.reset();
-    pad.current?.clearOverlay();
-    setResult(null);
-    setMatched(null);
-    setChecks([]);
-    setTool('ink');
+  /** Clear the pad for another go at the same word, or the whole item. */
+  const tryAgain = () => {
+    stopDemo();
+    setAttempt(null);
+    clearPad();
   };
 
-  const onInk = (strokes: Stroke[]) => {
-    const ids = new Set(strokes.map((s) => s.id));
-    setInkIds([...ids]);
-    // A checked word whose ink was erased or undone is no longer checked, nor anything after it.
-    setChecks((prev) => {
-      const i = prev.findIndex((c) => c.strokeIds.some((id) => !ids.has(id)));
-      return i < 0 ? prev : prev.slice(0, i);
-    });
+  /** Start the whole sentence over. */
+  const restart = () => {
+    stopDemo();
+    setSetWords([]);
+    setFresh(-1);
+    setMissed(false);
+    setAttempt(null);
+    setStatus('');
+    clearPad();
   };
+
+  /** Give up on this word: it is set for the learner, marked, and spoken. */
+  const skipWord = () => {
+    const t = attempt?.target ?? targets[0];
+    if (!t) return;
+    sayNow(t.text, t.say);
+    setStatus(`Filled in: ${t.text}.`);
+    setWord(t, 0, true);
+  };
+
+  const onInk = (strokes: Stroke[]) => setInkIds(strokes.map((s) => s.id));
 
   // Ctrl+Z / Ctrl+Y on the pad
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!(e.ctrlKey || e.metaKey) || result) return;
+      if (!(e.ctrlKey || e.metaKey) || locked) return;
       const key = e.key.toLowerCase();
       if (key !== 'z' && key !== 'y') return;
       e.preventDefault();
@@ -235,12 +287,87 @@ export function WritingExercise({ ex, onDone }: { ex: WriteExercise; onDone: (ok
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [result]);
+  }, [locked]);
 
-  const passed = result?.passed ?? false;
-  const single = result && result.words.length === 1 ? result.words[0].result : null;
-  const last = !result ? checks[checks.length - 1] : undefined;
-  const badWords = result ? result.words.filter((w) => !w.ok) : [];
+  // What the bottom bar shows.
+  const firstTry = setWords.filter((w) => w.firstTry).length;
+  const skipped = setWords.filter((w) => w.skipped).length;
+  const sentenceScore = setWords.length ? Math.round(setWords.reduce((a, w) => a + w.score, 0) / setWords.length) : 0;
+  const reveal = ex.reveal && (
+    <p className="reveal">
+      <bdi lang="ar" className="reveal-ar">
+        {ex.reveal.ar}
+      </bdi>{' '}
+      <span className="reveal-en">{ex.reveal.en}</span>
+      {ex.answers?.length ? (
+        <>
+          {' '}
+          <span className="reveal-answer">
+            Answer: <bdi lang="ar">{multi ? matched?.text : attempt?.target.text}</bdi>
+          </span>
+        </>
+      ) : null}
+    </p>
+  );
+
+  let bar: Parameters<typeof CheckBar>[0];
+  if (finished) {
+    const all = firstTry === setWords.length;
+    bar = {
+      state: skipped ? 'wrong' : 'correct',
+      wrongPrimary: 'continue',
+      onRetry: restart,
+      onContinue: () => onDone(all),
+      badge: skipped ? undefined : <ScoreRing score={sentenceScore} pass={pass} />,
+      title: skipped
+        ? skipped === 1
+          ? 'One word was filled in for you'
+          : `${skipped} words were filled in for you`
+        : all
+          ? verdictFor(sentenceScore, pass)
+          : 'Sentence done',
+      detail: (
+        <>
+          {reveal}
+          {all ? 'Every word right on the first try.' : `${firstTry} of ${setWords.length} words right on the first try.`}
+        </>
+      ),
+    };
+  } else if (attempt) {
+    bar = {
+      state: attempt.ok ? 'correct' : 'wrong',
+      wrongPrimary: 'retry',
+      onRetry: tryAgain,
+      skipLabel: multi ? 'Skip word' : 'Skip',
+      onContinue: multi ? skipWord : () => onDone(attempt.ok && !missed),
+      badge: <ScoreRing score={attempt.result.score} pass={pass} />,
+      title: titleFor(attempt.result, pass),
+      detail: (
+        <>
+          {!multi && reveal}
+          {multi && (
+            <p className="word-target">
+              The word was <bdi lang="ar">{attempt.target.text}</bdi>.
+            </p>
+          )}
+          {feedbackFor(attempt.result, attempt.ok)}
+        </>
+      ),
+    };
+    if (singleDone) bar.onContinue = () => onDone(!missed);
+  } else {
+    bar = {
+      state: 'idle',
+      canCheck: inkIds.length > 0,
+      checkLabel: multi ? 'Check word' : 'Check',
+      onCheck: check,
+      onSkip: () => onDone(false),
+      onContinue: () => onDone(false),
+    };
+  }
+
+  // Copy and trace show the sentence in the answer line as the model; recall hides what is left.
+  const revealWords = ex.mode !== 'recall';
 
   return (
     <div className="ex ex-write">
@@ -263,7 +390,7 @@ export function WritingExercise({ ex, onDone }: { ex: WriteExercise; onDone: (ok
             ) : (
               <SpeakButton text={ex.text} vocalized={ex.say} label="Hear it" />
             )}
-            {ex.mode === 'copy' && (
+            {ex.mode === 'copy' && !multi && (
               <div className="model-card" lang="ar" dir="rtl" aria-label="Model to copy">
                 {ex.text}
               </div>
@@ -272,45 +399,39 @@ export function WritingExercise({ ex, onDone }: { ex: WriteExercise; onDone: (ok
         </div>
 
         {multi && (
-          <div className="word-row">
-            <ol className="word-strip" dir="rtl" aria-label="Words in this sentence">
+          <div className="answer">
+            <ol className="answer-line" dir="rtl" aria-label="Your answer">
               {shown.words.map((w, i) => {
-                const done = result ? result.words[i] : checks[i];
-                const state = done ? (done.ok ? 'ok' : 'bad') : i === checks.length && !result ? 'current' : 'todo';
+                const done = setWords[i];
+                const state = done ? (done.skipped ? 'skipped' : done.firstTry ? 'set' : 'fixed') : i === k ? 'current' : 'todo';
+                const say = done ? done.say : shown.says[i];
+                const word = done ? done.word : w;
                 const visible = !!done || revealWords;
-                const say = shown.says[i];
-                const label = `Word ${i + 1}${state === 'ok' ? ', right' : state === 'bad' ? ', needs another try' : state === 'current' ? ', next' : ''}`;
+                const label = `Word ${i + 1}${
+                  state === 'set' || state === 'fixed'
+                    ? ''
+                    : state === 'skipped'
+                      ? ', filled in'
+                      : state === 'current'
+                        ? ', write this one next'
+                        : ''
+                }`;
                 return (
-                  <li key={i} className={`wslot is-${state}`}>
+                  <li key={i} className={`aword is-${state} ${i === fresh && done ? 'is-new' : ''}`}>
                     {visible ? (
-                      <button type="button" className="wslot-btn" onClick={() => sayNow(w, say)} aria-label={`${label}: hear it`}>
-                        <bdi lang="ar">{w}</bdi>
-                        {state === 'ok' && <span className="wslot-mark">{Icon.check()}</span>}
-                        {state === 'bad' && <span className="wslot-mark">{Icon.cross()}</span>}
+                      <button type="button" className="aword-btn" onClick={() => sayNow(word, say)} aria-label={`${label}: hear it`}>
+                        <bdi lang="ar">{word}</bdi>
                       </button>
                     ) : (
-                      <span className="wslot-blank" aria-label={label} />
+                      <span className="aword-blank" aria-label={label} />
                     )}
                   </li>
                 );
               })}
             </ol>
-            {last && (
-              <p className={`word-note ${last.ok ? 'is-ok' : 'is-bad'}`} role="status">
-                {last.ok ? (
-                  <>
-                    Right: <bdi lang="ar">{last.word}</bdi>
-                  </>
-                ) : (
-                  <>
-                    <bdi lang="ar">{last.word}</bdi>: {withArabic(wordHint(last))}{' '}
-                    <button type="button" className="btn btn-quiet word-rewrite" onClick={rewriteLast}>
-                      Rewrite it
-                    </button>
-                  </>
-                )}
-              </p>
-            )}
+            <p className="sr-only" role="status">
+              {status}
+            </p>
           </div>
         )}
 
@@ -319,18 +440,23 @@ export function WritingExercise({ ex, onDone }: { ex: WriteExercise; onDone: (ok
           className="pad"
           drawBackground={drawBackground}
           onChange={onInk}
+          onResize={paintFeedback}
           onStrokeStart={() => {
-            if (!demoStop.current) return;
-            stopDemo();
-            paintChecks();
+            // Writing clears whatever Show me drew.
+            if (demoStop.current) stopDemo();
+            pad.current?.clearOverlay();
           }}
           tool={tool}
-          locked={!!result}
-          label={listening ? `Writing pad. ${title}` : `Writing pad. ${title} ${ex.text}`}
+          locked={locked}
+          label={
+            listening || (multi && !revealWords)
+              ? `Writing pad. ${title}${multi ? `, word ${k + 1}` : ''}`
+              : `Writing pad. ${title} ${current}`
+          }
         />
 
         <div className="pad-tools" role="toolbar" aria-label="Pen tools">
-          <button type="button" className="tool" onClick={() => pad.current?.undo()} disabled={!!result}>
+          <button type="button" className="tool" onClick={() => pad.current?.undo()} disabled={locked}>
             {Icon.undo()} Undo
           </button>
           <button
@@ -338,11 +464,11 @@ export function WritingExercise({ ex, onDone }: { ex: WriteExercise; onDone: (ok
             className={`tool ${tool === 'erase' ? 'is-on' : ''}`}
             aria-pressed={tool === 'erase'}
             onClick={() => setTool((t) => (t === 'erase' ? 'ink' : 'erase'))}
-            disabled={!!result}
+            disabled={locked}
           >
             {Icon.eraser()} Eraser
           </button>
-          <button type="button" className="tool" onClick={() => pad.current?.clear()} disabled={!!result || !inkIds.length}>
+          <button type="button" className="tool" onClick={() => pad.current?.clear()} disabled={locked || !inkIds.length}>
             {Icon.clear()} Clear
           </button>
           <span className="tool-sep" />
@@ -361,84 +487,13 @@ export function WritingExercise({ ex, onDone }: { ex: WriteExercise; onDone: (ok
             ))}
           </div>
           <span className="tool-grow" />
-          <button type="button" className="tool" onClick={showMe} disabled={!!result || demoing}>
-            {Icon.play()} Show me
+          <button type="button" className="tool" onClick={showMe} disabled={locked || demoing}>
+            {Icon.play()} {multi ? 'Show me this word' : 'Show me'}
           </button>
-          {multi && (
-            <button
-              type="button"
-              className="tool tool-word"
-              onClick={checkWord}
-              disabled={!!result || !fresh.length || checks.length >= maxWords}
-              title="Check the word you just wrote and hear it"
-            >
-              {Icon.check()} Check word
-            </button>
-          )}
         </div>
       </div>
 
-      <CheckBar
-        state={result ? (passed ? 'correct' : 'wrong') : 'idle'}
-        canCheck={inkIds.length > 0}
-        onCheck={check}
-        onSkip={() => onDone(false)}
-        onRetry={retry}
-        wrongPrimary="retry"
-        onContinue={() => onDone(passed)}
-        badge={result ? <ScoreRing score={result.score} pass={settings.passScore} /> : undefined}
-        title={
-          result
-            ? single
-              ? titleFor(single, settings.passScore)
-              : passed
-                ? verdictFor(result.score, settings.passScore)
-                : badWords.length === 1
-                  ? 'One word needs another look'
-                  : `${badWords.length} words need another look`
-            : undefined
-        }
-        detail={
-          result ? (
-            <>
-              {ex.reveal && (
-                <p className="reveal">
-                  <bdi lang="ar" className="reveal-ar">
-                    {ex.reveal.ar}
-                  </bdi>{' '}
-                  <span className="reveal-en">{ex.reveal.en}</span>
-                  {ex.answers?.length && matched ? (
-                    <>
-                      {' '}
-                      <span className="reveal-answer">
-                        Answer: <bdi lang="ar">{matched.text}</bdi>
-                      </span>
-                    </>
-                  ) : null}
-                </p>
-              )}
-              {single ? (
-                feedbackFor(single, passed)
-              ) : result.words.length === 1 ? (
-                'Nothing written for this word.'
-              ) : badWords.length ? (
-                <ul className="hints">
-                  {badWords.map((w) => (
-                    <li key={w.index}>
-                      <bdi className="ar-inline" lang="ar">
-                        {w.word}
-                      </bdi>
-                      : {withArabic(wordHint(w))}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                'Green shows the model under your writing.'
-              )}
-            </>
-          ) : undefined
-        }
-      />
+      <CheckBar {...bar} />
     </div>
   );
 }

@@ -92,6 +92,13 @@ describe('course lessons', () => {
     }
   });
 
+  it('every conversation lesson writes at least one sentence of five words or more', () => {
+    for (const l of MODULES.filter((m) => m.focus === 'conversation').flatMap((m) => m.lessons)) {
+      const longest = Math.max(...PARTS.flatMap((p) => l.parts[p.id]).map((ex) => (ex.kind === 'write' ? splitWords(ex.text).length : 0)));
+      expect(longest, l.id).toBeGreaterThanOrEqual(5);
+    }
+  });
+
   it('writing items in conversation modules are full sentences', () => {
     for (const l of MODULES.filter((m) => m.focus === 'conversation').flatMap((m) => m.lessons))
       for (const p of PARTS)
@@ -99,13 +106,13 @@ describe('course lessons', () => {
           if (ex.kind === 'write') expect(splitWords(ex.text).length, `${l.id} ${p.id} ${ex.text}`).toBeGreaterThanOrEqual(2);
   });
 
-  it('writing items fit on one line of the pad: four words at most', () => {
+  it('writing items are one sentence: eight words at most, written one at a time', () => {
     for (const l of ALL_LESSONS)
       for (const p of PARTS)
         for (const ex of l.parts[p.id])
           if (ex.kind === 'write')
             for (const t of [ex.text, ...(ex.answers ?? []).map((a) => a.text)])
-              expect(splitWords(t).length, `${l.id} ${p.id} ${t}`).toBeLessThanOrEqual(4);
+              expect(splitWords(t).length, `${l.id} ${p.id} ${t}`).toBeLessThanOrEqual(8);
   });
 
   it('each written word has its own vowelled form, so checking a word can speak it', () => {

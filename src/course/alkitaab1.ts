@@ -20,6 +20,40 @@ const line = (speaker: 'Omar' | 'Mona', voc: string, tr: string, en: string): Di
 });
 
 // Sentences, built from vocabulary so the written and spoken forms match word for word.
+// Full sentences, written word by word.
+const studentLiveWashington = S("I'm an Egyptian student and I live in Washington.", 'أنا', 'طالب', 'مصري', 'وأسكن', 'في', 'واشنطن');
+const brotherBankCalifornia = S('My brother works at a bank in California.', 'أخي', 'يعمل', 'في', 'بنك', 'في', 'كاليفورنيا');
+const familiesBigSmall = S("My father's family is big and my mother's family is small.", 'عائلة', 'أبي', 'كبيرة', 'وعائلة', 'أمي', 'صغيرة');
+const coffeeNotTea = S("I drink coffee every day, but I don't drink tea.", 'أشرب', 'القهوة', 'كل', 'يوم', 'لكن', 'لا', 'أشرب', 'الشاي');
+const noSummerHot = S("I don't like summer because the weather is very hot.", 'لا', 'أحب', 'الصيف', 'لأن', 'الجو', 'حار', 'جدا');
+const freeTimeReading = S('In my free time I like reading and swimming.', 'في', 'وقت الفراغ', 'أحب', 'القراءة', 'والسباحة');
+const cairoMostBeautiful = S('Cairo is the most beautiful city in the world.', 'القاهرة', 'أجمل', 'مدينة', 'في', 'العالم');
+const studiedBusinessCairo = S(
+  'I studied business at Cairo University last year.',
+  'درست',
+  'التجارة',
+  'في',
+  'جامعة',
+  'القاهرة',
+  'السنة',
+  'الماضية',
+);
+const wakeSixWork = S('I wake up at six in the morning and go to work.', 'أستيقظ', 'الساعة', 'السادسة', 'صباحا', 'وأذهب', 'إلى', 'العمل');
+const ifNiceSea = S('If the weather is nice, we go to the sea.', 'إذا', 'كان', 'الجو', 'جميلا', 'نذهب', 'إلى', 'البحر');
+const friendCairoStudent = S('My friend who lives in Cairo is a student.', 'صديقي', 'الذي', 'يسكن', 'في', 'القاهرة', 'طالب');
+const nextYearEgypt = S('Next year I will travel to Egypt, God willing.', 'السنة القادمة', 'سأسافر', 'إلى', 'مصر', 'إن شاء الله');
+const stayLifeBeautiful = S(
+  'I decided to stay here because life here is beautiful.',
+  'قررت',
+  'أن',
+  'أبقى',
+  'هنا',
+  'لأن',
+  'الحياة',
+  'هنا',
+  'جميلة',
+);
+
 const egyptianStudent = S("I'm an Egyptian student.", 'أنا', 'طالب', 'مصري');
 const imAmericanF = S("I'm American. (a woman speaking)", 'أنا', 'أمريكية');
 const imAmericanM = S("I'm American. (a man speaking)", 'أنا', 'أمريكي');
@@ -85,7 +119,15 @@ const ch1: CourseLesson = {
   ],
   words: ['أسكن', 'تسكن', 'تسكنين', 'في', 'مصري', 'مصرية', 'أمريكي', 'أمريكية', 'جامعة', 'الجامعة', 'من|who', 'ماذا'],
   parts: {
-    written: [trace(sheEgyptian), copy(egyptianStudent), copy(imAmericanF), copy(liveChicago), recall(whereLiveM), recall(heAmerican)],
+    written: [
+      copy(studentLiveWashington),
+      trace(sheEgyptian),
+      copy(egyptianStudent),
+      copy(imAmericanF),
+      copy(liveChicago),
+      recall(whereLiveM),
+      recall(heAmerican),
+    ],
     drag: [
       match(['مصري', 'أمريكية', 'جامعة', 'أسكن', 'أين']),
       toArabic("I'm an Egyptian student.", ['أنا', 'طالب', 'مصري'], ['مصرية', 'طالبة']),
@@ -105,6 +147,7 @@ const ch1: CourseLesson = {
       respond({ voc: 'أَيْنَ تَسْكُن؟', en: 'Where do you live?' }, 'Answer: you live in Washington.', [liveWashington]),
     ],
     together: [
+      dictate(studentLiveWashington),
       toArabic('The university is big.', ['الجامعة', 'كبيرة'], ['جامعة', 'كبير']),
       recall(whoAreYouM),
       respond({ voc: 'هَلْ أَنْتِ طالِبَة؟', en: 'Are you a student? (to a woman)' }, 'Answer as Mona: yes.', [yesStudentF]),
@@ -136,7 +179,15 @@ const ch2: CourseLesson = {
   ],
   words: ['وحدي', 'عائلتي', 'أبي', 'أمي', 'أختي', 'أعمل', 'يعمل', 'بنك', 'هم', 'يسكنون', 'نحن', 'طلاب', 'مع', 'عندي', 'واحد'],
   parts: {
-    written: [trace(liveAlone), copy(fatherEngineer), copy(motherProfessor), copy(weStudents), recall(sisterStudent), recall(oneBrother)],
+    written: [
+      copy(brotherBankCalifornia),
+      trace(liveAlone),
+      copy(fatherEngineer),
+      copy(motherProfessor),
+      copy(weStudents),
+      recall(sisterStudent),
+      recall(oneBrother),
+    ],
     drag: [
       match(['أبي', 'أمي', 'أختي', 'وحدي', 'نحن']),
       toArabic('My brother works at a bank.', ['أخي', 'يعمل', 'في', 'بنك'], ['أعمل', 'أختي']),
@@ -156,6 +207,7 @@ const ch2: CourseLesson = {
       respond({ voc: 'أَيْنَ تَعْمَل؟', en: 'Where do you work? (to a man)' }, 'Answer: at a bank.', [iWorkBank]),
     ],
     together: [
+      dictate(brotherBankCalifornia),
       recall(theyLiveCalifornia),
       toArabic("I'm an Egyptian student.", ['أنا', 'طالب', 'مصري'], ['نحن', 'طلاب']),
       respond({ voc: 'مَاذا تَعْمَلُ أُمُّك؟', en: 'What does your mother do? (to a man)' }, 'Answer: she is a professor.', [
@@ -201,6 +253,7 @@ const ch3: CourseLesson = {
   words: ['عائلة', 'عمي', 'خالي', 'عمتي', 'خالتي', 'ابن', 'بنت', 'جدي', 'قديم', 'أعمام', 'سبعة'],
   parts: {
     written: [
+      copy(familiesBigSmall),
       trace(uncleEngineer),
       copy(fathersFamilyBig),
       copy(grandfatherHouseOld),
@@ -230,6 +283,7 @@ const ch3: CourseLesson = {
       ]),
     ],
     together: [
+      dictate(familiesBigSmall),
       recall(sevenUncles),
       toArabic('My sister is a student.', ['أختي', 'طالبة'], ['أخي', 'طالب']),
       respond({ voc: 'أَيْنَ تَسْكُنُ عائِلَتُك؟', en: 'Where does your family live? (to a man)' }, 'Answer: they live in California.', [
@@ -257,7 +311,15 @@ const ch4: CourseLesson = {
   ],
   words: ['آكل', 'تأكل', 'يأكل', 'أشرب', 'تشرب', 'أحب', 'نحب', 'الشاي', 'القهوة', 'الخبز', 'الأكل', 'الفلافل', 'كل', 'يوم', 'مطعم'],
   parts: {
-    written: [trace(drinkTea), copy(noCoffee), copy(eatFalafel), copy(likeEgyptianFood), recall(whatEatM), recall(heEatsBread)],
+    written: [
+      copy(coffeeNotTea),
+      trace(drinkTea),
+      copy(noCoffee),
+      copy(eatFalafel),
+      copy(likeEgyptianFood),
+      recall(whatEatM),
+      recall(heEatsBread),
+    ],
     drag: [
       match(['آكل', 'أشرب', 'أحب', 'الخبز', 'القهوة']),
       toArabic("I don't drink coffee.", ['لا', 'أشرب', 'القهوة'], ['الشاي', 'آكل']),
@@ -274,6 +336,7 @@ const ch4: CourseLesson = {
       respond({ voc: 'هَلْ تَشْرَبُ القَهْوَة؟', en: 'Do you drink coffee? (to a man)' }, "Answer: you don't.", [noCoffee]),
     ],
     together: [
+      dictate(coffeeNotTea),
       recall(coffeeEveryDay),
       toArabic('I live in Washington.', ['أسكن', 'في', 'واشنطن'], ['تسكن', 'شيكاغو']),
       respond({ voc: 'هَلْ تُحِبُّ الأَكْلَ المِصْرِيّ؟', en: 'Do you like Egyptian food? (to a man)' }, 'Answer: yes.', [
@@ -307,7 +370,15 @@ const ch5: CourseLesson = {
   ],
   words: ['الجو', 'حار', 'بارد', 'اليوم', 'الصيف', 'الشتاء', 'درجة الحرارة', 'عشرون', 'ثلاثون', 'أربعون', 'هذه'],
   parts: {
-    written: [trace(hotToday), copy(winterVeryCold), copy(beautifulCity), copy(tempThirty), recall(noSummer), recall(beautifulHouse)],
+    written: [
+      copy(noSummerHot),
+      trace(hotToday),
+      copy(winterVeryCold),
+      copy(beautifulCity),
+      copy(tempThirty),
+      recall(noSummer),
+      recall(beautifulHouse),
+    ],
     drag: [
       match(['حار', 'بارد', 'الصيف', 'الشتاء', 'اليوم']),
       match(['عشرون', 'ثلاثون', 'أربعون', 'سبعة'], 'Match the numbers.'),
@@ -327,6 +398,7 @@ const ch5: CourseLesson = {
       respond({ voc: 'هَلْ تُحِبُّ الصَّيْف؟', en: 'Do you like summer? (to a man)' }, "Answer: you don't.", [noSummer]),
     ],
     together: [
+      dictate(noSummerHot),
       recall(winterVeryCold),
       toArabic('I drink tea.', ['أشرب', 'الشاي'], ['آكل', 'القهوة']),
       respond({ voc: 'ما دَرَجَةُ الحَرارَة؟', en: 'What is the temperature?' }, 'Answer: thirty.', [tempThirty, S('Thirty.', 'ثلاثون')]),
@@ -435,7 +507,15 @@ const ch6: CourseLesson = {
     'أن',
   ],
   parts: {
-    written: [trace(likeReading), copy(hobbySwimming), copy(twoSisters), copy(workCompany), recall(whyArabicM), recall(becauseTravel)],
+    written: [
+      copy(freeTimeReading),
+      trace(likeReading),
+      copy(hobbySwimming),
+      copy(twoSisters),
+      copy(workCompany),
+      recall(whyArabicM),
+      recall(becauseTravel),
+    ],
     drag: [
       match(['القراءة', 'الرياضة', 'السباحة', 'السفر', 'الموسيقى']),
       toArabic('I like to travel in my free time.', ['أحب', 'السفر', 'في', 'وقت الفراغ'], ['القراءة', 'لماذا']),
@@ -454,6 +534,7 @@ const ch6: CourseLesson = {
       ]),
     ],
     together: [
+      dictate(freeTimeReading),
       recall(hobbySwimming),
       toArabic('I work at a company.', ['أعمل', 'في', 'شركة'], ['بنك', 'يعمل']),
       respond({ voc: 'كَمْ أُخْتًا عِنْدَك؟', en: 'How many sisters do you have? (to a man)' }, 'Answer: two.', [twoSisters]),
@@ -494,6 +575,7 @@ const ch7: CourseLesson = {
   words: ['أكبر', 'أصغر', 'أجمل', 'إخوتي', 'العالم', 'جائع', 'امتحان', 'غدا', 'رحمها الله'],
   parts: {
     written: [
+      copy(cairoMostBeautiful),
       trace(examTomorrow),
       copy(oldestSiblings),
       copy(cairoBiggestShort),
@@ -520,6 +602,7 @@ const ch7: CourseLesson = {
       respond({ voc: 'كَيْفَ حالُك؟', en: 'How are you? (to a man)' }, 'Answer: you are hungry.', [imHungry]),
     ],
     together: [
+      dictate(cairoMostBeautiful),
       recall(cairoBiggestShort),
       toArabic('I like reading.', ['أحب', 'القراءة'], ['السباحة', 'أشرب']),
       respond({ voc: 'مَتى الامْتِحان؟', en: 'When is the exam?' }, 'Answer: you have an exam tomorrow.', [examTomorrow]),
@@ -555,6 +638,7 @@ const ch8: CourseLesson = {
   words: ['درست', 'درس|past', 'عملت', 'سافرت', 'تخرجت', 'ما|not', 'التجارة', 'الأدب', 'كلية', 'فرنسا', 'السنة', 'الماضية'],
   parts: {
     written: [
+      copy(studiedBusinessCairo),
       trace(studiedBusiness),
       copy(workedBank),
       copy(traveledFrance),
@@ -578,6 +662,7 @@ const ch8: CourseLesson = {
       respond({ voc: 'هَلْ سافَرْتَ السَّنَةَ الماضِيَة؟', en: 'Did you travel last year? (to a man)' }, "Answer: you didn't.", [noTravelLastYear]),
     ],
     together: [
+      dictate(studiedBusinessCairo),
       recall(workedBank),
       toArabic("I'm the youngest of my brothers and sisters.", ['أنا', 'أصغر', 'إخوتي'], ['أكبر', 'أنت']),
       respond({ voc: 'أَيْنَ عَمِلْت؟', en: 'Where did you work? (to a man)' }, 'Answer: at a bank.', [workedBank]),
@@ -624,7 +709,15 @@ const ch9: CourseLesson = {
     'متى',
   ],
   parts: {
-    written: [trace(wakeSix), copy(breakfastEveryDay), copy(firstLesson), copy(workEvening), recall(goUni), recall(secondLesson)],
+    written: [
+      copy(wakeSixWork),
+      trace(wakeSix),
+      copy(breakfastEveryDay),
+      copy(firstLesson),
+      copy(workEvening),
+      recall(goUni),
+      recall(secondLesson),
+    ],
     drag: [
       match(['السادسة', 'السابعة', 'الثامنة', 'صباحا', 'مساء']),
       toArabic('I wake up at seven.', ['أستيقظ', 'الساعة', 'السابعة'], ['السادسة', 'أذهب']),
@@ -641,6 +734,7 @@ const ch9: CourseLesson = {
       respond({ voc: 'مَتى تَذْهَبُ إِلى العَمَل؟', en: 'When do you go to work? (to a man)' }, 'Answer: in the evening.', [workEvening]),
     ],
     together: [
+      dictate(wakeSixWork),
       recall(wakeSeven),
       toArabic('I studied business.', ['درست', 'التجارة'], ['ما|not', 'الأدب']),
       respond({ voc: 'هَلْ هٰذا الدَّرْسُ الأَوَّل؟', en: 'Is this the first lesson?' }, 'Answer: it is the second lesson.', [secondLesson]),
@@ -675,7 +769,15 @@ const ch10: CourseLesson = {
   ],
   words: ['أحسن', 'أسهل', 'الشقة', 'أزور', 'كان', 'جميلا', 'نذهب', 'البحر', 'الفرنسية'],
   parts: {
-    written: [trace(thisBetter), copy(houseBigger), copy(visitFamily), copy(arabicEasier), recall(wantTravel), recall(ifTravelVisit)],
+    written: [
+      copy(ifNiceSea),
+      trace(thisBetter),
+      copy(houseBigger),
+      copy(visitFamily),
+      copy(arabicEasier),
+      recall(wantTravel),
+      recall(ifTravelVisit),
+    ],
     drag: [
       match(['أحسن', 'أسهل', 'أكبر', 'أصغر', 'البحر']),
       toArabic('The house is bigger than the apartment.', ['البيت', 'أكبر', 'من', 'الشقة'], ['أصغر', 'في']),
@@ -700,6 +802,7 @@ const ch10: CourseLesson = {
       ),
     ],
     together: [
+      dictate(ifNiceSea),
       recall(houseBigger),
       toArabic('I wake up at six.', ['أستيقظ', 'الساعة', 'السادسة'], ['الثامنة', 'أذهب']),
       respond({ voc: 'هَلْ هٰذا أَحْسَن؟', en: 'Is this better?' }, 'Answer: yes, this is better.', [
@@ -759,6 +862,7 @@ const ch11: CourseLesson = {
   ],
   parts: {
     written: [
+      copy(friendCairoStudent),
       trace(feelHappy),
       copy(friendLivesHere),
       copy(motherSaidThanks),
@@ -782,6 +886,7 @@ const ch11: CourseLesson = {
       respond({ voc: 'مَاذا قالَتْ أُمُّك؟', en: 'What did your mother say? (to a man)' }, 'Answer: she said thank you.', [motherSaidThanks]),
     ],
     together: [
+      dictate(friendCairoStudent),
       recall(studentWithMe),
       toArabic('I want to visit my family.', ['أريد', 'أن', 'أزور', 'عائلتي'], ['أسافر', 'الشقة']),
       respond({ voc: 'كَيْفَ تَشْعُر؟', en: 'How do you feel? (to a man)' }, 'Answer: happy, sometimes.', [feelHappy]),
@@ -818,6 +923,7 @@ const ch12: CourseLesson = {
   words: ['سأسافر', 'سأدرس', 'سوف', 'لن', 'أسافر', 'القرار', 'صعب', 'منحة', 'السنة القادمة'],
   parts: {
     written: [
+      copy(nextYearEgypt),
       trace(decisionHard),
       copy(travelEgypt),
       copy(willWorkCairo),
@@ -843,6 +949,7 @@ const ch12: CourseLesson = {
       respond({ voc: 'هَلْ سَتُسافِرُ في الصَّيْف؟', en: 'Will you travel in the summer? (to a man)' }, "Answer: you won't.", [wontTravelSummer]),
     ],
     together: [
+      dictate(nextYearEgypt),
       recall(travelEgypt),
       toArabic('I know the student who studies Arabic.', ['أعرف', 'الطالب', 'الذي', 'يدرس', 'العربية'], ['التي', 'أدرس']),
       respond({ voc: 'هَلِ القَرارُ سَهْل؟', en: 'Is the decision easy?' }, 'Answer: no, the decision is hard.', [
@@ -886,6 +993,7 @@ const ch13: CourseLesson = {
   words: ['لم', 'أدرس', 'أن|that', 'إن', 'قررت', 'أبقى', 'هنا', 'أظن', 'الحياة'],
   parts: {
     written: [
+      copy(stayLifeBeautiful),
       trace(decidedStay),
       copy(didntTravelEgypt),
       copy(thinkLifeBeautifulShort),
@@ -909,6 +1017,7 @@ const ch13: CourseLesson = {
       respond({ voc: 'مَاذا قالَ عَنِ الجَوّ؟', en: 'What did he say about the weather?' }, 'Answer: he said it is cold.', [saidCold]),
     ],
     together: [
+      dictate(stayLifeBeautiful),
       recall(thinkLifeBeautifulShort),
       toArabic('I will travel to Egypt next year.', ['سأسافر', 'إلى', 'مصر', 'السنة القادمة'], ['لم', 'أسافر']),
       respond({ voc: 'لِماذا بَقِيتَ هُنا؟', en: 'Why did you stay here? (to a man)' }, 'Answer: you decided to stay here.', [decidedStay]),

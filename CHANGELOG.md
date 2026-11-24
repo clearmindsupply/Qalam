@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Review: items missed on the first try come back for review, right away and then after 1, 3, 7, 14, and 30 days as you keep getting them right. A Review card on the Practice tab shows what is due and when the next review is, and the Course tab shows it when something is due.
+- Full sentences: every conversation lesson now has a sentence of five to eight words to copy and to write from dictation.
+
 - Al-Kitaab Part One chapters 6 to 13: free time with verbal nouns and the dual, the superlative, the past tense with ما, the daily routine with ordinals, the comparative with أن and إذا, relative clauses with قال and يقول, the future with لن, and لم with أنّ and إنّ. The module now follows the whole of Part One.
 
 - Letters and sounds module: nine units in the letter order of Alif Baa (third edition), units 2 to 10, from the long vowels to alif maqṣūra and tanwīn, with the Eastern Arabic numerals. Each unit writes only letters taught so far, and has its own short conversation.
@@ -17,13 +20,12 @@ All notable changes to this project are documented here. The format follows [Kee
 - Lesson page with the conversation played line by line in a man's and a woman's voice, transliteration and English you can hide, and the new words with audio.
 - Listen and write exercises: the Arabic plays when the item opens, with Play and Slow buttons, and what was said and what it means are shown after checking. Some items accept more than one correct answer.
 - Course progress saved in the browser, shown on each lesson and on the home screen, and a button to move on to the next part or lesson.
-- Sentence writing: every writing item in the course is now a full sentence. A row of word chips above the pad shows each word's status.
-- Check word: after writing a word, check it on its own. It is spoken aloud, marked right or wrong, and a wrong word can be rewritten with one tap. Checking the whole sentence marks each word and names the ones to fix.
+- Sentence writing: every writing item in the conversation modules is a full sentence.
 
 ### Changed
 
-- Writing items are four words at most, so a sentence fits on one line of the pad. Longer sentences stay in the drag-and-drop exercises.
-- When a whole sentence is checked, each small mark goes first to the word whose written letters it sits over, which keeps dots near a word boundary with the right word.
+- Sentences are written one word at a time. Each word is checked on its own, spoken, and set in print in an answer line above the pad, which then clears for the next word. A wrong word can be tried again or filled in. This replaces the word chips, Check word on a full line, and checking the whole sentence at once.
+- An item counts as right on the first try only if the first check passed. Passing after Try again no longer counts, so the summary and review see the miss.
 
 - In a word, each dot must sit near one of the model's dots, so a different word with the same number of dots no longer passes.
 - The top guide line now leaves room for the hamza on أ, which was being cut off in the model.
