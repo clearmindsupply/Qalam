@@ -14,7 +14,7 @@ test('home lists the modules and their lessons, and a lesson opens to its conver
   await expect(page.getByRole('heading', { name: 'Module 1: Letters and sounds' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Module 2: First conversations' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Module 3: Al-Kitaab Part One' })).toBeVisible();
-  await expect(page.locator('.lesson-row')).toHaveCount(19);
+  await expect(page.locator('.lesson-row')).toHaveCount(27);
   await page.locator('.lesson-row', { hasText: 'Greetings' }).click();
 
   await expect(page).toHaveURL(/#\/course\/m1-l1$/);
@@ -28,7 +28,7 @@ test('home lists the modules and their lessons, and a lesson opens to its conver
 test('the continue card starts at the first unfinished part', async ({ page }) => {
   await open(page);
   await expect(page.locator('.continue')).toContainText('Start here');
-  await page.getByRole('button', { name: 'Start' }).click();
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
   await expect(page).toHaveURL(/#\/course\/ab-u2\/written$/);
   await expect(page.getByRole('heading', { name: 'Trace' })).toBeVisible();
 });

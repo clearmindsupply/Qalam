@@ -45,14 +45,20 @@ async function scoreAll(page: import('@playwright/test').Page, cases: Case[]) {
       // writer should write every dot, as a person does.
       const dotsAt = (w: number, h: number) => q.getRefInfo(c.drawn, q.layoutLine(w, h, c.drawn, q.arabic), q.arabic).dotCount;
       const want = dotsAt(W, H);
+      // Draw at a size where the letters are large (about 260 px), since thinning a long line
+      // at a small size breaks letters into fragments no pen would make.
+      const fsAt = (w: number, h: number) => q.layoutLine(w, h, c.drawn, q.arabic).fontSize;
+      const sizes = [
+        [2400, 840],
+        [1700, 600],
+        [3300, 1150],
+        [4400, 1540],
+        [5500, 1925],
+      ];
       const size =
         c.mode === 'trace'
           ? [W, H]
-          : ([
-              [2400, 840],
-              [1700, 600],
-              [W, H],
-            ].find(([w, h]) => dotsAt(w, h) === want) ?? [W, H]);
+          : (sizes.find(([w, h]) => fsAt(w, h) >= 260 && dotsAt(w, h) === want) ?? sizes.find(([w, h]) => dotsAt(w, h) === want) ?? [W, H]);
       const src = q.skeletonStrokes(c.drawn, size[0], size[1]);
       const L = q.layoutLine(W, H, c.target, q.arabic);
       const em = src.layout.fontSize;
