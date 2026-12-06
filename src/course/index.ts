@@ -19,6 +19,20 @@ export function findLesson(id: string): { module: CourseModule; lesson: CourseLe
 
 export const isPart = (p: string): p is PartId => PARTS.some((x) => x.id === p);
 
+export interface LessonPart {
+  id: PartId;
+  label: string;
+  note: string;
+}
+
+/**
+ * The parts of one lesson, in the order they are studied. Screens list parts through this, so
+ * lessons can gain parts (such as New words) without each screen knowing about them.
+ */
+export function partsOf(lesson: CourseLesson): LessonPart[] {
+  return PARTS.filter((p) => lesson.parts[p.id]?.length);
+}
+
 export function partSet(lesson: CourseLesson, part: PartId): ExerciseSet {
   const label = PARTS.find((p) => p.id === part)!.label;
   return { id: `${lesson.id}-${part}`, title: `${lesson.title}: ${label}`, exercises: lesson.parts[part] };
