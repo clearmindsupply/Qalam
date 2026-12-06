@@ -2,7 +2,7 @@
 
 ## STATUS
 
-COMPLETE. MER-02 is delivered with all 7 sections. 24 threats each have a fix, a ruling request, or both. There are 20 installer requirements (IN-01 to IN-20), each tagged S, W, or B; S-1 is a one-time Surface check. Release, CI, and docs requirements are REL-01 to REL-09 and DOC-01 to DOC-07. The content IP rule is P1 to P8 with a three-question line test; the IV&V method is M1 to M5. Nine accepted risks need a Ruling (AR-1 to AR-9).
+COMPLETE. MER-02 is delivered with all 7 sections. 24 threats each have a fix, a ruling request, or both. There are 20 installer requirements (IN-01 to IN-20), each tagged S, W, B, or D (IN-20); S-1 is a one-time Surface check. Release, CI, and docs requirements are REL-01 to REL-09 and DOC-01 to DOC-07. The content IP rule is P1 to P8 with a three-question line test; the IV&V method is M1 to M5. Nine accepted risks need a Ruling (AR-1 to AR-9).
 
 ## FILES
 
@@ -54,3 +54,95 @@ Nothing outside program-file/ was modified.
 2. T-15 and AR-3: the Surface is likely ARM64 (README points Cal to the ARM64 Node build). An amd64 exe needs Windows 11; confirm with Cal.
 3. T-14: Smart App Control, if on, blocks the unsigned exe with no per-app override. The README fallback (DOC-04) is required.
 4. P2 (every `words` key must appear in that lesson's own text) together with AC-3 (18 or more words per lesson) means content seats must write dialogues and sentences that use all 18 words. This should go into the content TOs.
+
+## Fix round 1
+
+### STATUS
+
+COMPLETE. MER-02 is now v2. All 3 majors (F1 to F3) and all 10 minors (F4 to F13) are fixed, following each finding's stated fix. MER-02 now matches R-09, R-11, R-13, R-15 and R-16. Counts: 24 threats, IN-01 to IN-20, REL-01 to REL-09, DOC-01 to DOC-09, P1 to P8, M1 to M5, and AR-1 to AR-10. AR-10 records R-15 and R-16 for the audit trail. Every AR now shows its Ruling. Neither file contains an em or en dash.
+
+### What changed
+
+- **F1 (R-09).**
+  - T-12 and REL-04 now say: release builds add nothing to the page, the asset is byte-identical to `dist/index.html` at the tag, and the commit appears only in the notes.
+  - IN-19 step 1 is now `npm ci && npm run build` followed by `git diff --quiet -- dist/`.
+  - IN-09 and REL-03 now require the asset sha256 to equal `git show <tag>:dist/index.html | sha256sum`.
+  - T-11 no longer mentions SOURCE_DATE_EPOCH.
+- **F2 (DLL loading).**
+  - T-05, IN-01 and IN-14 now require `SetDefaultDllDirectories(0x800)` as the first statement of `main`, called through `syscall.NewLazyDLL("kernel32.dll")`, with a nonzero exit if it fails.
+  - Bare names are allowed only for the 14 sysdll names.
+  - ole32, user32 and all other DLLs must load with LOAD_LIBRARY_SEARCH_SYSTEM32 or an absolute GetSystemDirectoryW path.
+  - The static check is written out.
+- **F3 (P4 and M3).**
+  - P4 now has a per-book name table: Arabic, transliteration and English variants, role, sources S1 to S4, and Tier A or B.
+  - M3 now names the fields to search, Latin folding (NFD, combining marks stripped, ʿ ʾ ' removed, case-insensitive, `\b`), and Arabic normalization (M2 folding, one optional proclitic from و ف ب ل ك, an optional trailing ا, a لل form for النوري, and ى kept). The regex is given.
+  - I ran the baseline at HEAD 9bf5ef8. Mona: 34 Latin hits and 1 Arabic hit (مُنى at alkitaab1.ts:113). No Tier A hits.
+- **F4.** P2, M2 and the line test now use `written(key)`.
+- **F5.** The S-1 probe now counts `qalam.` key names and never reads a stored value. It runs only after progress is confirmed, and its stop branch points to R-10 export and import.
+- **F6.** TB6 now includes the Settings connection test (Settings.tsx:28, claude.ts:164).
+- **F7.** Section 03 has a new Wine harness:
+  - a fresh WINEPREFIX;
+  - real shell folders;
+  - winemenubuilder and winebrowser disabled;
+  - the stub writes argv to a Z: path;
+  - `wineserver -w` before listings;
+  - `$WINEPREFIX/*.reg`;
+  - `GOOS=windows` for `go list`;
+  - `unshare -rn`.
+- **F8.** IN-13 and REL-09 now pass when `! grep -aqE ...` exits 0, or when the `grep -c` count prints 0. The exit status is not the test.
+- **F9.** IN-05 now carves out the temp suffix: 16 hex characters from crypto/rand.
+- **F10.** DOC-01 and section 07 now cite Microsoft's SmartScreen reputation page (learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation) for "Windows protected your PC" and "Run anyway". "More info" and Edge's download warning are marked as expected wording that has not been confirmed.
+- **F11.** Section 03's intro and this report's STATUS now say "S, W, B, or D (IN-20)".
+- **F12.** T-08 and REL-06g now use the extended sink pattern.
+- **F13 (R-11).**
+  - Both exes are named `Qalam-Setup-x64.exe` and `Qalam-Setup-arm64.exe` throughout: IN-03, IN-13, IN-18, IN-19, REL-01, REL-02, REL-03 and REL-09.
+  - arm64 gets S and B checks only. Its PE Machine field must be 0xAA64, read with `od`, because the host's MinGW objdump lists no aarch64.
+  - The arm64 manifest object comes from `llvm-rc` plus `llvm-cvtres /machine:ARM64`. Both are on the host.
+- **R-15.**
+  - IN-16 now shows a success message box, suppressed by `--quiet` and `--no-ui`.
+  - If Edge is missing, IN-11 calls ShellExecuteW "open" on the file path with no parameters, skips the shortcuts and exits 3.
+  - IN-15 allows `--quiet`, `--no-ui` and `--no-launch`.
+- **R-16.** IN-10 and IN-11 now pass exactly `--profile-directory=Default --app=<fileURL>`, and `--profile-directory` came off the forbidden list. T-01 and DOC-04 are updated, and DOC-09 is new.
+- **IV&V limit (OneDrive).** IN-07 now reads the reparse tag with `syscall.FindFirstFile` (`Win32finddata.Reserved0`). For the `.lnk` paths it refuses only the symlink and mount-point tags, so OneDrive placeholders cannot block updates. INFRA confirms this on the Surface.
+- **DOC-08 (new).** The key-exposure line that R-11 requires.
+
+### Part Two and Part Three names
+
+Tier A means never a speaker. Tier B means a fail only when used in the books' pairings.
+
+| Book | Name | Arabic | Tier |
+|------|------|--------|------|
+| Part Two | Maha | مها | A |
+| Part Two | Khalid | خالد | A |
+| Part Two | Nisreen | نسرين | A |
+| Part Two | Tariq | طارق | A |
+| Part Two | family name Abu El-ʿIla | أبو العلا | A |
+| Part Two | family name al-Nuuri | النوري | A |
+| Part Two | Ghassan | غسان | A |
+| Part Two | Ibrahim | إبراهيم | B |
+| Part Two | Muna (two characters) | منى | B |
+| Part Three | Maha | مها | A |
+| Part Three | Khalid | خالد | A |
+
+- **Part Two** continues Maha and Khalid, and Nisreen and Tariq. It adds two engaged couples: Ibrahim and Muna (Egyptian) and Ghassan and Muna (Syrian).
+- **Part Three's** videos continue Maha and Khalid. No other recurring character was found. Its readings are authentic texts by named authors, which P1 now covers.
+
+### SOURCES (round 1)
+
+- Georgetown University Press, introduction to the third edition for students (publisher PDF): https://press.georgetown.edu/files/materials/9781647121914_AK2-3e-IntroStudent.pdf
+- Wikipedia, Al-Kitaab series: https://en.wikipedia.org/wiki/Al-Kitaab_series
+- MELA review of Part Two, third edition: https://www.mela.us/2016/08/23/al-kitaab-fii-taallum-al-arabiyya-part-two-book-review/
+- Al-Kitaab Part Three videos page: https://alkitaabtextbook.com/part3/1e/videos/
+- Microsoft, SmartScreen reputation: https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation
+
+### LIMITS (round 1)
+
+- No public source names the first names of the Part One extended family. The family-name rows cover them.
+- The Arabic spellings are standard renderings of the published English names. The sources give none.
+- Not confirmed: the reparse tags used by OneDrive placeholders, SetDefaultDllDirectories under Wine, and the AbsoluteUri output.
+
+### Concerns for PM
+
+1. **Qalam's own Mona.** Part One already has a Mona (paired with Omar), and Part Two of the books has two Munas. Part Two seats may keep Mona, but must not pair her with an Ibrahim or a Ghassan, or write her into an engagement story. TO-10 and TO-11 need this line now.
+2. **Two existing M2 misses.** IV&V's M2 run found إذا in ab-u4 and ماذا in ak1-c1. Both predate the rule. TO-08 and TO-09 should fix them.
+3. **Protocol 08.** A fresh second IV&V is required before this TO closes.
