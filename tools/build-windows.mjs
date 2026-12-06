@@ -1,3 +1,4 @@
+/* global process, console */
 // Builds Qalam-Setup-x64.exe and Qalam-Setup-arm64.exe into dist-windows/.
 // Run with: npm run build:windows
 import { spawnSync } from 'node:child_process';
