@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Windows installer: `npm run build:windows` builds `Qalam-Setup-x64.exe` and `Qalam-Setup-arm64.exe`, which install or update Qalam in your user folder with Start menu and Desktop shortcuts, offline and without admin rights. See Install on Windows in the README.
 - Review: items missed on the first try come back for review, right away and then after 1, 3, 7, 14, and 30 days as you keep getting them right. A Review card on the Practice tab shows what is due and when the next review is, and the Course tab shows it when something is due.
 - Full sentences: every conversation lesson now has a sentence of five to eight words to copy and to write from dictation.
 

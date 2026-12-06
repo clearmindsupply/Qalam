@@ -5,3 +5,7 @@ coverage/
 playwright-report/
 test-results/
 .env*
+
+# Windows installer outputs (release assets, not committed)
+dist-windows/
+tools/windows/payload/

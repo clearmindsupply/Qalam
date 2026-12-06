@@ -1,0 +1,275 @@
+//go:build windows
+
+// Command qalam-setup installs or updates Qalam for the current user.
+// It needs no network, no admin rights, and writes no registry values.
+package main
+
+import (
+	"crypto/rand"
+	_ "embed"
+	"encoding/hex"
+	"errors"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"syscall"
+)
+
+//go:embed payload/Qalam.html
+var payload []byte
+
+const (
+	folderName = "Qalam"
+	htmlName   = "Qalam.html"
+	linkName   = "Qalam.lnk"
+	linkDesc   = "Qalam"
+
+	exitOK      = 0
+	exitFail    = 1
+	exitNoEdge  = 3
+	attrReparse = 0x400
+	msgTitle    = "Qalam setup"
+)
+
+type options struct{ quiet, noLaunch bool }
+
+func parseArgs(args []string) options {
+	var o options
+	for _, a := range args {
+		switch a {
+		case "--quiet", "--no-ui":
+			o.quiet = true
+		case "--no-launch":
+			o.noLaunch = true
+		}
+		// Every other argument is ignored. No flag changes a path or URL.
+	}
+	return o
+}
+
+func main() {
+	opts := parseArgs(os.Args[1:])
+	initSystemDLLs()
+	msg, code := run(opts)
+	if !opts.quiet && msg != "" {
+		showMessage(msg, code != exitOK && code != exitNoEdge)
+	}
+	os.Exit(code)
+}
+
+func run(opts options) (string, int) {
+	localAppData, err := knownFolder(&folderLocalAppData)
+	if err != nil {
+		return "Qalam could not find your Local AppData folder. Nothing was changed.", exitFail
+	}
+	programs, err := knownFolder(&folderPrograms)
+	if err != nil {
+		return "Qalam could not find your Start menu folder. Nothing was changed.", exitFail
+	}
+	desktop, err := knownFolder(&folderDesktop)
+	if err != nil {
+		return "Qalam could not find your Desktop folder. Nothing was changed.", exitFail
+	}
+
+	installDir := filepath.Join(localAppData, folderName)
+	htmlPath := filepath.Join(installDir, htmlName)
+	links := []string{filepath.Join(programs, linkName), filepath.Join(desktop, linkName)}
+
+	// Safety checks before any write.
+	if err := checkDir(installDir); err != nil {
+		return failText(installDir, err), exitFail
+	}
+	if err := checkFile(htmlPath); err != nil {
+		return failText(htmlPath, err), exitFail
+	}
+	for _, l := range links {
+		if err := checkFile(l); err != nil {
+			return failText(l, err), exitFail
+		}
+	}
+
+	if err := writeHTML(installDir, htmlPath); err != nil {
+		return failText(htmlPath, err), exitFail
+	}
+
+	edge := findEdge()
+	url := fileURL(htmlPath)
+
+	if edge == "" {
+		for _, l := range links {
+			if err := makeShortcut(l, htmlPath, "", installDir); err != nil {
+				return failText(l, err), exitFail
+			}
+		}
+		if !opts.noLaunch {
+			_ = openDefault(htmlPath)
+		}
+		return "Qalam is installed at " + htmlPath + ", but Microsoft Edge was not found. " +
+			"It was opened with your default browser instead. Your progress is saved in the browser you use to open it.", exitNoEdge
+	}
+
+	for _, l := range links {
+		if err := makeShortcut(l, edge, "--app="+url, installDir); err != nil {
+			return failText(l, err), exitFail
+		}
+	}
+	if !opts.noLaunch {
+		cmd := exec.Command(edge, "--app="+url)
+		if err := cmd.Start(); err != nil {
+			return "Qalam is installed, but Edge would not start: " + err.Error() + ". Open Qalam from the Start menu.", exitFail
+		}
+		_ = cmd.Process.Release()
+	}
+	return "Qalam is installed. If it was already open, close its window and open it again to see the new version.", exitOK
+}
+
+func failText(path string, err error) string {
+	return "Qalam could not be installed. " + err.Error() + "\n\nPath: " + path + "\n\nNothing else was changed."
+}
+
+// checkPath validates an absolute path from the shell: volume present, no
+// parent element.
+func checkAbs(p string) error {
+	if filepath.VolumeName(p) == "" || !filepath.IsAbs(p) {
+		return errors.New("The folder path is not absolute.")
+	}
+	for _, part := range strings.Split(filepath.ToSlash(filepath.Clean(p)), "/") {
+		if part == ".." {
+			return errors.New("The folder path is not valid.")
+		}
+	}
+	return nil
+}
+
+func isReparse(fi os.FileInfo) bool {
+	if d, ok := fi.Sys().(*syscall.Win32FileAttributeData); ok {
+		return d.FileAttributes&attrReparse != 0
+	}
+	return false
+}
+
+// checkDir allows a missing folder or a normal folder, never a link.
+func checkDir(p string) error {
+	fi, err := os.Lstat(p)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if isReparse(fi) || fi.Mode()&os.ModeSymlink != 0 {
+		return errors.New("This folder is a link, so Qalam will not write to it.")
+	}
+	if !fi.IsDir() {
+		return errors.New("A file is in the way of the Qalam folder.")
+	}
+	return nil
+}
+
+// checkFile allows a missing path or a normal file, never a link or folder.
+func checkFile(p string) error {
+	fi, err := os.Lstat(p)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if isReparse(fi) || fi.Mode()&os.ModeSymlink != 0 {
+		return errors.New("This path is a link, so Qalam will not write to it.")
+	}
+	if fi.IsDir() {
+		return errors.New("A folder is in the way of this file.")
+	}
+	return nil
+}
+
+// writeHTML writes the payload to a temp file in the same folder, then
+// renames it over Qalam.html. Only the temp file is ever removed.
+func writeHTML(dir, dest string) error {
+	if _, err := os.Lstat(dir); errors.Is(err, os.ErrNotExist) {
+		if err := os.Mkdir(dir, 0o700); err != nil {
+			return err
+		}
+	}
+	var r [8]byte
+	if _, err := rand.Read(r[:]); err != nil {
+		return err
+	}
+	tmp := dest + ".tmp-" + hex.EncodeToString(r[:])
+	f, err := os.OpenFile(tmp, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+	if err != nil {
+		return err
+	}
+	fail := func(err error) error {
+		f.Close()
+		os.Remove(tmp)
+		return err
+	}
+	if _, err := f.Write(payload); err != nil {
+		return fail(err)
+	}
+	if err := f.Sync(); err != nil {
+		return fail(err)
+	}
+	if err := f.Close(); err != nil {
+		os.Remove(tmp)
+		return err
+	}
+	if err := os.Rename(tmp, dest); err != nil {
+		os.Remove(tmp)
+		return err
+	}
+	return nil
+}
+
+func fileExists(p string) bool {
+	if !filepath.IsAbs(p) {
+		return false
+	}
+	fi, err := os.Stat(p)
+	return err == nil && !fi.IsDir()
+}
+
+func findEdge() string {
+	const key = `Software\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe`
+	for _, root := range []syscall.Handle{syscall.HKEY_CURRENT_USER, syscall.HKEY_LOCAL_MACHINE} {
+		if p := regDefault(root, key); fileExists(p) {
+			return p
+		}
+	}
+	rest := `Microsoft\Edge\Application\msedge.exe`
+	for _, env := range []string{"ProgramFiles(x86)", "ProgramFiles"} {
+		if base := os.Getenv(env); base != "" {
+			if p := filepath.Join(base, rest); fileExists(p) {
+				return p
+			}
+		}
+	}
+	return ""
+}
+
+func regDefault(root syscall.Handle, subkey string) string {
+	sk, err := syscall.UTF16PtrFromString(subkey)
+	if err != nil {
+		return ""
+	}
+	var h syscall.Handle
+	if syscall.RegOpenKeyEx(root, sk, 0, syscall.KEY_READ, &h) != nil {
+		return ""
+	}
+	defer syscall.RegCloseKey(h)
+	var typ, n uint32
+	if syscall.RegQueryValueEx(h, nil, nil, &typ, nil, &n) != nil || n == 0 || typ != syscall.REG_SZ {
+		return ""
+	}
+	buf := make([]uint16, n/2+1)
+	n = uint32(len(buf)) * 2
+	if syscall.RegQueryValueEx(h, nil, nil, &typ, (*byte)(unsafePtr(&buf[0])), &n) != nil {
+		return ""
+	}
+	s := syscall.UTF16ToString(buf)
+	return strings.Trim(s, `"`)
+}
+

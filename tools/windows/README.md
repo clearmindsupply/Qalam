@@ -1,0 +1,11 @@
+# Windows installer
+
+Go program, standard library only, that installs Qalam for the current user.
+
+- `main.go`: install flow. `win_windows.go`: shell, COM, and message box calls. `fileurl.go`: file URL encoding (tested on any OS).
+- `manifest.xml` and `rsrc_windows_*.syso`: the as-invoker manifest. Regenerate with `go run ./genrsrc`; output is deterministic.
+- `payload/Qalam.html`: copied from `dist/index.html` by the build and not committed.
+
+Build both installers with `npm run build:windows` from the repo root. Flags for tests: `--quiet` (or `--no-ui`) hides message boxes, `--no-launch` skips opening Edge. No flag changes a path or URL.
+
+Exit codes: 0 installed, 1 failed, 3 installed but Edge was not found, so the file was opened in the default browser.
