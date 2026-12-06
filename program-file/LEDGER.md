@@ -13,3 +13,8 @@
 2026-12-06 19:02 | TO-01 | INTEL | REPORTED | DONE WITH CONCERNS | reports/TO-01-report.md
 2026-12-06 19:02 | TO-02 | USER | REPORTED | DONE WITH CONCERNS | reports/TO-02-report.md
 2026-12-06 19:02 | TO-03 | SECURITY | REPORTED | DONE | reports/TO-03-report.md
+2026-12-06 19:10 | PROGRAM | PM | RULING | R-10..R-14
+2026-12-06 19:08 | TO-01 | IVV | DISPATCHED | model=opus
+2026-12-06 19:08 | TO-02 | IVV | DISPATCHED | model=opus
+2026-12-06 19:08 | TO-03 | IVV | DISPATCHED | model=opus
+2026-12-06 19:10 | SCAFFOLD | PM | CLOSED | partsOf() in src/course/index.ts, commit ee120e1
