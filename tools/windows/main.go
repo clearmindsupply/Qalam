@@ -9,15 +9,22 @@ import (
 	_ "embed"
 	"encoding/hex"
 	"errors"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"syscall"
+
+	"qalam-setup/internal/edgeprofile"
 )
 
 //go:embed payload/Qalam.html
 var payload []byte
+
+// version is set at build time with -ldflags -X main.version=<package version>.
+var version = "dev"
 
 const (
 	folderName = "Qalam"
@@ -49,6 +56,7 @@ func parseArgs(args []string) options {
 }
 
 func main() {
+	runtime.LockOSThread() // COM apartment calls must stay on one thread
 	opts := parseArgs(os.Args[1:])
 	initSystemDLLs()
 	msg, code := run(opts)
@@ -94,41 +102,62 @@ func run(opts options) (string, int) {
 	}
 
 	edge := findEdge()
-	url := fileURL(htmlPath)
-
 	if edge == "" {
-		for _, l := range links {
-			if err := makeShortcut(l, htmlPath, "", installDir); err != nil {
-				return failText(l, err), exitFail
-			}
-		}
+		// No Edge: no shortcuts, no Local State read. Open the file with the
+		// default browser and say what happened.
+		opened := false
 		if !opts.noLaunch {
-			_ = openDefault(htmlPath)
+			opened = openDefault(htmlPath) == nil
 		}
-		return "Qalam is installed at " + htmlPath + ", but Microsoft Edge was not found. " +
-			"It was opened with your default browser instead. Your progress is saved in the browser you use to open it.", exitNoEdge
+		msg := "Qalam is installed at " + htmlPath + ", but Microsoft Edge was not found, so no shortcuts were made."
+		if opened {
+			msg += " It was opened in your default browser."
+		} else {
+			msg += " Open that file in your browser to use it."
+		}
+		return msg + " Your progress is saved in the browser you use to open it.", exitNoEdge
 	}
 
-	for _, l := range links {
-		if err := makeShortcut(l, edge, "--app="+url, installDir); err != nil {
-			return failText(l, err), exitFail
+	profile := edgeprofile.Folder(readLocalState(localAppData))
+	url := fileURL(htmlPath)
+	// One argument string for the shortcut: the profile token is quoted
+	// because "Profile 1" holds a space.
+	linkArgs := `"--profile-directory=` + profile + `" --app=` + url
+
+	for i, l := range links {
+		if err := makeShortcut(l, edge, linkArgs, installDir); err != nil {
+			return "Qalam was updated at " + htmlPath + ", but a shortcut could not be made. " + err.Error() + "\n\nPath: " + links[i], exitFail
 		}
 	}
 	if !opts.noLaunch {
-		cmd := exec.Command(edge, "--app="+url)
+		// Separate arguments: Go quotes the one with a space.
+		cmd := exec.Command(edge, "--profile-directory="+profile, "--app="+url)
 		if err := cmd.Start(); err != nil {
 			return "Qalam is installed, but Edge would not start: " + err.Error() + ". Open Qalam from the Start menu.", exitFail
 		}
 		_ = cmd.Process.Release()
 	}
-	return "Qalam is installed. If it was already open, close its window and open it again to see the new version.", exitOK
+	return "Qalam is installed in " + installDir + ". Shortcuts named Qalam are on your Start menu and Desktop. Version " + version + ". If Qalam was already open, close its window and open it again to see the new version.", exitOK
+}
+
+// readLocalState does the one read under Edge's data: Edge's Local State,
+// read only, at most 4 MiB, closed before anything else happens.
+func readLocalState(localAppData string) ([]byte, error) {
+	p := filepath.Join(localAppData, "Microsoft", "Edge", "User Data", "Local State")
+	f, err := os.Open(p)
+	if err != nil {
+		return nil, err
+	}
+	data, err := io.ReadAll(io.LimitReader(f, edgeprofile.MaxBytes+1))
+	f.Close()
+	return data, err
 }
 
 func failText(path string, err error) string {
 	return "Qalam could not be installed. " + err.Error() + "\n\nPath: " + path + "\n\nNothing else was changed."
 }
 
-// checkPath validates an absolute path from the shell: volume present, no
+// checkAbs validates an absolute path from the shell: volume present, no
 // parent element.
 func checkAbs(p string) error {
 	if filepath.VolumeName(p) == "" || !filepath.IsAbs(p) {
@@ -272,4 +301,3 @@ func regDefault(root syscall.Handle, subkey string) string {
 	s := syscall.UTF16ToString(buf)
 	return strings.Trim(s, `"`)
 }
-

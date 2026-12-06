@@ -25,7 +25,7 @@ To check which you have, open Settings, System, About, and read System type. "x6
 
 **Run it.** Edge may say the file is not commonly downloaded: open the downloads list, choose the three dots, Keep, then Show more, then Keep anyway. Windows SmartScreen may show "Windows protected your PC": choose More info, then Run anyway. Qalam then installs and opens in its own Edge window. A short message tells you it worked, or what went wrong.
 
-**If Smart App Control blocks it.** Smart App Control blocks unsigned programs and has no Run anyway button. Use the fallback: download `Qalam.html` from the same release, check its hash with `Get-FileHash`, save it as `%LOCALAPPDATA%\Qalam\Qalam.html`, and open it in Edge. To make a shortcut by hand, set the target to `msedge.exe` and the arguments to `--app=` followed by the file URL of that file.
+**If Smart App Control blocks it.** Smart App Control blocks unsigned programs and has no Run anyway button. Use the fallback: download `Qalam.html` from the same release, check its hash with `Get-FileHash`, save it as `%LOCALAPPDATA%\Qalam\Qalam.html`, and open it in Edge. To make a shortcut by hand, set the target to `msedge.exe` and the arguments to `--app=` followed by the file URL of that file. The target is usually `"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"`. The argument is `--app=file:///C:/Users/<you>/AppData/Local/Qalam/Qalam.html`, with any space in your user name written as `%20`.
 
 **What the installer does.** It needs no admin rights and no internet. It writes these and nothing else:
 
@@ -33,7 +33,9 @@ To check which you have, open Settings, System, About, and read System type. "x6
 - `Qalam.lnk` in your Start menu Programs folder.
 - `Qalam.lnk` on your Desktop.
 
-Both shortcuts run Edge in app mode on `Qalam.html`. If Edge is not found, the shortcuts open the file in your default browser and the installer says so. It does not touch Edge's data, settings, or policies, and it writes nothing to the registry.
+Both shortcuts run Edge in app mode on `Qalam.html`. If Edge is not found, the installer still writes `Qalam.html`, makes no shortcuts, opens the file in your default browser, and says so.
+
+**Which Edge profile it opens.** Your progress lives in one Edge profile, so the shortcuts must open that one. At install time the installer reads, and never changes, the name of the profile Edge used last from its `Local State` file, and pins it in both shortcuts and in the first launch (for example `Profile 1`). If it cannot read a valid name, it pins `Default`. Install right after using Qalam in your normal Edge window. To check, open `edge://version` in the Edge window that has your progress and note the last folder of Profile path. Then right-click the Qalam shortcut, choose Properties, and look for the same folder after `--profile-directory=` in Target. If they differ, edit that one value in each shortcut. It does not touch Edge's data, settings, or policies, and it writes nothing to the registry.
 
 **Update.** Download the newer installer from the release page, close the Qalam window, and run it. It replaces only `Qalam.html`, using a temporary file in the same folder, and puts the shortcuts back. The address of the app never changes. Other files in the folder are left alone. Each new installer is a new file, so the same warnings appear again.
 

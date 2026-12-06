@@ -11,6 +11,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const goDir = join(root, 'tools', 'windows');
 const out = join(root, 'dist-windows');
 const goBin = process.env.GO ?? (existsSync('/usr/local/go/bin/go') ? '/usr/local/go/bin/go' : 'go');
+const pkgVersion = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
 const GO_VERSION = 'go1.24.7';
 
 function run(cmd, args, opts = {}) {
@@ -41,10 +42,23 @@ const targets = [
   ['arm64', 'Qalam-Setup-arm64.exe'],
 ];
 for (const [arch, name] of targets) {
-  run(goBin, ['build', '-trimpath', '-buildvcs=false', '-ldflags', '-s -w -buildid= -H windowsgui', '-o', join(out, name), '.'], {
-    cwd: goDir,
-    env: { ...process.env, GOTOOLCHAIN: 'local', CGO_ENABLED: '0', GOOS: 'windows', GOARCH: arch, GOFLAGS: '' },
-  });
+  run(
+    goBin,
+    [
+      'build',
+      '-trimpath',
+      '-buildvcs=false',
+      '-ldflags',
+      `-s -w -buildid= -H windowsgui -X main.version=${pkgVersion}`,
+      '-o',
+      join(out, name),
+      '.',
+    ],
+    {
+      cwd: goDir,
+      env: { ...process.env, GOTOOLCHAIN: 'local', CGO_ENABLED: '0', GOOS: 'windows', GOARCH: arch, GOFLAGS: '' },
+    },
+  );
 }
 
 const files = ['Qalam-Setup-x64.exe', 'Qalam-Setup-arm64.exe', 'Qalam.html'];

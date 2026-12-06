@@ -10,8 +10,10 @@ import (
 
 func unsafePtr[T any](p *T) unsafe.Pointer { return unsafe.Pointer(p) }
 
-// kernel32 is a KnownDLL that every Go process already has loaded; Go's
-// syscall package loads system DLL names from System32 only.
+// kernel32 is a KnownDLL that every Go process already has loaded. Go lists
+// it as a system DLL (syscall/zsyscall_windows.go:43), so syscall.LoadDLL
+// loads it with LOAD_LIBRARY_SEARCH_SYSTEM32 (runtime/syscall_windows.go:418).
+// This is the one NewLazyDLL call with a bare name; the PM's ruling accepts it.
 var kernel32 = syscall.NewLazyDLL("kernel32.dll")
 
 const loadLibrarySearchSystem32 = 0x00000800
@@ -41,6 +43,7 @@ func sysProc(dll, proc string) (uintptr, error) {
 	return syscall.GetProcAddress(h, proc)
 }
 
+//go:uintptrescapes
 func call(dll, proc string, args ...uintptr) (uintptr, error) {
 	a, err := sysProc(dll, proc)
 	if err != nil {
@@ -75,7 +78,7 @@ func knownFolder(id *guid) (string, error) {
 		return "", err
 	}
 	if r != 0 || out == nil {
-		return "", errors.New("shell folder lookup failed")
+		return "", errors.New("Windows could not find a required folder.")
 	}
 	s := syscall.UTF16ToString((*[1 << 15]uint16)(unsafe.Pointer(out))[:])
 	call("ole32.dll", "CoTaskMemFree", uintptr(unsafe.Pointer(out)))
@@ -104,6 +107,8 @@ func openDefault(path string) error {
 	if err != nil {
 		return err
 	}
+	call("ole32.dll", "CoInitializeEx", 0, 0x2|0x4)
+	defer call("ole32.dll", "CoUninitialize")
 	r, e := call("shell32.dll", "ShellExecuteW", 0, uintptr(unsafe.Pointer(v)), uintptr(unsafe.Pointer(p)), 0, 0, 1)
 	if e != nil {
 		return e
@@ -115,6 +120,8 @@ func openDefault(path string) error {
 }
 
 // vtbl calls method idx on a COM object.
+//
+//go:uintptrescapes
 func vtbl(obj unsafe.Pointer, idx int, args ...uintptr) uintptr {
 	table := *(*unsafe.Pointer)(obj)
 	fn := *(*uintptr)(unsafe.Add(table, idx*int(unsafe.Sizeof(uintptr(0)))))
@@ -131,7 +138,7 @@ func makeShortcut(lnk, target, args, workDir string) error {
 		return err
 	}
 	if int32(hr) < 0 && hr != 0x80010106 { // RPC_E_CHANGED_MODE is tolerable
-		return errors.New("could not start the Windows shell")
+		return errors.New("Windows could not start its shell.")
 	}
 	defer call("ole32.dll", "CoUninitialize")
 
@@ -139,29 +146,29 @@ func makeShortcut(lnk, target, args, workDir string) error {
 	hr, err = call("ole32.dll", "CoCreateInstance", uintptr(unsafe.Pointer(&clsidShellLink)), 0, clsctxInproc,
 		uintptr(unsafe.Pointer(&iidShellLinkW)), uintptr(unsafe.Pointer(&link)))
 	if err != nil || int32(hr) < 0 || link == nil {
-		return errors.New("could not create a shortcut object")
+		return errors.New("Windows could not create a shortcut.")
 	}
 	defer vtbl(link, 2) // Release
 
-	str := func(s string) uintptr { p, _ := syscall.UTF16PtrFromString(s); return uintptr(unsafe.Pointer(p)) }
-	if int32(vtbl(link, 20, str(target))) < 0 { // SetPath
-		return errors.New("could not set the shortcut target")
+	str := func(s string) *uint16 { p, _ := syscall.UTF16PtrFromString(s); return p }
+	if int32(vtbl(link, 20, uintptr(unsafe.Pointer(str(target))))) < 0 { // SetPath
+		return errors.New("Windows could not set the shortcut target.")
 	}
 	if args != "" {
-		if int32(vtbl(link, 11, str(args))) < 0 { // SetArguments
-			return errors.New("could not set the shortcut arguments")
+		if int32(vtbl(link, 11, uintptr(unsafe.Pointer(str(args))))) < 0 { // SetArguments
+			return errors.New("Windows could not set the shortcut arguments.")
 		}
 	}
-	vtbl(link, 9, str(workDir))  // SetWorkingDirectory
-	vtbl(link, 7, str(linkDesc)) // SetDescription
+	vtbl(link, 9, uintptr(unsafe.Pointer(str(workDir))))  // SetWorkingDirectory
+	vtbl(link, 7, uintptr(unsafe.Pointer(str(linkDesc)))) // SetDescription
 
 	var pf unsafe.Pointer
 	if int32(vtbl(link, 0, uintptr(unsafe.Pointer(&iidPersistFile)), uintptr(unsafe.Pointer(&pf)))) < 0 || pf == nil {
-		return errors.New("could not save the shortcut")
+		return errors.New("Windows could not save the shortcut.")
 	}
 	defer vtbl(pf, 2)
-	if int32(vtbl(pf, 6, str(lnk), 1)) < 0 { // Save
-		return errors.New("could not save the shortcut")
+	if int32(vtbl(pf, 6, uintptr(unsafe.Pointer(str(lnk))), 1)) < 0 { // Save
+		return errors.New("Windows could not save the shortcut.")
 	}
 	return nil
 }
