@@ -8,6 +8,13 @@ import type { CourseLesson, CourseModule } from './types';
  */
 
 // Sentences learners write, built from vocabulary so the written and spoken forms match word for word.
+// Full sentences, written word by word.
+const helloFine = S("Hello. I'm fine, thank God.", 'وعليكم السلام', 'أنا', 'بخير', 'الحمد لله');
+const hiSamiStudent = S("Hi, my name is Sami. I'm a student too.", 'مرحبا', 'اسمي', 'سامي', 'أنا', 'طالب', 'أيضا');
+const sorrySpeakEnglish = S("Excuse me, I don't understand. I speak English.", 'عفوا', 'لا', 'أفهم', 'أتكلم', 'الإنجليزية');
+const adamFromAmerica = S("Hi, my name is Adam. I'm from America.", 'مرحبا', 'اسمي', 'آدم', 'أنا', 'من', 'أمريكا');
+const whatThisBook = S('Excuse me, what is this? Is this a book?', 'عفوا', 'ما', 'هذا', 'هل', 'هذا', 'كتاب');
+
 const hello = S('Hello.', 'السلام عليكم');
 const helloBack = S('Hello. (the reply)', 'وعليكم السلام');
 const howM = S('How are you? (to a man)', 'كيف حالك');
@@ -74,7 +81,7 @@ const greetings: CourseLesson = {
   ],
   words: ['السلام عليكم', 'وعليكم السلام', 'كيف حالك', 'كيف حالك|f', 'بخير', 'الحمد لله', 'وأنت', 'شكرا'],
   parts: {
-    written: [trace(hello), copy(helloBack), copy(howM), copy(fineGod), recall(fineThanks), recall(howM)],
+    written: [copy(helloFine), trace(hello), copy(helloBack), copy(howM), copy(fineGod), recall(fineThanks), recall(howM)],
     drag: [
       match(['السلام عليكم', 'وعليكم السلام', 'بخير', 'شكرا', 'الحمد لله']),
       toArabic('How are you? (to a man)', ['كيف', 'حالك'], ['بخير', 'شكرا']),
@@ -90,6 +97,7 @@ const greetings: CourseLesson = {
       respond(hello, 'Someone greets you. Write the reply.', [helloBack]),
     ],
     together: [
+      dictate(helloFine),
       toArabic('Hello. How are you? (to a man)', ['السلام', 'عليكم', 'كيف', 'حالك'], ['بخير', 'شكرا']),
       recall(fineGod),
       respond({ voc: 'بِخَيْر، الحَمْدُ لِلّه. وَأَنْتَ؟', en: 'Fine, thank God. And you?' }, 'Layla asks about you. Write that you are fine.', [
@@ -124,7 +132,7 @@ const names: CourseLesson = {
   ],
   words: ['مرحبا', 'أنا', 'اسمي', 'ما اسمك', 'ما اسمك|f', 'أهلا وسهلا', 'هل', 'طالب', 'طالبة', 'نعم', 'أيضا'],
   parts: {
-    written: [trace(studentM), copy(nameLayla), copy(hiSami), copy(yesStudentF), recall(whatName), recall(studentToo)],
+    written: [copy(hiSamiStudent), trace(studentM), copy(nameLayla), copy(hiSami), copy(yesStudentF), recall(whatName), recall(studentToo)],
     drag: [
       match(['مرحبا', 'نعم', 'أيضا', 'طالبة', 'أنا']),
       toArabic('My name is Sami.', ['اسمي', 'سامي'], ['أنا', 'ما', 'اسمك']),
@@ -141,6 +149,7 @@ const names: CourseLesson = {
       respond({ voc: 'هَلْ أَنْتَ طالِب؟', en: 'Are you a student? (to a man)' }, 'Answer yes.', [yesStudentM, S('Yes.', 'نعم')]),
     ],
     together: [
+      dictate(hiSamiStudent),
       toArabic("Hi, I'm Layla.", ['مرحبا', 'أنا', 'ليلى'], ['سامي', 'اسمي']),
       respond({ voc: 'مَرْحَبًا، كَيْفَ حالُك؟', en: 'Hi, how are you?' }, 'Write your answer.', [fineThanks, fineGod]),
       recall(hiLayla),
@@ -180,7 +189,15 @@ const understanding: CourseLesson = {
   ],
   words: ['تتكلم', 'أتكلم', 'العربية', 'الإنجليزية', 'تفهم', 'أفهم', 'قليلا', 'لا', 'لا أفهم', 'لا مشكلة', 'عفوا'],
   parts: {
-    written: [trace(noProblem), copy(understandLittle), copy(dontUnderstand), copy(speakEnglish), recall(excuseDont), recall(speakArabicQ)],
+    written: [
+      copy(sorrySpeakEnglish),
+      trace(noProblem),
+      copy(understandLittle),
+      copy(dontUnderstand),
+      copy(speakEnglish),
+      recall(excuseDont),
+      recall(speakArabicQ),
+    ],
     drag: [
       match(['عفوا', 'قليلا', 'نعم', 'لا', 'العربية']),
       toArabic('I understand a little.', ['أفهم', 'قليلا'], ['تفهم', 'لا']),
@@ -197,6 +214,7 @@ const understanding: CourseLesson = {
       respond({ voc: 'هَلْ تَفْهَم؟', en: 'Do you understand?' }, "You don't. Write your answer.", [dontUnderstand, excuseDont]),
     ],
     together: [
+      dictate(sorrySpeakEnglish),
       toArabic("Excuse me, I don't understand.", ['عفوا', 'لا', 'أفهم'], ['نعم', 'تفهم']),
       respond({ voc: 'السَّلامُ عَلَيْكُم. كَيْفَ حالُك؟', en: 'Hello. How are you?' }, 'Write your answer.', [fineGod, fineThanks]),
       recall(speakArabicLittle),
@@ -222,7 +240,15 @@ const whereFrom: CourseLesson = {
   ],
   words: ['من', 'أين', 'من أين أنت', 'من أين أنت|f', 'أنا من أمريكا', 'أمريكا', 'مصر', 'القاهرة', 'الإسكندرية'],
   parts: {
-    written: [trace(fromEgypt), copy(whereFromM), copy(fromAmerica), copy(fromCairo), recall(fromAmerica), recall(whereFromM)],
+    written: [
+      copy(adamFromAmerica),
+      trace(fromEgypt),
+      copy(whereFromM),
+      copy(fromAmerica),
+      copy(fromCairo),
+      recall(fromAmerica),
+      recall(whereFromM),
+    ],
     drag: [
       match(['من', 'أين', 'مصر', 'القاهرة', 'أمريكا']),
       toArabic('Where are you from? (to a man)', ['من', 'أين', 'أنت'], ['أنا', 'مصر']),
@@ -244,6 +270,7 @@ const whereFrom: CourseLesson = {
       ]),
     ],
     together: [
+      dictate(adamFromAmerica),
       toArabic("Hi, my name is Adam. I'm from America.", ['مرحبا', 'اسمي', 'آدم', 'أنا', 'من', 'أمريكا'], ['مصر', 'أين']),
       respond({ voc: 'هَلْ تَتَكَلَّمُ العَرَبِيَّة؟', en: 'Do you speak Arabic?' }, 'Answer: yes, a little.', [yesLittle, speakArabicLittle]),
       recall(nameAdam),
@@ -272,7 +299,7 @@ const whatsThis: CourseLesson = {
   ],
   words: ['ما هذا', 'هذا', 'كتاب', 'قلم', 'بيت', 'باب'],
   parts: {
-    written: [trace(thisDoor), copy(whatThis), copy(thisBook), copy(isHouse), recall(thisPen), recall(excuseWhat)],
+    written: [copy(whatThisBook), trace(thisDoor), copy(whatThis), copy(thisBook), copy(isHouse), recall(thisPen), recall(excuseWhat)],
     drag: [
       match(['كتاب', 'قلم', 'بيت', 'باب', ['هذا', 'this']]),
       toArabic('What is this?', ['ما', 'هذا'], ['هل', 'من']),
@@ -290,6 +317,7 @@ const whatsThis: CourseLesson = {
       respond({ voc: 'ما هٰذَا؟', en: 'What is this?' }, 'It is a door. Write the answer.', [thisDoor]),
     ],
     together: [
+      dictate(whatThisBook),
       toArabic('Excuse me, what is this?', ['عفوا', 'ما', 'هذا'], ['هل', 'شكرا']),
       respond(whereFromM, 'Answer: from America.', [fromAmerica, S('From America.', 'من أمريكا')]),
       recall(yesDoor),

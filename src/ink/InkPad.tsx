@@ -24,6 +24,8 @@ export interface InkPadProps {
   drawBackground?: (ctx: CanvasRenderingContext2D, w: number, h: number) => void;
   onChange?: (strokes: Stroke[]) => void;
   onStrokeStart?: () => void;
+  /** Called after the pad changes size, which clears the overlay, so feedback can be drawn again */
+  onResize?: () => void;
   /** Raw pointer samples, for the pen check screen */
   onSample?: (e: PointerEvent, phase: 'down' | 'move' | 'up', coalesced: number) => void;
   tool?: 'ink' | 'erase';
@@ -140,6 +142,7 @@ export const InkPad = forwardRef<InkPadHandle, InkPadProps>(function InkPad(prop
       }
       redrawBg();
       redrawDry();
+      propsRef.current.onResize?.();
     };
     const ro = new ResizeObserver(resize);
     ro.observe(box);

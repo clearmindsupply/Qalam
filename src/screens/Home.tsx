@@ -2,6 +2,7 @@ import { useRef, type KeyboardEvent } from 'react';
 import { ALL_LESSONS, MODULES } from '../course';
 import { DRILLS, drillPool, type Drill } from '../course/drills';
 import { partsDone, useProgress, type Progress } from '../course/progress';
+import { dueKeys, nextDue, useReview, whenFrom } from '../course/review';
 import { PARTS, type PartId } from '../course/types';
 import { Icon, Mixed } from '../exercises/ui';
 
@@ -101,6 +102,7 @@ function CourseTab({ go }: { go: (route: string) => void }) {
           </button>
         </div>
       )}
+      <ReviewCard go={go} />
 
       {MODULES.map((m) => (
         <section key={m.id} className="module" aria-labelledby={`mod-${m.id}`}>
@@ -145,6 +147,38 @@ function CourseTab({ go }: { go: (route: string) => void }) {
   );
 }
 
+/**
+ * Items missed on the first try come back here. On the course tab it shows only when
+ * something is due; on the practice tab it always shows, so the learner knows it exists.
+ */
+function ReviewCard({ go, always = false }: { go: (route: string) => void; always?: boolean }) {
+  const state = useReview();
+  const due = dueKeys(state).length;
+  if (!due && !always) return null;
+  const later = nextDue(state);
+  const text = due
+    ? `${due} ${due === 1 ? 'item' : 'items'} you missed ${due === 1 ? 'is' : 'are'} due.`
+    : later
+      ? `Nothing due. The next review is ${whenFrom(later)}.`
+      : 'Nothing to review yet. Anything you miss comes back here, spaced out over the next month.';
+  return (
+    <div className={`review-card ${due ? 'is-due' : ''}`}>
+      <span className="review-glyph" lang="ar" aria-hidden="true">
+        مراجعة
+      </span>
+      <div className="review-text">
+        <span className="review-label">Review</span>
+        <span className="review-what">{text}</span>
+      </div>
+      {due > 0 && (
+        <button type="button" className="btn btn-primary" onClick={() => go('review')}>
+          Review now
+        </button>
+      )}
+    </div>
+  );
+}
+
 const GROUPS: { id: Drill['group']; ar: string }[] = [
   { id: 'Writing', ar: 'كتابة' },
   { id: 'Listening', ar: 'استماع' },
@@ -173,6 +207,7 @@ function PracticeTab({ go, scope }: { go: (route: string) => void; scope: string
           ))}
         </div>
       </div>
+      <ReviewCard go={go} always />
 
       {GROUPS.map((g) => (
         <section key={g.id} className="drill-group" aria-labelledby={`dg-${g.id}`}>

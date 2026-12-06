@@ -1,7 +1,6 @@
 import { arabic, ARABIC_LETTER_NAMES } from './script/arabic';
 import { layoutLine } from './writing/layout';
 import { dotsIn, getRefInfo, scoreWriting, singleDotArea } from './writing/scorer';
-import { scoreSentence } from './writing/sentence';
 import { components, makeCanvas, readBitmap, thin } from './writing/raster';
 import { drawText } from './writing/layout';
 
@@ -16,7 +15,6 @@ export function installDebug() {
     layoutLine,
     getRefInfo,
     scoreWriting,
-    scoreSentence,
     /** Ordered skeleton paths of the model text at pad scale, one array per connected part. */
     skeletonStrokes(text: string, w: number, h: number) {
       const L = layoutLine(w, h, text, arabic);

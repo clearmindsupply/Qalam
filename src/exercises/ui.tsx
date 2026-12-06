@@ -162,6 +162,8 @@ interface CheckBarProps {
   onContinue: () => void;
   onSkip?: () => void;
   onRetry?: () => void;
+  /** Label for the button that gives up after a wrong answer */
+  skipLabel?: string;
   /** Which button leads after a wrong answer */
   wrongPrimary?: 'retry' | 'continue';
   title?: ReactNode;
@@ -225,7 +227,7 @@ export function CheckBar(p: CheckBarProps) {
               {p.state === 'wrong' && p.onRetry && p.wrongPrimary === 'retry' ? (
                 <>
                   <button type="button" className="btn btn-quiet" onClick={p.onContinue}>
-                    Skip
+                    {p.skipLabel ?? 'Skip'}
                   </button>
                   <button type="button" className="btn btn-primary" onClick={p.onRetry}>
                     Try again

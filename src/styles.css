@@ -1888,123 +1888,105 @@ input[role='switch']:checked::before {
   }
 }
 
-/* sentence writing: one chip per word, checked one at a time */
+/* sentence writing: one word on the pad at a time, set in print on the answer line */
 
 .write-body.has-words {
   grid-template-rows: auto auto minmax(0, 1fr) auto;
 }
 
-.word-row {
-  display: flex;
-  flex-direction: row-reverse;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  min-height: 52px;
+.answer {
+  padding: 6px 18px 10px;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
 }
 
-.word-strip {
+.answer-line {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  align-items: flex-end;
+  gap: 2px 14px;
+  min-height: 64px;
 }
 
-.wslot {
+.aword {
   display: flex;
+  border-bottom: 2px solid var(--rule);
 }
 
-.wslot-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 48px;
-  padding: 2px 14px;
-  border-radius: 12px;
-  border: 2px solid var(--tile-edge);
-  background: #fff;
-  font-size: 26px;
-  line-height: 1.4;
+.aword-btn {
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font-family: var(--ar);
+  font-size: 40px;
+  line-height: 1.5;
+  color: var(--ink);
   cursor: pointer;
 }
 
-.wslot-blank {
+.aword-blank {
   display: block;
   width: 72px;
-  height: 48px;
-  border-radius: 12px;
-  border: 2px dashed var(--tile-edge);
+  height: 52px;
 }
 
-.wslot-mark {
-  display: inline-grid;
-  place-items: center;
-}
-
-.wslot-mark svg {
-  width: 18px;
-  height: 18px;
-}
-
-.wslot.is-current .wslot-btn,
-.wslot.is-current .wslot-blank {
-  border-color: var(--saffron);
-  border-style: solid;
-  background: var(--saffron-bg);
-}
-
-.wslot.is-todo .wslot-btn {
+.aword.is-todo .aword-btn {
   color: var(--ink-3);
 }
 
-.wslot.is-ok .wslot-btn {
-  border-color: #9fd0b2;
-  background: var(--green-bg);
-  color: var(--green);
+.aword.is-todo:has(.aword-blank) {
+  border-bottom-style: dashed;
+  border-bottom-color: var(--rule-strong);
 }
 
-.wslot.is-bad .wslot-btn {
-  border-color: #efb3a9;
-  background: var(--red-bg);
+.aword.is-current {
+  border-bottom: 3px solid var(--saffron);
+  background: var(--saffron-bg);
+  border-radius: 8px 8px 0 0;
+}
+
+/* The teacher's red pen: a word that took another try is underlined, a filled-in one is red. */
+.aword.is-fixed {
+  border-bottom-color: var(--red);
+}
+
+.aword.is-skipped .aword-btn {
   color: var(--red);
 }
 
-.word-note {
-  margin: 0;
-  font-size: 15px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
+.aword.is-skipped {
+  border-bottom-color: var(--red);
 }
 
-.word-note bdi {
+.aword.is-new {
+  animation: set-word 260ms ease-out;
+}
+
+@keyframes set-word {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aword.is-new {
+    animation: none;
+  }
+}
+
+.word-target {
+  margin: 0 0 4px;
+}
+
+.word-target bdi {
+  font-family: var(--ar);
   font-size: 1.45em;
   line-height: 1.2;
-}
-
-.word-note.is-ok {
-  color: var(--green);
-  font-weight: 600;
-}
-
-.word-note.is-bad {
-  color: var(--red);
-}
-
-.word-rewrite {
-  min-height: 40px;
-  padding: 6px 12px;
-  color: var(--ink);
-  font-weight: 600;
-}
-
-.tool-word:not(:disabled) {
-  border-color: var(--ink);
-  font-weight: 600;
 }
 
 /* ---------- home: notebook tabs over a sheet ---------- */
@@ -2229,6 +2211,57 @@ input[role='switch']:checked::before {
     padding: 18px 16px 24px;
   }
   .continue {
+    flex-wrap: wrap;
+  }
+}
+
+/* Review: the red pen comes back to what was missed. */
+.review-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+  padding: 14px 20px;
+  border-radius: 14px;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-inline-start: 4px solid var(--rule-strong);
+}
+
+.review-card.is-due {
+  border-inline-start-color: var(--red);
+}
+
+.review-glyph {
+  font-family: var(--ar);
+  font-size: 26px;
+  line-height: 1.2;
+  color: var(--ink-3);
+}
+
+.review-card.is-due .review-glyph {
+  color: var(--red);
+}
+
+.review-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.review-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.review-what {
+  color: var(--ink);
+}
+
+@media (max-width: 640px) {
+  .review-card {
     flex-wrap: wrap;
   }
 }

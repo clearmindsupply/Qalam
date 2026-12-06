@@ -26,6 +26,8 @@ function render(ex: Exercise, onDone: (ok: boolean) => void) {
 export interface RunnerProps {
   set: ExerciseSet;
   onExit: () => void;
+  /** Called with each first-try answer (retries are not reported) */
+  onResult?: (ex: Exercise, ok: boolean) => void;
   /** Called once each time the set is finished */
   onFinish?: (firstTry: number, total: number) => void;
   /** Label for the button that leaves after finishing */
@@ -34,7 +36,7 @@ export interface RunnerProps {
   next?: { label: string; go: () => void };
 }
 
-export function Runner({ set, onExit, onFinish, exitLabel = 'Back to start', next }: RunnerProps) {
+export function Runner({ set, onExit, onResult, onFinish, exitLabel = 'Back to start', next }: RunnerProps) {
   const [queue, setQueue] = useState(() => set.exercises.map((ex, i) => ({ ex, key: `${i}`, retry: false })));
   const [pos, setPos] = useState(0);
   const [firstTry, setFirstTry] = useState(0);
@@ -43,6 +45,7 @@ export function Runner({ set, onExit, onFinish, exitLabel = 'Back to start', nex
 
   const onDone = (ok: boolean) => {
     const cur = queue[pos];
+    if (!cur.retry) onResult?.(cur.ex, ok);
     if (ok) {
       setDoneCount((n) => n + 1);
       if (!cur.retry) setFirstTry((n) => n + 1);

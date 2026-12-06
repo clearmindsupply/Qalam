@@ -17,13 +17,14 @@ Settings and course progress are saved in Edge on this device.
 - Two tabs, Course and Practice, styled as tabs on a notebook sheet. Arrow keys move between them.
 - Course lists the modules and lessons with progress, and a card at the top picks up at the first unfinished part.
 - Practice has a button for each practice method: Trace, Copy, Write from memory, Listen and write, Listen and answer, Build a sentence, Match pairs, Build a word, and Free write with Claude. Choose the whole course or one module; each round draws items at random from it (`src/course/drills.ts`), and New round draws again.
+- Review (`src/course/review.ts`): anything missed on the first try, in a lesson or a drill, comes back for review. It is due right away, then after 1, 3, 7, 14, and 30 days each time you get it right, and leaves the queue after that. Missing it again starts it over. A right answer before the item is due does not move it on. The Review card on the Practice tab shows how many items are due or when the next one is, and a Review now button runs a round of up to ten. The Course tab shows the card too when something is due. The queue is kept in this browser.
 
 **Course** (`src/course/`)
 
 - Module 1, Letters and sounds: nine units that follow the letter order of the Alif Baa textbook (third edition), units 2 to 10, including the numerals, shadda, the definite article, alif maqṣūra, and tanwīn. Each unit only asks you to write letters already taught, which a unit test enforces.
 - Module 2, First conversations: five lessons (Greetings, Names, Do you speak Arabic?, Where are you from?, What's this?) in Modern Standard Arabic as it is spoken, without most final case endings.
 - Module 3, Al-Kitaab Part One: all 13 chapters, following the textbook's topics and grammar in its order: introductions and nisba adjectives; family with pronouns and plurals; the extended family with idafa; food with the present tense and لا; weather with هذا, هذه, and the tens; free time with verbal nouns and the dual; the superlative; the past tense with ما; the daily routine with ordinals; the comparative, أن with a verb, and إذا; relative clauses with قال and يقول; the future with لن; and لم with أنّ and إنّ.
-- Writing items are at most four words so they fit on one line of the pad; longer sentences appear in the drag-and-drop exercises.
+- Every conversation lesson has at least one full sentence of five to eight words to copy and then write from dictation, such as أشرب القهوة كل يوم لكن لا أشرب الشاي.
 - The conversations, characters, sentences, and exercises are written for Qalam. Nothing is copied from the textbooks, which are the publisher's copyrighted material; the modules follow their sequence so the app lines up with a class that uses them.
 - Each lesson opens with its conversation between a man and a woman. Play it all, or one line at a time, in a man's and a woman's voice. Transliteration and English can be shown or hidden. The new words are listed with their vowelled spelling, and tapping one plays it.
 - Every writing item is a full sentence from the lesson's conversation, such as بخير شكرا or أنا من أمريكا.
@@ -47,11 +48,13 @@ Settings and course progress are saved in Edge on this device.
 - Write from memory: a prompt and audio, no model.
 - Show me: animates the model part by part in writing order (right to left, tall strokes top to bottom, dots last) with a pen tip riding the edge.
 
-**Sentence writing** (`src/writing/sentence.ts`)
+**Sentence writing**
 
-- Chips above the pad show each word of the sentence: green when right, red when it needs another try, and highlighted for the next word. In write-from-memory and listening items the words stay hidden until checked. Tap a chip to hear the word.
-- **Check word**: write a word, then tap Check word. The app scores just that word, says it aloud, and marks it. If it is wrong, Rewrite it removes that word's ink so you can try again. Erasing or undoing a checked word unchecks it.
-- **Check** scores the whole sentence. Ink not yet checked word by word is split among the remaining words by where it sits, and dots and hamzas go with the word whose model dot they sit nearest. Each word is scored on its own, every word must pass, and the feedback names the words to fix.
+- A sentence is written one word at a time. The answer line above the pad shows the sentence; the next word is highlighted. Write that word large on the pad and tap Check word.
+- A right word is spoken, set in print in the answer line, and the pad clears for the next word. A wrong word shows the green model over your ink and names the word, which is also spoken. Try again clears the pad for another go; Skip word fills the word in for you.
+- In the answer line, a word that took another try is underlined in red, and a word that was filled in is red. Tap any word to hear it. In copy and trace items the rest of the sentence shows in grey as the model; in write-from-memory and listening items it stays hidden.
+- When the last word is set, the whole sentence is spoken, with how many words were right on the first try. The sentence counts as right on the first try only if every word was.
+- Each word is scored alone at the full size of the pad, so sentences can be as long as the lesson needs. The course keeps them to eight words.
 
 **Handwriting scoring** (`src/writing/scorer.ts`)
 
@@ -148,7 +151,8 @@ Adding another writing system (Korean, Devanagari) means adding a `ScriptConfig`
 - Show me animates parts of the letter, not true stroke paths. Authored stroke-order data per letter would replace it.
 - Speech uses Edge's voices. The Arabic natural voices need an internet connection; offline speech needs an Arabic voice installed in Windows.
 - Free write needs an internet connection and a Claude API key. Everything else works offline.
-- Al-Kitaab Part Two is not written yet, and there is no spaced repetition yet.
+- Al-Kitaab Part Two is not written yet.
+- The review queue lives in one browser. Clearing site data or moving to another browser starts it empty.
 - A dot written far enough off its spot to rest on a neighboring letter can be read as part of that letter, and the dot count then comes up short. The reverse also happens: a short piece of a letter written with a separate pen stroke, away from the body, can be counted as a dot.
-- Sentences are written on one line. Longer sentences would need a second line on the pad.
+- Writing a sentence word by word does not practice spacing between words on a line.
 - The course teaches Modern Standard Arabic. Spoken dialects are not covered yet.

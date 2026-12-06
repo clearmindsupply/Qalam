@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { FAKE_SPEECH, open, penSession, spoken, utterances, writeOnPad } from './helpers';
+import { FAKE_SPEECH, inkPixels, open, penSession, spoken, utterances, writeOnPad } from './helpers';
 
 // Writing a sentence with the simulated pen takes a while, more so with tests running in parallel.
 test.describe.configure({ timeout: 90_000 });
@@ -108,42 +108,38 @@ test('a new word plays from its vowelled form', async ({ page }) => {
   expect((await spoken(page)).map((s) => s.text)).toEqual(['شُكْرًا']);
 });
 
-/**
- * Long lines are drawn from a larger model and scaled to fit the pad, the way a learner
- * writes at their own size. `shift` moves the writing sideways, as a fraction of the pad.
- */
-async function big(page: import('@playwright/test').Page, shift = 0) {
-  const box = (await page.locator('.pad').boundingBox())!;
-  const scale = Math.min(box.width / 1700, box.height / 600) * 0.9;
-  return {
-    layout: [1700, 600] as [number, number],
-    scale,
-    dx: (box.width - 1700 * scale) / 2 + shift * box.width,
-    dy: (box.height - 600 * scale) / 2,
-  };
-}
-
-test('listen and write: the audio plays, the sentence stays hidden, and writing it passes', async ({ page }) => {
+test('listen and write: the audio plays, the words stay hidden, and each word is set as it passes', async ({ page }) => {
   await open(page, 'course/m1-l1/listen');
   await expect(page.getByRole('heading', { name: 'Listen and write' })).toBeVisible();
   await expect.poll(async () => (await spoken(page)).map((s) => s.text)).toEqual(['السَّلامُ عَلَيْكُم']);
   await expect(page.locator('.model-card')).toHaveCount(0);
   await expect(page.locator('.ex-write')).not.toContainText('السلام');
-  await expect(page.locator('.wslot-blank')).toHaveCount(2);
+  await expect(page.locator('.aword-blank')).toHaveCount(2);
 
   await page.getByRole('button', { name: 'Slow' }).click();
   expect((await utterances(page)).at(-1)).toMatchObject({ text: 'السَّلامُ عَلَيْكُم', rate: 0.6 });
 
+  const checkWord = page.getByRole('button', { name: 'Check word' });
+  await expect(checkWord).toBeDisabled();
   const c = await penSession(page);
-  await writeOnPad(page, c, 'السلام عليكم', await big(page));
-  await page.getByRole('button', { name: 'Check', exact: true }).click();
+  await writeOnPad(page, c, 'السلام');
+  await checkWord.click();
+  await expect(page.locator('.aword').nth(0)).toHaveClass(/is-set/);
+  await expect(page.locator('.aword').nth(0)).toHaveText('السلام');
+  await expect(page.locator('.aword').nth(1)).toHaveClass(/is-current/);
+  await expect.poll(() => inkPixels(page)).toBe(0);
+  expect((await spoken(page)).at(-1)?.text).toBe('السَّلامُ');
+
+  await writeOnPad(page, c, 'عليكم');
+  await checkWord.click();
   await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'correct');
-  await expect(page.locator('.wslot.is-ok')).toHaveCount(2);
+  await expect(page.locator('.aword.is-set')).toHaveCount(2);
+  await expect(page.locator('.result-detail')).toContainText('Every word right on the first try.');
   await expect(page.locator('.reveal')).toContainText('السَّلامُ عَلَيْكُم');
   await expect(page.locator('.reveal')).toContainText('Hello.');
 });
 
-test('listen and answer accepts any of the listed answers', async ({ page }) => {
+test('listen and answer accepts any of the listed answers, word by word', async ({ page }) => {
   await open(page, 'course/m1-l1/listen');
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Skip' }).click();
   await expect(page.getByRole('heading', { name: 'Listen and answer' })).toBeVisible();
@@ -151,57 +147,101 @@ test('listen and answer accepts any of the listed answers', async ({ page }) => 
 
   // The model answer is بخير الحمد لله, but بخير شكرا is also a fine reply to "how are you".
   const c = await penSession(page);
-  await writeOnPad(page, c, 'بخير شكرا', await big(page));
-  await page.getByRole('button', { name: 'Check', exact: true }).click();
+  const checkWord = page.getByRole('button', { name: 'Check word' });
+  await writeOnPad(page, c, 'بخير');
+  await checkWord.click();
+  await expect(page.locator('.aword').nth(0)).toHaveClass(/is-set/);
+  await writeOnPad(page, c, 'شكرا');
+  await checkWord.click();
   await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'correct');
+  await expect(page.locator('.aword')).toHaveCount(2);
   await expect(page.locator('.reveal-answer')).toContainText('بخير شكرا');
 });
 
-test('check each word as you go: it is spoken, marked, and a wrong one can be rewritten', async ({ page }) => {
+test('a full sentence is written one word at a time: a wrong word is shown, retried, or filled in', async ({ page }) => {
   await open(page, 'course/m1-l1/written');
-  await page.getByRole('button', { name: 'Skip' }).click();
-  await expect(page.locator('.model-card')).toHaveText('وعليكم السلام');
+  await expect(page.getByRole('heading', { name: 'Copy' })).toBeVisible();
+  // Copy shows the sentence in the answer line as the model, with the next word marked.
+  await expect(page.locator('.aword')).toHaveText(['وعليكم', 'السلام', 'أنا', 'بخير', 'الحمد', 'لله']);
+  await expect(page.locator('.aword').nth(0)).toHaveClass(/is-current/);
   const checkWord = page.getByRole('button', { name: 'Check word' });
   await expect(checkWord).toBeDisabled();
 
   const c = await penSession(page);
-  await writeOnPad(page, c, 'وعليكم', await big(page, 0.2));
+  await writeOnPad(page, c, 'وعليكم');
   await checkWord.click();
-  await expect(page.locator('.wslot').nth(0)).toHaveClass(/is-ok/);
-  await expect(page.locator('.word-note')).toContainText('Right');
+  await expect(page.locator('.aword').nth(0)).toHaveClass(/is-set/);
+  await expect(page.locator('.aword').nth(1)).toHaveClass(/is-current/);
   expect((await spoken(page)).at(-1)?.text).toBe('وَعَلَيْكُمُ');
-  await expect(checkWord).toBeDisabled();
 
-  // A wrong second word: marked, the right word is spoken, and Rewrite it removes that ink.
-  await writeOnPad(page, c, 'شكرا', await big(page, -0.2));
+  // A wrong word: the model shows on the pad, the right word is named and spoken.
+  await writeOnPad(page, c, 'شكرا');
   await checkWord.click();
-  await expect(page.locator('.wslot').nth(1)).toHaveClass(/is-bad/);
+  await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'wrong');
+  await expect(page.locator('.word-target')).toContainText('السلام');
+  // The green model stays over the ink, even though the result bar resizes the pad.
+  await expect.poll(() => inkPixels(page, '.pad', 3)).toBeGreaterThan(0);
   expect((await spoken(page)).at(-1)?.text).toBe('السَّلام');
-  await page.getByRole('button', { name: 'Rewrite it' }).click();
-  await expect(page.locator('.wslot').nth(1)).toHaveClass(/is-current/);
-  await expect(page.locator('.wslot').nth(0)).toHaveClass(/is-ok/);
-
-  await writeOnPad(page, c, 'السلام', await big(page, -0.2));
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'idle');
+  expect(await inkPixels(page)).toBe(0);
+  await writeOnPad(page, c, 'السلام');
   await checkWord.click();
-  await expect(page.locator('.wslot').nth(1)).toHaveClass(/is-ok/);
-  await page.getByRole('button', { name: 'Check', exact: true }).click();
-  await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'correct');
-  await expect.poll(async () => (await spoken(page)).at(-1)?.text).toBe('وَعَلَيْكُمُ السَّلام');
+  // Right on the second try: set, with the red underline.
+  await expect(page.locator('.aword').nth(1)).toHaveClass(/is-fixed/);
+
+  // Stuck on a word: Skip word fills it in, in red.
+  await writeOnPad(page, c, 'كتاب');
+  await checkWord.click();
+  await page.getByRole('button', { name: 'Skip word' }).click();
+  await expect(page.locator('.aword').nth(2)).toHaveClass(/is-skipped/);
+  await expect(page.locator('.aword').nth(2)).toHaveText('أنا');
+
+  for (const w of ['بخير', 'الحمد', 'لله']) {
+    await writeOnPad(page, c, w);
+    await checkWord.click();
+  }
+  await expect(page.locator('.result-title')).toHaveText('One word was filled in for you');
+  await expect(page.locator('.result-detail')).toContainText('4 of 6 words right on the first try.');
+  await expect.poll(async () => (await spoken(page)).at(-1)?.text).toBe('وَعَلَيْكُمُ السَّلام أَنا بِخَيْر الحَمْدُ لِلّه');
 });
 
-test('checking the whole sentence names the word that is wrong', async ({ page }) => {
-  await open(page, 'course/m1-l5/written');
-  await page.getByRole('button', { name: 'Skip' }).click();
-  await page.getByRole('button', { name: 'Skip' }).click();
-  await expect(page.locator('.model-card')).toHaveText('هذا كتاب');
-  const c = await penSession(page);
-  await writeOnPad(page, c, 'هذا قلم', await big(page));
-  await page.getByRole('button', { name: 'Check', exact: true }).click();
-  await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'wrong');
-  await expect(page.locator('.result-title')).toHaveText('One word needs another look');
-  await expect(page.locator('.wslot').nth(0)).toHaveClass(/is-ok/);
-  await expect(page.locator('.wslot').nth(1)).toHaveClass(/is-bad/);
-  await expect(page.locator('.hints')).toContainText('كتاب');
+test('missed items come back in review on both tabs', async ({ page }) => {
+  await open(page, 'practice');
+  await expect(page.locator('.review-card')).toContainText('Nothing to review yet');
+  await expect(page.getByRole('button', { name: 'Review now' })).toHaveCount(0);
+
+  await page.getByRole('radio', { name: 'Letters and sounds' }).click();
+  await page.locator('.drill', { hasText: 'Build a word' }).click();
+  const skip = page.getByRole('button', { name: 'Skip' });
+  while ((await page.locator('.summary').count()) === 0) await skip.click();
+  await page.getByRole('button', { name: 'Back to practice' }).click();
+  await expect(page.locator('.review-card')).toContainText('6 items you missed are due.');
+
+  await page.getByRole('tab', { name: /Course/ }).click();
+  await expect(page.locator('.review-card')).toContainText('6 items you missed are due.');
+  await page.getByRole('button', { name: 'Review now' }).click();
+  await expect(page).toHaveURL(/#\/review$/);
+  await expect(page.locator('.runner-count')).toHaveText('0/6');
+  while ((await page.locator('.summary').count()) === 0) await skip.click();
+  await expect(page.getByRole('heading', { name: 'Review complete' })).toBeVisible();
+  // Missed again, so they are still due: another round is offered.
+  await page.getByRole('button', { name: 'Next round' }).click();
+  await expect(page).toHaveURL(/#\/review\/2$/);
+  await page.getByRole('button', { name: 'Close lesson' }).click();
+  await expect(page).toHaveURL(/#\/practice$/);
+});
+
+test('the review card says when the next review is', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (localStorage.getItem('seeded')) return;
+    localStorage.setItem('seeded', '1');
+    localStorage.setItem('qalam.review.v1', JSON.stringify({ 'build|بيت': { step: 2, due: Date.now() + 86_400_000, misses: 1 } }));
+  });
+  await open(page, 'practice');
+  await expect(page.locator('.review-card')).toContainText('Nothing due. The next review is tomorrow.');
+  await page.getByRole('tab', { name: /Course/ }).click();
+  await expect(page.locator('.review-card')).toHaveCount(0);
 });
 
 test('finishing a part marks it done on the lesson and on the home screen', async ({ page }) => {

@@ -1,0 +1,158 @@
+import { useEffect, useState } from 'react';
+import type { Exercise, ExerciseSet } from '../exercises/types';
+import { MODULES } from '.';
+import { DRILLS, drillPool } from './drills';
+
+/**
+ * Spaced review. Anything missed on the first try, in a lesson, a drill, or a review, joins
+ * the review queue due right away. Each time it is then answered right it waits longer:
+ * 1 day, then 3, 7, 14, and 30. After the last step it leaves the queue. Missing it again
+ * starts it over. Kept in this browser only.
+ */
+
+export const REVIEW_KEY = 'qalam.review.v1';
+const EVENT = 'qalam:review';
+const DAY = 24 * 60 * 60 * 1000;
+
+/** Days to wait after each correct answer in review */
+export const STEPS = [1, 3, 7, 14, 30];
+
+export interface ReviewEntry {
+  /** 1 on joining; one more for each correct answer */
+  step: number;
+  /** When it is next due, in ms since the epoch */
+  due: number;
+  misses: number;
+}
+
+export type ReviewState = Record<string, ReviewEntry>;
+
+/** A stable name for an exercise, so it can be found again after a reload. */
+export function itemKey(ex: Exercise): string {
+  switch (ex.kind) {
+    case 'write':
+      // The audio matters: two questions can share an answer.
+      return `write|${ex.title ?? ex.mode}|${ex.audio ?? ''}|${ex.text}`;
+    case 'wordbank':
+      return `wordbank|${ex.prompt}|${ex.answers[0]?.join(' ')}`;
+    case 'match':
+      return `match|${ex.pairs.map((p) => `${p.a}=${p.b}`).join(',')}`;
+    case 'build':
+      return `build|${ex.word}`;
+  }
+}
+
+export function loadReview(): ReviewState {
+  try {
+    const raw = localStorage.getItem(REVIEW_KEY);
+    const v = raw ? (JSON.parse(raw) as unknown) : {};
+    return v && typeof v === 'object' && !Array.isArray(v) ? (v as ReviewState) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveReview(state: ReviewState) {
+  try {
+    localStorage.setItem(REVIEW_KEY, JSON.stringify(state));
+  } catch {
+    // storage full or blocked: the queue just is not kept
+  }
+  window.dispatchEvent(new Event(EVENT));
+}
+
+/**
+ * Pure scheduling step, for testing. A miss always (re)starts the item, due now. A right
+ * answer only counts once the item is due, so getting it right in a lesson the next morning
+ * does not skip a step. Returns null when the item should not be (or no longer be) queued.
+ */
+export function nextEntry(prev: ReviewEntry | undefined, ok: boolean, now: number): ReviewEntry | null | 'same' {
+  if (!ok) return { step: 1, due: now, misses: (prev?.misses ?? 0) + 1 };
+  if (!prev) return null;
+  if (prev.due > now) return 'same';
+  if (prev.step > STEPS.length) return null;
+  return { step: prev.step + 1, due: now + STEPS[prev.step - 1] * DAY, misses: prev.misses };
+}
+
+/** Record a first-try answer. */
+export function recordResult(ex: Exercise, ok: boolean, now = Date.now()) {
+  const state = loadReview();
+  const key = itemKey(ex);
+  const next = nextEntry(state[key], ok, now);
+  if (next === 'same') return;
+  if (next) state[key] = next;
+  else if (key in state) delete state[key];
+  else return;
+  saveReview(state);
+}
+
+export function resetReview() {
+  try {
+    localStorage.removeItem(REVIEW_KEY);
+  } catch {
+    // nothing to clear
+  }
+  window.dispatchEvent(new Event(EVENT));
+}
+
+let index: Map<string, Exercise> | null = null;
+/** Every exercise the course and the drills can produce, by key. */
+function exerciseIndex(): Map<string, Exercise> {
+  if (index) return index;
+  index = new Map();
+  for (const m of MODULES) for (const l of m.lessons) for (const ex of Object.values(l.parts).flat()) index.set(itemKey(ex), ex);
+  for (const d of DRILLS) for (const ex of drillPool(d.id, 'all')) if (!index.has(itemKey(ex))) index.set(itemKey(ex), ex);
+  return index;
+}
+
+/** Keys due now that still exist in the course, soonest first. */
+export function dueKeys(state: ReviewState, now = Date.now()): string[] {
+  const idx = exerciseIndex();
+  return Object.entries(state)
+    .filter(([k, e]) => e.due <= now && idx.has(k))
+    .sort((a, b) => a[1].due - b[1].due || b[1].misses - a[1].misses)
+    .map(([k]) => k);
+}
+
+/** When the next item that is not yet due comes due, or null if none. */
+export function nextDue(state: ReviewState, now = Date.now()): number | null {
+  const idx = exerciseIndex();
+  const later = Object.entries(state)
+    .filter(([k, e]) => e.due > now && idx.has(k))
+    .map(([, e]) => e.due);
+  return later.length ? Math.min(...later) : null;
+}
+
+/** "later today", "tomorrow", "in 3 days", counted in calendar days */
+export function whenFrom(due: number, now = Date.now()): string {
+  const midnight = (t: number) => new Date(t).setHours(0, 0, 0, 0);
+  const days = Math.round((midnight(due) - midnight(now)) / DAY);
+  return days <= 0 ? 'later today' : days === 1 ? 'tomorrow' : `in ${days} days`;
+}
+
+export const REVIEW_SIZE = 10;
+
+/** A round of review: the items due soonest. */
+export function reviewSet(state: ReviewState, now = Date.now()): ExerciseSet | null {
+  const idx = exerciseIndex();
+  const keys = dueKeys(state, now).slice(0, REVIEW_SIZE);
+  if (!keys.length) return null;
+  return { id: 'review', title: 'Review', exercises: keys.map((k) => idx.get(k)!) };
+}
+
+export function useReview(): ReviewState {
+  const [s, setS] = useState(loadReview);
+  useEffect(() => {
+    const on = () => setS(loadReview());
+    window.addEventListener(EVENT, on);
+    window.addEventListener('storage', on);
+    // Items come due as time passes; look again every minute.
+    const t = setInterval(on, 60_000);
+    return () => {
+      window.removeEventListener(EVENT, on);
+      window.removeEventListener('storage', on);
+      clearInterval(t);
+    };
+  }, []);
+  return s;
+}

@@ -394,6 +394,13 @@ export const VOCAB: Record<string, VocabEntry> = {
   هنا: { voc: 'هُنا', tr: 'hunā', en: 'here' },
   أظن: { voc: 'أَظُنّ', tr: 'aẓunn', en: 'I think' },
   الحياة: { voc: 'الحَياة', tr: 'al-ḥayāh', en: 'life' },
+
+  // Joined forms used in the full sentences
+  وأسكن: { voc: 'وَأَسْكُن', tr: 'wa-askun', en: 'and I live' },
+  وعائلة: { voc: 'وَعائِلَة', tr: 'wa-ʿāʾila', en: 'and the family of' },
+  لأن: { voc: 'لِأَنَّ', tr: 'li-anna', en: 'because' },
+  والسباحة: { voc: 'وَالسِّباحَة', tr: 'was-sibāḥa', en: 'and swimming' },
+  وأذهب: { voc: 'وَأَذْهَب', tr: 'wa-adhhab', en: 'and I go' },
 };
 
 /** The written form of a key (drops the "|f" marker). */
