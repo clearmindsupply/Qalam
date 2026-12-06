@@ -7,6 +7,8 @@
  * tr:  transliteration
  * en:  meaning
  */
+import { VOCAB_AK1B } from './vocab-ak1b';
+
 export interface VocabEntry {
   voc: string;
   tr: string;
@@ -401,6 +403,8 @@ export const VOCAB: Record<string, VocabEntry> = {
   لأن: { voc: 'لِأَنَّ', tr: 'li-anna', en: 'because' },
   والسباحة: { voc: 'وَالسِّباحَة', tr: 'was-sibāḥa', en: 'and swimming' },
   وأذهب: { voc: 'وَأَذْهَب', tr: 'wa-adhhab', en: 'and I go' },
+
+  ...VOCAB_AK1B,
 };
 
 /** The written form of a key (drops the "|f" marker). */
