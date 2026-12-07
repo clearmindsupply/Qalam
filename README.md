@@ -1,6 +1,6 @@
 # Qalam
 
-Pen-first language learning, starting with Arabic. Lessons are built around short conversations, and every lesson is practiced four ways: writing the words by hand on a scored pad, arranging them with drag and drop, hearing Arabic and writing what was said or an answer to it, and a mixed round with earlier lessons.
+Pen-first language learning, starting with Arabic. Lessons are built around short conversations. Every lesson starts with its new words, then is practiced four ways: writing the words by hand on a scored pad, arranging them with drag and drop, hearing Arabic and writing what was said or an answer to it, and a mixed round with earlier lessons.
 
 ## Open it on the Surface
 
@@ -52,22 +52,23 @@ Qalam is not affiliated with or endorsed by Georgetown University Press or the a
 **Home screen**
 
 - Two tabs, Course and Practice, styled as tabs on a notebook sheet. Arrow keys move between them.
-- Course lists the modules and lessons with progress, and a card at the top picks up at the first unfinished part.
+- Course is a path (`src/screens/CoursePath.tsx`): a banner for each module that opens and closes, a row for each unit, lesson, or chapter with one circle per part, finished parts in green, and the next part marked Up next. The card at the top shows the next part on the path or opens it, and chips jump to a module. Nothing is locked. Tab moves between rows; the arrow keys, Home, and End move along a row. After a part, the Course tab puts focus back on the circle you opened.
 - Practice has a button for each practice method: Trace, Copy, Write from memory, Listen and write, Listen and answer, Word quiz, Build a sentence, Match pairs, Build a word, and Free write with Claude. Choose the whole course or one module; each round draws items at random from it (`src/course/drills.ts`), and New round draws again.
 - Review (`src/course/review.ts`): anything missed on the first try, in a lesson or a drill, comes back for review. It is due right away, then after 1, 3, 7, 14, and 30 days each time you get it right, and leaves the queue after that. Missing it again starts it over. A right answer before the item is due does not move it on. The Review card on the Practice tab shows how many items are due or when the next one is, and a Review now button runs a round of up to ten. The Course tab shows the card too when something is due. The queue is kept in this browser.
 
 **Course** (`src/course/`)
 
-- Module 1, Letters and sounds: nine units that follow the letter order of the Alif Baa textbook (third edition), units 2 to 10, including the numerals, shadda, the definite article, alif maqṣūra, and tanwīn. Each unit only asks you to write letters already taught, which a unit test enforces.
+- Module 1, Letters and sounds: ten units that follow the letter order of the Alif Baa textbook (third edition), units 1 to 10, from the sounds of Arabic and the long vowels to the numerals, shadda, the definite article, alif maqṣūra, and tanwīn. Each unit only asks you to write letters already taught, which a unit test enforces.
 - Module 2, First conversations: five lessons (Greetings, Names, Do you speak Arabic?, Where are you from?, What's this?) in Modern Standard Arabic as it is spoken, without most final case endings.
-- Module 3, Al-Kitaab Part One: all 13 chapters, following the textbook's topics and grammar in its order: introductions and nisba adjectives; family with pronouns and plurals; the extended family with idafa; food with the present tense and لا; weather with هذا, هذه, and the tens; free time with verbal nouns and the dual; the superlative; the past tense with ما; the daily routine with ordinals; the comparative, أن with a verb, and إذا; relative clauses with قال and يقول; the future with لن; and لم with أنّ and إنّ.
+- Module 3, Al-Kitaab Part One: all 13 chapters, following the textbook's topics and grammar in its order: introductions and nisba adjectives; family with pronouns and plurals; the extended family with idafa; food with the present tense and لا; weather with هذا, هذه, and the tens; free time with verbal nouns and the dual; the superlative; the past tense with ما; the daily routine with ordinals; the comparative, أن with a verb, and إذا; relative clauses with قال and يقول; the future with لن; and لم with أنّ and إنّ. Every chapter teaches at least 18 words.
+- Module 4, Al-Kitaab Part Two: all 10 lessons, following the textbook's topics and grammar in its order: finding a home with place nouns; identity with مثل, كـ, and كما; the market with كان and أصبح; a wedding invitation with case endings; a misunderstanding with the dual and active participles; leaving home with large numbers and doubled verbs; travel with the passive; holidays with participles and verb forms III and VI; the news with ما زال and verbs with و or ي in the root; and university today with ذو and ذات and إنّ and its sisters. Every lesson teaches at least 18 words.
 - Every conversation lesson has at least one full sentence of five to eight words to copy and then write from dictation, such as أشرب القهوة كل يوم لكن لا أشرب الشاي.
 - The conversations, characters, sentences, and exercises are written for Qalam. Nothing is copied from the textbooks, which are the publisher's copyrighted material; the modules follow their sequence so the app lines up with a class that uses them.
 - Each lesson opens with its conversation between a man and a woman. Play it all, or one line at a time, in a man's and a woman's voice. Transliteration and English can be shown or hidden. The new words are listed with their vowelled spelling, and tapping one plays it.
 - Every writing item is a full sentence from the lesson's conversation, such as بخير شكرا or أنا من أمريكا.
 - Every lesson starts with **New words** (see below), then four parts: **Write** (trace, copy, then write from memory), **Drag and drop** (build sentences in both directions, match meanings, build words from letters), **Listen and write** (hear a word and write it, or hear a question and write your answer, with Play and Slow buttons and what was said shown after checking), and **All together** (a mixed round that brings back earlier lessons).
 - Answers can have more than one correct form: asked how you are, both بخير and الحمد لله count.
-- Finishing a part checks it off on the lesson and on the home screen, with your best first-try count. The summary leads to the next part, then the next lesson.
+- Finishing a part checks it off on the lesson and on the path, with your best first-try count. The summary leads to the next part, then the next lesson.
 - All vocabulary lives in `src/course/vocab.ts` (and `vocab-*.ts` files spread into it, with no key defined twice) with its vowelled form, transliteration, and meaning, so every Arabic item the course speaks is read correctly. Unit tests check that each vowelled form spells the same word as what is written, and browser tests check that every word the course asks you to write can pass the scorer and that a different course word does not.
 
 **New words** (`src/course/words.ts`)
@@ -185,12 +186,14 @@ src/
   writing/     line layout and guides, the scorer, raster helpers, the Show me animation
   dnd/         drag engine and FLIP animation hook
   exercises/   WritingExercise, WordBank, MatchPairs, LetterBuilder, Runner, shared UI
-  course/      course types, vocabulary, exercise and letter builders, the three modules, practice drills, saved progress
+  course/      course types, vocabulary, exercise and letter builders, New words, the modules, practice drills, saved progress
   content/     sample.ts: sample sets for each exercise type; vocalized.ts: vowelled forms for speech
-  screens/     Home, Lesson overview, Free write, Pen check, Settings
+  screens/     Home, the Course path, Lesson overview, Free write, Pen check, Settings
   ai/          Claude API client, page image export, audit prompt and schema, writing profile, practice sets
   audio/       speech rules (letter names, vowelled text), browser voices, sound effects
-tests/e2e/     Playwright browser tests (scorer calibration, pen pad, drag and drop, speech, free write, course)
+tests/e2e/     Playwright browser tests (scorer calibration, pen pad, drag and drop, speech, free write, course, path, New words)
+tools/         build-windows.mjs and windows/, the Go installer for x64 and ARM64 (see tools/windows/README.md)
+context/       notes for new Claude sessions: overview, architecture, course, workflow, decisions, status
 .github/       CI workflow, Dependabot, PR and issue templates
 ```
 

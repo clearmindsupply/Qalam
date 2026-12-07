@@ -9,6 +9,7 @@ Pen-first Arabic writing app (React, TypeScript, Vite), built to one self-contai
 - Rebuild and commit `dist/index.html` with every source change; CI fails if it is stale.
 - Add an entry under Unreleased in CHANGELOG.md for anything a learner would notice.
 - Browser tests here use the system Chrome: `CHROME_PATH=/usr/bin/google-chrome npm run test:e2e`.
+- Surface sync (ruling R-26): when the Surface is connected through the Claude desktop app, copy `dist/index.html` and other changed files to the owner's project folder as changes land, never `.github/`; when it is not connected, the owner installs from the GitHub release.
 
 ## Conventions
 
