@@ -1,84 +1,85 @@
 # 02 Architecture
 
-As of 2026-12-06, `origin/main` at b2bc183. Unmerged changes are marked as in progress.
+As of test build 4, `feat/full-course` at 83b1301.
 
 ## Stack
 
-- React 18, TypeScript, Vite 5 (package.json).
+- React 18, TypeScript, Vite 5 (package.json). No back end.
 - `vite-plugin-singlefile` inlines code and fonts into one HTML file; `base: './'` lets it open from disk (vite.config.ts).
-- Noto Naskh Arabic, bundled from `@fontsource/noto-naskh-arabic`, is both the display face and the handwriting reference (package.json; src/core/fonts.ts).
-- `perfect-freehand` for ink strokes (package.json).
-- Vitest with jsdom for unit tests, Playwright for browser tests, ESLint and Prettier (package.json).
-- Node 20 or newer; `.nvmrc` pins 22 (package.json `engines`; .nvmrc).
-- No back end. The only network call in the app is free write to the Claude Messages API (src/ai/claude.ts).
+- Two bundled fonts under the SIL Open Font License: Noto Naskh Arabic (display face and handwriting reference) and Nunito, used as "Qalam Rounded" for headings, numbers and buttons (R-36; src/core/fonts.ts; README.md, Fonts).
+- `perfect-freehand` for ink strokes.
+- Vitest with jsdom for unit tests, Playwright for browser tests, ESLint and Prettier. Node 20 or newer; `.nvmrc` pins 22.
+- The Windows installer is a Go 1.24.7 program, standard library only, in tools/windows/ (tools/windows/README.md; tools/build-windows.mjs).
+- The app's only network calls go to the Claude Messages API, `https://api.anthropic.com/v1/messages`, from Free write, Write about it, and Test connection in Settings (src/ai/claude.ts). Speech uses Edge's voices; the natural Arabic voices need a connection of their own (README.md, Known limits).
 
 ## Single-file build
 
-`npm run build` runs `tsc --noEmit` then `vite build` and writes `dist/index.html` (package.json). The file is committed so the app runs from a fresh clone without Node, and CI fails if it differs from a fresh build (CONTRIBUTING.md, "The built app"; .github/workflows/ci.yml).
+`npm run build` runs `tsc --noEmit` then `vite build` and writes `dist/index.html`, which is committed; CI fails if it differs from a fresh build (CONTRIBUTING.md; .github/workflows/ci.yml). The build defines `__APP_VERSION__` from package.json and `__APP_SOURCE__`, the first 7 hex digits of a SHA-256 over `src/` and `package.json`, so the same source always builds the same file (R-09; vite.config.ts; src/version.ts).
 
-Routing uses the URL hash so it works from a `file://` page (src/App.tsx). Routes: `#/` Course tab, `#/practice[/<module>]`, `#/drill/<drill>/<scope>/<round>`, `#/review/<round>`, `#/course/<lesson>` (lesson page), `#/course/<lesson>/<part>`, `#/run/<set>`, `#/free`, `#/pen`, `#/settings`.
+Routing uses the URL hash so it works from a `file://` page (src/App.tsx): `#/` Course tab, `#/practice[/<scope>]`, `#/drill/<drill>/<scope>/<round>`, `#/review/<round>`, `#/today`, `#/course/<lesson>` (lesson page), `#/course/<lesson>/<part>`, `#/keep[/<lesson>]`, `#/achievements[/<section>]`, `#/run/<set>`, `#/free`, `#/pen`, `#/settings`. A scope is `all`, `studied`, a module id, or a lesson id.
+
+`App` wraps every screen in one `ErrorBoundary` and renders `CelebrateHost` over it (R-40; src/App.tsx).
 
 ## Directory map
 
-| Path                                            | What it does                                                                                                     |
-| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| src/main.tsx                                    | Loads fonts, installs debug hooks, renders `App`                                                                 |
-| src/App.tsx                                     | Hash router; wires the Runner to progress and review                                                             |
-| src/ink/InkPad.tsx                              | Pen input: pressure ink, palm rejection, eraser end and barrel button, undo and redo, low-latency ink            |
-| src/ink/render.ts                               | Draws strokes with the round pen or the angled qalam nib                                                         |
-| src/writing/scorer.ts                           | Handwriting scorer: font model against ink on an 80 by 80 grid; precision, recall, dots, look-alikes, direction  |
-| src/writing/layout.ts                           | Guide-line metrics measured from the font; where a line of text sits on the pad                                  |
-| src/writing/guides.ts                           | Notebook guides, the faint model, and the green and red feedback overlay                                         |
-| src/writing/sentence.ts                         | `splitWords`: the words of a sentence, written one at a time                                                     |
-| src/writing/raster.ts                           | Bitmap helpers: connected components, thinning, distance transform                                               |
-| src/writing/demo.ts                             | Show me animation, part by part in writing order                                                                 |
-| src/script/                                     | `ScriptConfig` type; `arabic.ts` is the only script (font, metrics, look-alike groups, direction, margin, dots)  |
-| src/course/types.ts                             | `CourseLesson`, `CourseModule`, `DialogueLine`, `PARTS`                                                          |
-| src/course/index.ts                             | `MODULES`, `ALL_LESSONS`, `findLesson`, `isPart`, `partSet`, `nextAfter`; `partsOf` on feat/full-course only     |
-| src/course/vocab.ts                             | `VOCAB`: written key to vowelled form, transliteration, meaning; `written`, `entry`                              |
-| src/course/build.ts                             | `S()` sentences and the exercise builders                                                                        |
-| src/course/letters.ts                           | Letter and numeral exercises for the alphabet module                                                             |
-| src/course/alifbaa.ts, module1.ts, alkitaab1.ts | The three modules on main                                                                                        |
-| src/course/drills.ts                            | Practice drills drawn from the course                                                                            |
-| src/course/review.ts                            | Spaced review queue and `itemKey`                                                                                |
-| src/course/progress.ts                          | Per-part course progress                                                                                         |
-| src/exercises/                                  | `WritingExercise`, `WordBank`, `MatchPairs`, `LetterBuilder`, `Runner`, shared UI such as `CheckBar`             |
-| src/dnd/                                        | Pointer-event drag engine and FLIP animation hook                                                                |
-| src/audio/speech.ts                             | Decides what is said: letter names, vowelled Arabic, English in an English voice, no transliteration             |
-| src/audio/tts.ts                                | Browser speech; prefers a Saudi Arabic natural voice; picks a man's and a woman's voice for conversations        |
-| src/audio/sfx.ts                                | Synthesized sound cues                                                                                           |
-| src/content/sample.ts                           | Sample sets per exercise type; `findSet` (also loads the free write practice set)                                |
-| src/content/vocalized.ts                        | Vowelled forms for speech, with course `VOCAB` merged in                                                         |
-| src/ai/                                         | Free write: API client, ink image, resize rule, audit prompt and parser, writing profile, practice sets          |
-| src/screens/                                    | `Home` (Course and Practice tabs), `LessonOverview`, `FreeWrite`, `PenLab` (Pen check), `Settings`               |
-| src/core/                                       | Settings store, font loading, geometry                                                                           |
-| src/debug.ts                                    | `window.__qalam` hooks (`scoreWriting`, `layoutLine`, `getRefInfo`, `skeletonStrokes`) for tests and the console |
-| tests/e2e/                                      | Playwright specs that open the built file from disk                                                              |
-
-In progress, not merged: TO-05 adds `src/course/words.ts` (New words parts), `src/exercises/IntroCard.tsx`, `ChooseExercise.tsx`, `src/core/backup.ts`, and `src/version.ts`. TO-07 adds `src/screens/CoursePath.tsx` and `src/screens/path.ts`. TO-06 adds `tools/windows/` and `tools/build-windows.mjs`.
+| Path                    | What it holds                                                                                                                                  |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| src/main.tsx, App.tsx   | Font loading, debug hooks, the hash router; wires answers to XP and review, and finished parts to progress, XP and celebrations                |
+| src/ink/                | `InkPad`: pressure ink, palm rejection, eraser end and barrel button, undo and redo, low-latency ink; `render.ts` draws pen or qalam nib       |
+| src/writing/            | `scorer.ts` (font model against ink on an 80 by 80 grid), `layout.ts`, `guides.ts`, `sentence.ts` (`splitWords`), `raster.ts`, `demo.ts`       |
+| src/script/             | `ScriptConfig`; `arabic.ts` is the only script; `arabicNames.ts` gives letter names for feedback                                               |
+| src/course/ (content)   | `types.ts`, `index.ts` (`MODULES`, `partsOf`, `partSet`, `nextAfter`), `build.ts`, `letters.ts`, `vocab.ts` plus six `vocab-*.ts`, the modules |
+| src/course/ (generated) | `words.ts` (New words parts), `compose.ts` (Write about it), `drills.ts` (Practice and scopes), `today.ts`, `keep.ts` (Keep writing)           |
+| src/course/ (state)     | `progress.ts`, `review.ts`, `stats.ts` (XP, level, streak), `badges.ts`, `rewards.ts` (every XP grant), `celebrations.ts` (overlay queue)      |
+| src/exercises/          | `Runner`, `run.ts` (queue rules), `tries.ts` (one retry, Show answer), `explain.ts` and `ExplainSlip`, `XpPop`, `CompleteScreen`, `KeepRunner` |
+| src/exercises/ (kinds)  | `WritingExercise`, `WordBank`, `MatchPairs`, `LetterBuilder`, `IntroCard`, `ChooseExercise`; shared `ui.tsx` (`CheckBar`, `ScoreRing`)         |
+| src/screens/            | `Home`, `CoursePath` and `path.ts`, `LessonOverview`, `Compose`, `FreeWrite` and `writingPage.tsx`, `Achievements`, `Celebrate`, `StatsBar`    |
+| src/screens/ (more)     | `Seal` (badge stamps drawn in code), `confetti.ts`, `ErrorBoundary`, `PenLab` (Pen check), `Settings`                                          |
+| src/core/               | `settings.ts`, `stored.ts` (checks every value read back), `backup.ts` (Save and Load progress), `motion.ts`, fonts, geometry                  |
+| src/audio/              | `speech.ts` decides what is said; `tts.ts` picks Edge voices; `sfx.ts` synthesized cues                                                        |
+| src/ai/                 | Claude client, ink image, resize rule, audit prompt and parser, writing profile, practice sets                                                 |
+| src/content/            | `sample.ts` (sample sets, opened by `#/run/<set>`), `vocalized.ts` (vowelled forms, with `VOCAB` merged in)                                    |
+| src/debug.ts            | `window.__qalam` hooks for tests and the console: `scoreWriting`, `layoutLine`, `getRefInfo`, `skeletonStrokes`                                |
+| tests/e2e/              | Playwright specs that open the built file from disk                                                                                            |
+| tools/                  | `build-windows.mjs` and `windows/`, the Go installer for x64 and ARM64                                                                         |
 
 ## Data kept in the browser
 
-| Key                       | Where          | Holds                                                                                         | File                   |
-| ------------------------- | -------------- | --------------------------------------------------------------------------------------------- | ---------------------- |
-| `qalam.settings.v1`       | localStorage   | Pen style, nib size and angle, pen only, low latency, sounds, spoken tiles, voice, pass score | src/core/settings.ts   |
-| `qalam.course.v1`         | localStorage   | Per lesson and part: best first-try count, total, date finished                               | src/course/progress.ts |
-| `qalam.review.v1`         | localStorage   | Review queue by item key: step, due time, misses                                              | src/course/review.ts   |
-| `qalam.claude.v1`         | localStorage   | Free write settings: model, effort, workspace, and the key when "Remember the key" is on      | src/ai/claude.ts       |
-| `qalam.claude.key`        | sessionStorage | The key when "Remember the key" is off                                                        | src/ai/claude.ts       |
-| `qalam.writingProfile.v1` | localStorage   | Tally of recurring free write mistakes and a short history                                    | src/ai/profile.ts      |
-| `qalam.practice.v1`       | localStorage   | The last practice set built from free write                                                   | src/ai/practice.ts     |
+Every key Qalam names in its source (non-test files under src/). Every loader checks values one key at a time and drops or defaults what fails, so one bad value cannot blank a screen (src/core/stored.ts; red team RT-02).
 
-The default pass score is 60 (src/core/settings.ts). In progress: TO-07 adds `qalam.path.open` and `qalam.path.focus` for the path view (program-file/reports/TO-07-report.md). Losing these on an update is rated the most likely real harm (program-file/baseline/MER-02-security.md, section 01, asset A1), and the installer never touches browser data (same file, T-16).
+| Key                       | Store          | Holds                                                                                                                          | File                   |
+| ------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------- |
+| `qalam.settings.v1`       | localStorage   | Pen style, nib size and angle, pen only, low latency, sounds, spoken tiles, voice, pass score (default 60), daily goal, Motion | src/core/settings.ts   |
+| `qalam.course.v1`         | localStorage   | Per lesson and part: best first-try count, total, date finished                                                                | src/course/progress.ts |
+| `qalam.review.v1`         | localStorage   | Review queue by item key: step, due time, misses                                                                               | src/course/review.ts   |
+| `qalam.stats.v1`          | localStorage   | XP, items and pen items per day with that day's goal; Keep writing counts and the VOCAB keys it has introduced; overlay marks  | src/course/stats.ts    |
+| `qalam.badges.v1`         | localStorage   | The tier each badge has reached and when; when Achievements was last opened                                                    | src/course/badges.ts   |
+| `qalam.claude.v1`         | localStorage   | Claude options only: model, effort, Workspace ID                                                                               | src/ai/claude.ts       |
+| `qalam.writingProfile.v1` | localStorage   | Recurring free write mistakes, pages checked, and the time and mistake count of the last 30 pages; no page text                | src/ai/profile.ts      |
+| `qalam.practice.v1`       | localStorage   | The last practice set built from free write: letters and words to copy and recall                                              | src/ai/practice.ts     |
+| `qalam.path.open`         | localStorage   | Which modules are open on the path                                                                                             | src/screens/path.ts    |
+| `qalam.path.focus`        | sessionStorage | The node or unit title to focus when the Course tab comes back; read once and cleared                                          | src/screens/path.ts    |
+| `qalam.path.justDone`     | sessionStorage | The part just finished, so the path animates that node once; read once and cleared                                             | src/screens/path.ts    |
+| `qalam.claude.key`        | both           | Nothing: never read or written. Qalam deletes it from localStorage and sessionStorage on load (R-54)                           | src/ai/claude.ts       |
+
+Streaks and levels are not stored; they are worked out from the days in `qalam.stats.v1` (src/course/stats.ts). On first run of build 4, parts already finished are credited as backfill XP and badges already earned are stored silently (stats.ts `loadStats`; badges.ts `loadBadges`).
+
+Any HTML file opened from disk in the same Edge profile shares this storage and can read and change it (R-34; README.md, Other files you open in Edge). Save my progress writes `qalam-progress-YYYY-MM-DD.json`: format `qalam-progress`, version 2, with progress, review, settings, Claude options, stats and badges. Older copies refuse a version 2 file; a version 1 file still loads and leaves XP, badges, daily goal and Motion as they are (R-36, R-62; src/core/backup.ts).
+
+## The Claude key
+
+In R-54's words: the key is kept in memory for the open Qalam window only; Qalam does not save it in Edge's storage or in a progress file; paste it again each time you open or reload Qalam; it is sent only to api.anthropic.com, when you tap Check or Test connection. In the code it is the `apiKey` field of the config in src/ai/claude.ts. R-59 adds that Try again after a check that did not go through sends it too. On load Qalam deletes `qalam.claude.key` from both stores and any key field in `qalam.claude.v1` (R-54), and drops a Workspace ID that holds an API key (R-60). The key field keeps autocomplete off (R-54; src/screens/Settings.tsx). The "Remember the key" option is gone (R-34).
 
 ## Main data flows
 
-**A lesson part.** `#/course/<lesson>/<part>` makes `partSet(lesson, part)` and renders `Runner` (src/App.tsx). The Runner shows one exercise at a time; a miss comes back once at the end (src/exercises/Runner.tsx). Each first-try answer goes to `onResult`, which is `recordResult` in review.ts; retries are not reported. When the set ends, `onFinish(firstTry, total)` calls `recordPart` in progress.ts. Both stores fire a window event (`qalam:progress`, `qalam:review`) so `useProgress` and `useReview` refresh the screens.
+**A lesson part.** `#/course/<lesson>/<part>` renders `Runner` with `partSet(lesson, part)`. At each first Check, `onAnswer` calls `rewardAnswer`, which grants the item's XP when right (1 for a tap, 1 plus its words up to 6 for a pen item) and syncs badges. A wrong answer shows the explanation slip and allows one retry (`RETRY_LIMIT` 1), which earns nothing, then Show answer; a word-by-word item is decided once, when its last word is set; a match goes on after a mistake (R-52, R-55; src/exercises/tries.ts). When the item is done, `onResult` sends the first answer to `recordResult` in review.ts; a miss returns once at the end. At the end, `recordPart` saves progress, a finished unit queues its moment, `markJustDone` marks the node, and `rewardFinish` grants 5 XP, 5 more for a perfect part (src/App.tsx; src/course/rewards.ts).
 
-**A writing check.** `WritingExercise` splits the item's text with `splitWords` and asks for one word at a time. Check word calls `scoreWriting` with the Arabic `ScriptConfig`, the mode (trace, copy, recall), the strokes from `InkPad`, the word, and its layout from `layoutLine`. The score is compared with the pass score from settings. The word is spoken with `sayNow` and its vowelled `say` text, and the guides draw the model in green and missed parts in red (src/exercises/WritingExercise.tsx; src/writing/).
+**Rewards and celebrations.** `grantXp` adds XP to today and queues the streak overlay when today first reaches 10 XP and a level-up when the total passes a level; `syncBadges` stores new tiers and queues badge overlays (src/course/stats.ts, badges.ts). `CompleteScreen` plays queued celebrations before its footer acts, and `CelebrateHost` shows them one at a time (src/course/celebrations.ts; src/screens/Celebrate.tsx). Stores fire window events (`qalam:progress`, `qalam:review`, `qalam:stats`, `qalam:badges`) so screens refresh.
 
-**Speech.** Everything spoken goes through `speechFor` in src/audio/speech.ts: a single letter becomes its name; otherwise the supplied vowelled form, then the `VOCALIZED` table (which merges `VOCAB`), then the text itself. src/audio/tts.ts then picks the voice.
+**Writing check.** `WritingExercise` splits the text with `splitWords` and asks for one word at a time. Check word calls `scoreWriting` with the Arabic `ScriptConfig`, the mode, the strokes, and the layout from `layoutLine`; the score is compared with the pass score; the word is spoken from its vowelled `say` text, and guides draw the model in green and misses in red (src/exercises/WritingExercise.tsx; src/writing/).
 
-**Drills and review.** `#/drill/...` draws a round with `drillSet` (src/course/drills.ts). `#/review/<round>` builds up to ten due items with `reviewSet`, looked up by `itemKey` in an index of every course and drill exercise (src/course/review.ts). Both report answers to `recordResult`.
+**Speech.** Everything spoken goes through `speechFor` in src/audio/speech.ts: a single letter becomes its name; otherwise the supplied vowelled form, then the `VOCALIZED` table, then the text. src/audio/tts.ts picks the voice.
 
-**Free write.** `FreeWrite` renders the ink to a PNG sized by `resizedSize`, so Claude's boxes map one to one onto it (src/ai/inkImage.ts; src/ai/resize.ts). `auditWriting` sends the image, the optional "meant to write" text, and the top recurring patterns through `callClaude` to `https://api.anthropic.com/v1/messages` with JSON-schema output (src/ai/audit.ts; src/ai/claude.ts). The reply goes through `sanitizeAudit`, `recordAudit` updates the profile, and "Practice these" saves a set with `makePracticeSet` and opens `#/run/practice` (src/screens/FreeWrite.tsx).
+**Generated parts and sessions.** `MODULES` assembles each module: New words parts from `words` (words.ts) and, in conversation modules, a Write about it part (compose.ts). Drills, Today and Keep writing draw from the assembled course and the review queue (drills.ts, today.ts, keep.ts). Review keys come from `itemKey` (review.ts).
+
+**Free write and Write about it.** Both use the ruled page in src/screens/writingPage.tsx. The ink becomes a PNG sized by Claude's resize rule; `auditWriting` sends it, the optional meant-to-write text (in Write about it, the task and cues), and the top recurring patterns, with JSON-schema output; `sanitizeAudit` checks the reply and `recordAudit` updates the profile (src/ai/).
