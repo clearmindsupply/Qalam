@@ -42,6 +42,9 @@
     "vite-plugin-singlefile": "^2.0.0",
     "vitest": "^3.2.7"
   },
+  "overrides": {
+    "cross-spawn": "^7.1.1"
+  },
   "engines": {
     "node": ">=20"
   },
