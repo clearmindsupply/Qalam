@@ -23,4 +23,8 @@ export interface ScriptConfig {
   marginSide: 'left' | 'right';
   /** Whether dots are distinctive enough to check separately (true for Arabic) */
   checkDots: boolean;
+  /** Text compared by letters only: optional marks dropped and letter variants folded (finds a word inside a sentence) */
+  normalize: (text: string) => string;
+  /** The consonant frame of one word, so look-alike words are never offered as options together */
+  skeleton: (word: string) => string;
 }

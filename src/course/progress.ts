@@ -26,16 +26,22 @@ export function loadProgress(): Progress {
   }
 }
 
-export function recordPart(lessonId: string, part: PartId, firstTry: number, total: number, now = new Date()) {
-  const p = loadProgress();
-  const prev = p[lessonId]?.[part];
-  p[lessonId] = { ...p[lessonId], [part]: { best: Math.max(firstTry, prev?.best ?? 0), total, at: now.toISOString() } };
+/** Replace all progress (loading a backup). */
+export function saveProgress(p: Progress) {
   try {
     localStorage.setItem(PROGRESS_KEY, JSON.stringify(p));
   } catch {
     // storage full or blocked: progress just is not kept
   }
   window.dispatchEvent(new Event(EVENT));
+}
+
+/** Record a finished part. `firstTry` and `total` count graded items only (intro cards are not answers). */
+export function recordPart(lessonId: string, part: PartId, firstTry: number, total: number, now = new Date()) {
+  const p = loadProgress();
+  const prev = p[lessonId]?.[part];
+  p[lessonId] = { ...p[lessonId], [part]: { best: Math.max(firstTry, prev?.best ?? 0), total, at: now.toISOString() } };
+  saveProgress(p);
 }
 
 export function resetProgress() {
@@ -47,7 +53,9 @@ export function resetProgress() {
   window.dispatchEvent(new Event(EVENT));
 }
 
-export const partsDone = (p: Progress, lessonId: string) => Object.keys(p[lessonId] ?? {}).length;
+/** Parts of a lesson finished at least once. Pass the lesson's part ids to ignore parts it no longer has. */
+export const partsDone = (p: Progress, lessonId: string, ids?: readonly string[]) =>
+  Object.keys(p[lessonId] ?? {}).filter((k) => !ids || ids.includes(k)).length;
 
 export function useProgress(): Progress {
   const [p, setP] = useState(loadProgress);

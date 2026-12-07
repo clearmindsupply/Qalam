@@ -16,7 +16,13 @@ import {
 
 const DAY = 24 * 60 * 60 * 1000;
 const T0 = new Date(2026, 10, 23, 9, 0).getTime();
-const exercises = ALL_LESSONS.flatMap((l) => Object.values(l.parts).flat());
+// Graded items, the first of each review key (intro cards are never recorded).
+const seen = new Set<string>();
+const exercises = ALL_LESSONS.flatMap((l) => Object.values(l.parts).flat()).filter((x) => {
+  if (x.kind === 'intro' || seen.has(itemKey(x))) return false;
+  seen.add(itemKey(x));
+  return true;
+});
 const ex = exercises[0];
 
 describe('review scheduling', () => {

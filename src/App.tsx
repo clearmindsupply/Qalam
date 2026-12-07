@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { findSet } from './content/sample';
-import { findLesson, isPart, nextAfter, partSet } from './course';
+import { findLesson, isPart, nextAfter, partLabel, partSet } from './course';
 import { drillSet, findDrill, type DrillId } from './course/drills';
 import { recordPart } from './course/progress';
 import { dueKeys, loadReview, recordResult, reviewSet, useReview } from './course/review';
-import { PARTS } from './course/types';
 import { Runner } from './exercises/Runner';
 import { FreeWrite } from './screens/FreeWrite';
 import { Home } from './screens/Home';
@@ -79,13 +78,9 @@ export function App() {
   if (route.startsWith('course/')) {
     const [lessonId, part] = route.slice(7).split('/');
     const found = findLesson(lessonId);
-    if (found && part && isPart(part)) {
+    if (found && part && isPart(part, found.lesson)) {
       const next = nextAfter(lessonId, part);
-      const nextLabel = next
-        ? next.lessonId === lessonId
-          ? `Next: ${PARTS.find((p) => p.id === next.part)!.label}`
-          : `Next lesson`
-        : undefined;
+      const nextLabel = next ? (next.lessonId === lessonId ? `Next: ${partLabel(found.lesson, next.part)}` : `Next lesson`) : undefined;
       return (
         <Runner
           key={route}

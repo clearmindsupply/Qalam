@@ -6,6 +6,7 @@ export const MODULE_AK2: CourseModule = {
   id: 'ak2',
   number: 4,
   focus: 'conversation',
+  unitLabel: 'Lesson',
   title: 'Al-Kitaab Part Two',
   follows: 'Follows the topics and grammar of Al-Kitaab Part Two, lessons 1 to 10',
   summary:
