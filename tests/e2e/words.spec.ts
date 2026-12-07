@@ -5,6 +5,9 @@ import { expect, test, type Page } from '@playwright/test';
 import { VOCAB } from '../../src/course/vocab';
 import { FAKE_SPEECH, open, spoken } from './helpers';
 
+// A New words part is 20 to 25 items, each answered through the page; leave room on a busy machine.
+test.describe.configure({ timeout: 90_000 });
+
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(FAKE_SPEECH);
 });
@@ -25,12 +28,21 @@ async function rightAnswer(page: Page): Promise<string> {
 const exact = (t: string) => new RegExp(`^${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
 const option = (page: Page, text: string) => page.locator('.choose-opt', { has: page.locator('.choose-text', { hasText: exact(text) }) });
 
-/** Move through a part, Next on intro cards and Skip on checks, until the n-th check is on screen. */
+const forget = (page: Page) => page.evaluate(() => ((window as unknown as { __spoken: unknown[] }).__spoken = []));
+
+/**
+ * Move through a part, Next on intro cards and Skip on checks, until the n-th check is on screen.
+ * What was said is forgotten just before each step, so afterwards the record holds only what was
+ * said since the last step opened the current item.
+ */
 async function toCheck(page: Page, n: number) {
   for (let seen = 0, guard = 0; guard < 30; guard++) {
-    if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click();
-    else if (++seen === n) return;
+    if (await page.locator('.ex-intro').count()) {
+      await forget(page);
+      await page.locator('.checkbar .btn-primary').click();
+    } else if (++seen === n) return;
     else {
+      await forget(page);
       await page.getByRole('button', { name: 'Skip' }).click();
       await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'idle');
     }
@@ -122,6 +134,8 @@ test('New words: an intro card shows and speaks the word, checks are graded, and
   const row = page.locator('.part-row', { hasText: 'New words 1' });
   await expect(row).toHaveClass(/is-done/);
   await expect(row).toContainText(`Best: ${graded - misses} of ${graded} first try`);
+  // One count on the row: graded items, the same total as "Best".
+  await expect(row).toContainText(` ${graded} items.`);
   await expect(page.locator('.part-row .set-title')).toHaveText([
     'New words 1',
     'New words 2',
@@ -157,13 +171,24 @@ test('a hearing item plays its word, and with no Arabic voice it asks by meaning
   // The third check of a part is a hearing item: variants rotate meaning, arabic, heard.
   await open(page, 'course/m1-l1/words-1');
   await toCheck(page, 3);
-  // Forget what the intro cards said; the item says its word by itself shortly after it opens.
-  await page.evaluate(() => ((window as unknown as { __spoken: unknown[] }).__spoken = []));
+  // The item says its word by itself shortly after it opens (the record was cleared before the step that opened it).
   await expect(page.getByRole('heading', { name: 'Which word did you hear?' })).toBeVisible();
-  await expect.poll(async () => (await spoken(page)).length).toBe(1);
-  const heard = (await spoken(page))[0].text;
+  const options = await page.locator('.choose-text').allTextContents();
+  await expect.poll(async () => options.includes((await spoken(page)).at(-1)?.text ?? '')).toBe(true);
+  const heard = (await spoken(page)).at(-1)!.text;
   expect(Object.values(VOCAB).some((v) => v.voc === heard)).toBe(true);
   await expect(page.locator('.choose-text', { hasText: exact(heard) })).toHaveCount(1);
+
+  // Picking an option says nothing before Check, so the item cannot be matched by ear alone.
+  await forget(page);
+  const other = options.find((t) => t !== heard)!;
+  await option(page, other).click();
+  await expect(option(page, other)).toHaveAttribute('aria-checked', 'true');
+  await page.waitForTimeout(300);
+  expect(await spoken(page)).toEqual([]);
+  await page.getByRole('button', { name: 'Check' }).click();
+  await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'wrong');
+  expect((await spoken(page)).map((x) => x.text)).toEqual([heard]);
 
   const silent = await page.context().newPage();
   await silent.addInitScript(() => {
@@ -233,7 +258,7 @@ test('progress saves to a file and loads back, and the Claude key is never in th
         },
       }),
     );
-    localStorage.setItem('qalam.review.v1', JSON.stringify({ 'choose|meaning|thanks': { step: 2, due: 1, misses: 1 } }));
+    localStorage.setItem('qalam.review.v1', JSON.stringify({ 'build|بيت': { step: 2, due: 1, misses: 1 } }));
     localStorage.setItem(
       'qalam.claude.v1',
       JSON.stringify({ apiKey: key, workspaceId: '', model: 'claude-opus-5-5', effort: 'high', remember: true }),

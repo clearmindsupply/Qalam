@@ -44,7 +44,7 @@ Settings and course progress are saved in Edge on this device.
 
 **Settings**
 
-- Save my progress downloads `qalam-progress-YYYY-MM-DD.json` with your course progress, review queue, and settings. Load progress reads it back, says what it will replace, and asks first. Use it before updating Qalam or moving it to another folder, since Edge keeps progress per file. The Claude API key is never written to the file.
+- Save my progress downloads `qalam-progress-YYYY-MM-DD.json` with your course progress, review queue, and settings. Load progress reads it back, says what it will replace, and asks first. Use it before updating Qalam, switching Edge profiles, clearing browsing data, or moving to another device. Pages opened from disk share one storage area (the `file://` origin; measured in Chrome, not yet in Edge on Windows), so moving or replacing the HTML file in another folder keeps your progress in the same Edge profile. Save first anyway when you move it. The Claude API key is never written to the file.
 - The bottom of Settings shows the version and a source fingerprint, for example "Version 0.2.0, source abc1234". The fingerprint is the first seven hex digits of a SHA-256 over `src/` and `package.json`, so the same source always builds the same file.
 
 **Writing pad**

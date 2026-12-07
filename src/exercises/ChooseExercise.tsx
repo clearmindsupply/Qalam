@@ -48,7 +48,8 @@ export function ChooseExercise({ ex, onDone }: { ex: Choose; onDone: (ok: boolea
     setSel(i);
     setFocus(i);
     opts.current[i]?.focus();
-    if (arabicOptions) sayChoice(ex.options[i].text, ex.options[i].say);
+    // A hearing item checks that the word can be read, so its options stay silent until Check.
+    if (ex.variant === 'arabic') sayChoice(ex.options[i].text, ex.options[i].say);
   };
 
   const check = () => {

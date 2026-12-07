@@ -12,6 +12,7 @@ import {
   serializeBackup,
   TOO_LARGE,
   type Backup,
+  type ParseResult,
 } from '../core/backup';
 import { DEFAULT_SETTINGS, updateSettings, useSettings } from '../core/settings';
 import { Icon } from '../exercises/ui';
@@ -24,7 +25,7 @@ const what = (c: { parts: number; review: number }) =>
 /** Save progress to a file, and load it back (for moving to a new copy of the app or a new device). */
 function ProgressSection() {
   const input = useRef<HTMLInputElement>(null);
-  const [pending, setPending] = useState<{ backup: Backup; name: string } | null>(null);
+  const [pending, setPending] = useState<{ backup: Backup; name: string; skipped: number } | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   const save = () => {
@@ -46,14 +47,14 @@ function ProgressSection() {
     const f = e.target.files?.[0];
     e.target.value = '';
     if (!f) return;
-    const r = f.size > MAX_BACKUP_BYTES ? ({ ok: false, error: TOO_LARGE } as const) : parseBackup(await f.text());
+    const r: ParseResult = f.size > MAX_BACKUP_BYTES ? { ok: false, error: TOO_LARGE } : parseBackup(await f.text());
     if (!r.ok) {
       setPending(null);
       setMsg({ ok: false, text: r.error });
       return;
     }
     setMsg(null);
-    setPending({ backup: r.backup, name: f.name });
+    setPending({ backup: r.backup, name: f.name, skipped: r.skipped });
   };
 
   const load = () => {
@@ -70,8 +71,9 @@ function ProgressSection() {
       <div className="field">
         <span>Back up your progress</span>
         <small>
-          Your progress, review queue, and settings are kept in Edge on this device only. Save them to a file before you update or move
-          Qalam, then load the file to bring them back. Your Claude key is never saved in the file.
+          Your progress, review queue, and settings are kept in Edge on this device only. Save them to a file before you update Qalam,
+          switch Edge profiles, clear browsing data, or move to another device, then load the file to bring them back. Your Claude key is
+          never saved in the file.
         </small>
         <span className="voice-row">
           <button type="button" className="btn btn-secondary" onClick={save}>
