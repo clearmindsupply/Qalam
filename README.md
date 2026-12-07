@@ -1,6 +1,6 @@
 # Qalam
 
-Pen-first language learning, starting with Arabic. Lessons are built around short conversations, and every lesson is practiced four ways: writing the words by hand on a scored pad, arranging them with drag and drop, hearing Arabic and writing what was said or an answer to it, and a mixed round with earlier lessons.
+Pen-first language learning, starting with Arabic. Lessons are built around short conversations. Every lesson starts with its new words, then is practiced four ways: writing the words by hand on a scored pad, arranging them with drag and drop, hearing Arabic and writing what was said or an answer to it, and a mixed round with earlier lessons.
 
 ## Open it on the Surface
 
@@ -10,32 +10,73 @@ Start with **Pen check** to confirm the pen is coming through: it shows pointer 
 
 Settings and course progress are saved in Edge on this device.
 
+## Install on Windows
+
+The installer is a small program that puts Qalam in your user folder and adds shortcuts. It is unsigned, so Windows and Edge will warn before running it. That is expected for a personal build.
+
+**Get it.** Open the repository's Releases page in Edge while signed in to GitHub (the repository is private), open the pre-release, and download one of the files under Assets:
+
+- `Qalam-Setup-x64.exe` for a standard 64-bit Windows PC.
+- `Qalam-Setup-arm64.exe` for an ARM64 PC, such as a Surface Pro with a Snapdragon chip.
+
+To check which you have, open Settings, System, About, and read System type. "x64-based processor" means x64. "ARM-based processor" means ARM64.
+
+Edge may say the file is not commonly downloaded: open the downloads list, choose the three dots, Keep, then Show more, then Keep anyway.
+
+**Check the file.** The release notes list a SHA-256 for each file. In PowerShell, run `Get-FileHash "$HOME\Downloads\Qalam-Setup-x64.exe" -Algorithm SHA256` (use the name of the file you downloaded) and compare the result with the release notes. If it differs, delete the file and do not run it. A match shows only that the file is the one built for that release.
+
+**Run it.** Windows SmartScreen may show "Windows protected your PC": choose More info, then Run anyway. Qalam then installs and opens in its own Edge window. A short message tells you it worked, or what went wrong.
+
+**If Smart App Control blocks it.** Smart App Control blocks unsigned programs and has no Run anyway button. Use the fallback: download `Qalam.html` from the same release, check its hash with `Get-FileHash`, save it as `%LOCALAPPDATA%\Qalam\Qalam.html`, and open it in Edge. To make a shortcut by hand, set the target to `msedge.exe` and the arguments to `--app=` followed by the file URL of that file. The target is usually `"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"`. The argument is `--app=file:///C:/Users/<you>/AppData/Local/Qalam/Qalam.html`, with any space in your user name written as `%20`. Then add your Edge profile: in the Edge window that has your progress, open `edge://version`, take the last folder of Profile path (for example `Default` or `Profile 2`), and put `"--profile-directory=<that folder>"` before `--app=` in the arguments.
+
+**What the installer does.** It needs no admin rights and no internet. It writes these and nothing else:
+
+- `%LOCALAPPDATA%\Qalam\Qalam.html`, the whole app in one file.
+- `Qalam.lnk` in your Start menu Programs folder.
+- `Qalam.lnk` on your Desktop.
+
+Both shortcuts run Edge in app mode on `Qalam.html`. If Edge is not found, the installer still writes `Qalam.html`, makes no shortcuts, opens the file in your default browser, and says so. Apart from reading that one profile name, it does not open Edge's data, and it never changes Edge's data, settings, or policies. It writes nothing to the registry.
+
+**Which Edge profile it opens.** Your progress lives in one Edge profile, so the shortcuts must open that one. At install time the installer reads, and never changes, the name of the profile Edge used last from its `Local State` file, and pins it in both shortcuts and in the first launch (for example `Profile 1`). If it cannot read a valid name, it pins `Default`. Install right after using Qalam in your normal Edge window. To check, open `edge://version` in the Edge window that has your progress and note the last folder of Profile path. Then right-click the Qalam shortcut, choose Properties, and look for the same folder after `--profile-directory=` in Target. If they differ, edit that one value in each shortcut.
+
+**Update.** Before you update, open Settings and choose Save my progress. If your progress does not show after the update, choose Load progress and pick that file. Then download the newer installer from the release page, close the Qalam window, and run it. It replaces only `Qalam.html`, using a temporary file in the same folder, and puts the shortcuts back. The address of the app never changes. Other files in the folder are left alone. Each new installer is a new file, so the same warnings appear again.
+
+**Your progress.** Progress, settings, and the review queue are saved in Edge, not in the install folder. They survive updates and deleting the folder. They are lost only if you clear Edge's site data. If you saved a Claude key, it is kept in Edge too. Other HTML files you open from disk in the same Edge profile may be able to read it. To avoid that, turn off Remember the key in Settings.
+
+**Uninstall.** Delete the `%LOCALAPPDATA%\Qalam` folder and the two `Qalam.lnk` shortcuts. Nothing else was installed.
+
+**Build it yourself.** `npm run build:windows` builds the app and both installers into `dist-windows/`, with `SHA256SUMS.txt`. It needs Go 1.24.7 and the normal Node setup. For a release build, run `npm run build:windows -- --ci`, which runs `npm ci` first. See `tools/windows/README.md`.
+
+Qalam is not affiliated with or endorsed by Georgetown University Press or the authors of Al-Kitaab.
+
 ## What works
 
 **Home screen**
 
 - Two tabs, Course and Practice, styled as tabs on a notebook sheet. Arrow keys move between them.
-- Course lists the modules and lessons with progress, and a card at the top picks up at the first unfinished part.
+- Course is a path (`src/screens/CoursePath.tsx`): a banner for each module that opens and closes, a row for each unit, lesson, or chapter with one circle per part, finished parts in green, and the next part marked Up next. The card at the top shows the next part on the path or opens it, and chips jump to a module. Nothing is locked. Tab moves between rows; the arrow keys, Home, and End move along a row. After a part, the Course tab puts focus back on the circle you opened.
 - Practice has a button for each practice method: Trace, Copy, Write from memory, Listen and write, Listen and answer, Word quiz, Build a sentence, Match pairs, Build a word, and Free write with Claude. Choose the whole course or one module; each round draws items at random from it (`src/course/drills.ts`), and New round draws again.
 - Review (`src/course/review.ts`): anything missed on the first try, in a lesson or a drill, comes back for review. It is due right away, then after 1, 3, 7, 14, and 30 days each time you get it right, and leaves the queue after that. Missing it again starts it over. A right answer before the item is due does not move it on. The Review card on the Practice tab shows how many items are due or when the next one is, and a Review now button runs a round of up to ten. The Course tab shows the card too when something is due. The queue is kept in this browser.
 
 **Course** (`src/course/`)
 
-- Module 1, Letters and sounds: nine units that follow the letter order of the Alif Baa textbook (third edition), units 2 to 10, including the numerals, shadda, the definite article, alif maqṣūra, and tanwīn. Each unit only asks you to write letters already taught, which a unit test enforces.
+- Module 1, Letters and sounds: ten units that follow the letter order of the Alif Baa textbook (third edition), units 1 to 10, from the sounds of Arabic and the long vowels to the numerals, shadda, the definite article, alif maqṣūra, and tanwīn. Each unit only asks you to write letters already taught, which a unit test enforces.
 - Module 2, First conversations: five lessons (Greetings, Names, Do you speak Arabic?, Where are you from?, What's this?) in Modern Standard Arabic as it is spoken, without most final case endings.
-- Module 3, Al-Kitaab Part One: all 13 chapters, following the textbook's topics and grammar in its order: introductions and nisba adjectives; family with pronouns and plurals; the extended family with idafa; food with the present tense and لا; weather with هذا, هذه, and the tens; free time with verbal nouns and the dual; the superlative; the past tense with ما; the daily routine with ordinals; the comparative, أن with a verb, and إذا; relative clauses with قال and يقول; the future with لن; and لم with أنّ and إنّ.
+- Module 3, Al-Kitaab Part One: all 13 chapters, following the textbook's topics and grammar in its order: introductions and nisba adjectives; family with pronouns and plurals; the extended family with idafa; food with the present tense and لا; weather with هذا, هذه, and the tens; free time with verbal nouns and the dual; the superlative; the past tense with ما; the daily routine with ordinals; the comparative, أن with a verb, and إذا; relative clauses with قال and يقول; the future with لن; and لم with أنّ and إنّ. Every chapter teaches at least 18 words.
+- Module 4, Al-Kitaab Part Two: all 10 lessons, following the textbook's topics and grammar in its order: finding a home with place nouns; identity with مثل, كـ, and كما; the market with كان and أصبح; a wedding invitation with case endings; a misunderstanding with the dual and active participles; leaving home with large numbers and doubled verbs; travel with the passive; holidays with participles and verb forms III and VI; the news with ما زال and verbs with و or ي in the root; and university today with ذو and ذات and إنّ and its sisters. Every lesson teaches at least 18 words.
+- Module 5, Al-Kitaab Part Three: all 10 lessons, following the textbook's topics and grammar in its order: writers and their books with قد and لقد; women, work and the law with case endings and defective nouns; old tales with the imperative and صار and ظل; endowments and public institutions with hollow verbs; a new generation with verb forms I to X; Arabic today with the subjunctive and nouns without tanwin; religion and public life with لا of absolute negation and the passive of hollow verbs; globalization with four-letter verbs; citizens and neighbors with reasons such as احتراما and بدأ with a present verb; and a greener future, which reviews lessons 6 to 9. Every lesson teaches at least 18 words.
 - Every conversation lesson has at least one full sentence of five to eight words to copy and then write from dictation, such as أشرب القهوة كل يوم لكن لا أشرب الشاي.
 - The conversations, characters, sentences, and exercises are written for Qalam. Nothing is copied from the textbooks, which are the publisher's copyrighted material; the modules follow their sequence so the app lines up with a class that uses them.
 - Each lesson opens with its conversation between a man and a woman. Play it all, or one line at a time, in a man's and a woman's voice. Transliteration and English can be shown or hidden. The new words are listed with their vowelled spelling, and tapping one plays it.
 - Every writing item is a full sentence from the lesson's conversation, such as بخير شكرا or أنا من أمريكا.
 - Every lesson starts with **New words** (see below), then four parts: **Write** (trace, copy, then write from memory), **Drag and drop** (build sentences in both directions, match meanings, build words from letters), **Listen and write** (hear a word and write it, or hear a question and write your answer, with Play and Slow buttons and what was said shown after checking), and **All together** (a mixed round that brings back earlier lessons).
 - Answers can have more than one correct form: asked how you are, both بخير and الحمد لله count.
-- Finishing a part checks it off on the lesson and on the home screen, with your best first-try count. The summary leads to the next part, then the next lesson.
+- Finishing a part checks it off on the lesson and on the path, with your best first-try count. The summary leads to the next part, then the next lesson.
 - All vocabulary lives in `src/course/vocab.ts` (and `vocab-*.ts` files spread into it, with no key defined twice) with its vowelled form, transliteration, and meaning, so every Arabic item the course speaks is read correctly. Unit tests check that each vowelled form spells the same word as what is written, and browser tests check that every word the course asks you to write can pass the scorer and that a different course word does not.
 
 **New words** (`src/course/words.ts`)
 
-- Every lesson begins with New words parts, built from the lesson's `words` list, so lesson authors only list the words. A lesson's words are split in order into parts of at most eight (New words 1, New words 2, ...), as even as possible, so a 24-word chapter gets three short parts before Write.
+- Every lesson begins with New words parts, built from the lesson's `words` list, so lesson authors only list the words. A lesson's words are split in order into parts of at most eight (New words 1, New words 2, ...), as even as possible, so a 24-word chapter gets three short parts before Write. In Letters and sounds a New words part shows only words written in letters taught by that unit, wrong options included, so unit 1 has none and starts at Write.
 - Words come two at a time on cards: the word, its vowelled form, the transliteration, and the meaning, spoken as the card opens. When the lesson writes or builds a sentence with the word, the shortest one is shown as an example, with its own speaker button. Cards are not graded and are never sent to review.
 - After each pair come checks on those two words, then a round on every word of the part in a shuffled order, then a match of up to four pairs. Each check is one of three kinds: pick the meaning of an Arabic word, pick the Arabic for a meaning, or pick the word you heard. With no Arabic voice installed, a hearing check asks by meaning instead.
 - Four options, one right. Wrong options come from the same lesson first, then earlier lessons of the module, and are never a look-alike of the answer (same consonants) or a second option with the same meaning. Everything is built the same way every time, so review keys stay stable.
@@ -44,7 +85,7 @@ Settings and course progress are saved in Edge on this device.
 
 **Settings**
 
-- Save my progress downloads `qalam-progress-YYYY-MM-DD.json` with your course progress, review queue, and settings. Load progress reads it back, says what it will replace, and asks first. Use it before updating Qalam or moving it to another folder, since Edge keeps progress per file. The Claude API key is never written to the file.
+- Save my progress downloads `qalam-progress-YYYY-MM-DD.json` with your course progress, review queue, and settings. Load progress reads it back, says what it will replace, and asks first. Use it before updating Qalam, switching Edge profiles, clearing browsing data, or moving to another device. Pages opened from disk share one storage area (the `file://` origin; measured in Chrome, not yet in Edge on Windows), so moving or replacing the HTML file in another folder keeps your progress in the same Edge profile. Save first anyway when you move it. The Claude API key is never written to the file.
 - The bottom of Settings shows the version and a source fingerprint, for example "Version 0.2.0, source abc1234". The fingerprint is the first seven hex digits of a SHA-256 over `src/` and `package.json`, so the same source always builds the same file.
 
 **Writing pad**
@@ -148,12 +189,14 @@ src/
   writing/     line layout and guides, the scorer, raster helpers, the Show me animation
   dnd/         drag engine and FLIP animation hook
   exercises/   WritingExercise, WordBank, MatchPairs, LetterBuilder, Runner, shared UI
-  course/      course types, vocabulary, exercise and letter builders, the three modules, practice drills, saved progress
+  course/      course types, vocabulary, exercise and letter builders, New words, the modules, practice drills, saved progress
   content/     sample.ts: sample sets for each exercise type; vocalized.ts: vowelled forms for speech
-  screens/     Home, Lesson overview, Free write, Pen check, Settings
+  screens/     Home, the Course path, Lesson overview, Free write, Pen check, Settings
   ai/          Claude API client, page image export, audit prompt and schema, writing profile, practice sets
   audio/       speech rules (letter names, vowelled text), browser voices, sound effects
-tests/e2e/     Playwright browser tests (scorer calibration, pen pad, drag and drop, speech, free write, course)
+tests/e2e/     Playwright browser tests (scorer calibration, pen pad, drag and drop, speech, free write, course, path, New words)
+tools/         build-windows.mjs and windows/, the Go installer for x64 and ARM64 (see tools/windows/README.md)
+context/       notes for new Claude sessions: overview, architecture, course, workflow, decisions, status
 .github/       CI workflow, Dependabot, PR and issue templates
 ```
 

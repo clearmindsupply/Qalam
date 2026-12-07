@@ -42,7 +42,8 @@ export interface WordBankExercise {
 export interface MatchExercise {
   kind: 'match';
   prompt: string;
-  pairs: { a: string; b: string }[];
+  /** `say` is the vowelled form of `a`, spoken when its card is picked; without it, speech looks `a` up. */
+  pairs: { a: string; b: string; say?: string }[];
   aLang: Lang;
   bLang: Lang;
 }
@@ -51,6 +52,8 @@ export interface BuildExercise {
   kind: 'build';
   /** Word to assemble from letter tiles */
   word: string;
+  /** Vowelled form of the word, for speech; without it, speech looks the word up. */
+  say?: string;
   gloss: string;
   /** Extra letters that do not belong */
   extra: string[];
@@ -88,6 +91,8 @@ export interface ChooseExercise {
   options: { text: string; say?: string }[];
   /** The text of the right option */
   answer: string;
+  /** VOCAB key of the word being checked: names the item in review, so two words with one meaning stay apart */
+  key: string;
   /** The meaning of the word being checked, for the feedback line and for hearing items when no Arabic voice is installed */
   en?: string;
 }

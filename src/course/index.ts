@@ -2,6 +2,7 @@ import type { ExerciseSet } from '../exercises/types';
 import { MODULE_AB } from './alifbaa';
 import { MODULE_AK1 } from './alkitaab1';
 import { MODULE_AK2 } from './alkitaab2';
+import { MODULE_AK3 } from './alkitaab3';
 import { MODULE_1 } from './module1';
 import { PARTS, type CourseLesson, type CourseModule, type PartId, type UnitLabel } from './types';
 import { isWordsPartId, withWords, WORDS_NOTE, wordsPartId, wordsPartLabel } from './words';
@@ -19,7 +20,7 @@ function assemble(module: CourseModule): CourseModule {
 }
 
 /** In study order: letters, first conversations, then the Al-Kitaab chapters, as written by their authors. */
-const BOOKS: CourseModule[] = [MODULE_AB, MODULE_1, MODULE_AK1, MODULE_AK2];
+const BOOKS: CourseModule[] = [MODULE_AB, MODULE_1, MODULE_AK1, MODULE_AK2, MODULE_AK3];
 
 /** Every module, assembled. Screens, drills, and review read only this. */
 export const MODULES: CourseModule[] = BOOKS.map(assemble);

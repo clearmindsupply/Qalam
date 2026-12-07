@@ -10,13 +10,18 @@ import { CheckBar } from './ui';
 interface Card {
   id: string;
   text: string;
+  /** Vowelled form for speech, when the exercise gives one */
+  say?: string;
   pair: number;
   side: 'a' | 'b';
 }
 
 /** Tap one card on each side, or drag a card onto its partner. */
 export function MatchPairs({ ex, onDone }: { ex: MatchExercise; onDone: (ok: boolean) => void }) {
-  const left = useMemo<Card[]>(() => shuffle(ex.pairs.map((p, i) => ({ id: `a${i}`, text: p.a, pair: i, side: 'a' as const }))), [ex]);
+  const left = useMemo<Card[]>(
+    () => shuffle(ex.pairs.map((p, i) => ({ id: `a${i}`, text: p.a, say: p.say, pair: i, side: 'a' as const }))),
+    [ex],
+  );
   const right = useMemo<Card[]>(() => shuffle(ex.pairs.map((p, i) => ({ id: `b${i}`, text: p.b, pair: i, side: 'b' as const }))), [ex]);
   const byId = useMemo(() => new Map([...left, ...right].map((c) => [c.id, c])), [left, right]);
   const [selected, setSelected] = useState<string | null>(null);
@@ -34,7 +39,7 @@ export function MatchPairs({ ex, onDone }: { ex: MatchExercise; onDone: (ok: boo
     return () => clearTimeout(t);
   }, [flash]);
 
-  const voice = (c: Card) => sayChoice(c.text);
+  const voice = (c: Card) => sayChoice(c.text, c.say);
 
   const attempt = (x: string, y: string) => {
     const a = byId.get(x)!,

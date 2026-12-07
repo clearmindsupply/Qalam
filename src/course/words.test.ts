@@ -6,9 +6,9 @@ import { MODULE_AK2 } from './alkitaab2';
 import { MODULE_AK3 } from './alkitaab3';
 import { drillPool } from './drills';
 import { itemKey, loadReview, recordResult } from './review';
-import type { CourseLesson, CourseModule, WordsPartId } from './types';
+import { PARTS, type CourseLesson, type CourseModule, type WordsPartId } from './types';
 import { entry, VOCAB, written } from './vocab';
-import { distractors, exampleFor, groupWords, lessonWords, normalize, skeleton, WORDS_PER_PART, wordsParts } from './words';
+import { chooseOf, distractors, exampleFor, groupWords, lessonWords, normalize, skeleton, WORDS_PER_PART, wordsParts } from './words';
 
 const wordsIdsOf = (l: CourseLesson) => partsOf(l).filter((p) => p.id.startsWith('words-'));
 const moduleOf = (l: CourseLesson) => MODULES.find((m) => m.lessons.some((x) => x.id === l.id))!;
@@ -44,12 +44,14 @@ describe('grouping words into New words parts (R-08)', () => {
 });
 
 describe('New words parts in every lesson (AC-2)', () => {
-  it('every lesson in every module has at least one New words part, first, holding its words in order', () => {
+  it('every lesson has at least one New words part, first, holding its words in order (letters lessons: when any word is readable, R-30)', () => {
     expect(ALL_LESSONS.length).toBeGreaterThan(0);
     for (const m of MODULES)
       for (const l of m.lessons) {
         const ids = wordsIdsOf(l);
-        expect(ids.length, l.id).toBeGreaterThanOrEqual(1);
+        // R-30: a letters lesson whose words use untaught letters (or cannot be checked with taught ones) gets none.
+        if (m.focus === 'letters' && !lessonWords(l, m).length) expect(ids, l.id).toEqual([]);
+        else expect(ids.length, l.id).toBeGreaterThanOrEqual(1);
         expect(
           partsOf(l)
             .slice(0, ids.length)
@@ -69,18 +71,22 @@ describe('New words parts in every lesson (AC-2)', () => {
   });
 
   it('labels: "New words" for a single part, else "New words 1", "New words 2", ... and at most 9 parts a lesson', () => {
-    const one = findLesson('ab-u2')!.lesson;
-    expect(wordsIdsOf(one).map((p) => p.label)).toEqual(['New words']);
-    const two = findLesson('ak1-c1')!.lesson;
-    expect(partsOf(two).map((p) => p.label)).toEqual([
-      'New words 1',
-      'New words 2',
-      'Write',
-      'Drag and drop',
-      'Listen and write',
-      'All together',
-    ]);
-    for (const l of ALL_LESSONS) expect(partsOf(l).length, l.id).toBeLessThanOrEqual(9);
+    // How many New words parts a lesson has comes from its word count, so the labels are derived per lesson.
+    for (const l of ALL_LESSONS) {
+      const k = Math.ceil(lessonWords(l, moduleOf(l)).length / WORDS_PER_PART);
+      expect(wordsIdsOf(l).length, l.id).toBe(k);
+      const words = k === 1 ? ['New words'] : Array.from({ length: k }, (_, i) => `New words ${i + 1}`);
+      const rest = PARTS.filter((p) => l.parts[p.id]?.length).map((p) => p.label);
+      expect(
+        partsOf(l).map((p) => p.label),
+        l.id,
+      ).toEqual([...words, ...rest]);
+      expect(partsOf(l).length, l.id).toBeLessThanOrEqual(9);
+    }
+    // Both kinds of label are in the course: a lesson with one New words part and one with several.
+    expect(ALL_LESSONS.some((l) => wordsIdsOf(l).length === 1)).toBe(true);
+    expect(ALL_LESSONS.some((l) => wordsIdsOf(l).length > 1)).toBe(true);
+    expect(partsOf(findLesson('ak1-c1')!.lesson).map((p) => p.label)).toContain('New words 1');
   });
 
   it('each part: words two at a time on intro cards, checks after each pair, a final round on every word, then a match', () => {
@@ -135,9 +141,52 @@ describe('New words parts in every lesson (AC-2)', () => {
   });
 
   it('letters modules use only words that are real vocabulary entries; other modules fail on unknown words', () => {
+    const ab = MODULES.find((m) => m.focus === 'letters')!;
     const lesson: CourseLesson = { ...findLesson('ab-u2')!.lesson, words: ['باب', 'ززز', 'بيت', 'باب'] };
-    expect(lessonWords(lesson, { focus: 'letters' })).toEqual(['باب', 'بيت']);
-    expect(() => lessonWords(lesson, { focus: 'conversation' })).toThrow(/ززز/);
+    expect(lessonWords(lesson, ab)).toEqual(['باب', 'بيت']);
+    expect(() => lessonWords(lesson, { ...ab, focus: 'conversation' })).toThrow(/ززز/);
+  });
+
+  it('letters modules drill only words written in letters taught by that lesson (R-30)', () => {
+    const ab = MODULES.find((m) => m.focus === 'letters')!;
+    // By unit 2 only ا و ي ب ت ث are taught: شكرا is a real word but not readable yet, باب is.
+    const u2: CourseLesson = { ...findLesson('ab-u2')!.lesson, words: ['شكرا', 'باب', 'بيت', 'ثوب'] };
+    expect(lessonWords(u2, ab)).toEqual(['باب', 'بيت', 'ثوب']);
+    // The same word is drilled once its letters are taught (ش ك ر by unit 7).
+    const u7: CourseLesson = { ...findLesson('ab-u7')!.lesson, words: ['شكرا'] };
+    expect(lessonWords(u7, ab)).toEqual(['شكرا']);
+    // Conversation modules have no such limit.
+    expect(lessonWords(u2, { ...ab, focus: 'conversation' })).toEqual(['شكرا', 'باب', 'بيت', 'ثوب']);
+  });
+
+  it('no New words item in Letters and sounds shows a letter not yet taught (R-30)', () => {
+    const MARKS = /[\u064B-\u0652\u0670]/g;
+    const LETTER = /[\u0621-\u063A\u0641-\u064A\u0660-\u0669]/;
+    const ab = MODULES.find((m) => m.focus === 'letters')!;
+    const taught = new Set<string>();
+    let shown = 0;
+    for (const l of ab.lessons) {
+      for (const ch of l.letters ?? []) taught.add(ch);
+      const check = (text: string | undefined, where: string) => {
+        if (!text) return;
+        shown++;
+        for (const ch of text.replace(MARKS, ''))
+          if (LETTER.test(ch)) expect(taught.has(ch), `${where} ${text}: ${ch} not taught yet`).toBe(true);
+      };
+      for (const p of wordsIdsOf(l))
+        for (const ex of l.parts[p.id]) {
+          const where = `${l.id} ${p.id} ${ex.kind}`;
+          if (ex.kind === 'intro') [ex.word, ex.say, ex.example?.ar, ex.example?.say].forEach((t) => check(t, where));
+          if (ex.kind === 'choose') {
+            if (ex.variant !== 'arabic') check(ex.ask, where);
+            if (ex.variant !== 'meaning') for (const o of ex.options) [o.text, o.say].forEach((t) => check(t, where));
+          }
+          if (ex.kind === 'match') for (const pr of ex.pairs) [pr.a, pr.say].forEach((t) => check(t, where));
+        }
+    }
+    // The filter leaves the module real drills, not just empty parts.
+    expect(shown).toBeGreaterThan(100);
+    expect(ab.lessons.filter((l) => wordsIdsOf(l).length).length).toBeGreaterThan(ab.lessons.length / 2);
   });
 });
 
@@ -268,12 +317,28 @@ describe('review and the runner (AC-5, AC-7)', () => {
   const intro = intros(part)[0];
   const check = chooses(part)[0];
 
-  it('a choose item is recorded to review under choose|variant|answer; an intro card never is', () => {
-    expect(itemKey(check)).toBe(`choose|${check.variant}|${check.answer}`);
+  it('a choose item is recorded to review under choose|variant|vocabulary key; an intro card never is', () => {
+    expect(itemKey(check)).toBe(`choose|${check.variant}|${check.key}`);
+    expect(check.key in VOCAB).toBe(true);
     recordResult(intro, false);
     expect(loadReview()).toEqual({});
     recordResult(check, false);
     expect(Object.keys(loadReview())).toEqual([itemKey(check)]);
+  });
+
+  it('two words with the same meaning keep separate review keys', () => {
+    const all = MODULES.flatMap((m) => m.lessons.flatMap((l) => wordsParts(l, m).flatMap((p) => chooses(p.exercises))));
+    // Each key names one word and one kind of question, wherever the word is taught.
+    const asks = new Map<string, Set<string>>();
+    for (const x of all) asks.set(itemKey(x), new Set([...(asks.get(itemKey(x)) ?? []), `${x.ask}|${x.answer}`]));
+    for (const [k, set] of asks) expect(set.size, k).toBe(1);
+    // فطور and الفطور both mean "breakfast": same answer text, two review keys.
+    const tiers = [['كتاب', 'قلم', 'بيت', 'باب', 'مدينة']];
+    const a = chooseOf('فطور', 'meaning', tiers, 's');
+    const b = chooseOf('الفطور', 'meaning', tiers, 's');
+    expect(a.answer).toBe(b.answer);
+    expect(itemKey(a)).toBe('choose|meaning|فطور');
+    expect(itemKey(b)).toBe('choose|meaning|الفطور');
   });
 
   it('the runner leaves intro cards out of first-try counts, totals, retries, and results', () => {
@@ -326,5 +391,17 @@ describe('routes, labels, drills', () => {
     expect(all.every((x) => x.kind === 'choose')).toBe(true);
     expect(new Set(all.map(itemKey)).size).toBe(all.length);
     for (const m of MODULES) expect(drillPool('words', m.id).length, m.id).toBeGreaterThan(0);
+  });
+
+  it('the Word quiz keeps one item per review key, so words that share a meaning are both in it', () => {
+    const course = MODULES.flatMap((m) => m.lessons.flatMap((l) => wordsParts(l, m).flatMap((p) => chooses(p.exercises))));
+    const keys = new Set(course.map(itemKey));
+    const pool = chooses(drillPool('words', 'all'));
+    expect(pool.length).toBe(keys.size);
+    expect(new Set(pool.map(itemKey))).toEqual(keys);
+    // Two answers with the same text (one meaning, two words) both stay.
+    const byAnswer = new Map<string, Set<string>>();
+    for (const x of pool) byAnswer.set(`${x.variant}|${x.answer}`, new Set([...(byAnswer.get(`${x.variant}|${x.answer}`) ?? []), x.key]));
+    expect([...byAnswer.values()].some((s) => s.size > 1)).toBe(true);
   });
 });

@@ -30,9 +30,9 @@ function arabicStrings(ex: Exercise): { text: string; say?: string }[] {
         .filter((t) => ARABIC.test(t.text))
         .concat(ex.promptLang === 'ar' ? [{ text: ex.prompt, say: ex.promptSay }] : []);
     case 'match':
-      return ex.pairs.map((p) => ({ text: p.a }));
+      return ex.pairs.map((p) => ({ text: p.a, say: p.say }));
     case 'build':
-      return [{ text: ex.word }];
+      return [{ text: ex.word, say: ex.say }];
     case 'intro':
       return [{ text: ex.word, say: ex.say }, ...(ex.example ? [{ text: ex.example.ar, say: ex.example.say }] : [])];
     case 'choose':
@@ -190,9 +190,12 @@ describe('course lessons', () => {
     expect(nextAfter('m1-l1', 'together')).toEqual({ lessonId: 'm1-l2', part: 'words-1' });
     expect(nextAfter('ab-u10', 'together')).toEqual({ lessonId: 'm1-l1', part: 'words-1' });
     expect(nextAfter('m1-l5', 'together')).toEqual({ lessonId: 'ak1-c1', part: 'words-1' });
-    // New words parts come first, then Write.
-    expect(nextAfter('ak1-c1', 'words-1')).toEqual({ lessonId: 'ak1-c1', part: 'words-2' });
-    expect(nextAfter('ak1-c1', 'words-2')).toEqual({ lessonId: 'ak1-c1', part: 'written' });
+    // New words parts come first, then Write, however many New words parts the lesson has.
+    const c1 = partsOf(findLesson('ak1-c1')!.lesson).map((p) => p.id);
+    const k = c1.filter((id) => id.startsWith('words-')).length;
+    expect(k, 'ak1-c1 has several New words parts').toBeGreaterThan(1);
+    expect(c1.slice(0, k + 1)).toEqual([...Array.from({ length: k }, (_, i) => `words-${i + 1}`), 'written']);
+    c1.slice(0, -1).forEach((id, i) => expect(nextAfter('ak1-c1', id), id).toEqual({ lessonId: 'ak1-c1', part: c1[i + 1] }));
     expect(nextAfter(ALL_LESSONS.at(-1)!.id, 'together')).toBeNull();
     expect(partSet(findLesson('m1-l1')!.lesson, 'listen').title).toBe('Greetings: Listen and write');
     expect(partSet(findLesson('m1-l1')!.lesson, 'words-1').title).toBe('Greetings: New words');

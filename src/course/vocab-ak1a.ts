@@ -8,7 +8,7 @@ import type { VocabEntry } from './vocab';
  */
 export const VOCAB_AK1A: Record<string, VocabEntry> = {
   // Alif Baa unit 1: words written with the long vowels alone
-  يا: { voc: 'يا', tr: 'yā', en: 'hey (before a name)' },
+  يا: { voc: 'يا', tr: 'yā', en: 'O (before a name, to call someone)' },
   واو: { voc: 'وَاو', tr: 'wāw', en: 'wāw (the letter)' },
 
   // Part One, chapter 1: who you are and where you live
@@ -44,7 +44,7 @@ export const VOCAB_AK1A: Record<string, VocabEntry> = {
   الغداء: { voc: 'الغَداء', tr: 'al-ghadāʾ', en: 'lunch' },
   الأرز: { voc: 'الأَرُزّ', tr: 'al-aruzz', en: 'rice' },
   الدجاج: { voc: 'الدَّجاج', tr: 'ad-dajāj', en: 'chicken' },
-  الحمص: { voc: 'الحُمُّص', tr: 'al-ḥummuṣ', en: 'hummus' },
+  الحمص: { voc: 'الحِمِّص', tr: 'al-ḥimmiṣ', en: 'hummus' },
   تأكلين: { voc: 'تَأْكُلِين', tr: 'taʾkulīn', en: 'you eat (to a woman)' },
   أطبخ: { voc: 'أَطْبُخ', tr: 'aṭbukh', en: 'I cook' },
   اسمه: { voc: 'اِسْمُه', tr: 'ismuh', en: 'his name' },
@@ -54,11 +54,14 @@ export const VOCAB_AK1A: Record<string, VocabEntry> = {
   // Part One, chapter 5: seasons, this and that, tens, adverbs with -an
   الربيع: { voc: 'الرَّبِيع', tr: 'ar-rabīʿ', en: 'spring' },
   الخريف: { voc: 'الخَرِيف', tr: 'al-kharīf', en: 'autumn, fall' },
-  فصل: { voc: 'فَصْل', tr: 'faṣl', en: 'season' },
+  فصل: { voc: 'فَصْل', tr: 'faṣl', en: 'season, chapter' },
   معتدل: { voc: 'مُعْتَدِل', tr: 'muʿtadil', en: 'mild' },
   ذلك: { voc: 'ذٰلِكَ', tr: 'dhālika', en: 'that (for a masculine word)' },
   تلك: { voc: 'تِلْكَ', tr: 'tilka', en: 'that (for a feminine word)' },
   خمسون: { voc: 'خَمْسُون', tr: 'khamsūn', en: 'fifty' },
+  'إحدى عشرة': { voc: 'إِحْدى عَشْرَة', tr: 'iḥdā ʿashra', en: 'eleven (with a feminine word)' },
+  'خمس عشرة': { voc: 'خَمْسَ عَشْرَة', tr: 'khamsa ʿashra', en: 'fifteen (with a feminine word)' },
+  'خمس وعشرون': { voc: 'خَمْسٌ وَعِشْرُون', tr: 'khamsun wa-ʿishrūn', en: 'twenty-five (with a feminine word)' },
   الصحراء: { voc: 'الصَّحْراء', tr: 'aṣ-ṣaḥrāʾ', en: 'the desert' },
   صيفا: { voc: 'صَيْفًا', tr: 'ṣayfan', en: 'in summer' },
   شتاء: { voc: 'شِتاءً', tr: 'shitāʾan', en: 'in winter' },
