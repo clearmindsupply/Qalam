@@ -312,3 +312,8 @@
 2026-12-07 12:50 | TO-27 | PM | AMEND | adds xp.spec:168 and AC-3/4 unit tests
 2026-12-07 13:41 | TO-27 | ENGINEERING | REPORTED | DONE WITH CONCERNS (18ced1d)
 2026-12-07 13:41 | PROGRAM | PM | RULING | R-67 TO-27 departures
+2026-12-07 14:07 | BUILD-4 | CI | PASS | e01774b (build 4 plus TO-27): lint, unit, build, installer and browser tests green
+2026-12-07 14:34 | TO-27 | IVV | IVV-PASS | with FINAL round 2: PASS WITH FINDINGS, 2 MINOR (order text, R-67 wording)
+2026-12-07 14:34 | TO-27 | PM | CLOSED | TO-27 v2 records acceptance 6 and 7
+2026-12-07 14:34 | FINAL | IVV | IVV-PASS | round 2 PASS WITH FINDINGS; npm run check exit 0 on a quiet host; CI run 47833545991 green, 169 of 169
+2026-12-07 14:34 | PROGRAM | PM | RULING | R-68 R-67 wording; program closes pending Cal's test

@@ -6,14 +6,14 @@ As of test build 4: `feat/full-course` at 83b1301, ledger time 2026-12-08 01:50 
 
 Every build is on `feat/full-course`, not on `main`, and went to Cal in chat with `Qalam.html`, `Qalam-Setup-x64.exe` and `Qalam-Setup-arm64.exe`, because GitHub release creation is blocked for this session type (LEDGER.md, 2026-12-07 02:05; R-31). Hashes are the first 8 hex digits of each file's SHA-256 (LEDGER.md BUILD lines; build 1 in program-file/reports/test-build-1-SHA256SUMS.txt).
 
-| Build | Commit  | Ledger time      | x64      | arm64    | Qalam.html | Settings source | CI                                                                                           |
-| ----- | ------- | ---------------- | -------- | -------- | ---------- | --------------- | -------------------------------------------------------------------------------------------- |
-| 1     | d20027d | 2026-12-07 02:05 | d48bd570 | f9d2d13e | 27f67845   | not recorded    | Green on PR #14 (ledger 02:45)                                                               |
-| 2     | e06c975 | 2026-12-07 05:45 | 51cb85be | 1847bea2 | 5747f3a8   | 0f9bfe3         | Browser tests failed on a words.spec recall audio poll (06:45); explained and fixed in TO-22 |
-| 3     | aa8eeda | 2026-12-07 19:25 | bfe75852 | 68be8ccc | f4bbddc5   | 084a1a6         | Green (20:20)                                                                                |
-| 4     | 83b1301 | 2026-12-08 01:40 | 664a2a5c | 7a09ce2e | ab1b9003   | 46a7823         | Lint, types, unit tests, build and Installer tests green; Browser tests running              |
+| Build | Commit  | Ledger time      | x64      | arm64    | Qalam.html | Settings source | CI                                                                                                                  |
+| ----- | ------- | ---------------- | -------- | -------- | ---------- | --------------- | ------------------------------------------------------------------------------------------------------------------- |
+| 1     | d20027d | 2026-12-07 02:05 | d48bd570 | f9d2d13e | 27f67845   | not recorded    | Green on PR #14 (ledger 02:45)                                                                                      |
+| 2     | e06c975 | 2026-12-07 05:45 | 51cb85be | 1847bea2 | 5747f3a8   | 0f9bfe3         | Browser tests failed on a words.spec recall audio poll (06:45); explained and fixed in TO-22                        |
+| 3     | aa8eeda | 2026-12-07 19:25 | bfe75852 | 68be8ccc | f4bbddc5   | 084a1a6         | Green (20:20)                                                                                                       |
+| 4     | 83b1301 | 2026-12-08 01:40 | 664a2a5c | 7a09ce2e | ab1b9003   | 46a7823         | Cancelled at 83b1301 by a newer push; failed at 646cc99 (fixed by TO-27); green at e01774b, 169 of 169 (R-66, R-67) |
 
-Build 4's CI state is as read from GitHub while this folder was written; check PR #14 for the result.
+TO-27 (after build 4) made CI green and added the AC-3 and AC-4 size tests; its only learner-visible change is at 760 px and under, and it ships in the next test build (R-67, R-68). The final audit passed on round 2 (verification/FINAL-ivv-r2.md).
 
 **Build 1** (TO-16 integration of TO-05 to TO-15). The Course tab as a path; New words parts with cards, checks and a match; the Word quiz drill; Save my progress and Load progress; the version line in Settings; the Windows installers. Content: Alif Baa unit 1, Part One chapters expanded to the published themes, and all of Al-Kitaab Part Two and Part Three (CHANGELOG.md; TO-16 report).
 
@@ -35,17 +35,10 @@ All closed except TO-26 (LEDGER.md). TO-02 was parked with limits (R-18); TO-19'
 ## Open
 
 1. **Cal tests build 4** with the read-me's "Check these first" list. Draft PR #14 (`feat/full-course` to `main`) waits on that test; nothing merges to `main` until he has tested (R-05, R-31).
-2. **TO-25 backlog** (R-64), a polish order after Cal's test pass; no Task Order file is written yet:
-   - N-1: at 760 px and under, the Keep writing toast covers the top of the pad. Ruled a phone-width limit under R-61; the IV&V record notes Edge snapped to half the Surface is also under 760 px (verification/TO-21-ivv-r2.md).
-   - N-2: two regression tests that cannot fail (celebrate.spec confetti count, xp.spec float position).
-   - N-4: a flaky drag test, dragdrop.spec "build a word: right only after Try again counts as a miss".
-   - The one-sided Recall prompts for bread, tea and bed (R-50).
-   - m1-l1's "Hello" cue and a question item for ak2-l1 (R-45).
-   - The README line that Edge's online voices send spoken text to Microsoft, and the README paragraph split (R-58, R-60).
-   - The dev-tool major updates (R-38).
+2. **TO-25 backlog** (R-64 to R-67), a polish order after Cal's test pass: program-file/task-orders/TO-25.md lists every item, led by the Keep writing message that covers the top of the pad at 760 px and under (Edge snapped to half the Surface). TO-21's N-2 and N-4 were done in TO-27.
 3. **Surface check S-1** has not been run: progress carrying over from `Open Qalam.cmd` to the installed app, and whether Edge keys file:// storage by path (baseline/MER-02-security.md, section 03). The TO-19 and TO-24 records ask it also to repeat their key scans in Edge with a Windows restart.
 4. **Cal confirms GitHub two-factor** (R-11, AR-9). No ledger line records it.
-5. **Charter items left** (CHARTER.md, sections 4, 5 and 8): the final audit and release of wave 5; the GitHub pre-release (D8, AC-11), which this session type cannot create; and the release docs and Build Brief PDF (D9), which carry the Surface test plan with R3-2 and R3-3 (R-18).
+5. **Release.** The final audit passed (FINAL-ivv-r2.md). AC-11 is amended by R-66: the v0.2.0 tag and GitHub release are made when Cal approves the merge to main, by Cal or a session with release permission. The Build Brief (program-file/BRIEF.md and its PDF) carries the Surface test plan with R3-2 and R3-3 (R-18).
 
 ## Known limits
 

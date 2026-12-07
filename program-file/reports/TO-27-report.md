@@ -75,7 +75,7 @@ The monospace row shows why part (2) is needed: its Why slip takes 6 lines at 39
 - N-2b, mutant: `.xp-float` back to `bottom: 100%`. New F-10: failed at xp.spec.ts:286 (lowest top -16.19, expected >= 0). The 646cc99 test on the same mutant: passed.
 - Both pass on the head (full suite below).
 
-**AC 5. Checks.** At the head tree: `npx tsc --noEmit` exit 0; `npx eslint .` exit 0; `npx prettier --check .` "All matched files use Prettier code style!"; `npx vitest run` 29 files, 284 tests passed (281 plus 3). `npm run build` then `npx vite build --outDir` twice more: all three sha256 913eefb8c841f207aa18c6adb9b78306904dbc65220b94dbc520b36e51220531, equal to the committed dist (979,094 bytes). CI's sink grep over src/: no match (exit 1). Added lines: no em or en dashes. Full e2e, every spec, Chrome 153, one worker: see the second run below and NOT DONE. First run (tree identical to the head, before the commits were split): 168 passed, 1 failed, storage.spec.ts:68 (18.5 min); see LIMITS.
+**AC 5. Checks.** At the head tree: `npx tsc --noEmit` exit 0; `npx eslint .` exit 0; `npx prettier --check .` "All matched files use Prettier code style!"; `npx vitest run` 29 files, 284 tests passed (281 plus 3). `npm run build` then `npx vite build --outDir` twice more: all three sha256 913eefb8c841f207aa18c6adb9b78306904dbc65220b94dbc520b36e51220531, equal to the committed dist (979,094 bytes). CI's sink grep over src/: no match (exit 1). Added lines: no em or en dashes. Full e2e, every spec (169 tests in 16 files), Chrome 153, one worker, on the head 18ced1d: 169 passed, exit 0 (20.2 min, logs/full-e2e-chrome-2.log). An earlier full run on the same tree, before the commits were split: 168 passed, 1 failed, storage.spec.ts:68 (18.5 min); see LIMITS.
 
 **AC 6. xp.spec.ts:148 at 390x844 (R-66, FINAL F-1).** With `await open.ready`: `--repeat-each=10` 10 passed. At 646cc99 on this host: 9 passed, 1 failed.
 
@@ -97,7 +97,7 @@ The copy's alkitaab1.ts, alkitaab2.ts and alkitaab3.ts were compared with `cmp` 
 - Departure 1: at 760 px and under, while a result shows, a prompt longer than two lines ends in an ellipsis. With DejaVu Sans the F-7 prompt reads "...citizens before…" (after-W2-390-*-dejavu.png). The full text stays in the DOM and shows again on Try again. With Inter at 390 nothing is cut in this item.
 - Departure 2: addendum 3.9 names W1 and S for keeping the answer in view; W2 now does too. At 390x844 none of the five common faces scrolls in W2; it scrolls at 360x780 (77 to 102 px) and with the monospace face at 390 (18 px), and then the top of the head is cut, as W1 and S already are (R-61).
 - Segoe UI and Edge are not on this host; the matrix of seven faces stands in for "whatever the body font's metrics". Pen input is CDP pen events.
-- The first full run used the tree before the commits were split for per-commit dists; the head tree is byte-identical to it (`git diff --stat 64672fa 18ced1d` empty).
+- The mutation runs and the first full run used the tree before the commits were split for per-commit dists (64672fa); the head tree is byte-identical to it (`git diff --stat 64672fa 18ced1d` empty).
 
 ## NOT DONE
 
