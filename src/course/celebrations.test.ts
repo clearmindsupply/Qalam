@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_SETTINGS, updateSettings } from '../core/settings';
-import { BADGE_IDS, loadBadges, resetBadges } from './badges';
+import { gradedCount } from '../exercises/run';
+import { findLesson, partsOf } from '.';
+import { BADGE_IDS, completesUnit, loadBadges, resetBadges } from './badges';
 import {
   clearCelebrations,
   drainCelebrations,
@@ -11,10 +13,12 @@ import {
   takeCelebrations,
   type Celebration,
 } from './celebrations';
-import { resetProgress } from './progress';
+import { resetProgress, type Progress } from './progress';
 import { finishXp, rewardAnswer, rewardCompose, rewardFinish } from './rewards';
 import { loadStats, resetStats } from './stats';
 import { dayKey } from './today';
+
+const AT = '2026-12-01T10:00:00.000Z';
 
 describe('celebration queue (spec 5.0)', () => {
   beforeEach(() => clearCelebrations());
@@ -95,5 +99,35 @@ describe('rewards (spec 3.1, 3.5)', () => {
     expect(r.grant.dayAfter).toBe(24);
     // 24 XP crossed 10 today: the streak overlay is queued.
     expect(pendingCelebrations()).toContainEqual({ kind: 'streak' });
+  });
+});
+
+describe('the unit moment (addendum 5.0, 5.3)', () => {
+  it('plays between streak and level, and is dropped beside a units or module badge', () => {
+    const unit: Celebration = { kind: 'moment', id: 'unit:m1-l1' };
+    expect(orderFlush([{ kind: 'level', from: 1, to: 2 }, unit, { kind: 'streak' }], BADGE_IDS).list).toEqual([
+      { kind: 'streak' },
+      unit,
+      { kind: 'level', from: 1, to: 2 },
+    ]);
+    expect(orderFlush([unit, { kind: 'badge', id: 'units', tier: 1 }], BADGE_IDS).list).toEqual([{ kind: 'badge', id: 'units', tier: 1 }]);
+    expect(orderFlush([unit, { kind: 'badge', id: 'module-m1', tier: 1 }], BADGE_IDS).list).toEqual([
+      { kind: 'badge', id: 'module-m1', tier: 1 },
+    ]);
+    expect(orderFlush([unit, { kind: 'badge', id: 'perfect', tier: 1 }], BADGE_IDS).list).toEqual([
+      unit,
+      { kind: 'badge', id: 'perfect', tier: 1 },
+    ]);
+  });
+
+  it('triggers only on the step from not complete to complete', () => {
+    const lesson = findLesson('m1-l1')!.lesson;
+    const ids = partsOf(lesson).map((p) => p.id);
+    const done = (n: number): Progress => ({
+      'm1-l1': Object.fromEntries(ids.slice(0, n).map((id) => [id, { best: 1, total: gradedCount(lesson.parts[id] ?? []) || 1, at: AT }])),
+    });
+    expect(completesUnit(done(ids.length - 1), done(ids.length), 'm1-l1')).toBe(true);
+    expect(completesUnit(done(ids.length), done(ids.length), 'm1-l1')).toBe(false);
+    expect(completesUnit(done(1), done(2), 'm1-l1')).toBe(false);
   });
 });

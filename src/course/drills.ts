@@ -136,7 +136,14 @@ const isLetter = (text: string) => [...text].length === 1;
 /** A writing item of the course, asked in another mode: traced, copied, written from memory, or from dictation. */
 export function asMode(ex: WriteExercise, id: 'trace' | 'copy' | 'recall' | 'dictation'): WriteExercise {
   // Other right answers stay with the item: a recall cue in English can name more than one word (R-44 F3).
-  const base = { kind: 'write' as const, text: ex.text, say: ex.say, en: ex.en, ...(ex.answers?.length ? { answers: ex.answers } : {}) };
+  const base = {
+    kind: 'write' as const,
+    text: ex.text,
+    say: ex.say,
+    en: ex.en,
+    ...(ex.keys ? { keys: ex.keys } : {}),
+    ...(ex.answers?.length ? { answers: ex.answers } : {}),
+  };
   const what = isLetter(ex.text) ? ex.en : `“${ex.en}”`;
   // No second full stop after a meaning that already ends in one.
   const end = /[.?!]$/.test(ex.en ?? '') ? '' : '.';

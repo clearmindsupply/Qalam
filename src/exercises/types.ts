@@ -18,8 +18,10 @@ export interface WriteExercise {
   title?: string;
   /** Listen-and-write: vowelled Arabic played when the exercise opens. The prompt then hides the written form. */
   audio?: string;
-  /** Other written answers that also count as correct, with vowelled forms for speech */
-  answers?: { text: string; say?: string }[];
+  /** Other written answers that also count as correct, with vowelled forms for speech and their VOCAB keys */
+  answers?: { text: string; say?: string; keys?: string[] }[];
+  /** VOCAB keys, one per word of `text` in order, for explanations (addendum 3.4) */
+  keys?: string[];
   /** Shown after checking: what was said and what it means */
   reveal?: { ar: string; en: string };
 }
@@ -30,7 +32,7 @@ export interface WordBankExercise {
   promptLang: Lang;
   answerLang: Lang;
   /** Correct tiles plus distractors, in any order (shuffled on screen). `say` is vowelled text for speech. */
-  tiles: (string | { text: string; say?: string })[];
+  tiles: (string | { text: string; say?: string; key?: string })[];
   /** Accepted answers as tile sequences */
   answers: string[][];
   /** Vowelled form of an Arabic prompt, for speech */
@@ -57,6 +59,9 @@ export interface BuildExercise {
   gloss: string;
   /** Extra letters that do not belong */
   extra: string[];
+  /** The word's VOCAB key and transliteration, for explanations */
+  key?: string;
+  tr?: string;
 }
 
 /**
@@ -87,8 +92,8 @@ export interface ChooseExercise {
   prompt: string;
   /** What is asked about: the vowelled Arabic word (meaning), its English meaning (arabic), or the vowelled text played (heard) */
   ask: string;
-  /** Four options, one of them right, in the order shown. Arabic options are vowelled, with `say` for speech. */
-  options: { text: string; say?: string }[];
+  /** Four options, one of them right, in the order shown. Arabic options are vowelled, with `say` for speech, and each names its VOCAB key. */
+  options: { text: string; say?: string; key?: string }[];
   /** The text of the right option */
   answer: string;
   /** VOCAB key of the word being checked: names the item in review, so two words with one meaning stay apart */

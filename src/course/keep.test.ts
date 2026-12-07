@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { gradedCount } from '../exercises/run';
+import { answer, reported, retry, startTries } from '../exercises/tries';
 import type { WriteExercise } from '../exercises/types';
 import { findLesson, partsOf } from '.';
 import { writablesOf } from './drills';
@@ -199,5 +200,18 @@ describe('Keep writing picker (spec 6.2)', () => {
     const c = run(startKeep(input(progress, { sessions: 1 })), 30).map((x) => x.text);
     expect(a).toEqual(b);
     expect(a).not.toEqual(c);
+  });
+});
+
+describe('Keep writing and the immediate retry (RT-11)', () => {
+  it('an item missed then right on its retry still comes back after RETRY_GAP items, keyed on the first answer', () => {
+    const progress: Progress = { 'm1-l1': done('m1-l1') };
+    const s = startKeep(input(progress));
+    s.newWords = [];
+    const first = nextSlot(s);
+    // The first answer was wrong; the retry's right answer is not what Keep writing records.
+    answerKeep(s, first, first.items[0], reported(answer(retry(answer(startTries(), false)), true)));
+    const later = [1, 2, 3, 4].map(() => nextSlot(s));
+    expect(later[3]).toMatchObject({ kind: 'retry', text: first.text });
   });
 });

@@ -294,7 +294,7 @@ export function distractors(key: string, tiers: string[][], seed: string): strin
 export function chooseOf(key: string, variant: ChooseVariant, tiers: string[][], seed: string): ChooseExercise {
   const e = entry(key);
   const keys = shuffle([key, ...distractors(key, tiers, seed)], seeded(`${seed}|order`));
-  const arabicOption = (k: string) => ({ text: entry(k).voc, say: entry(k).voc });
+  const arabicOption = (k: string) => ({ text: entry(k).voc, say: entry(k).voc, key: k });
   switch (variant) {
     case 'meaning':
       return {
@@ -302,7 +302,7 @@ export function chooseOf(key: string, variant: ChooseVariant, tiers: string[][],
         variant,
         prompt: 'What does this word mean?',
         ask: e.voc,
-        options: keys.map((k) => ({ text: entry(k).en })),
+        options: keys.map((k) => ({ text: entry(k).en, key: k })),
         answer: e.en,
         key,
         en: e.en,
@@ -412,7 +412,7 @@ export function sameMeaning(key: string, taught: Set<string> | null): string[] {
  */
 export function copyOf(key: string): WriteExercise {
   const e = entry(key);
-  return { kind: 'write', mode: 'copy', text: written(key), prompt: `Copy the word for: ${e.en}`, say: e.voc, en: e.en };
+  return { kind: 'write', mode: 'copy', text: written(key), prompt: `Copy the word for: ${e.en}`, say: e.voc, en: e.en, keys: [key] };
 }
 
 /**
@@ -430,9 +430,10 @@ export function recallOf(key: string, taught: Set<string> | null = null): WriteE
     audio: e.voc,
     say: e.voc,
     en: e.en,
+    keys: [key],
   };
   const others = sameMeaning(key, taught);
-  if (others.length) ex.answers = others.map((k) => ({ text: written(k), say: entry(k).voc }));
+  if (others.length) ex.answers = others.map((k) => ({ text: written(k), say: entry(k).voc, keys: [k] }));
   return ex;
 }
 

@@ -178,6 +178,7 @@ describe('New words parts in every lesson (AC-2)', () => {
               prompt: `Copy the word for: ${e.en}`,
               say: e.voc,
               en: e.en,
+              keys: [k],
             });
           });
           // Then one check per word, in a shuffled order that never opens on the word just copied.
@@ -342,8 +343,8 @@ describe('pen work in every New words part (R-32, R-33)', () => {
 
   it('another word with the same English also counts, under the same letters limit', () => {
     // فطور and الفطور both mean "breakfast"; أصبح and صار are both "he became".
-    expect(recallOf('فطور').answers).toEqual([{ text: 'الفطور', say: entry('الفطور').voc }]);
-    expect(recallOf('صار').answers).toEqual([{ text: 'أصبح', say: entry('أصبح').voc }]);
+    expect(recallOf('فطور').answers).toEqual([{ text: 'الفطور', say: entry('الفطور').voc, keys: ['الفطور'] }]);
+    expect(recallOf('صار').answers).toEqual([{ text: 'أصبح', say: entry('أصبح').voc, keys: ['أصبح'] }]);
     expect(recallOf('كتاب').answers).toBeUndefined();
     // Copying shows the model, so only the word itself counts there.
     expect(copyOf('فطور').answers).toBeUndefined();

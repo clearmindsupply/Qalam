@@ -140,7 +140,13 @@ export function sentencesWritten({ progress, stats }: Pick<BadgeCtx, 'progress' 
   return n;
 }
 
-const lessonComplete = (progress: Progress, l: CourseLesson) => partsOf(l).every((p) => isDonePart(progress, l, p.id));
+export const lessonComplete = (progress: Progress, l: CourseLesson) => partsOf(l).every((p) => isDonePart(progress, l, p.id));
+
+/** Whether finishing a part took its lesson from not complete to complete (the unit moment, addendum 5.3). */
+export function completesUnit(before: Progress, after: Progress, lessonId: string): boolean {
+  const l = ALL().find((x) => x.id === lessonId);
+  return !!l && !lessonComplete(before, l) && lessonComplete(after, l);
+}
 
 export const unitsComplete = (progress: Progress) => ALL().filter((l) => lessonComplete(progress, l)).length;
 

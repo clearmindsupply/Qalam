@@ -76,12 +76,15 @@ export interface Flush {
 const RANK: Record<Celebration['kind'], number> = { streak: 0, moment: 1, level: 2, badge: 3 };
 
 /**
- * Order a flush: streak, then addendum moments, then level, then badges in table order. At most
+ * Order a flush: streak, then addendum moments (the unit), then level, then badges in table order. At most
  * MAX_BADGES_PER_FLUSH badges; the rest are counted in `more` and dropped from the queue.
  */
 export function orderFlush(items: readonly Celebration[], badgeOrder: readonly string[]): Flush {
   const pos = (c: Celebration) => (c.kind === 'badge' ? badgeOrder.indexOf(c.id) : 0);
-  const sorted = [...items].sort((a, b) => RANK[a.kind] - RANK[b.kind] || pos(a) - pos(b));
+  // The unit moment is dropped beside a units or module badge: the badge carries it (addendum 5.0).
+  const unitCarried = items.some((c) => c.kind === 'badge' && (c.id === 'units' || c.id.startsWith('module-')));
+  const kept = unitCarried ? items.filter((c) => !(c.kind === 'moment' && c.id.startsWith('unit:'))) : items;
+  const sorted = [...kept].sort((a, b) => RANK[a.kind] - RANK[b.kind] || pos(a) - pos(b));
   const badges = sorted.filter((c) => c.kind === 'badge');
   const keep = badges.slice(0, MAX_BADGES_PER_FLUSH);
   return { list: sorted.filter((c) => c.kind !== 'badge' || keep.includes(c)), more: badges.length - keep.length };
