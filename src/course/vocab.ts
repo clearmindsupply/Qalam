@@ -13,6 +13,13 @@ export interface VocabEntry {
   en: string;
 }
 
+/**
+ * Every word the course uses. Content seats add words in their own file, src/course/vocab-<seat>.ts,
+ * exporting `VOCAB_<SEAT>: Record<string, VocabEntry>` (import only the type from here), and spread
+ * it in at the end of this object with one import line and one `...VOCAB_<SEAT>,` line. A key is
+ * defined once across vocab.ts and every vocab-*.ts file: reuse an existing key, never redefine
+ * it (vocab.test.ts scans the files and fails on a repeat).
+ */
 export const VOCAB: Record<string, VocabEntry> = {
   // Lesson 1: greetings
   'السلام عليكم': { voc: 'السَّلامُ عَلَيْكُم', tr: 'as-salāmu ʿalaykum', en: 'hello (peace be upon you)' },
@@ -401,6 +408,8 @@ export const VOCAB: Record<string, VocabEntry> = {
   لأن: { voc: 'لِأَنَّ', tr: 'li-anna', en: 'because' },
   والسباحة: { voc: 'وَالسِّباحَة', tr: 'was-sibāḥa', en: 'and swimming' },
   وأذهب: { voc: 'وَأَذْهَب', tr: 'wa-adhhab', en: 'and I go' },
+
+  // Vocabulary files (vocab-*.ts) are spread in here, one line each.
 };
 
 /** The written form of a key (drops the "|f" marker). */
