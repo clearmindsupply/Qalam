@@ -67,8 +67,9 @@ async function toCheck(page: Page, n: number) {
 test('New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done', async ({
   page,
 }) => {
-  // About a dozen words written with the simulated pen, one at a time.
-  test.setTimeout(180_000);
+  // Ten words written with the simulated pen, one CDP event at a time: about 80 s on a quiet
+  // 2-core machine, so leave room for a loaded one.
+  test.setTimeout(300_000);
   const lesson = findLesson('ak1-c1')!.lesson;
   const items = lesson.parts['words-1'];
   const writes = items.filter((x): x is WriteExercise => x.kind === 'write');
