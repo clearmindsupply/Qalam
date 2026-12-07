@@ -134,7 +134,7 @@ export function MatchPairs({ ex, onDone }: { ex: MatchExercise; onDone: (ok: boo
         state={done ? 'correct' : 'idle'}
         canCheck={false}
         checkLabel={`${matched.size} of ${ex.pairs.length} matched`}
-        onContinue={() => onDone(true)}
+        onContinue={() => onDone(mistakes === 0)}
         onSkip={() => onDone(false)}
         title="All matched"
         detail={mistakes === 0 ? 'No mistakes.' : `${mistakes} ${mistakes === 1 ? 'mistake' : 'mistakes'} along the way.`}

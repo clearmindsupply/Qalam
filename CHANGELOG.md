@@ -39,6 +39,7 @@ Version 0.2.0: the full course on a path, New words in every lesson, and a Windo
 ### Changed
 
 - A refreshed look: bold rounded type for headings, numbers and buttons, buttons and answers that press down, brighter right and wrong colours, and a darker focus ring.
+- A match with a mistake along the way, and a word built right only after Try again, now count as missed, as other items do: they come back once at the end of the part and go to Review.
 - Progress files are version 2 and also hold XP, streak days and badges. Older copies of Qalam refuse them, so update every copy before moving progress; version 1 files still load.
 
 - The home screen has one heading, the app name, and no longer scrolls sideways on a phone-width window: the header wraps.

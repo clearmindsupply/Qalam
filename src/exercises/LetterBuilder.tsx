@@ -21,6 +21,8 @@ export function LetterBuilder({ ex, onDone }: { ex: BuildExercise; onDone: (ok: 
   const [slots, setSlots] = useState<(string | null)[]>(() => letters.map(() => null));
   const [hover, setHover] = useState<number | null>(null);
   const [state, setState] = useState<CheckState>('idle');
+  /** The first check's result: what the item reports, so a build fixed by Try again counts as a miss (R-52). */
+  const [first, setFirst] = useState<boolean | null>(null);
   const later = useLater();
   const root = useRef<HTMLDivElement>(null);
   const flip = useFlip(root);
@@ -69,6 +71,7 @@ export function LetterBuilder({ ex, onDone }: { ex: BuildExercise; onDone: (ok: 
   const check = () => {
     const ok = filled && slots.map((id) => byId.get(id!)!.ch).join('') === ex.word;
     setState(ok ? 'correct' : 'wrong');
+    setFirst((f) => f ?? ok);
     sfx(ok ? 'good' : 'bad');
     later(() => sayChoice(ex.word, ex.say), 400);
   };
@@ -120,7 +123,7 @@ export function LetterBuilder({ ex, onDone }: { ex: BuildExercise; onDone: (ok: 
         onSkip={() => onDone(false)}
         onRetry={state === 'wrong' ? () => setState('idle') : undefined}
         wrongPrimary="retry"
-        onContinue={() => onDone(state === 'correct')}
+        onContinue={() => onDone(state === 'correct' && first === true)}
         detail={
           state === 'wrong' ? (
             <>

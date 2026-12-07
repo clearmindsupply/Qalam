@@ -80,6 +80,30 @@ test('match pairs: wrong pair counts a mistake, drag and tap complete it', async
   }
   await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'correct');
   await expect(page.locator('.result-detail')).toHaveText('1 mistake along the way.');
+  // A match with a mistake is a miss (R-52): it comes back once at the end of the set.
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: 'Skip' }).click();
+  await expect(page.locator('.retry-note')).toHaveText('Another try at one you missed.');
+  // Neither match counted as done: the first had a mistake, the second was skipped.
+  await expect(page.locator('.runner-count')).toHaveText('0/2');
+});
+
+test('build a word: right only after Try again counts as a miss (R-52)', async ({ page }) => {
+  await open(page, 'run/build');
+  const c = await penSession(page);
+  const bank = page.locator('.bank');
+  for (const ch of ['ث', 'ت', 'ا', 'ب']) await bank.getByRole('button', { name: ch, exact: true }).click();
+  await expect(page.locator('.build-line')).toHaveText('ثتاب');
+  await page.getByRole('button', { name: 'Check' }).click();
+  await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'wrong');
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await penDrag(c, await center(bank.getByRole('button', { name: 'ك', exact: true })), await center(page.locator('.slot').nth(0)));
+  await expect(page.locator('.build-line')).toHaveText('كتاب');
+  await page.getByRole('button', { name: 'Check' }).click();
+  await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'correct');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  // Not counted as done: the bar stays at 0 of 4, and the word comes back at the end.
+  await expect(page.locator('.runner-count')).toHaveText('0/4');
 });
 
 test('build a word: letters join as they are placed', async ({ page }) => {
