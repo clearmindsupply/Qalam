@@ -35,6 +35,20 @@ if (spawnSync('git', ['diff', '--quiet', '--', 'dist/'], { cwd: root }).status !
   process.exit(1);
 }
 
+// Regenerate the resource objects and fail if they differ from the commit.
+const gen = { ...process.env, GOTOOLCHAIN: 'local', GOFLAGS: '' };
+delete gen.GOOS;
+delete gen.GOARCH;
+run(goBin, ['run', './genrsrc'], { cwd: goDir, env: gen });
+if (
+  spawnSync('git', ['diff', '--quiet', '--', 'tools/windows/rsrc_windows_amd64.syso', 'tools/windows/rsrc_windows_arm64.syso'], {
+    cwd: root,
+  }).status !== 0
+) {
+  console.error('The .syso objects differ from genrsrc output; regenerate and commit them on purpose.');
+  process.exit(1);
+}
+
 mkdirSync(join(goDir, 'payload'), { recursive: true });
 copyFileSync(join(root, 'dist', 'index.html'), join(goDir, 'payload', 'Qalam.html'));
 
@@ -61,7 +75,17 @@ for (const [arch, name] of targets) {
     ],
     {
       cwd: goDir,
-      env: { ...process.env, GOTOOLCHAIN: 'local', CGO_ENABLED: '0', GOOS: 'windows', GOARCH: arch, GOFLAGS: '' },
+      env: {
+        ...process.env,
+        GOTOOLCHAIN: 'local',
+        CGO_ENABLED: '0',
+        GOOS: 'windows',
+        GOARCH: arch,
+        GOFLAGS: '',
+        GOAMD64: 'v1',
+        GOARM64: 'v8.0',
+        GOEXPERIMENT: '',
+      },
     },
   );
 }
