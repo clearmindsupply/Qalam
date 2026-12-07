@@ -1,11 +1,12 @@
 import type { ExerciseSet } from '../exercises/types';
 import { MODULE_AB } from './alifbaa';
 import { MODULE_AK1 } from './alkitaab1';
+import { MODULE_AK3 } from './alkitaab3';
 import { MODULE_1 } from './module1';
 import { PARTS, type CourseLesson, type CourseModule, type PartId } from './types';
 
 /** In study order: letters, first conversations, then the Al-Kitaab chapters. */
-export const MODULES: CourseModule[] = [MODULE_AB, MODULE_1, MODULE_AK1];
+export const MODULES: CourseModule[] = [MODULE_AB, MODULE_1, MODULE_AK1, MODULE_AK3];
 
 export const ALL_LESSONS: CourseLesson[] = MODULES.flatMap((m) => m.lessons);
 
