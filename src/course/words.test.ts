@@ -392,4 +392,16 @@ describe('routes, labels, drills', () => {
     expect(new Set(all.map(itemKey)).size).toBe(all.length);
     for (const m of MODULES) expect(drillPool('words', m.id).length, m.id).toBeGreaterThan(0);
   });
+
+  it('the Word quiz keeps one item per review key, so words that share a meaning are both in it', () => {
+    const course = MODULES.flatMap((m) => m.lessons.flatMap((l) => wordsParts(l, m).flatMap((p) => chooses(p.exercises))));
+    const keys = new Set(course.map(itemKey));
+    const pool = chooses(drillPool('words', 'all'));
+    expect(pool.length).toBe(keys.size);
+    expect(new Set(pool.map(itemKey))).toEqual(keys);
+    // Two answers with the same text (one meaning, two words) both stay.
+    const byAnswer = new Map<string, Set<string>>();
+    for (const x of pool) byAnswer.set(`${x.variant}|${x.answer}`, new Set([...(byAnswer.get(`${x.variant}|${x.answer}`) ?? []), x.key]));
+    expect([...byAnswer.values()].some((s) => s.size > 1)).toBe(true);
+  });
 });

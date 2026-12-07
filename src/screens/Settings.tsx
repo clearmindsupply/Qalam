@@ -92,6 +92,8 @@ function ProgressSection() {
             {saved && !Number.isNaN(saved.getTime()) ? `Saved on ${saved.toLocaleDateString()} by Qalam ${pending.backup.app}. ` : ''}
             Loading it replaces what is on this device now: {what(countBackup(makeBackup()))} become {what(countBackup(pending.backup))},
             and your settings change to the ones in the file. Your Claude key stays as it is.
+            {pending.skipped > 0 &&
+              ` ${count(pending.skipped, 'entry in the file is', 'entries in the file are')} left out, because this copy of Qalam has no such lesson or item, or the values are not valid.`}
           </small>
           <span className="voice-row">
             <button type="button" className="btn btn-primary" onClick={load}>
