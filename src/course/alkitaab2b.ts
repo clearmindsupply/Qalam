@@ -60,6 +60,7 @@ const bornAmman = S('I was born in Amman.', 'ولدت', 'في', 'عمان');
 const writtenFez = S('The book was written in Fez.', 'كتب|pass', 'الكتاب', 'في', 'فاس');
 const threeLanguages = S('I speak three languages.', 'أتكلم', 'ثلاث', 'لغات');
 const tripTenHours = S('The trip is ten hours.', 'الرحلة', 'عشر', 'ساعات');
+const tripOrganized = S('The trip was well organized.', 'نظمت|pass', 'الرحلة', 'جيدا');
 const mapMorocco = S('I have a map of Morocco.', 'عندي', 'خريطة', 'المغرب');
 const boughtCopy = S('I bought a copy of the book.', 'اشتريت', 'نسخة', 'من', 'الكتاب');
 const ticketAndBag = S('I bought a ticket and a small bag.', 'اشتريت', 'تذكرة', 'وحقيبة', 'صغيرة');
@@ -278,6 +279,7 @@ const l6: CourseLesson = {
       match(['أعطى', 'اختار', 'ترك', 'أحببت']),
       recall(thousandInVillage),
       copy(grandfatherKeptWorking),
+      recall(S('I study Arabic at the university.', 'أدرس', 'العربية', 'في', 'الجامعة')),
     ],
   },
 };
@@ -297,9 +299,9 @@ const l7: CourseLesson = {
     ),
     line(
       'Nadia',
-      'رائِعَة! زُرْنا أَرْبَعَ مُدُنٍ في عَشَرَةِ أَيّام.',
-      'rāʾiʿa! zurnā arbaʿa mudunin fī ʿasharati ayyām.',
-      'Wonderful! We visited four cities in ten days.',
+      'رائِعَة! نُظِّمَتِ الرِّحْلَةُ جَيِّدًا، وَزُرْنا أَرْبَعَ مُدُنٍ في عَشَرَةِ أَيّام.',
+      'rāʾiʿa! nuẓẓimati r-riḥlatu jayyidan, wa-zurnā arbaʿa mudunin fī ʿasharati ayyām.',
+      'Wonderful! The trip was well organized, and we visited four cities in ten days.',
     ),
     line('Yusuf', 'وَأَيُّ مَدِينَةٍ أَعْجَبَتْكِ أَكْثَر؟', 'wa-ayyu madīnatin aʿjabatki akthar?', 'And which city did you like most?'),
     line(
@@ -311,8 +313,8 @@ const l7: CourseLesson = {
     line('Yusuf', 'سَمِعْتُ عَنْه. كَمْ سَنَةً سافَر؟', 'samiʿtu ʿanh. kam sanatan sāfar?', 'I have heard of him. How many years did he travel?'),
     line(
       'Nadia',
-      'سافَرَ نَحْوَ ثَلاثِينَ عامًا، وَزارَ عَشَراتِ البِلاد.',
-      'sāfara naḥwa thalāthīna ʿāman, wa-zāra ʿasharāti l-bilād.',
+      'سافَرَ نَحْوَ ثَلاثِينَ عامًا، وَزارَ عَشَراتِ البُلْدان.',
+      'sāfara naḥwa thalāthīna ʿāman, wa-zāra ʿasharāti l-buldān.',
       'He traveled for about thirty years and visited dozens of countries.',
     ),
     line('Yusuf', 'وَهَلْ كَتَبَ عَنْ رِحْلاتِه؟', 'wa-hal kataba ʿan riḥlātih?', 'And did he write about his journeys?'),
@@ -355,6 +357,7 @@ const l7: CourseLesson = {
     'كتب|pass',
     'ترجم|pass',
     'يقرأ|pass',
+    'نظمت|pass',
     'الطائرة',
     'فندق',
     'حقيبة',
@@ -373,6 +376,7 @@ const l7: CourseLesson = {
       copy(writtenFez),
       recall(tripTenHours),
       recall(niceHotel),
+      recall(tripOrganized),
     ],
     drag: [
       match(['رحلة', 'الطائرة', 'فندق', 'حقيبة', 'تذكرة']),
@@ -453,9 +457,9 @@ const l8: CourseLesson = {
     ),
     line(
       'Nadia',
-      'نَعَم، المَعْمُولُ مَعْرُوفٌ في العِيدَيْن. وَهُمْ يُشارِكُونَنا في كُلِّ احْتِفال.',
-      'naʿam, al-maʿmūlu maʿrūfun fī l-ʿīdayn. wa-hum yushārikūnanā fī kulli ḥtifāl.',
-      'Yes, maamoul is known at both holidays. And they join us in every celebration.',
+      'نَعَم، المَعْمُولُ مَعْرُوفٌ في العِيدِ وَفي الفِصْح. وَهُمْ يُشارِكُونَنا في كُلِّ احْتِفال.',
+      'naʿam, al-maʿmūlu maʿrūfun fī l-ʿīdi wa-fī l-fiṣḥ. wa-hum yushārikūnanā fī kulli ḥtifāl.',
+      'Yes, maamoul is known at both Eid and Easter. And they join us in every celebration.',
     ),
     line(
       'Yusuf',
@@ -666,7 +670,7 @@ const l9: CourseLesson = {
       match(['جريدة', 'خبر', 'موقع', 'مراسل', 'العنوان']),
       match(['أصبح', 'ليس', 'ما زال', 'مفتوحة']),
       toArabic('My sister became a journalist at a big newspaper.', ['أصبحت', 'أختي', 'صحفية', 'في', 'جريدة', 'كبيرة'], ['أصبح', 'صغيرة']),
-      toEnglish('رَئِيسُ تَحْرِيرِ الجَرِيدَةِ مَشْغُول', ['The', 'editor', 'of', 'the', 'newspaper', 'is', 'busy'], ['reporter', 'open']),
+      toEnglish('رَئِيسُ تَحْرِيرِ الجَرِيدَةِ مَشْغُول', ['The', 'editor', 'in', 'chief', 'of', 'the', 'newspaper', 'is', 'busy'], ['reporter', 'open']),
       toArabic("I don't understand what he says.", ['لا', 'أفهم', 'ما', 'يقول'], ['ماذا', 'قال']),
       toArabic('The news reaches people quickly.', ['يصل', 'الخبر', 'إلى', 'الناس', 'بسرعة'], ['وصل', 'الأخبار']),
       buildWord('موقع', ['ف', 'غ']),
@@ -704,7 +708,7 @@ const l9: CourseLesson = {
 const l10: CourseLesson = {
   id: 'ak2-l10',
   number: 10,
-  title: 'University in a changing world',
+  title: 'University today',
   titleAr: 'الجامعة اليوم',
   goal: 'Talk about applying to university, programs, and studying online, describe with ذو and ذات, use إنّ and its sisters such as لعلّ and ليت, and say what you saw and think with رأى and يرى.',
   dialogue: [
@@ -746,9 +750,9 @@ const l10: CourseLesson = {
     ),
     line(
       'Nadia',
-      'صَحِيح، لٰكِنَّ القاعَةَ ما زالَتْ مُهِمَّة. مَتى تَنْتَهِي دِراسَتُك؟',
-      'ṣaḥīḥ, lākinna l-qāʿata mā zālat muhimma. matā tantahī dirāsatuk?',
-      'True, but the lecture hall still matters. When do your studies end?',
+      'صَحِيح، لٰكِنَّ الحُضُورَ في القاعَةِ ما زالَ مُهِمًّا. مَتى تَنْتَهِي دِراسَتُك؟',
+      'ṣaḥīḥ, lākinna l-ḥuḍūra fī l-qāʿati mā zāla muhimman. matā tantahī dirāsatuk?',
+      'True, but being there in the lecture hall still matters. When do your studies end?',
     ),
     line(
       'Yusuf',
