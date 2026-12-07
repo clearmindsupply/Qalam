@@ -68,6 +68,7 @@ Version 0.2.0: the full course on a path, New words in every lesson, and a Windo
 - يقلق and تقلق now say whose action they are: "(he, it) worries (someone)" and "(she, it) worries (someone)".
 - A word or sentence said after a check no longer plays over the next item's own word when you move on quickly.
 - A damaged or unexpected saved value no longer leaves Home, Practice, Settings, or Free write blank. Qalam drops that one value and keeps the rest.
+- The writing pad stays in view after a second wrong try, as it already did after the first and after Show answer. In a window 760 px wide or less, the instruction above the pad keeps to two lines while a result shows, so a wider font no longer pushes the pad under the bar.
 
 ## [0.1.0] - 2026-11-23
 

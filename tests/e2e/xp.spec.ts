@@ -162,36 +162,38 @@ for (const [w, h] of [
         await expect(page.locator('.goal-drawer .drawer-burst')).toHaveCount(0);
         // All 8 at 1300 ms: shown, topmost at their centre (pointer events let through for the hit
         // test only), inside the top bar and the window, and clear of the drawer's number.
-        const dots = await page.evaluate(
-          () =>
-            new Promise<{ opacity: number; topmost: boolean; inBar: boolean; right: number; overNum: boolean }[]>((done) => {
-              const open = document.getAnimations().find((a) => (a as CSSAnimation).animationName === 'drawer-open')!;
-              const wait = 1300 - ((document.timeline.currentTime as number) - (open.startTime as number));
-              setTimeout(
-                () => {
-                  const box = (e: Element) => e.getBoundingClientRect();
-                  const top = box(document.querySelector('.runner-top')!);
-                  const num = box(document.querySelector('.goal-drawer .drawer-num')!);
-                  const layer = document.querySelector<HTMLElement>('.drawer-burst')!;
-                  const all = [...layer.querySelectorAll<HTMLElement>('i')];
-                  [layer, ...all].forEach((e) => (e.style.pointerEvents = 'auto'));
-                  const out = all.map((e) => {
-                    const r = box(e);
-                    return {
-                      opacity: Number(getComputedStyle(e).opacity),
-                      topmost: document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === e,
-                      inBar: r.top >= top.top && r.bottom <= top.bottom,
-                      right: r.right,
-                      overNum: r.left < num.right && num.left < r.right && r.top < num.bottom && num.top < r.bottom,
-                    };
-                  });
-                  [layer, ...all].forEach((e) => (e.style.pointerEvents = ''));
-                  done(out);
-                },
-                Math.max(0, wait),
-              );
-            }),
-        );
+        const dots = await page.evaluate(async () => {
+          const open = document.getAnimations().find((a) => (a as CSSAnimation).animationName === 'drawer-open')!;
+          // A pending animation has no start time yet: without this wait the time below goes
+          // negative and the dots are read inside their delay (R-66, FINAL F-1).
+          await open.ready;
+          return new Promise<{ opacity: number; topmost: boolean; inBar: boolean; right: number; overNum: boolean }[]>((done) => {
+            const wait = 1300 - ((document.timeline.currentTime as number) - (open.startTime as number));
+            setTimeout(
+              () => {
+                const box = (e: Element) => e.getBoundingClientRect();
+                const top = box(document.querySelector('.runner-top')!);
+                const num = box(document.querySelector('.goal-drawer .drawer-num')!);
+                const layer = document.querySelector<HTMLElement>('.drawer-burst')!;
+                const all = [...layer.querySelectorAll<HTMLElement>('i')];
+                [layer, ...all].forEach((e) => (e.style.pointerEvents = 'auto'));
+                const out = all.map((e) => {
+                  const r = box(e);
+                  return {
+                    opacity: Number(getComputedStyle(e).opacity),
+                    topmost: document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === e,
+                    inBar: r.top >= top.top && r.bottom <= top.bottom,
+                    right: r.right,
+                    overNum: r.left < num.right && num.left < r.right && r.top < num.bottom && num.top < r.bottom,
+                  };
+                });
+                [layer, ...all].forEach((e) => (e.style.pointerEvents = ''));
+                done(out);
+              },
+              Math.max(0, wait),
+            );
+          });
+        });
         expect(dots).toHaveLength(8);
         for (const d of dots) {
           expect(d.opacity).toBeGreaterThan(0);
@@ -240,6 +242,8 @@ test('F-9: the complete screen XP earned equals the XP added to the stats', asyn
 });
 
 test('F-10: in Keep writing a right first try adds its XP before Continue is pressed', async ({ page }) => {
+  // The Surface's size (R-64): the float is checked where Cal sees it.
+  await page.setViewportSize({ width: 1368, height: 912 });
   await openAt(page, 'keep', 10, {
     'qalam.course.v1': { 'ab-u2': { 'words-1': { best: 10, total: 12, at: '2026-12-01T10:00:00.000Z' } } },
   });
@@ -250,19 +254,36 @@ test('F-10: in Keep writing a right first try adds its XP before Continue is pre
   const text = (await main.getAttribute('data-text'))!;
   const x0 = await dayXp(page);
   const words = text.split(' ');
+  // The session's XP float, every frame from its first until 800 ms on, so the whole 700 ms rise
+  // is read, not only its first frame (TO-21 r2 N-2b).
+  await page.evaluate(() => {
+    const w = window as unknown as { __float: number[][]; __floatDone: boolean };
+    w.__float = [];
+    w.__floatDone = false;
+    const tick = (t: number) => {
+      const f = document.querySelector('.keep-xp .xp-float');
+      if (f) w.__float.push([t, f.getBoundingClientRect().top]);
+      if (!w.__float.length || t - w.__float[0][0] < 800) requestAnimationFrame(tick);
+      else w.__floatDone = true;
+    };
+    requestAnimationFrame(tick);
+  });
   for (const w of words) {
     await writeOnPad(page, c, w);
     await page.getByRole('button', { name: words.length > 1 ? 'Check word' : 'Check', exact: true }).click();
   }
   await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'correct');
-  // IV&V UI F-4: the session's XP float stays in the window, and the goal drawer stops short of the counter.
+  // IV&V UI F-4: the goal drawer stops short of the counter, and the float stays in the window.
   const boxes = await page.evaluate(() => {
     const r = (s: string) => document.querySelector(s)?.getBoundingClientRect() ?? null;
-    return { float: r('.keep-xp .xp-float'), counter: r('.keep-xp'), drawer: r('.goal-drawer') };
+    return { counter: r('.keep-xp'), drawer: r('.goal-drawer') };
   });
-  expect(boxes.float!.top).toBeGreaterThanOrEqual(0);
   expect(boxes.drawer).not.toBeNull();
   expect(boxes.drawer!.left).toBeGreaterThanOrEqual(boxes.counter!.right);
+  await page.waitForFunction(() => (window as unknown as { __floatDone: boolean }).__floatDone);
+  const rise = await page.evaluate(() => (window as unknown as { __float: number[][] }).__float);
+  expect(rise.at(-1)![0] - rise[0][0]).toBeGreaterThanOrEqual(600);
+  expect(Math.min(...rise.map(([, top]) => top))).toBeGreaterThanOrEqual(0);
   // Granted at the check: the stats, the session counter and the result line all have it before Continue.
   await expect.poll(() => dayXp(page)).toBeGreaterThan(x0);
   await expect(page.locator('.keep-xp')).not.toHaveText(/^\+0/);

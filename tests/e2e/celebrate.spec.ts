@@ -249,6 +249,26 @@ async function tapThenEscape(page: Page) {
   await page.keyboard.press('Escape');
 }
 
+/**
+ * The most confetti canvases in any 50 ms sample over `ms`, counted in the page with no retry, so
+ * confetti that would end on its own later still fails the check (TO-21 r2 N-2a).
+ */
+const mostConfetti = (page: Page, ms: number) =>
+  page.evaluate(
+    (span) =>
+      new Promise<number>((done) => {
+        const t0 = performance.now();
+        let most = 0;
+        const read = () => {
+          most = Math.max(most, document.querySelectorAll('canvas.confetti').length);
+          if (performance.now() - t0 >= span) done(most);
+          else setTimeout(read, 50);
+        };
+        read();
+      }),
+    ms,
+  );
+
 /** Walk the queued overlays: each one samples its bursts for 1.3 s, then closes by a tap and Escape. */
 async function walkOverlays(page: Page): Promise<string[]> {
   const seen: string[] = [];
@@ -258,10 +278,10 @@ async function walkOverlays(page: Page): Promise<string[]> {
     const kind = (await page.locator('.celebrate').getAttribute('class'))!.replace(/\b(celebrate|page)\b/g, '').trim();
     const name = (await page.locator('.cel-h').textContent())!;
     seen.push(`${kind}: ${name}`);
-    await page.waitForTimeout(1300);
-    // No confetti from the complete screen falls over an overlay that has none of its own.
-    if (/cel-level|cel-streak(?! is-milestone)/.test(kind) && !/is-milestone/.test(kind))
-      await expect(page.locator('canvas.confetti')).toHaveCount(0);
+    const confetti = await mostConfetti(page, 1300);
+    // No confetti from the complete screen falls over an overlay that has none of its own, at any
+    // sample in those 1.3 s.
+    if (/cel-level|cel-streak(?! is-milestone)/.test(kind) && !/is-milestone/.test(kind)) expect(confetti, name).toBe(0);
     await tapThenEscape(page);
     await expect(page.locator('.cel-h', { hasText: name })).toHaveCount(0);
   }
@@ -299,8 +319,10 @@ test('every overlay kind: no burst piece before its start, and Escape still clos
   await skipToEnd(page);
   // The footer is pressed while the complete screen's confetti is still falling (it starts at 950 ms).
   await page.waitForTimeout(1200);
+  await expect(page.locator('canvas.confetti')).toHaveCount(1);
   await page.locator('.done-foot').getByRole('button', { name: 'Back to lesson' }).click();
-  await expect(page.locator('canvas.confetti')).toHaveCount(0);
+  // The press stops it at once: no canvas in any sample over the next 1.5 s (TO-21 r2 N-2a).
+  expect(await mostConfetti(page, 1500)).toBe(0);
   const second = await walkOverlays(page);
   expect(second).toEqual(['cel-streak: 5 day streak', expect.stringMatching(/^cel-badge look-\w+: Letters/)]);
 

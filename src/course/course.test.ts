@@ -3,6 +3,9 @@ import { speechFor } from '../audio/speech';
 import { splitWords } from '../writing/sentence';
 import type { Exercise } from '../exercises/types';
 import { ALL_LESSONS, findLesson, MODULES, nextAfter, partSet, partsOf } from '.';
+import { MODULE_AK1 } from './alkitaab1';
+import { MODULE_AK2 } from './alkitaab2';
+import { MODULE_AK3 } from './alkitaab3';
 import type { CourseLesson } from './types';
 import { PARTS as ALL_PARTS } from './types';
 
@@ -61,6 +64,26 @@ describe('course vocabulary', () => {
     for (const [key, e] of Object.entries(VOCAB)) {
       expect(e.tr.trim(), key).not.toBe('');
       expect(e.en.trim(), key).not.toBe('');
+    }
+  });
+});
+
+describe('Al-Kitaab Parts One to Three (AC-3, AC-4; R-66, FINAL audit F-2)', () => {
+  it('every lesson in Parts One, Two and Three lists at least 18 words', () => {
+    for (const l of [MODULE_AK1, MODULE_AK2, MODULE_AK3].flatMap((m) => m.lessons)) expect(l.words.length, l.id).toBeGreaterThanOrEqual(18);
+  });
+
+  it('every lesson in Parts Two and Three has at least 6 dialogue lines', () => {
+    for (const l of [MODULE_AK2, MODULE_AK3].flatMap((m) => m.lessons)) expect(l.dialogue.length, l.id).toBeGreaterThanOrEqual(6);
+  });
+
+  it('Parts Two and Three each have exactly 10 lessons, numbered 1 to 10 in order, one per map chapter', () => {
+    for (const m of [MODULE_AK2, MODULE_AK3]) {
+      expect(m.lessons, m.id).toHaveLength(10);
+      expect(
+        m.lessons.map((l) => l.number),
+        m.id,
+      ).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     }
   });
 });
