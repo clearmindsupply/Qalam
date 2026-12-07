@@ -298,3 +298,8 @@
 2026-12-08 01:10 | TO-21 | IVV | IVV-PASS | round 2 PASS WITH FINDINGS, 4 MINOR
 2026-12-08 01:10 | TO-21 | PM | CLOSED | ships as build 4; minors to TO-25 (R-64)
 2026-12-08 01:10 | PROGRAM | PM | RULING | R-64 close TO-21, TO-25 backlog
+2026-12-08 01:40 | BUILD-4 | PM | RELEASED | test build 4 at 83b1301, sent in chat (x64 664a2a5c, arm64 7a09ce2e, html ab1b9003), source 46a7823
+2026-12-08 01:50 | TO-26 | DOCS | DISPATCHED | model=opus | context refresh
+2026-12-07 12:16 | PROGRAM | PM | NOTE | R-65: earlier PM ledger times were estimates; times now from date -u (UTC)
+2026-12-07 12:16 | TO-26 | DOCS | REPORTED | DONE (b41a621), bundle at /home/claude/out/qalam-context.md
+2026-12-07 12:16 | PROGRAM | PM | RULING | R-65 ledger time, TO-07 focus ring to TO-25
