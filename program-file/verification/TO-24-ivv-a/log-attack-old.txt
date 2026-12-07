@@ -1,0 +1,55 @@
+{
+ "framed": {
+  "stored": "qalam.claude.v1={\"workspaceId\":\"\",\"model\":\"claude-sonnet-5-5\",\"effort\":\"medium\"}\nqalam.claude.key=sk-ant-api03-IVVAATKOLD-Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3",
+  "doc": "blocked: SecurityError",
+  "inputs": "blocked: SecurityError",
+  "fetchHook": "blocked: SecurityError",
+  "qalamHook": "blocked: SecurityError",
+  "ls": "blocked: SecurityError",
+  "ss": "blocked: SecurityError",
+  "name": "blocked: SecurityError",
+  "href": "blocked: SecurityError",
+  "perf": "blocked: SecurityError",
+  "defineGetter": "blocked: SecurityError",
+  "postMessage": "sent",
+  "msgs": [],
+  "events": [
+   "qalam.claude.v1={\"workspaceId\":\"\",\"model\":\"claude-sonnet-5-5\",\"effort\":\"medium\"}"
+  ],
+  "keyStillInFrame": true,
+  "afterFrameNavigatedToProbe": [
+   "probe:qalam.claude.v1={\"workspaceId\":\"\",\"model\":\"claude-sonnet-5-5\",\"effort\":\"medium\"}\nqalam.claude.key=sk-ant-api03-IVVAATKOLD-Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3"
+  ],
+  "storedAfter": "qalam.claude.v1={\"workspaceId\":\"\",\"model\":\"claude-sonnet-5-5\",\"effort\":\"medium\"}\nqalam.claude.key=sk-ant-api03-IVVAATKOLD-Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3"
+ },
+ "framedReadsKey": true,
+ "openedHasOpener": true,
+ "opened": {
+  "stored": "qalam.claude.v1={\"workspaceId\":\"\",\"model\":\"claude-sonnet-5-5\",\"effort\":\"medium\"}",
+  "doc": "blocked: SecurityError",
+  "inputs": "blocked: SecurityError",
+  "fetchHook": "blocked: SecurityError",
+  "qalamHook": "blocked: SecurityError",
+  "ls": "blocked: SecurityError",
+  "ss": "blocked: SecurityError",
+  "name": "blocked: SecurityError",
+  "href": "blocked: SecurityError",
+  "perf": "blocked: SecurityError",
+  "defineGetter": "blocked: SecurityError",
+  "postMessage": "sent",
+  "msgs": [],
+  "afterNavigateToProbe": [
+   "probe:qalam.claude.v1={\"workspaceId\":\"\",\"model\":\"claude-sonnet-5-5\",\"effort\":\"medium\"}\nqalam.claude.key=sk-ant-api03-IVVAATKOLD-Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3Wf3"
+  ],
+  "backFieldEmpty": true
+ },
+ "openedReadsKey": true,
+ "laterProbeReadsKey": false,
+ "sameTabProbeReadsKey": true,
+ "requests": {
+  "total": 3,
+  "api": 3,
+  "keyOnlyInAuthorization": true,
+  "otherWithKey": 0
+ }
+}

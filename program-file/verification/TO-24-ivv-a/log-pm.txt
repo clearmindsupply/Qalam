@@ -1,0 +1,24 @@
+## file:// (as Qalam runs)
+  PasswordManager::DidNavigateMainFrame: false
+  Message:  PasswordAutofillAgent::SendPasswordForms
+  Security origin:
+  Message:  Security origin cannot access password manager
+  key in the log page text: false
+## http://127.0.0.1 (control)
+  PasswordManager::DidNavigateMainFrame: false
+  Message:  PasswordAutofillAgent::SendPasswordForms
+  Security origin:  http://127.0.0.1:40825/
+  Message:  PasswordManager::CreatePendingLoginManagers
+  Message:  PasswordManager::OnPasswordFormsRendered
+  Message:  PasswordManager::IsAutomaticSavePromptAvailable
+  Message:  No provisional save manager
+  IsPasswordManagementEnabledForCurrentPage: true
+  Message:  FormFetcherImpl::Fetch
+  Message:  FormFetcherImpl::OnGetPasswordStoreResults
+  Message:  PasswordManager::ProvisionallySaveForm
+  Message:  PasswordManager::OnDynamicFormSubmission
+  Message:  PasswordManager::AskUserOrSavePassword
+  Message:  Decision: ASK the user
+  Message:  Show password prompt
+  key in the log page text: false
+Login Data rows: 0

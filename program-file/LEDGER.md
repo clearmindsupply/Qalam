@@ -251,3 +251,35 @@
 2026-12-07 11:45 | PROGRAM | PM | NOTE | server restart stopped TO-21, TO-22 IVV, TO-23 IVV (auto-resumed) and TO-19 second IVV (resumed by PM)
 2026-12-07 12:00 | TO-22 | IVV | IVV-PASS | PASS WITH FINDINGS, 3 MINOR, round 1
 2026-12-07 12:00 | TO-22 | PM | CLOSED | F-1 to TO-21, F-2 and F-3 done by PM (R-53)
+2026-12-07 12:40 | TO-19 | IVV | IVV-FAIL | second independent IV&V: F-1 MAJOR (disk copy after OS end-session or crash), F-2 to F-6 MINOR
+2026-12-07 12:40 | TO-19 | PM | CLOSED | code verified twice; key storage re-scoped by R-54 to TO-24
+2026-12-07 12:40 | PROGRAM | PM | RULING | R-54 memory-only key
+2026-12-07 12:45 | TO-24 | SECURITY | DISPATCHED | model=opus | brief=task-orders/TO-24.md
+2026-12-07 13:05 | TO-23 | IVV | IVV-FAIL | round 1, 4 MAJOR (sentence retry rule, recall template, 390 px burst overflow, match retries), 8 MINOR
+2026-12-07 13:05 | PROGRAM | PM | RULING | R-55 match exception, sentence-level XP, letter names map
+2026-12-07 13:05 | TO-23 | DESIGN | FIX-ROUND 1 | resumed seat
+2026-12-07 13:45 | TO-23 | DESIGN | REPORTED | fix round 1 DONE (addendum v2, 38 screenshots)
+2026-12-07 13:45 | PROGRAM | PM | RULING | R-56 F-3 burst and narrow complete row
+2026-12-07 13:45 | TO-23 | IVV | DISPATCHED | round 2, scoped
+2026-12-07 14:30 | TO-21 | ENGINEERING | REPORTED | PARTIAL: base spec built (14cee51..e4a14ca), addendum waiting on TO-23 IV&V
+2026-12-07 14:30 | TO-24 | SECURITY | REPORTED | DONE (fb049bc, 7f1b83f)
+2026-12-07 14:30 | PROGRAM | PM | RULING | R-57 TO-21 departures
+2026-12-07 14:30 | TO-24 | IVV | DISPATCHED | first and second independent, in parallel
+2026-12-07 15:20 | TO-23 | IVV | IVV-PASS | round 2 PASS WITH FINDINGS, 3 MINOR
+2026-12-07 15:20 | TO-23 | PM | CLOSED | N-1 to N-3 into TO-21 by R-58
+2026-12-07 15:20 | PROGRAM | PM | RULING | R-58 TO-23 close, TO-24 concerns
+2026-12-07 15:20 | TO-21 | ENGINEERING | RESUMED | build the TO-23 addendum v2
+2026-12-07 16:30 | TO-24 | IVV | IVV-PASS | B: PASS WITH FINDINGS, 2 MINOR
+2026-12-07 16:30 | TO-24 | IVV | IVV-FAIL | A: 2 MAJOR wording, 2 MINOR
+2026-12-07 16:30 | PROGRAM | PM | RULING | R-59 old-key commit window, fix text
+2026-12-07 16:30 | TO-24 | SECURITY | FIX-ROUND 1 | resumed seat
+2026-12-07 17:00 | TO-24 | SECURITY | REPORTED | fix round 1 DONE (728fa22, 9ba334a)
+2026-12-07 17:00 | TO-24 | IVV | DISPATCHED | round 2, scoped
+2026-12-07 17:00 | TO-21 | PM | AMEND | key seeding constraint per R-54
+2026-12-07 18:00 | TO-24 | IVV | IVV-FAIL | round 2, N-1 MAJOR (workspace guard only checks the start)
+2026-12-07 18:00 | PROGRAM | PM | RULING | R-60 includes guard
+2026-12-07 18:00 | TO-24 | SECURITY | FIX-ROUND 2 | resumed seat
+2026-12-07 18:40 | TO-24 | SECURITY | REPORTED | fix round 2 DONE (083ce0e)
+2026-12-07 18:40 | TO-24 | IVV | DISPATCHED | round 3, scoped to N-1
+2026-12-07 19:10 | TO-24 | IVV | IVV-PASS | round 3 PASS (A lineage); B passed with findings, both fixed and re-verified
+2026-12-07 19:10 | TO-24 | PM | CLOSED | memory-only key verified by two independent checks

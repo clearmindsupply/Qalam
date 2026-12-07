@@ -1,0 +1,53 @@
+{
+ "framed": {
+  "stored": "",
+  "doc": "blocked: SecurityError",
+  "inputs": "blocked: SecurityError",
+  "fetchHook": "blocked: SecurityError",
+  "qalamHook": "blocked: SecurityError",
+  "ls": "blocked: SecurityError",
+  "ss": "blocked: SecurityError",
+  "name": "blocked: SecurityError",
+  "href": "blocked: SecurityError",
+  "perf": "blocked: SecurityError",
+  "defineGetter": "blocked: SecurityError",
+  "postMessage": "sent",
+  "msgs": [],
+  "events": [],
+  "keyStillInFrame": true,
+  "afterFrameNavigatedToProbe": [
+   "probe:"
+  ],
+  "storedAfter": ""
+ },
+ "framedReadsKey": false,
+ "openedHasOpener": true,
+ "opened": {
+  "stored": "",
+  "doc": "blocked: SecurityError",
+  "inputs": "blocked: SecurityError",
+  "fetchHook": "blocked: SecurityError",
+  "qalamHook": "blocked: SecurityError",
+  "ls": "blocked: SecurityError",
+  "ss": "blocked: SecurityError",
+  "name": "blocked: SecurityError",
+  "href": "blocked: SecurityError",
+  "perf": "blocked: SecurityError",
+  "defineGetter": "blocked: SecurityError",
+  "postMessage": "sent",
+  "msgs": [],
+  "afterNavigateToProbe": [
+   "probe:"
+  ],
+  "backFieldEmpty": true
+ },
+ "openedReadsKey": false,
+ "laterProbeReadsKey": false,
+ "sameTabProbeReadsKey": false,
+ "requests": {
+  "total": 3,
+  "api": 3,
+  "keyOnlyInAuthorization": true,
+  "otherWithKey": 0
+ }
+}

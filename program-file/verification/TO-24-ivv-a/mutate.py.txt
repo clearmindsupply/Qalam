@@ -1,0 +1,16 @@
+import sys
+p='/tmp/ivva/mut/src/ai/claude.ts'
+s=open('/tmp/ivva/claude.ts.orig').read()
+m=sys.argv[1]
+muts={
+ 'persist-session': ("    localStorage.setItem(CFG_KEY, JSON.stringify(optionsOf(cfg)));\n  } catch {", "    localStorage.setItem(CFG_KEY, JSON.stringify(optionsOf(cfg)));\n    sessionStorage.setItem(OLD_KEY, cfg.apiKey);\n  } catch {"),
+ 'update-always-session': ("  if (!sameOptions(before, cfg)) persist();", "  if (!sameOptions(before, cfg)) persist();\n  try { sessionStorage.setItem('qalam.k', cfg.apiKey); } catch { /* */ }"),
+ 'read-session': ("  return { ...options, apiKey: '' };", "  return { ...options, apiKey: sessionStorage.getItem(OLD_KEY) ?? '' };"),
+ 'no-session-delete': ("    sessionStorage.removeItem(OLD_KEY);", "    void 0;"),
+ 'no-local-delete': ("    localStorage.removeItem(OLD_KEY);", "    void 0;"),
+ 'keep-apikey-v1': ("  const clean = JSON.stringify(options);", "  const clean = JSON.stringify(isObj(parsed) && typeof parsed.apiKey === 'string' ? { ...options, apiKey: parsed.apiKey } : options);"),
+ 'key-in-local-v1': ("    localStorage.setItem(CFG_KEY, JSON.stringify(optionsOf(cfg)));\n  } catch {", "    localStorage.setItem(CFG_KEY, JSON.stringify({ ...optionsOf(cfg), apiKey: cfg.apiKey }));\n  } catch {"),
+}
+a,b=muts[m]
+assert a in s, m
+open(p,'w').write(s.replace(a,b))

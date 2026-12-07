@@ -1,0 +1,16 @@
+# IV&V r2: apply one named mutation to the scratch copy. Usage: python3 -I mutate.py <name> <root>
+import sys
+name, root = sys.argv[1], sys.argv[2]
+M = {
+  'M1-no-guard-on-load': ('src/ai/claude.ts', " && !looksLikeKey(v.workspaceId))", ")"),
+  'M2-no-trim': ('src/ai/claude.ts', "v.trim().startsWith('sk-ant-')", "v.startsWith('sk-ant-')"),
+  'M3-settings-stores-anyway': ('src/screens/Settings.tsx', "if (!keyHere) updateClaude({ workspaceId: e.target.value });", "updateClaude({ workspaceId: e.target.value });"),
+  'M4-no-alert': ('src/screens/Settings.tsx', "setKeyInWorkspace(keyHere);", "setKeyInWorkspace(false);"),
+  'FIX-includes': ('src/ai/claude.ts', "v.trim().startsWith('sk-ant-')", "v.includes('sk-ant-')"),
+}
+f, a, b = M[name]
+p = f"{root}/{f}"
+s = open(p).read()
+assert s.count(a) == 1, (name, s.count(a))
+open(p, 'w').write(s.replace(a, b))
+print('applied', name)

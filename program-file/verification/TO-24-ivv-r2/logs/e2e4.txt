@@ -1,0 +1,24 @@
+
+Running 18 tests using 1 worker
+
+  ✓   1 [chromium] › tests/e2e/compose.spec.ts:40:1 › without a key: write, compare with the lesson, mark each sentence, and the part is done (11.1s)
+  ✓   2 [chromium] › tests/e2e/compose.spec.ts:100:1 › the last part leads to the next lesson, and Write again starts a fresh page (14.2s)
+  ✓   3 [chromium] › tests/e2e/compose.spec.ts:172:1 › with a key: Claude reads the page with the free-write request, then the learner compares and finishes (11.3s)
+  ✓   4 [chromium] › tests/e2e/freewrite.spec.ts:75:1 › without a key, free write asks for one (1.8s)
+  ✓   5 [chromium] › tests/e2e/freewrite.spec.ts:81:1 › a check sends a well-formed request and shows the review on the page (26.7s)
+  ✓   6 [chromium] › tests/e2e/freewrite.spec.ts:138:1 › a rejected key and a busy API show plain messages (11.3s)
+  ✓   7 [chromium] › tests/e2e/storage.spec.ts:68:1 › the key is kept in memory only: no storage holds it, app routes keep it, and a reload drops it (4.9s)
+  ✓   8 [chromium] › tests/e2e/storage.spec.ts:145:1 › leaving Qalam and coming back, by a new open or by back, does not bring the key back (2.8s)
+  ✓   9 [chromium] › tests/e2e/storage.spec.ts:165:1 › a page that frames Qalam cannot read the key typed into it (2.1s)
+  ✓  10 [chromium] › tests/e2e/storage.spec.ts:196:1 › a key an earlier version saved is deleted on load, from either store (2.3s)
+  ✓  11 [chromium] › tests/e2e/storage.spec.ts:266:3 › no screen goes blank over hostile storage: wrong types (10.2s)
+  ✓  12 [chromium] › tests/e2e/storage.spec.ts:266:3 › no screen goes blank over hostile storage: unreadable JSON (12.9s)
+  ✓  13 [chromium] › tests/e2e/words.spec.ts:67:1 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done (3.2m)
+  ✓  14 [chromium] › tests/e2e/words.spec.ts:195:1 › a choose item works from the keyboard: number keys pick, Enter checks, Enter continues (1.5s)
+  ✓  15 [chromium] › tests/e2e/words.spec.ts:218:1 › a hearing item plays its word, and with no Arabic voice it asks by meaning instead (4.1s)
+  ✓  16 [chromium] › tests/e2e/words.spec.ts:256:1 › the Word quiz drill runs a round of choose items (2.1s)
+  ✓  17 [chromium] › tests/e2e/words.spec.ts:288:1 › Settings shows the version and the source fingerprint (652ms)
+  ✓  18 [chromium] › tests/e2e/words.spec.ts:295:1 › progress saves to a file and loads back, and the Claude key is never in the file (1.8s)
+
+  18 passed (5.3m)
+e2e exit 0

@@ -1,10 +1,12 @@
-# MER-02 gamify addendum v1: wrong-answer explanation and retry, XP pop and goal bar, more celebrations
+# MER-02 gamify addendum v2: wrong-answer explanation and retry, XP pop and goal bar, more celebrations
 
-Seat DESIGN. Program PATH. Task order TO-23. Rulings R-51 (Cal's request, verbatim there), R-35 (IP rule), R-43 (TO-20 findings are build requirements).
+Seat DESIGN. Program PATH. Task order TO-23, fix round 1. Rulings R-51 (Cal's request, verbatim there), R-35 (IP rule), R-43 (TO-20 findings are build requirements), R-52 (the TO-23 concerns, accepted), R-55 (TO-23 IV&V round 1: sentence items, match, letter names, every other finding as its record says).
+
+v2 changes, from `verification/TO-23-ivv.md` and R-55: sentence-level rule for word-by-word items with its state machine and RT-13, RT-14 (F-1); template routing on `ex.reveal` (F-2); the goal-crossing burst moved out of the drawer's clip and fanned away from the edge, measured every 50 ms at 360, 390 and 1440 px (F-3); match as the one retry exception, RT-16 (F-4); RT-15 for the no-API rule (F-5); missing-field fallbacks (F-6); a tighter result state at 760 px and under so a sentence word keeps 240 px of pad (F-7); template details (F-8); the session XP tally (F-9); Keep writing grants at Check (F-10); the added letter names in a map only explain.ts reads (F-11); `unitLabelOf` and the margin colour named as it exists (F-12).
 
 Purpose. Extends `baseline/MER-02-gamify.md` (not edited) so TO-21 can build three things Cal asked for without guessing: (a) when an answer is wrong, an explanation built from course data and one retry that earns nothing; (b) a "+N XP" pop at the right answer and a daily goal bar that slides out of the stats bar, fills and tucks back; (c) more celebrations for streaks and other accomplishments. Where this addendum and MER-02 differ, this addendum wins for the items listed in section 0.2; everything else in MER-02 stands.
 
-Inputs read. MER-02-gamify.md (all sections), its IV&V record `verification/TO-20-ivv.md` (F1 to F13), DECISIONS.md (R-35, R-36, R-43, R-51), CLAUDE.md, the TO-20 prototype, and the TO-21 worktree source (read only; at 29bbfb6 when this order started, then at 70d8cc6 with step 4 in its working tree, for the names TO-21 has already given `grantXp`, `rewardAnswer`, `GrantResult`, `StatsBar` and the celebration queue): `exercises/Runner.tsx`, `run.ts`, `ui.tsx` (CheckBar), `ChooseExercise.tsx`, `WritingExercise.tsx`, `WordBank.tsx`, `MatchPairs.tsx`, `LetterBuilder.tsx`, `IntroCard.tsx`, `types.ts`; `writing/scorer.ts` (ScoreResult, hints, `verdictFor`); `script/arabic.ts`, `arabicNames.ts`, `types.ts`; `course/build.ts`, `words.ts` (`chooseOf`, `distractors`, `copyOf`, `recallOf`), `letters.ts` (`LETTER_SOUNDS`, `describe`), `drills.ts` (`asMode`), `review.ts`, `vocab.ts`, `index.ts` (`partsOf`), `types.ts` (PARTS). The live app (dist at 29bbfb6) was screenshotted at 1440 and 390 px in a choose and a pen wrong state to measure today's layout.
+Inputs read. `verification/TO-23-ivv.md` (round 1, F-1 to F-12), R-52, R-55; MER-02-gamify.md (all sections), its IV&V record `verification/TO-20-ivv.md` (F1 to F13), DECISIONS.md (R-35, R-36, R-43, R-51), CLAUDE.md, the TO-20 prototype, and the TO-21 worktree source (read only; at 29bbfb6 when this order started, then at 70d8cc6 with step 4 in its working tree, for the names TO-21 has already given `grantXp`, `rewardAnswer`, `GrantResult`, `StatsBar` and the celebration queue): `exercises/Runner.tsx`, `run.ts`, `ui.tsx` (CheckBar), `ChooseExercise.tsx`, `WritingExercise.tsx`, `WordBank.tsx`, `MatchPairs.tsx`, `LetterBuilder.tsx`, `IntroCard.tsx`, `types.ts`; `writing/scorer.ts` (ScoreResult, hints, `verdictFor`); `script/arabic.ts`, `arabicNames.ts`, `types.ts`; `course/build.ts`, `words.ts` (`chooseOf`, `distractors`, `copyOf`, `recallOf`), `letters.ts` (`LETTER_SOUNDS`, `describe`), `drills.ts` (`asMode`), `review.ts`, `vocab.ts`, `index.ts` (`partsOf`), `types.ts` (PARTS). The live app (dist at 29bbfb6) was screenshotted at 1440 and 390 px in a choose and a pen wrong state to measure today's layout.
 
 Limits. The scorer has no per-letter or join location inside a word: it flags a look-alike letter only for single letters (`confusedWith`), and for words it reports the dot count, dot placement, stroke direction, stroke order and missing or wandering shape, plus red marks on the pad. TO-21 may not change the scorer (its order, section 4), so a pen explanation names letters only through those flags and through a dot map built from ScriptConfig data (3.6). The prototype mocks pen ink with the Naskh face, not a real stroke recording. Segoe UI Variable is not on the build host (body text falls back to the Linux face; Nunito and Naskh are the real bundled files). No screen reader was run. Timings are design values, not user-tested.
 
@@ -18,20 +20,21 @@ Prototype and screenshots: `baseline/img/TO-23/prototype.html` (a copy of the TO
 |---|---|---|
 | Explanation source | Built only from course data: VOCAB (`voc`, `tr`, `en`), ScriptConfig letter data, `LETTER_SOUNDS`, the item's own fields, and the scorer's `ScoreResult`. Never the Claude API. | R-51. |
 | Where it shows | Inside the CheckBar's wrong state, as a "correction slip": a white corner of the exercise book with its red margin on the right. | One place for every kind; the bar already owns right and wrong; the slip keeps Qalam's notebook motif. |
-| Immediate retries | One per appearance of an item (`RETRY_LIMIT = 1`). After it is used and missed: Show answer and Continue. | TO-23 3a. |
+| Immediate retries | One per appearance of an item (`RETRY_LIMIT = 1`). After it is used and missed: Show answer and Continue. A word-by-word item has one per word. Match is the one exception (below). | TO-23 3a, R-52, R-55. |
+| Word-by-word items | Decided once, at sentence level, when the last word is set: first-try right, XP and combo only if every word passed its first check. A word's own retry never grants XP. `onAnswer` fires once, at that point. | R-55 (F-1). |
 | What a retry earns | Nothing: no XP, no combo, never first-try right. The item's first answer is what Runner, review and XP see, exactly as today. | R-51. |
 | Retry order | A choose item's four options come back rotated by one place, so the right answer moves. Tiles and letters reshuffle. The pen pad clears. | The retry asks the learner to find the answer again, not to tap the same spot. |
-| XP timing | XP is granted at the first answer's check (new `onAnswer`), not at Continue. | The pop and the goal bar must show the grant at the moment of the right answer. |
+| XP timing | XP is granted at the first answer's check (new `onAnswer`), not at Continue, in lessons and in Keep writing. | The pop and the goal bar must show the grant at the moment of the right answer (R-52, F-10). |
 | XP pop | The Keep writing float pill (MER-02 6.3) reused at the right answer, with the combo chip beside it. | One XP language across the app. |
 | Goal bar | The goal pill itself grows over the lesson bar, fills, and tucks back. No new toast. | The learner learns where the goal lives. |
 | Combo in lessons | Visual only, from 3 in a row; no new XP. A burst on multiples of 5. | MER-02 keeps combo XP for Keep writing; this adds no XP rule. |
 | New overlay | One: Unit complete. Every other new moment reuses a MER-02 overlay or screen and adds a layer. | Fewer moving parts for TO-21. |
 | Sound | Silent. No new sounds; the existing `sfx('good' / 'bad')` still plays on every check, the retry included. | MER-02 decision, R-35. |
-| Match scoring | A match item is first-try right only with no mistakes. | R-51: in match every mistake is followed by a retry, and a retry cannot count as first-try right. |
+| Match | The one exception to the retry count: matching goes on after a mistake, with no forced stop. The first mistake makes the match a miss (0 XP, back once at the end, into review). From the second mistake Show answer is offered beside the board. | R-55 (F-4). |
 
 ### 0.2 Changes to MER-02 (this addendum wins)
 
-1. 3.5 Grants: App grants XP in the new Runner callback `onAnswer(ex, ok)` (section 4.1), not in `onResult`. `onResult` keeps recording review only. Totals are unchanged: the same first appearances, the same first answers. In the TO-21 worktree (read at 70d8cc6 and its working tree) this is App's `answered` calling `rewardAnswer` (course/rewards.ts) from `onResult`; it moves to `onAnswer`.
+1. 3.5 Grants: App grants XP in the new Runner callback `onAnswer(ex, ok)` (section 4.1), not in `onResult`. `onResult` keeps recording review only. Totals are unchanged: the same first appearances, the same first answers. In the TO-21 worktree (read at 70d8cc6 and its working tree) this is App's `answered` calling `rewardAnswer` (course/rewards.ts) from `onResult`; it moves to `onAnswer`. Keep writing does the same: KeepRunner grants at the first answer's check, not in its `onDone` (F-10).
 2. 5.0 Queue order becomes streak, unit, level, badges (section 5.0).
 3. 5.2 Module badges with the saffron look (Letters and sounds, First conversations, Part One) also get rays (F9 form) and confetti.
 4. 5.4 Streak extended gains a milestone form on 3, 7, 14, 30, 100, 365 days and every 365 after (section 5.2).
@@ -39,14 +42,15 @@ Prototype and screenshots: `baseline/img/TO-23/prototype.html` (a copy of the TO
 6. 4.3 Unlock sentences use the singular at a value of 1 (section 7, copy fixes).
 7. 7.3 CheckBar gains the explain variant and the Show answer action (section 3.9). Its live region changes (section 3.10).
 8. 6.3 Keep writing's combo chip gains the burst (section 4.3) and its stats bar the goal drawer at 761 px and up.
-9. Today's sentence restart (WritingExercise `restart`, the Try again on a finished sentence with filled-in words) is removed: each word has its own retry (section 3.7).
+9. Today's sentence restart (WritingExercise `restart`, the Try again on a finished sentence with filled-in words) is removed: each word has its own retry (section 3.7, R-52).
+10. Runner's session XP tally (the complete screen's "XP earned" tile) adds what `onAnswer` returns instead of what `onResult` returns (F-9).
 
 ## 1. Design plan and review
 
 Frontend-design method: plan, review against the brief, build, critique.
 
 Plan.
-- Colour: MER-02's palette and tokens only. One new use, no new hue: the slip's margin is `--margin-line` (red pen at 32 percent), as on the notebook page. Markers are nuqta rhombi in green (the answer), red (your answer) and an ink-2 outline (why).
+- Colour: MER-02's palette and tokens only. One new use, no new hue: the slip's margin is the `.page::after` red at 32 percent (`rgba(192, 57, 43, .32)`), as on the notebook page. Markers are nuqta rhombi in green (the answer), red (your answer) and an ink-2 outline (why).
 - Type: Qalam Rounded 800 for slip labels, titles, pill and drawer numbers; Segoe UI Variable for slip sentences; Qalam Naskh 700 for every Arabic run, larger for the answer than for your answer.
 - Layout: the explanation is a slip tucked into the bottom bar, three labelled rows at most (Answer, You chose or You built, Why), actions to its right at 1440 and under it at 390. Scoring feedback stays out of the work area: the XP pop sits on the corner of the right answer (or above the pad), and the goal bar lives in the top bar.
 - Principles: (1) correct like a teacher: say what it is, say what yours is, never mark the learner; (2) the retry is a fresh look, not a replay; (3) nothing covers the pad or the bar; (4) every new effect is a Qalam material: nuqta, ink drop, saffron brush, stamped seal, Arabic letters.
@@ -62,17 +66,17 @@ Review against the default. The default build is a red bottom sheet reading "Cor
 
 Behaviour that does not exist today. Each names the file that changes or is added. TO-21 builds these at its steps 4 and 5.
 
-- H1 Tries. New `src/exercises/tries.ts`: the pure per-appearance state machine of section 3.3. Every graded exercise component uses it.
+- H1 Tries. New `src/exercises/tries.ts`: the pure per-appearance state machine of section 3.3, the sentence-level machine for word-by-word items and the match rule (3.3). Every graded exercise component uses it.
 - H2 Explanations. New `src/exercises/explain.ts` (pure: `explain(ex, given, script)` returns the rows of section 3.5; `tileDiff`, `letterDiff`, `firstLetterDiff`, `dotMap`, `ordinal`) and `src/exercises/ExplainSlip.tsx` (renders the rows, section 3.9).
 - H3 Course data on items. `types.ts` and the builders gain VOCAB keys (section 3.4): `ChooseExercise.options[i].key` (`words.ts chooseOf`), `WordBankExercise.tiles[i].key` (`build.ts toArabic`), `BuildExercise.key` and `tr` (`build.ts buildWord`), `WriteExercise.keys` and `answers[i].keys` (`build.ts` trace, copy, recall, dictate, respond; `words.ts copyOf`, `recallOf`); `drills.ts asMode` carries `keys` and `answers[i].keys` in its `base`. `itemKey` (review) is unchanged, so stored review entries still match.
-- H4 Letter data. `ScriptConfig` gains `letterDots: Record<string, [number, 'above' | 'below']>` (section 3.6), set in `script/arabic.ts`. `script/arabicNames.ts` gains names for ة ى ء أ إ آ ؤ ئ (section 3.6). The scorer is not changed.
+- H4 Letter data. `ScriptConfig` gains `letterDots: Record<string, [number, 'above' | 'below']>` (section 3.6), set in `script/arabic.ts`. The names for ة ى ء أ إ آ ؤ ئ live in `EXPLAIN_LETTER_NAMES`, a map inside `explain.ts` that only explain.ts reads (R-55, F-11); `ARABIC_LETTER_NAMES` is not changed, so `describe()`, the alphabet prompts and the practice prompts stay word for word as they are. The scorer is not changed.
 - H5 CheckBar. `ui.tsx` CheckBar gains `explain?: ReactNode`, `onShowAnswer?: () => void`, `liveText: string` and the action layouts of section 3.7; the class `is-explain`; the live region of section 3.10; Enter on a focused non-primary bar button activates that button.
 - H6 Exercise components. `ChooseExercise.tsx`, `WordBank.tsx`, `MatchPairs.tsx`, `LetterBuilder.tsx`, `WritingExercise.tsx` adopt H1 and H2, the retry banner, Show answer, focus rules and the XP pop. Two fixes ride along: LetterBuilder today reports its last result (a build fixed by Try again counts as first-try right and gets review credit); it must report the first. MatchPairs today reports right whatever the mistakes; it reports `mistakes === 0`.
-- H7 Runner. `Runner.tsx` gains the `onAnswer` prop, the combo count, the reward hand-down to the exercise, and opens the goal drawer (section 4). `run.ts` is unchanged.
+- H7 Runner. `Runner.tsx` gains the `onAnswer` prop, the combo count, the reward hand-down to the exercise, and opens the goal drawer (section 4). Runner adds `reward.xp` from `onAnswer` to `session.xp` (today it adds what `onResult` returns, Runner.tsx:85-86), so the complete screen's "XP earned" tile equals the XP added to `qalam.stats.v1` (F-9). `run.ts` is unchanged.
 - H8 XP pop. New `src/exercises/XpPop.tsx` (section 4.2).
 - H9 Goal drawer. `StatsBar.tsx` (MER-02 G6) takes `drawer?: { before: number; after: number; goal: number; at: number }` (`at` is the grant's time, so a second grant re-opens or extends it) and its compact goal pill renders the drawer (section 4.4). Runner and KeepRunner set it from the grant.
 - H10 App. `App.tsx` moves the XP grant to `onAnswer` (0.2 item 1); `course/rewards.ts rewardAnswer` returns `{ xp, grant: GrantResult }` as `rewardCompose` already does. After `recordPart`, App queues the unit moment (section 5.3) through `course/celebrations.ts` as `{ kind: 'moment', id: 'unit:' + lessonId }`, the addendum slot TO-21 already ranks between streak and level.
-- H11 Celebrations. `Celebrate.tsx` gains the unit overlay, the streak milestone form, the module rays and confetti, the alphabet wreath; `CompleteScreen.tsx` gains the goal-check burst and the perfect mark; `KeepRunner.tsx` gains the combo burst and the drawer (section 5).
+- H11 Celebrations. `Celebrate.tsx` gains the unit overlay, the streak milestone form, the module rays and confetti, the alphabet wreath; `CompleteScreen.tsx` gains the goal-check burst and the perfect mark; `KeepRunner.tsx` gains the combo burst and the drawer, and grants XP at the first answer's check instead of in `onDone` (KeepRunner.tsx:137), so its drawer opens at time 0 of 4.4 (F-10).
 - H12 Copy. Every string in section 7, exactly.
 - H13 Tests. Section 8.
 
@@ -94,6 +98,8 @@ An appearance is one time an item is on screen: its first time in a set, or its 
 
 A Skip before any answer moves on as today (reported as a miss, re-queued); it shows no slip.
 
+A word-by-word item (a `write` item of two or more words, 885 of the course's 2761 pen items) runs these states once per word, and the item as a whole is decided only when its last word is set (R-55, section 3.3). A match item does not use W1, R, RR or W2: it stays on the board (section 3.7, R-55).
+
 ### 3.2 Retry rules (R-51), each a unit-testable statement
 
 | Id | Statement | How to test |
@@ -103,13 +109,17 @@ A Skip before any answer moves on as today (reported as a miss, re-queued); it s
 | RT-3 | A retry never counts as first-try right: `reported(t)` is the first answer's result, so a miss then a right retry reports false. | `tries.test.ts` |
 | RT-4 | The later re-queue is unchanged: for a set [a, b], `advance(startRun([a, b]), reported(missThenRightRetry))` deep-equals `advance(startRun([a, b]), false)`: queue [a, b, a (retry)], `report` true. `run.ts` has no new code. | `run.test.ts` |
 | RT-5 | Review is unchanged: `recordResult(ex, reported(missThenRightRetry))` writes the same entry as `recordResult(ex, false)` (misses + 1, step 1, due now). | `review.test.ts` |
-| RT-6 | `onAnswer` fires exactly once per first appearance of a graded item, with the first answer; never for the retry and never for a re-queued appearance. If an item ends (Skip, Continue) without a check, Runner calls `onAnswer(ex, false)` before `onResult`. | Runner component test or e2e spy |
+| RT-6 | `onAnswer` fires exactly once per first appearance of a graded item, with the first answer; never for the retry and never for a re-queued appearance. For a word-by-word item the first answer is the sentence-level result (RT-13), and it fires when the last word is set; for match, when the board is complete. If an item ends (Skip, Continue) without a first answer, Runner calls `onAnswer(ex, false)` before `onResult`. | Runner component test or e2e spy |
 | RT-7 | A re-queued appearance also gets one immediate retry, and earns nothing either way (MER-02: first try only). | e2e |
 | RT-8 | Show answer is offered only after the retry is used and missed (`canShowAnswer`), once. | `tries.test.ts` |
 | RT-9 | On Try again a choose item's options are rotated by one place: the option at place i moves to place (i + 1) mod 4; the right answer's place always changes. | `rotate()` unit test |
 | RT-10 | LetterBuilder reports its first answer, and MatchPairs reports `mistakes === 0`. | component or e2e |
 | RT-11 | Keep writing: an item missed then right on its immediate retry still comes back after `RETRY_GAP` items (MER-02 6.2 step 1 keys on the first answer), and its run (combo) was reset by the miss. | `keep.test.ts` |
-| RT-12 | The XP of a session equals the sum of `itemXp` over first appearances whose first answer was right, whatever retries happen. | e2e: read `qalam.stats.v1` |
+| RT-12 | The XP of a session equals the sum of `itemXp` over first appearances whose first answer was right, whatever retries happen, and the complete screen's "XP earned" tile equals the XP added to `qalam.stats.v1` during the run, finish bonus included (F-9). | e2e: read `qalam.stats.v1` |
+| RT-13 | Word-by-word, unit: for three words where word 1 passes, word 2 is missed then right on its retry, word 3 passes: `done` stays false until the last `setWord(s, true)`; then `sentenceFirst(s)` is false and `sentenceXp(s, 4)` is 0; a second `setWord` on a done sentence returns it unchanged (the decision is made once). Every word passing gives `sentenceFirst` true and the item's XP. A word missed, retried, missed, shown and filled in gives false. Each word has one retry: `retryWord` after its retry is missed leaves it `wrong`. | `tries.test.ts` |
+| RT-14 | Word-by-word, e2e: the RT-13 sentence earns 0 XP (day XP unchanged at its Check and at Continue), `onAnswer` is called once with false, the combo is 0 afterwards, the item comes back at the end with "Another try at one you missed.", and review records misses 1. | e2e |
+| RT-15 | No Claude API: `explain.ts` and `ExplainSlip.tsx` import nothing from `src/ai` and make no network call (a lint or unit check on their imports); e2e: with a key pasted in Settings and `https://api.anthropic.com/**` routed to a counting mock (tests never call the real API), a wrong answer through W1, R, W2 and S makes 0 requests to it. | unit and e2e |
+| RT-16 | Match (R-55), the one exception to RT-1: `matchReported(m)` is true only for 0 mistakes; `matchOffersShowAnswer(m, done)` is true only for 2 or more mistakes while the board is not complete; the board keeps taking taps after 1, 2 and 5 mistakes (no forced stop); `onAnswer` fires once, when the board is complete (by matching or by Show answer), with `m === 0`. | `tries.test.ts` and e2e |
 
 ### 3.3 `src/exercises/tries.ts`
 
@@ -143,9 +153,37 @@ export const xpFor = (t: Tries, xp: number) => (t.first === true && t.n === 1 ? 
 export const showsAnswerRow = (t: Tries) => t.phase === 'wrong' && (canRetry(t) || t.shown);
 /** Rotate options by one place: the option at place i moves to place (i + 1) mod n. */
 export const rotate = <T,>(xs: T[]): T[] => xs.map((_, i) => xs[(i + xs.length - 1) % xs.length]);
+
+/** A word-by-word item (R-55): one Tries per word; the item is decided once, when its last word is set. */
+export interface SentenceTries { words: Tries[]; done: boolean }
+export const startSentence = (): SentenceTries => ({ words: [startTries()], done: false });
+const cur = (s: SentenceTries) => s.words[s.words.length - 1];
+const withCur = (s: SentenceTries, t: Tries): SentenceTries => ({ ...s, words: [...s.words.slice(0, -1), t] });
+export const answerWord = (s: SentenceTries, ok: boolean) => (s.done ? s : withCur(s, answer(cur(s), ok)));
+export const retryWord = (s: SentenceTries) => (s.done ? s : withCur(s, retry(cur(s))));
+export const showWord = (s: SentenceTries) => (s.done ? s : withCur(s, showAnswer(cur(s))));
+/** The current word is set in the answer line, right or filled in; `last` says the sentence is now complete. */
+export function setWord(s: SentenceTries, last: boolean): SentenceTries {
+  if (s.done) return s;
+  const t = cur(s);
+  const w: Tries = t.first === null ? { ...t, n: 1, first: false, phase: 'wrong' } : t;   // filled in unchecked: a miss
+  const words = [...s.words.slice(0, -1), w];
+  return last ? { words, done: true } : { words: [...words, startTries()], done: false };
+}
+/** Right first try for the whole item: only once done, and only if every word passed its first check. */
+export const sentenceFirst = (s: SentenceTries) => s.done && s.words.every((w) => w.first === true);
+export const sentenceXp = (s: SentenceTries, xp: number) => (sentenceFirst(s) ? xp : 0);
+
+/** Match (R-55), the one exception to RETRY_LIMIT: matching goes on after any number of mistakes. */
+export const matchReported = (mistakes: number) => mistakes === 0;
+export const matchOffersShowAnswer = (mistakes: number, done: boolean) => !done && mistakes >= 2;
 ```
 
-Each component calls `onAnswer` (section 4.1) when `t.n` goes from 0 to 1, and `onDone(reported(t))` on Continue. Runner's `advance` sees exactly what it sees today.
+Each single-answer component calls `onAnswer` (section 4.1) when `t.n` goes from 0 to 1, and `onDone(reported(t))` on Continue. Runner's `advance` sees exactly what it sees today.
+
+WritingExercise with two or more words keeps one `SentenceTries`: each word's check is `answerWord`, its Try again `retryWord`, its Show answer `showWord`; a word right on its check, filled in by Skip word, or filled in by Continue after W2 is `setWord(s, last)`, where `last` is today's test (the word completes a live candidate, WritingExercise.tsx `last`). When `setWord` makes `done` true, the component calls `onAnswer(sentenceFirst(s))`, once; Continue calls `onDone(sentenceFirst(s))`, which equals today's `onDone(all)`. Until then no XP, no pop, no combo change: a word's own retry never grants anything. The XP pop, when `sentenceFirst` is true, rises over the last word set (4.2).
+
+MatchPairs counts mistakes; it calls `onAnswer(matchReported(m))` once, when the board is complete, and `onDone(matchReported(m))` on Continue.
 
 ### 3.4 Data each explanation needs
 
@@ -157,6 +195,13 @@ Each component calls `onAnswer` (section 4.1) when `t.n` goes from 0 to 1, and `
 | `WriteExercise.keys`, `answers[i].keys` | every builder that starts from keys: `trace`, `copy`, `recall`, `dictate`, `respond` (from `Sentence.keys`), `copyOf`, `recallOf` (`[key]`), `recallOf` others; `asMode` copies both | VOCAB keys, one per word of `text` in order | `tr` of the whole item (`keys.map(tr).join(' ')`) and of one word (`entry(keys[k])`), `en` of one word |
 
 When a key is missing or `keys.length` differs from the word count, the explanation leaves out what it needed (no transliteration, no word meaning); it never guesses. Letter and numeral items need no keys: they use `ex.en` (`describe(ch)`), `ARABIC_LETTER_NAMES`, `LETTER_SOUNDS` and `letterDots`.
+
+Missing fields (F-6). Some items carry less: the "Practice from your writing" set (`ai/practice.ts makePracticeSet`) has no `en` on any item and no `say` on its letters; the sample sets (`content/sample.ts`) have no `say` or `tr` on build items. The rules, in order:
+1. A letter or numeral item with no `en` uses `describe(ch)` (letters.ts) for it.
+2. Inside a row, a clause whose data is missing is dropped with its own punctuation and joining words: `({tr})` goes without `tr`; ` means “{en}”`, `, “{en}”` and the opening `“{en}” is ` go without `en` (a Recall row with no `en` reads `{say} [speak] ({tr}).`).
+3. Arabic shown falls back in the order `voc` or `say`, then the written `text`; the speak button then speaks the text through `speech.ts` (letters by name, words looked up), as `SpeakButton` already does without a vowelled form.
+4. A You chose row with no pick key shows the pick as it was on screen: `“{P.text}”.` for English, `{P.text}` for Arabic.
+5. A row left with no data at all is left out. The title and actions never depend on optional data.
 
 `explain.ts` types:
 
@@ -177,11 +222,13 @@ export function explainText(rows: ExplainRow[]): string;
 
 ### 3.5 Templates per kind
 
+Routing of pen items (F-2). A `write` item picks its template by these tests, first match wins: (1) `ex.reveal` is present: Dictation (Listen and write when `ex.audio === ex.say`, Listen and answer otherwise); (2) `ex.mode === 'recall'`: Recall, with or without `ex.audio` (every New words and Keep writing recall from `recallOf` has `audio` and no `reveal`: 917 items, which are Recall); (3) `ex.mode` is `copy` or `trace`: Copy. A multi-word item uses the Sentence word row for each word's slip. Audio alone never selects Dictation.
+
 Placeholders: `A` the item's answer, `P` your pick or your tiles, `voc` the vowelled form, `tr` transliteration, `en` meaning. Arabic runs render in Naskh with a speak button after the first Arabic run of a row (speech through `src/audio/speech.ts`: letters by name, words from vowelled text). Quotes are curly, as in the writing prompts. Kinds map to code as named; `intro` and `compose` are never graded and have no wrong state.
 
 | Kind (code) | Row | Text | Data |
 |---|---|---|---|
-| Choose meaning (`choose`, `meaning`) | Answer | `{A.voc} [speak] {A.tr} means “{A.en}”.` | `ex.ask`, `entry(ex.key).tr`, `ex.en` |
+| Choose meaning (`choose`, `meaning`) | Answer | `{A.voc} [speak] ({A.tr}) means “{A.en}”.` | `ex.ask`, `entry(ex.key).tr`, `ex.en` |
 | | You chose | `“{P.en}” is {P.voc} [speak] ({P.tr}).` | `entry(options[picked].key)` |
 | Choose Arabic (`choose`, `arabic`; also `heard` asked as `arabic` when no Arabic voice) | Answer | `“{A.en}” is {A.voc} [speak] ({A.tr}).` | `ex.ask` (English), `ex.answer`, `entry(ex.key).tr` |
 | | You chose | `{P.voc} [speak] ({P.tr}) means “{P.en}”.` | `entry(options[picked].key)` |
@@ -200,16 +247,16 @@ Placeholders: `A` the item's answer, `P` your pick or your tiles, `voc` the vowe
 | | Why | `Letter {i} is {a} ({name a}), not {b} ({name b}).` or `{b} ({name b}) is not in this word.` | `letterDiff(slots, ex.word)`: first slot in reading order that differs; "not in this word" when the letter is an extra tile |
 | Copy (`write`, `copy` or `trace`, no `audio`) | Answer | word or sentence: `{say} [speak] ({tr}) means “{en}”.`; letter or numeral: `{ch} [speak] is {ex.en}. {dots}` | `target.say`, `tr` from `keys`, `ex.en`; `{dots}` from `letterDots` (3.6) |
 | | Why | the scorer flags (3.6) | `ScoreResult` |
-| Recall (`write`, `recall`, no `audio`) | Answer | word or sentence: `“{en}” is {say} [speak] ({tr}).`; letter: `{ch} [speak] is {ex.en}. {dots}` | as copy |
+| Recall (`write`, `recall`, no `reveal`; `audio` or not) | Answer | word or sentence: `“{en}” is {say} [speak] ({tr}).`; letter: `{ch} [speak] is {ex.en}. {dots}` | as copy |
 | | Why | the scorer flags (3.6) | `ScoreResult` |
-| Dictation (`write` with `audio`) | Answer | Listen and write (`audio === say`): `You heard {reveal.ar} [speak] [Slow], “{reveal.en}”.`; a letter adds ` It is written {ch}.`; Listen and answer (`audio !== say`): `You heard {reveal.ar} [speak], “{reveal.en}”. One answer is {say} ({tr}), “{en}”.` | `ex.reveal`, `target.say`, `keys`, `ex.en`; Slow plays at rate 0.6 as the item's own Slow button |
+| Dictation (`write` with `reveal`) | Answer | Listen and write (`audio === say`): `You heard {reveal.ar} [speak] [Slow], “{reveal.en}”.`; a letter adds ` It is written {ch}.`; Listen and answer (`audio !== say`): `You heard {reveal.ar} [speak], “{reveal.en}”. One answer is {say} ({tr}), “{en}”.` | `ex.reveal`, `target.say`, `keys`, `ex.en`; Slow plays at rate 0.6 as the item's own Slow button |
 | | Why | the scorer flags (3.6) | `ScoreResult` |
-| Sentence word (a word of a multi-word `write`, any mode) | Answer | `Word {k} is {say_k} [speak] ({tr_k}), “{en_k}”.` | `candidate.says[k]`, `entry(keys[k])` |
+| Sentence word (a word of a multi-word `write`, any mode) | Answer | `Word {k} is {say_k} [speak] ({tr_k}), “{en_k}”.` with `k` counted from 1 in reading order | `candidate.says[k - 1]`, `entry(keys[k - 1])` |
 | | Why | the scorer flags for that word (3.6) | the word's `ScoreResult` |
 
 `tileDiff(got, answers)`: tiles compared with the WordBank `norm` (lowercase, punctuation removed). Target is the accepted answer with the longest common prefix with `got` (the first on a tie). Then, first match wins: (1) the first tile of `got`, in order, not in the target counted as a multiset: extra; (2) the first tile of the target not in `got`: missing; (3) the first position where they differ: order. Word numbers count from 1 in reading order.
 
-`ordinal(i)`: first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth; from 11 the line reads `Listen for letter {n}: ...`.
+`firstLetterDiff(a, b, script)` compares `script.normalize(a)` and `script.normalize(b)` with spaces removed, letter by letter in reading order (string order); the article's letters count like any other (السلام عليكم is س at letter 3). It returns the first index where they differ, or nothing when one runs out first. `ordinal(i)` names that index counted from 1: first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth; from 11 the line reads `Listen for letter {n}: ...`. Every number shown to the learner in this section (word, letter) counts from 1.
 
 ### 3.6 Pen items: the Why row from the scorer, and letter data
 
@@ -225,7 +272,7 @@ Title stays `titleFor(result, pass)` ("Different letter", "Check the dots", or t
 
 The pad keeps today's feedback: the green model under the ink and red marks on missed parts. `{dots}` phrases: `It has 1 dot below.`, `It has 2 dots above.`, `It has no dots.`; in the confused line: `1 dot above`, `3 dots above`, `no dots`.
 
-`letterDots` (ScriptConfig, writing-system data): ب [1, below], ت [2, above], ث [3, above], ج [1, below], خ [1, above], ذ [1, above], ز [1, above], ش [3, above], ض [1, above], ظ [1, above], غ [1, above], ف [1, above], ق [2, above], ن [1, above], ي [2, below], ة [2, above]. Any other letter has no dots. Names added to `ARABIC_LETTER_NAMES` for display only: ة tāʾ marbūṭa, ى alif maqṣūra, ء hamza, أ alif with hamza, إ alif with hamza below, آ alif madda, ؤ wāw with hamza, ئ yāʾ with hamza.
+`letterDots` (ScriptConfig, writing-system data): ب [1, below], ت [2, above], ث [3, above], ج [1, below], خ [1, above], ذ [1, above], ز [1, above], ش [3, above], ض [1, above], ظ [1, above], غ [1, above], ف [1, above], ق [2, above], ن [1, above], ي [2, below], ة [2, above]. Any other letter has no dots. Names for the letters `ARABIC_LETTER_NAMES` lacks live in `EXPLAIN_LETTER_NAMES`, a constant inside `explain.ts` that nothing else imports (R-55, F-11): ة tāʾ marbūṭa, ى alif maqṣūra, ء hamza, أ alif with hamza, إ alif with hamza below, آ alif madda, ؤ wāw with hamza, ئ yāʾ with hamza. explain.ts looks up `ARABIC_LETTER_NAMES[ch] ?? EXPLAIN_LETTER_NAMES[ch]`. No existing prompt, `describe()` result or drill text changes.
 
 Worked example (recall بيت, three dots written): title "Check the dots"; Answer `“house” is بَيْت [speak] (bayt).`; Why `This word has 5 dots. You wrote 3.` / `Dots: ب 1 below, ي 2 below, ت 2 above.` Screenshots 05, 06.
 
@@ -238,13 +285,13 @@ Buttons: primary is the lipped `.btn-primary` (red in the wrong state, green in 
 | Choose (all variants) | Continue (secondary), Try again (primary) | options rotated by one (RT-9), none selected, focus on the first option | right option marked, the usual right detail | Show answer (secondary), Continue (primary) | marks the right option (`is-shown`: right-bg, 2 px dashed green border) and speaks it |
 | Word bank, drag and drop | Continue, Try again | answer line emptied, bank reshuffled | as today's right state | Show answer, Continue | the right tiles move into the answer line in order (FLIP as today, `is-shown`), your tiles return to the bank, the sentence is spoken |
 | Letter builder | Continue, Try again | slots emptied, letters reshuffled | the word and its meaning, as today | Show answer, Continue | slots filled with the word's letters (`is-shown`), the build line shows the joined word, spoken |
-| Match | no W1 bar: each mistake shows the note in the bar's left area; matching goes on (that is the retry) | n/a | n/a | from the second mistake the left area also shows Show answer (secondary) | the remaining pairs are matched for you (`is-shown`); the bar turns to its done state |
+| Match (R-55: the one exception to the retry count) | no W1 bar: each mistake shows the note in the bar's left area; the board stays live and matching goes on, with no forced stop; the first mistake already makes the item a miss | n/a | n/a | from the second mistake the left area also shows Show answer (secondary), and keeps showing it while pairs remain; the learner may ignore it and finish matching | the remaining pairs are matched for you (`is-shown`); the bar turns to its done state with Continue |
 | Copy, recall, dictation (single letter, word or sentence item as a whole) | Continue, Try again | pad cleared, overlay cleared (recall and dictation hide the model again; copy keeps the model card) | ScoreRing, title "Right on the retry" | Show answer, Continue | plays the model on the pad stroke by stroke (`playDemo`, as Show me) and speaks it |
 | Sentence word | Skip word (quiet, as today), Try again | pad cleared for the same word | the word is set in the answer line as today ("Right: {word}."), the sentence goes on | Show answer, Continue | plays that word (`playDemo`, as Show me this word); Continue then fills the word in, as Skip word does today |
 
 In W1 each kind keeps today's in-place marks: choose marks the right option green and your pick red, word bank and letter builder keep your tiles in place, the pad shows the green model and red marks. In W2 only your answer is marked until Show answer. The note "Retries earn no XP." closes the slip in W1 only. Match with mistakes ends on its done state with the detail `{n} mistakes along the way. Retries earn no XP.` (`1 mistake along the way. ...` at one) and reports false. A sentence whose words were filled in ends as today (title "One word was filled in for you" or "{n} words were filled in for you") with Continue only: the whole-sentence restart is removed (0.2 item 9); the sentence comes back later and in review because its first answer was not all right.
 
-The banner `Try again. No XP for this one.` uses the existing `.retry-note` look and sits at the top of the exercise body from Try again until the item closes. The Runner's own note for a re-queued item ("Another try at one you missed.") is unchanged; an immediate retry of a re-queued item shows both.
+The banner `Try again. No XP for this one.` uses the existing `.retry-note` look and sits at the top of the exercise body from Try again until the item closes; at 760 px and under it is hidden while a result shows (the slip says "Retries earn no XP." and the banner was already announced), so a sentence word keeps 240 px of pad (F-7). The Runner's own note for a re-queued item ("Another try at one you missed.") is unchanged; an immediate retry of a re-queued item shows both.
 
 ### 3.8 The XP rule seen from the screen
 
@@ -312,10 +359,20 @@ Structure inside the CheckBar (wrong state):
   .slip-body { margin-bottom: 6px; }
   .slip-row.is-answer .slip-body bdi[lang='ar'] { font-size: 26px; }
   .is-result .pad-tools { display: none; }   /* every tool is disabled while a result shows; the pad takes the room */
+  /* F-7: while a result shows, pack the rest so a sentence word keeps 240 px of visible pad */
+  .checkbar { padding: 10px 16px 12px; }
+  .ex-body.is-result .retry-note { display: none; }
+  .is-result .answer { padding: 4px 12px 6px; }
+  .is-result .answer-line { min-height: 48px; }
+  .is-result .aword-btn { font-size: 30px; }
+  .is-result .aword-blank { width: 56px; height: 40px; }
+  .score-ring, .score-ring svg { width: 44px; height: 44px; }
+  .slip { margin-top: 6px; padding-top: 6px; padding-bottom: 8px; }
+  .slip-body br { display: none; }           /* the dot map runs on after the hint instead of taking its own line */
 }
 ```
 
-`.is-result` is set on `.write-body` while the CheckBar shows any result. The pad's existing resize path repaints the feedback.
+`.is-result` is set on the exercise's `.ex-body` (for pen items that is `.write-body`) while the CheckBar shows any result. The pad's existing resize path repaints the feedback. In the dot map the hint and `Dots: ...` are separated by a space and a `<br>`: at 761 px and up the map takes its own line, at 760 px and under it runs on.
 
 In W1 and S, the item's right answer is scrolled into view inside the exercise body (`scrollIntoView({ block: 'nearest' })`, `behavior: 'instant'` when `reducedMotion()`), so at 390 px the green option is not left under the bar.
 
@@ -334,7 +391,7 @@ Choose, W1, 1440 x 960                                    (01-wrong-choose-1440.
  ------------------------------------------------------------------------------ bar 0,737,1440,960
    (x)  Not quite
         +--------------------------------------------------+|
-        | ◆ Answer     السَّلامُ عَلَيْكُم [spk] as-salāmu ʿalaykum ||
+        | ◆ Answer     السَّلامُ عَلَيْكُم [spk] (as-salāmu ʿalaykum) ||
         |              means “hello (peace be upon you)”.   ||  [Continue] [Try again]
         | ◆ You chose  “thank God” is الحَمْدُ لِلّه [spk] (...)  ||
         |   Retries earn no XP.                              ||
@@ -343,12 +400,12 @@ Choose, W1, 1440 x 960                                    (01-wrong-choose-1440.
 Choose, W1, 390 x 844                                     (02-wrong-choose-390.png)
  [x] [== lesson ==] 6/17 (o 12) (◔)
  What does this word mean?  (prompt card, options; body scrolls)
- ---------------------------------- bar 0,475,390,844
+ ---------------------------------- bar 0,487,390,844
  (x) Not quite
      +---------------------------+|
      | ◆ Answer                  ||
-     |   السَّلامُ عَلَيْكُم [spk] as- ||
-     |   salāmu ʿalaykum means … ||
+     |   السَّلامُ عَلَيْكُم [spk] (as- ||
+     |   salāmu ʿalaykum) means …||
      | ◆ You chose               ||
      |   “thank God” is …        ||
      |   Retries earn no XP.     ||
@@ -356,7 +413,12 @@ Choose, W1, 390 x 844                                     (02-wrong-choose-390.p
  [   Continue   ] [  Try again  ]
 
 Pen, W1, 1440: pad 148,147,1292,666 above, bar 0,746,1440,960 below; no overlap.   (05)
-Pen, W1, 390:  pad 16,143,374,449 (306 px tall, above the 240 px minimum), tools hidden, bar 0,481,390,844.   (06)
+Pen, W1, 390:  pad 16,143,374,485 (342 px tall, above the 240 px minimum), tools hidden, bar 0,517,390,844.   (06)
+
+Sentence word (recall "The house is big.", word 2 كبير), answer line above the pad   (26, 27, 28)
+ visible pad, prototype values, approximate until measured on the build (F-7):
+   390 x 844: W2 384 px, S 295 px      360 x 780: W2 276 px, S 240 px      1440 x 960: W2 466 px, S 420 px
+   one-word pen W1: 342 px at 390, 255 px at 360
 ```
 
 ### 3.10 Keyboard, pen, focus, screen reader
@@ -393,13 +455,14 @@ Runner (course parts, Today, Review, every drill) and KeepRunner (MER-02 6), thr
 
 ### 4.1 Events and data
 
-- Runner prop `onAnswer?: (ex: Exercise, ok: boolean) => { xp: number; grant: GrantResult } | null`, where `GrantResult` is `course/stats.ts` (`totalBefore`, `totalAfter`, `dayBefore`, `dayAfter`, `goal`, `goalMet`, as MER-02 3.5). Runner calls it only for a first appearance (`!queue[pos].retry`) of a graded item, once (RT-6). App implements it with `rewardAnswer(ex, ok)`: `ok ? itemXp(ex) : 0` XP, `{ items: 1, pen: ok && ex.kind === 'write' ? 1 : 0 }`, then badge sync, as today.
-- Exercise prop `onAnswer?: (ok: boolean) => Reward | null`, `Reward = { xp: number; combo: number }`, called when `tries.n` goes 0 to 1. Runner answers it from the grant and its combo count, and opens the goal drawer when `grant.dayAfter > grant.dayBefore`.
-- Combo (Runner state, per set run, reset by Practice again): first appearances only; +1 on a first answer right; back to 0 on a first answer wrong or on an item ended without an answer; intro cards, immediate retries and re-queued appearances leave it as it is.
+- Runner prop `onAnswer?: (ex: Exercise, ok: boolean) => { xp: number; grant: GrantResult } | null`, where `GrantResult` is `course/stats.ts` (`totalBefore`, `totalAfter`, `dayBefore`, `dayAfter`, `goal`, `goalMet`, as MER-02 3.5). Runner calls it only for a first appearance (`!queue[pos].retry`) of a graded item, once (RT-6), and adds the returned `xp` to `session.xp` (F-9). App implements it with `rewardAnswer(ex, ok)`: `ok ? itemXp(ex) : 0` XP, `{ items: 1, pen: ok && ex.kind === 'write' ? 1 : 0 }`, then badge sync, as today.
+- Exercise prop `onAnswer?: (ok: boolean) => Reward | null`, `Reward = { xp: number; combo: number }`, called once per appearance at its first answer: when `tries.n` goes 0 to 1 for a single-answer item, when the last word is set for a word-by-word item (`sentenceFirst`), when the board is complete for match (`matchReported`). Runner answers it from the grant and its combo count, and opens the goal drawer when `grant.dayAfter > grant.dayBefore`.
+- Combo (Runner state, per set run, reset by Practice again): first appearances only, changed only when `onAnswer` fires; +1 on a first answer right; back to 0 on a first answer wrong or on an item ended without an answer; intro cards, immediate retries, a sentence's words before its last is set, and re-queued appearances leave it as it is.
+- Keep writing (F-10): KeepRunner grants at the same moment, the first answer's check (or the last word of a sentence), with MER-02 6.3's amounts and its multiple-of-5 bonus; it no longer grants in `onDone`. Its CheckBar detail (" +{n} XP") and session counter update then too.
 
 ### 4.2 XP pop (`XpPop.tsx`)
 
-Shown in RF only, when `reward.xp > 0`. Contents, left to right: the combo chip when `combo >= 3`, then the pill `+{xp} XP`. In Keep writing the component's `onAnswer` returns null: the session counter's float (MER-02 6.3) is the pop there, and KeepRunner opens the goal drawer (4.4) from its own grant.
+Shown in RF only, when `reward.xp > 0`. Contents, left to right: the combo chip when `combo >= 3`, then the pill `+{xp} XP`. In Keep writing the component's `onAnswer` returns null: the session counter's float (MER-02 6.3) is the pop there, and KeepRunner opens the goal drawer (4.4) from its own grant, made at the check (4.1), so the drawer's time 0 is the check in Keep writing too.
 
 | Kind | Anchor | Placement |
 |---|---|---|
@@ -457,9 +520,11 @@ The nuqta fly off the chip's two ends so they never cross its text. Reduced: the
 
 Where: the compact goal pill (MER-02 3.7) in the Runner top bar at every width, and in the KeepRunner top bar at 761 px and up (at 760 px and under Keep writing has no stats bar, MER-02 6.3). Opens when the `drawer` prop (H9) arrives with `after > before`.
 
-Geometry, measured when it opens (and again on resize while open): T the top bar's box, G the goal pill's box, B the lesson progress bar's box. The drawer is `position: absolute` in the top bar (which gets `position: relative`): `right: T.right - G.right`, `top: G.top - T.top`, `width: min(380px, G.right - B.left)`, `--pill-w: G.width`. It covers the right end of the lesson bar, the count and the streak pill while open; never the exercise.
+The top bar gets `overflow-x: clip` (a backstop: nothing in it can widen the page; vertical overflow stays visible). Geometry, measured when it opens (and again on resize while open): T the top bar's box, G the goal pill's box, B the lesson progress bar's box. The drawer is `position: absolute` in the top bar (which gets `position: relative`): `right: T.right - G.right`, `top: G.top - T.top`, `width: min(380px, G.right - B.left)`, `--pill-w: G.width`. It covers the right end of the lesson bar, the count and the streak pill while open; never the exercise.
 
 Contents, left to right: `Daily goal` (`800 15px var(--round)`; hidden at 760 px and under), the bar (12 px, `--track`, green fill with the 7.7 shine), the number (`{n} of {goal} XP`; `{n} of {goal}` at 760 px and under; tabular), and when this answer crossed the goal the 22 px saffron disc with a 2 px ink ring and an ink check.
+
+The crossing burst (F-3) is not inside the drawer: the drawer's `clip-path` would cut it. It is a separate layer, `span.drawer-burst` (`aria-hidden`), a child of the top bar placed at the check's centre (measured from the check's box after the drawer renders), above the drawer (`z-index: 7`), removed with the drawer. Its 8 nuqta fly in two fans, up and down, never further right than 30 degrees from vertical, 12 to 28 px out, so they stay inside the top bar and clear of the right edge: measured every 20 ms, the furthest right edge is 340.4 at 360 px and 370.4 at 390 px (19.6 px clear), the highest top 1 px and lowest bottom 63 px of a 64 px bar; 8 of 8 visible, none inside the drawer.
 
 ```css
 .goal-drawer { position: absolute; z-index: 6; height: 39px; border-radius: 999px; background: var(--tile-lip);   /* 3 px lip below a 36 px face */
@@ -472,7 +537,13 @@ Contents, left to right: `Daily goal` (`800 15px var(--round)`; hidden at 760 px
   gap: 10px; padding: 0 12px; font: 800 15px/1 var(--round); color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .goal-drawer-face > * { animation: fade 160ms ease-out 300ms both; }
 .goal-drawer .goal-fill { width: var(--from); animation: goal-fill 600ms cubic-bezier(.2, .9, .25, 1) 420ms forwards; }   /* MER-02 5.1 keyframes */
-.drawer-check { animation: pop-in 320ms cubic-bezier(.2, .9, .25, 1.4) 1020ms both; }                                   /* plus 8 nuqta, 5.5 */
+.drawer-check { animation: pop-in 320ms cubic-bezier(.2, .9, .25, 1.4) 1020ms both; }
+.runner-top { position: relative; overflow-x: clip; }
+.fan-burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.fan-burst i { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; background: var(--saffron);
+  box-shadow: inset 0 0 0 1.5px var(--ink); opacity: 0; --r0: 12px; --r1: 28px;
+  animation: burst-out 420ms cubic-bezier(.15, .8, .3, 1) var(--burst-at, 0ms) both; }   /* --a: -60, -30, 0, 30, 150, 180, 210, 240 deg */
+.drawer-burst { position: absolute; z-index: 7; width: 0; height: 0; pointer-events: none; --burst-at: 1100ms; }
 ```
 
 | Time from the check | What happens |
@@ -481,7 +552,7 @@ Contents, left to right: `Daily goal` (`800 15px var(--round)`; hidden at 760 px
 | 180 | the drawer opens out of the pill, leftward, 280 ms |
 | 300 | its contents fade in, 160 ms |
 | 420 | fill from `dayBefore / goal` to `min(1, dayAfter / goal)`, 600 ms; the number counts up over the same 600 ms (`1 - (1 - k)^3`) |
-| 1020 | only when the goal was crossed: the check disc pops in, 320 ms; its 8 nuqta burst at 1100 ms |
+| 1020 | only when the goal was crossed: the check disc pops in, 320 ms; the burst layer's 8 nuqta fly out at 1100 ms, 420 ms |
 | 1920 (2620 when crossed) | the drawer tucks back into the pill, 240 ms, and is removed |
 
 A right answer while the drawer is open keeps it open: fill and number animate from the values shown to the new ones, and the close time becomes now + 1740 ms (now + 2440 ms when crossing). Reduced: the drawer appears at its final values without the clip or the fill moving, stays 1600 ms (2400 ms when crossed), and disappears without movement. `aria-hidden="true"`; the CheckBar live text carries the numbers (4.6).
@@ -498,22 +569,24 @@ Pen, right first try, 1440 x 960, 560 ms                 (08-xp-pen-1440-pop.png
  --------------------------------------------------------------------------- bar 0,866,1440,960
   (86) Nice work                                               [Continue]
 
-Pen, 390 x 844, 700 ms                                    (10-xp-pen-390.png)
- [x] [[==========] 60 of 60]                                                drawer 66,14,378,53
+Pen, 390 x 844, pop at 700 ms; 10-xp-pen-390.png is at 1250 ms with the crossing burst
+ [x] [[==========] 60 of 60 (v)]                                            drawer 66,14,378,53
  Write from memory                    [spk]
  Write the w(3 in a row)(+2 XP)                                             pop    105,106,283,136
- +--------------------------+                                               pad    16,143,374,650
+ +--------------------------+                                               pad    16,143,374,654
  |           pad            |
  +--------------------------+
- ---------------------------- bar 0,682,390,844
+ ---------------------------- bar 0,686,390,844
 
 Choose, right first try, 1440, 300 ms                     (11-xp-choose-1440.png)
  drawer 936,16,1316,55; pop 554,405,732,435 on the corner of "hello ..."; bar 0,866,1440,960
 Choose, 390, 700 ms                                       (12-xp-choose-390.png)
- drawer 66,14,378,53; pop 196,414,374,444 (clamped to the body's content box); bar 0,681,390,844
+ drawer 66,14,378,53; pop 196,414,374,444 (clamped to the body's content box); bar 0,685,390,844
+Pen, goal crossed, 360 x 780, 1250 ms                    (31-xp-pen-360-burst.png)
+ drawer 66,14,348,53; burst inside the top bar (0 to 64); pad 16,143,344,590; bar 0,622,360,780
 ```
 
-In every measured frame the pop and the drawer do not intersect the pad or the CheckBar, and `scrollWidth === clientWidth` (no sideways scroll). At 390 px the pen pop may pass over the end of the prompt line for its 1.3 s; it never covers the pad, the tools or the bar.
+The pop and the drawer never intersect the pad or the CheckBar in the frames above. Sideways scroll (F-3, corrected): v1 claimed none from frames at 560 and 700 ms, before the crossing burst; IV&V found the burst widened the page at 390 and 360 px from about 1.15 to 2.8 s. In v2, sampled every 50 ms through the whole animation of 13 hashes (every new screen, the goal crossing in a lesson and on the complete screen, the perfect mark, the unit row, the streak milestones, the wreath) at 360 x 780, 390 x 844 and 1440 x 960, 2237 frames: `document.documentElement.scrollWidth === clientWidth` in every frame, and no exercise body, complete screen or top bar scrolls sideways. At 390 and 360 px the pen pop may pass over the end of the prompt line for its 1.3 s; it never covers the pad, the tools or the bar.
 
 ### 4.6 Screen reader and reduced forms
 
@@ -573,8 +646,8 @@ Page and buttons as MER-02 5.3 (Continue only, `.btn-saffron`). Content, centred
 ```
 
 - Title: `font: 700 56px/1.45 var(--ar)`, `text-wrap: balance`, at most 2 lines; 38 px at 760 px and under.
-- Row: `ol.unit-row`, nodes 44 px (26 px narrow), gap 14 px (7 px), connectors 4 px (3 px) green; each node is the MER-02 7.5 done node (green, white check, green lip). Ten nodes, the widest lesson (R-39), take 566 px at 1440 and 323 px at 390 (342 px of content): measured, no sideways scroll.
-- Words: `unitWord(module)`: Letters and sounds `unit`, First conversations `lesson`, Part One `chapter`, Parts Two and Three `lesson` (as the MER-02 module badge sentences). Counts: `k` complete lessons of the module after this one, `n` its lessons.
+- Row: `ol.unit-row`, nodes 44 px (24 px narrow, check 14 px), gap 14 px (6 px), connectors 4 px (3 px) green; each node is the MER-02 7.5 done node (green, white check, green lip). Ten nodes, the widest lesson (R-39), take 566 px at 1440 and 294 px at 390 (342 px of content) and at 360 (312 px of content): measured, no sideways scroll.
+- Words: `unitLabelOf(module).toLowerCase()` (course/index.ts, which already returns Unit, Lesson or Chapter per module; F-12), plural with an `s`. Counts: `k` complete lessons of the module after this one, `n` its lessons.
 
 | Element | Keyframes | Duration, easing, delay |
 |---|---|---|
@@ -596,7 +669,7 @@ MER-02 5.2 for `module-ab`, `module-m1`, `module-ak1` (saffron look) adds the la
 ### 5.5 Daily goal met (C4)
 
 - In a lesson: the drawer's crossing form (4.4).
-- Complete screen (MER-02 5.1): after the goal check's `pop-in` at 2100 ms, 8 nuqta (8 px squares, saffron with a 1.5 px ink inset) burst from the check's centre: `burst-out { 0% { rotate(a) translateY(-16px) rotate(45deg - a) } 60% { opacity: 1 } 100% { rotate(a) translateY(-34px) rotate(45deg - a) scale(.6); opacity: 0 } }`, `a = i * 45deg`, 420 ms `cubic-bezier(.15,.8,.3,1)` at 2180 ms. The drawer check uses the same burst at 1100 ms.
+- Complete screen (MER-02 5.1): after the goal check's `pop-in` at 2100 ms, the same edge-safe burst as the drawer (4.4 `.fan-burst`: 8 nuqta, 8 px, saffron with a 1.5 px ink inset, `a` in -60, -30, 0, 30, 150, 180, 210, 240 deg) flies from the check's centre: `burst-out { 0% { rotate(a) translateY(-r0) rotate(45deg - a) } 60% { opacity: 1 } 100% { rotate(a) translateY(-r1) rotate(45deg - a) scale(.6); opacity: 0 } }`, r0 12 px, r1 28 px, 420 ms `cubic-bezier(.15,.8,.3,1)` at 2180 ms (`.goal-check { position: relative }`, `.goal-check .fan-burst { --burst-at: 2180ms }`). The check sits at the right end of the goal row; at 360 px the burst's right edge stays at 351.7 (measured). `.done` gets `overflow-x: clip` as a backstop.
 - Reduced: no burst.
 
 ### 5.6 Perfect part: the teacher's mark (C5)
@@ -611,7 +684,7 @@ A teacher marks a perfect page with a grade circled in the margin. On the comple
 |---|---|
 | Ring draws | 420 ms `cubic-bezier(.3,.7,.3,1)` at 1400 ms |
 | Digits | `pop-in` 320 ms `cubic-bezier(.2,.9,.25,1.4)` at 1560 ms |
-| 8 nuqta | 5.5 burst with radius 50 to 72 px, at 1700 ms |
+| 8 nuqta | the 5.5 fan burst with r0 50 px, r1 72 px, at 1700 ms; right edge 306 at 360 px (measured) |
 
 Only course parts (MER-02 3.1 perfect bonus rule); not Keep writing or Write about it. Reduced: drawn at first paint. Screenshots 21, 22.
 
@@ -625,7 +698,7 @@ MER-02 5.2 illuminated `letters-all` overlay with one more layer, `.wreath` (`la
 
 ### 5.8 Keyframe names added
 
-`xp-pop`, `chip-ring`, `chip-dot`, `drawer-open`, `drawer-close`, `burst-out`, `ms-pop`, `drop-fill`, `odo-out`, `odo-in`, `grow-x`, `wreath-in`. Reused from MER-02: `write-in`, `draw-line`, `fade-up`, `fade`, `pop-in`, `splat`, `dot-out`, `node-done`, `goal-fill`, `rays-in`, `rays-turn` (F9 form), `result-in`, `shake`, `pop`.
+`xp-pop`, `chip-ring`, `chip-dot`, `drawer-open`, `drawer-close`, `burst-out` (radius from `--r0`, `--r1`), `ms-pop`, `drop-fill`, `odo-out`, `odo-in`, `grow-x`, `wreath-in`. Reused from MER-02: `write-in`, `draw-line`, `fade-up`, `fade`, `pop-in`, `splat`, `dot-out`, `node-done`, `goal-fill`, `rays-in`, `rays-turn` (F9 form), `result-in`, `shake`, `pop`.
 
 ## 6. Contrast (WCAG 2 formula, `scripts/contrast.py` in the TO-23 report)
 
@@ -660,14 +733,14 @@ Non-text, 3:1 needed:
 | tile-lip on paper | 3.07 | drawer lip (the pill's own lip) |
 | saffron-lip on paper | 4.17 | combo chip from 5, chip ring |
 
-Not required and noted: the slip's border on wrong-bg 1.36 and its white face on wrong-bg 1.32 (the slip is not a control; its text carries the content), the slip margin line 1.64 on white, the XP pill border on paper 1.44, saffron rhombi and brush on sheet 2.13 (decorative; the ring of nuqta and the brush are decoration, values are in text), track on paper (MER-02 noted).
+Not required and noted: the slip's border on wrong-bg 1.36 and its white face on wrong-bg 1.32 (the slip is not a control; its text carries the content), the slip margin line 1.64 on white, the XP pill border on paper 1.44, saffron rhombi and brush on sheet 2.13 (decorative; the ring of nuqta and the brush are decoration, values are in text), track on paper (MER-02 noted), the crossing burst's nuqta (decorative).
 
 ## 7. Copy list (every new string)
 
 Sentence case, no em dashes, no exclamation marks, counts with "of".
 
 Wrong answer: "Answer", "You chose", "You built", "Why", "Retries earn no XP.", "Try again", "Continue", "Show answer", "Try again. No XP for this one.", "Right on the retry", "Not a pair.", "Compare with the green model.", "{n} mistakes along the way. Retries earn no XP.", "1 mistake along the way. Retries earn no XP.".
-Templates (section 3.5, 3.6): "{voc} {tr} means “{en}”.", "“{en}” is {voc} ({tr}).", "{voc} ({tr}) means “{en}”.", "You heard {voc} ({tr}), “{en}”.", "{voc} ({tr}), “{en}”.", "Listen for the {ordinal} letter: {a} ({name}), not {b} ({name}).", "Listen for letter {n}: {a} ({name}), not {b} ({name}).", "{a} is “{b}”.", "“{b}” is {a}.", "{t} is not in this sentence.", "It means “{en}”.", "{t} is missing.", "“{t}” is not in this sentence.", "“{t}” is missing.", "The words are right. Word {i} is {expected}, not {got}.", "The words are right. Word {i} is “{expected}”, not “{got}”.", "{sentence} ({tr}) means “{en}”.", "{prompt} means “{answer}”.", "Letter {i} is {a} ({name}), not {b} ({name}).", "{b} ({name}) is not in this word.", "{ch} is {en}.", "It has 1 dot above.", "It has 1 dot below.", "It has {n} dots above.", "It has {n} dots below.", "It has no dots.", "Yours looks more like {c} ({name}, {sound}), with {dots}.", "1 dot above", "1 dot below", "{n} dots above", "{n} dots below", "no dots", "Dots: {letter} {n} {side}, ...", "above", "below", "You heard {ar}, “{en}”.", "It is written {ch}.", "One answer is {voc} ({tr}), “{en}”.", "Word {k} is {voc} ({tr}), “{en}”.", "Slow" (existing), "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth".
+Templates (section 3.5, 3.6): "“{en}” is {voc} ({tr}).", "{voc} ({tr}) means “{en}”.", "You heard {voc} ({tr}), “{en}”.", "{voc} ({tr}), “{en}”.", "{say} ({tr})." (Recall with no `en`, 3.4), "“{text}”." (You chose with no key), "Listen for the {ordinal} letter: {a} ({name}), not {b} ({name}).", "Listen for letter {n}: {a} ({name}), not {b} ({name}).", "{a} is “{b}”.", "“{b}” is {a}.", "{t} is not in this sentence.", "It means “{en}”.", "{t} is missing.", "“{t}” is not in this sentence.", "“{t}” is missing.", "The words are right. Word {i} is {expected}, not {got}.", "The words are right. Word {i} is “{expected}”, not “{got}”.", "{sentence} ({tr}) means “{en}”.", "{prompt} means “{answer}”.", "Letter {i} is {a} ({name}), not {b} ({name}).", "{b} ({name}) is not in this word.", "{ch} is {en}.", "It has 1 dot above.", "It has 1 dot below.", "It has {n} dots above.", "It has {n} dots below.", "It has no dots.", "Yours looks more like {c} ({name}, {sound}), with {dots}.", "1 dot above", "1 dot below", "{n} dots above", "{n} dots below", "no dots", "Dots: {letter} {n} {side}, ...", "above", "below", "You heard {ar}, “{en}”.", "It is written {ch}.", "One answer is {voc} ({tr}), “{en}”.", "Word {k} is {voc} ({tr}), “{en}”.", "Slow" (existing), "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth".
 Screen reader: "Answer: ", "You chose: ", "You built: ", "Why: ", "Try again, or continue.", "Show answer, or continue.", "{text}, correct answer, shown", "Hear {tr}", "Hear it" (existing).
 Letter names (display data): "tāʾ marbūṭa", "alif maqṣūra", "hamza", "alif with hamza", "alif with hamza below", "alif madda", "wāw with hamza", "yāʾ with hamza".
 Scoring: "+{n} XP" (MER-02), "{n} in a row" (MER-02), "Daily goal" (MER-02), "{xp} of {goal} XP", "{xp} of {goal}" (MER-02), screen reader "+{n} XP.", "{n} in a row.", "Daily goal met.".
@@ -677,29 +750,35 @@ Copy fixes to MER-02 4.3 unlock sentences at a value of 1: "Level 1 of 4. You ha
 ## 8. Tests
 
 Unit (vitest):
-- `tries.test.ts`: RT-1, RT-2, RT-3, RT-8, `rotate` (RT-9), `showsAnswerRow` in W1, W2, S.
+- `tries.test.ts`: RT-1, RT-2, RT-3, RT-8, `rotate` (RT-9), `showsAnswerRow` in W1, W2, S; RT-13 (sentence level); RT-16 (match rule).
 - `run.test.ts`: RT-4 (deep equality with a plain miss).
 - `review.test.ts`: RT-5.
-- `explain.test.ts`: one fixture per row of the 3.5 table from real VOCAB keys (for example `السلام عليكم` picked as `الحمد لله`; `بيت` recall with `dots = { expected: 5, got: 3 }`; a confused `ب` read as `ث`), `tileDiff` (extra, missing, order, two accepted answers), `letterDiff`, `firstLetterDiff` (كتاب against كلب gives the second letter, ت against ل), `dotMap('بيت')` is `ب 1 below, ي 2 below, ت 2 above`, missing keys leave the transliteration out, no output contains U+2014 or "!".
+- `explain.test.ts`: one fixture per row of the 3.5 table from real VOCAB keys (for example `السلام عليكم` picked as `الحمد لله`; `بيت` recall with `dots = { expected: 5, got: 3 }`; a confused `ب` read as `ث`), `tileDiff` (extra, missing, order, two accepted answers), `letterDiff`, `firstLetterDiff` (كتاب against كلب gives the second letter, ت against ل), `dotMap('بيت')` is `ب 1 below, ي 2 below, ت 2 above`, missing keys leave the transliteration out, no output contains U+2014 or "!". F-2: an item built by `recallOf('بيت')` (audio set, no reveal) gives the Recall rows (`“house” is بَيْت (bayt).`), never "You heard"; `dictate(S(...))` gives the Listen and write row. F-6: `makePracticeSet(['ب'], [])` items (no `en`, no `say`) give `ب is bāʾ, the b sound. It has 1 dot below.` and never "undefined". F-8: `firstLetterDiff('السلام عليكم', ...)` counts the article's letters and skips the space. F-11: `ARABIC_LETTER_NAMES` has exactly its 28 entries and `describe('ى')` is unchanged.
+- Import check (RT-15): `explain.ts` and `ExplainSlip.tsx` import nothing under `src/ai`.
 - `keep.test.ts`: RT-11.
 - `stats` or Runner: combo rules (4.1), unit trigger only on the not complete to complete transition, unit item dropped beside a units or module badge.
 
 E2E (Playwright, system Chrome):
 - Choose item: answer wrong, the slip shows Answer and You chose rows with the right words, the day's XP is unchanged; Try again rotates the options and shows the banner; answer right, "Right on the retry", XP still unchanged; Continue; the item comes back at the end with "Another try at one you missed."; `qalam.review.v1` has its key with misses 1.
 - Pen item: a wrong scribble shows the Why row; Try again clears the pad; a second wrong check shows Show answer and Continue and no Try again; Show answer plays the model; XP unchanged.
-- Right first try: the XP pop and the goal drawer appear and are gone by 2.5 s (3 s when crossing); at 1440 and 390 their boxes do not intersect `.pad` or `.checkbar`; no sideways scroll.
+- Right first try: the XP pop and the goal drawer appear and are gone by 2.5 s (3 s when crossing); at 1440 and 390 their boxes do not intersect `.pad` or `.checkbar`.
+- Goal crossing (F-3): at 360 x 780 and 390 x 844, answer right with the day 2 XP short of the goal, then sample `document.documentElement.scrollWidth` every 50 ms for 3 s: always equal to `clientWidth`; at 1300 ms the 8 `.drawer-burst` nuqta are visible, inside the top bar, and none is inside `.goal-drawer`. The same sampling on the complete screen when a part crosses the goal.
+- Sentence word (F-1, F-7): the RT-14 flow; and at 390 x 844 on a sentence word in W2 and in S, the pad's visible height (its box cut by the write body and the CheckBar's top) is at least 240 px.
+- Session XP (F-9): after a part, the complete screen's XP earned tile equals the change in total XP in `qalam.stats.v1`.
+- Keep writing (F-10): a right first try adds its XP to `qalam.stats.v1` before Continue is pressed.
+- No API (RT-15) and match (RT-16) as stated in 3.2.
 - Reduced motion (OS and the Motion setting): at 100 ms after a right answer and on the unit overlay, `document.getAnimations()` has nothing running.
 - Unit overlay: finishing the last part of a unit opens it after the complete screen's footer action, takes focus on its heading, closes on Escape.
 
 ## 9. Files and classes
 
-New files: `src/exercises/tries.ts`, `src/exercises/explain.ts`, `src/exercises/ExplainSlip.tsx`, `src/exercises/XpPop.tsx`. Changed: `src/exercises/types.ts`, `ui.tsx`, `Runner.tsx`, `ChooseExercise.tsx`, `WordBank.tsx`, `MatchPairs.tsx`, `LetterBuilder.tsx`, `WritingExercise.tsx`, `src/ink/InkPad.tsx` (`unlockPen`), `src/script/types.ts`, `arabic.ts`, `arabicNames.ts`, `src/course/build.ts`, `words.ts`, `drills.ts` (`asMode`), `src/screens/StatsBar.tsx`, `Celebrate.tsx`, `src/exercises/CompleteScreen.tsx`, `KeepRunner.tsx`, `App.tsx`, `styles.css`. Not changed: `run.ts`, `review.ts` scheduling, `writing/scorer.ts`.
+New files: `src/exercises/tries.ts`, `src/exercises/explain.ts`, `src/exercises/ExplainSlip.tsx`, `src/exercises/XpPop.tsx`. Changed: `src/exercises/types.ts`, `ui.tsx`, `Runner.tsx`, `ChooseExercise.tsx`, `WordBank.tsx`, `MatchPairs.tsx`, `LetterBuilder.tsx`, `WritingExercise.tsx`, `src/ink/InkPad.tsx` (`unlockPen`), `src/script/types.ts`, `arabic.ts` (not `arabicNames.ts`, F-11), `src/course/build.ts`, `words.ts`, `drills.ts` (`asMode`), `src/screens/StatsBar.tsx`, `Celebrate.tsx`, `src/exercises/CompleteScreen.tsx`, `KeepRunner.tsx`, `App.tsx`, `styles.css`. Not changed: `run.ts`, `review.ts` scheduling, `writing/scorer.ts`.
 
-New classes: `is-explain`, `slip`, `slip-row`, `is-answer`, `is-yours`, `is-why`, `slip-mark`, `slip-label`, `slip-body`, `slip-note`, `dot-map`, `tr`, `is-shown`, `match-note`, `is-result`, `xp-pop`, `xp-float`, `chip-ring`, `is-second`, `chip-dot`, `goal-drawer`, `goal-drawer-face`, `drawer-label`, `drawer-num`, `drawer-check`, `combo-burst`, `ms-ring`, `streak-num`, `cel-ms`, `unit-stage`, `unit-ar-wrap`, `unit-ar`, `unit-row`, `perfect-mark`, `wreath`, `has-wreath`.
+New classes: `is-explain`, `slip`, `slip-row`, `is-answer`, `is-yours`, `is-why`, `slip-mark`, `slip-label`, `slip-body`, `slip-note`, `dot-map`, `tr`, `is-shown`, `match-note`, `is-result`, `xp-pop`, `xp-float`, `chip-ring`, `is-second`, `chip-dot`, `goal-drawer`, `goal-drawer-face`, `drawer-label`, `drawer-num`, `drawer-check`, `drawer-burst`, `fan-burst`, `ms-ring`, `streak-num`, `cel-ms`, `unit-stage`, `unit-ar-wrap`, `unit-ar`, `unit-row`, `perfect-mark`, `wreath`, `has-wreath`.
 
 ## 10. Prototype and screenshots
 
-`baseline/img/TO-23/prototype.html` opens from disk with no network requests: the TO-20 prototype (fonts embedded, OFL) with F9 (one 6 s ease-out 90 deg ray sweep) and the F11 nits applied, plus these hashes: `#wrong-choose`, `#choose`, `#xp-choose`, `#wrong-pen`, `#pen`, `#xp`, `#streak-14`, `#streak-100`, `#unit` (`?parts=n` sets the node count), `#perfect`, `#letters-all`; the TO-20 hashes still work. `?retry=wrong` makes a pen retry miss so W2 can be reached; `?shot=1` hides the bar; `?rm=1` sets the Motion setting class. The choose item is fully clickable (W1, R, RR, W2, S); the pen item takes mouse or pen ink on its pad, and its checks are scripted (first wrong, retry right unless `?retry=wrong`). Screenshots, headless system Chrome (Playwright), no console errors or warnings in any of them:
+`baseline/img/TO-23/prototype.html` opens from disk with no network requests: the TO-20 prototype (fonts embedded, OFL) with F9 (one 6 s ease-out 90 deg ray sweep) and the F11 nits applied, plus these hashes: `#wrong-choose`, `#choose`, `#xp-choose`, `#wrong-pen`, `#pen`, `#xp`, `#wrong-word` (a sentence word in W2, then S), `#complete-goal` (the complete screen crossing the goal), `#streak-14`, `#streak-100`, `#unit` (`?parts=n` sets the node count), `#perfect`, `#letters-all`; the TO-20 hashes still work. `?retry=wrong` makes a pen retry miss so W2 can be reached; `?shot=1` hides the bar; `?rm=1` sets the Motion setting class. The choose item is fully clickable (W1, R, RR, W2, S); the pen item takes mouse or pen ink on its pad, and its checks are scripted (first wrong, retry right unless `?retry=wrong`). Screenshots, headless system Chrome (Playwright), no console errors or warnings in any of them:
 
 | File | What |
 |---|---|
@@ -716,8 +795,8 @@ New classes: `is-explain`, `slip`, `slip-row`, `is-answer`, `is-yours`, `is-why`
 | `07b-wrong-pen-w2-390.png` | pen W2 at 390 |
 | `07c-wrong-pen-w2-shown-390.png` | pen S: the model drawn in, Answer row |
 | `08-xp-pen-1440-pop.png` | 560 ms: pop above the pad, drawer open and filling |
-| `09-xp-pen-1440-goal-met.png` | 1420 ms: goal crossed, check in the drawer |
-| `10-xp-pen-390.png` | 700 ms at 390 |
+| `09-xp-pen-1440-goal-met.png` | 1250 ms: goal crossed, check in the drawer, its burst above and below it, outside the drawer's clip |
+| `10-xp-pen-390.png` | 1250 ms at 390: the crossing burst inside the top bar, no sideways scroll |
 | `11-xp-choose-1440.png` | 300 ms: pop on the right option, "5 in a row" bursting |
 | `12-xp-choose-390.png` | 700 ms at 390, pop clamped to the content box |
 | `13-xp-pen-1440-reduced-100ms.png` | OS reduced motion at 100 ms: final values, nothing running |
@@ -726,9 +805,15 @@ New classes: `is-explain`, `slip`, `slip-row`, `is-answer`, `is-yours`, `is-why`
 | `15-streak-14-1440-final.png` | final |
 | `16-streak-14-390-final.png` | 390 final |
 | `25-streak-100-1440-final.png` | 100 days: rays after the sweep |
+| `26-wrong-word-390-w2.png` | sentence word W2 at 390: banner hidden, answer line packed, Why with the dot map run on; pad 384 px visible |
+| `27-wrong-word-390-shown.png` | sentence word S at 390: Answer row "Word 2 is كَبِير (kabīr), “big”.", the word drawn in; pad 295 px visible |
+| `28-wrong-word-1440-w2.png` | sentence word W2 at 1440 |
+| `29-complete-goal-390-burst.png` | complete screen crossing the goal at 390, 2330 ms: the check's fan burst, no sideways scroll |
+| `30-complete-goal-1440-final.png` | the same at 1440, final |
+| `31-xp-pen-360-burst.png` | goal crossing at 360 x 780, 1250 ms |
 | `17-unit-1440-sweep.png` | 1450 ms: title written, nodes filling |
 | `18-unit-1440-final.png` | final, 10 nodes |
-| `19-unit-390-final.png` | 390 final, 10 nodes in 323 px |
+| `19-unit-390-final.png` | 390 final, 10 nodes in 294 px |
 | `20-unit-1440-reduced-100ms.png` | reduced at 100 ms: final |
 | `20b-streak-14-390-reduced-100ms.png` | reduced at 100 ms: final |
 | `21-perfect-1440-final.png` | the teacher's mark beside ممتاز |
@@ -738,9 +823,9 @@ New classes: `is-explain`, `slip`, `slip-row`, `is-answer`, `is-yours`, `is-why`
 
 ## 11. Open points
 
-1. Pen retries go from unlimited (today's Try again on a pen item) to one per appearance, as the order sets. A missed pen item still returns later in the session, in review and in Keep writing. If Cal wants more pen tries, `RETRY_LIMIT` is one constant; RT-1 and RT-8 then change with it.
-2. The whole-sentence restart is removed (0.2 item 9) because a restart is an unbounded retry; per-word retries replace it.
-3. Match now reports a mistake as a miss (0 XP, back once at the end, into review). Today a match with mistakes counts as right.
-4. XP is granted at the check, so a learner who answers right and then closes the lesson before Continue keeps that XP; MER-02 granted at Continue.
-5. "Drag and drop" in TO-23's list is read as the word bank with English tiles (Arabic prompt), and "word bank" as the one with Arabic tiles; the Drag and drop part's match and letter builder items have their own rows. If the PM meant something else, the template table gains a row; nothing else moves.
-6. The scorer cannot say which letter or join of a word went wrong; the Why row is limited to what `ScoreResult` reports plus the dot map. A per-letter location would need a scorer change, which TO-21 may not make.
+Settled by R-52 and R-55 (kept here so the build knows they are deliberate): one retry per appearance for pen items too; the whole-sentence restart removed; a match with a mistake counts as a miss and is the one exception to the retry count; XP at Check, so answering right and then closing the lesson before Continue keeps that XP; "drag and drop" is the English-tile word bank; the singular badge copy.
+
+Still open:
+1. The scorer cannot say which letter or join of a word went wrong; the Why row is limited to what `ScoreResult` reports plus the dot map. A per-letter location would need a scorer change, which TO-21 may not make.
+2. F-3: R-55 takes the first option of each finding's fix, which for F-3 was dropping the drawer's burst; the fix-round order asked that the burst stay visible and unclipped. This version keeps it, moved out of the drawer and fanned away from the edge (4.4), with the top bar's `overflow-x: clip` as the backstop either way. Dropping it later is one deletion and changes no measurement.
+3. The sentence-word pad heights in 3.9 are prototype values (the answer line built with styles.css's own values); the F-7 e2e on the build is the measurement that counts.

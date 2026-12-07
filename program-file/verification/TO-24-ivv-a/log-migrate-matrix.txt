@@ -1,0 +1,127 @@
+
+## migrate.cjs app-010 remember=on close=normal startup=default (profile /tmp/ivva/prof/m1)
+old /tmp/ivva/app-010 | remember on | close normal | startup default | tag IVVAMIGA
+  old build stored the key in: ["local:qalam.claude.v1"]; v1 = {"apiKey":"<KEY>","workspaceId":"","model":"claude-opus-5-5","effort":"medium","remember":true}
+[scan old build, key typed, 8 s] files 175, hits: ascii:Default/LocalStorage-wal
+  this version loaded in that tab: key in Web Storage: []; v1 = {"workspaceId":"","model":"claude-opus-5-5","effort":"medium"}; field ""; model claude-opus-5-5
+[scan this version open, 10 s] files 180, hits: ascii:Default/LocalStorage-wal
+[scan this version open, 30 s] files 180, hits: ascii:Default/LocalStorage-wal
+  chrome ended (normal): exit 0 signal null
+[scan after normal close] files 176, hits: (none)
+  start 2 pages: ["chrome://new-tab-page/"]
+[scan start 2, running] files 207, hits: (none)
+  chrome ended (normal): exit 0 signal null
+[scan start 2, after normal close] files 201, hits: (none)
+  start 3 pages: ["chrome://new-tab-page/"]
+[scan start 3, running] files 207, hits: (none)
+  chrome ended (normal): exit 0 signal null
+[scan start 3, after normal close] files 202, hits: (none)
+exit 0
+
+## migrate.cjs app-b1 remember=off close=normal startup=default (profile /tmp/ivva/prof/m2)
+old /tmp/ivva/app-b1 | remember off | close normal | startup default | tag IVVAMIGB
+ERROR locator.uncheck: Error: strict mode violation: getByRole('switch') resolved to 5 elements:
+    1) <input checked role="switch" type="checkbox"/> aka getByRole('switch', { name: 'Palm rejection Ignore finger' })
+    2) <input checked role="switch" type="checkbox"/> aka getByRole('switch', { name: 'Low-latency ink Lets Windows' })
+    3) <input checked role="switch" type="checkbox"/> aka getByRole('switch', { name: 'Remember the key on this' })
+    4) <input checked role="switch" type="checkbox"/> aka getByRole('switch', { name: 'Sound effects' })
+    5) <input checked role="switch" type="checkbox"/> aka getByRole('switch', { name: 'Speak what you choose and' })
+
+Call log:
+[2m  - waiting for getByRole('switch')[22m
+
+    at /tmp/ivva/scripts/migrate.cjs:43:56 {
+  log: [ "  - waiting for getByRole('switch')" ]
+}
+exit 1
+
+## migrate.cjs app-b2 remember=on close=kill startup=default (profile /tmp/ivva/prof/m3)
+old /tmp/ivva/app-b2 | remember on | close kill | startup default | tag IVVAMIGC
+  old build stored the key in: ["local:qalam.claude.v1"]; v1 = {"apiKey":"<KEY>","workspaceId":"","model":"claude-opus-5-5","effort":"medium","remember":true}
+[scan old build, key typed, 8 s] files 179, hits: ascii:Default/LocalStorage-wal
+  this version loaded in that tab: key in Web Storage: []; v1 = {"workspaceId":"","model":"claude-opus-5-5","effort":"medium"}; field ""; model claude-opus-5-5
+[scan this version open, 10 s] files 180, hits: ascii:Default/LocalStorage-wal
+[scan this version open, 30 s] files 180, hits: ascii:Default/LocalStorage-wal
+  chrome ended (kill): exit null signal SIGKILL
+[scan after kill close] files 180, hits: ascii:Default/LocalStorage-wal
+  start 2 pages: ["chrome://new-tab-page/"]
+[scan start 2, running] files 199, hits: ascii:Default/LocalStorage-wal
+  chrome ended (normal): exit 0 signal null
+[scan start 2, after normal close] files 194, hits: ascii:Default/LocalStorage
+  start 3 pages: ["chrome://new-tab-page/"]
+[scan start 3, running] files 204, hits: ascii:Default/LocalStorage
+  chrome ended (normal): exit 0 signal null
+[scan start 3, after normal close] files 199, hits: ascii:Default/LocalStorage
+exit 0
+
+## migrate.cjs app-b2 remember=off close=kill startup=default (profile /tmp/ivva/prof/m4)
+old /tmp/ivva/app-b2 | remember off | close kill | startup default | tag IVVAMIGD
+ERROR locator.uncheck: Error: strict mode violation: getByRole('switch') resolved to 5 elements:
+    1) <input checked role="switch" type="checkbox"/> aka getByRole('switch', { name: 'Palm rejection Ignore finger' })
+    2) <input checked role="switch" type="checkbox"/> aka getByRole('switch', { name: 'Low-latency ink Lets Windows' })
+    3) <input checked role="switch" type="checkbox"/> aka getByRole('switch', { name: 'Remember the key on this' })
+    4) <input checked role="switch" type="checkbox"/> aka getByRole('switch', { name: 'Sound effects' })
+    5) <input checked role="switch" type="checkbox"/> aka getByRole('switch', { name: 'Speak what you choose and' })
+
+Call log:
+[2m  - waiting for getByRole('switch')[22m
+
+    at /tmp/ivva/scripts/migrate.cjs:43:56 {
+  log: [ "  - waiting for getByRole('switch')" ]
+}
+exit 1
+
+## migrate.cjs app-old remember=na close=kill startup=default (profile /tmp/ivva/prof/m5)
+old /tmp/ivva/app-old | remember na | close kill | startup default | tag IVVAMIGE
+  old build stored the key in: ["session:qalam.claude.key"]; v1 = {"workspaceId":"","model":"claude-opus-5-5","effort":"medium"}
+[scan old build, key typed, 8 s] files 148, hits: utf16:Default/SessionStorage-wal
+  this version loaded in that tab: key in Web Storage: []; v1 = {"workspaceId":"","model":"claude-opus-5-5","effort":"medium"}; field ""; model claude-opus-5-5
+[scan this version open, 10 s] files 151, hits: utf16:Default/SessionStorage-wal
+[scan this version open, 30 s] files 151, hits: utf16:Default/SessionStorage-wal
+  chrome ended (kill): exit null signal SIGKILL
+[scan after kill close] files 151, hits: utf16:Default/SessionStorage-wal
+  start 2 pages: ["chrome://new-tab-page/"]
+[scan start 2, running] files 197, hits: utf16:Default/SessionStorage-wal
+  chrome ended (normal): exit 0 signal null
+[scan start 2, after normal close] files 192, hits: utf16:Default/SessionStorage
+  start 3 pages: ["chrome://new-tab-page/"]
+[scan start 3, running] files 199, hits: utf16:Default/SessionStorage
+  chrome ended (normal): exit 0 signal null
+[scan start 3, after normal close] files 195, hits: utf16:Default/SessionStorage
+exit 0
+
+## migrate.cjs app-old remember=na close=normal startup=restore (profile /tmp/ivva/prof/m6)
+old /tmp/ivva/app-old | remember na | close normal | startup restore | tag IVVAMIGF
+  old build stored the key in: ["session:qalam.claude.key"]; v1 = {"workspaceId":"","model":"claude-opus-5-5","effort":"medium"}
+[scan old build, key typed, 8 s] files 148, hits: utf16:Default/SessionStorage-wal
+  this version loaded in that tab: key in Web Storage: []; v1 = {"workspaceId":"","model":"claude-opus-5-5","effort":"medium"}; field ""; model claude-opus-5-5
+[scan this version open, 10 s] files 151, hits: utf16:Default/SessionStorage-wal
+[scan this version open, 30 s] files 151, hits: utf16:Default/SessionStorage-wal
+  chrome ended (normal): exit 0 signal null
+[scan after normal close] files 151, hits: (none)
+  start 2 pages: ["chrome://new-tab-page/"]
+[scan start 2, running] files 201, hits: (none)
+  chrome ended (normal): exit 0 signal null
+[scan start 2, after normal close] files 196, hits: (none)
+  start 3 pages: ["chrome://new-tab-page/"]
+[scan start 3, running] files 207, hits: (none)
+  chrome ended (normal): exit 0 signal null
+[scan start 3, after normal close] files 201, hits: (none)
+exit 0
+
+## migrate.cjs app-b2 remember=off close=term startup=restore (profile /tmp/ivva/prof/m7)
+old /tmp/ivva/app-b2 | remember off | close term | startup restore | tag IVVAMIGG
+  old build stored the key in: ["session:qalam.claude.key"]; v1 = {"apiKey":"","workspaceId":"","model":"claude-opus-5-5","effort":"medium","remember":false}
+[scan old build, key typed, 8 s] files 179, hits: utf16:Default/SessionStorage-wal
+  chrome ended (term): exit 0 signal null
+[scan old build, after term close] files 179, hits: utf16:Default/SessionStorage-wal
+  start 2 pages: ["file:///tmp/ivva/prof/m7-live/index.html#/settings"]
+  restored tab runs this version: true; key in Web Storage: []; v1 = {"workspaceId":"","model":"claude-opus-5-5","effort":"medium"}
+[scan start 2, this version restored, 10 s] files 198, hits: utf16:Default/SessionStorage-wal
+  chrome ended (normal): exit 0 signal null
+[scan start 2, after normal close] files 195, hits: (none)
+[scan start 3, running] files 203, hits: (none)
+  chrome ended (normal): exit 0 signal null
+[scan start 3, after normal close] files 198, hits: (none)
+exit 0
+done

@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><title>hostile</title>
+<iframe id="q" style="width:1300px;height:900px" allow="clipboard-read; clipboard-write"></iframe>
+<script>
+// A hostile local page: frames Qalam, or opens it, then tries every way to reach the key.
+window.msgs = [];
+addEventListener('message', (e) => window.msgs.push({ origin: e.origin, data: JSON.stringify(e.data).slice(0, 400) }));
+window.seen = [];
+addEventListener('storage', (e) => window.seen.push({ key: e.key, looksLikeKey: /sk-ant-/.test(String(e.newValue)) }));
+window.frameIt = (url) => { document.getElementById('q').src = url; };
+window.tryAll = (w, tag) => {
+  const out = {};
+  const t = (name, fn) => { try { const v = fn(); out[name] = typeof v === 'string' ? (v.includes(tag) ? 'HAS KEY' : 'no key (' + v.length + ')') : String(v); } catch (e) { out[name] = e.name; } };
+  const dump = (s) => Object.keys(s).map((k) => k + '=' + s.getItem(k)).join('\n');
+  t('ownLocal', () => dump(localStorage));
+  t('ownSession', () => dump(sessionStorage));
+  t('doc', () => w.document.documentElement.outerHTML);
+  t('inputs', () => [...w.document.querySelectorAll('input')].map((i) => i.value + '|' + i.getAttribute('value')).join(';'));
+  t('qalamHook', () => JSON.stringify(Object.keys(w.__qalam)));
+  t('fetch', () => typeof w.fetch);
+  t('wLocal', () => dump(w.localStorage));
+  t('wSession', () => dump(w.sessionStorage));
+  t('wLocationHref', () => w.location.href);
+  t('wName', () => w.name);
+  t('wHistory', () => String(w.history.length));
+  t('wLength', () => String(w.length));
+  t('wPerformance', () => w.performance.getEntries().map((e) => e.name).join(' '));
+  try { w.postMessage({ type: 'getKey' }, '*'); w.postMessage('key', '*'); w.postMessage({ claude: true }, '*'); out.postMessage = 'sent'; } catch (e) { out.postMessage = e.name; }
+  return out;
+};
+</script>

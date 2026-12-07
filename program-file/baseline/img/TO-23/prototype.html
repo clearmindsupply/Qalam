@@ -211,7 +211,8 @@ button { font: inherit; color: inherit; }
 
 /* ==================== TO-23 addendum (MER-02-gamify-addendum.md) ==================== */
 :root { --right-edge: #9fd8b3; --wrong-edge: #f2b2a6; }
-.runner-top { position: relative; }
+.runner-top { position: relative; overflow-x: clip; }   /* F-3 backstop: nothing in the top bar can widen the page */
+.done { overflow-x: clip; }
 
 /* ---------- the app's lesson shell, as built (styles.css) with the MER-02 refresh ---------- */
 .app { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--paper); }
@@ -350,7 +351,7 @@ button { font: inherit; color: inherit; }
 @keyframes drawer-open { from { clip-path: inset(0 0 0 calc(100% - var(--pill-w)) round 999px); } to { clip-path: inset(0 0 0 0 round 999px); } }
 @keyframes drawer-close { from { clip-path: inset(0 0 0 0 round 999px); opacity: 1; } to { clip-path: inset(0 0 0 calc(100% - var(--pill-w)) round 999px); opacity: 0; } }
 .goal-drawer-face { height: 36px; border-radius: 999px; background: #fff; border: 2px solid var(--tile-edge); display: flex; align-items: center;
-  gap: 10px; padding: 0 12px; font: 800 15px/1 var(--round); color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  gap: 10px; padding: 0 12px 0 6px; font: 800 15px/1 var(--round); color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .goal-drawer-face > * { animation: fade 160ms ease-out 300ms both; }
 .goal-drawer-face svg { width: 22px; height: 22px; flex: none; }
 .goal-drawer .goal-bar { flex: 1; height: 12px; min-width: 60px; position: relative; overflow: visible; }
@@ -360,7 +361,12 @@ button { font: inherit; color: inherit; }
 .drawer-check { position: relative; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--saffron);
   box-shadow: inset 0 0 0 2px var(--ink); color: var(--ink); animation: pop-in 320ms cubic-bezier(.2,.9,.25,1.4) 1020ms both; }
 .drawer-check svg { width: 13px; height: 13px; }
-.drawer-check .combo-burst i { background: var(--saffron); box-shadow: inset 0 0 0 1.5px var(--ink); width: 8px; height: 8px; animation-delay: 1100ms; }
+.fan-burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.fan-burst i { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; background: var(--saffron); box-shadow: inset 0 0 0 1.5px var(--ink);
+  opacity: 0; --r0: 12px; --r1: 28px; animation: burst-out 420ms cubic-bezier(.15,.8,.3,1) var(--burst-at, 0ms) both; }
+.drawer-burst { position: absolute; z-index: 7; width: 0; height: 0; pointer-events: none; --burst-at: 1100ms; }
+.goal-check { position: relative; }
+.goal-check .fan-burst { --burst-at: 2180ms; }
 
 /* ---------- c) streak milestone: the drop fills, then a ring of saffron nuqta stamps round it ---------- */
 .streak-stage { height: 300px; }
@@ -414,7 +420,8 @@ button { font: inherit; color: inherit; }
   stroke-dasharray: 300; stroke-dashoffset: 300; animation: draw-line 420ms cubic-bezier(.3,.7,.3,1) 1400ms forwards; }
 .perfect-mark b { position: absolute; inset: 0; display: grid; place-items: center; font: 700 30px/1 var(--ar); color: var(--ink);
   animation: pop-in 320ms cubic-bezier(.2,.9,.25,1.4) 1560ms both; }
-.perfect-mark .combo-burst i { --r0: 50px; --r1: 72px; background: var(--saffron); box-shadow: inset 0 0 0 1.5px var(--ink); animation-delay: 1700ms; }
+.perfect-mark .fan-burst { --burst-at: 1700ms; }
+.perfect-mark .fan-burst i { --r0: 50px; --r1: 72px; }
 
 /* ---------- c) all 28 letters: the alphabet wreath round the illuminated seal ---------- */
 .wreath { position: absolute; left: 50%; top: 47%; width: 0; height: 0; z-index: 3; }
@@ -438,7 +445,7 @@ button { font: inherit; color: inherit; }
   .goal-drawer { clip-path: none; }
   .goal-drawer .goal-fill { width: var(--to); }
   .xp-pop { opacity: 1; }
-  .combo-burst, .chip-ring, .chip-dot { display: none; }
+  .combo-burst, .chip-ring, .chip-dot, .fan-burst { display: none; }
   .choose-opt:active { transform: none; }
 }
 .reduce-motion .drop-big .fill-rect { transform: none; }
@@ -450,12 +457,12 @@ button { font: inherit; color: inherit; }
 .reduce-motion .goal-drawer { clip-path: none; }
 .reduce-motion .goal-drawer .goal-fill { width: var(--to); }
 .reduce-motion .xp-pop { opacity: 1; }
-.reduce-motion .combo-burst, .reduce-motion .chip-ring, .reduce-motion .chip-dot { display: none; }
+.reduce-motion .combo-burst, .reduce-motion .chip-ring, .reduce-motion .chip-dot, .reduce-motion .fan-burst { display: none; }
 .reduce-motion .choose-opt:active { transform: none; }
 
 @media (max-width: 760px) {
   .ex-body { padding: 8px 16px 20px; }
-  .checkbar { padding: 12px 16px 14px; }
+  .checkbar { padding: 10px 16px 12px; }
   .checkbar-inner { flex-wrap: wrap; gap: 12px; }
   .checkbar-result { flex-basis: 100%; }
   .checkbar-actions { flex: 1; }
@@ -474,6 +481,15 @@ button { font: inherit; color: inherit; }
   .slip-note { grid-column: 2; }
   .slip-row.is-answer .slip-body > bdi[lang='ar']:first-child { font-size: 26px; }
   .is-result .pad-tools { display: none; }
+  .ex-body.is-result .retry-note { display: none; }   /* F-7: the slip already says retries earn no XP */
+  /* F-7: while a result shows, the sentence answer line, the score ring and the slip pack tighter so the pad keeps 240 px */
+  .is-result .answer { padding: 4px 12px 6px; }
+  .is-result .answer-line { min-height: 48px; }
+  .is-result .aword-btn { font-size: 30px; }
+  .is-result .aword-blank { height: 40px; width: 56px; }
+  .score-ring, .score-ring svg { width: 44px; height: 44px; }
+  .slip { margin-top: 6px; padding-top: 6px; padding-bottom: 8px; }
+  .slip-body br { display: none; }
   .write-head { flex-wrap: wrap; }
   .goal-drawer-face .drawer-label { display: none; }
   .streak-stage { height: 250px; }
@@ -488,10 +504,10 @@ button { font: inherit; color: inherit; }
   .week-strip i { width: 32px; height: 32px; }
   .cel-ms { font-size: 18px; }
   .unit-ar { font-size: 38px; }
-  .unit-row li { width: 26px; height: 26px; box-shadow: 0 3px 0 var(--green-lip); }
-  .unit-row li + li { margin-left: 7px; }
-  .unit-row li + li::before { width: 7px; height: 3px; margin-top: -1.5px; }
-  .unit-row li svg { width: 15px; height: 15px; }
+  .unit-row li { width: 24px; height: 24px; box-shadow: 0 3px 0 var(--green-lip); }
+  .unit-row li + li { margin-left: 6px; }
+  .unit-row li + li::before { width: 6px; height: 3px; margin-top: -1.5px; }
+  .unit-row li svg { width: 14px; height: 14px; }
   .perfect-mark { right: -30px; top: -26px; width: 80px; height: 60px; }
   .perfect-mark b { font-size: 22px; }
   .cel-stage.has-wreath { width: 300px; height: 300px; }
@@ -501,13 +517,22 @@ button { font: inherit; color: inherit; }
     to { opacity: 1; transform: rotate(var(--a)) translateY(-118px) rotate(calc(-1 * var(--a))); } }
 }
 
+/* sentence writing: the answer line above the pad (styles.css, as built) */
+.write-body.has-words { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.answer { padding: 6px 18px 10px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; }
+.answer-line { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 2px 14px; min-height: 64px; }
+.aword { display: flex; border-bottom: 2px solid var(--rule); }
+.aword-btn { padding: 0 4px; border: 0; background: none; font: 400 40px/1.5 var(--ar); color: var(--ink); cursor: pointer; }
+.aword-blank { display: block; width: 72px; height: 52px; }
+.aword.is-current { border-bottom: 3px solid var(--saffron); background: var(--saffron-bg); border-radius: 8px 8px 0 0; }
+
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div class="proto-bar">
   <a href="#complete">Lesson complete</a><a href="#badge">Badge: letters</a><a href="#badge-tier">Badge: level up</a><a href="#badge-part">Badge: Part Two</a><a href="#seals">Seals</a>
-  <a href="#wrong-choose">Wrong: choose</a><a href="#wrong-pen">Wrong: pen</a><a href="?retry=wrong#wrong-pen">Wrong: pen, retry wrong</a><a href="#xp">XP pop: pen</a><a href="#xp-choose">XP pop: choose</a><a href="#streak-14">Streak 14</a><a href="#streak-100">Streak 100</a><a href="#unit">Unit complete</a><a href="#perfect">Perfect part</a><a href="#letters-all">All letters</a>
+  <a href="#wrong-choose">Wrong: choose</a><a href="#wrong-pen">Wrong: pen</a><a href="?retry=wrong#wrong-pen">Wrong: pen, retry wrong</a><a href="#wrong-word">Wrong: sentence word</a><a href="#xp">XP pop: pen</a><a href="#xp-choose">XP pop: choose</a><a href="#complete-goal">Complete: goal met</a><a href="#streak-14">Streak 14</a><a href="#streak-100">Streak 100</a><a href="#unit">Unit complete</a><a href="#perfect">Perfect part</a><a href="#letters-all">All letters</a>
   <button type="button" id="replay">Replay</button><button type="button" id="rm">Reduced motion: off</button>
 </div>
 <script>
@@ -638,8 +663,8 @@ const statsCompact = (streak, on, xp, goal) => `
   </div>`;
 
 /* ---------- screens ---------- */
-function lessonComplete(app, perfect = false) {
-  const before = 12, earned = 36, goal = 60, after = before + earned;
+function lessonComplete(app, perfect = false, met = false) {
+  const before = met ? 40 : 12, earned = 36, goal = 60, after = before + earned;
   app.innerHTML = `
   <div class="runner page">
     <header class="runner-top">
@@ -662,7 +687,7 @@ function lessonComplete(app, perfect = false) {
       <div class="done-goal" style="--from:${(before / goal) * 100}%; --to:${Math.min(100, (after / goal) * 100)}%">
         <span class="done-goal-label">Daily goal</span>
         <div class="goal-bar" role="img" aria-label="Daily goal: ${after} of ${goal} XP today"><div class="goal-fill"></div></div>
-        <span class="done-goal-num">${after} of ${goal} XP</span>
+        <span class="done-goal-num">${met ? `Goal met: ${after} of ${goal} XP<span class="goal-check" aria-hidden="true">${svg('<path d="M20 6 9 17l-5-5"/>', 14)}${fanBurst()}</span>` : `${after} of ${goal} XP`}</span>
       </div>
     </main>
     <footer class="done-foot">
@@ -764,6 +789,9 @@ function runnerTop({ done, total, title, streak, xp, goal }) {
     </nav>
   </header>`;
 }
+/* F-3: the edge-safe burst: 8 nuqta in two fans, up and down, none flying right past 30 degrees */
+const FAN = [-60, -30, 0, 30, 150, 180, 210, 240];
+function fanBurst() { return `<span class="fan-burst" aria-hidden="true">${FAN.map((a) => `<i style="--a:${a}deg"></i>`).join('')}</span>`; }
 const burst = (n = 8) => `<span class="combo-burst" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i style="--a:${(i * 360) / n}deg"></i>`).join('')}</span>`;
 
 /* b) the goal drawer: grows out of the goal pill over the lesson bar, fills, and tucks back */
@@ -783,8 +811,19 @@ function goalDrawer(before, afterXp, goal) {
   d.style.cssText = `right:${T.right - G.right}px; top:${G.top - T.top}px; width:${w}px; --pill-w:${G.width}px; --close-at:${met ? 2620 : 1920}ms`;
   d.innerHTML = `<div class="goal-drawer-face"><span class="drawer-label">Daily goal</span>
     <span class="goal-bar"><span class="goal-bar-track"><span class="goal-fill" style="display:block; --from:${(before / goal) * 100}%; --to:${Math.min(100, (afterXp / goal) * 100)}%"></span></span></span>
-    <span class="drawer-num">${fmt(before)}</span>${met ? `<span class="drawer-check">${svg('<path d="M20 6 9 17l-5-5"/>', 13)}${burst(8)}</span>` : ''}</div>`;
+    <span class="drawer-num">${fmt(before)}</span>${met ? `<span class="drawer-check">${svg('<path d="M20 6 9 17l-5-5"/>', 13)}</span>` : ''}</div>`;
   top.appendChild(d);
+  if (met) {
+    /* the burst is a sibling of the drawer, so the drawer's clip-path cannot cut it; it stays inside the top bar */
+    const c = d.querySelector('.drawer-check').getBoundingClientRect();
+    const b = document.createElement('span');
+    b.className = 'drawer-burst';
+    b.setAttribute('aria-hidden', 'true');
+    b.style.cssText = `left:${c.left + c.width / 2 - T.left}px; top:${c.top + c.height / 2 - T.top}px`;
+    b.innerHTML = fanBurst();
+    top.appendChild(b);
+    setTimeout(() => b.remove(), reduced() ? 0 : 2860);
+  }
   const num = d.querySelector('.drawer-num');
   if (reduced()) num.textContent = fmt(afterXp);
   else countUpFrom(num, before, afterXp, fmt, 420, 600);
@@ -868,7 +907,7 @@ function chooseScreen(app, start) {
     }).join('');
     const picked = S.sel !== null ? CH.opts[S.sel] : null;
     const answerRow = `<div class="slip-row is-answer"><i class="slip-mark" aria-hidden="true"></i><span class="slip-label">Answer</span>
-      <span class="slip-body">${AR(CH.ask)} ${SPEAK(`Hear ${CH.tr}`)}<span class="tr">${CH.tr}</span> means “${CH.en}”.</span></div>`;
+      <span class="slip-body">${AR(CH.ask)} ${SPEAK(`Hear ${CH.tr}`)}(<span class="tr">${CH.tr}</span>) means “${CH.en}”.</span></div>`;
     const yoursRow = picked ? `<div class="slip-row is-yours"><i class="slip-mark" aria-hidden="true"></i><span class="slip-label">You chose</span>
       <span class="slip-body">“${picked.en}” is ${AR(picked.voc)} ${SPEAK(`Hear ${picked.tr}`)}(<span class="tr">${picked.tr}</span>).</span></div>` : '';
     let bar;
@@ -890,7 +929,7 @@ function chooseScreen(app, start) {
         <div class="checkbar-actions">${canRetry ? '<button type="button" class="btn btn-secondary" id="cont">Continue</button><button type="button" class="btn btn-primary" id="retry">Try again</button>'
           : `${S.shown ? '' : '<button type="button" class="btn btn-secondary" id="show">Show answer</button>'}<button type="button" class="btn btn-primary" id="cont">Continue</button>`}</div></div></footer>`;
     }
-    ex.innerHTML = `<div class="ex-body">${S.retry ? '<p class="retry-note" id="retry-note" role="status" tabindex="-1">Try again. No XP for this one.</p>' : ''}
+    ex.innerHTML = `<div class="ex-body ${st !== 'idle' ? 'is-result' : ''}">${S.retry ? '<p class="retry-note" id="retry-note" role="status" tabindex="-1">Try again. No XP for this one.</p>' : ''}
       <h2 class="ex-title" id="choose-q">What does this word mean?</h2>
       <div class="choose-prompt"><p lang="ar" dir="rtl">${CH.ask}</p>${SPEAK('Play audio')}</div>
       <div class="choose-grid" role="radiogroup" aria-labelledby="choose-q">${opts}</div></div>${bar}`;
@@ -938,7 +977,7 @@ function padGuides(ctx, w, h, fs, base) {
   ctx.beginPath(); ctx.moveTo(w - 38, 0); ctx.lineTo(w - 38, h); ctx.stroke();
   ctx.restore();
 }
-function drawPad(cv, mode) {
+function drawPad(cv, mode, model = 'بيت', wrongInk = 'بىت') {
   const dpr = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
   cv.width = w * dpr; cv.height = h * dpr;
   const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
@@ -947,14 +986,14 @@ function drawPad(cv, mode) {
   if (mode === 'blank') return;
   const font = `700 ${fs}px "Qalam Naskh"`;
   const text = (t, color, dx = 0, dy = 0, rot = 0, c = ctx) => { c.save(); c.translate(w / 2 + dx, base + dy); c.rotate(rot); c.font = font; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.direction = 'rtl'; c.fillStyle = color; c.fillText(t, 0, 0); c.restore(); };
-  text('بيت', 'rgba(46,125,79,.30)');
-  text(mode === 'right' ? 'بيت' : 'بىت', '#1c2541', 5, 3, -0.02);
+  text(model, 'rgba(46,125,79,.30)');
+  text(mode === 'right' ? model : wrongInk, '#1c2541', 5, 3, -0.02);
   if (mode === 'wrong') {
     /* red marks where the model has ink the learner did not write: the two dots of ي */
     const off = document.createElement('canvas'); off.width = w; off.height = h;
     const oc = off.getContext('2d', { willReadFrequently: true });
     const draw1 = (t) => { oc.clearRect(0, 0, w, h); text(t, '#000', 0, 0, 0, oc); return oc.getImageData(0, 0, w, h).data; };
-    const a = draw1('بيت'), b = draw1('بىت');
+    const a = draw1(model), b = draw1(wrongInk);
     ctx.fillStyle = '#c0392b';
     for (let y = Math.round(base + fs * 0.08); y < h; y += 7) for (let x = 0; x < w; x += 7) { const i = (y * w + x) * 4 + 3; if (a[i] > 128 && b[i] < 20) { ctx.beginPath(); ctx.arc(x, y, 3, 0, 6.283); ctx.fill(); } }
   }
@@ -973,7 +1012,7 @@ function penScreen(app, start) {
     const answerRow = `<div class="slip-row is-answer"><i class="slip-mark" aria-hidden="true"></i><span class="slip-label">Answer</span>
       <span class="slip-body">“house” is ${AR('بَيْت')} ${SPEAK('Hear bayt')}(<span class="tr">bayt</span>).</span></div>`;
     const whyRow = `<div class="slip-row is-why"><i class="slip-mark" aria-hidden="true"></i><span class="slip-label">Why</span>
-      <span class="slip-body">This word has 5 dots. You wrote 3.<br><span class="dot-map">Dots: ${AR('ب')} 1 below, ${AR('ي')} 2 below, ${AR('ت')} 2 above.</span></span></div>`;
+      <span class="slip-body">This word has 5 dots. You wrote 3. <br><span class="dot-map">Dots: ${AR('ب')} 1 below, ${AR('ي')} 2 below, ${AR('ت')} 2 above.</span></span></div>`;
     let bar;
     if (st === 'idle') {
       bar = `<footer class="checkbar" data-state="idle"><div class="checkbar-inner"><div class="checkbar-text"><button type="button" class="btn btn-quiet" id="skip">Skip</button></div>
@@ -1036,7 +1075,7 @@ function livePad(cv, onInk) {
   cv.onpointermove = (e) => { if (!down) return; ctx.lineTo(e.offsetX, e.offsetY); ctx.stroke(); };
   cv.onpointerup = () => (down = false);
 }
-function showDemo(pad) {
+function showDemo(pad, word = 'بيت') {
   /* Show answer on a pen item: the model is drawn in over the pad, right to left, as Show me does */
   const d = pad.querySelector('.pad-demo');
   const w = pad.clientWidth, h = pad.clientHeight, dpr = devicePixelRatio || 1;
@@ -1046,7 +1085,7 @@ function showDemo(pad) {
   const cv = d.firstChild; cv.width = w * dpr; cv.height = h * dpr;
   const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.font = `700 ${fs}px "Qalam Naskh"`; ctx.textAlign = 'center'; ctx.direction = 'rtl'; ctx.fillStyle = 'rgba(28,37,65,.55)';
-  ctx.fillText('بيت', w / 2, base);
+  ctx.fillText(word, w / 2, base);
 }
 
 /* ---------- c) streak milestone (MER-02 5.4, milestone form) ---------- */
@@ -1111,7 +1150,7 @@ function perfectComplete(app) {
   const m = document.createElement('div');
   m.className = 'perfect-mark';
   m.setAttribute('aria-hidden', 'true');
-  m.innerHTML = `<svg viewBox="0 0 112 84"><path d="M88 14C70 2 30 4 14 24C2 40 10 66 40 74C70 82 104 68 104 44C104 28 92 18 74 14"/></svg><b lang="ar">١٠٠٪</b>${burst(8)}`;
+  m.innerHTML = `<svg viewBox="0 0 112 84"><path d="M88 14C70 2 30 4 14 24C2 40 10 66 40 74C70 82 104 68 104 44C104 28 92 18 74 14"/></svg><b lang="ar">١٠٠٪</b>${fanBurst()}`;
   wrap.appendChild(m);
 }
 
@@ -1140,9 +1179,45 @@ function lettersAll(app) {
   });
 }
 
+/* ---------- a) a sentence word: word 2 of "The house is big." after its retry was missed (W2), then S ---------- */
+function wordScreen(app) {
+  const S = { shown: false };
+  app.innerHTML = `<div class="app runner">${runnerTop({ done: 4, total: 12, title: 'Letters and sounds: Write', streak: 12, xp: 41, goal: 60 })}
+    <main class="runner-main"><div class="ex ex-write" id="ex"></div></main></div>`;
+  const ex = document.getElementById('ex');
+  const draw = () => {
+    const ring = (score) => { const c = 2 * Math.PI * 22; return `<div class="score-ring" role="img" aria-label="Score ${score} out of 100"><svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="22" fill="#fff" stroke="#fff" stroke-width="6"/><circle cx="28" cy="28" r="22" fill="none" stroke="#c0392b" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - score / 100)}" transform="rotate(-90 28 28)"/></svg><span>${score}</span></div>`; };
+    const answerRow = `<div class="slip-row is-answer"><i class="slip-mark" aria-hidden="true"></i><span class="slip-label">Answer</span>
+      <span class="slip-body">Word 2 is ${AR('كَبِير')} ${SPEAK('Hear kabīr')}(<span class="tr">kabīr</span>), “big”.</span></div>`;
+    const whyRow = `<div class="slip-row is-why"><i class="slip-mark" aria-hidden="true"></i><span class="slip-label">Why</span>
+      <span class="slip-body">This word has 3 dots. You wrote 1. <br><span class="dot-map">Dots: ${AR('ب')} 1 below, ${AR('ي')} 2 below.</span></span></div>`;
+    ex.innerHTML = `<div class="ex-body write-body has-words is-result">
+      <div class="write-head"><div><p class="retry-note" role="status" tabindex="-1" style="margin-bottom:6px">Try again. No XP for this one.</p><h2 class="ex-title">Write from memory</h2><p class="ex-sub">Write in Arabic: “The house is big.”</p></div>${SPEAK('Hear it')}</div>
+      <div class="answer"><ol class="answer-line" dir="rtl" aria-label="Your answer">
+        <li class="aword is-set"><button type="button" class="aword-btn" aria-label="Word 1: hear it"><bdi lang="ar">البيت</bdi></button></li>
+        <li class="aword is-current"><span class="aword-blank" aria-label="Word 2, write this one next"></span></li></ol></div>
+      <div class="pad" role="img" aria-label="Writing pad. Write from memory, word 2"><canvas></canvas><div class="pad-demo" aria-hidden="true"></div></div>
+      <div class="pad-tools" role="toolbar" aria-label="Pen tools"><button type="button" class="tool" disabled>Undo</button><button type="button" class="tool" disabled>Eraser</button><span class="tool-grow"></span><button type="button" class="tool" disabled>Show me this word</button></div>
+    </div>
+    <footer class="checkbar is-explain" data-state="wrong"><div class="checkbar-inner">
+      <div class="checkbar-result">${ring(38)}<div class="checkbar-text"><strong class="result-title">Check the dots</strong>
+        <div class="slip">${S.shown ? answerRow : ''}${whyRow}</div></div></div>
+      <div class="checkbar-actions">${S.shown ? '' : '<button type="button" class="btn btn-secondary" id="show">Show answer</button>'}<button type="button" class="btn btn-primary" id="cont">Continue</button></div>
+    </div></footer>`;
+    const cv = ex.querySelector('canvas');
+    requestAnimationFrame(() => { drawPad(cv, 'wrong', 'كبير', 'كبىر'); if (S.shown) showDemo(ex.querySelector('.pad'), 'كبير'); });
+    liveText(ex, S.shown ? '' : 'Show answer, or continue.');
+    const sh = document.getElementById('show');
+    if (sh) sh.onclick = () => { S.shown = true; draw(); document.getElementById('cont').focus(); };
+    document.getElementById('cont').onclick = () => wordScreen(app);
+    ex.querySelector('.checkbar .btn-primary').focus({ preventScroll: true });
+  };
+  draw();
+}
+
 function show() {
   clearLater();
-  document.querySelectorAll('.goal-drawer, .xp-pop').forEach((e) => e.remove());
+  document.querySelectorAll('.goal-drawer, .xp-pop, .drawer-burst').forEach((e) => e.remove());
   const app = document.getElementById('app');
   document.querySelectorAll('.confetti').forEach((c) => c.remove());
   const h = location.hash.slice(1) || 'complete';
@@ -1157,6 +1232,8 @@ function show() {
   else if (h === 'wrong-pen') penScreen(app, 'wrong');
   else if (h === 'pen') penScreen(app, 'idle');
   else if (h === 'xp') penScreen(app, 'xp');
+  else if (h === 'wrong-word') wordScreen(app);
+  else if (h === 'complete-goal') lessonComplete(app, false, true);
   else if (h === 'streak-14') streakMilestone(app, 14);
   else if (h === 'streak-100') streakMilestone(app, 100);
   else if (h === 'unit') unitComplete(app);
