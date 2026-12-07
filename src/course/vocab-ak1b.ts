@@ -94,7 +94,7 @@ export const VOCAB_AK1B: Record<string, VocabEntry> = {
   // Chapter 13: why I stayed
   بقيت: { voc: 'بَقِيتُ', tr: 'baqītu', en: 'I stayed' },
   وجدت: { voc: 'وَجَدْتُ', tr: 'wajadtu', en: 'I found' },
-  أجد: { voc: 'أَجِد', tr: 'ajid', en: '(I) find' },
+  أجد: { voc: 'أَجِد', tr: 'ajid', en: 'I find' },
   أشتاق: { voc: 'أَشْتاق', tr: 'ashtāq', en: 'I miss (with إلى)' },
   أعتقد: { voc: 'أَعْتَقِد', tr: 'aʿtaqid', en: 'I believe' },
   سهلة: { voc: 'سَهْلَة', tr: 'sahla', en: 'easy (feminine)' },
