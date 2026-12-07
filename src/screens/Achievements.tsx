@@ -226,7 +226,9 @@ function GoalCard({ stats, goal }: { stats: Stats; goal: DailyGoal }) {
   return (
     <div className="ach-card ach-goal" id="goal">
       <div className="ach-goal-head">
-        <h3 tabIndex={-1}>Daily goal: {goal} XP</h3>
+        <h3 tabIndex={-1}>
+          Daily goal: <span className="nowrap">{goal} XP</span>
+        </h3>
         <button type="button" className="btn btn-quiet" aria-expanded={changing} onClick={() => setChanging((v) => !v)}>
           Change
         </button>

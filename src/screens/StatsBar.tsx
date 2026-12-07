@@ -138,6 +138,8 @@ function GoalDrawer({ ev, nav }: { ev: DrawerEvent; nav: React.RefObject<HTMLEle
   const [open, setOpen] = useState<Open | null>(null);
   const [shown, setShown] = useState(0);
   const [box, setBox] = useState<{ right: number; top: number; width: number; pill: number } | null>(null);
+  /** Under 300 px the label and the unit go, as at 760 px and under */
+  const tight = !!box && box.width < 300;
   const [burst, setBurst] = useState<{ left: number; top: number } | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const shownRef = useRef(0);
@@ -192,9 +194,12 @@ function GoalDrawer({ ev, nav }: { ev: DrawerEvent; nav: React.RefObject<HTMLEle
       if (!T || !G) return;
       const t = T.getBoundingClientRect(),
         g = G.getBoundingClientRect();
-      const B = T.querySelector('.progress') ?? T.querySelector('.keep-meter') ?? T.querySelector('.keep-finish');
-      const bl = B ? B.getBoundingClientRect().left : t.left;
-      setBox({ right: t.right - g.right, top: g.top - t.top, width: Math.min(380, g.right - bl), pill: g.width });
+      // In a lesson the drawer may cover the right end of the lesson bar. In Keep writing it stops
+      // short of the session counter, so the counter and its XP float stay in view (IV&V UI F-4).
+      const counter = T.querySelector('.keep-xp');
+      const B = T.querySelector('.progress');
+      const bl = counter ? counter.getBoundingClientRect().right + 8 : B ? B.getBoundingClientRect().left : t.left;
+      setBox({ right: t.right - g.right, top: g.top - t.top, width: Math.min(380, Math.max(g.width, g.right - bl)), pill: g.width });
     };
     measure();
     window.addEventListener('resize', measure);
@@ -224,7 +229,12 @@ function GoalDrawer({ ev, nav }: { ev: DrawerEvent; nav: React.RefObject<HTMLEle
   } as CSSProperties;
   return (
     <>
-      <div ref={ref} className={`goal-drawer ${open.closing ? 'is-closing' : ''}`} style={style} aria-hidden="true">
+      <div
+        ref={ref}
+        className={`goal-drawer ${open.closing ? 'is-closing' : ''} ${tight ? 'is-tight' : ''}`}
+        style={style}
+        aria-hidden="true"
+      >
         <div className="goal-drawer-face">
           <span className="drawer-label">Daily goal</span>
           <span className="goal-bar">

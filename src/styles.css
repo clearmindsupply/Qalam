@@ -1125,7 +1125,7 @@ h2 {
 .settings-body h2 {
   font-size: 15px;
   font-weight: 600;
-  color: var(--ink-3);
+  color: var(--ink-2); /* 6.54:1 on paper (IV&V UI F-9) */
   margin-bottom: 4px;
 }
 
@@ -4446,10 +4446,11 @@ input[role='switch']:checked::before {
 }
 
 /* The XP float: right-ink on right-bg, 6.81:1. */
+/* It starts just under the counter and rises to its line, so it stays in the window (IV&V UI F-4). */
 .xp-float {
   position: absolute;
   right: 0;
-  bottom: 100%;
+  top: 100%;
   padding: 2px 8px;
   border-radius: 999px;
   background: var(--right-bg);
@@ -4782,6 +4783,10 @@ input[role='switch']:checked::before {
 }
 
 .week-bar-xp {
+  position: relative;
+  z-index: 1;
+  padding: 0 2px;
+  background: #fff; /* the goal line runs behind the numbers (IV&V UI F-8) */
   font: 12px/1.2 var(--ui);
   color: var(--ink-2);
   font-variant-numeric: tabular-nums;
@@ -4813,9 +4818,14 @@ input[role='switch']:checked::before {
 
 .week-goal-line {
   position: absolute;
+  z-index: 0;
   left: 0;
   right: 0;
   border-top: 1px dashed var(--ink-3);
+}
+
+.ach-goal-head .nowrap {
+  white-space: nowrap;
 }
 
 .week-goal-line span {
@@ -5525,6 +5535,11 @@ input[role='switch']:checked::before {
   background: rgba(255, 255, 255, 0.32);
 }
 
+.goal-drawer.is-tight .drawer-label,
+.goal-drawer.is-tight .drawer-unit {
+  display: none;
+}
+
 .drawer-check {
   position: relative;
   display: inline-grid;
@@ -5702,6 +5717,10 @@ input[role='switch']:checked::before {
   .score-ring svg {
     width: 44px;
     height: 44px;
+  }
+  /* The number fits inside the smaller ring (IV&V UI F-7). */
+  .score-ring span {
+    font-size: 13px;
   }
   /* The speak or play buttons stay beside the title instead of taking a row of their own. */
   .is-result .write-head {

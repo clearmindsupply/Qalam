@@ -255,6 +255,14 @@ test('F-10: in Keep writing a right first try adds its XP before Continue is pre
     await page.getByRole('button', { name: words.length > 1 ? 'Check word' : 'Check', exact: true }).click();
   }
   await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'correct');
+  // IV&V UI F-4: the session's XP float stays in the window, and the goal drawer stops short of the counter.
+  const boxes = await page.evaluate(() => {
+    const r = (s: string) => document.querySelector(s)?.getBoundingClientRect() ?? null;
+    return { float: r('.keep-xp .xp-float'), counter: r('.keep-xp'), drawer: r('.goal-drawer') };
+  });
+  expect(boxes.float!.top).toBeGreaterThanOrEqual(0);
+  expect(boxes.drawer).not.toBeNull();
+  expect(boxes.drawer!.left).toBeGreaterThanOrEqual(boxes.counter!.right);
   // Granted at the check: the stats, the session counter and the result line all have it before Continue.
   await expect.poll(() => dayXp(page)).toBeGreaterThan(x0);
   await expect(page.locator('.keep-xp')).not.toHaveText(/^\+0/);

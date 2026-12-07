@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { voicesFor } from '../audio/tts';
 import { takeCelebrations } from '../course/celebrations';
 import { answerKeep, hasNewWords, meterOf, NEW_EVERY, nextSlot, startKeep, type KeepSlot, type KeepState } from '../course/keep';
@@ -80,6 +80,17 @@ export function KeepRunner({ focus, onExit }: { focus?: string; onExit: () => vo
   const ids = useRef(0);
   /** The item whose first answer has been granted */
   const answeredKey = useRef<string | null>(null);
+
+  // At 760 px and under a toast sits below the exercise's head, not over its title (IV&V UI F-4).
+  const root = useRef<HTMLDivElement>(null);
+  const [toastTop, setToastTop] = useState<number | undefined>(undefined);
+  useLayoutEffect(() => {
+    if (!toast || !window.matchMedia?.('(max-width: 760px)').matches) return setToastTop(undefined);
+    const head = root.current?.querySelector('.write-head, .intro-head, .ex-title');
+    const box = root.current?.getBoundingClientRect();
+    if (!head || !box) return setToastTop(undefined);
+    setToastTop(head.getBoundingClientRect().bottom - box.top + 8);
+  }, [toast]);
 
   // Toasts and the XP float go on their own after a moment.
   useEffect(() => {
@@ -222,7 +233,7 @@ export function KeepRunner({ focus, onExit }: { focus?: string; onExit: () => vo
   const left = NEW_EVERY - 1 - filled;
   const meterText = left <= 0 ? 'New word next' : `New word in ${left}`;
   return (
-    <div className="runner keep">
+    <div className="runner keep" ref={root}>
       <header className="runner-top keep-top">
         <button type="button" className="btn btn-quiet keep-finish" onClick={() => setSummary(true)}>
           Finish
@@ -259,7 +270,7 @@ export function KeepRunner({ focus, onExit }: { focus?: string; onExit: () => vo
         <StatsBar mode="compact" className="keep-stats" drawer={drawer} />
       </header>
       {toast && (
-        <div key={toast.id} className="toast" role="status">
+        <div key={toast.id} className="toast" role="status" style={toastTop !== undefined ? { top: toastTop } : undefined}>
           {toast.drop && <Drop counted size={20} />}
           {toast.text}
         </div>
