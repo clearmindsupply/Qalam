@@ -5,6 +5,7 @@ import { findLesson, partsOf } from '../course';
 import { useProgress } from '../course/progress';
 import { entry, written } from '../course/vocab';
 import { gradedCount } from '../exercises/run';
+import { StatsBar } from './StatsBar';
 import { Icon, Mixed } from '../exercises/ui';
 
 /**
@@ -78,6 +79,7 @@ export function LessonOverview({ lessonId, go }: { lessonId: string; go: (route:
         <span className="lesson-where">
           Module {module.number}, lesson {lesson.number} of {module.lessons.length}
         </span>
+        <StatsBar mode="auto" />
       </header>
 
       <div className="lesson-head">

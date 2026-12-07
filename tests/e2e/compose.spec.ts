@@ -2,7 +2,7 @@ import { expect, test, type Page, type Route } from '@playwright/test';
 import { findLesson, MODULES } from '../../src/course';
 import type { ComposeExercise } from '../../src/exercises/types';
 import { nodeAriaLabel, nodeId, pathNodes, toggleId } from '../../src/screens/path';
-import { FAKE_SPEECH, open, openWithKey, penSession, spoken, writeOnPad } from './helpers';
+import { FAKE_SPEECH, open, openWithKey, penSession, spoken, writeOnPad, finishWith } from './helpers';
 
 /** Write about it: the closing connected-writing part of a conversation lesson, with and without a Claude key. */
 
@@ -76,12 +76,12 @@ test('without a key: write, compare with the lesson, mark each sentence, and the
   await finish.click();
 
   await expect(page.getByRole('heading', { name: 'Where are you from?: Write about it complete' })).toBeVisible();
-  await expect(page.locator('.summary')).toContainText(`You wrote 2 of the lesson's ${task.cues.length} sentences.`);
+  await expect(page.locator('.done')).toContainText(`You wrote 2 of the lesson's ${task.cues.length} sentences.`);
   // Recorded as done with the self-mark; nothing went to review.
   expect((await stored(page, 'qalam.course.v1'))['m1-l4'].compose).toMatchObject({ best: 2, total: task.cues.length });
   expect(await stored(page, 'qalam.review.v1')).toBeNull();
 
-  await page.getByRole('button', { name: 'Back to lesson' }).click();
+  await finishWith(page, 'Back to lesson');
   await expect(page).toHaveURL(/#\/course\/m1-l4$/);
   const row = page.locator('.part-row', { hasText: 'Write about it' });
   await expect(row).toHaveClass(/is-done/);
@@ -104,8 +104,9 @@ test('the last part leads to the next lesson, and Write again starts a fresh pag
   for (const g of await page.getByRole('radiogroup').filter({ hasText: 'Not yet' }).all())
     await g.getByRole('radio', { name: 'Not yet' }).click();
   await page.getByRole('button', { name: 'Finish' }).click();
-  await expect(page.locator('.summary')).toContainText('You wrote 0 of');
-  await page.getByRole('button', { name: 'Write again' }).click();
+  await expect(page.locator('.done')).toContainText('You wrote 0 of');
+  // The first Write about it earns its badge, which plays before the page starts again.
+  await finishWith(page, 'Write again');
   await expect(page.getByRole('button', { name: 'Done', exact: true })).toBeDisabled();
   await expect(page.locator('.compose-model')).toHaveCount(0);
   await writeALine(page);
@@ -115,7 +116,7 @@ test('the last part leads to the next lesson, and Write again starts a fresh pag
   await page.getByRole('button', { name: 'Finish' }).click();
   const total = taskOf('m1-l1').cues.length;
   expect((await stored(page, 'qalam.course.v1'))['m1-l1'].compose).toMatchObject({ best: total, total });
-  await page.getByRole('button', { name: 'Next lesson' }).click();
+  await finishWith(page, 'Next lesson');
   await expect(page).toHaveURL(/#\/course\/m1-l2$/);
   await expect(page.getByRole('heading', { name: 'Names', level: 1 })).toBeVisible();
 });
@@ -206,7 +207,7 @@ test('with a key: Claude reads the page with the free-write request, then the le
   for (const g of await page.getByRole('radiogroup').filter({ hasText: 'I wrote this' }).all())
     await g.getByRole('radio', { name: 'I wrote this' }).click();
   await page.getByRole('button', { name: 'Finish' }).click();
-  await expect(page.locator('.summary')).toContainText(`You wrote ${task.cues.length} of the lesson's ${task.cues.length} sentences.`);
+  await expect(page.locator('.done')).toContainText(`You wrote ${task.cues.length} of the lesson's ${task.cues.length} sentences.`);
   expect((await stored(page, 'qalam.course.v1'))['m1-l4'].compose).toMatchObject({ best: task.cues.length, total: task.cues.length });
   expect(await stored(page, 'qalam.review.v1')).toBeNull();
 });

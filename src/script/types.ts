@@ -27,4 +27,6 @@ export interface ScriptConfig {
   normalize: (text: string) => string;
   /** The consonant frame of one word, so look-alike words are never offered as options together */
   skeleton: (word: string) => string;
+  /** Letters with dots: how many and on which side, for explanations; any other letter has none */
+  letterDots: Record<string, [number, 'above' | 'below']>;
 }

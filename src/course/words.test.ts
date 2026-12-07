@@ -4,6 +4,7 @@ import type { ChooseExercise, Exercise, IntroExercise, WriteExercise } from '../
 import { splitWords } from '../writing/sentence';
 import { ALL_LESSONS, findLesson, isPart, MODULES, partsOf, unitLabelOf } from '.';
 import { MODULE_AK2 } from './alkitaab2';
+import EXAMPLES_5FDB6E3 from './examples-5fdb6e3.json';
 import { MODULE_AK3 } from './alkitaab3';
 import { drillPool } from './drills';
 import { itemKey, loadReview, recordResult } from './review';
@@ -177,6 +178,7 @@ describe('New words parts in every lesson (AC-2)', () => {
               prompt: `Copy the word for: ${e.en}`,
               say: e.voc,
               en: e.en,
+              keys: [k],
             });
           });
           // Then one check per word, in a shuffled order that never opens on the word just copied.
@@ -341,8 +343,8 @@ describe('pen work in every New words part (R-32, R-33)', () => {
 
   it('another word with the same English also counts, under the same letters limit', () => {
     // فطور and الفطور both mean "breakfast"; أصبح and صار are both "he became".
-    expect(recallOf('فطور').answers).toEqual([{ text: 'الفطور', say: entry('الفطور').voc }]);
-    expect(recallOf('صار').answers).toEqual([{ text: 'أصبح', say: entry('أصبح').voc }]);
+    expect(recallOf('فطور').answers).toEqual([{ text: 'الفطور', say: entry('الفطور').voc, keys: ['الفطور'] }]);
+    expect(recallOf('صار').answers).toEqual([{ text: 'أصبح', say: entry('أصبح').voc, keys: ['أصبح'] }]);
     expect(recallOf('كتاب').answers).toBeUndefined();
     // Copying shows the model, so only the word itself counts there.
     expect(copyOf('فطور').answers).toBeUndefined();
@@ -617,5 +619,20 @@ describe('routes, labels, drills', () => {
     const byAnswer = new Map<string, Set<string>>();
     for (const x of pool) byAnswer.set(`${x.variant}|${x.answer}`, new Set([...(byAnswer.get(`${x.variant}|${x.answer}`) ?? []), x.key]));
     expect([...byAnswer.values()].some((s) => s.size > 1)).toBe(true);
+  });
+});
+
+describe('intro card examples (TO-22 F-1)', () => {
+  it('every New words card that had an example sentence at 5fdb6e3 still has one, after the joining vowel', () => {
+    const now = new Map<string, IntroExercise>();
+    for (const l of ALL_LESSONS)
+      for (const [part, exs] of Object.entries(l.parts))
+        if (part.startsWith('words-')) for (const ex of exs) if (ex.kind === 'intro') now.set(`${l.id}|${ex.word}|${ex.say ?? ''}`, ex);
+    expect(EXAMPLES_5FDB6E3.length).toBe(726);
+    const lost = EXAMPLES_5FDB6E3.filter((k) => !now.get(k)?.example);
+    expect(lost).toEqual([]);
+    // The card that lost it: نظمت|pass in ak2-l7, whose sentence now reads نُظِّمَتِ الرِّحْلَة.
+    const card = [...now.entries()].find(([k]) => k.startsWith('ak2-l7|نظمت|'))?.[1];
+    expect(card?.example?.en).toBe('The trip was well organized.');
   });
 });

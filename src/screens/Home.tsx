@@ -6,6 +6,8 @@ import { dueKeys, nextDue, useReview, whenFrom } from '../course/review';
 import { todaySet, todayText } from '../course/today';
 import { Icon } from '../exercises/ui';
 import { CoursePath } from './CoursePath';
+import { useFlushOnMount } from './Celebrate';
+import { StatsBar } from './StatsBar';
 import { unitName } from './path';
 
 export type HomeTab = 'course' | 'practice';
@@ -18,6 +20,8 @@ const TABS: { id: HomeTab; label: string; ar: string; route: string }[] = [
 /** `scope` is the practice scope in the route; without one, Practice opens on its default. */
 export function Home({ go, tab, scope }: { go: (route: string) => void; tab: HomeTab; scope?: string }) {
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  // Anything queued elsewhere (Write about it, a loaded file) plays when Home opens.
+  useFlushOnMount();
 
   const onTabKey = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
@@ -46,33 +50,38 @@ export function Home({ go, tab, scope }: { go: (route: string) => void; tab: Hom
         </nav>
       </header>
 
-      <div className="tabs" role="tablist" aria-label="Home">
-        {TABS.map((t, i) => (
-          <button
-            key={t.id}
-            ref={(el) => {
-              tabRefs.current[i] = el;
-            }}
-            type="button"
-            role="tab"
-            id={`tab-${t.id}`}
-            aria-selected={tab === t.id}
-            aria-controls={`panel-${t.id}`}
-            tabIndex={tab === t.id ? 0 : -1}
-            className={`tab ${tab === t.id ? 'is-on' : ''}`}
-            onClick={() => go(t.route)}
-            onKeyDown={(e) => onTabKey(e, i)}
-          >
-            <span className="tab-ar" lang="ar" aria-hidden="true">
-              {t.ar}
-            </span>
-            <span className="tab-en">{t.label}</span>
-          </button>
-        ))}
+      <StatsBar className="home-stats-narrow" />
+      <div className="tabs-row">
+        <div className="tabs" role="tablist" aria-label="Home">
+          {TABS.map((t, i) => (
+            <button
+              key={t.id}
+              ref={(el) => {
+                tabRefs.current[i] = el;
+              }}
+              type="button"
+              role="tab"
+              id={`tab-${t.id}`}
+              aria-selected={tab === t.id}
+              aria-controls={`panel-${t.id}`}
+              tabIndex={tab === t.id ? 0 : -1}
+              className={`tab ${tab === t.id ? 'is-on' : ''}`}
+              onClick={() => go(t.route)}
+              onKeyDown={(e) => onTabKey(e, i)}
+            >
+              <span className="tab-ar" lang="ar" aria-hidden="true">
+                {t.ar}
+              </span>
+              <span className="tab-en">{t.label}</span>
+            </button>
+          ))}
+        </div>
+        <StatsBar className="home-stats-wide" />
       </div>
 
       <section className="sheet" role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
         <TodayCard go={go} />
+        {tab === 'practice' && <KeepCard go={go} />}
         {tab === 'course' ? <CoursePath go={go} review={<ReviewCard go={go} />} /> : <PracticeTab go={go} scope={scope} />}
       </section>
     </div>
@@ -97,6 +106,26 @@ function TodayCard({ go }: { go: (route: string) => void }) {
       </div>
       <button type="button" className="btn btn-primary" onClick={() => go('today')}>
         Start today
+      </button>
+    </div>
+  );
+}
+
+/** Keep writing (gamify spec 6.1): directly under Today on the Practice tab. */
+function KeepCard({ go }: { go: (route: string) => void }) {
+  return (
+    <div className="keep-card">
+      <span className="keep-glyph" lang="ar" aria-hidden="true">
+        اكتب
+      </span>
+      <div className="keep-text">
+        <span className="keep-label">Keep writing</span>
+        <span className="keep-what">
+          Write from memory for as long as you like. Mistakes come back, and a new word joins every 8 items.
+        </span>
+      </div>
+      <button type="button" className="btn btn-primary" onClick={() => go('keep')}>
+        Keep writing
       </button>
     </div>
   );

@@ -4,7 +4,7 @@ import { gradedCount } from '../../src/exercises/run';
 import { drillPool } from '../../src/course/drills';
 import { itemKey } from '../../src/course/review';
 import { isPen, todaySet } from '../../src/course/today';
-import { FAKE_SPEECH, open } from './helpers';
+import { FAKE_SPEECH, open, finishWith } from './helpers';
 
 /** Home: the Today session on both tabs, Practice scopes, one h1, and a phone-width window. */
 
@@ -73,13 +73,13 @@ test('a new learner gets Today from the first unit, and can finish it', async ({
   await page.getByRole('button', { name: 'Start today' }).click();
   const n = todaySet({}, {}, new Date())!.exercises.length;
   await expect(page.locator('.runner-count')).toHaveText(`0/${n}`);
-  while ((await page.locator('.summary').count()) === 0) {
+  while ((await page.locator('.done').count()) === 0) {
     const skip = page.getByRole('button', { name: 'Skip' });
     if (await skip.count()) await skip.first().click();
     else await page.getByRole('button', { name: 'Continue' }).click();
   }
   await expect(page.getByRole('heading', { name: 'Today complete' })).toBeVisible();
-  await page.getByRole('button', { name: 'Back to the course' }).click();
+  await finishWith(page, 'Back to the course');
   await expect(page).toHaveURL(/#\/$/);
   // Skipped items went to review, like any round.
   await expect(page.locator('.review-card')).toContainText('due');

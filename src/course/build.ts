@@ -50,15 +50,23 @@ type Heard = Sentence | { voc: string; en: string };
 const heardOf = (h: Heard) => ('keys' in h ? { voc: vocOf(h), en: h.en } : h);
 
 export function trace(s: Sentence): WriteExercise {
-  return { kind: 'write', mode: 'trace', text: textOf(s), prompt: `Trace “${s.en}” (${trOf(s)}).`, say: vocOf(s), en: s.en };
+  return { kind: 'write', mode: 'trace', text: textOf(s), prompt: `Trace “${s.en}” (${trOf(s)}).`, say: vocOf(s), en: s.en, keys: s.keys };
 }
 
 export function copy(s: Sentence): WriteExercise {
-  return { kind: 'write', mode: 'copy', text: textOf(s), prompt: `Copy “${s.en}” (${trOf(s)}).`, say: vocOf(s), en: s.en };
+  return { kind: 'write', mode: 'copy', text: textOf(s), prompt: `Copy “${s.en}” (${trOf(s)}).`, say: vocOf(s), en: s.en, keys: s.keys };
 }
 
 export function recall(s: Sentence, prompt?: string): WriteExercise {
-  return { kind: 'write', mode: 'recall', text: textOf(s), prompt: prompt ?? `Write in Arabic: “${s.en}”`, say: vocOf(s), en: s.en };
+  return {
+    kind: 'write',
+    mode: 'recall',
+    text: textOf(s),
+    prompt: prompt ?? `Write in Arabic: “${s.en}”`,
+    say: vocOf(s),
+    en: s.en,
+    keys: s.keys,
+  };
 }
 
 /** Hear a sentence, write it down. */
@@ -74,6 +82,7 @@ export function dictate(s: Sentence): WriteExercise {
     say: voc,
     en: s.en,
     reveal: { ar: voc, en: s.en },
+    keys: s.keys,
   };
 }
 
@@ -86,12 +95,13 @@ export function respond(heard: Heard, prompt: string, answers: Sentence[]): Writ
     mode: 'recall',
     title: 'Listen and answer',
     text: textOf(model),
-    answers: others.map((a) => ({ text: textOf(a), say: vocOf(a) })),
+    answers: others.map((a) => ({ text: textOf(a), say: vocOf(a), keys: a.keys })),
     prompt,
     audio: h.voc,
     say: vocOf(model),
     en: model.en,
     reveal: { ar: h.voc, en: h.en },
+    keys: model.keys,
   };
 }
 
@@ -111,7 +121,7 @@ export function match(items: (string | [string, string])[], prompt = 'Match the 
   };
 }
 
-const tile = (key: string) => ({ text: written(key), say: entry(key).voc });
+const tile = (key: string) => ({ text: written(key), say: entry(key).voc, key });
 
 /** English prompt, build the Arabic from word tiles. The answer is a list of keys, or a sentence. */
 export function toArabic(english: string, answer: string[] | Sentence, distractors: string[]): WordBankExercise {
@@ -141,5 +151,5 @@ export function toEnglish(arabicVoc: string, answer: string[], distractors: stri
 }
 
 export function buildWord(key: string, extra: string[]): BuildExercise {
-  return { kind: 'build', word: written(key), say: entry(key).voc, gloss: entry(key).en, extra };
+  return { kind: 'build', word: written(key), say: entry(key).voc, gloss: entry(key).en, extra, key, tr: entry(key).tr };
 }

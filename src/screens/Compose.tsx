@@ -2,10 +2,15 @@ import { useRef, useState } from 'react';
 import { MODELS, useClaude } from '../ai/claude';
 import { sayNow } from '../audio/speech';
 import { findLesson, nextAfter, partLabel } from '../course';
+import { getSettings } from '../core/settings';
 import { recordPart } from '../course/progress';
+import { rewardCompose } from '../course/rewards';
+import { CompleteScreen, formatTime } from '../exercises/CompleteScreen';
+import { markJustDone } from './path';
 import type { ComposeExercise } from '../exercises/types';
 import { Icon, Mixed } from '../exercises/ui';
 import { InkPad, type InkPadHandle } from '../ink/InkPad';
+import { StatsBar } from './StatsBar';
 import { ErrorPanel, LoadingPanel, PageTools, ReviewPanel, useClaudeCheck, useRuledPage } from './writingPage';
 
 type Mark = 'yes' | 'no';
@@ -19,7 +24,9 @@ type Mark = 'yes' | 'no';
  */
 export function Compose({ lessonId, go }: { lessonId: string; go: (route: string) => void }) {
   const [round, setRound] = useState(0);
-  const [wrote, setWrote] = useState<number | null>(null);
+  /** What the finished round earned, for the complete screen */
+  const [done, setDone] = useState<{ wrote: number; xp: number; before: number; after: number; ms: number } | null>(null);
+  const started = useRef(Date.now());
   const found = findLesson(lessonId);
   const task = found?.lesson.parts.compose?.[0];
   if (!found || task?.kind !== 'compose') return null;
@@ -27,50 +34,45 @@ export function Compose({ lessonId, go }: { lessonId: string; go: (route: string
   const back = () => go(`course/${lessonId}`);
   const title = `${lesson.title}: ${partLabel(lesson, 'compose')}`;
 
-  if (wrote !== null) {
+  if (done !== null) {
     const next = nextAfter(lessonId, 'compose');
     return (
-      <div className="free compose">
+      <div className="runner compose">
         <header className="runner-top">
           <button type="button" className="icon-btn" onClick={back} aria-label="Close lesson">
             {Icon.close()}
           </button>
+          <span className="tool-grow" />
+          <StatsBar mode="compact" />
         </header>
-        <div className="summary">
-          <p className="summary-glyph" lang="ar" aria-hidden="true">
-            أحسنت
-          </p>
-          <h2>
-            <Mixed text={title} /> complete
-          </h2>
-          <p className="ex-sub">
-            You wrote {wrote} of the lesson's {task.cues.length} sentences.
-          </p>
-          <div className="summary-actions">
-            <button type="button" className="btn btn-secondary" onClick={back}>
-              Back to lesson
-            </button>
-            <button
-              type="button"
-              className={next ? 'btn btn-secondary' : 'btn btn-primary'}
-              onClick={() => {
-                setWrote(null);
-                setRound((r) => r + 1);
-              }}
-            >
-              Write again
-            </button>
-            {next && (
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => go(next.lessonId === lessonId ? `course/${lessonId}/${next.part}` : `course/${next.lessonId}`)}
-              >
-                {next.lessonId === lessonId ? `Next: ${partLabel(lesson, next.part)}` : 'Next lesson'}
-              </button>
-            )}
-          </div>
-        </div>
+        <CompleteScreen
+          title={`${title} complete`}
+          perfect={done.wrote === task.cues.length}
+          tiles={[
+            { kind: 'xp', label: 'XP earned', value: done.xp, format: (n) => `+${n}` },
+            { kind: 'count', label: 'Sentences', value: done.wrote, format: String },
+            { kind: 'time', label: 'Time', value: done.ms, format: formatTime },
+          ]}
+          note={`You wrote ${done.wrote} of the lesson's ${task.cues.length} sentences.`}
+          goal={{ before: done.before, after: done.after, goal: getSettings().dailyGoal }}
+          back={{ label: 'Back to lesson', run: back }}
+          again={{
+            label: 'Write again',
+            run: () => {
+              setDone(null);
+              started.current = Date.now();
+              setRound((r) => r + 1);
+            },
+          }}
+          primary={
+            next
+              ? {
+                  label: next.lessonId === lessonId ? `Next: ${partLabel(lesson, next.part)}` : 'Next lesson',
+                  run: () => go(next.lessonId === lessonId ? `course/${lessonId}/${next.part}` : `course/${next.lessonId}`),
+                }
+              : { label: 'Continue', run: back }
+          }
+        />
       </div>
     );
   }
@@ -83,7 +85,10 @@ export function Compose({ lessonId, go }: { lessonId: string; go: (route: string
       go={go}
       onFinish={(n) => {
         recordPart(lessonId, 'compose', n, task.cues.length);
-        setWrote(n);
+        markJustDone(lessonId, 'compose');
+        // Write about it: +5, plus 3 for each sentence marked "I wrote this" (gamify spec 3.1).
+        const { xp, grant } = rewardCompose(n);
+        setDone({ wrote: n, xp, before: grant.dayBefore, after: grant.dayAfter, ms: Date.now() - started.current });
       }}
     />
   );
@@ -214,6 +219,7 @@ function ComposePage({
         <h1 className="lab-title">Write about it</h1>
         <span className="tool-grow" />
         {hasKey && <span className="fw-model">{modelLabel}</span>}
+        <StatsBar mode="compact" />
       </header>
       <div className="free-body">
         <section className="free-main">

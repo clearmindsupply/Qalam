@@ -138,6 +138,30 @@ export function takeFocus(): { lessonId: string; part: string } | null {
   }
 }
 
+/** Written when a course part finishes; the path animates that node once when it next opens (gamify spec 5.5). */
+export const JUST_DONE_KEY = 'qalam.path.justDone';
+
+export function markJustDone(lessonId: string, part: string) {
+  try {
+    sessionStorage.setItem(JUST_DONE_KEY, `${lessonId}:${part}`);
+  } catch {
+    // storage blocked: the node just does not animate
+  }
+}
+
+/** Reads and clears the part just finished, if any. */
+export function takeJustDone(): { lessonId: string; part: string } | null {
+  try {
+    const v = sessionStorage.getItem(JUST_DONE_KEY);
+    if (!v) return null;
+    sessionStorage.removeItem(JUST_DONE_KEY);
+    const i = v.indexOf(':');
+    return i < 0 ? null : { lessonId: v.slice(0, i), part: v.slice(i + 1) };
+  } catch {
+    return null;
+  }
+}
+
 /** DOM ids, so the top card, chips and focus return can reach the path's buttons. */
 export const nodeId = (lessonId: string, part: string) => `node-${lessonId}-${part}`;
 export const unitBtnId = (lessonId: string) => `unit-${lessonId}`;

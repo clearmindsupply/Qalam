@@ -154,6 +154,9 @@ function exerciseIndex(): Map<string, Exercise> {
   return index;
 }
 
+/** The exercise a review key names, if the course or the drills can still produce it (Keep writing's due pool, TO-20 F6). */
+export const exerciseFor = (key: string): Exercise | undefined => exerciseIndex().get(key);
+
 /** Whether a review key names an item the course or the drills can still produce. */
 export const isKnownItem = (key: string) => exerciseIndex().has(key);
 

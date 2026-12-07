@@ -15,6 +15,9 @@ import {
   type ParseResult,
 } from '../core/backup';
 import { DEFAULT_SETTINGS, updateSettings, useSettings } from '../core/settings';
+import { GoalChoices } from './Achievements';
+import { useFlushOnMount } from './Celebrate';
+import { StatsBar } from './StatsBar';
 import { Icon } from '../exercises/ui';
 import { APP_SOURCE, APP_VERSION } from '../version';
 
@@ -260,6 +263,7 @@ function ClaudeSection() {
 
 export function Settings({ onExit }: { onExit: () => void }) {
   const s = useSettings();
+  useFlushOnMount();
   const voices = useVoices('ar');
   return (
     <div className="settings">
@@ -268,6 +272,7 @@ export function Settings({ onExit }: { onExit: () => void }) {
           {Icon.close()}
         </button>
         <h1 className="lab-title">Settings</h1>
+        <StatsBar mode="auto" />
       </header>
       <div className="settings-body">
         <section>
@@ -334,6 +339,32 @@ export function Settings({ onExit }: { onExit: () => void }) {
               onChange={(e) => updateSettings({ passScore: Number(e.target.value) })}
             />
           </label>
+        </section>
+
+        <section>
+          <h2>Goals and motion</h2>
+          <div className="field">
+            <span>Daily goal</span>
+            <GoalChoices goal={s.dailyGoal} />
+          </div>
+          <div className="field">
+            <span>Motion</span>
+            <div className="seg" role="radiogroup" aria-label="Motion">
+              {(['full', 'reduced'] as const).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  role="radio"
+                  aria-checked={s.motion === m}
+                  className={s.motion === m ? 'is-on' : ''}
+                  onClick={() => updateSettings({ motion: m })}
+                >
+                  {m === 'full' ? 'Full' : 'Reduced'}
+                </button>
+              ))}
+            </div>
+            <small>Reduced turns off confetti and moving celebrations. Your Windows setting for reduced motion also does this.</small>
+          </div>
         </section>
 
         <section>

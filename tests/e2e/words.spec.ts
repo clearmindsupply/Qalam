@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { findLesson, partsOf } from '../../src/course';
 import { VOCAB } from '../../src/course/vocab';
 import type { WriteExercise } from '../../src/exercises/types';
-import { FAKE_SPEECH, open, penSession, spoken, writeOnPad } from './helpers';
+import { FAKE_SPEECH, open, penSession, spoken, writeOnPad, finishWith } from './helpers';
 
 // A New words part is up to about 30 items, a dozen of them written with the pen; leave room on a busy machine.
 test.describe.configure({ timeout: 90_000 });
@@ -110,7 +110,7 @@ test('New words: each word is shown, spoken, and copied, checks are graded, ever
   let misses = 0;
   let checks = 0;
   let recalls = 0;
-  for (let guard = 0; guard < 80 && (await page.locator('.summary').count()) === 0; guard++) {
+  for (let guard = 0; guard < 80 && (await page.locator('.done').count()) === 0; guard++) {
     const retry = (await page.locator('.retry-note').count()) > 0;
     if (await page.locator('.ex-intro').count()) {
       intros++;
@@ -146,7 +146,9 @@ test('New words: each word is shown, spoken, and copied, checks are graded, ever
         await page.getByRole('button', { name: 'Check' }).click();
         await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'wrong');
         await expect(page.locator('.result-title')).toHaveText('Not quite');
-        await expect(page.locator('.result-detail')).toContainText(`The answer is ${right}.`);
+        // The slip names the answer and the pick (addendum 3.5).
+        await expect(page.locator('.slip-row.is-answer')).toContainText(right);
+        await expect(page.locator('.slip-row.is-yours')).toContainText(wrong);
         await expect(page.locator('.choose-opt.is-correct')).toHaveAttribute('aria-label', `${right}, correct answer`);
         await expect(page.locator('.choose-opt.is-wrong')).toHaveAttribute('aria-label', `${wrong}, your answer, not correct`);
         const said = (await spoken(page)).at(-1)!.text;
@@ -173,7 +175,7 @@ test('New words: each word is shown, spoken, and copied, checks are graded, ever
   expect(writes.filter((x) => x.mode === 'copy')).toHaveLength(count);
   expect(recalls).toBe(count);
   // Intro cards are not answers: the score counts checks and writing.
-  await expect(page.locator('.summary .ex-sub')).toHaveText(`${graded - misses} of ${graded} right on the first try.`);
+  await expect(page.locator('.tile-stat.is-first .sr-only')).toHaveText(`${Math.round((100 * (graded - misses)) / graded)}%`);
   const review = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('qalam.review.v1') ?? '{}')));
   expect(review.some((k) => k.startsWith('choose|'))).toBe(true);
   expect(review.some((k) => k.startsWith('intro|'))).toBe(false);
@@ -182,7 +184,7 @@ test('New words: each word is shown, spoken, and copied, checks are graded, ever
   const parts = partsOf(lesson).map((p) => p.label);
   expect(parts.slice(0, 2)).toEqual(['New words 1', 'New words 2']);
   await expect(page.getByRole('button', { name: `Next: ${parts[1]}` })).toBeVisible();
-  await page.getByRole('button', { name: 'Back to lesson' }).click();
+  await finishWith(page, 'Back to lesson');
   await expect(page).toHaveURL(/#\/course\/ak1-c1$/);
   const row = page.locator('.part-row', { hasText: 'New words 1' });
   await expect(row).toHaveClass(/is-done/);
@@ -267,9 +269,9 @@ test('the Word quiz drill runs a round of choose items', async ({ page }) => {
   await page.getByRole('button', { name: 'Check' }).click();
   await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'correct');
   await page.getByRole('button', { name: 'Continue' }).click();
-  while ((await page.locator('.summary').count()) === 0) await page.getByRole('button', { name: 'Skip' }).click();
+  while ((await page.locator('.done').count()) === 0) await page.getByRole('button', { name: 'Skip' }).click();
   await expect(page.getByRole('heading', { name: 'Word quiz complete' })).toBeVisible();
-  await expect(page.locator('.summary .ex-sub')).toHaveText('1 of 10 right on the first try.');
+  await expect(page.locator('.tile-stat.is-first .sr-only')).toHaveText('10%');
 });
 
 /** The fingerprint vite.config.ts computes: SHA-256 over the sorted paths and contents of src/** and package.json. */
@@ -324,7 +326,10 @@ test('progress saves to a file and loads back, and the Claude key is never in th
   const text = readFileSync(file, 'utf8');
   expect(text).not.toContain(KEY);
   expect(text).not.toContain('apiKey');
-  expect(JSON.parse(text)).toMatchObject({ format: 'qalam-progress', version: 1, app: '0.2.0' });
+  expect(JSON.parse(text)).toMatchObject({ format: 'qalam-progress', version: 2, app: '0.2.0' });
+  // Version 2 carries XP stats and badges (R-36).
+  expect(JSON.parse(text).stats).toMatchObject({ v: 1, keep: { items: 0 } });
+  expect(JSON.parse(text).badges).toMatchObject({ v: 1, earned: {} });
   await expect(page.getByRole('status')).toContainText('Saved 2 finished parts and 1 review item');
 
   // Lose the progress, as a new copy of the app would.

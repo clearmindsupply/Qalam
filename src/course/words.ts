@@ -209,6 +209,28 @@ const VOWELLED_WORD = (s: string) =>
     .filter(Boolean)
     .join(' ');
 
+const SUKUN = '\u0652';
+
+/**
+ * A sentence's words as written before joinArticle (build.ts) gave a final sukun the joining vowel
+ * before the article: نُظِّمَتِ الرِّحْلَة reads نُظِّمَتْ الرِّحْلَة again (TO-22 F-1).
+ */
+function unjoined(words: string[]): string[] {
+  return words.map((w, i) => {
+    const next = words[i + 1]?.replace(HARAKAT, '');
+    if (!next?.startsWith('ال')) return w;
+    const vowel = w.replace(HARAKAT, '') === 'من' ? '\u064E' : '\u0650';
+    return w.endsWith(vowel) ? w.slice(0, -1) + SUKUN : w;
+  });
+}
+
+/** Whether a vowelled sentence holds this exact vowelled word or phrase, before or after the joining vowel. */
+function saysWord(say: string, voc: string): boolean {
+  const words = VOWELLED_WORD(say).split(' ');
+  const needle = ` ${VOWELLED_WORD(voc)} `;
+  return ` ${words.join(' ')} `.includes(needle) || ` ${unjoined(words).join(' ')} `.includes(needle);
+}
+
 /**
  * The shortest sentence of the lesson that uses the word, or undefined. Text is compared by
  * letters (see normalize). A key with a sense marker ("كيف حالك|f") is written like another
@@ -223,7 +245,7 @@ export function exampleFor(key: string, sentences: Sentence[]): IntroExercise['e
     const t = tokens(s.ar);
     if (t.length <= word.length) continue;
     if (!` ${t.join(' ')} `.includes(needle)) continue;
-    if (marked && !(s.say && ` ${VOWELLED_WORD(s.say)} `.includes(` ${VOWELLED_WORD(entry(key).voc)} `))) continue;
+    if (marked && !(s.say && saysWord(s.say, entry(key).voc))) continue;
     const n = t.length * 1000 + s.ar.length;
     if (!best || n < best.n) best = { s, n };
   }
@@ -272,7 +294,7 @@ export function distractors(key: string, tiers: string[][], seed: string): strin
 export function chooseOf(key: string, variant: ChooseVariant, tiers: string[][], seed: string): ChooseExercise {
   const e = entry(key);
   const keys = shuffle([key, ...distractors(key, tiers, seed)], seeded(`${seed}|order`));
-  const arabicOption = (k: string) => ({ text: entry(k).voc, say: entry(k).voc });
+  const arabicOption = (k: string) => ({ text: entry(k).voc, say: entry(k).voc, key: k });
   switch (variant) {
     case 'meaning':
       return {
@@ -280,7 +302,7 @@ export function chooseOf(key: string, variant: ChooseVariant, tiers: string[][],
         variant,
         prompt: 'What does this word mean?',
         ask: e.voc,
-        options: keys.map((k) => ({ text: entry(k).en })),
+        options: keys.map((k) => ({ text: entry(k).en, key: k })),
         answer: e.en,
         key,
         en: e.en,
@@ -390,7 +412,7 @@ export function sameMeaning(key: string, taught: Set<string> | null): string[] {
  */
 export function copyOf(key: string): WriteExercise {
   const e = entry(key);
-  return { kind: 'write', mode: 'copy', text: written(key), prompt: `Copy the word for: ${e.en}`, say: e.voc, en: e.en };
+  return { kind: 'write', mode: 'copy', text: written(key), prompt: `Copy the word for: ${e.en}`, say: e.voc, en: e.en, keys: [key] };
 }
 
 /**
@@ -408,9 +430,10 @@ export function recallOf(key: string, taught: Set<string> | null = null): WriteE
     audio: e.voc,
     say: e.voc,
     en: e.en,
+    keys: [key],
   };
   const others = sameMeaning(key, taught);
-  if (others.length) ex.answers = others.map((k) => ({ text: written(k), say: entry(k).voc }));
+  if (others.length) ex.answers = others.map((k) => ({ text: written(k), say: entry(k).voc, keys: [k] }));
   return ex;
 }
 

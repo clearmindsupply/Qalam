@@ -33,8 +33,8 @@ export const isPen = (ex: Exercise) => ex.kind === 'write';
 
 /** The day a session belongs to, in local time: "2026-12-06". */
 export function dayKey(d: Date = new Date()): string {
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const pad = (n: number, w = 2) => String(n).padStart(w, '0');
+  return `${pad(d.getFullYear(), 4)}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
 /**

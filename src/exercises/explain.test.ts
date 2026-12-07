@@ -1,0 +1,233 @@
+import { describe as group, expect, it } from 'vitest';
+import { makePracticeSet } from '../ai/practice';
+import { dictate, S } from '../course/build';
+import { describe } from '../course/letters';
+import { entry } from '../course/vocab';
+import { chooseOf, recallOf } from '../course/words';
+import { arabic } from '../script/arabic';
+import { ARABIC_LETTER_NAMES } from '../script/arabicNames';
+import type { ScoreResult } from '../writing/scorer';
+import {
+  bitsText,
+  dotMap,
+  explain,
+  explainText,
+  firstLetterDiff,
+  letterDiff,
+  matchNote,
+  ordinal,
+  tileDiff,
+  type ExplainRow,
+} from './explain';
+import type { ChooseExercise, Exercise, WriteExercise } from './types';
+
+/** Gamify addendum 3.5 and 3.6: one fixture per template row, from real course data. */
+
+const text = (rows: ExplainRow[], mark: ExplainRow['mark']) => {
+  const r = rows.find((x) => x.mark === mark);
+  return r ? bitsText(r.bits) : undefined;
+};
+const result = (over: Partial<ScoreResult> = {}): ScoreResult =>
+  ({
+    score: 30,
+    precision: 0,
+    recall: 0,
+    refToInk: null,
+    missed: [],
+    hints: [],
+    confusedWith: null,
+    dots: null,
+    ...over,
+  }) as unknown as ScoreResult;
+const tiers = [['السلام عليكم', 'الحمد لله', 'شكرا', 'كيف حالك', 'بيت', 'كتاب', 'باب', 'قلم']];
+const pickOf = (ex: ChooseExercise, key: string) => ex.options.findIndex((o) => o.key === key);
+
+group('choose templates', () => {
+  it('meaning: the answer and what the pick means', () => {
+    const ex = chooseOf('السلام عليكم', 'meaning', tiers, 't');
+    const pick = ex.options.findIndex((o) => o.key && o.key !== 'السلام عليكم')!;
+    const p = entry(ex.options[pick].key!);
+    const rows = explain(ex, { kind: 'choose', picked: pick }, arabic);
+    expect(text(rows, 'answer')).toBe(`السَّلامُ عَلَيْكُم (as-salāmu ʿalaykum) means “hello (peace be upon you)”.`);
+    expect(text(rows, 'yours')).toBe(`“${p.en}” is ${p.voc} (${p.tr}).`);
+    expect(text(rows, 'why')).toBeUndefined();
+  });
+
+  it('arabic and heard, with the first different letter for heard', () => {
+    const ex = chooseOf('كتاب', 'arabic', [['كتاب', 'كلب', 'باب', 'بيت', 'قلم', 'شكرا']], 'x');
+    const rows = explain(ex, { kind: 'choose', picked: ex.options.findIndex((o) => o.key !== 'كتاب') }, arabic);
+    expect(text(rows, 'answer')).toBe(`“${entry('كتاب').en}” is ${entry('كتاب').voc} (${entry('كتاب').tr}).`);
+    expect(text(rows, 'yours')).toMatch(/ means “.+”\.$/);
+    const heard: ChooseExercise = { ...ex, variant: 'heard', ask: entry('كتاب').voc };
+    const kalb = pickOf(heard, 'كلب');
+    if (kalb >= 0) {
+      const h = explain(heard, { kind: 'choose', picked: kalb }, arabic);
+      expect(text(h, 'answer')).toBe(`You heard ${entry('كتاب').voc} (${entry('كتاب').tr}), “${entry('كتاب').en}”.`);
+      expect(text(h, 'why')).toBe('Listen for the second letter: ت (tāʾ), not ل (lām).');
+    }
+  });
+
+  it('firstLetterDiff counts the article and skips spaces', () => {
+    expect(firstLetterDiff('كتاب', 'كلب', arabic)).toEqual({ index: 1, a: 'ت', b: 'ل' });
+    expect(firstLetterDiff('السلام عليكم', 'السكر', arabic)?.index).toBe(3);
+    expect(firstLetterDiff('باب', 'بابا', arabic)).toBeNull();
+    expect(ordinal(2)).toBe('second');
+    expect(ordinal(11)).toBeUndefined();
+  });
+});
+
+group('word bank, letter builder, match', () => {
+  it('tileDiff finds an extra, a missing, and an out-of-place tile against the closest answer', () => {
+    expect(tileDiff(['أنا', 'من', 'بيت'], [['أنا', 'من', 'أمريكا']])).toEqual({ type: 'extra', tile: 'بيت' });
+    expect(tileDiff(['أنا', 'من'], [['أنا', 'من', 'أمريكا']])).toEqual({ type: 'missing', tile: 'أمريكا' });
+    expect(tileDiff(['من', 'أنا', 'أمريكا'], [['أنا', 'من', 'أمريكا']])).toEqual({ type: 'order', word: 1, expected: 'أنا', got: 'من' });
+    expect(
+      tileDiff(
+        ['I', 'am', 'here'],
+        [
+          ['Here', 'I', 'am'],
+          ['I', 'am', 'here.'],
+        ],
+      ),
+    ).toBeNull();
+  });
+
+  it('word bank rows in Arabic and in English', () => {
+    const ar: Exercise = {
+      kind: 'wordbank',
+      prompt: 'I am fine.',
+      promptLang: 'en',
+      answerLang: 'ar',
+      tiles: [
+        { text: 'أنا', say: 'أَنا', key: 'أنا' },
+        { text: 'بخير', say: 'بِخَيْر', key: 'بخير' },
+        { text: 'بيت', say: 'بَيْت', key: 'بيت' },
+      ],
+      answers: [['أنا', 'بخير']],
+      answerSay: 'أَنا بِخَيْر',
+    };
+    const rows = explain(ar, { kind: 'wordbank', tiles: ['أنا', 'بيت'] }, arabic);
+    expect(text(rows, 'answer')).toBe(`أنا بخير (${entry('أنا').tr} ${entry('بخير').tr}) means “I am fine.”.`);
+    expect(text(rows, 'yours')).toBe('أنا بيت');
+    expect(text(rows, 'why')).toBe(`بيت is not in this sentence. It means “${entry('بيت').en}”.`);
+    const en: Exercise = {
+      kind: 'wordbank',
+      prompt: 'أَنا بِخَيْر',
+      promptLang: 'ar',
+      answerLang: 'en',
+      tiles: ['I', 'am', 'fine', 'house'],
+      answers: [['I', 'am', 'fine']],
+    };
+    const e = explain(en, { kind: 'wordbank', tiles: ['am', 'I', 'fine'] }, arabic);
+    expect(text(e, 'answer')).toBe('أَنا بِخَيْر means “I am fine”.');
+    expect(text(e, 'why')).toBe('The words are right. Word 1 is “I”, not “am”.');
+  });
+
+  it('letter builder: the letter in the wrong place, or one not in the word', () => {
+    const ex: Exercise = { kind: 'build', word: 'كتاب', say: 'كِتاب', gloss: 'book', extra: ['ث'], key: 'كتاب', tr: 'kitāb' };
+    expect(letterDiff(['ك', 'ث', 'ا', 'ب'], 'كتاب')).toEqual({ slot: 2, want: 'ت', got: 'ث', extra: true });
+    const rows = explain(ex, { kind: 'build', letters: ['ك', 'ب', 'ا', 'ت'] }, arabic);
+    expect(text(rows, 'answer')).toBe('كِتاب (kitāb) means “book”.');
+    expect(text(rows, 'why')).toBe('Letter 2 is ت (tāʾ), not ب (bāʾ).');
+    expect(text(explain(ex, { kind: 'build', letters: ['ك', 'ث', 'ا', 'ب'] }, arabic), 'why')).toBe('ث (thāʾ) is not in this word.');
+  });
+
+  it('match note names both pairs', () => {
+    const m: Exercise = {
+      kind: 'match',
+      prompt: '',
+      aLang: 'ar',
+      bLang: 'en',
+      pairs: [
+        { a: 'باب', b: 'door', say: 'بَاب' },
+        { a: 'بيت', b: 'house', say: 'بَيْت' },
+      ],
+    };
+    expect(bitsText(matchNote(m, 0, 1))).toBe('Not a pair. بَاب is “door”. “house” is بَيْت.');
+  });
+});
+
+group('pen templates and the Why row', () => {
+  it('a New words recall (audio, no reveal) is Recall, never "You heard" (F-2)', () => {
+    const ex = recallOf('بيت');
+    expect(ex.audio).toBeTruthy();
+    expect(ex.reveal).toBeUndefined();
+    const dots = { expected: 5, got: 3, ok: false, hint: 'This word has 5 dots. You wrote 3.' };
+    const rows = explain(
+      ex,
+      { kind: 'write', result: result({ dots, hints: [dots.hint] }), target: { text: ex.text, say: ex.say, keys: ex.keys } },
+      arabic,
+    );
+    expect(text(rows, 'answer')).toBe('“house” is بَيْت (bayt).');
+    expect(text(rows, 'why')).toBe('This word has 5 dots. You wrote 3. Dots: ب 1 below, ي 2 below, ت 2 above.');
+    expect(explainText(rows)).not.toMatch(/You heard/);
+    expect(bitsText(dotMap('بيت', arabic))).toBe('ب 1 below, ي 2 below, ت 2 above');
+  });
+
+  it('a dictation is Listen and write', () => {
+    const ex = dictate(S('A house.', 'بيت'));
+    const rows = explain(ex, { kind: 'write', result: result(), target: { text: ex.text, say: ex.say, keys: ex.keys } }, arabic);
+    expect(text(rows, 'answer')).toBe(`You heard ${ex.reveal!.ar}, “A house.”.`);
+    expect(text(rows, 'why')).toBe('Compare with the green model and try again.');
+    expect(text(explain(ex, { kind: 'write', result: result(), target: { text: ex.text }, retried: true }, arabic), 'why')).toBe(
+      'Compare with the green model.',
+    );
+  });
+
+  it('a confused letter names what the ink looks like, with its dots', () => {
+    const ex: WriteExercise = { kind: 'write', mode: 'copy', text: 'ب', prompt: '', en: describe('ب') };
+    const rows = explain(
+      ex,
+      {
+        kind: 'write',
+        result: result({ confusedWith: 'ث', hints: ['This looks more like ث (thāʾ). Check the dots.'] }),
+        target: { text: 'ب' },
+      },
+      arabic,
+    );
+    expect(text(rows, 'answer')).toBe('ب is bāʾ, the b sound. It has 1 dot below.');
+    expect(text(rows, 'why')).toBe('Yours looks more like ث (thāʾ, th as in think), with 3 dots above.');
+  });
+
+  it('a sentence word has its own Answer row, counted from 1', () => {
+    const ex: WriteExercise = {
+      kind: 'write',
+      mode: 'recall',
+      text: 'البيت كبير',
+      prompt: '',
+      en: 'The house is big.',
+      keys: ['البيت', 'كبير'],
+    };
+    const rows = explain(
+      ex,
+      { kind: 'write', result: result(), target: { text: 'كبير', say: entry('كبير').voc, keys: ['كبير'] }, word: 1 },
+      arabic,
+    );
+    expect(text(rows, 'answer')).toBe(`Word 2 is ${entry('كبير').voc} (${entry('كبير').tr}), “${entry('كبير').en}”.`);
+  });
+
+  it('missing fields drop their clause, never "undefined" (F-6)', () => {
+    const set = makePracticeSet(['ب'], []);
+    for (const ex of set.exercises.filter((x): x is WriteExercise => x.kind === 'write')) {
+      const rows = explain(ex, { kind: 'write', result: result(), target: { text: ex.text } }, arabic);
+      expect(text(rows, 'answer')).toBe('ب is bāʾ, the b sound. It has 1 dot below.');
+      expect(explainText(rows)).not.toMatch(/undefined/);
+    }
+    const noKeys: WriteExercise = { kind: 'write', mode: 'copy', text: 'بيت كبير', prompt: '', en: 'A big house.' };
+    expect(text(explain(noKeys, { kind: 'write', result: result(), target: { text: noKeys.text } }, arabic), 'answer')).toBe(
+      'بيت كبير means “A big house.”.',
+    );
+  });
+});
+
+group('copy rules', () => {
+  it('uses no em dash and no exclamation mark, and leaves ARABIC_LETTER_NAMES and describe() as they were (F-11)', () => {
+    const ex = recallOf('بيت');
+    const all = explainText(
+      explain(ex, { kind: 'write', result: result(), target: { text: ex.text, say: ex.say, keys: ex.keys } }, arabic),
+    );
+    expect(all).not.toMatch(/[—–!]/);
+    expect(Object.keys(ARABIC_LETTER_NAMES)).toHaveLength(28);
+    expect(describe('ى')).toBe('ى, the long a at the end of a word sound');
+  });
+});

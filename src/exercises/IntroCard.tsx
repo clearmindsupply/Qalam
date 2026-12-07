@@ -20,6 +20,7 @@ export function IntroCard({
   count,
   next,
   onDone,
+  title,
 }: {
   ex: IntroExercise;
   /** 1-based place among this part's intro cards */
@@ -28,6 +29,8 @@ export function IntroCard({
   /** What comes next, which names the button */
   next: IntroNext;
   onDone: (ok: boolean) => void;
+  /** A heading other than "New word 2 of 6" (Keep writing's single new word) */
+  title?: string;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -48,7 +51,7 @@ export function IntroCard({
     <div className="ex ex-intro">
       <div className="ex-body">
         <h2 className="ex-title" id="intro-h" tabIndex={-1} ref={heading}>
-          New word {index} of {count}
+          {title ?? `New word ${index} of ${count}`}
         </h2>
         <div className="intro-card" role="group" aria-labelledby="intro-h">
           <p className="intro-ar" lang="ar" dir="rtl">
