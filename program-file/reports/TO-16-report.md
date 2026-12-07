@@ -4,7 +4,7 @@ Program PATH | Seat INTEGRATION (opus) | 2026-12-06 | worktree /home/claude/wt/I
 
 ## STATUS
 
-DONE WITH LIMITS. Stage 1 and stage 2 merged. Head 3922a20 is green for test build 1: tsc, eslint, prettier, vitest (126 of 126), reproducible dist, and every e2e spec except course-writing (68 of 68, quiet host). course-writing: see stage 2 EVIDENCE 5 (Part Three 10 of 10 before the last merge; the per-module run on 3922a20 is recorded there as it finishes).
+DONE WITH LIMITS. Stage 1 and stage 2 merged. Head 3922a20 is green: tsc, eslint, prettier, vitest (126 of 126), reproducible dist, every e2e spec except course-writing (68 of 68), and course-writing one module at a time (50 of 50: every lesson's writing items pass the scorer). All on a quiet host, no reruns. Limits are below.
 
 Merged (every one an ancestor of HEAD, checked with `git merge-base --is-ancestor`): wt/TO-07 at 3d16ff1 then 9c9bbd8; wt/TO-14 at 3295488; wt/TO-06 at 28e8ebf then ee64de8; wt/TO-15 at 1ebffa8; wt/TO-13 at 6e6d429; wt/TO-12 at 9402d39; wt/TO-09 at 449792b; wt/TO-05 at 3680c3c then 8323ad3 (its base merge 91a7830 was already on the branch).
 
@@ -39,7 +39,7 @@ Merged (every one an ancestor of HEAD, checked with `git merge-base --is-ancesto
 | 5bf0870 | chore: merge the Alif Baa unit 1 and Part One polish round (TO-09). No source conflicts, no duplicates. |
 | 5aa4021 | chore: merge the course path fix round (TO-07, 9c9bbd8). path.test.ts takes TO-07's chip test over mine (it checks every module id). |
 | 08db5e9 | chore: merge the New words polish round (TO-05, 3680c3c). words.spec.ts keeps derived part rows and adds TO-05's row count check. arabicText.ts removed by TO-05. |
-| 798abd0 | feat: R-30. src/course/words.ts: `taughtLetters` (cumulative `letters` up to the lesson, the letters test's rule), `readable`; `lessonWords` keeps, in letters modules, only VOCAB words written in taught letters that can get three wrong options under the same limit; distractor tiers and example sentences follow the filter; conversation modules unchanged (their tiers and items are byte-identical; the pinned snapshot still passes). words.test.ts: AC-2 allows no New words part for a letters lesson only when none of its words qualifies; new tests for the filter by unit and that no New words intro, option, ask or match in Letters and sounds shows an untaught letter (both fail with the filter disabled, checked). course.spec.ts top card test handles a first lesson with no New words. README and CHANGELOG lines. Result: ab-u1 has no New words part and opens on Write; ab-u2 to ab-u10 keep 1 or 2 parts. |
+| 798abd0 | feat: R-30. src/course/words.ts: `taughtLetters` (cumulative `letters` up to the lesson, the letters test's rule), `readable`; `lessonWords` keeps, in letters modules, only VOCAB words written in taught letters that can get three wrong options under the same limit; distractor tiers and example sentences follow the filter; conversation modules unchanged (a JSON dump of every lesson's New words parts from a `git archive` of 08db5e9 against HEAD differs only in ab-u1 to ab-u7; all 38 conversation lessons are identical, so their review keys hold). words.test.ts: AC-2 allows no New words part for a letters lesson only when none of its words qualifies; new tests for the filter by unit and that no New words intro, option, ask or match in Letters and sounds shows an untaught letter (both fail with the filter disabled, checked). course.spec.ts top card test handles a first lesson with no New words. README and CHANGELOG lines. Result: ab-u1 has no New words part and opens on Write; ab-u2 to ab-u10 keep 1 or 2 parts. |
 | 0d3e379 | chore: merge the installer polish round (TO-06, ee64de8). dist unchanged. `go vet` clean and `go test ./...` ok in tools/windows. |
 | a047e6b | docs: Part Three (module 5, 10 lessons) in README and the CHANGELOG (five modules). |
 | 3922a20 | chore: merge the New words polish round 2 (TO-05, 8323ad3). No source conflicts. dist rebuilt last. |
@@ -50,7 +50,7 @@ Merged (every one an ancestor of HEAD, checked with `git merge-base --is-ancesto
 2. `npx vitest run`: "Test Files 15 passed (15) / Tests 126 passed (126)".
 3. Two `npm run build` runs: sha256 27f67845e6d5e3195727c21a77ca97802847e29e7c7f2fc0bbe47a2c20a98b24 both times; `git status` clean, so equal to the committed dist.
 4. E2e, `CHROME_PATH=/usr/bin/google-chrome npx playwright test` on course, path, words, dragdrop, freewrite, scorer, speech, writing specs: "68 passed (4.1m)", exit 0, load average about 2. No reruns. (On a047e6b, before the last merge: 68 passed in 4.8 min. On bf0ccf9, loaded host: 65 passed, the 2 R-22 timeouts above.)
-5. course-writing.spec, one module at a time (`-g "<module>:"`): Part Three 10 of 10 passed in 2.9 min on a047e6b (14 to 20 s each). The run on 3922a20 (TO-05 r3 touches no writing or scorer code) is appended below when it ends.
+5. course-writing.spec on 3922a20, one module at a time (`-g "<module>:"`), each exit 0, no lesson failed and no reruns: Al-Kitaab Part Two "10 passed (2.7m)"; Letters and sounds "10 passed (59.8s)"; First conversations "5 passed (38.3s)"; Al-Kitaab Part One "13 passed (3.6m)"; Al-Kitaab Part Three "10 passed (3.2m)"; the two extra checks ("dots a little off their spot", "a different word does not pass") "2 passed (15.5s)". Total 50 of 50, 21:20 to 21:32. (Part Three also passed 10 of 10 on a047e6b, 2.9 min.)
 6. Duplicate keys: `python3 -I program-file/tools/dups.py` reports "0 duplicates" after each dedupe; vocab.test.ts duplicate scan passes.
 
 ## LIMITS
@@ -64,4 +64,4 @@ Merged (every one an ancestor of HEAD, checked with `git merge-base --is-ancesto
 ## NOT DONE
 
 - Not pushed (TO constraint). No release cut (PM).
-- course-writing for Part Two, Letters and sounds, First conversations, Part One and the two extra checks: in progress at report time (stage 2 EVIDENCE 5).
+- Nothing else in the TO. TO-05, TO-06 and TO-07 have no uncleared commits past what is merged at report time.

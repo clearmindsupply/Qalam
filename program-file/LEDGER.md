@@ -178,3 +178,36 @@
 2026-12-07 01:40 | TO-05 | IVV | IVV-PASS | polish 2 re-check | PASS WITH FINDINGS (R3-1 recordPart clamp -> TO-17)
 2026-12-07 01:40 | TO-16 | PM | MESSAGE | merge 8323ad3, then report for test build 1
 2026-12-07 01:55 | TO-16 | INTEGRATION | REPORTED | green at 3922a20 (vitest 126/126, e2e 68/68 quiet host, dist reproducible)
+2026-12-07 02:05 | RELEASE | PM | RELEASED | test build 1 = d20027d; GitHub release creation blocked for this session, files sent to Cal in chat; draft PR #14 for CI
+2026-12-07 02:06 | TO-17 | ENGINEERING | DISPATCHED | model=opus | wt=/home/claude/wt/TO-17 | R-32 writing step
+2026-12-07 02:10 | MER-05 | PM | DISPATCHED | red team, cold run, blind council x2 on /home/claude/wt/REVIEW (d20027d, detached)
+2026-12-07 02:22 | MER-05 | COUNCIL-2 | REPORTED | A accept with fixes, B accept with fixes; 7 HIGH (writing share 22%) | cross-review/council-2.md
+2026-12-07 02:22 | PROGRAM | PM | RULING | R-33 pen-first New words, 6 words a node
+2026-12-07 02:35 | MER-05 | COLD-RUN | REPORTED | 2 high 6 medium 10 low; test README corrected and re-sent
+2026-12-07 02:35 | MER-05 | COUNCIL-1 | REPORTED | A accept with fixes; B accept with fixes gated on B1 (pen work in New words, TO-17)
+2026-12-07 02:36 | TO-18 | ENGINEERING | DISPATCHED | model=opus | compose part, Today, scope (test build 3)
+2026-12-07 02:45 | CI | PR-14 | PASS | both jobs green at d20027d (AC-1 in CI)
+2026-12-07 02:45 | TO-16 | INTEGRATION | CLOSED | course-writing 50/50 per module on quiet host
+2026-12-07 03:05 | MER-05 | RED-TEAM | REPORTED | 1 MAJOR (RT-01 key exposure) 7 MINOR | cross-review/red-team.md
+2026-12-07 03:05 | PROGRAM | PM | RULING | R-34 key out of persistent storage
+2026-12-07 03:05 | SESSION | PM | NOTE | server restart; TO-17 and TO-18 resumed automatically
+2026-12-07 03:06 | TO-19 | SECURITY-ENG | DISPATCHED | model=opus
+2026-12-07 03:20 | PROGRAM | PM | RULING | R-35 gamification and endless writing (Cal)
+2026-12-07 03:22 | TO-20 | DESIGN | DISPATCHED | model=opus
+2026-12-07 04:12 | TO-17 | ENGINEERING | REPORTED | DONE (ba56d49); pen share 51 to 57 percent per lesson
+2026-12-07 04:12 | TO-17 | IVV | DISPATCHED | model=opus
+2026-12-07 04:12 | TO-20 | DESIGN | REPORTED | DONE (MER-02-gamify.md, prototype)
+2026-12-07 04:12 | TO-20 | IVV | DISPATCHED | model=opus
+2026-12-07 04:12 | PROGRAM | PM | RULING | R-36 font and backup v2, R-37 test build 2 contents
+2026-12-07 04:40 | TO-19 | SECURITY | REPORTED | DONE WITH LIMITS (5e6da8e..ed26315)
+2026-12-07 04:40 | TO-18 | ENGINEERING | REPORTED | DONE (500fab1)
+2026-12-07 04:40 | PROGRAM | PM | RULING | R-38 dev advisories, R-39 path fit, R-40 error boundary, R-41 security wording, R-42 no reinstall of builds 1 and 2
+2026-12-07 04:44 | PROGRAM | PM | AMEND | MER-02-security IN-04, IN-10, IN-21 per R-41
+2026-12-07 04:47 | TO-19 | IVV | DISPATCHED | model=opus
+2026-12-07 04:47 | TO-18 | IVV | DISPATCHED | model=opus
+2026-12-07 05:02 | TO-20 | IVV | IVV-PASS | PASS WITH FINDINGS, 13 MINOR, round 1
+2026-12-07 05:02 | TO-20 | PM | CLOSED | findings carried into TO-21 by R-43
+2026-12-07 05:02 | PROGRAM | PM | RULING | R-43 gamify scope and findings
+2026-12-07 05:20 | TO-17 | IVV | IVV-PASS | PASS WITH FINDINGS, 6 MINOR, round 1
+2026-12-07 05:20 | TO-17 | PM | CLOSED | findings carried into TO-22 by R-44
+2026-12-07 05:20 | PROGRAM | PM | RULING | R-44 TO-17 findings, build 1 progress

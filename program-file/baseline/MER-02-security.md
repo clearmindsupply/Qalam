@@ -176,7 +176,7 @@ Each item is testable by S, W, B, or D (IN-20).
   (S)
 - **IN-04 No registry writes.**
   - The source calls no RegCreateKey, RegSetValue or RegDeleteKey, and no other registry write.
-  - It may read the App Paths key `Software\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe` with RegOpenKeyEx and RegQueryValueEx, HKCU first, then HKLM, to find Edge.
+  - It may read the App Paths key `Software\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe` with RegOpenKeyEx and RegQueryValueEx, HKLM first, then HKCU, to find Edge (R-41, RT-07). A per-user key cannot override a machine-wide Edge.
   - After a W run, `grep -il qalam $WINEPREFIX/*.reg` prints nothing.
 
   (S, W)
@@ -239,7 +239,7 @@ Each item is testable by S, W, B, or D (IN-20).
 - **IN-11 Launch.**
   - **Normal path.** After a successful write, the exe starts msedge.exe directly with `os/exec`, using the IN-10 arguments, and does not wait.
   - **No shell programs.** The source has no reference to `cmd.exe`, `powershell`, `pwsh`, `wscript`, `cscript`, `mshta`, `rundll32` or `explorer.exe`.
-  - **Finding Edge.** Look it up in App Paths (IN-04), then try `%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe`, then the same path under `%ProgramFiles%`. The result must be an absolute path to an existing file.
+  - **Finding Edge.** Look it up in App Paths (IN-04, HKLM then HKCU), then try `%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe`, then the same path under `%ProgramFiles%`. The result must be an absolute path to an existing file.
   - **Edge missing (R-15).**
     - The exe writes `Qalam.html` and skips the shortcuts.
     - It opens the file once with `ShellExecuteW(NULL, "open", <absolute path of Qalam.html>, NULL, <folder>, SW_SHOWNORMAL)`, then exits with code 3.
@@ -315,7 +315,7 @@ Each item is testable by S, W, B, or D (IN-20).
   - **Where the code lives.** Parsing and validation live in a package with no OS-specific code, `tools/windows/internal/edgeprofile`. It exposes one function: given the bytes from IN-12 (or a read error), it returns the folder.
   - **The rules, in order:**
     1. A read error, a missing file, or more than 4 MiB: return `Default`.
-    2. Decode with `encoding/json` into a struct that holds only ``Profile struct{ LastUsed string `json:"last_used"` } `json:"profile"` ``. Any decode error, including a wrong type: return `Default`.
+    2. Decode only the keys `profile` and `last_used`, matched by exact name as Chromium does (R-41, RT-08); Go's case-insensitive field matching is not used. Any decode error, including a wrong type: return `Default`.
     3. If the value fully matches the pattern below, return it unchanged.
     4. Otherwise return `Default`.
 
