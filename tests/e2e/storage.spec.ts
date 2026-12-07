@@ -107,6 +107,15 @@ test('the key is kept in memory only: no storage holds it, app routes keep it, a
   const seen = await probe.evaluate(() => (window as unknown as { seen: { key: string; looksLikeKey: boolean }[] }).seen);
   expect(seen.filter((s) => s.looksLikeKey)).toEqual([]);
 
+  // A key pasted into Workspace ID by mistake is not stored, and Settings says where it goes (IV&V B, F-2).
+  const misplaced = 'sk-ant-api03-e2e-pasted-in-workspace-0123456789';
+  const workspace = page.getByPlaceholder('wrkspc_…');
+  await workspace.fill(misplaced);
+  await expect(page.getByRole('alert')).toHaveText('That looks like an API key. Paste it in the API key field.');
+  await expect(workspace).toHaveValue('');
+  expect(await storedEverywhere(page)).not.toContain(misplaced);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('qalam.claude.v1')!).workspaceId)).toBe('');
+
   // Moving around inside the app keeps the key: free write has it, and Settings still shows it.
   await page.evaluate(() => (window.location.hash = '/free'));
   await expect(page.getByRole('button', { name: 'Check with Claude' })).toBeVisible();

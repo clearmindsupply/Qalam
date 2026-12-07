@@ -44,14 +44,19 @@ export const CFG_KEY = 'qalam.claude.v1';
 export const OLD_KEY = 'qalam.claude.key';
 const DEFAULT_OPTIONS: ClaudeOptions = { workspaceId: '', model: 'claude-sonnet-5-5', effort: 'medium' };
 
+/** True for a value that starts like an API key; such a value never goes in the Workspace ID. */
+export const looksLikeKey = (v: string) => v.trim().startsWith('sk-ant-');
+
 /** Claude options that are valid; anything else is left out. Used for storage and for a loaded file. */
 export function readClaudeOptions(v: unknown): Partial<ClaudeOptions> {
   if (!isObj(v)) return {};
   const out: Partial<ClaudeOptions> = {};
   if (MODELS.some((m) => m.id === v.model)) out.model = v.model as ClaudeModel;
   if (v.effort === 'low' || v.effort === 'medium' || v.effort === 'high') out.effort = v.effort;
-  // Sent as a request header, so only the console's id characters (or empty).
-  if (typeof v.workspaceId === 'string' && /^[A-Za-z0-9_-]{0,128}$/.test(v.workspaceId.trim())) out.workspaceId = v.workspaceId.trim();
+  // Sent as a request header, so only the console's id characters (or empty). An API key pasted
+  // here by mistake is dropped, so a stored one is removed on load (TO-24 IV&V B, F-2).
+  if (typeof v.workspaceId === 'string' && /^[A-Za-z0-9_-]{0,128}$/.test(v.workspaceId.trim()) && !looksLikeKey(v.workspaceId))
+    out.workspaceId = v.workspaceId.trim();
   return out;
 }
 

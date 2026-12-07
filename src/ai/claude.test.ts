@@ -8,7 +8,9 @@ import {
   estimateCost,
   getClaude,
   loadClaudeConfig,
+  looksLikeKey,
   OLD_KEY,
+  readClaudeOptions,
   testConnection,
   textOf,
   updateClaude,
@@ -259,6 +261,17 @@ describe('where the key is kept (ruling R-54, red team RT-01)', () => {
     expect(fresh.getClaude()).toEqual({ apiKey: '', workspaceId: '', model: 'claude-haiku-5-5', effort: 'low' });
     expect(everythingStored()).not.toContain(KEY);
     expect(everythingStored()).not.toContain('this-window');
+  });
+
+  it('drops a key that was saved as the Workspace ID, on load and from a loaded file (IV&V B, F-2)', () => {
+    localStorage.setItem(CFG_KEY, JSON.stringify({ workspaceId: KEY, model: 'claude-opus-5-5', effort: 'high' }));
+    expect(loadClaudeConfig()).toEqual({ apiKey: '', workspaceId: '', model: 'claude-opus-5-5', effort: 'high' });
+    expect(everythingStored()).not.toContain(KEY);
+    expect(JSON.parse(localStorage.getItem(CFG_KEY)!)).toEqual({ workspaceId: '', model: 'claude-opus-5-5', effort: 'high' });
+    expect(readClaudeOptions({ workspaceId: ` ${KEY}` })).toEqual({});
+    expect(readClaudeOptions({ workspaceId: 'wrkspc_01abc' })).toEqual({ workspaceId: 'wrkspc_01abc' });
+    expect(looksLikeKey(' sk-ant-api03-x')).toBe(true);
+    expect(looksLikeKey('wrkspc_sk-ant-')).toBe(false);
   });
 
   it('keeps the key in memory when storage is blocked', () => {
