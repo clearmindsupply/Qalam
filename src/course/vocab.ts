@@ -1,6 +1,7 @@
 import { VOCAB_AK1A } from './vocab-ak1a';
 import { VOCAB_AK2A } from './vocab-ak2a';
 import { VOCAB_AK2B } from './vocab-ak2b';
+import { VOCAB_AK3A } from './vocab-ak3a';
 import { VOCAB_AK3B } from './vocab-ak3b';
 
 /**
@@ -421,6 +422,7 @@ export const VOCAB: Record<string, VocabEntry> = {
   ...VOCAB_AK1A,
   ...VOCAB_AK2A,
   ...VOCAB_AK2B,
+  ...VOCAB_AK3A,
   ...VOCAB_AK3B,
 };
 

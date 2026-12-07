@@ -54,7 +54,7 @@ export const VOCAB_AK1A: Record<string, VocabEntry> = {
   // Part One, chapter 5: seasons, this and that, tens, adverbs with -an
   الربيع: { voc: 'الرَّبِيع', tr: 'ar-rabīʿ', en: 'spring' },
   الخريف: { voc: 'الخَرِيف', tr: 'al-kharīf', en: 'autumn, fall' },
-  فصل: { voc: 'فَصْل', tr: 'faṣl', en: 'season' },
+  فصل: { voc: 'فَصْل', tr: 'faṣl', en: 'season, chapter' },
   معتدل: { voc: 'مُعْتَدِل', tr: 'muʿtadil', en: 'mild' },
   ذلك: { voc: 'ذٰلِكَ', tr: 'dhālika', en: 'that (for a masculine word)' },
   تلك: { voc: 'تِلْكَ', tr: 'tilka', en: 'that (for a feminine word)' },
