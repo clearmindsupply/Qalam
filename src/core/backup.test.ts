@@ -108,7 +108,7 @@ describe('progress backup', () => {
             'words-1': { best: 9, total: 13, at },
             'words-7': { best: 1, total: 2, at }, // no such part in this lesson
             written: { best: '1', total: 2, at }, // not a number
-            drag: { best: 5, total: 4, at }, // best above total
+            drag: { best: 5, total: 4, at }, // best above total: kept, with best set to the total
             listen: { best: 1, total: 2, at: 'yesterday' }, // not a date
           },
           'no-such-lesson': { written: { best: 1, total: 2, at } },
@@ -126,10 +126,10 @@ describe('progress backup', () => {
     );
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(r.backup.progress).toEqual({ 'm1-l1': { 'words-1': { best: 9, total: 13, at } } });
+    expect(r.backup.progress).toEqual({ 'm1-l1': { 'words-1': { best: 9, total: 13, at }, drag: { best: 4, total: 4, at } } });
     expect(r.backup.review).toEqual({ [CHOOSE]: { step: 2, due: 5, misses: 1 } });
-    expect(r.skipped).toBe(9);
-    expect(countBackup(r.backup)).toEqual({ parts: 1, review: 1 });
+    expect(r.skipped).toBe(8);
+    expect(countBackup(r.backup)).toEqual({ parts: 2, review: 1 });
     expect(r.backup.app).toBe('unknown');
     expect(r.backup.saved).toBe('');
     expect(({} as Record<string, unknown>).written).toBeUndefined();

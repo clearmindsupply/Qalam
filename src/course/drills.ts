@@ -111,11 +111,14 @@ function asMode(ex: WriteExercise, id: 'trace' | 'copy' | 'recall' | 'dictation'
   }
 }
 
-/** The New words checks of the scope's lessons, once each. */
+/**
+ * The New words checks of the scope's lessons, once per word and kind of question: by VOCAB key,
+ * the same name review uses, so two words with one meaning (فطور, الفطور) are both in the pool.
+ */
 function wordChecks(scope: DrillScope): ChooseExercise[] {
   const seen = new Map<string, ChooseExercise>();
   for (const ex of exercisesIn(scope))
-    if (ex.kind === 'choose' && !seen.has(`${ex.variant}|${ex.answer}`)) seen.set(`${ex.variant}|${ex.answer}`, ex);
+    if (ex.kind === 'choose' && !seen.has(`${ex.variant}|${ex.key}`)) seen.set(`${ex.variant}|${ex.key}`, ex);
   return [...seen.values()];
 }
 

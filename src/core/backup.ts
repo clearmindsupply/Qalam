@@ -94,12 +94,13 @@ function readProgress(v: unknown, skip: () => void): Progress | null {
     }
     const kept: Record<string, PartResult> = {};
     for (const [part, r] of Object.entries(parts)) {
-      const ok = isPart(part, lesson) && isObj(r) && isInt(r.total, 0, 10_000) && isInt(r.best, 0, r.total as number) && isDate(r.at);
+      const ok = isPart(part, lesson) && isObj(r) && isInt(r.total, 0, 10_000) && isInt(r.best, 0, 10_000) && isDate(r.at);
       if (!ok) {
         skip();
         continue;
       }
-      kept[part] = { best: r.best as number, total: r.total as number, at: r.at as string };
+      // A best above the total is a real state: a part can lose graded items when its content changes.
+      kept[part] = { best: Math.min(r.best as number, r.total as number), total: r.total as number, at: r.at as string };
     }
     if (Object.keys(kept).length) out[lessonId] = kept;
   }

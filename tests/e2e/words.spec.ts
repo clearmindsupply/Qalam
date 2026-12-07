@@ -298,6 +298,20 @@ test('progress saves to a file and loads back, and the Claude key is never in th
   const claude = await page.evaluate(() => JSON.parse(localStorage.getItem('qalam.claude.v1')!));
   expect(claude.apiKey).toBe(KEY);
 
+  // Entries this copy of Qalam has no lesson or item for are left out, and the confirm says so.
+  const partial = JSON.parse(text);
+  partial.progress['no-such-lesson'] = { written: { best: 1, total: 2, at: '2026-12-01T10:00:00.000Z' } };
+  await page
+    .locator('input[type=file]')
+    .setInputFiles({ name: 'partial.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(partial)) });
+  const confirmPartial = page.getByRole('group', { name: 'Load partial.json?' });
+  await expect(confirmPartial).toContainText('become 2 finished parts and 1 review item');
+  await expect(confirmPartial).toContainText(
+    '1 entry in the file is left out, because this copy of Qalam has no such lesson or item, or the values are not valid.',
+  );
+  await confirmPartial.getByRole('button', { name: 'Cancel' }).click();
+  await expect(confirmPartial).toHaveCount(0);
+
   // A file that is not a progress file changes nothing.
   await page
     .locator('input[type=file]')
