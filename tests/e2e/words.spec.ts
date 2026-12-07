@@ -1,0 +1,282 @@
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, test, type Page } from '@playwright/test';
+import { VOCAB } from '../../src/course/vocab';
+import { FAKE_SPEECH, open, spoken } from './helpers';
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(FAKE_SPEECH);
+});
+
+const byVoc = (voc: string) => Object.values(VOCAB).find((e) => e.voc === voc)!;
+const byEn = (en: string) => Object.values(VOCAB).find((e) => e.en === en)!;
+
+/** The text of the right option of the choose item on screen, worked out from what it asks. */
+async function rightAnswer(page: Page): Promise<string> {
+  const title = (await page.locator('.ex-choose .ex-title').textContent())!;
+  if (title === 'What does this word mean?') return byVoc((await page.locator('.choose-prompt-ar').textContent())!).en;
+  if (title.startsWith('Which word means')) return byEn((await page.locator('.choose-prompt-en').textContent())!).voc;
+  // Which word did you hear? Play it and take what was said.
+  await page.locator('.choose-prompt .is-big').click();
+  return (await spoken(page)).at(-1)!.text;
+}
+
+const exact = (t: string) => new RegExp(`^${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
+const option = (page: Page, text: string) => page.locator('.choose-opt', { has: page.locator('.choose-text', { hasText: exact(text) }) });
+
+/** Move through a part, Next on intro cards and Skip on checks, until the n-th check is on screen. */
+async function toCheck(page: Page, n: number) {
+  for (let seen = 0, guard = 0; guard < 30; guard++) {
+    if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click();
+    else if (++seen === n) return;
+    else {
+      await page.getByRole('button', { name: 'Skip' }).click();
+      await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'idle');
+    }
+  }
+}
+
+test('New words: an intro card shows and speaks the word, checks are graded, and the part is marked done', async ({ page }) => {
+  await open(page, 'course/ak1-c1/words-1');
+
+  // The first intro card: stored forms, spoken from the vowelled form through speech.ts.
+  await expect(page.getByRole('heading', { name: /^New word 1 of \d$/ })).toBeVisible();
+  const count = Number((await page.locator('.ex-intro .ex-title').textContent())!.match(/of (\d)/)![1]);
+  const word = (await page.locator('.intro-ar').textContent())!;
+  const e = VOCAB[word];
+  expect(e).toBeTruthy();
+  await expect(page.locator('.intro-voc')).toHaveText(e.voc);
+  await expect(page.locator('.intro-tr')).toHaveText(e.tr);
+  await expect(page.locator('.intro-en')).toHaveText(e.en);
+  await expect.poll(async () => (await spoken(page)).map((s) => s.text)).toEqual([e.voc]);
+  await expect(page.locator('.ex-intro .ex-title')).toBeFocused();
+  await page.getByRole('button', { name: 'Play audio' }).click();
+  expect((await spoken(page)).at(-1)?.text).toBe(e.voc);
+  // The bar counts intro cards too.
+  const total = Number((await page.locator('.runner-count').textContent())!.split('/')[1]);
+
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByRole('heading', { name: `New word 2 of ${count}` })).toBeVisible();
+  await expect(page.locator('.runner-count')).toHaveText(`1/${total}`);
+  await page.getByRole('button', { name: 'Start the check' }).click();
+
+  // First check: right.
+  await expect(page.locator('.ex-choose')).toBeVisible();
+  await expect(page.locator('.choose-opt')).toHaveCount(4);
+  await option(page, await rightAnswer(page)).click();
+  await page.getByRole('button', { name: 'Check' }).click();
+  await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'correct');
+  await expect(page.locator('.result-detail')).toContainText(' means ');
+  await page.getByRole('button', { name: 'Continue' }).click();
+
+  // Second check: wrong. The right one is shown and spoken.
+  const right = await rightAnswer(page);
+  const texts = await page.locator('.choose-text').allTextContents();
+  const wrong = texts.find((t) => t !== right)!;
+  await option(page, wrong).click();
+  await page.getByRole('button', { name: 'Check' }).click();
+  await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'wrong');
+  await expect(page.locator('.result-title')).toHaveText('Not quite');
+  await expect(page.locator('.result-detail')).toContainText(`The answer is ${right}.`);
+  await expect(page.locator('.choose-opt.is-correct')).toHaveAttribute('aria-label', `${right}, correct answer`);
+  await expect(page.locator('.choose-opt.is-wrong')).toHaveAttribute('aria-label', `${wrong}, your answer, not correct`);
+  const said = (await spoken(page)).at(-1)!.text;
+  expect(Object.values(VOCAB).some((v) => v.voc === said)).toBe(true);
+  await page.getByRole('button', { name: 'Continue' }).click();
+
+  // The rest of the part: next through intro cards, answer every check right, skip the match.
+  let intros = 2;
+  let graded = 2;
+  let misses = 1;
+  for (let guard = 0; guard < 80 && (await page.locator('.summary').count()) === 0; guard++) {
+    if (await page.locator('.ex-intro').count()) {
+      intros++;
+      await page.locator('.checkbar .btn-primary').click();
+    } else if (await page.locator('.ex-choose').count()) {
+      if (!(await page.locator('.retry-note').count())) graded++;
+      await option(page, await rightAnswer(page)).click();
+      await page.getByRole('button', { name: 'Check' }).click();
+      await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'correct');
+      await page.getByRole('button', { name: 'Continue' }).click();
+    } else {
+      // The match: skipped, so it comes back once at the end (not counted again).
+      if (!(await page.locator('.retry-note').count())) {
+        graded++;
+        misses++;
+      }
+      await page.getByRole('button', { name: 'Skip' }).click();
+    }
+  }
+  expect(intros).toBe(count);
+  expect(intros + graded).toBe(total);
+  // Intro cards are not answers: the score counts checks only.
+  await expect(page.locator('.summary .ex-sub')).toHaveText(`${graded - misses} of ${graded} right on the first try.`);
+  const review = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('qalam.review.v1') ?? '{}')));
+  expect(review.some((k) => k.startsWith('choose|'))).toBe(true);
+  expect(review.some((k) => k.startsWith('intro|'))).toBe(false);
+
+  await expect(page.getByRole('button', { name: 'Next: New words 2' })).toBeVisible();
+  await page.getByRole('button', { name: 'Back to lesson' }).click();
+  await expect(page).toHaveURL(/#\/course\/ak1-c1$/);
+  const row = page.locator('.part-row', { hasText: 'New words 1' });
+  await expect(row).toHaveClass(/is-done/);
+  await expect(row).toContainText(`Best: ${graded - misses} of ${graded} first try`);
+  await expect(page.locator('.part-row .set-title')).toHaveText([
+    'New words 1',
+    'New words 2',
+    'Write',
+    'Drag and drop',
+    'Listen and write',
+    'All together',
+  ]);
+});
+
+test('a choose item works from the keyboard: number keys pick, Enter checks, Enter continues', async ({ page }) => {
+  await open(page, 'course/m1-l1/words-1');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.ex-choose')).toBeVisible();
+  await expect(page.locator('.choose-opt').first()).toBeFocused();
+  // Keycaps show once the keyboard is in use.
+  await expect(page.locator('.choose-key').first()).toBeVisible();
+  await page.keyboard.press('2');
+  await expect(page.locator('.choose-opt').nth(1)).toHaveAttribute('aria-checked', 'true');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.choose-opt').nth(2)).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('.choose-opt').nth(2)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.checkbar')).not.toHaveAttribute('data-state', 'idle');
+  await page.keyboard.press('Enter');
+  // On to the next check, nothing picked yet.
+  await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'idle');
+  await expect(page.locator('.choose-opt[aria-checked="true"]')).toHaveCount(0);
+});
+
+test('a hearing item plays its word, and with no Arabic voice it asks by meaning instead', async ({ page }) => {
+  // The third check of a part is a hearing item: variants rotate meaning, arabic, heard.
+  await open(page, 'course/m1-l1/words-1');
+  await toCheck(page, 3);
+  // Forget what the intro cards said; the item says its word by itself shortly after it opens.
+  await page.evaluate(() => ((window as unknown as { __spoken: unknown[] }).__spoken = []));
+  await expect(page.getByRole('heading', { name: 'Which word did you hear?' })).toBeVisible();
+  await expect.poll(async () => (await spoken(page)).length).toBe(1);
+  const heard = (await spoken(page))[0].text;
+  expect(Object.values(VOCAB).some((v) => v.voc === heard)).toBe(true);
+  await expect(page.locator('.choose-text', { hasText: exact(heard) })).toHaveCount(1);
+
+  const silent = await page.context().newPage();
+  await silent.addInitScript(() => {
+    Object.defineProperty(window, 'speechSynthesis', {
+      configurable: true,
+      value: { getVoices: () => [], speak() {}, cancel() {}, addEventListener() {}, removeEventListener() {} },
+    });
+  });
+  await open(silent, 'course/m1-l1/words-1');
+  await toCheck(silent, 3);
+  await expect(silent.locator('.ex-choose .ex-title')).toHaveText(/^Which word means '.+'\?$/);
+  await expect(silent.locator('.choose-prompt .is-big')).toHaveCount(0);
+  await expect(silent.locator('.choose-opt.is-ar')).toHaveCount(4);
+  await silent.close();
+});
+
+test('the Word quiz drill runs a round of choose items', async ({ page }) => {
+  await open(page, 'practice');
+  const drill = page.locator('.drill', { hasText: 'Word quiz' });
+  await expect(drill).toBeEnabled();
+  await drill.click();
+  await expect(page).toHaveURL(/#\/drill\/words\/all/);
+  await expect(page.locator('.runner-count')).toHaveText('0/10');
+  await expect(page.locator('.ex-choose .ex-title')).toHaveText(
+    /^(What does this word mean\?|Which word means '.+'\?|Which word did you hear\?)$/,
+  );
+  await option(page, await rightAnswer(page)).click();
+  await page.getByRole('button', { name: 'Check' }).click();
+  await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'correct');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  while ((await page.locator('.summary').count()) === 0) await page.getByRole('button', { name: 'Skip' }).click();
+  await expect(page.getByRole('heading', { name: 'Word quiz complete' })).toBeVisible();
+  await expect(page.locator('.summary .ex-sub')).toHaveText('1 of 10 right on the first try.');
+});
+
+/** The fingerprint vite.config.ts computes: SHA-256 over the sorted paths and contents of src/** and package.json. */
+function fingerprint(): string {
+  const under = (dir: string): string[] =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? under(`${dir}/${d.name}`) : [`${dir}/${d.name}`]));
+  const h = createHash('sha256');
+  for (const f of [...under('src'), 'package.json'].sort()) {
+    h.update(`${f}\n`);
+    h.update(readFileSync(join(process.cwd(), f), 'utf8').replace(/\r\n/g, '\n'));
+    h.update('\n');
+  }
+  return h.digest('hex').slice(0, 7);
+}
+
+test('Settings shows the version and the source fingerprint', async ({ page }) => {
+  await open(page, 'settings');
+  const version = JSON.parse(readFileSync('package.json', 'utf8')).version as string;
+  expect(version).toBe('0.2.0');
+  await expect(page.locator('.version-line')).toHaveText(`Version ${version}, source ${fingerprint()}`);
+});
+
+test('progress saves to a file and loads back, and the Claude key is never in the file', async ({ page }) => {
+  const KEY = 'sk-ant-api03-e2e-secret';
+  await page.addInitScript((key) => {
+    if (localStorage.getItem('seeded')) return;
+    localStorage.setItem('seeded', '1');
+    localStorage.setItem(
+      'qalam.course.v1',
+      JSON.stringify({
+        'm1-l1': {
+          'words-1': { best: 9, total: 13, at: '2026-12-01T10:00:00.000Z' },
+          written: { best: 4, total: 6, at: '2026-12-01T11:00:00.000Z' },
+        },
+      }),
+    );
+    localStorage.setItem('qalam.review.v1', JSON.stringify({ 'choose|meaning|thanks': { step: 2, due: 1, misses: 1 } }));
+    localStorage.setItem(
+      'qalam.claude.v1',
+      JSON.stringify({ apiKey: key, workspaceId: '', model: 'claude-opus-5-5', effort: 'high', remember: true }),
+    );
+  }, KEY);
+  await open(page, 'settings');
+  const before = await page.evaluate(() => [localStorage.getItem('qalam.course.v1'), localStorage.getItem('qalam.review.v1')]);
+
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save my progress' }).click()]);
+  expect(download.suggestedFilename()).toMatch(/^qalam-progress-\d{4}-\d{2}-\d{2}\.json$/);
+  const file = await download.path();
+  const text = readFileSync(file, 'utf8');
+  expect(text).not.toContain(KEY);
+  expect(text).not.toContain('apiKey');
+  expect(JSON.parse(text)).toMatchObject({ format: 'qalam-progress', version: 1, app: '0.2.0' });
+  await expect(page.getByRole('status')).toContainText('Saved 2 finished parts and 1 review item');
+
+  // Lose the progress, as a new copy of the app would.
+  await page.evaluate(() => {
+    localStorage.removeItem('qalam.course.v1');
+    localStorage.removeItem('qalam.review.v1');
+  });
+  await page.reload();
+  await page.waitForFunction(() => '__qalam' in window);
+
+  await page
+    .locator('input[type=file]')
+    .setInputFiles({ name: 'qalam-progress-test.json', mimeType: 'application/json', buffer: Buffer.from(text) });
+  const confirm = page.getByRole('group', { name: 'Load qalam-progress-test.json?' });
+  await expect(confirm).toContainText('0 finished parts and 0 review items become 2 finished parts and 1 review item');
+  await expect(confirm).toContainText('Your Claude key stays as it is.');
+  await confirm.getByRole('button', { name: 'Replace my progress' }).click();
+  await expect(page.getByRole('status')).toContainText('Loaded 2 finished parts and 1 review item');
+
+  const after = await page.evaluate(() => [localStorage.getItem('qalam.course.v1'), localStorage.getItem('qalam.review.v1')]);
+  expect(after.map((s) => JSON.parse(s!))).toEqual(before.map((s) => JSON.parse(s!)));
+  const claude = await page.evaluate(() => JSON.parse(localStorage.getItem('qalam.claude.v1')!));
+  expect(claude.apiKey).toBe(KEY);
+
+  // A file that is not a progress file changes nothing.
+  await page
+    .locator('input[type=file]')
+    .setInputFiles({ name: 'notes.json', mimeType: 'application/json', buffer: Buffer.from('{"hello":1}') });
+  await expect(page.getByRole('status')).toHaveText('That file is not a Qalam progress file.');
+  await expect(page.getByRole('button', { name: 'Replace my progress' })).toHaveCount(0);
+});
