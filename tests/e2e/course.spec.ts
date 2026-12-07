@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { ALL_LESSONS, MODULES } from '../../src/course';
+import { pathNodes } from '../../src/screens/path';
 import { FAKE_SPEECH, inkPixels, open, penSession, spoken, utterances, writeOnPad } from './helpers';
 
 // Writing a sentence with the simulated pen takes a while, more so with tests running in parallel.
@@ -8,14 +10,17 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(FAKE_SPEECH);
 });
 
-test('home lists the modules and their lessons, and a lesson opens to its conversation and parts', async ({ page }) => {
+test('home shows the course path by module, and a unit title opens its conversation and parts', async ({ page }) => {
   await open(page);
   await expect(page.getByRole('tab', { name: /Course/ })).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByRole('heading', { name: 'Module 1: Letters and sounds' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Module 2: First conversations' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Module 3: Al-Kitaab Part One' })).toBeVisible();
-  await expect(page.locator('.lesson-row')).toHaveCount(27);
-  await page.locator('.lesson-row', { hasText: 'Greetings' }).click();
+  for (const m of MODULES) await expect(page.locator(`#mod-${m.id}`)).toHaveText(`Module ${m.number}: ${m.title}`);
+  await expect(page.getByRole('heading', { name: /^Module 1: Letters and sounds/, level: 2 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Module 2: First conversations/, level: 2 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Module 3: Al-Kitaab Part One/, level: 2 })).toBeVisible();
+  // Only the module holding the next part starts open.
+  await expect(page.locator('.path-unit')).toHaveCount(MODULES[0].lessons.length);
+  await page.getByRole('button', { name: /^Module 2: First conversations/ }).click();
+  await page.getByRole('button', { name: /Greetings$/ }).click();
 
   await expect(page).toHaveURL(/#\/course\/m1-l1$/);
   await expect(page.getByRole('heading', { name: 'Greetings', level: 1 })).toBeVisible();
@@ -25,12 +30,13 @@ test('home lists the modules and their lessons, and a lesson opens to its conver
   await expect(page.locator('.part-row .set-title')).toHaveText(['Write', 'Drag and drop', 'Listen and write', 'All together']);
 });
 
-test('the continue card starts at the first unfinished part', async ({ page }) => {
+test('the top card starts at the first unfinished part', async ({ page }) => {
   await open(page);
-  await expect(page.locator('.continue')).toContainText('Start here');
+  const first = ALL_LESSONS[0];
+  await expect(page.locator('.path-next')).toContainText('Start here');
   await page.getByRole('button', { name: 'Start', exact: true }).click();
-  await expect(page).toHaveURL(/#\/course\/ab-u2\/written$/);
-  await expect(page.getByRole('heading', { name: 'Trace' })).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`#/course/${first.id}/${pathNodes(first)[0].part}$`));
+  await expect(page.locator('.runner-count')).toBeVisible();
 });
 
 test('the practice tab has a button for every practice method', async ({ page }) => {
@@ -244,7 +250,7 @@ test('the review card says when the next review is', async ({ page }) => {
   await expect(page.locator('.review-card')).toHaveCount(0);
 });
 
-test('finishing a part marks it done on the lesson and on the home screen', async ({ page }) => {
+test('finishing a part marks it done on the lesson and on the path', async ({ page }) => {
   await open(page, 'course/m1-l3/listen');
   const skip = page.getByRole('button', { name: 'Skip' });
   // Every skipped item comes back once at the end, so skip each twice.
@@ -259,7 +265,11 @@ test('finishing a part marks it done on the lesson and on the home screen', asyn
   await expect(row).toContainText('Best: 0 of 5 first try');
 
   await page.getByRole('button', { name: 'Course' }).click();
-  await expect(page.locator('.lesson-row', { hasText: 'Do you speak Arabic?' })).toContainText('1 of 4 parts done.');
+  const lesson = ALL_LESSONS.find((l) => l.id === 'm1-l3')!;
+  await page.getByRole('button', { name: /^Module 2: First conversations/ }).click();
+  await expect(page.locator('.path-unit', { hasText: 'Do you speak Arabic?' }).locator('.path-unit-meta')).toHaveText(
+    `${lesson.words.length} words, 1 of ${pathNodes(lesson).length} parts`,
+  );
 });
 
 test('the last part of a lesson leads to the next lesson', async ({ page }) => {
