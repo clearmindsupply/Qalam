@@ -32,8 +32,8 @@ It is a React, TypeScript, and Vite app built into one self-contained file, `dis
 
 ## Version
 
-- `package.json` says 0.1.0. CHANGELOG.md dates 0.1.0 to 2026-11-23 and lists everything since under Unreleased. Tag `v0.1.0` points at commit 0038e84.
-- Program PATH plans version 0.2.0 (set by TO-05, unmerged) and a GitHub pre-release `v0.2.0-test.1` on `feat/full-course` (CHARTER.md, D8). Neither exists yet.
+- `package.json` says 0.1.0. CHANGELOG.md dates 0.1.0 to 2026-11-23 and lists everything since under Unreleased. A local annotated tag `v0.1.0` points at commit 0038e84; it was never pushed, and no GitHub release exists (`git ls-remote --tags origin` is empty).
+- Program PATH plans version 0.2.0 (set by TO-05, unmerged) and a GitHub pre-release `v0.2.0-test.1` on `feat/full-course` (CHARTER.md, D8). Neither exists yet. Today Cal opens `dist/index.html` from his project folder on the Surface, kept in sync when the Surface is connected (`04-workflow.md`).
 
 ## On main (b2bc183, PR #12)
 
@@ -57,12 +57,13 @@ It is a React, TypeScript, and Vite app built into one self-contained file, `dis
 
 ## In progress (program PATH, unmerged)
 
-Program PATH turns Qalam into the full course (program-file/CHARTER.md). Each Task Order works in its own git worktree under `/home/claude/wt/` (program-file/LEDGER.md, 19:21). None of this is merged. Details and state per order are in `06-status.md`.
+Program PATH turns Qalam into the full course (program-file/CHARTER.md). Each Task Order works in its own git worktree under `/home/claude/wt/` (program-file/LEDGER.md, 19:21). None of this is merged. Scope per order is in `06-status.md`; live state is in program-file/LEDGER.md.
 
 - New words parts with intro cards and choose exercises, a Word quiz drill, a version stamp in Settings, and progress backup (TO-05).
-- Windows installer for x64 and ARM64 (TO-06).
+- Windows installer for x64 and ARM64 (TO-06), for the planned pre-release.
 - The Course tab as a Duolingo-style path (TO-07).
 - Part One chapters raised to 18 or more words each, and Alif Baa unit 1 (TO-08, TO-09).
 - Al-Kitaab Part Two (TO-10, TO-11) and Part Three (TO-12, TO-13).
+- The per-word scorer spec split into one test per lesson so it scales with the course (TO-15).
 
 Out of scope for PATH: audio from the books, accounts or sync between devices, in-app auto-update, and code signing (CHARTER.md, section 3).

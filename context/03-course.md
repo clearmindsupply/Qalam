@@ -19,7 +19,7 @@ As of 2026-12-06. Counts are from `MODULES` on `feat/full-course` (69518f4), whi
 
 - Alif Baa unit 1, `ab-u1`, as the first letters lesson; units renumbered 1 to 10, ids unchanged (TO-09). Unit 1 exists in the book and is the only gap (program-file/baseline/MER-02-intel.md, section 01).
 - Part One chapters 1 to 5 (TO-09) and 6 to 13 (TO-08) raised to 18 or more words each and aligned with the published chapter themes (DECISIONS.md R-12 revised).
-- Part Two, `ak2`, module 4, lessons `ak2-l1` to `ak2-l10` (src/course/alkitaab2.ts shell; lessons in TO-10 and TO-11). Working titles in the worktrees: Finding a home, From here and from there, A day at the market, An invitation to a wedding, A misunderstanding, Leaving home, On the road, Holidays and feasts, In the news, University in a changing world.
+- Part Two, `ak2`, module 4, lessons `ak2-l1` to `ak2-l10` (src/course/alkitaab2.ts shell; lessons in TO-10 and TO-11). Working titles in the worktrees: Finding a home, From here and from there, A day at the market, An invitation to a wedding, A misunderstanding, Leaving home, On the road, Holidays and feasts, In the news, University today.
 - Part Three, `ak3`, module 5, lessons `ak3-l1` to `ak3-l10` (src/course/alkitaab3.ts shell; TO-12 and TO-13). Topics: literature, social questions, folklore, civic institutions, youth, the Arabic language, religion and public life, globalization, citizenship, and the environment (alkitaab3.ts, `summary`).
 - A generated New words part first in every lesson (TO-05).
 
@@ -35,7 +35,7 @@ As of 2026-12-06. Counts are from `MODULES` on `feat/full-course` (69518f4), whi
 
 A lesson is one `CourseLesson` (src/course/types.ts): `id`, `number`, `title`, `titleAr`, `goal`, `dialogue`, `words`, optional `letters`, and `parts`. Model new lessons on src/course/alkitaab1.ts (program-file/CONTENT-STANDARD.md, section 1).
 
-- **Ids are permanent.** Progress and review are keyed by lesson id, so ids never change (src/course/progress.ts; TO-08 and TO-09 constraints).
+- **Ids are permanent.** Progress is keyed by lesson id and part, so ids never change (src/course/progress.ts; TO-08 and TO-09 constraints). Review is keyed by the item's content (`itemKey` in src/course/review.ts), so changing an item's text drops it from the review queue.
 - **VOCAB keys.** A key is the word or phrase as written, with no vowel marks or punctuation. A key ending in `|f` is the form said to a woman. Another tag, such as `من|who`, separates words written alike. `written(key)` drops the tag. Each entry has `voc` (fully vowelled citation form), `tr` (transliteration), and `en` (a short lowercase meaning) (src/course/vocab.ts).
 - **Sentences.** `S(en, ...keys)` builds a sentence from VOCAB keys, so its written and vowelled forms always match word for word (src/course/build.ts).
 - **Builders** (src/course/build.ts): `trace`, `copy`, `recall` (write); `dictate` (hear a sentence, write it); `respond` (hear a question, write an answer; the first answer is the model, others also count); `match`; `toArabic` and `toEnglish` (word bank); `buildWord` (letters into a word). Letter items are in src/course/letters.ts.

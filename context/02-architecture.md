@@ -34,7 +34,7 @@ Routing uses the URL hash so it works from a `file://` page (src/App.tsx). Route
 | src/writing/demo.ts                             | Show me animation, part by part in writing order                                                                 |
 | src/script/                                     | `ScriptConfig` type; `arabic.ts` is the only script (font, metrics, look-alike groups, direction, margin, dots)  |
 | src/course/types.ts                             | `CourseLesson`, `CourseModule`, `DialogueLine`, `PARTS`                                                          |
-| src/course/index.ts                             | `MODULES`, `ALL_LESSONS`, `findLesson`, `isPart`, `partsOf`, `partSet`, `nextAfter`                              |
+| src/course/index.ts                             | `MODULES`, `ALL_LESSONS`, `findLesson`, `isPart`, `partSet`, `nextAfter`; `partsOf` on feat/full-course only     |
 | src/course/vocab.ts                             | `VOCAB`: written key to vowelled form, transliteration, meaning; `written`, `entry`                              |
 | src/course/build.ts                             | `S()` sentences and the exercise builders                                                                        |
 | src/course/letters.ts                           | Letter and numeral exercises for the alphabet module                                                             |

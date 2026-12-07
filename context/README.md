@@ -7,7 +7,7 @@ As of 2026-12-06. `origin/main` is at b2bc183 (PR #12). The program branch `feat
 ## Reading order
 
 1. `01-overview.md`: what Qalam is, who it is for, goals, principles, and what is on main versus in flight.
-2. `06-status.md`: done, in progress, known limits, next steps.
+2. `06-status.md`: shipped, closed, open, and planned work, and known limits; live state is in program-file/LEDGER.md.
 3. `02-architecture.md`: stack, the single-file build, the module map, saved data, and the main data flows.
 4. `03-course.md`: modules and lessons, the Duolingo mapping, how a lesson is authored, the content IP rule, and the tests that guard content.
 5. `04-workflow.md`: branches, checks, CI, the committed build, releases, the Windows installer, the Surface, and worktrees.
@@ -20,7 +20,9 @@ For a quick start read 01 and 06. Read 03 before touching lesson content, and 04
 These files summarize. They do not replace:
 
 - `CLAUDE.md` (rules for Claude in this repo), `README.md` (features and known limits), `CONTRIBUTING.md` (workflow), `CHANGELOG.md`.
-- The PATH program file, `program-file/` on `feat/full-course` (live copy at `/home/claude/qalam/program-file/`): `CHARTER.md`, `DECISIONS.md` (rulings R-01 to R-23), `LEDGER.md` (live status), `CONTENT-STANDARD.md`, `baseline/` (MER-02 intel, user, security, and design reports).
+- The PATH program file, `program-file/` on `feat/full-course` (live copy at `/home/claude/qalam/program-file/`): `CHARTER.md`, `DECISIONS.md` (rulings R-01 to R-25), `LEDGER.md` (live status), `CONTENT-STANDARD.md`, `baseline/` (MER-02 intel, user, security, and design reports).
+
+Paths under `/home/claude/` exist only in the cloud workspace where the PATH program runs. Elsewhere (a fresh clone, or a chat in the claude.ai Project), read `program-file/` on `feat/full-course`; that committed copy lags the live one, so rulings and ledger entries after 69518f4 (R-23 onward) are not in it yet.
 
 If a note here disagrees with the code or with those files, the code and those files win. Fix the note.
 
@@ -38,4 +40,4 @@ If a note here disagrees with the code or with those files, the code and those f
 - Unmerged work is labelled as in progress.
 - No secrets, no API keys, no personal data beyond Cal's first name and his device.
 - `npx prettier --check context` passes.
-- The PM mirrors this folder into the claude.ai Project after a change (program-file/task-orders/TO-14.md), so the two copies stay the same.
+- The PM mirrors this folder into the claude.ai Project after IV&V (program-file/task-orders/TO-14.md), and should refresh `06-status.md` just before each mirror.
