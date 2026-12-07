@@ -10,6 +10,7 @@ import { Compose } from './screens/Compose';
 import { FreeWrite } from './screens/FreeWrite';
 import { Home } from './screens/Home';
 import { LessonOverview } from './screens/LessonOverview';
+import { ErrorBoundary } from './screens/ErrorBoundary';
 import { PenLab } from './screens/PenLab';
 import { Settings } from './screens/Settings';
 
@@ -30,7 +31,17 @@ function useRoute(): [string, (r: string) => void] {
   return [route, (r: string) => (window.location.hash = `/${r}`)];
 }
 
+/** The app: every screen sits inside one error boundary (R-40). */
 export function App() {
+  return (
+    <ErrorBoundary>
+      <Screen />
+    </ErrorBoundary>
+  );
+}
+
+/** The screen for the current route. */
+function Screen() {
   const [route, go] = useRoute();
   const home = () => go('');
   // The home tab last shown, so leaving Today goes back to the tab it was started from.

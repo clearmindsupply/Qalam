@@ -29,6 +29,7 @@ Version 0.2.0: the full course on a path, New words in every lesson, and a Windo
 - Write about it: every conversation lesson now ends with a connected-writing part, a circle on the path after All together. It asks for 3 or 4 sentences of your own on the lesson's topic, with the lesson's goal as the instruction and cues from its own sentences ("Say you live in Chicago."). Write on the ruled Free write page; with a Claude API key, Claude reads and corrects it. Then compare with the lesson's sentences and mark each "I wrote this" or "Not yet". Letters units do not have it, and nothing from it goes to review.
 - Today: a button at the top of both home tabs starts one daily session of about 12 items: what is due in Review, then writing from memory and from dictation from the lessons you have studied, then 2 New words checks from the unit you are on. At least half the items are pen work, and the session stays the same all day.
 - Practice can draw from What I have studied, every lesson with a finished part, which is the default once you have progress. After picking a module, a lesson picker narrows a drill to one lesson.
+- If a screen fails while it is shown, Qalam shows "Something went wrong. Your progress is saved." with a Back to home button, instead of a blank window.
 
 ### Changed
 

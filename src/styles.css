@@ -3075,3 +3075,20 @@ input[role='switch']:checked::before {
     max-height: none;
   }
 }
+
+/* ---------- Something went wrong: the top-level error boundary (R-40) ---------- */
+
+.crash {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 96px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.crash-text {
+  font: 600 24px/1.4 var(--display);
+  color: var(--ink);
+}
