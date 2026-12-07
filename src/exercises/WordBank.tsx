@@ -4,6 +4,7 @@ import { sayChoice } from '../audio/speech';
 import { shuffle } from '../core/geom';
 import { useDragEngine } from '../dnd/useDragEngine';
 import { useFlip } from '../dnd/useFlip';
+import { useLater } from './later';
 import type { WordBankExercise } from './types';
 import { CheckBar, SpeakButton, type CheckState } from './ui';
 
@@ -26,6 +27,7 @@ export function WordBank({ ex, onDone }: { ex: WordBankExercise; onDone: (ok: bo
   const [answer, setAnswer] = useState<string[]>([]);
   const [preview, setPreview] = useState<number | null>(null);
   const [state, setState] = useState<CheckState>('idle');
+  const later = useLater();
   const root = useRef<HTMLDivElement>(null);
   const line = useRef<HTMLDivElement>(null);
   const flip = useFlip(root);
@@ -103,7 +105,7 @@ export function WordBank({ ex, onDone }: { ex: WordBankExercise; onDone: (ok: bo
     sfx(ok ? 'good' : 'bad');
     // Then say the Arabic sentence of this exercise, so the learner hears the right answer.
     const [sentence, vowelled] = ex.answerLang === 'ar' ? [ex.answers[0].join(' '), ex.answerSay] : [ex.prompt, ex.promptSay];
-    setTimeout(() => sayChoice(sentence, vowelled), 450);
+    later(() => sayChoice(sentence, vowelled), 450);
   };
 
   const dragging = dnd.dragging;

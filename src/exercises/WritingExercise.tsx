@@ -11,6 +11,7 @@ import { drawFeedback, drawGhost, drawGuides } from '../writing/guides';
 import { layoutLine, type LineLayout } from '../writing/layout';
 import { scoreWriting, verdictFor, type ScoreResult } from '../writing/scorer';
 import { splitWords } from '../writing/sentence';
+import { useLater } from './later';
 import type { WriteExercise } from './types';
 import { CheckBar, Icon, ScoreRing, SpeakButton } from './ui';
 
@@ -107,6 +108,7 @@ export function WritingExercise({ ex, onDone }: { ex: WriteExercise; onDone: (ok
   const [setWords, setSetWords] = useState<SetWord[]>([]);
   const [fresh, setFresh] = useState(-1);
   const [status, setStatus] = useState('');
+  const later = useLater();
 
   const listening = !!ex.audio;
   const title = ex.title ?? TITLES[ex.mode];
@@ -226,7 +228,7 @@ export function WritingExercise({ ex, onDone }: { ex: WriteExercise; onDone: (ok
     if (!multi) {
       setAttempt(best);
       if (!best.ok) setMissed(true);
-      setTimeout(() => sayChoice(best.target.text, best.target.say), 400);
+      later(() => sayChoice(best.target.text, best.target.say), 400);
       return;
     }
     // The word is spoken either way, so the learner hears what it should be.
@@ -237,7 +239,7 @@ export function WritingExercise({ ex, onDone }: { ex: WriteExercise; onDone: (ok
       setWord(best.target, best.result.score, false);
       if (last) {
         const c = live.find((x) => x.words.length === k + 1 && x.words[k] === best.target.text)!;
-        setTimeout(() => sayChoice(c.text, c.say), 1100);
+        later(() => sayChoice(c.text, c.say), 1100);
       }
     } else {
       setStatus('');

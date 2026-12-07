@@ -43,6 +43,7 @@ Version 0.2.0: the full course on a path, New words in every lesson, and a Windo
 
 - The top guide line now leaves room for the hamza on أ, which was being cut off in the model.
 - A part's best first-try count can no longer be more than its number of items when the part gets shorter after an update.
+- A word or sentence said after a check no longer plays over the next item's own word when you move on quickly.
 
 ## [0.1.0] - 2026-11-23
 
