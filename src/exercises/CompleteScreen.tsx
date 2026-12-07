@@ -84,9 +84,10 @@ export function CompleteScreen(p: CompleteProps) {
   }, []);
 
   // Ink-dot confetti from both ends of the praise word as it finishes writing itself.
+  const stopConfetti = useRef<() => void>(() => {});
   useEffect(() => {
     if (reducedMotion()) return;
-    return confettiLater(950, () => {
+    const stop = confettiLater(950, () => {
       const r = word.current?.getBoundingClientRect();
       if (!r) return [];
       const y = r.top + r.height * 0.55;
@@ -95,9 +96,15 @@ export function CompleteScreen(p: CompleteProps) {
         { x: r.left + r.width * 0.9, y, from: -145, to: -100 },
       ];
     });
+    stopConfetti.current = stop;
+    return stop;
   }, []);
 
-  const act = (a: DoneAction) => () => flushThen(a.run);
+  // A footer button stops this page's confetti first, so none falls over a queued overlay (IV&V UI F-5).
+  const act = (a: DoneAction) => () => {
+    stopConfetti.current();
+    flushThen(a.run);
+  };
 
   // Enter runs the primary action, as the CheckBar does, unless focus is on another button.
   const primary = p.primary;
@@ -107,6 +114,7 @@ export function CompleteScreen(p: CompleteProps) {
       const a = document.activeElement as HTMLElement | null;
       if (a?.closest('button, a, input, select, textarea')) return;
       e.preventDefault();
+      stopConfetti.current();
       flushThen(primary.run);
     };
     window.addEventListener('keydown', onKey);

@@ -53,7 +53,8 @@ export function Achievements({ section, go }: { section?: string; go: (route: st
     const el = document.getElementById(section);
     if (!el) return;
     el.scrollIntoView({ block: section.startsWith('badge-') ? 'center' : 'start' });
-    const target = el.matches('button') ? el : el.querySelector<HTMLElement>('h2, h3, button');
+    // The section's own heading when the id is on it (Badges), else the first heading or button inside.
+    const target = el.matches('h2, h3, button') ? el : el.querySelector<HTMLElement>('h2, h3, button');
     target?.focus({ preventScroll: true });
   }, [section]);
 
@@ -328,19 +329,25 @@ function BadgeDialog({ s, onClose }: { s: BadgeState; onClose: () => void }) {
   }, []);
   const look = s.tier ? lookOf(s.def, s.tier) : 'locked';
   const nextRule = s.next !== null ? s.def.rule(s.next) : 'You have every level of this badge.';
-  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      onClose();
-    } else if (e.key === 'Tab') {
-      // One button: focus stays on it.
-      e.preventDefault();
-      box.current?.querySelector<HTMLButtonElement>('button')?.focus();
-    }
-  };
+  // Escape and Tab are heard on the document while the dialog is open, so they still work after a
+  // tap on the dialog has moved focus to the page (IV&V UI F-2).
+  useEffect(() => {
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      } else if (e.key === 'Tab') {
+        // One button: focus stays on it.
+        e.preventDefault();
+        box.current?.querySelector<HTMLButtonElement>('button')?.focus();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onClose]);
   return (
     <div className="badge-dialog-back" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="badge-dialog" role="dialog" aria-modal="true" aria-labelledby="badge-dialog-h" ref={box} onKeyDown={onKey}>
+      <div className="badge-dialog" role="dialog" aria-modal="true" aria-labelledby="badge-dialog-h" ref={box}>
         <Seal look={look} glyph={s.def.glyph} num={tierNumber(s.def, s.tier)} size={160} />
         <h2 id="badge-dialog-h" tabIndex={-1} ref={h}>
           <Mixed text={s.def.name} />

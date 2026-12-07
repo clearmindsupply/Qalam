@@ -120,15 +120,17 @@ for (const [w, h] of [
 const sample = (page: Page, ms: number) =>
   page.evaluate(
     (dur) =>
-      new Promise<{ since: number | null; wide: boolean; shown: number }[]>((done) => {
+      new Promise<{ since: number | null; wide: boolean; shown: number; drawer: string }[]>((done) => {
         const t0 = performance.now();
-        const out: { since: number | null; wide: boolean; shown: number }[] = [];
+        const out: { since: number | null; wide: boolean; shown: number; drawer: string }[] = [];
         const id = setInterval(() => {
           const d = document.documentElement;
           const shown = [...document.querySelectorAll('.drawer-burst i')].filter((i) => Number(getComputedStyle(i).opacity) > 0).length;
           const open = document.getAnimations().find((a) => (a as CSSAnimation).animationName === 'drawer-open' && a.startTime !== null);
           const now = document.timeline.currentTime as number;
-          out.push({ since: open ? now - (open.startTime as number) : null, wide: d.scrollWidth !== d.clientWidth, shown });
+          const el = document.querySelector('.goal-drawer');
+          const drawer = el ? getComputedStyle(el).visibility : 'none';
+          out.push({ since: open ? now - (open.startTime as number) : null, wide: d.scrollWidth !== d.clientWidth, shown, drawer });
           if (performance.now() - t0 > dur) {
             clearInterval(id);
             done(out);
@@ -205,6 +207,9 @@ for (const [w, h] of [
     // N-1: no nuqta shows before the burst starts, 1100 ms after the check (one frame of slack).
     expect(frames.filter((f) => f.since !== null && f.since < 1084 && f.shown > 0)).toEqual([]);
     expect(frames.filter((f) => f.since !== null && f.since < 1084).length).toBeGreaterThan(10);
+    // IV&V UI F-10: the drawer stays hidden until it opens at 180 ms, so the pill never blanks.
+    expect(frames.filter((f) => f.since !== null && f.since < 160 && f.drawer === 'visible')).toEqual([]);
+    expect(frames.some((f) => f.since !== null && f.since > 200 && f.since < 1500 && f.drawer === 'visible')).toBe(true);
     expect(frames.some((f) => f.shown > 0)).toBe(true);
     expect(await dayXp(page)).toBeGreaterThanOrEqual(60);
     await expect(page.locator('.checkbar .result-detail .sr-only')).toContainText('Daily goal met.');

@@ -3884,7 +3884,7 @@ input[role='switch']:checked::before {
   border-radius: 50%;
   border: 6px solid;
   opacity: 0;
-  animation: splat 480ms cubic-bezier(0.1, 0.7, 0.3, 1) 480ms both;
+  animation: splat 480ms cubic-bezier(0.1, 0.7, 0.3, 1) 480ms forwards;
 }
 
 @keyframes splat {
@@ -3912,7 +3912,7 @@ input[role='switch']:checked::before {
   height: 10px;
   opacity: 0;
   transform: rotate(var(--a)) translateY(-142px) rotate(45deg) scale(0.6);
-  animation: ink-dots 520ms cubic-bezier(0.15, 0.8, 0.3, 1) 480ms both;
+  animation: ink-dots 520ms cubic-bezier(0.15, 0.8, 0.3, 1) 480ms forwards;
 }
 
 @keyframes ink-dots {
@@ -4265,7 +4265,7 @@ input[role='switch']:checked::before {
   background: var(--green);
   opacity: 0;
   transform: rotate(var(--a)) translateY(-40px) rotate(45deg) scale(0.6);
-  animation: node-dots 420ms cubic-bezier(0.15, 0.8, 0.3, 1) 300ms both;
+  animation: node-dots 420ms cubic-bezier(0.15, 0.8, 0.3, 1) 300ms forwards;
 }
 
 @keyframes node-dots {
@@ -5357,20 +5357,21 @@ input[role='switch']:checked::before {
   border-radius: 999px;
   border: 2px solid var(--saffron-lip);
   opacity: 0;
-  animation: chip-ring 420ms cubic-bezier(0.1, 0.7, 0.3, 1) 120ms both;
+  animation: chip-ring 420ms cubic-bezier(0.1, 0.7, 0.3, 1) 120ms forwards;
 }
 
 .chip-ring.is-second {
   animation-delay: 260ms;
 }
 
+/* The ring widens only: grown upward and downward it reached into the pad under the pop (IV&V UI F-3). */
 @keyframes chip-ring {
   from {
     transform: scale(1);
     opacity: 0.9;
   }
   to {
-    transform: scale(1.25, 1.9);
+    transform: scale(1.25, 1);
     opacity: 0;
   }
 }
@@ -5383,7 +5384,7 @@ input[role='switch']:checked::before {
   margin-top: -3.5px;
   background: var(--ink);
   opacity: 0;
-  animation: chip-dot 420ms cubic-bezier(0.15, 0.8, 0.3, 1) 120ms both;
+  animation: chip-dot 420ms cubic-bezier(0.15, 0.8, 0.3, 1) 120ms forwards;
 }
 
 .chip-dot.l {
@@ -5424,10 +5425,21 @@ input[role='switch']:checked::before {
   background: var(--tile-lip);
   pointer-events: none;
   clip-path: inset(0 0 0 calc(100% - var(--pill-w)) round 999px);
-  animation: drawer-open 280ms cubic-bezier(0.2, 0.9, 0.25, 1.2) 180ms both;
+  /* Hidden until it opens, so the pill does not blank under an empty face for 180 ms (IV&V UI F-10). */
+  visibility: hidden;
+  animation:
+    drawer-show 1ms linear 180ms forwards,
+    drawer-open 280ms cubic-bezier(0.2, 0.9, 0.25, 1.2) 180ms both;
+}
+
+@keyframes drawer-show {
+  to {
+    visibility: visible;
+  }
 }
 
 .goal-drawer.is-closing {
+  visibility: visible;
   animation: drawer-close 240ms cubic-bezier(0.4, 0, 1, 1) forwards;
 }
 
@@ -5579,6 +5591,7 @@ input[role='switch']:checked::before {
   .goal-drawer,
   .goal-drawer.is-closing {
     clip-path: none;
+    visibility: visible;
   }
   .goal-drawer .goal-fill {
     width: var(--to) !important;
@@ -5592,6 +5605,7 @@ input[role='switch']:checked::before {
 .reduce-motion .goal-drawer,
 .reduce-motion .goal-drawer.is-closing {
   clip-path: none;
+  visibility: visible;
 }
 .reduce-motion .goal-drawer .goal-fill {
   width: var(--to) !important;

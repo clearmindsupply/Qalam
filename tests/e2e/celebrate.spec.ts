@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
-import { findLesson, partsOf, partSet } from '../../src/course';
+import { findLesson, MODULES, partsOf, partSet } from '../../src/course';
+import { VOCAB } from '../../src/course/vocab';
 import { gradedCount } from '../../src/exercises/run';
-import { FAKE_SPEECH, open, penSession, writeOnPad } from './helpers';
+import { FAKE_SPEECH, open, penSession, spoken, writeOnPad } from './helpers';
 
 /**
  * More celebrations (MER-02 gamify addendum v2, section 5): the unit overlay, the streak milestone
@@ -217,4 +218,173 @@ test('a perfect course part gets the teacher’s mark beside ممتاز', async 
   const box = (await page.locator('.perfect-mark').boundingBox())!;
   expect(box.x + box.width).toBeLessThanOrEqual(1440);
   expect(await page.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth)).toBe(true);
+});
+
+/**
+ * IV&V UI F-1 (R-62): no burst piece shows before its start. In every document, every 25 ms, each
+ * running burst animation still in its delay must leave its piece at opacity 0.
+ */
+const BURST_SAMPLER = `
+  window.__burst = { bad: [], seen: {} };
+  const NAMES = ['splat', 'ink-dots', 'node-dots', 'chip-ring', 'chip-dot', 'burst-out'];
+  setInterval(() => {
+    for (const a of document.getAnimations()) {
+      if (!NAMES.includes(a.animationName) || !a.effect || !a.effect.target) continue;
+      const local = a.effect.getComputedTiming().localTime;
+      const delay = a.effect.getTiming().delay;
+      if (local === null || local >= delay) continue;
+      window.__burst.seen[a.animationName] = (window.__burst.seen[a.animationName] || 0) + 1;
+      const o = Number(getComputedStyle(a.effect.target).opacity);
+      if (o > 0) window.__burst.bad.push(a.animationName + ' ' + Math.round(local) + 'ms opacity ' + o);
+    }
+  }, 25);
+`;
+const burstLog = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __burst: { bad: string[]; seen: Record<string, number> } }).__burst);
+
+/** Tap the overlay's page away from its buttons (focus leaves the dialog), then press Escape. */
+async function tapThenEscape(page: Page) {
+  await page.mouse.click(8, 8);
+  expect(await page.evaluate(() => document.activeElement?.closest('button') ?? null)).toBeNull();
+  await page.keyboard.press('Escape');
+}
+
+/** Walk the queued overlays: each one samples its bursts for 1.3 s, then closes by a tap and Escape. */
+async function walkOverlays(page: Page): Promise<string[]> {
+  const seen: string[] = [];
+  for (let i = 0; i < 8; i++) {
+    await page.waitForTimeout(150);
+    if (!(await page.locator('.celebrate').count())) break;
+    const kind = (await page.locator('.celebrate').getAttribute('class'))!.replace(/\b(celebrate|page)\b/g, '').trim();
+    const name = (await page.locator('.cel-h').textContent())!;
+    seen.push(`${kind}: ${name}`);
+    await page.waitForTimeout(1300);
+    // No confetti from the complete screen falls over an overlay that has none of its own.
+    if (/cel-level|cel-streak(?! is-milestone)/.test(kind) && !/is-milestone/.test(kind))
+      await expect(page.locator('canvas.confetti')).toHaveCount(0);
+    await tapThenEscape(page);
+    await expect(page.locator('.cel-h', { hasText: name })).toHaveCount(0);
+  }
+  return seen;
+}
+
+test('every overlay kind: no burst piece before its start, and Escape still closes it after a tap on the page', async ({ page }) => {
+  await page.addInitScript(BURST_SAMPLER);
+  // Streak 14 (milestone), Unit complete, Level and a tiered badge (Streak, level 2) in one flush.
+  const badges = JSON.parse(JSON.stringify(ALL_BADGES));
+  badges.earned.streak = { tier: 1, at: [AT] };
+  await openWith(page, 'course/ak2-l1/together', {
+    'qalam.course.v1': almostWhole(),
+    'qalam.badges.v1': badges,
+    'qalam.stats.v1': { ...statsWith(13, 8), levelShown: 1 },
+  });
+  await skipToEnd(page);
+  await page.locator('.done-foot').getByRole('button', { name: 'Back to lesson' }).click();
+  const first = await walkOverlays(page);
+  expect(first).toEqual([
+    'cel-streak is-milestone: 14 day streak',
+    `cel-unit: ${findLesson('ak2-l1')!.lesson.title} complete`,
+    expect.stringMatching(/^cel-level: Level \d+$/),
+    expect.stringMatching(/^cel-badge look-\w+: Streak$/),
+  ]);
+
+  // A plain streak day and a one-off letters badge.
+  await openWith(page, 'course/ab-u1/written', {
+    'qalam.badges.v1': {
+      ...ALL_BADGES,
+      earned: Object.fromEntries(Object.entries(ALL_BADGES.earned).filter(([id]) => id !== 'letters-ab-u1')),
+    },
+    'qalam.stats.v1': statsWith(4, 8),
+  });
+  await skipToEnd(page);
+  // The footer is pressed while the complete screen's confetti is still falling (it starts at 950 ms).
+  await page.waitForTimeout(1200);
+  await page.locator('.done-foot').getByRole('button', { name: 'Back to lesson' }).click();
+  await expect(page.locator('canvas.confetti')).toHaveCount(0);
+  const second = await walkOverlays(page);
+  expect(second).toEqual(['cel-streak: 5 day streak', expect.stringMatching(/^cel-badge look-\w+: Letters/)]);
+
+  // All 28 letters (illuminated, the wreath) and a saffron module badge with rays.
+  const ab = MODULES.find((m) => m.id === 'ab')!;
+  const last = ab.lessons.at(-1)!;
+  const progress: Record<string, Record<string, unknown>> = {};
+  for (const l of ab.lessons)
+    progress[l.id] = Object.fromEntries(
+      partsOf(l)
+        .filter((p) => !(l === last && p.id === 'together'))
+        .map((p) => [p.id, { best: 1, total: gradedCount(l.parts[p.id] ?? []) || 1, at: AT }]),
+    );
+  await openWith(page, `course/${last.id}/together`, {
+    'qalam.course.v1': progress,
+    'qalam.badges.v1': {
+      ...ALL_BADGES,
+      earned: Object.fromEntries(Object.entries(ALL_BADGES.earned).filter(([id]) => id !== 'letters-all' && id !== 'module-ab')),
+    },
+    'qalam.stats.v1': statsWith(0, 30, daysAgo(0)),
+  });
+  await skipToEnd(page);
+  await page.locator('.done-foot').getByRole('button', { name: 'Back to lesson' }).click();
+  const third = await walkOverlays(page);
+  expect(third).toEqual([
+    expect.stringMatching(/cel-badge look-illuminated has-wreath: All 28 letters/),
+    expect.stringMatching(/cel-badge look-saffron\s*: Letters and sounds/),
+  ]);
+
+  const log = await burstLog(page);
+  expect(log.bad).toEqual([]);
+  // The sampler saw the splat and the ink dots waiting in their delay.
+  expect(Object.keys(log.seen)).toEqual(expect.arrayContaining(['splat', 'ink-dots']));
+});
+
+test('the badge detail dialog on Achievements closes on Escape after a tap inside it', async ({ page }) => {
+  await openWith(page, 'achievements/badges', { 'qalam.badges.v1': ALL_BADGES });
+  // The Badges pill's section takes focus on its heading (IV&V UI F-6).
+  await expect(page.locator('#badges')).toBeFocused();
+  await page.locator('.badge-card').first().click();
+  const dialog = page.locator('.badge-dialog');
+  await expect(dialog).toBeVisible();
+  const box = (await dialog.boundingBox())!;
+  await page.mouse.click(box.x + 12, box.y + 12);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+});
+
+test('no burst piece shows before its start: the run chip at 5 in a row, the goal drawer, the path node', async ({ page }) => {
+  await page.addInitScript(BURST_SAMPLER);
+  // 56 XP today, so the fourth right answer crosses the goal of 60 and the drawer bursts.
+  await openWith(page, 'drill/words/all/1', { 'qalam.badges.v1': ALL_BADGES, 'qalam.stats.v1': statsWith(0, 56, daysAgo(0)) });
+  const byVoc = (voc: string) => Object.values(VOCAB).find((e) => e.voc === voc)!;
+  const byEn = (en: string) => Object.values(VOCAB).find((e) => e.en === en)!;
+  const exact = (t: string) => new RegExp(`^${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
+  for (let n = 1; n <= 5; n++) {
+    const title = (await page.locator('.ex-choose .ex-title').textContent())!;
+    let right: string;
+    if (title === 'What does this word mean?') right = byVoc((await page.locator('.choose-prompt-ar').textContent())!).en;
+    else if (title.startsWith('Which word means')) right = byEn((await page.locator('.choose-prompt-en').textContent())!).voc;
+    else {
+      await page.locator('.choose-prompt .is-big').click();
+      right = (await spoken(page)).at(-1)!.text;
+    }
+    await page.locator('.choose-opt', { has: page.locator('.choose-text', { hasText: exact(right) }) }).click();
+    await page.getByRole('button', { name: 'Check', exact: true }).click();
+    await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'correct');
+    if (n === 5) {
+      await expect(page.locator('.xp-pop .combo')).toHaveText(/5 in a row/);
+      await page.waitForTimeout(700);
+    }
+    await page.locator('.checkbar').getByRole('button', { name: 'Continue' }).click();
+  }
+  const drill = await burstLog(page);
+  expect(drill.bad).toEqual([]);
+  expect(Object.keys(drill.seen)).toEqual(expect.arrayContaining(['chip-ring', 'chip-dot', 'burst-out']));
+  // A finished part brings the path node's done animation on the Course tab.
+  await openWith(page, 'course/ab-u1/written', { 'qalam.badges.v1': ALL_BADGES, 'qalam.stats.v1': statsWith(0, 30, daysAgo(0)) });
+  await skipToEnd(page);
+  await page.locator('.done-foot').getByRole('button', { name: 'Back to lesson' }).click();
+  await page.goto(page.url().replace(/#.*$/, '#/'));
+  await page.waitForTimeout(900);
+  // The log is per document: the drill's part was read before leaving it.
+  const log = await burstLog(page);
+  expect(log.bad).toEqual([]);
+  expect(Object.keys(log.seen)).toEqual(expect.arrayContaining(['node-dots']));
 });

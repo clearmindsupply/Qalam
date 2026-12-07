@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { reducedMotion } from '../core/motion';
 import { findLesson, partsOf, unitLabelOf } from '../course';
 import { ALPHABET_28, BADGE_IDS, ctxNow, findBadge, lessonComplete, lookOf, tierNumber, unlockText } from '../course/badges';
@@ -176,22 +176,28 @@ function Page({ stage, title, text, before, lead, extra, actions, className = ''
   useEffect(() => {
     h.current?.focus();
   }, []);
-  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === 'Escape') {
+  // Escape (Continue) and Tab are heard on the document while the overlay is open, so they still
+  // work after a pen tap on the page has moved focus off the dialog (IV&V UI F-2).
+  useEffect(() => {
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        advance();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const btns = [...(box.current?.querySelectorAll<HTMLButtonElement>('button') ?? [])];
+      if (!btns.length) return;
       e.preventDefault();
-      advance();
-      return;
-    }
-    if (e.key !== 'Tab') return;
-    const btns = [...(box.current?.querySelectorAll<HTMLButtonElement>('button') ?? [])];
-    if (!btns.length) return;
-    e.preventDefault();
-    const i = btns.indexOf(document.activeElement as HTMLButtonElement);
-    const j = i < 0 ? (e.shiftKey ? btns.length - 1 : 0) : (i + (e.shiftKey ? btns.length - 1 : 1)) % btns.length;
-    btns[j].focus();
-  };
+      const i = btns.indexOf(document.activeElement as HTMLButtonElement);
+      const j = i < 0 ? (e.shiftKey ? btns.length - 1 : 0) : (i + (e.shiftKey ? btns.length - 1 : 1)) % btns.length;
+      btns[j].focus();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
   return (
-    <div className={`celebrate page ${className}`} role="dialog" aria-modal="true" aria-labelledby="cel-h" ref={box} onKeyDown={onKey}>
+    <div className={`celebrate page ${className}`} role="dialog" aria-modal="true" aria-labelledby="cel-h" ref={box}>
       <div className="cel-body">
         <div className="cel-stage" ref={stageRef}>
           {stage}
