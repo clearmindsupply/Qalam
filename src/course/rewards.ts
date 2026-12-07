@@ -14,11 +14,10 @@ export function grant(xp: number, counts: { items: number; pen: number }, now = 
   return r;
 }
 
-/** A first-try answer: its item XP when right, nothing when wrong. Returns the XP granted. */
-export function rewardAnswer(ex: Exercise, ok: boolean, now = new Date()): number {
+/** A first answer, at its check (addendum 4.1): its item XP when right, nothing when wrong. Returns the XP and the grant. */
+export function rewardAnswer(ex: Exercise, ok: boolean, now = new Date()): { xp: number; grant: GrantResult } {
   const xp = ok ? itemXp(ex) : 0;
-  grant(xp, { items: 1, pen: ok && ex.kind === 'write' ? 1 : 0 }, now);
-  return xp;
+  return { xp, grant: grant(xp, { items: 1, pen: ok && ex.kind === 'write' ? 1 : 0 }, now) };
 }
 
 /** What a finished set earns: +5, and +5 more for a course part with every answer right the first time. */

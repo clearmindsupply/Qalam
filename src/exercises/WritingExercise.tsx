@@ -5,16 +5,38 @@ import { stopSpeaking } from '../audio/tts';
 import { reducedMotion } from '../core/motion';
 import { updateSettings, useSettings } from '../core/settings';
 import { InkPad, type InkPadHandle } from '../ink/InkPad';
-import type { Stroke } from '../ink/types';
+import { strokeBox, type Stroke } from '../ink/types';
 import { arabic, ARABIC_LETTER_NAMES } from '../script/arabic';
 import { playDemo } from '../writing/demo';
 import { drawFeedback, drawGhost, drawGuides } from '../writing/guides';
 import { layoutLine, type LineLayout } from '../writing/layout';
 import { scoreWriting, verdictFor, type ScoreResult } from '../writing/scorer';
 import { splitWords } from '../writing/sentence';
+import { explain, explainText } from './explain';
+import { ExplainSlip } from './ExplainSlip';
 import { useLater } from './later';
+import {
+  answer,
+  answerWord,
+  canRetry,
+  currentWord,
+  reported,
+  retry,
+  retryWord,
+  sentenceFirst,
+  setWord as setWordTry,
+  showAnswer,
+  showsAnswerRow,
+  showWord,
+  startSentence,
+  startTries,
+  type Reward,
+  type SentenceTries,
+  type Tries,
+} from './tries';
 import type { WriteExercise } from './types';
-import { CheckBar, Icon, ScoreRing, SpeakButton } from './ui';
+import { CheckBar, Icon, ScoreRing, SpeakButton, type BarAction } from './ui';
+import { RetryBanner, RewardLine, XpPop, type PopAt } from './XpPop';
 
 const TITLES = { trace: 'Trace', copy: 'Copy', recall: 'Write from memory' } as const;
 
@@ -50,24 +72,34 @@ function feedbackFor(result: ScoreResult, passed: boolean) {
   return passed ? 'Green shows the model under your writing.' : 'Compare with the green model and try again.';
 }
 
-/** One accepted answer, split into words with the vowelled form of each for speech. */
+/** One accepted answer, split into words with the vowelled form and VOCAB key of each. */
 interface Candidate {
   text: string;
   say?: string;
+  keys?: string[];
   words: string[];
   says: (string | undefined)[];
+  wordKeys: (string | undefined)[];
 }
 
-function candidate(text: string, say?: string): Candidate {
+function candidate(text: string, say?: string, keys?: string[]): Candidate {
   const words = splitWords(text);
   const sw = say ? splitWords(say) : [];
-  return { text, say, words, says: words.map((_, i) => (sw.length === words.length ? sw[i] : undefined)) };
+  return {
+    text,
+    say,
+    keys,
+    words,
+    says: words.map((_, i) => (sw.length === words.length ? sw[i] : undefined)),
+    wordKeys: words.map((_, i) => (keys?.length === words.length ? keys[i] : undefined)),
+  };
 }
 
 /** Something the pad's ink can be scored against: a whole answer, or the next word of one. */
 interface Target {
   text: string;
   say?: string;
+  keys?: string[];
 }
 
 /** A word of a sentence that has been written and set into the answer line. */
@@ -77,7 +109,7 @@ interface SetWord {
   score: number;
   /** Right on its first check */
   firstTry: boolean;
-  /** Filled in after the learner chose to skip it */
+  /** Filled in for the learner (Skip word, or Continue after a missed retry) */
   skipped: boolean;
 }
 
@@ -89,40 +121,53 @@ interface Attempt {
 }
 
 /**
- * A writing exercise. A letter or a single word is written whole and checked once. A
- * sentence is written one word at a time: each word is checked and spoken on its own, then
- * set in print in the answer line above the pad, and the pad clears for the next word.
+ * A writing exercise. A letter or a single word is written whole and checked. A sentence is
+ * written one word at a time: each word is checked and spoken on its own, then set in print in
+ * the answer line above the pad, and the pad clears for the next word. A miss explains itself and
+ * offers one retry that earns nothing (gamify addendum 3); a sentence has one retry per word and is
+ * decided once, when its last word is set (R-55).
  */
 export function WritingExercise({
   ex,
   onDone,
-  rewardNote,
+  onAnswer,
 }: {
   ex: WriteExercise;
   onDone: (ok: boolean) => void;
-  /** Keep writing: what a right first try earns, added to the result line so it is announced with it (" +4 XP") */
-  rewardNote?: () => string | undefined;
+  /** Called once, at the first answer (for a sentence, when its last word is set): returns what it earned */
+  onAnswer?: (ok: boolean) => Reward | null;
 }) {
   const settings = useSettings();
   const script = arabic;
   const pad = useRef<InkPadHandle>(null);
+  const root = useRef<HTMLDivElement>(null);
   const layout = useRef<LineLayout | null>(null);
   const demoStop = useRef<(() => void) | null>(null);
+  /** Show answer's model is waiting for the bar to settle before it plays */
+  const demoPending = useRef(false);
   const [inkIds, setInkIds] = useState<number[]>([]);
   const [tool, setTool] = useState<'ink' | 'erase'>('ink');
   const [demoing, setDemoing] = useState(false);
   /** The last check of what is on the pad, kept while it is shown */
   const [attempt, setAttempt] = useState<Attempt | null>(null);
-  /** Whether the item now on the pad has been checked wrong before */
-  const [missed, setMissed] = useState(false);
+  /** A single item's tries */
+  const [tries, setTries] = useState<Tries>(startTries);
+  /** A sentence's tries, one per word */
+  const [sent, setSent] = useState<SentenceTries>(startSentence);
   const [setWords, setSetWords] = useState<SetWord[]>([]);
   const [fresh, setFresh] = useState(-1);
   const [status, setStatus] = useState('');
+  const [retried, setRetried] = useState(false);
+  const [reward, setReward] = useState<Reward | null>(null);
+  const [pop, setPop] = useState<PopAt | null>(null);
   const later = useLater();
 
   const listening = !!ex.audio;
   const title = ex.title ?? TITLES[ex.mode];
-  const candidates = useMemo(() => [candidate(ex.text, ex.say), ...(ex.answers ?? []).map((a) => candidate(a.text, a.say))], [ex]);
+  const candidates = useMemo(
+    () => [candidate(ex.text, ex.say, ex.keys), ...(ex.answers ?? []).map((a) => candidate(a.text, a.say, a.keys))],
+    [ex],
+  );
   const multi = candidates.some((c) => c.words.length > 1);
   const pass = settings.passScore;
   const opts = { script, mode: ex.mode, names: ARABIC_LETTER_NAMES, passScore: pass };
@@ -134,15 +179,22 @@ export function WritingExercise({
   const finished = multi && !!matched;
   const shown = matched ?? live[0] ?? candidates[0];
   const targets: Target[] = [];
-  if (!multi) targets.push(...candidates.map((c) => ({ text: c.text, say: c.say })));
+  if (!multi) targets.push(...candidates.map((c) => ({ text: c.text, say: c.say, keys: c.keys })));
   else
-    for (const c of live) if (c.words[k] && !targets.some((t) => t.text === c.words[k])) targets.push({ text: c.words[k], say: c.says[k] });
+    for (const c of live)
+      if (c.words[k] && !targets.some((t) => t.text === c.words[k]))
+        targets.push({ text: c.words[k], say: c.says[k], keys: c.wordKeys[k] ? [c.wordKeys[k]!] : undefined });
   // Once the last word is set, the pad keeps its layout rather than jumping to the whole line.
   const current = targets[0]?.text ?? setWords.at(-1)?.word ?? ex.text;
 
-  // Single items finish on a passing check; sentences when the last word is set.
-  const singleDone = !multi && !!attempt?.ok;
+  // The tries of what is on the pad now: the item, or the sentence's current word.
+  const t = multi ? currentWord(sent) : tries;
+  const phase = finished ? 'done' : t.phase;
+  const w1 = !!attempt && phase === 'wrong' && canRetry(t);
+  const sState = !!attempt && phase === 'wrong' && t.shown;
+  const w2 = !!attempt && phase === 'wrong' && !w1 && !sState;
   const locked = finished || !!attempt;
+  const result = finished || !!attempt;
 
   const play = useCallback((slow = false) => ex.audio && sayNow(ex.audio, ex.audio, slow ? { rate: 0.6 } : {}), [ex.audio]);
 
@@ -167,17 +219,6 @@ export function WritingExercise({
     [current, ex.mode, finished, script],
   );
 
-  // The green model goes over checked ink. The bar below grows when it shows a result, which
-  // resizes the pad and clears its overlay, so this runs again after every resize too.
-  const paintFeedback = useCallback(() => {
-    const p = pad.current,
-      ctx = p?.overlay();
-    if (!p || !ctx || demoStop.current) return;
-    p.clearOverlay();
-    if (attempt) drawFeedback(ctx, attempt.result, attempt.target.text, attempt.layout, script);
-  }, [attempt, script]);
-  useEffect(paintFeedback, [paintFeedback]);
-
   const stopDemo = () => {
     demoStop.current?.();
     demoStop.current = null;
@@ -185,20 +226,44 @@ export function WritingExercise({
   };
   useEffect(() => () => demoStop.current?.(), []);
 
-  const showMe = () => {
-    const L = layout.current,
-      ctx = pad.current?.overlay();
-    if (!L || !ctx) return;
-    stopDemo();
-    pad.current!.clearOverlay();
-    setDemoing(true);
-    demoStop.current = playDemo(ctx, current, L, script, {
-      color: 'rgba(28, 37, 65, 0.55)',
-      tip: '#E0A526',
-      reduced: reducedMotion(),
-      onDone: () => setDemoing(false),
-    });
-  };
+  /** Play the model of `text` on the pad, stroke by stroke (Show me, and Show answer). */
+  const runDemo = useCallback(
+    (text: string, reduced: boolean) => {
+      const L = layout.current,
+        ctx = pad.current?.overlay();
+      if (!L || !ctx) return;
+      demoStop.current?.();
+      pad.current!.clearOverlay();
+      setDemoing(true);
+      demoStop.current = playDemo(ctx, text, L, script, {
+        color: 'rgba(28, 37, 65, 0.55)',
+        tip: '#E0A526',
+        reduced,
+        onDone: () => setDemoing(false),
+      });
+    },
+    [script],
+  );
+
+  // The green model goes over checked ink. The bar below grows when it shows a result, which
+  // resizes the pad and clears its overlay, so this runs again after every resize too. After Show
+  // answer the model drawn in is what the overlay keeps.
+  const shownText = sState ? attempt!.target.text : null;
+  const paintFeedback = useCallback(() => {
+    const p = pad.current,
+      ctx = p?.overlay();
+    if (!p || !ctx) return;
+    if (shownText) {
+      if (!demoPending.current) runDemo(shownText, true);
+      return;
+    }
+    if (demoStop.current) return;
+    p.clearOverlay();
+    if (attempt) drawFeedback(ctx, attempt.result, attempt.target.text, attempt.layout, script);
+  }, [attempt, script, shownText, runDemo]);
+  useEffect(paintFeedback, [paintFeedback]);
+
+  const showMe = () => runDemo(current, reducedMotion());
 
   const clearPad = () => {
     pad.current?.reset();
@@ -207,14 +272,47 @@ export function WritingExercise({
     setTool('ink');
   };
 
-  /** Put a word into the answer line and get the pad ready for the next one. */
-  const setWord = (t: Target, score: number, skipped: boolean) => {
-    setSetWords((ws) => [...ws, { word: t.text, say: t.say, score, firstTry: !missed && !skipped, skipped }]);
-    setFresh(k);
-    setMissed(false);
-    setAttempt(null);
-    clearPad();
+  /** Where the pop goes: above the pad at the centre of the ink (a single item). */
+  const popOverInk = (strokes: Stroke[]): PopAt => {
+    const el = root.current?.querySelector<HTMLElement>('.pad') ?? null;
+    if (!el || !strokes.length) return { kind: 'above', el, gap: 6 };
+    let x0 = Infinity,
+      x1 = -Infinity;
+    for (const s of strokes) {
+      const b = strokeBox(s);
+      x0 = Math.min(x0, b.x0);
+      x1 = Math.max(x1, b.x1);
+    }
+    return { kind: 'above', el, x: el.getBoundingClientRect().left + (x0 + x1) / 2, gap: 6 };
   };
+
+  /** The item is decided: ask what it earned, and show the pop for a right first answer. */
+  const decide = (ok: boolean, at: () => PopAt) => {
+    const r = onAnswer?.(ok) ?? null;
+    setReward(r);
+    if (ok && r && r.xp > 0 && r.pop !== false) setPop(at());
+  };
+
+  /** Put a word into the answer line and get the pad ready for the next one; the last word decides the item. */
+  const commitWord = (s: SentenceTries, target: Target, score: number, skipped: boolean, last: boolean) => {
+    const word = currentWord(s);
+    const next = setWordTry(s, last);
+    setSent(next);
+    setSetWords((ws) => [...ws, { word: target.text, say: target.say, score, firstTry: word.first === true && !skipped, skipped }]);
+    setFresh(k);
+    setAttempt(null);
+    stopDemo();
+    clearPad();
+    if (next.done)
+      decide(sentenceFirst(next), () => ({
+        kind: 'above',
+        el: root.current?.querySelectorAll<HTMLElement>('.aword')[k] ?? null,
+        gap: 4,
+      }));
+  };
+
+  /** Whether setting this word completes an accepted answer. */
+  const completes = (text: string) => live.some((c) => c.words.length === k + 1 && c.words[k] === text);
 
   const check = () => {
     const L = layout.current,
@@ -237,53 +335,64 @@ export function WritingExercise({
 
     if (!multi) {
       setAttempt(best);
-      if (!best.ok) setMissed(true);
+      setTries(answer(tries, best.ok));
+      if (tries.n === 0) decide(best.ok, () => popOverInk(strokes));
       later(() => sayChoice(best.target.text, best.target.say), 400);
       return;
     }
     // The word is spoken either way, so the learner hears what it should be.
     sayNow(best.target.text, best.target.say);
+    const s1 = answerWord(sent, best.ok);
     if (best.ok) {
-      const last = live.some((c) => c.words.length === k + 1 && c.words[k] === best.target.text);
+      const last = completes(best.target.text);
       setStatus(`Right: ${best.target.text}.${last ? '' : ' Write the next word.'}`);
-      setWord(best.target, best.result.score, false);
+      commitWord(s1, best.target, best.result.score, false, last);
       if (last) {
         const c = live.find((x) => x.words.length === k + 1 && x.words[k] === best.target.text)!;
         later(() => sayChoice(c.text, c.say), 1100);
       }
     } else {
       setStatus('');
+      setSent(s1);
       setAttempt(best);
-      setMissed(true);
     }
   };
 
-  /** Clear the pad for another go at the same word, or the whole item. */
+  /** The retry: the pad clears for another go at the same word, or the whole item. */
   const tryAgain = () => {
     stopDemo();
     setAttempt(null);
+    if (multi) setSent((s) => retryWord(s));
+    else setTries((x) => retry(x));
+    setRetried(true);
     clearPad();
   };
 
-  /** Start the whole sentence over. */
-  const restart = () => {
+  /** Show answer: the model is drawn in on the pad, stroke by stroke, and spoken. */
+  const show = () => {
+    if (!attempt) return;
+    if (multi) setSent((s) => showWord(s));
+    else setTries((x) => showAnswer(x));
+    sayNow(attempt.target.text, attempt.target.say);
     stopDemo();
-    setSetWords([]);
-    setFresh(-1);
-    setMissed(false);
-    setAttempt(null);
-    setStatus('');
-    clearPad();
+    demoPending.current = true;
+    // The bar grows with the Answer row, which resizes the pad: play once it has settled.
+    later(() => {
+      demoPending.current = false;
+      runDemo(attempt.target.text, reducedMotion());
+    }, 80);
   };
 
   /** Give up on this word: it is set for the learner, marked, and spoken. */
   const skipWord = () => {
-    const t = attempt?.target ?? targets[0];
-    if (!t) return;
-    sayNow(t.text, t.say);
-    setStatus(`Filled in: ${t.text}.`);
-    setWord(t, 0, true);
+    const target = attempt?.target ?? targets[0];
+    if (!target) return;
+    if (!sState) sayNow(target.text, target.say);
+    setStatus(`Filled in: ${target.text}.`);
+    commitWord(sent, target, 0, true, completes(target.text));
   };
+
+  const finish = () => onDone(multi ? sentenceFirst(sent) : reported(tries));
 
   const onInk = (strokes: Stroke[]) => setInkIds(strokes.map((s) => s.id));
 
@@ -300,6 +409,30 @@ export function WritingExercise({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [locked]);
+
+  // At the first miss and after Show answer, the pad (with the answer on it) stays in view.
+  useEffect(() => {
+    if (w1 || sState)
+      root.current?.querySelector('.pad')?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'instant' : 'auto' });
+  }, [w1, sState]);
+
+  // The explanation of the miss on the pad.
+  const rows = useMemo(() => {
+    if (!attempt || attempt.ok) return [];
+    return explain(
+      ex,
+      {
+        kind: 'write',
+        result: attempt.result,
+        target: attempt.target,
+        word: multi ? k : undefined,
+        retried: !canRetry(t),
+        passScore: pass,
+      },
+      script,
+    );
+  }, [attempt, ex, multi, k, t, pass, script]);
+  const shownRows = rows.filter((r) => r.mark !== 'answer' || showsAnswerRow(t));
 
   // What the bottom bar shows.
   const firstTry = setWords.filter((w) => w.firstTry).length;
@@ -324,12 +457,11 @@ export function WritingExercise({
 
   let bar: Parameters<typeof CheckBar>[0];
   if (finished) {
-    const all = firstTry === setWords.length;
+    const all = sentenceFirst(sent);
     bar = {
       state: skipped ? 'wrong' : 'correct',
-      wrongPrimary: 'continue',
-      onRetry: restart,
-      onContinue: () => onDone(all),
+      onContinue: finish,
+      actions: [{ label: 'Continue', run: finish, kind: 'primary' }],
       badge: skipped ? undefined : <ScoreRing score={sentenceScore} pass={pass} />,
       title: skipped
         ? skipped === 1
@@ -342,33 +474,56 @@ export function WritingExercise({
         <>
           {reveal}
           {all ? 'Every word right on the first try.' : `${firstTry} of ${setWords.length} words right on the first try.`}
-          {all && !skipped && rewardNote?.()}
+          {all && <RewardLine reward={reward} />}
+        </>
+      ),
+    };
+  } else if (attempt && attempt.ok) {
+    // A single item, right: on its first answer or on the retry.
+    const first = tries.n === 1;
+    bar = {
+      state: 'correct',
+      onContinue: finish,
+      actions: [{ label: 'Continue', run: finish, kind: 'primary' }],
+      badge: <ScoreRing score={attempt.result.score} pass={pass} />,
+      title: first ? titleFor(attempt.result, pass) : 'Right on the retry',
+      detail: (
+        <>
+          {reveal}
+          {feedbackFor(attempt.result, true)}
+          {first ? <RewardLine reward={reward} /> : ' Retries earn no XP.'}
         </>
       ),
     };
   } else if (attempt) {
+    const head = titleFor(attempt.result, pass);
+    const actions: BarAction[] = w1
+      ? [
+          multi ? { label: 'Skip word', run: skipWord, kind: 'quiet' } : { label: 'Continue', run: finish, kind: 'secondary' },
+          { label: 'Try again', run: tryAgain, kind: 'primary' },
+        ]
+      : w2
+        ? [
+            { label: 'Show answer', run: show, kind: 'secondary' },
+            { label: 'Continue', run: multi ? skipWord : finish, kind: 'primary' },
+          ]
+        : [{ label: 'Continue', run: multi ? skipWord : finish, kind: 'primary' }];
     bar = {
-      state: attempt.ok ? 'correct' : 'wrong',
-      wrongPrimary: 'retry',
-      onRetry: tryAgain,
-      skipLabel: multi ? 'Skip word' : 'Skip',
-      onContinue: multi ? skipWord : () => onDone(attempt.ok && !missed),
+      state: 'wrong',
+      onContinue: multi ? skipWord : finish,
+      actions,
       badge: <ScoreRing score={attempt.result.score} pass={pass} />,
-      title: titleFor(attempt.result, pass),
-      detail: (
+      title: head,
+      detail: shownRows.length ? undefined : (
         <>
           {!multi && reveal}
-          {multi && (
-            <p className="word-target">
-              The word was <bdi lang="ar">{attempt.target.text}</bdi>.
-            </p>
-          )}
-          {feedbackFor(attempt.result, attempt.ok)}
-          {!multi && attempt.ok && !missed && rewardNote?.()}
+          {feedbackFor(attempt.result, false)}
         </>
       ),
+      explain: <ExplainSlip rows={shownRows} note={w1} />,
+      actionsNote: w1 ? 'Retries earn no XP.' : undefined,
+      liveText: `${head}. ${explainText(shownRows)}${w1 ? ' Retries earn no XP. Try again, or continue.' : w2 ? ' Show answer, or continue.' : ''}`,
     };
-    if (singleDone) bar.onContinue = () => onDone(!missed);
   } else {
     bar = {
       state: 'idle',
@@ -384,10 +539,11 @@ export function WritingExercise({
   const revealWords = ex.mode !== 'recall';
 
   return (
-    <div className="ex ex-write">
-      <div className={`ex-body write-body ${multi ? 'has-words' : ''}`}>
+    <div className="ex ex-write" ref={root}>
+      <div className={`ex-body write-body ${multi ? 'has-words' : ''} ${result ? 'is-result' : ''}`}>
         <div className="write-head">
           <div>
+            {retried && <RetryBanner focus />}
             <h2 className="ex-title">{title}</h2>
             <p className="ex-sub">{ex.prompt}</p>
           </div>
@@ -456,12 +612,15 @@ export function WritingExercise({
           onChange={onInk}
           onResize={paintFeedback}
           onStrokeStart={() => {
+            // At the first miss a pen-down on the pad is Try again: the stroke starts the retry.
+            if (w1) tryAgain();
             // Writing clears whatever Show me drew.
             if (demoStop.current) stopDemo();
             pad.current?.clearOverlay();
           }}
           tool={tool}
           locked={locked}
+          unlockPen={w1}
           label={
             listening || (multi && !revealWords)
               ? `Writing pad. ${title}${multi ? `, word ${k + 1}` : ''}`
@@ -505,6 +664,7 @@ export function WritingExercise({
             {Icon.play()} {multi ? 'Show me this word' : 'Show me'}
           </button>
         </div>
+        {pop && reward && <XpPop reward={reward} at={pop} onGone={() => setPop(null)} />}
       </div>
 
       <CheckBar {...bar} />

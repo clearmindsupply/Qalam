@@ -34,6 +34,17 @@ function BitView({ b, first }: { b: Bit; first: boolean }) {
   return <span className="tr">{b.tr}</span>;
 }
 
+/** A line of bits on its own (the match note). */
+export function Bits({ bits }: { bits: Bit[] }) {
+  return (
+    <>
+      {bits.map((b, i) => (
+        <BitView key={i} b={b} first={false} />
+      ))}
+    </>
+  );
+}
+
 export function ExplainSlip({ rows, note }: { rows: ExplainRow[]; note?: boolean }) {
   if (!rows.length && !note) return null;
   return (

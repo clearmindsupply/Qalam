@@ -81,9 +81,11 @@ describe('rewards (spec 3.1, 3.5)', () => {
   it('grants item XP for a right first try and nothing for a miss, counting items and pen items', () => {
     const now = new Date(2026, 11, 7, 9);
     loadBadges(now);
-    expect(rewardAnswer({ kind: 'write', mode: 'recall', text: 'في البيت', prompt: '' }, true, now)).toBe(3);
-    expect(rewardAnswer({ kind: 'write', mode: 'recall', text: 'في البيت', prompt: '' }, false, now)).toBe(0);
-    expect(rewardAnswer({ kind: 'build', word: 'باب', gloss: '', extra: [] }, true, now)).toBe(1);
+    expect(rewardAnswer({ kind: 'write', mode: 'recall', text: 'في البيت', prompt: '' }, true, now).xp).toBe(3);
+    expect(rewardAnswer({ kind: 'write', mode: 'recall', text: 'في البيت', prompt: '' }, false, now).xp).toBe(0);
+    const r = rewardAnswer({ kind: 'build', word: 'باب', gloss: '', extra: [] }, true, now);
+    expect(r.xp).toBe(1);
+    expect(r.grant.dayAfter - r.grant.dayBefore).toBe(1);
     expect(loadStats().days[dayKey(now)]).toMatchObject({ xp: 4, items: 3, pen: 1 });
   });
 

@@ -1,3 +1,5 @@
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { reducedMotion } from '../core/motion';
 import { useSettings } from '../core/settings';
 import { earnedCount, hasNewBadge, useBadges } from '../course/badges';
 import { levelOf, streakOf, totalXp, useStats, xpForLevel, type StreakState } from '../course/stats';
@@ -90,12 +92,182 @@ const open = (section: string) => {
   window.location.hash = `/achievements/${section}`;
 };
 
-export function StatsBar({ mode = 'full', className = '' }: { mode?: 'full' | 'compact' | 'auto'; className?: string }) {
+/** A grant that moved today's XP (addendum 4.4, H9): `at` is when, so a second grant extends the drawer. */
+export interface DrawerEvent {
+  before: number;
+  after: number;
+  goal: number;
+  at: number;
+}
+
+/** The fan of 8 nuqta round a goal check (addendum 4.4, 5.5): up and down, never far to the right. */
+export const FAN = [-60, -30, 0, 30, 150, 180, 210, 240];
+export function FanBurst() {
+  return (
+    <span className="fan-burst" aria-hidden="true">
+      {FAN.map((a) => (
+        <i key={a} style={{ ['--a' as string]: `${a}deg` } as CSSProperties} />
+      ))}
+    </span>
+  );
+}
+
+const CHECK = (
+  <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false">
+    <path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+interface Open {
+  from: number;
+  to: number;
+  goal: number;
+  crossed: boolean;
+  /** When the fill starts counting (the grant's time) */
+  at: number;
+  closing: boolean;
+}
+
+/**
+ * The goal drawer (addendum 4.4): the compact goal pill grows leftward over the lesson bar, fills
+ * from today's XP before the grant to after it, and tucks back. When the grant crossed the goal a
+ * check pops in and 8 nuqta fly from it, in a layer outside the drawer's clip. Decorative
+ * (`aria-hidden`): the pill's own name carries the numbers, and the CheckBar says them.
+ */
+function GoalDrawer({ ev, nav }: { ev: DrawerEvent; nav: React.RefObject<HTMLElement> }) {
+  const [open, setOpen] = useState<Open | null>(null);
+  const [shown, setShown] = useState(0);
+  const [box, setBox] = useState<{ right: number; top: number; width: number; pill: number } | null>(null);
+  const [burst, setBurst] = useState<{ left: number; top: number } | null>(null);
+  const ref = useRef<HTMLDivElement>(null);
+  const shownRef = useRef(0);
+  shownRef.current = shown;
+
+  // A new grant opens the drawer, or keeps it open and moves on from the values shown.
+  useEffect(() => {
+    if (!(ev.after > ev.before)) return;
+    const crossed = ev.before < ev.goal && ev.after >= ev.goal;
+    const reduce = reducedMotion();
+    const wasOpen = !!ref.current;
+    const from = wasOpen ? shownRef.current : ev.before;
+    setOpen((o) => ({ from, to: ev.after, goal: ev.goal, crossed: !!o?.crossed || crossed, at: ev.at, closing: false }));
+    setShown(reduce ? ev.after : from);
+    const stay = reduce ? (crossed ? 2400 : 1600) : wasOpen ? (crossed ? 2440 : 1740) : crossed ? 2620 : 1920;
+    const since = Date.now() - ev.at;
+    const timers: number[] = [];
+    if (reduce) timers.push(window.setTimeout(() => setOpen(null), Math.max(0, stay - since)));
+    else {
+      timers.push(window.setTimeout(() => setOpen((o) => (o ? { ...o, closing: true } : o)), Math.max(0, stay - since)));
+      timers.push(window.setTimeout(() => setOpen(null), Math.max(0, stay + 240 - since)));
+    }
+    return () => timers.forEach(clearTimeout);
+    // A new event is a new `at`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ev.at]);
+
+  // The number counts up with the fill: from 420 ms after the grant, over 600 ms, ease-out cubic.
+  useEffect(() => {
+    if (!open || reducedMotion()) {
+      if (open) setShown(open.to);
+      return;
+    }
+    let raf = 0;
+    const tick = () => {
+      const k = Math.min(1, Math.max(0, (Date.now() - open.at - 420) / 600));
+      setShown(Math.round(open.from + (open.to - open.from) * (1 - (1 - k) ** 3)));
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    tick();
+    return () => cancelAnimationFrame(raf);
+  }, [open?.at, open?.from, open?.to]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Geometry, from the top bar, the goal pill and the lesson bar; again on resize while open.
+  const isOpen = !!open;
+  useLayoutEffect(() => {
+    if (!isOpen) return;
+    const measure = () => {
+      const n = nav.current,
+        T = n?.parentElement,
+        G = n?.querySelector('.pill-goal');
+      if (!T || !G) return;
+      const t = T.getBoundingClientRect(),
+        g = G.getBoundingClientRect();
+      const B = T.querySelector('.progress') ?? T.querySelector('.keep-meter') ?? T.querySelector('.keep-finish');
+      const bl = B ? B.getBoundingClientRect().left : t.left;
+      setBox({ right: t.right - g.right, top: g.top - t.top, width: Math.min(380, g.right - bl), pill: g.width });
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [isOpen, nav]);
+
+  // The crossing burst sits at the check's centre, as a layer of the top bar above the drawer.
+  const crossed = !!open?.crossed;
+  useLayoutEffect(() => {
+    if (!crossed || !box) return setBurst(null);
+    const c = ref.current?.querySelector('.drawer-check'),
+      T = nav.current?.parentElement;
+    if (!c || !T) return;
+    const r = c.getBoundingClientRect(),
+      t = T.getBoundingClientRect();
+    setBurst({ left: r.left + r.width / 2 - t.left, top: r.top + r.height / 2 - t.top });
+  }, [crossed, box, nav]);
+
+  if (!open) return null;
+  const pct = (n: number) => `${Math.min(100, (100 * n) / (open.goal || 1))}%`;
+  const style = {
+    right: box?.right ?? 0,
+    top: box?.top ?? 0,
+    width: box?.width ?? 0,
+    visibility: box ? undefined : 'hidden',
+    ['--pill-w']: `${box?.pill ?? 0}px`,
+  } as CSSProperties;
+  return (
+    <>
+      <div ref={ref} className={`goal-drawer ${open.closing ? 'is-closing' : ''}`} style={style} aria-hidden="true">
+        <div className="goal-drawer-face">
+          <span className="drawer-label">Daily goal</span>
+          <span className="goal-bar">
+            <span className="goal-bar-track">
+              <span
+                key={`${open.at}`}
+                className="goal-fill"
+                style={{ ['--from' as string]: pct(open.from), ['--to' as string]: pct(open.to) } as CSSProperties}
+              />
+            </span>
+          </span>
+          <span className="drawer-num">
+            {shown} of {open.goal}
+            <span className="drawer-unit"> XP</span>
+          </span>
+          {open.crossed && <span className="drawer-check">{CHECK}</span>}
+        </div>
+      </div>
+      {burst && (
+        <span key={`b${open.at}`} className="drawer-burst" style={{ left: burst.left, top: burst.top }} aria-hidden="true">
+          <FanBurst />
+        </span>
+      )}
+    </>
+  );
+}
+
+export function StatsBar({
+  mode = 'full',
+  className = '',
+  drawer,
+}: {
+  mode?: 'full' | 'compact' | 'auto';
+  className?: string;
+  /** The last grant, for the goal drawer (compact bars in a lesson and in Keep writing) */
+  drawer?: DrawerEvent | null;
+}) {
   const { streak, xp, goal, level, toNext, badges } = useProgressStats();
   const earned = earnedCount(badges);
   const isNew = hasNewBadge(badges);
+  const nav = useRef<HTMLElement>(null);
   return (
-    <nav className={`stats-bar is-${mode} ${className}`} aria-label="Your progress">
+    <nav ref={nav} className={`stats-bar is-${mode} ${className}`} aria-label="Your progress">
       <button type="button" className="stat-pill pill-streak" aria-label={streakName(streak)} onClick={() => open('streak')}>
         <Drop counted={streak.todayCounted} />
         <span aria-hidden="true">{streak.current}</span>
@@ -138,6 +310,7 @@ export function StatsBar({ mode = 'full', className = '' }: { mode?: 'full' | 'c
           </button>
         </>
       )}
+      {drawer && <GoalDrawer ev={drawer} nav={nav} />}
     </nav>
   );
 }

@@ -5089,3 +5089,613 @@ input[role='switch']:checked::before {
     border-left: 0;
   }
 }
+
+/* ---------- wrong answer: the correction slip, retry and Show answer (MER-02 gamify addendum 3.9) ---------- */
+
+.ex-body {
+  position: relative;
+}
+
+.retry-now {
+  align-self: center;
+}
+
+.retry-now:focus {
+  outline: none;
+}
+
+/* On a pen item the banner sits above the title, inside the head (the body is a grid). */
+.write-head .retry-now {
+  display: table;
+  margin: 0 0 6px;
+}
+
+.checkbar.is-explain .checkbar-inner {
+  align-items: flex-end;
+}
+
+.checkbar.is-explain .checkbar-result {
+  align-items: flex-start;
+  flex: 1;
+}
+
+.checkbar-text {
+  min-width: 0;
+  flex: 1;
+}
+
+/* A corner of the exercise book, with its red margin on the right (as .page::after). */
+.slip {
+  position: relative;
+  margin-top: 10px;
+  background: #fff;
+  border: 2px solid var(--wrong-edge);
+  border-radius: 14px;
+  padding: 10px 40px 10px 14px;
+  display: grid;
+  grid-template-columns: 10px 86px minmax(0, 1fr);
+  column-gap: 10px;
+  row-gap: 6px;
+  align-items: baseline;
+}
+
+.slip::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 18px;
+  width: 2px;
+  background: rgba(192, 57, 43, 0.32);
+  pointer-events: none;
+}
+
+.slip-row {
+  display: contents;
+}
+
+.slip-mark {
+  width: 10px;
+  height: 10px;
+  transform: translateY(-2px) rotate(45deg);
+  background: var(--green);
+  /* Beside the row's first line (the addendum centres it; a three-line Why row left it adrift). */
+  align-self: baseline;
+}
+
+.slip-row.is-yours .slip-mark {
+  background: var(--red);
+}
+
+.slip-row.is-why .slip-mark {
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--ink-2);
+}
+
+.slip-label {
+  font: 800 14px/1.3 var(--round);
+  color: var(--ink-2);
+}
+
+.slip-body {
+  font: 15px/1.55 var(--ui);
+  color: var(--ink);
+  animation: fade-up 240ms ease-out both;
+}
+
+.slip-row:nth-child(2) .slip-body {
+  animation-delay: 60ms;
+}
+
+.slip-row:nth-child(3) .slip-body {
+  animation-delay: 120ms;
+}
+
+.slip-body bdi[lang='ar'] {
+  font: 700 24px/1.2 var(--ar);
+}
+
+.slip-row.is-answer .slip-body bdi[lang='ar'] {
+  font-size: 28px;
+}
+
+/* The answer is written in, right to left (MER-02 5.1 write-in). */
+.slip-row.is-answer .slip-body bdi[lang='ar']:first-of-type {
+  display: inline-block;
+  animation: write-in 520ms cubic-bezier(0.45, 0.05, 0.35, 1) 120ms both;
+}
+
+.slip-body .dot-map bdi[lang='ar'] {
+  font-size: 22px;
+}
+
+.slip .tr {
+  font-style: italic;
+  color: var(--ink-2);
+}
+
+.slip .icon-btn.speak {
+  width: 36px;
+  height: 36px;
+  vertical-align: middle;
+  margin: 0 4px;
+}
+
+.slip .slip-slow {
+  min-height: 36px;
+  padding: 4px 10px;
+  vertical-align: middle;
+}
+
+.slip-slow svg {
+  width: 18px;
+  height: 18px;
+}
+
+.slip-note {
+  grid-column: 2 / -1;
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+/* The W1 note sits on the actions row at 760 px and under (R-58 N-2); the slip carries it above that. */
+.actions-note {
+  display: none;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+
+/* Show answer: the answer put in place, dashed. */
+.choose-opt.is-shown,
+.tile.is-shown,
+.match-card.is-shown {
+  background: var(--right-bg);
+  border: 2px dashed var(--green);
+  color: var(--right-ink);
+  box-shadow: 0 4px 0 var(--green-lip);
+}
+
+/* Match: the note on a mistake and Show answer sit in the bar's left area. */
+.checkbar-text.has-aside {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.match-note {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.match-note::before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 8px;
+  background: var(--red);
+  transform: rotate(45deg);
+}
+
+.match-note bdi[lang='ar'] {
+  font: 700 22px/1.2 var(--ar);
+}
+
+/* ---------- XP pop at the right answer, and the combo chip's burst (addendum 4.2, 4.3) ---------- */
+
+.xp-pop {
+  position: absolute;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  white-space: nowrap;
+  animation: xp-pop 1300ms cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+
+@keyframes xp-pop {
+  0% {
+    transform: translateY(6px) scale(0.6);
+    opacity: 0;
+  }
+  14% {
+    transform: translateY(0) scale(1.08);
+    opacity: 1;
+  }
+  22% {
+    transform: none;
+    opacity: 1;
+  }
+  70% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-18px);
+    opacity: 0;
+  }
+}
+
+/* The Keep writing float (MER-02 6.3) at 16 px, standing still inside the pop. */
+.xp-pop .xp-float {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 12px;
+  border: 2px solid var(--right-edge);
+  font: 800 16px/1 var(--round);
+  font-variant-numeric: tabular-nums;
+  opacity: 1;
+  animation: none;
+}
+
+.xp-pop .combo {
+  height: 30px;
+  animation: none;
+}
+
+.combo {
+  position: relative;
+}
+
+.combo-burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.chip-ring {
+  position: absolute;
+  inset: -2px;
+  border-radius: 999px;
+  border: 2px solid var(--saffron-lip);
+  opacity: 0;
+  animation: chip-ring 420ms cubic-bezier(0.1, 0.7, 0.3, 1) 120ms both;
+}
+
+.chip-ring.is-second {
+  animation-delay: 260ms;
+}
+
+@keyframes chip-ring {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.25, 1.9);
+    opacity: 0;
+  }
+}
+
+.chip-dot {
+  position: absolute;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  background: var(--ink);
+  opacity: 0;
+  animation: chip-dot 420ms cubic-bezier(0.15, 0.8, 0.3, 1) 120ms both;
+}
+
+.chip-dot.l {
+  left: -3.5px;
+}
+
+.chip-dot.r {
+  right: -3.5px;
+}
+
+@keyframes chip-dot {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--a)) translateX(6px) rotate(calc(45deg - var(--a)));
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateX(26px) rotate(calc(45deg - var(--a))) scale(0.6);
+  }
+}
+
+/* ---------- goal drawer: the goal pill grows, fills, and tucks back (addendum 4.4) ---------- */
+
+/* A backstop: nothing in the top bar can widen the page; vertical overflow stays visible. */
+.runner-top {
+  position: relative;
+  overflow-x: clip;
+}
+
+.goal-drawer {
+  position: absolute;
+  z-index: 6;
+  height: 39px;
+  border-radius: 999px;
+  background: var(--tile-lip);
+  pointer-events: none;
+  clip-path: inset(0 0 0 calc(100% - var(--pill-w)) round 999px);
+  animation: drawer-open 280ms cubic-bezier(0.2, 0.9, 0.25, 1.2) 180ms both;
+}
+
+.goal-drawer.is-closing {
+  animation: drawer-close 240ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+@keyframes drawer-open {
+  from {
+    clip-path: inset(0 0 0 calc(100% - var(--pill-w)) round 999px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 999px);
+  }
+}
+
+@keyframes drawer-close {
+  from {
+    clip-path: inset(0 0 0 0 round 999px);
+    opacity: 1;
+  }
+  to {
+    clip-path: inset(0 0 0 calc(100% - var(--pill-w)) round 999px);
+    opacity: 0;
+  }
+}
+
+.goal-drawer-face {
+  height: 36px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid var(--tile-edge);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  font: 800 15px/1 var(--round);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.goal-drawer-face > * {
+  animation: fade 160ms ease-out 300ms both;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.goal-drawer .goal-bar {
+  flex: 1;
+  min-width: 60px;
+  height: 12px;
+  position: relative;
+  overflow: visible;
+  background: none;
+}
+
+.goal-drawer .goal-bar-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--track);
+  overflow: hidden;
+}
+
+.goal-drawer .goal-fill {
+  display: block;
+  width: var(--from);
+  animation: goal-fill 600ms cubic-bezier(0.2, 0.9, 0.25, 1) 420ms forwards;
+}
+
+.goal-drawer .goal-fill::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 2px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.32);
+}
+
+.drawer-check {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--saffron);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  color: var(--ink);
+  animation: pop-in 320ms cubic-bezier(0.2, 0.9, 0.25, 1.4) 1020ms both;
+}
+
+/* The 8 nuqta of a goal crossing: a fan up and a fan down, never far to the right (F-3). R-58 N-1:
+   hidden until their start (base opacity 0, fill forwards), then out from 12 to 28 px and gone. */
+.fan-burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.fan-burst i {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  background: var(--saffron);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+  opacity: 0;
+  --r0: 12px;
+  --r1: 28px;
+  animation: burst-out 420ms cubic-bezier(0.15, 0.8, 0.3, 1) var(--burst-at, 0ms) forwards;
+}
+
+@keyframes burst-out {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--a)) translateY(calc(-1 * var(--r0))) rotate(calc(45deg - var(--a)));
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(calc(-1 * var(--r1))) rotate(calc(45deg - var(--a))) scale(0.6);
+  }
+}
+
+.drawer-burst {
+  position: absolute;
+  z-index: 7;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  --burst-at: 1100ms;
+}
+
+/* Reduced motion: the drawer at its final values, no clip; no bursts. */
+@media (prefers-reduced-motion: reduce) {
+  .goal-drawer,
+  .goal-drawer.is-closing {
+    clip-path: none;
+  }
+  .goal-drawer .goal-fill {
+    width: var(--to) !important;
+  }
+  .combo-burst,
+  .fan-burst {
+    display: none;
+  }
+}
+
+.reduce-motion .goal-drawer,
+.reduce-motion .goal-drawer.is-closing {
+  clip-path: none;
+}
+.reduce-motion .goal-drawer .goal-fill {
+  width: var(--to) !important;
+}
+.reduce-motion .combo-burst,
+.reduce-motion .fan-burst {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .checkbar {
+    padding: 10px 16px 12px;
+  }
+  .checkbar-inner {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .checkbar-result,
+  .checkbar.is-explain .checkbar-result {
+    flex: 1 1 100%;
+  }
+  .checkbar-actions {
+    flex: 1;
+  }
+  .checkbar-actions .btn {
+    flex: 1;
+  }
+  .result-icon {
+    width: 44px;
+    height: 44px;
+  }
+  .result-title {
+    font-size: 21px;
+  }
+  .slip {
+    grid-template-columns: 10px minmax(0, 1fr);
+    margin-top: 6px;
+    padding: 6px 30px 8px 12px;
+    row-gap: 2px;
+  }
+  .slip::after {
+    right: 12px;
+  }
+  .slip-label,
+  .slip-body,
+  .slip-note {
+    grid-column: 2;
+  }
+  .slip-body {
+    margin-bottom: 6px;
+  }
+  .slip-row.is-answer .slip-body bdi[lang='ar'] {
+    font-size: 26px;
+  }
+  /* The dot map runs on after the hint instead of taking its own line. */
+  .slip-body br {
+    display: none;
+  }
+  /* R-58 N-2: the W1 note moves from the slip to the actions row, beside the buttons. */
+  .slip-note {
+    display: none;
+  }
+  .actions-note {
+    display: block;
+    flex: 1 1 0;
+    min-width: 0;
+    align-self: center;
+  }
+  .checkbar-actions:has(.actions-note) .btn {
+    flex: none;
+  }
+  /* Every tool is disabled while a result shows: the pad takes the room. */
+  .is-result .pad-tools {
+    display: none;
+  }
+  /* F-7: while a result shows, pack the rest so a sentence word keeps 240 px of visible pad. */
+  .ex-body.is-result .retry-note {
+    display: none;
+  }
+  .is-result .answer {
+    padding: 4px 12px 6px;
+  }
+  .is-result .answer-line {
+    min-height: 48px;
+  }
+  .is-result .aword-btn {
+    font-size: 30px;
+  }
+  .is-result .aword-blank {
+    width: 56px;
+    height: 40px;
+  }
+  .score-ring,
+  .score-ring svg {
+    width: 44px;
+    height: 44px;
+  }
+  /* The speak or play buttons stay beside the title instead of taking a row of their own. */
+  .is-result .write-head {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+  .goal-drawer-face .drawer-label,
+  .goal-drawer-face .drawer-unit {
+    display: none;
+  }
+}

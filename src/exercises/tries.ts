@@ -79,4 +79,6 @@ export interface Reward {
   note?: string;
   /** Whether the XP pop shows (Keep writing has its own float) */
   pop?: boolean;
+  /** This answer crossed the daily goal */
+  goalMet?: boolean;
 }

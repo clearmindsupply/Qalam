@@ -1,0 +1,329 @@
+import { expect, test, type Page } from '@playwright/test';
+import { findLesson, partSet } from '../../src/course';
+import type { MatchExercise } from '../../src/exercises/types';
+import { FAKE_SPEECH, open, penSession, writeOnPad } from './helpers';
+
+/**
+ * Scoring feedback in a lesson (MER-02 gamify addendum v2, sections 4 and 8): the XP pop and the
+ * goal drawer at a right first answer, the goal crossing without sideways scroll (F-3, R-58 N-1),
+ * the session XP tally (F-9), Keep writing's grant at the check (F-10), match (RT-16) and reduced
+ * motion.
+ */
+
+test.describe.configure({ timeout: 90_000 });
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(FAKE_SPEECH);
+});
+
+const dayKey = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+/** Open a route with today's XP at `xp` (goal 60) and the streak overlay already shown. */
+async function openAt(page: Page, route: string, xp: number, extra: Record<string, unknown> = {}) {
+  await open(page, '');
+  await page.evaluate(
+    ([k, x, more]) => {
+      localStorage.clear();
+      localStorage.setItem(
+        'qalam.stats.v1',
+        JSON.stringify({
+          v: 1,
+          days: x ? { [k]: { xp: x, items: 4, pen: 2, goal: 60 } } : {},
+          keep: { items: 0, right: 0, words: 0, sentences: 0, sessions: 0, bestCombo: 0, seen: [] },
+          backfill: 0,
+          streakShown: k,
+          levelShown: 9,
+        }),
+      );
+      for (const [key, v] of Object.entries(more)) localStorage.setItem(key, JSON.stringify(v));
+    },
+    [dayKey(), xp, extra] as const,
+  );
+  await page.goto(page.url().replace(/#.*$/, `#/${route}`));
+  await page.reload();
+  await page.waitForFunction(() => '__qalam' in window && document.fonts.status === 'loaded');
+}
+
+const stats = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('qalam.stats.v1') ?? '{"days":{}}'));
+const dayXp = async (page: Page) => ((await stats(page)).days[dayKey()]?.xp as number) ?? 0;
+const totalXp = async (page: Page) => {
+  const s = await stats(page);
+  return (s.backfill ?? 0) + Object.values(s.days as Record<string, { xp: number }>).reduce((n, d) => n + d.xp, 0);
+};
+
+/** Skip to the first one-word pen item of a part. */
+async function toPen(page: Page) {
+  for (let guard = 0; guard < 60; guard++) {
+    if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click();
+    else if ((await page.locator('.ex-write').count()) && !(await page.locator('.answer-line').count())) return;
+    else await page.locator('.checkbar').getByRole('button', { name: 'Skip', exact: true }).click();
+  }
+  throw new Error('no pen item');
+}
+
+type Box = { x: number; y: number; width: number; height: number };
+const meets = (a: Box, b: Box) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+
+for (const [w, h] of [
+  [1440, 960],
+  [390, 844],
+] as const) {
+  test(`at ${w}, a right first answer pops its XP and opens the goal drawer, clear of the pad and the bar`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await openAt(page, 'course/ab-u2/words-1', 20);
+    const c = await penSession(page);
+    await toPen(page);
+    await writeOnPad(page, c, 'باب');
+    await page.getByRole('button', { name: 'Check', exact: true }).click();
+    const t0 = Date.now();
+    await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'correct');
+    await expect(page.locator('.xp-pop .xp-float')).toHaveText(/^\+\d+ XP$/);
+    await expect(page.locator('.goal-drawer')).toHaveCount(1);
+    // The live text says what was earned; the pop and the drawer are decorative.
+    await expect(page.locator('.checkbar .result-detail .sr-only')).toContainText(/\+\d+ XP\./);
+    await expect(page.locator('.xp-pop')).toHaveAttribute('aria-hidden', 'true');
+    await expect(page.locator('.goal-drawer')).toHaveAttribute('aria-hidden', 'true');
+    const pad = (await page.locator('.pad').boundingBox())!;
+    const bar = (await page.locator('.checkbar').boundingBox())!;
+    let seen = 0;
+    while (Date.now() - t0 < 1250) {
+      const boxes = await page.evaluate(() =>
+        ['.xp-pop', '.goal-drawer'].map((s) => {
+          const r = document.querySelector(s)?.getBoundingClientRect();
+          return r ? { x: r.x, y: r.y, width: r.width, height: r.height } : null;
+        }),
+      );
+      for (const b of boxes) {
+        if (!b) continue;
+        seen++;
+        expect(meets(b, pad), 'over the pad').toBe(false);
+        expect(meets(b, bar), 'over the bar').toBe(false);
+      }
+      await page.waitForTimeout(80);
+    }
+    expect(seen).toBeGreaterThan(4);
+    // Both are gone by 2.5 s.
+    await page.waitForTimeout(Math.max(0, 2500 - (Date.now() - t0)));
+    await expect(page.locator('.xp-pop')).toHaveCount(0);
+    await expect(page.locator('.goal-drawer')).toHaveCount(0);
+  });
+}
+
+/**
+ * Sample the page's width every 50 ms for `ms` in the page itself, with the opacity of every
+ * drawer-burst nuqta at each sample (R-58 N-1: none shows before its start at 1100 ms). `since` is
+ * the time from the grant: the start of the drawer's own animations, which begin at the check.
+ */
+const sample = (page: Page, ms: number) =>
+  page.evaluate(
+    (dur) =>
+      new Promise<{ since: number | null; wide: boolean; shown: number }[]>((done) => {
+        const t0 = performance.now();
+        const out: { since: number | null; wide: boolean; shown: number }[] = [];
+        const id = setInterval(() => {
+          const d = document.documentElement;
+          const shown = [...document.querySelectorAll('.drawer-burst i')].filter((i) => Number(getComputedStyle(i).opacity) > 0).length;
+          const open = document.getAnimations().find((a) => (a as CSSAnimation).animationName === 'drawer-open' && a.startTime !== null);
+          const now = document.timeline.currentTime as number;
+          out.push({ since: open ? now - (open.startTime as number) : null, wide: d.scrollWidth !== d.clientWidth, shown });
+          if (performance.now() - t0 > dur) {
+            clearInterval(id);
+            done(out);
+          }
+        }, 50);
+      }),
+    ms,
+  );
+
+for (const [w, h] of [
+  [360, 780],
+  [390, 844],
+  [1440, 960],
+] as const) {
+  test(`at ${w}x${h}, crossing the goal bursts inside the top bar and never widens the page`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await openAt(page, 'course/ab-u2/words-1', 58);
+    const c = await penSession(page);
+    await toPen(page);
+    await writeOnPad(page, c, 'باب');
+    // Check, then sample: times are from the drawer's start, which is the check.
+    await page.getByRole('button', { name: 'Check', exact: true }).click();
+    await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'correct');
+    const [frames] = await Promise.all([
+      sample(page, 3000),
+      (async () => {
+        // A layer of the top bar, outside the drawer and its clip (F-3).
+        await expect(page.locator('.drawer-burst')).toHaveCount(1);
+        await expect(page.locator('.goal-drawer .drawer-burst')).toHaveCount(0);
+        // All 8 at 1300 ms: shown, topmost at their centre (pointer events let through for the hit
+        // test only), inside the top bar and the window, and clear of the drawer's number.
+        const dots = await page.evaluate(
+          () =>
+            new Promise<{ opacity: number; topmost: boolean; inBar: boolean; right: number; overNum: boolean }[]>((done) => {
+              const open = document.getAnimations().find((a) => (a as CSSAnimation).animationName === 'drawer-open')!;
+              const wait = 1300 - ((document.timeline.currentTime as number) - (open.startTime as number));
+              setTimeout(
+                () => {
+                  const box = (e: Element) => e.getBoundingClientRect();
+                  const top = box(document.querySelector('.runner-top')!);
+                  const num = box(document.querySelector('.goal-drawer .drawer-num')!);
+                  const layer = document.querySelector<HTMLElement>('.drawer-burst')!;
+                  const all = [...layer.querySelectorAll<HTMLElement>('i')];
+                  [layer, ...all].forEach((e) => (e.style.pointerEvents = 'auto'));
+                  const out = all.map((e) => {
+                    const r = box(e);
+                    return {
+                      opacity: Number(getComputedStyle(e).opacity),
+                      topmost: document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === e,
+                      inBar: r.top >= top.top && r.bottom <= top.bottom,
+                      right: r.right,
+                      overNum: r.left < num.right && num.left < r.right && r.top < num.bottom && num.top < r.bottom,
+                    };
+                  });
+                  [layer, ...all].forEach((e) => (e.style.pointerEvents = ''));
+                  done(out);
+                },
+                Math.max(0, wait),
+              );
+            }),
+        );
+        expect(dots).toHaveLength(8);
+        for (const d of dots) {
+          expect(d.opacity).toBeGreaterThan(0);
+          expect(d.topmost).toBe(true);
+          expect(d.inBar).toBe(true);
+          expect(d.right).toBeLessThanOrEqual(w);
+          expect(d.overNum).toBe(false);
+        }
+      })(),
+    ]);
+    expect(frames.length).toBeGreaterThan(50);
+    expect(frames.filter((f) => f.wide)).toEqual([]);
+    // N-1: no nuqta shows before the burst starts, 1100 ms after the check (one frame of slack).
+    expect(frames.filter((f) => f.since !== null && f.since < 1084 && f.shown > 0)).toEqual([]);
+    expect(frames.filter((f) => f.since !== null && f.since < 1084).length).toBeGreaterThan(10);
+    expect(frames.some((f) => f.shown > 0)).toBe(true);
+    expect(await dayXp(page)).toBeGreaterThanOrEqual(60);
+    await expect(page.locator('.checkbar .result-detail .sr-only')).toContainText('Daily goal met.');
+  });
+}
+
+test('F-9: the complete screen XP earned equals the XP added to the stats', async ({ page }) => {
+  await openAt(page, 'course/ab-u1/listen', 0);
+  const c = await penSession(page);
+  const before = await totalXp(page);
+  const set = partSet(findLesson('ab-u1')!.lesson, 'listen');
+  for (let guard = 0; guard < 30 && !(await page.locator('.done').count()); guard++) {
+    if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click();
+    else if (await page.locator('.ex-write').count()) {
+      const prompt = await page.locator('.ex-write .ex-sub').textContent();
+      const ex = set.exercises.find((e) => e.kind === 'write' && e.prompt === prompt);
+      if (ex?.kind === 'write' && guard % 2 === 0) {
+        await writeOnPad(page, c, ex.text);
+        await page.getByRole('button', { name: 'Check', exact: true }).click();
+        await page.locator('.checkbar').getByRole('button', { name: 'Continue' }).click();
+      } else await page.getByRole('button', { name: 'Skip', exact: true }).click();
+    } else await page.getByRole('button', { name: 'Skip', exact: true }).first().click();
+  }
+  await expect(page.locator('.done')).toBeVisible();
+  const tile = await page.locator('.tile-stat.is-xp .sr-only').textContent();
+  expect(Number(tile!.replace(/[^\d]/g, ''))).toBe((await totalXp(page)) - before);
+  expect((await totalXp(page)) - before).toBeGreaterThan(5);
+});
+
+test('F-10: in Keep writing a right first try adds its XP before Continue is pressed', async ({ page }) => {
+  await openAt(page, 'keep', 10, {
+    'qalam.course.v1': { 'ab-u2': { 'words-1': { best: 10, total: 12, at: '2026-12-01T10:00:00.000Z' } } },
+  });
+  const c = await penSession(page);
+  for (let guard = 0; guard < 6 && !(await page.locator('.ex-write').count()); guard++)
+    await page.locator('.checkbar .btn-primary').click();
+  const main = page.locator('.runner-main');
+  const text = (await main.getAttribute('data-text'))!;
+  const x0 = await dayXp(page);
+  const words = text.split(' ');
+  for (const w of words) {
+    await writeOnPad(page, c, w);
+    await page.getByRole('button', { name: words.length > 1 ? 'Check word' : 'Check', exact: true }).click();
+  }
+  await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'correct');
+  // Granted at the check: the stats, the session counter and the result line all have it before Continue.
+  await expect.poll(() => dayXp(page)).toBeGreaterThan(x0);
+  await expect(page.locator('.keep-xp')).not.toHaveText(/^\+0/);
+  await expect(page.locator('.result-detail')).toContainText(/\+\d+ XP/);
+  await expect(page.locator('.xp-pop')).toHaveCount(0);
+  const x1 = await dayXp(page);
+  await page.locator('.checkbar').getByRole('button', { name: 'Continue' }).click();
+  expect(await dayXp(page)).toBe(x1);
+});
+
+test('RT-16: match goes on after mistakes, offers Show answer from the second, and earns nothing', async ({ page }) => {
+  await openAt(page, 'course/ab-u2/drag', 20);
+  const ex = partSet(findLesson('ab-u2')!.lesson, 'drag').exercises[0] as MatchExercise;
+  const a = (t: string) => page.locator('.match-card[lang="ar"]', { hasText: new RegExp(`^${t}$`) });
+  const b = (t: string) => page.locator('.match-card[lang="en"]', { hasText: new RegExp(`^${t}$`) });
+  const x0 = await dayXp(page);
+  const items0 = (await stats(page)).days[dayKey()].items;
+  const [p0, p1] = ex.pairs;
+  // One mistake: the note says what both cards are; no Show answer yet.
+  await a(p0.a).click();
+  await b(p1.b).click();
+  await expect(page.locator('.match-note')).toContainText('Not a pair.');
+  await expect(page.locator('.match-note')).toHaveAttribute('role', 'status');
+  await expect(page.locator('.checkbar').getByRole('button', { name: 'Show answer' })).toHaveCount(0);
+  // The board keeps taking taps after 1, 2 and 5 mistakes; Show answer from the second.
+  for (let m = 2; m <= 5; m++) {
+    await a(p0.a).click();
+    await b(p1.b).click();
+    await expect(page.locator('.checkbar').getByRole('button', { name: 'Show answer' })).toBeVisible();
+  }
+  await a(p0.a).click();
+  await b(p0.b).click();
+  await expect(page.locator('.match-card.is-matched')).toHaveCount(2);
+  for (const p of ex.pairs.slice(1)) {
+    await a(p.a).click();
+    await b(p.b).click();
+  }
+  await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'correct');
+  await expect(page.locator('.result-detail')).toHaveText('5 mistakes along the way. Retries earn no XP.');
+  // One answer, wrong: 0 XP, counted once.
+  const s = await stats(page);
+  expect(s.days[dayKey()].xp).toBe(x0);
+  expect(s.days[dayKey()].items).toBe(items0 + 1);
+  await expect(page.locator('.xp-pop')).toHaveCount(0);
+});
+
+test('RT-16: Show answer matches the pairs left for you', async ({ page }) => {
+  await openAt(page, 'course/ab-u2/drag', 20);
+  const ex = partSet(findLesson('ab-u2')!.lesson, 'drag').exercises[0] as MatchExercise;
+  const a = (t: string) => page.locator('.match-card[lang="ar"]', { hasText: new RegExp(`^${t}$`) });
+  const b = (t: string) => page.locator('.match-card[lang="en"]', { hasText: new RegExp(`^${t}$`) });
+  const [p0, p1] = ex.pairs;
+  for (let m = 0; m < 2; m++) {
+    await a(p0.a).click();
+    await b(p1.b).click();
+  }
+  await page.locator('.checkbar').getByRole('button', { name: 'Show answer' }).click();
+  await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'correct');
+  await expect(page.locator('.match-card.is-shown')).toHaveCount(2 * ex.pairs.length);
+  await expect(page.locator('.result-detail')).toHaveText('2 mistakes along the way. Retries earn no XP.');
+});
+
+for (const how of ['the OS setting', 'Settings, Motion, Reduced'] as const) {
+  test(`with reduced motion from ${how}, nothing runs 100 ms after a right answer`, async ({ page }) => {
+    if (how === 'the OS setting') await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openAt(page, 'course/ab-u2/words-1', 58, how === 'the OS setting' ? {} : { 'qalam.settings.v1': { motion: 'reduced' } });
+    const c = await penSession(page);
+    await toPen(page);
+    await writeOnPad(page, c, 'باب');
+    await page.getByRole('button', { name: 'Check', exact: true }).click();
+    await page.waitForTimeout(100);
+    expect(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length)).toBe(0);
+    // The drawer shows its final values at once, and goes without moving.
+    await expect(page.locator('.goal-drawer .drawer-num')).toContainText(`${await dayXp(page)} of 60`);
+    for (const i of await page.locator('.drawer-burst i').all()) await expect(i).toBeHidden();
+  });
+}

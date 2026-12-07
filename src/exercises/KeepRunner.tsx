@@ -8,12 +8,14 @@ import { grant } from '../course/rewards';
 import { COMBO_XP, itemXp, loadStats, streakOf, updateKeep, wordCount } from '../course/stats';
 import { dayKey } from '../course/today';
 import { getSettings } from '../core/settings';
-import { Drop, StatsBar } from '../screens/StatsBar';
+import { Drop, StatsBar, type DrawerEvent } from '../screens/StatsBar';
 import { CompleteScreen } from './CompleteScreen';
 import { IntroCard } from './IntroCard';
-import type { Exercise, WriteExercise } from './types';
+import type { Reward } from './tries';
+import type { WriteExercise } from './types';
 import { SpeakButton } from './ui';
 import { WritingExercise } from './WritingExercise';
+import { ComboChip } from './XpPop';
 
 /**
  * Keep writing (gamify spec 6.3, 6.4): an endless session of pen items from course/keep.ts, played
@@ -73,8 +75,11 @@ export function KeepRunner({ focus, onExit }: { focus?: string; onExit: () => vo
   const [toast, setToast] = useState<Toast | null>(null);
   const [gain, setGain] = useState<{ id: number; xp: number } | null>(null);
   const [comboOut, setComboOut] = useState(0);
+  const [drawer, setDrawer] = useState<DrawerEvent | null>(null);
   const counted = useRef(false);
   const ids = useRef(0);
+  /** The item whose first answer has been granted */
+  const answeredKey = useRef<string | null>(null);
 
   // Toasts and the XP float go on their own after a moment.
   useEffect(() => {
@@ -95,13 +100,7 @@ export function KeepRunner({ focus, onExit }: { focus?: string; onExit: () => vo
 
   const ex = slot.items[step];
   const retry = slot.kind === 'retry';
-  /** What a right first try earns now: shown in the result line, granted when the learner moves on. */
-  const rewardFor = (w: Exercise) => {
-    if (retry) return undefined;
-    const run = session.run + 1;
-    const bonus = run % 5 === 0 ? ` ${run} in a row, ${COMBO_XP} bonus XP` : '';
-    return ` +${itemXp(w)} XP${bonus}`;
-  };
+  const itemKey = `${slot.index}-${step}`;
 
   const next = () => {
     if (step + 1 < slot.items.length) {
@@ -112,16 +111,18 @@ export function KeepRunner({ focus, onExit }: { focus?: string; onExit: () => vo
     setStep(0);
   };
 
-  const onDone = (ok: boolean) => {
+  /**
+   * The first answer's check (addendum 4.1, F-10): XP is granted now, not at Continue, so the
+   * session counter, the result line and the goal drawer move at the check. Once per item.
+   */
+  const answerNow = (ok: boolean): Reward | null => {
     const cur = slot.items[step];
-    if (cur.kind !== 'write') return next();
-    const s = state.current!;
-    answerKeep(s, slot, cur, ok);
+    if (cur.kind !== 'write' || answeredKey.current === itemKey) return null;
+    answeredKey.current = itemKey;
     const first = ok && !retry;
     const run = first ? session.run + 1 : retry && ok ? session.run : 0;
     const bonus = first && run % 5 === 0 ? COMBO_XP : 0;
     const xp = first ? itemXp(cur) + bonus : 0;
-    const written = session.written + 1;
     const firstAnswer = !counted.current;
     counted.current = true;
     updateKeep((k) => ({
@@ -133,21 +134,33 @@ export function KeepRunner({ focus, onExit }: { focus?: string; onExit: () => vo
       sessions: k.sessions + (firstAnswer ? 1 : 0),
       bestCombo: Math.max(k.bestCombo, run),
     }));
-    if (!retry) recordResult(cur, ok);
-    grant(xp, { items: 1, pen: ok ? 1 : 0 });
+    const g = grant(xp, { items: 1, pen: ok ? 1 : 0 });
+    if (g.dayAfter > g.dayBefore) setDrawer({ before: g.dayBefore, after: g.dayAfter, goal: g.goal, at: Date.now() });
     // The streak moment is a toast here (spec 5.4); overlays wait for the summary.
-    const streak = takeCelebrations('streak').length > 0;
-    if (streak) setToast({ id: ++ids.current, text: `${streakOf(loadStats().days, dayKey()).current} day streak`, drop: true });
-    else if (MILESTONES.includes(written)) setToast({ id: ++ids.current, text: `${written} written` });
+    if (takeCelebrations('streak').length > 0)
+      setToast({ id: ++ids.current, text: `${streakOf(loadStats().days, dayKey()).current} day streak`, drop: true });
     if (xp) setGain({ id: ++ids.current, xp });
     if (!first && session.run >= 3 && !(retry && ok)) setComboOut(session.run);
+    setSession((p) => ({ ...p, xp: p.xp + xp, right: p.right + (first ? 1 : 0), run, best: Math.max(p.best, run) }));
+    if (!first) return null;
+    // The session counter's float is the pop here; the result line says what it earned.
+    const note = ` +${itemXp(cur)} XP${bonus ? ` ${run} in a row, ${COMBO_XP} bonus XP` : ''}`;
+    return { xp, combo: run, note, pop: false, goalMet: g.goalMet };
+  };
+
+  const onDone = (ok: boolean) => {
+    const cur = slot.items[step];
+    if (cur.kind !== 'write') return next();
+    // An item ended without an answer (Skip) is a miss, granted as one.
+    if (answeredKey.current !== itemKey) answerNow(false);
+    const s = state.current!;
+    answerKeep(s, slot, cur, ok);
+    const written = session.written + 1;
+    if (!retry) recordResult(cur, ok);
+    if (MILESTONES.includes(written)) setToast({ id: ++ids.current, text: `${written} written` });
     setSession((p) => ({
       ...p,
-      xp: p.xp + xp,
       written,
-      right: p.right + (first ? 1 : 0),
-      run,
-      best: Math.max(p.best, run),
       missed: ok ? p.missed : [...p.missed.filter((m) => m.text !== cur.text), cur],
     }));
     next();
@@ -228,9 +241,7 @@ export function KeepRunner({ focus, onExit }: { focus?: string; onExit: () => vo
         ) : null}
         <span className="tool-grow" />
         {session.run >= 3 ? (
-          <span key={session.run} className={`combo ${session.run >= 5 ? 'is-hot' : ''}`}>
-            {session.run} in a row
-          </span>
+          <ComboChip key={session.run} n={session.run} />
         ) : comboOut ? (
           <span className="combo is-out" aria-hidden="true">
             {comboOut} in a row
@@ -245,7 +256,7 @@ export function KeepRunner({ focus, onExit }: { focus?: string; onExit: () => vo
             </span>
           )}
         </span>
-        <StatsBar mode="compact" className="keep-stats" />
+        <StatsBar mode="compact" className="keep-stats" drawer={drawer} />
       </header>
       {toast && (
         <div key={toast.id} className="toast" role="status">
@@ -258,7 +269,7 @@ export function KeepRunner({ focus, onExit }: { focus?: string; onExit: () => vo
         {ex.kind === 'intro' ? (
           <IntroCard ex={ex} index={1} count={1} next="write" title="New word" onDone={onDone} />
         ) : ex.kind === 'write' ? (
-          <WritingExercise ex={ex} onDone={onDone} rewardNote={() => rewardFor(ex)} />
+          <WritingExercise ex={ex} onDone={onDone} onAnswer={answerNow} />
         ) : null}
       </main>
     </div>

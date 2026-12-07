@@ -30,6 +30,8 @@ export interface InkPadProps {
   onSample?: (e: PointerEvent, phase: 'down' | 'move' | 'up', coalesced: number) => void;
   tool?: 'ink' | 'erase';
   locked?: boolean;
+  /** While locked, a pen (only a pen) may still start a stroke: the W1 retry on pen items (addendum 3.10) */
+  unlockPen?: boolean;
   className?: string;
   label?: string;
 }
@@ -212,7 +214,7 @@ export const InkPad = forwardRef<InkPadHandle, InkPadProps>(function InkPad(prop
     const kind = (ev.pointerType || 'mouse') as PointerKind;
     if (kind === 'pen') penSeen = true;
     propsRef.current.onSample?.(ev, 'down', 1);
-    if (locked) return;
+    if (locked && !(kind === 'pen' && propsRef.current.unlockPen)) return;
     if (kind === 'touch' && getSettings().penOnly && penSeen) return; // palm rejection
     if (kind === 'mouse' && ev.button !== 0) return;
     if (active.current) {

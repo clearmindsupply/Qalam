@@ -146,7 +146,9 @@ test('New words: each word is shown, spoken, and copied, checks are graded, ever
         await page.getByRole('button', { name: 'Check' }).click();
         await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'wrong');
         await expect(page.locator('.result-title')).toHaveText('Not quite');
-        await expect(page.locator('.result-detail')).toContainText(`The answer is ${right}.`);
+        // The slip names the answer and the pick (addendum 3.5).
+        await expect(page.locator('.slip-row.is-answer')).toContainText(right);
+        await expect(page.locator('.slip-row.is-yours')).toContainText(wrong);
         await expect(page.locator('.choose-opt.is-correct')).toHaveAttribute('aria-label', `${right}, correct answer`);
         await expect(page.locator('.choose-opt.is-wrong')).toHaveAttribute('aria-label', `${wrong}, your answer, not correct`);
         const said = (await spoken(page)).at(-1)!.text;

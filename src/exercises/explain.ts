@@ -287,8 +287,11 @@ function buildRows(ex: BuildExercise, letters: (string | null)[]): ExplainRow[] 
 function penWhy(given: Extract<Given, { kind: 'write' }>, script: ScriptConfig): Bit[] {
   const r = given.result;
   const bits: Bit[] = [];
+  /** After the dot map the next hint starts its own line too (run on at 760 px and under). */
+  let afterMap = false;
   const add = (...b: Bit[]) => {
-    if (bits.length) bits.push(' ');
+    if (bits.length) bits.push(...(afterMap ? [' ', { br: true } as Bit] : [' ']));
+    afterMap = false;
     bits.push(...b);
   };
   for (const h of r.hints) {
@@ -300,7 +303,10 @@ function penWhy(given: Extract<Given, { kind: 'write' }>, script: ScriptConfig):
     } else if (r.dots && !r.dots.ok && h === r.dots.hint && h.startsWith('This word has')) {
       const map = dotMap(given.target.text, script);
       add(h);
-      if (map.length) bits.push({ br: true }, { dotMap: ['Dots: ', ...map, '.'] });
+      if (map.length) {
+        bits.push(' ', { br: true }, { dotMap: ['Dots: ', ...map, '.'] });
+        afterMap = true;
+      }
     } else add(h);
   }
   if (!bits.length && r.score < (given.passScore ?? 60))

@@ -17,7 +17,8 @@ test('copying ث as ت is flagged as a different letter', async ({ page }) => {
   await page.getByRole('button', { name: 'Check' }).click();
   await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'wrong');
   await expect(page.locator('.result-title')).toHaveText('Different letter');
-  await expect(page.locator('.hints')).toContainText('looks more like');
+  // The Why row names the letter written, with its sound and dots (addendum 3.6).
+  await expect(page.locator('.slip-row.is-why')).toContainText('Yours looks more like ت (tāʾ, t), with 2 dots above.');
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'idle');
   expect(await inkPixels(page)).toBe(0);

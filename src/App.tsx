@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { findSet } from './content/sample';
 import { findLesson, isPart, nextAfter, partLabel, partSet } from './course';
 import { drillSet, findDrill, type DrillId } from './course/drills';
+import { completesUnit } from './course/badges';
+import { queueCelebration } from './course/celebrations';
 import { loadProgress, recordPart } from './course/progress';
 import { dueKeys, loadReview, recordResult, reviewSet, useReview } from './course/review';
 import { rewardAnswer, rewardFinish } from './course/rewards';
@@ -49,12 +51,11 @@ export function App() {
   );
 }
 
-/** A first-try answer: XP for it (gamify spec 3.5), then the review queue as before. Returns the XP. */
-function answered(ex: Exercise, ok: boolean): number {
-  const xp = rewardAnswer(ex, ok);
-  recordResult(ex, ok);
-  return xp;
-}
+/** A first answer, at its check: XP for it (gamify spec 3.5, addendum 0.2 item 1). Returns the XP and the grant. */
+const granted = (ex: Exercise, ok: boolean) => rewardAnswer(ex, ok);
+
+/** A first-try answer, when the item is finished: the review queue as before. */
+const answered = (ex: Exercise, ok: boolean) => recordResult(ex, ok);
 
 /** A finished drill round, review round or Today session: +5. */
 const roundDone = (firstTry: number, total: number) => rewardFinish('round', firstTry, total);
@@ -91,6 +92,7 @@ function Screen() {
         key={route}
         set={today}
         onExit={() => go(homeTab.current)}
+        onAnswer={granted}
         onResult={answered}
         onFinish={roundDone}
         keep={() => go('keep')}
@@ -106,6 +108,7 @@ function Screen() {
         key={route}
         set={review.set}
         onExit={() => go('practice')}
+        onAnswer={granted}
         onResult={answered}
         onFinish={roundDone}
         exitLabel="Back to practice"
@@ -121,6 +124,7 @@ function Screen() {
         key={route}
         set={drill.set}
         onExit={() => go(back)}
+        onAnswer={granted}
         onResult={answered}
         onFinish={roundDone}
         exitLabel="Back to practice"
@@ -142,9 +146,13 @@ function Screen() {
           set={partSet(found.lesson, part)}
           onExit={() => go(`course/${lessonId}`)}
           exitLabel="Back to lesson"
+          onAnswer={granted}
           onResult={answered}
           onFinish={(firstTry, total) => {
+            const before = loadProgress();
             recordPart(lessonId, part, firstTry, total);
+            // The unit moment (addendum 5.3): this part finished the lesson.
+            if (completesUnit(before, loadProgress(), lessonId)) queueCelebration({ kind: 'moment', id: `unit:${lessonId}` });
             markJustDone(lessonId, part);
             return rewardFinish('part', firstTry, total);
           }}

@@ -195,11 +195,11 @@ test('a full sentence is written one word at a time: a wrong word is shown, retr
   await expect(page.locator('.aword').nth(1)).toHaveClass(/is-current/);
   expect((await spoken(page)).at(-1)?.text).toBe('وَعَلَيْكُمُ');
 
-  // A wrong word: the model shows on the pad, the right word is named and spoken.
+  // A wrong word: the model shows on the pad, the right word is named (its slip row) and spoken.
   await writeOnPad(page, c, 'شكرا');
   await checkWord.click();
   await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'wrong');
-  await expect(page.locator('.word-target')).toContainText('السلام');
+  await expect(page.locator('.slip-row.is-answer')).toContainText('Word 2 is السَّلام');
   // The green model stays over the ink, even though the result bar resizes the pad.
   await expect.poll(() => inkPixels(page, '.pad', 3)).toBeGreaterThan(0);
   expect((await spoken(page)).at(-1)?.text).toBe('السَّلام');
