@@ -73,8 +73,9 @@ function isReload(): boolean {
 
 /**
  * Read the config at startup. The key comes from this window's sessionStorage, and only when the
- * page was reloaded (R-47); on any other load it is deleted, so a Qalam tab that Edge restores
- * never has it. Any key or "remember" flag an earlier build left in localStorage is deleted here,
+ * page was reloaded (R-47, R-49). On any other load it deletes the key from the window's session
+ * data, so a Qalam tab that Edge restores never has it; its bytes leave the profile folder when
+ * Edge closes. Any key or "remember" flag an earlier build left in localStorage is deleted here,
  * once, along with anything else that is not a valid option (ruling R-34, red team RT-01).
  */
 export function loadClaudeConfig(): ClaudeConfig {
