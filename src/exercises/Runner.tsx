@@ -1,13 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Exercise, ExerciseSet } from './types';
+import { ChooseExercise } from './ChooseExercise';
+import { IntroCard } from './IntroCard';
 import { LetterBuilder } from './LetterBuilder';
 import { MatchPairs } from './MatchPairs';
+import { advance, gradedCount, startRun } from './run';
 import { WordBank } from './WordBank';
 import { WritingExercise } from './WritingExercise';
 import { Icon, Mixed } from './ui';
 
-function render(ex: Exercise, onDone: (ok: boolean) => void) {
+/** Where an intro card sits among the set's intro cards, and whether a check comes next. */
+interface IntroPlace {
+  index: number;
+  count: number;
+  last: boolean;
+}
+
+function render(ex: Exercise, onDone: (ok: boolean) => void, intro: IntroPlace) {
   switch (ex.kind) {
+    case 'intro':
+      return <IntroCard ex={ex} index={intro.index} count={intro.count} last={intro.last} onDone={onDone} />;
+    case 'choose':
+      return <ChooseExercise ex={ex} onDone={onDone} />;
     case 'write':
       return <WritingExercise ex={ex} onDone={onDone} />;
     case 'wordbank':
@@ -26,9 +40,9 @@ function render(ex: Exercise, onDone: (ok: boolean) => void) {
 export interface RunnerProps {
   set: ExerciseSet;
   onExit: () => void;
-  /** Called with each first-try answer (retries are not reported) */
+  /** Called with each first-try answer (retries and intro cards are not reported) */
   onResult?: (ex: Exercise, ok: boolean) => void;
-  /** Called once each time the set is finished */
+  /** Called once each time the set is finished, with graded items only (intro cards are not answers) */
   onFinish?: (firstTry: number, total: number) => void;
   /** Label for the button that leaves after finishing */
   exitLabel?: string;
@@ -37,24 +51,19 @@ export interface RunnerProps {
 }
 
 export function Runner({ set, onExit, onResult, onFinish, exitLabel = 'Back to start', next }: RunnerProps) {
-  const [queue, setQueue] = useState(() => set.exercises.map((ex, i) => ({ ex, key: `${i}`, retry: false })));
-  const [pos, setPos] = useState(0);
-  const [firstTry, setFirstTry] = useState(0);
-  const [doneCount, setDoneCount] = useState(0);
+  const [run, setRun] = useState(() => startRun(set.exercises));
+  const [hasKeys, setHasKeys] = useState(false);
+  const { queue, pos, firstTry, done: doneCount } = run;
+  // The bar and the counter move with every card; the score counts answers only.
   const total = set.exercises.length;
+  const graded = gradedCount(set.exercises);
+  const intros: Exercise[] = set.exercises.filter((ex) => ex.kind === 'intro');
 
   const onDone = (ok: boolean) => {
     const cur = queue[pos];
-    if (!cur.retry) onResult?.(cur.ex, ok);
-    if (ok) {
-      setDoneCount((n) => n + 1);
-      if (!cur.retry) setFirstTry((n) => n + 1);
-    } else if (!cur.retry) {
-      setQueue((q) => [...q, { ...cur, key: `${cur.key}r`, retry: true }]);
-    } else {
-      setDoneCount((n) => n + 1);
-    }
-    setPos((p) => p + 1);
+    const { state, report } = advance(run, ok);
+    setRun(state);
+    if (report) onResult?.(cur.ex, ok);
   };
 
   const finished = pos >= queue.length;
@@ -68,11 +77,16 @@ export function Runner({ set, onExit, onResult, onFinish, exitLabel = 'Back to s
     }
     if (reported.current) return;
     reported.current = true;
-    onFinish?.(firstTry, total);
-  }, [finished, firstTry, total, onFinish]);
+    onFinish?.(firstTry, graded);
+  }, [finished, firstTry, graded, onFinish]);
 
   return (
-    <div className="runner">
+    <div
+      className={`runner ${hasKeys ? 'has-keys' : ''}`}
+      onKeyDownCapture={() => {
+        if (!hasKeys) setHasKeys(true);
+      }}
+    >
       <header className="runner-top">
         <button type="button" className="icon-btn" onClick={onExit} aria-label="Close lesson">
           {Icon.close()}
@@ -101,7 +115,7 @@ export function Runner({ set, onExit, onResult, onFinish, exitLabel = 'Back to s
             <Mixed text={set.title} /> complete
           </h2>
           <p className="ex-sub">
-            {firstTry} of {total} right on the first try.
+            {firstTry} of {graded} right on the first try.
           </p>
           <div className="summary-actions">
             <button type="button" className="btn btn-secondary" onClick={onExit}>
@@ -110,12 +124,7 @@ export function Runner({ set, onExit, onResult, onFinish, exitLabel = 'Back to s
             <button
               type="button"
               className={next ? 'btn btn-secondary' : 'btn btn-primary'}
-              onClick={() => {
-                setQueue(set.exercises.map((ex, i) => ({ ex, key: `${i}-again`, retry: false })));
-                setPos(0);
-                setFirstTry(0);
-                setDoneCount(0);
-              }}
+              onClick={() => setRun(startRun(set.exercises, '-again'))}
             >
               Practice again
             </button>
@@ -129,7 +138,11 @@ export function Runner({ set, onExit, onResult, onFinish, exitLabel = 'Back to s
       ) : (
         <main className="runner-main" key={queue[pos].key}>
           {queue[pos].retry && <p className="retry-note">Another try at one you missed.</p>}
-          {render(queue[pos].ex, onDone)}
+          {render(queue[pos].ex, onDone, {
+            index: intros.indexOf(queue[pos].ex) + 1,
+            count: intros.length,
+            last: queue[pos + 1]?.ex.kind !== 'intro',
+          })}
         </main>
       )}
     </div>

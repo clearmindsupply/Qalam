@@ -1,4 +1,5 @@
 import { AR_FONT } from '../core/fonts';
+import { arabicSkeleton, normalizeArabic } from './arabicText';
 import type { ScriptConfig } from './types';
 
 export const arabic: ScriptConfig = {
@@ -26,6 +27,8 @@ export const arabic: ScriptConfig = {
   flow: 'rtl',
   marginSide: 'right',
   checkDots: true,
+  normalize: normalizeArabic,
+  skeleton: arabicSkeleton,
 };
 
 export { ARABIC_LETTER_NAMES } from './arabicNames';

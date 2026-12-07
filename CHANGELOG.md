@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- New words: every lesson now starts with New words parts built from its word list, at most eight words each. Words are introduced two at a time on cards with the vowelled form, transliteration, meaning, audio, and an example sentence from the lesson, then checked: pick the meaning, pick the Arabic, or pick the word you heard. Each part ends with a match. Cards are not scored; wrong answers go to review.
+- Word quiz: a practice drill of New words checks from the whole course or one module.
+- Save my progress and Load progress in Settings: back up course progress, the review queue, and settings to a file and load them back, for example before updating Qalam. The Claude API key is never saved in the file.
+- Settings shows the version and a source fingerprint, such as "Version 0.2.0, source abc1234".
+
 - Review: items missed on the first try come back for review, right away and then after 1, 3, 7, 14, and 30 days as you keep getting them right. A Review card on the Practice tab shows what is due and when the next review is, and the Course tab shows it when something is due.
 - Full sentences: every conversation lesson now has a sentence of five to eight words to copy and to write from dictation.
 
@@ -23,6 +28,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - Sentence writing: every writing item in the conversation modules is a full sentence.
 
 ### Changed
+
+- Lesson pages and the home screen count New words parts with the others, and the continue card and the button after a part lead through them in order.
 
 - Sentences are written one word at a time. Each word is checked on its own, spoken, and set in print in an answer line above the pad, which then clears for the next word. A wrong word can be tried again or filled in. This replaces the word chips, Check word on a full line, and checking the whole sentence at once.
 - An item counts as right on the first try only if the first check passed. Passing after Try again no longer counts, so the summary and review see the miss.

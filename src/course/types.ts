@@ -1,9 +1,15 @@
 import type { VoiceGender } from '../audio/tts';
 import type { Exercise } from '../exercises/types';
 
-export type PartId = 'written' | 'drag' | 'listen' | 'together';
+/** The parts every lesson writes out by hand. */
+export type FixedPartId = 'written' | 'drag' | 'listen' | 'together';
 
-export const PARTS: { id: PartId; label: string; note: string }[] = [
+/** New words parts, generated from a lesson's `words`: words-1, words-2, ... (at most 8 words each). */
+export type WordsPartId = `words-${number}`;
+
+export type PartId = WordsPartId | FixedPartId;
+
+export const PARTS: { id: FixedPartId; label: string; note: string }[] = [
   { id: 'written', label: 'Write', note: 'Trace, copy, and write the new words from memory.' },
   { id: 'drag', label: 'Drag and drop', note: 'Build sentences, match meanings, and assemble words.' },
   { id: 'listen', label: 'Listen and write', note: 'Hear Arabic, then write what you heard or your answer.' },
@@ -31,8 +37,12 @@ export interface CourseLesson {
   words: string[];
   /** Letters (or numerals) this lesson introduces, for the alphabet module */
   letters?: string[];
-  parts: Record<PartId, Exercise[]>;
+  /** The authored parts. New words parts are added when MODULES are assembled (see words.ts). */
+  parts: Record<FixedPartId, Exercise[]> & Record<WordsPartId, Exercise[]>;
 }
+
+/** What one lesson of a module is called, after the book it follows. */
+export type UnitLabel = 'Unit' | 'Lesson' | 'Chapter';
 
 export interface CourseModule {
   id: string;
@@ -43,5 +53,10 @@ export interface CourseModule {
   focus: 'letters' | 'conversation';
   /** The textbook sequence the module follows, shown under its title */
   follows?: string;
+  /**
+   * What the book calls one lesson: Alif Baa "Unit", Al-Kitaab Part One "Chapter", the others
+   * "Lesson". Shown with the lesson number ("Chapter 4"). Every module in MODULES has one.
+   */
+  unitLabel?: UnitLabel;
   lessons: CourseLesson[];
 }

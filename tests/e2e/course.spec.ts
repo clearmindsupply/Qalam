@@ -21,16 +21,22 @@ test('home lists the modules and their lessons, and a lesson opens to its conver
   await expect(page.getByRole('heading', { name: 'Greetings', level: 1 })).toBeVisible();
   await expect(page.locator('.dialogue .line')).toHaveCount(5);
   await expect(page.locator('.line-ar').first()).toHaveText('السَّلامُ عَلَيْكُم.');
-  await expect(page.locator('.part-row')).toHaveCount(4);
-  await expect(page.locator('.part-row .set-title')).toHaveText(['Write', 'Drag and drop', 'Listen and write', 'All together']);
+  await expect(page.locator('.part-row')).toHaveCount(5);
+  await expect(page.locator('.part-row .set-title')).toHaveText([
+    'New words',
+    'Write',
+    'Drag and drop',
+    'Listen and write',
+    'All together',
+  ]);
 });
 
 test('the continue card starts at the first unfinished part', async ({ page }) => {
   await open(page);
   await expect(page.locator('.continue')).toContainText('Start here');
   await page.getByRole('button', { name: 'Start', exact: true }).click();
-  await expect(page).toHaveURL(/#\/course\/ab-u2\/written$/);
-  await expect(page.getByRole('heading', { name: 'Trace' })).toBeVisible();
+  await expect(page).toHaveURL(/#\/course\/ab-u2\/words-1$/);
+  await expect(page.getByRole('heading', { name: 'New word 1 of 7' })).toBeVisible();
 });
 
 test('the practice tab has a button for every practice method', async ({ page }) => {
@@ -44,6 +50,7 @@ test('the practice tab has a button for every practice method', async ({ page })
     'Write from memory',
     'Listen and write',
     'Listen and answer',
+    'Word quiz',
     'Build a sentence',
     'Match pairs',
     'Build a word',
@@ -259,7 +266,7 @@ test('finishing a part marks it done on the lesson and on the home screen', asyn
   await expect(row).toContainText('Best: 0 of 5 first try');
 
   await page.getByRole('button', { name: 'Course' }).click();
-  await expect(page.locator('.lesson-row', { hasText: 'Do you speak Arabic?' })).toContainText('1 of 4 parts done.');
+  await expect(page.locator('.lesson-row', { hasText: 'Do you speak Arabic?' })).toContainText('1 of 6 parts done.');
 });
 
 test('the last part of a lesson leads to the next lesson', async ({ page }) => {

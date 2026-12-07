@@ -16,7 +16,7 @@ Settings and course progress are saved in Edge on this device.
 
 - Two tabs, Course and Practice, styled as tabs on a notebook sheet. Arrow keys move between them.
 - Course lists the modules and lessons with progress, and a card at the top picks up at the first unfinished part.
-- Practice has a button for each practice method: Trace, Copy, Write from memory, Listen and write, Listen and answer, Build a sentence, Match pairs, Build a word, and Free write with Claude. Choose the whole course or one module; each round draws items at random from it (`src/course/drills.ts`), and New round draws again.
+- Practice has a button for each practice method: Trace, Copy, Write from memory, Listen and write, Listen and answer, Word quiz, Build a sentence, Match pairs, Build a word, and Free write with Claude. Choose the whole course or one module; each round draws items at random from it (`src/course/drills.ts`), and New round draws again.
 - Review (`src/course/review.ts`): anything missed on the first try, in a lesson or a drill, comes back for review. It is due right away, then after 1, 3, 7, 14, and 30 days each time you get it right, and leaves the queue after that. Missing it again starts it over. A right answer before the item is due does not move it on. The Review card on the Practice tab shows how many items are due or when the next one is, and a Review now button runs a round of up to ten. The Course tab shows the card too when something is due. The queue is kept in this browser.
 
 **Course** (`src/course/`)
@@ -28,10 +28,24 @@ Settings and course progress are saved in Edge on this device.
 - The conversations, characters, sentences, and exercises are written for Qalam. Nothing is copied from the textbooks, which are the publisher's copyrighted material; the modules follow their sequence so the app lines up with a class that uses them.
 - Each lesson opens with its conversation between a man and a woman. Play it all, or one line at a time, in a man's and a woman's voice. Transliteration and English can be shown or hidden. The new words are listed with their vowelled spelling, and tapping one plays it.
 - Every writing item is a full sentence from the lesson's conversation, such as بخير شكرا or أنا من أمريكا.
-- Four parts per lesson: **Write** (trace, copy, then write from memory), **Drag and drop** (build sentences in both directions, match meanings, build words from letters), **Listen and write** (hear a word and write it, or hear a question and write your answer, with Play and Slow buttons and what was said shown after checking), and **All together** (a mixed round that brings back earlier lessons).
+- Every lesson starts with **New words** (see below), then four parts: **Write** (trace, copy, then write from memory), **Drag and drop** (build sentences in both directions, match meanings, build words from letters), **Listen and write** (hear a word and write it, or hear a question and write your answer, with Play and Slow buttons and what was said shown after checking), and **All together** (a mixed round that brings back earlier lessons).
 - Answers can have more than one correct form: asked how you are, both بخير and الحمد لله count.
 - Finishing a part checks it off on the lesson and on the home screen, with your best first-try count. The summary leads to the next part, then the next lesson.
-- All vocabulary lives in `src/course/vocab.ts` with its vowelled form, transliteration, and meaning, so every Arabic item the course speaks is read correctly. Unit tests check that each vowelled form spells the same word as what is written, and browser tests check that every word the course asks you to write can pass the scorer and that a different course word does not.
+- All vocabulary lives in `src/course/vocab.ts` (and `vocab-*.ts` files spread into it, with no key defined twice) with its vowelled form, transliteration, and meaning, so every Arabic item the course speaks is read correctly. Unit tests check that each vowelled form spells the same word as what is written, and browser tests check that every word the course asks you to write can pass the scorer and that a different course word does not.
+
+**New words** (`src/course/words.ts`)
+
+- Every lesson begins with New words parts, built from the lesson's `words` list, so lesson authors only list the words. A lesson's words are split in order into parts of at most eight (New words 1, New words 2, ...), as even as possible, so a 24-word chapter gets three short parts before Write.
+- Words come two at a time on cards: the word, its vowelled form, the transliteration, and the meaning, spoken as the card opens. When the lesson writes or builds a sentence with the word, the shortest one is shown as an example, with its own speaker button. Cards are not graded and are never sent to review.
+- After each pair come checks on those two words, then a round on every word of the part in a shuffled order, then a match of up to four pairs. Each check is one of three kinds: pick the meaning of an Arabic word, pick the Arabic for a meaning, or pick the word you heard. With no Arabic voice installed, a hearing check asks by meaning instead.
+- Four options, one right. Wrong options come from the same lesson first, then earlier lessons of the module, and are never a look-alike of the answer (same consonants) or a second option with the same meaning. Everything is built the same way every time, so review keys stay stable.
+- Choose with the mouse, the pen, or the keyboard: arrows or 1 to 4 pick, Enter checks, Enter again moves on. A wrong answer shows and speaks the right one, goes to review, and comes back once at the end of the part.
+- The score at the end counts checks only. The Word quiz drill on the Practice tab runs a round of these checks from the whole course or one module.
+
+**Settings**
+
+- Save my progress downloads `qalam-progress-YYYY-MM-DD.json` with your course progress, review queue, and settings. Load progress reads it back, says what it will replace, and asks first. Use it before updating Qalam or moving it to another folder, since Edge keeps progress per file. The Claude API key is never written to the file.
+- The bottom of Settings shows the version and a source fingerprint, for example "Version 0.2.0, source abc1234". The fingerprint is the first seven hex digits of a SHA-256 over `src/` and `package.json`, so the same source always builds the same file.
 
 **Writing pad**
 

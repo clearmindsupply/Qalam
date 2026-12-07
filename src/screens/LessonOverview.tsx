@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { sayNow } from '../audio/speech';
 import { speakAsync, stopSpeaking, useVoices } from '../audio/tts';
-import { findLesson } from '../course';
+import { findLesson, partsOf } from '../course';
 import { useProgress } from '../course/progress';
-import { PARTS } from '../course/types';
 import { entry, written } from '../course/vocab';
 import { Icon, Mixed } from '../exercises/ui';
 
 /**
- * A lesson's start page: the conversation it teaches, the new words, and its four parts.
+ * A lesson's start page: the conversation it teaches, the new words, and its parts (New words
+ * first, then Write, Drag and drop, Listen and write, All together).
  */
 export function LessonOverview({ lessonId, go }: { lessonId: string; go: (route: string) => void }) {
   const found = findLesson(lessonId);
@@ -171,9 +171,9 @@ export function LessonOverview({ lessonId, go }: { lessonId: string; go: (route:
           <h2 id="parts-h">Practice</h2>
         </div>
         <ol className="parts">
-          {PARTS.map((p) => {
+          {partsOf(lesson).map((p) => {
             const r = done[p.id];
-            const n = lesson.parts[p.id].length;
+            const n = lesson.parts[p.id]?.length ?? 0;
             return (
               <li key={p.id}>
                 <button type="button" className={`part-row ${r ? 'is-done' : ''}`} onClick={() => go(`course/${lesson.id}/${p.id}`)}>

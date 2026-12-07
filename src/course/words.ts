@@ -1,0 +1,288 @@
+import { shuffle } from '../core/geom';
+import { arabicSkeleton, normalizeArabic } from '../script/arabicText';
+import type { ChooseExercise, ChooseVariant, Exercise, IntroExercise } from '../exercises/types';
+import { match } from './build';
+import { PARTS, type CourseLesson, type CourseModule, type WordsPartId } from './types';
+import { entry, VOCAB, written } from './vocab';
+
+/**
+ * New words parts, generated from a lesson's `words` list so content authors only list words.
+ *
+ * The words are split in order into groups of at most WORDS_PER_PART (ruling R-08), as even as
+ * possible, and each group becomes one part (words-1, words-2, ...). Within a group the words
+ * are introduced two at a time on intro cards, each pair is followed by a choose check on each
+ * of its words, then a final choose round asks every word of the group again in a shuffled
+ * order, and a match of up to four pairs closes the part.
+ *
+ * Everything here is deterministic: shuffles are seeded from the lesson id, so the same course
+ * always builds the same exercises, and review keys stay stable across reloads.
+ */
+
+/** Ruling R-08: a New words part holds at most this many words. */
+export const WORDS_PER_PART = 8;
+
+export const WORDS_NOTE = 'Meet the new words and hear them, then pick the right meaning, word, or sound.';
+
+const VARIANTS: ChooseVariant[] = ['meaning', 'arabic', 'heard'];
+
+export interface WordsPart {
+  id: WordsPartId;
+  /** "New words" when the lesson has one New words part, else "New words 1", "New words 2", ... */
+  label: string;
+  /** Vocabulary keys this part introduces, in lesson order */
+  words: string[];
+  exercises: Exercise[];
+}
+
+export const wordsPartId = (i: number) => `words-${i}` as WordsPartId;
+export const isWordsPartId = (p: string): p is WordsPartId => /^words-[1-9]\d*$/.test(p);
+export const wordsPartLabel = (i: number, count: number) => (count === 1 ? 'New words' : `New words ${i}`);
+
+// ---------- deterministic randomness ----------
+
+/** FNV-1a, 32 bit. */
+function hash(s: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h >>> 0;
+}
+
+/** A small seeded generator (mulberry32), so a seed string always gives the same sequence. */
+export function seeded(seed: string): () => number {
+  let a = hash(seed);
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// ---------- text helpers (the rules live with the Arabic script config, src/script) ----------
+
+const PUNCT = /[.,!?;:،؛؟"“”«»()]/g;
+
+/** Compare by letters: see ScriptConfig.normalize. */
+export const normalize = (s: string) => normalizeArabic(s);
+
+const tokens = (s: string) => normalize(s.replace(PUNCT, ' ')).split(/\s+/).filter(Boolean);
+
+/** Consonant frame of a vocabulary key: see ScriptConfig.skeleton. */
+export const skeleton = (key: string) => arabicSkeleton(tokens(written(key)).join(' '));
+
+// ---------- the words of a lesson ----------
+
+/** The lesson's words that get New words parts, in order, once each. Letters modules keep only real VOCAB entries. */
+export function lessonWords(lesson: CourseLesson, module: Pick<CourseModule, 'focus'>): string[] {
+  const seen = new Set<string>();
+  return lesson.words.filter((k) => {
+    if (seen.has(k)) return false;
+    seen.add(k);
+    if (module.focus === 'letters') return k in VOCAB;
+    entry(k); // a conversation lesson naming a word that is not in VOCAB is a content error: fail loudly
+    return true;
+  });
+}
+
+/** Split in order into the fewest groups of at most `size`, as even as possible (9 words: 5 and 4). */
+export function groupWords(words: string[], size = WORDS_PER_PART): string[][] {
+  if (!words.length) return [];
+  const n = Math.ceil(words.length / size);
+  const base = Math.floor(words.length / n);
+  const extra = words.length % n;
+  const groups: string[][] = [];
+  let at = 0;
+  for (let i = 0; i < n; i++) {
+    const len = base + (i < extra ? 1 : 0);
+    groups.push(words.slice(at, at + len));
+    at += len;
+  }
+  return groups;
+}
+
+// ---------- example sentences ----------
+
+interface Sentence {
+  ar: string;
+  say?: string;
+  en: string;
+}
+
+/** Sentences the lesson's own parts write or build, with their English. */
+function sentencesOf(lesson: CourseLesson): Sentence[] {
+  const out: Sentence[] = [];
+  for (const p of PARTS)
+    for (const ex of lesson.parts[p.id] ?? []) {
+      if (ex.kind === 'write' && ex.en) out.push({ ar: ex.text, say: ex.say, en: ex.en });
+      if (ex.kind === 'wordbank' && ex.answerLang === 'ar' && ex.promptLang === 'en' && ex.answers[0])
+        out.push({ ar: ex.answers[0].join(' '), say: ex.answerSay, en: ex.prompt });
+    }
+  return out;
+}
+
+const VOWELLED_WORD = (s: string) =>
+  s
+    .replace(PUNCT, ' ')
+    .replace(/\u0640/g, '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .join(' ');
+
+/**
+ * The shortest sentence of the lesson that uses the word, or undefined. Text is compared by
+ * letters (see normalize). A key with a sense marker ("كيف حالك|f") is written like another
+ * word, so its sentence must also carry its exact vowelled form.
+ */
+export function exampleFor(key: string, sentences: Sentence[]): IntroExercise['example'] {
+  const word = tokens(written(key));
+  const needle = ` ${word.join(' ')} `;
+  const marked = key.includes('|');
+  let best: { s: Sentence; n: number } | undefined;
+  for (const s of sentences) {
+    const t = tokens(s.ar);
+    if (t.length <= word.length) continue;
+    if (!` ${t.join(' ')} `.includes(needle)) continue;
+    if (marked && !(s.say && ` ${VOWELLED_WORD(s.say)} `.includes(` ${VOWELLED_WORD(entry(key).voc)} `))) continue;
+    const n = t.length * 1000 + s.ar.length;
+    if (!best || n < best.n) best = { s, n };
+  }
+  if (!best) return undefined;
+  const { ar, say, en } = best.s;
+  return say ? { ar, say, en } : { ar, en };
+}
+
+// ---------- exercises ----------
+
+export function introOf(key: string, example?: IntroExercise['example']): IntroExercise {
+  const e = entry(key);
+  const ex: IntroExercise = { kind: 'intro', word: written(key), say: e.voc, tr: e.tr, en: e.en };
+  if (example) ex.example = example;
+  return ex;
+}
+
+/**
+ * Three wrong options for a word: the lesson's own words first, then earlier lessons in the
+ * module, then later ones, then the rest of the vocabulary. Never the answer, never a word with
+ * the same consonant skeleton as the answer or another option, and never a meaning already on
+ * offer (so no question has two right answers). Shuffled within each tier from the seed.
+ */
+export function distractors(key: string, tiers: string[][], seed: string): string[] {
+  const rand = seeded(seed);
+  const picked: string[] = [];
+  const skeletons = new Set([skeleton(key)]);
+  const meanings = new Set([entry(key).en]);
+  for (const tier of tiers) {
+    for (const c of shuffle(tier, rand)) {
+      if (picked.length === 3) return picked;
+      if (c === key || picked.includes(c) || !(c in VOCAB)) continue;
+      const sk = skeleton(c);
+      if (!sk || skeletons.has(sk)) continue;
+      if (meanings.has(VOCAB[c].en)) continue;
+      picked.push(c);
+      skeletons.add(sk);
+      meanings.add(VOCAB[c].en);
+    }
+    if (picked.length === 3) return picked;
+  }
+  if (picked.length < 3) throw new Error(`Not enough distractors for ${key}`);
+  return picked;
+}
+
+export function chooseOf(key: string, variant: ChooseVariant, tiers: string[][], seed: string): ChooseExercise {
+  const e = entry(key);
+  const keys = shuffle([key, ...distractors(key, tiers, seed)], seeded(`${seed}|order`));
+  const arabic = (k: string) => ({ text: entry(k).voc, say: entry(k).voc });
+  switch (variant) {
+    case 'meaning':
+      return {
+        kind: 'choose',
+        variant,
+        prompt: 'What does this word mean?',
+        ask: e.voc,
+        options: keys.map((k) => ({ text: entry(k).en })),
+        answer: e.en,
+        en: e.en,
+      };
+    case 'arabic':
+      return {
+        kind: 'choose',
+        variant,
+        prompt: `Which word means '${e.en}'?`,
+        ask: e.en,
+        options: keys.map(arabic),
+        answer: e.voc,
+        en: e.en,
+      };
+    case 'heard':
+      return {
+        kind: 'choose',
+        variant,
+        prompt: 'Which word did you hear?',
+        ask: e.voc,
+        options: keys.map(arabic),
+        answer: e.voc,
+        en: e.en,
+      };
+  }
+}
+
+/** Where distractors come from for a lesson: its own words, earlier lessons, later lessons, all vocabulary. */
+function distractorTiers(lesson: CourseLesson, module: CourseModule): string[][] {
+  const i = module.lessons.findIndex((l) => l.id === lesson.id);
+  const words = (ls: CourseLesson[]) => [...new Set(ls.flatMap((l) => lessonWords(l, module)))];
+  const own = lessonWords(lesson, module);
+  const earlier = words(module.lessons.slice(0, Math.max(0, i))).filter((k) => !own.includes(k));
+  const later = words(module.lessons.slice(i + 1)).filter((k) => !own.includes(k) && !earlier.includes(k));
+  const rest = Object.keys(VOCAB).filter((k) => !own.includes(k) && !earlier.includes(k) && !later.includes(k));
+  return [own, earlier, later, rest];
+}
+
+/** Up to four pairs from the group, with distinct Arabic and distinct English; none if fewer than two fit. */
+function closingMatch(order: string[]): Exercise | null {
+  const keys: string[] = [];
+  for (const k of order) {
+    if (keys.length === 4) break;
+    if (keys.some((x) => written(x) === written(k) || entry(x).en === entry(k).en)) continue;
+    keys.push(k);
+  }
+  return keys.length >= 2 ? match(keys) : null;
+}
+
+/** The New words parts of one lesson. `module` is the module the lesson belongs to. */
+export function wordsParts(lesson: CourseLesson, module: CourseModule): WordsPart[] {
+  const groups = groupWords(lessonWords(lesson, module));
+  const sentences = sentencesOf(lesson);
+  const tiers = distractorTiers(lesson, module);
+  return groups.map((group, gi) => {
+    const id = wordsPartId(gi + 1);
+    const seed = (what: string) => `${lesson.id}|${id}|${what}`;
+    const exercises: Exercise[] = [];
+    const first = new Map<string, number>();
+    let v = 0;
+    for (let i = 0; i < group.length; i += 2) {
+      const pair = group.slice(i, i + 2);
+      for (const k of pair) exercises.push(introOf(k, exampleFor(k, sentences)));
+      for (const k of pair) {
+        first.set(k, v % 3);
+        exercises.push(chooseOf(k, VARIANTS[v % 3], tiers, seed(`${k}|1`)));
+        v++;
+      }
+    }
+    // The final round asks each word again with a different variant from its first check.
+    let order = shuffle(group, seeded(seed('final')));
+    if (order.length > 1 && order[0] === group.at(-1)) order = [...order.slice(1), order[0]];
+    order.forEach((k, j) => exercises.push(chooseOf(k, VARIANTS[(first.get(k)! + 1 + (j % 2)) % 3], tiers, seed(`${k}|2`))));
+    const m = closingMatch(order);
+    if (m) exercises.push(m);
+    return { id, label: wordsPartLabel(gi + 1, groups.length), words: group, exercises };
+  });
+}
+
+/** The lesson with its New words parts added (they come first in partsOf). */
+export function withWords(lesson: CourseLesson, module: CourseModule): CourseLesson {
+  const generated = Object.fromEntries(wordsParts(lesson, module).map((p) => [p.id, p.exercises]));
+  return { ...lesson, parts: { ...generated, ...lesson.parts } };
+}

@@ -1,9 +1,9 @@
 import { useRef, type KeyboardEvent } from 'react';
-import { ALL_LESSONS, MODULES } from '../course';
+import { ALL_LESSONS, MODULES, partsOf } from '../course';
 import { DRILLS, drillPool, type Drill } from '../course/drills';
 import { partsDone, useProgress, type Progress } from '../course/progress';
 import { dueKeys, nextDue, useReview, whenFrom } from '../course/review';
-import { PARTS, type PartId } from '../course/types';
+import type { PartId } from '../course/types';
 import { Icon, Mixed } from '../exercises/ui';
 
 export type HomeTab = 'course' | 'practice';
@@ -16,7 +16,7 @@ const TABS: { id: HomeTab; label: string; ar: string; route: string }[] = [
 /** The first part not yet finished, in course order. */
 function nextUp(progress: Progress): { lessonId: string; title: string; part: PartId; partLabel: string } | null {
   for (const l of ALL_LESSONS) {
-    const p = PARTS.find((x) => !progress[l.id]?.[x.id]);
+    const p = partsOf(l).find((x) => !progress[l.id]?.[x.id]);
     if (p) return { lessonId: l.id, title: l.title, part: p.id, partLabel: p.label };
   }
   return null;
@@ -115,12 +115,14 @@ function CourseTab({ go }: { go: (route: string) => void }) {
           </div>
           <ul className="set-list">
             {m.lessons.map((l) => {
-              const n = partsDone(progress, l.id);
+              const ids = partsOf(l).map((p) => p.id);
+              const n = partsDone(progress, l.id, ids);
+              const all = n === ids.length;
               return (
                 <li key={l.id}>
                   <button type="button" className="set-row lesson-row" onClick={() => go(`course/${l.id}`)}>
-                    <span className={`lesson-num ${n === PARTS.length ? 'is-done' : ''}`} aria-hidden="true">
-                      {n === PARTS.length ? Icon.check() : l.number}
+                    <span className={`lesson-num ${all ? 'is-done' : ''}`} aria-hidden="true">
+                      {all ? Icon.check() : l.number}
                     </span>
                     <span className="set-text">
                       <span className="set-title">
@@ -128,8 +130,8 @@ function CourseTab({ go }: { go: (route: string) => void }) {
                       </span>
                       <span className="set-note">
                         {l.goal}{' '}
-                        <span className={`lesson-progress ${n === PARTS.length ? 'is-done' : ''}`}>
-                          {n === PARTS.length ? 'All four parts done.' : n ? `${n} of ${PARTS.length} parts done.` : ''}
+                        <span className={`lesson-progress ${all ? 'is-done' : ''}`}>
+                          {all ? `All ${ids.length} parts done.` : n ? `${n} of ${ids.length} parts done.` : ''}
                         </span>
                       </span>
                     </span>

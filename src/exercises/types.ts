@@ -56,7 +56,43 @@ export interface BuildExercise {
   extra: string[];
 }
 
-export type Exercise = WriteExercise | WordBankExercise | MatchExercise | BuildExercise;
+/**
+ * A new word, introduced before it is checked: written form, vowelled form, transliteration,
+ * meaning, and an example sentence when the lesson has one. Not graded: Next moves on, and
+ * the Runner leaves it out of first-try counts, totals, retries, and review.
+ */
+export interface IntroExercise {
+  kind: 'intro';
+  /** The word as written (no vowel marks) */
+  word: string;
+  /** Vowelled form, shown under the word and spoken */
+  say?: string;
+  tr: string;
+  en: string;
+  /** A sentence from the same lesson that uses the word */
+  example?: { ar: string; say?: string; en: string };
+}
+
+/** meaning: see the Arabic, pick the English. arabic: see the English, pick the Arabic. heard: hear it, pick the Arabic. */
+export type ChooseVariant = 'meaning' | 'arabic' | 'heard';
+
+/** Pick the one right option out of four. Graded through the CheckBar and recorded to review. */
+export interface ChooseExercise {
+  kind: 'choose';
+  variant: ChooseVariant;
+  /** The question, shown as the heading */
+  prompt: string;
+  /** What is asked about: the vowelled Arabic word (meaning), its English meaning (arabic), or the vowelled text played (heard) */
+  ask: string;
+  /** Four options, one of them right, in the order shown. Arabic options are vowelled, with `say` for speech. */
+  options: { text: string; say?: string }[];
+  /** The text of the right option */
+  answer: string;
+  /** The meaning of the word being checked, for the feedback line and for hearing items when no Arabic voice is installed */
+  en?: string;
+}
+
+export type Exercise = WriteExercise | WordBankExercise | MatchExercise | BuildExercise | IntroExercise | ChooseExercise;
 
 export interface ExerciseSet {
   id: string;

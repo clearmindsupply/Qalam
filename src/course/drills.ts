@@ -1,5 +1,5 @@
 import { shuffle } from '../core/geom';
-import type { Exercise, ExerciseSet, WriteExercise } from '../exercises/types';
+import type { ChooseExercise, Exercise, ExerciseSet, WriteExercise } from '../exercises/types';
 import { MODULES } from '.';
 
 /**
@@ -8,7 +8,7 @@ import { MODULES } from '.';
  * practices; the drag-and-drop and answer drills reuse the course's own items.
  */
 
-export type DrillId = 'trace' | 'copy' | 'recall' | 'dictation' | 'respond' | 'wordbank' | 'match' | 'build';
+export type DrillId = 'trace' | 'copy' | 'recall' | 'dictation' | 'respond' | 'words' | 'wordbank' | 'match' | 'build';
 
 export interface Drill {
   id: DrillId;
@@ -41,6 +41,14 @@ export const DRILLS: Drill[] = [
     size: 8,
   },
   { id: 'respond', label: 'Listen and answer', glyph: 'جواب', note: 'Hear a question and write your answer.', group: 'Listening', size: 6 },
+  {
+    id: 'words',
+    label: 'Word quiz',
+    glyph: 'كلمات',
+    note: 'Pick the meaning of a word, the word for a meaning, or the word you heard.',
+    group: 'Listening',
+    size: 10,
+  },
   {
     id: 'wordbank',
     label: 'Build a sentence',
@@ -103,6 +111,14 @@ function asMode(ex: WriteExercise, id: 'trace' | 'copy' | 'recall' | 'dictation'
   }
 }
 
+/** The New words checks of the scope's lessons, once each. */
+function wordChecks(scope: DrillScope): ChooseExercise[] {
+  const seen = new Map<string, ChooseExercise>();
+  for (const ex of exercisesIn(scope))
+    if (ex.kind === 'choose' && !seen.has(`${ex.variant}|${ex.answer}`)) seen.set(`${ex.variant}|${ex.answer}`, ex);
+  return [...seen.values()];
+}
+
 /** Everything a drill can draw from in this scope. */
 export function drillPool(id: DrillId, scope: DrillScope): Exercise[] {
   switch (id) {
@@ -116,6 +132,8 @@ export function drillPool(id: DrillId, scope: DrillScope): Exercise[] {
         .map((ex) => asMode(ex, 'dictation'));
     case 'respond':
       return exercisesIn(scope).filter((ex) => ex.kind === 'write' && ex.title === 'Listen and answer');
+    case 'words':
+      return wordChecks(scope);
     case 'wordbank':
     case 'match':
     case 'build':
