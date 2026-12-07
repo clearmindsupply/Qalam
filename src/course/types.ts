@@ -7,13 +7,18 @@ export type FixedPartId = 'written' | 'drag' | 'listen' | 'together';
 /** New words parts, generated from a lesson's `words`: words-1, words-2, ... (at most 6 words each, R-33). */
 export type WordsPartId = `words-${number}`;
 
-export type PartId = WordsPartId | FixedPartId;
+/** Write about it, generated for every conversation lesson from its goal and sentences (see compose.ts). */
+export type ComposePartId = 'compose';
 
-export const PARTS: { id: FixedPartId; label: string; note: string }[] = [
+export type PartId = WordsPartId | FixedPartId | ComposePartId;
+
+/** The parts after New words, in order. Write about it closes conversation lessons only. */
+export const PARTS: { id: FixedPartId | ComposePartId; label: string; note: string }[] = [
   { id: 'written', label: 'Write', note: 'Trace, copy, and write the new words from memory.' },
   { id: 'drag', label: 'Drag and drop', note: 'Build sentences, match meanings, and assemble words.' },
   { id: 'listen', label: 'Listen and write', note: 'Hear Arabic, then write what you heard or your answer.' },
   { id: 'together', label: 'All together', note: 'A mixed round with earlier lessons, the way a conversation mixes it all.' },
+  { id: 'compose', label: 'Write about it', note: "Write 3 or 4 sentences of your own on the lesson's topic." },
 ];
 
 export interface DialogueLine {
@@ -37,8 +42,12 @@ export interface CourseLesson {
   words: string[];
   /** Letters (or numerals) this lesson introduces, for the alphabet module */
   letters?: string[];
-  /** The authored parts. New words parts are added when MODULES are assembled (see words.ts). */
-  parts: Record<FixedPartId, Exercise[]> & Record<WordsPartId, Exercise[]>;
+  /**
+   * The authored parts. New words parts and Write about it are added when MODULES are assembled
+   * (see words.ts and compose.ts). Like the New words ids, `compose` is typed as a pattern, so a
+   * lesson file need not list it; letters lessons never have it.
+   */
+  parts: Record<FixedPartId, Exercise[]> & Record<WordsPartId, Exercise[]> & Record<`${ComposePartId}${string}`, Exercise[]>;
 }
 
 /** What one lesson of a module is called, after the book it follows. */

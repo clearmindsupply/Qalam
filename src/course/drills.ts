@@ -1,6 +1,8 @@
 import { shuffle } from '../core/geom';
 import type { ChooseExercise, Exercise, ExerciseSet, WriteExercise } from '../exercises/types';
-import { MODULES } from '.';
+import { MODULES, partsOf } from '.';
+import { loadProgress, type Progress } from './progress';
+import type { CourseLesson } from './types';
 
 /**
  * Practice drills: one kind of exercise at a time, drawn from the course. Writing drills
@@ -70,24 +72,57 @@ export const DRILLS: Drill[] = [
 
 export const findDrill = (id: string) => DRILLS.find((d) => d.id === id);
 
-/** 'all' or a module id */
+/**
+ * What a drill draws from: 'all' (the whole course), 'studied' (every lesson with a finished
+ * part), a module id, or a lesson id.
+ */
 export type DrillScope = string;
 
-function exercisesIn(scope: DrillScope): Exercise[] {
-  const modules = scope === 'all' ? MODULES : MODULES.filter((m) => m.id === scope);
-  return modules.flatMap((m) => m.lessons.flatMap((l) => Object.values(l.parts).flat()));
+/** Lessons with at least one finished part, in course order. */
+export function studiedLessons(progress: Progress): CourseLesson[] {
+  return MODULES.flatMap((m) => m.lessons).filter((l) => {
+    const ids = partsOf(l).map((p) => p.id as string);
+    return Object.keys(progress[l.id] ?? {}).some((k) => ids.includes(k));
+  });
 }
 
-/** Every distinct thing the course asks to be written, once each. */
-function writables(scope: DrillScope): WriteExercise[] {
+/** The scope Practice opens on: what the learner has studied once they have progress, else the whole course. */
+export const defaultScope = (progress: Progress): DrillScope => (studiedLessons(progress).length ? 'studied' : 'all');
+
+/** Whether a scope names something that exists ('studied' only once there is progress). */
+export function isScope(scope: string, progress: Progress = loadProgress()): boolean {
+  if (scope === 'all') return true;
+  if (scope === 'studied') return studiedLessons(progress).length > 0;
+  return MODULES.some((m) => m.id === scope || m.lessons.some((l) => l.id === scope));
+}
+
+/** The lessons a scope covers. 'studied' reads saved progress unless progress is given. */
+export function scopeLessons(scope: DrillScope, progress?: Progress): CourseLesson[] {
+  if (scope === 'all') return MODULES.flatMap((m) => m.lessons);
+  if (scope === 'studied') return studiedLessons(progress ?? loadProgress());
+  const module = MODULES.find((m) => m.id === scope);
+  if (module) return module.lessons;
+  return MODULES.flatMap((m) => m.lessons).filter((l) => l.id === scope);
+}
+
+function exercisesIn(scope: DrillScope, progress?: Progress): Exercise[] {
+  return scopeLessons(scope, progress).flatMap((l) => Object.values(l.parts).flat());
+}
+
+/** Every distinct thing these lessons ask to be written, once each. */
+export function writablesOf(lessons: CourseLesson[]): WriteExercise[] {
   const seen = new Map<string, WriteExercise>();
-  for (const ex of exercisesIn(scope)) if (ex.kind === 'write' && ex.en && !seen.has(ex.text)) seen.set(ex.text, ex);
+  for (const l of lessons)
+    for (const ex of Object.values(l.parts).flat()) if (ex.kind === 'write' && ex.en && !seen.has(ex.text)) seen.set(ex.text, ex);
   return [...seen.values()];
 }
 
+const writables = (scope: DrillScope, progress?: Progress) => writablesOf(scopeLessons(scope, progress));
+
 const isLetter = (text: string) => [...text].length === 1;
 
-function asMode(ex: WriteExercise, id: 'trace' | 'copy' | 'recall' | 'dictation'): WriteExercise {
+/** A writing item of the course, asked in another mode: traced, copied, written from memory, or from dictation. */
+export function asMode(ex: WriteExercise, id: 'trace' | 'copy' | 'recall' | 'dictation'): WriteExercise {
   const base = { kind: 'write' as const, text: ex.text, say: ex.say, en: ex.en };
   const what = isLetter(ex.text) ? ex.en : `“${ex.en}”`;
   // No second full stop after a meaning that already ends in one.
@@ -115,40 +150,40 @@ function asMode(ex: WriteExercise, id: 'trace' | 'copy' | 'recall' | 'dictation'
  * The New words checks of the scope's lessons, once per word and kind of question: by VOCAB key,
  * the same name review uses, so two words with one meaning (فطور, الفطور) are both in the pool.
  */
-function wordChecks(scope: DrillScope): ChooseExercise[] {
+function wordChecks(scope: DrillScope, progress?: Progress): ChooseExercise[] {
   const seen = new Map<string, ChooseExercise>();
-  for (const ex of exercisesIn(scope))
+  for (const ex of exercisesIn(scope, progress))
     if (ex.kind === 'choose' && !seen.has(`${ex.variant}|${ex.key}`)) seen.set(`${ex.variant}|${ex.key}`, ex);
   return [...seen.values()];
 }
 
-/** Everything a drill can draw from in this scope. */
-export function drillPool(id: DrillId, scope: DrillScope): Exercise[] {
+/** Everything a drill can draw from in this scope. 'studied' reads saved progress unless progress is given. */
+export function drillPool(id: DrillId, scope: DrillScope, progress?: Progress): Exercise[] {
   switch (id) {
     case 'trace':
     case 'copy':
     case 'recall':
-      return writables(scope).map((ex) => asMode(ex, id));
+      return writables(scope, progress).map((ex) => asMode(ex, id));
     case 'dictation':
-      return writables(scope)
+      return writables(scope, progress)
         .filter((ex) => ex.say)
         .map((ex) => asMode(ex, 'dictation'));
     case 'respond':
-      return exercisesIn(scope).filter((ex) => ex.kind === 'write' && ex.title === 'Listen and answer');
+      return exercisesIn(scope, progress).filter((ex) => ex.kind === 'write' && ex.title === 'Listen and answer');
     case 'words':
-      return wordChecks(scope);
+      return wordChecks(scope, progress);
     case 'wordbank':
     case 'match':
     case 'build':
-      return exercisesIn(scope).filter((ex) => ex.kind === id);
+      return exercisesIn(scope, progress).filter((ex) => ex.kind === id);
   }
 }
 
 /** A fresh round of one drill: a random handful from the pool. */
-export function drillSet(id: DrillId, scope: DrillScope, rand: () => number = Math.random): ExerciseSet | null {
+export function drillSet(id: DrillId, scope: DrillScope, rand: () => number = Math.random, progress?: Progress): ExerciseSet | null {
   const drill = findDrill(id);
   if (!drill) return null;
-  const pool = drillPool(id, scope);
+  const pool = drillPool(id, scope, progress);
   if (!pool.length) return null;
   const picked = shuffle(pool, rand).slice(0, drill.size);
   return { id: `drill-${id}-${scope}`, title: drill.label, exercises: picked };

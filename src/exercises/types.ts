@@ -97,7 +97,21 @@ export interface ChooseExercise {
   en?: string;
 }
 
-export type Exercise = WriteExercise | WordBankExercise | MatchExercise | BuildExercise | IntroExercise | ChooseExercise;
+/**
+ * Connected writing: 3 or 4 sentences of the learner's own on the lesson's topic, written on the
+ * ruled free-write page (Write about it). The pad does not score it: Claude reads it when a key is
+ * set, and the learner compares it with the lesson's model sentences and marks each one. It runs
+ * on its own screen, never in the Runner, and is never graded or sent to review.
+ */
+export interface ComposeExercise {
+  kind: 'compose';
+  /** The instruction, from the lesson's goal: "Write 3 or 4 sentences in Arabic: ..." */
+  prompt: string;
+  /** What to write about. `cue` is the instruction ("Say you live in Chicago."); the rest is the lesson's own sentence, the model. */
+  cues: { cue: string; ar: string; say?: string; en: string }[];
+}
+
+export type Exercise = WriteExercise | WordBankExercise | MatchExercise | BuildExercise | IntroExercise | ChooseExercise | ComposeExercise;
 
 export interface ExerciseSet {
   id: string;

@@ -4,7 +4,10 @@ import { splitWords } from '../writing/sentence';
 import type { Exercise } from '../exercises/types';
 import { ALL_LESSONS, findLesson, MODULES, nextAfter, partSet, partsOf } from '.';
 import type { CourseLesson } from './types';
-import { PARTS } from './types';
+import { PARTS as ALL_PARTS } from './types';
+
+/** The parts lesson authors write; Write about it is generated (compose.test.ts covers it). */
+const PARTS = ALL_PARTS.filter((p) => p.id !== 'compose') as { id: 'written' | 'drag' | 'listen' | 'together' }[];
 import { VOCAB, written } from './vocab';
 
 const HARAKAT = /[ً-ْٰ]/g;
@@ -40,6 +43,8 @@ function arabicStrings(ex: Exercise): { text: string; say?: string }[] {
         ...(ex.variant === 'arabic' ? [] : [{ text: ex.ask, say: ex.ask }]),
         ...(ex.variant === 'meaning' ? [] : ex.options.map((o) => ({ text: o.text, say: o.say }))),
       ];
+    case 'compose':
+      return ex.cues.map((c) => ({ text: c.ar, say: c.say }));
   }
 }
 
@@ -85,7 +90,7 @@ describe('course lessons', () => {
     }
   });
 
-  it('every Arabic item can be spoken from a vowelled form, New words parts included', () => {
+  it('every Arabic item can be spoken from a vowelled form, New words parts and Write about it included', () => {
     for (const l of ALL_LESSONS) {
       for (const p of partsOf(l)) {
         for (const ex of l.parts[p.id]) {
@@ -187,16 +192,18 @@ describe('course lessons', () => {
     expect(findLesson('m1-l1')?.lesson.title).toBe('Greetings');
     expect(findLesson('nope')).toBeUndefined();
     expect(nextAfter('m1-l1', 'written')).toEqual({ lessonId: 'm1-l1', part: 'drag' });
-    expect(nextAfter('m1-l1', 'together')).toEqual({ lessonId: 'm1-l2', part: 'words-1' });
+    // A conversation lesson ends with Write about it; a letters unit ends with All together.
+    expect(nextAfter('m1-l1', 'together')).toEqual({ lessonId: 'm1-l1', part: 'compose' });
+    expect(nextAfter('m1-l1', 'compose')).toEqual({ lessonId: 'm1-l2', part: 'words-1' });
     expect(nextAfter('ab-u10', 'together')).toEqual({ lessonId: 'm1-l1', part: 'words-1' });
-    expect(nextAfter('m1-l5', 'together')).toEqual({ lessonId: 'ak1-c1', part: 'words-1' });
+    expect(nextAfter('m1-l5', 'compose')).toEqual({ lessonId: 'ak1-c1', part: 'words-1' });
     // New words parts come first, then Write, however many New words parts the lesson has.
     const c1 = partsOf(findLesson('ak1-c1')!.lesson).map((p) => p.id);
     const k = c1.filter((id) => id.startsWith('words-')).length;
     expect(k, 'ak1-c1 has several New words parts').toBeGreaterThan(1);
     expect(c1.slice(0, k + 1)).toEqual([...Array.from({ length: k }, (_, i) => `words-${i + 1}`), 'written']);
     c1.slice(0, -1).forEach((id, i) => expect(nextAfter('ak1-c1', id), id).toEqual({ lessonId: 'ak1-c1', part: c1[i + 1] }));
-    expect(nextAfter(ALL_LESSONS.at(-1)!.id, 'together')).toBeNull();
+    expect(nextAfter(ALL_LESSONS.at(-1)!.id, 'compose')).toBeNull();
     expect(partSet(findLesson('m1-l1')!.lesson, 'listen').title).toBe('Greetings: Listen and write');
     expect(partSet(findLesson('m1-l1')!.lesson, 'words-1').title).toBe('Greetings: New words 1');
     expect(partSet(findLesson('m1-l5')!.lesson, 'words-1').title).toBe("What's this?: New words");

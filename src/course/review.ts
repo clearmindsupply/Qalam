@@ -46,6 +46,9 @@ export function itemKey(ex: Exercise): string {
     case 'intro':
       // Never recorded (intro cards are not answers); named only so every kind has a key.
       return `intro|${ex.word}`;
+    case 'compose':
+      // Never recorded either: Write about it is marked by the learner, not graded.
+      return `compose|${ex.prompt}`;
   }
 }
 
@@ -81,7 +84,7 @@ export function nextEntry(prev: ReviewEntry | undefined, ok: boolean, now: numbe
   return { step: prev.step + 1, due: now + STEPS[prev.step - 1] * DAY, misses: prev.misses };
 }
 
-/** Record a first-try answer. Intro cards are never recorded. */
+/** Record a first-try answer. Intro cards and Write about it are never recorded. */
 export function recordResult(ex: Exercise, ok: boolean, now = Date.now()) {
   if (!isGraded(ex)) return;
   const state = loadReview();

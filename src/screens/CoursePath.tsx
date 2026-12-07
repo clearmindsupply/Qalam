@@ -57,6 +57,15 @@ const PathIcon = {
       </>,
     ),
   star: () => svg(<polygon points="12 3 14.8 9 21.3 9.8 16.5 14.2 17.8 20.7 12 17.4 6.2 20.7 7.5 14.2 2.7 9.8 9.2 9" />),
+  /** A written page: Write about it. */
+  page: () =>
+    svg(
+      <>
+        <path d="M6 3h9l4 4v14H6z" />
+        <path d="M15 3v4h4" />
+        <path d="M9 11h7M9 14.5h7M9 18h4" />
+      </>,
+    ),
   chevron: () => svg(<path d="M9 6l6 6-6 6" />),
 };
 
@@ -69,7 +78,9 @@ const iconFor = (kind: NodeIcon) =>
         ? PathIcon.grip()
         : kind === 'speaker'
           ? Icon.speaker()
-          : PathIcon.star();
+          : kind === 'page'
+            ? PathIcon.page()
+            : PathIcon.star();
 
 const scrollBehavior = (): ScrollBehavior => (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
 

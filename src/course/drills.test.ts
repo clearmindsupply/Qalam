@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MODULES } from '.';
-import { DRILLS, drillPool, drillSet } from './drills';
+import { defaultScope, DRILLS, drillPool, drillSet, isScope, scopeLessons, studiedLessons } from './drills';
+import { PROGRESS_KEY } from './progress';
 
 describe('practice drills', () => {
   it('every drill has material in the whole course and in each module that teaches it', () => {
@@ -41,5 +42,54 @@ describe('practice drills', () => {
     expect(set.exercises).toHaveLength(DRILLS.find((d) => d.id === 'copy')!.size);
     expect(set.title).toBe('Copy');
     expect(drillSet('respond', 'nope')).toBeNull();
+  });
+});
+
+describe('practice scopes', () => {
+  const done = { best: 1, total: 1, at: '2026-12-01T00:00:00.000Z' };
+  const progress = { 'm1-l2': { written: done }, 'ak1-c3': { 'words-1': done }, 'no-such-lesson': { written: done } };
+
+  it('"What I have studied" is every lesson with a finished part, and the default once there is progress', () => {
+    expect(studiedLessons(progress).map((l) => l.id)).toEqual(['m1-l2', 'ak1-c3']);
+    expect(studiedLessons({ 'm1-l2': { 'words-9': done } } as never)).toEqual([]);
+    expect(defaultScope(progress)).toBe('studied');
+    expect(defaultScope({})).toBe('all');
+    expect(isScope('studied', progress)).toBe(true);
+    expect(isScope('studied', {})).toBe(false);
+  });
+
+  it('draws only from the studied lessons', () => {
+    const studied = drillPool('copy', 'studied', progress).map((ex) => (ex.kind === 'write' ? ex.text : ''));
+    const own = [...drillPool('copy', 'm1-l2'), ...drillPool('copy', 'ak1-c3')].map((ex) => (ex.kind === 'write' ? ex.text : ''));
+    expect(studied.length).toBeGreaterThan(0);
+    expect(new Set(studied)).toEqual(new Set(own));
+    expect(drillPool('words', 'studied', progress).length).toBeGreaterThan(0);
+  });
+
+  it('reads saved progress when none is given', () => {
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+    expect(scopeLessons('studied').map((l) => l.id)).toEqual(['m1-l2', 'ak1-c3']);
+    localStorage.clear();
+    expect(scopeLessons('studied')).toEqual([]);
+  });
+
+  it('a lesson scope draws from that lesson only, a part of its module', () => {
+    for (const m of MODULES)
+      for (const l of m.lessons) {
+        expect(isScope(l.id), l.id).toBe(true);
+        expect(scopeLessons(l.id), l.id).toEqual([l]);
+        const lesson = drillPool('copy', l.id).map((ex) => (ex.kind === 'write' ? ex.text : ''));
+        const module = new Set(drillPool('copy', m.id).map((ex) => (ex.kind === 'write' ? ex.text : '')));
+        expect(lesson.length, l.id).toBeGreaterThan(0);
+        for (const t of lesson) expect(module.has(t), `${l.id} ${t}`).toBe(true);
+      }
+    expect(drillPool('copy', 'm1-l1').map((ex) => (ex.kind === 'write' ? ex.text : ''))).not.toContain('أسكن في شيكاغو');
+  });
+
+  it('keeps the whole course and module scopes, and rejects unknown ones', () => {
+    expect(isScope('all')).toBe(true);
+    for (const m of MODULES) expect(isScope(m.id), m.id).toBe(true);
+    expect(isScope('nope')).toBe(false);
+    expect(scopeLessons('all')).toHaveLength(MODULES.reduce((n, m) => n + m.lessons.length, 0));
   });
 });

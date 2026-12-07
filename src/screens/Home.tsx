@@ -1,9 +1,12 @@
-import { useRef, type KeyboardEvent } from 'react';
+import { useMemo, useRef, type KeyboardEvent } from 'react';
 import { MODULES } from '../course';
-import { DRILLS, drillPool, type Drill } from '../course/drills';
+import { defaultScope, DRILLS, drillPool, isScope, studiedLessons, type Drill } from '../course/drills';
+import { useProgress } from '../course/progress';
 import { dueKeys, nextDue, useReview, whenFrom } from '../course/review';
+import { todaySet, todayText } from '../course/today';
 import { Icon } from '../exercises/ui';
 import { CoursePath } from './CoursePath';
+import { unitName } from './path';
 
 export type HomeTab = 'course' | 'practice';
 
@@ -12,7 +15,8 @@ const TABS: { id: HomeTab; label: string; ar: string; route: string }[] = [
   { id: 'practice', label: 'Practice', ar: 'تمرين', route: 'practice' },
 ];
 
-export function Home({ go, tab, scope = 'all' }: { go: (route: string) => void; tab: HomeTab; scope?: string }) {
+/** `scope` is the practice scope in the route; without one, Practice opens on its default. */
+export function Home({ go, tab, scope }: { go: (route: string) => void; tab: HomeTab; scope?: string }) {
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const onTabKey = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
@@ -26,12 +30,12 @@ export function Home({ go, tab, scope = 'all' }: { go: (route: string) => void; 
   return (
     <div className="home">
       <header className="home-head">
-        <div className="brand">
-          <span className="brand-ar" lang="ar">
+        <h1 className="brand">
+          <span className="brand-ar" lang="ar" aria-hidden="true">
             قلم
           </span>
           <span className="brand-en">Qalam</span>
-        </div>
+        </h1>
         <nav className="home-nav">
           <button type="button" className="btn btn-quiet" onClick={() => go('pen')}>
             {Icon.pen()} Pen check
@@ -68,8 +72,32 @@ export function Home({ go, tab, scope = 'all' }: { go: (route: string) => void; 
       </div>
 
       <section className="sheet" role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
+        <TodayCard go={go} />
         {tab === 'course' ? <CoursePath go={go} review={<ReviewCard go={go} />} /> : <PracticeTab go={go} scope={scope} />}
       </section>
+    </div>
+  );
+}
+
+/** Today: one tap starts the day's session, mostly writing (see course/today.ts). On top of both tabs. */
+function TodayCard({ go }: { go: (route: string) => void }) {
+  const progress = useProgress();
+  const review = useReview();
+  // The review state is read again every minute, so the session follows the clock into a new day.
+  const session = useMemo(() => todaySet(progress, review, new Date()), [progress, review]);
+  if (!session) return null;
+  return (
+    <div className="today-card">
+      <span className="today-glyph" lang="ar" aria-hidden="true">
+        اليوم
+      </span>
+      <div className="today-text">
+        <span className="today-label">Today</span>
+        <span className="today-what">{todayText(session, studiedLessons(progress).length > 0)}</span>
+      </div>
+      <button type="button" className="btn btn-primary" onClick={() => go('today')}>
+        Start today
+      </button>
     </div>
   );
 }
@@ -112,9 +140,21 @@ const GROUPS: { id: Drill['group']; ar: string }[] = [
   { id: 'Arranging', ar: 'ترتيب' },
 ];
 
-function PracticeTab({ go, scope }: { go: (route: string) => void; scope: string }) {
-  const scopes = [{ id: 'all', label: 'Whole course' }, ...MODULES.map((m) => ({ id: m.id, label: m.title }))];
-  const active = scopes.some((s) => s.id === scope) ? scope : 'all';
+/**
+ * Practice scopes: what the learner has studied (the default once they have progress), the whole
+ * course, a module, or one lesson of a module through the lesson picker.
+ */
+function PracticeTab({ go, scope }: { go: (route: string) => void; scope?: string }) {
+  const progress = useProgress();
+  const studied = studiedLessons(progress).length > 0;
+  const active = scope && isScope(scope, progress) ? scope : defaultScope(progress);
+  const module = MODULES.find((m) => m.id === active || m.lessons.some((l) => l.id === active));
+  const scopes = [
+    ...(studied ? [{ id: 'studied', label: 'What I have studied' }] : []),
+    { id: 'all', label: 'Whole course' },
+    ...MODULES.map((m) => ({ id: m.id, label: m.title })),
+  ];
+  const on = (id: string) => id === active || id === module?.id;
   return (
     <>
       <div className="practice-head">
@@ -125,14 +165,27 @@ function PracticeTab({ go, scope }: { go: (route: string) => void; scope: string
               key={s.id}
               type="button"
               role="radio"
-              aria-checked={active === s.id}
-              className={`chip ${active === s.id ? 'is-on' : ''}`}
-              onClick={() => go(s.id === 'all' ? 'practice' : `practice/${s.id}`)}
+              aria-checked={on(s.id)}
+              className={`chip ${on(s.id) ? 'is-on' : ''}`}
+              onClick={() => go(`practice/${s.id}`)}
             >
               {s.label}
             </button>
           ))}
         </div>
+        {module && (
+          <label className="scope-lesson">
+            <span>{module.unitLabel ?? 'Lesson'}</span>
+            <select value={active === module.id ? '' : active} onChange={(e) => go(`practice/${e.target.value || module.id}`)}>
+              <option value="">All of {module.title}</option>
+              {module.lessons.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {unitName(module, l)}: {l.title}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
       <ReviewCard go={go} always />
 
@@ -146,7 +199,7 @@ function PracticeTab({ go, scope }: { go: (route: string) => void; scope: string
           </h2>
           <div className="drill-grid">
             {DRILLS.filter((d) => d.group === g.id).map((d) => {
-              const n = drillPool(d.id, active).length;
+              const n = drillPool(d.id, active, progress).length;
               return (
                 <button
                   key={d.id}
