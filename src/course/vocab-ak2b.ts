@@ -115,7 +115,7 @@ export const VOCAB_AK2B: Record<string, VocabEntry> = {
   الكعك: { voc: 'الكَعْك', tr: 'al-kaʿk', en: 'holiday cookies' },
   كعك: { voc: 'كَعْك', tr: 'kaʿk', en: 'cookies' },
   أمازيغي: { voc: 'أَمازِيغِيّ', tr: 'amāzīghī', en: 'Amazigh (man)' },
-  الأمازيغية: { voc: 'الأَمازِيغِيَّة', tr: 'al-amāzīghiyya', en: 'Amazigh (after a feminine word)' },
+  الأمازيغية: { voc: 'الأَمازِيغِيَّة', tr: 'al-amāzīghiyya', en: 'Amazigh (the language)' },
   يناير: { voc: 'يَنايِر', tr: 'yanāyir', en: 'January' },
   الفجر: { voc: 'الفَجْر', tr: 'al-fajr', en: 'dawn' },
   غروب: { voc: 'غُرُوب', tr: 'ghurūb', en: 'setting (of the sun)' },
