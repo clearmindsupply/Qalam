@@ -76,3 +76,20 @@ Wine method: IV&V's fix (XDG_RUNTIME_DIR=/run/user/0), fresh prefix with user "J
 | IN-01 object names | rsrc_windows_amd64.syso and rsrc_windows_arm64.syso (suffix present). They come from tools/windows/genrsrc, not windres or llvm-rc; IV&V accepted it in round 1. | Builds link on both arches. |
 
 LIMITS: ARM64 still not run. The success message box was not seen (only --no-ui under Wine). F6 and the "old version" part of F7 need a PM ruling. Neither new hashes nor new code have been through a second IV&V.
+
+## Fix round 2 (commit on wt/TO-06 after fae13fd)
+
+Builds: x64 ea4b3f71..., arm64 da1b6d44... (SHA256SUMS.txt), identical across two consecutive builds; Qalam.html unchanged.
+
+| Finding | Fix | Evidence |
+|---|---|---|
+| G1 | Amended the unpushed round 1 commit (now fae13fd) to drop tools/windows/qalam-setup.exe; `tools/windows/*.exe` added to .gitignore. | `git ls-files '*.exe'` empty; `git rev-list --objects feat/full-course..HEAD` has no .exe. The old blob remains only in the local reflog. |
+| G2 | guard.go: pure `refuse(kind, attrs, tag)`; main.go `probe` uses syscall.FindFirstFile and Win32finddata.Reserved0. Folder and html refuse any reparse point; link refuses only tags 0xA000000C and 0xA0000003, and a directory. A refused or failed shortcut skips only that shortcut: Qalam.html is still written, the other shortcut and launch proceed, the message lists each skipped path, exit 1. | guard_test.go table incl. cloud tag 0x9000601A for each kind (go test ok). Wine cannot make reparse points; Surface check remains. |
+| G3 | initSystemDLLs returns bool and is the first statement of main; failure exits 1. LockOSThread and parseArgs follow. | Static. |
+| G4 | ShellExecuteW gets the file's folder as lpDirectory; CoUninitialize only if CoInitializeEx succeeded. | Static. |
+| G5, G6, G7 | README: profile step for the hand-made shortcut; registry and Edge-data sentence moved and reworded; saved-key exposure sentence added. "Save my progress" line not added (feature not on this branch). | Read. |
+| G8 | build-windows.mjs: `git diff --quiet -- dist/` after the build, message "dist/ differs from the commit; commit the build first."; `npm ci` only with `--ci`. | Build passes on clean tree. |
+| G9 | NOT DONE: needs a PM ruling accepting genrsrc (IV&V verified output). | |
+| G10 | gofmt -w; `gofmt -l tools/windows` now empty. | |
+
+Wine re-run (new x64 exe): LS-01 to LS-20 plus Profile 12, all PASS, failures 0. Stack-move build (maymorestack): LS-01, LS-06, Profile 12 pass in 3 of 3 runs. Static: go vet both arches, go test, eslint, prettier clean.

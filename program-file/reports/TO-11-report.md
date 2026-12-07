@@ -165,3 +165,56 @@ P8: I recognize no line of 5 or more words as matching the books. Every dialogue
 - CHANGELOG.md is not updated. The TO's deliverables leave it out, and the Charter (D9) gives it to the PM. Suggested entry: "Al-Kitaab Part Two lessons 6 to 10: migration, travel, holidays, the media, and universities."
 - course.spec.ts:11's hard-coded lesson count is not updated, because that test belongs to another seat.
 - Nothing pushed, no PR opened, no agents dispatched.
+
+## Fix round 1
+
+IV&V round 1 returned FAIL: 1 major and 10 minor findings (verification/TO-11-ivv.md). Every fix uses the record's own text.
+
+New commits on wt/TO-11:
+- df7df67 `content: fix round 1 for Part Two lessons 6 to 10`
+- a9e2903 `content: rebuild dist for Part Two lessons 6 to 10 fix round 1`, with dist committed last.
+
+### Findings and fixes
+
+| # | Finding | Fix |
+|---|---|---|
+| MAJOR | Lesson 7 had no passive in the form II pattern فُعِّلَ. | (a) The L7 D2 dialogue line is now 'رائِعَة! نُظِّمَتِ الرِّحْلَةُ جَيِّدًا، وَزُرْنا أَرْبَعَ مُدُنٍ في عَشَرَةِ أَيّام.', with tr 'rāʾiʿa! nuẓẓimati r-riḥlatu jayyidan, wa-zurnā arbaʿa mudunin fī ʿasharati ayyām.' and en 'Wonderful! The trip was well organized, and we visited four cities in ten days.' (b) VOCAB_AK2B gains `'نظمت|pass'` (نُظِّمَتْ, 'it was organized (feminine)') and `جيدا` (جَيِّدًا, 'well'). Neither key exists in vocab.ts or in the TO-08, TO-09 or TO-10 vocab files (grep). (c) New sentence `tripOrganized` = S('The trip was well organized.', 'نظمت\|pass', 'الرحلة', 'جيدا'). `recall(tripOrganized)` is added to the L7 written part (now 8 items) and `'نظمت\|pass'` to L7 words (now 27). |
+| MINOR 1 | العيدين in L8 D7 can be read as the two Muslim Eids. | The line is now 'نَعَم، المَعْمُولُ مَعْرُوفٌ في العِيدِ وَفي الفِصْح. وَهُمْ يُشارِكُونَنا في كُلِّ احْتِفال.', with tr '...fī l-ʿīdi wa-fī l-fiṣḥ...' and en 'Yes, maamoul is known at both Eid and Easter. And they join us in every celebration.' |
+| MINOR 2 | عشرات البلاد in L7 D6. | Now 'وَزارَ عَشَراتِ البُلْدان', with tr 'ʿasharāti l-buldān'. The en line is unchanged. |
+| MINOR 3 | القاعة ما زالت مهمة in L10 D7. | The line is now 'صَحِيح، لٰكِنَّ الحُضُورَ في القاعَةِ ما زالَ مُهِمًّا. مَتى تَنْتَهِي دِراسَتُك؟', with the record's tr and en 'True, but being there in the lecture hall still matters. When do your studies end?' |
+| MINOR 4 | The L9 toEnglish answer dropped "in chief". | The answer is now ['The', 'editor', 'in', 'chief', 'of', 'the', 'newspaper', 'is', 'busy']; distractors unchanged. |
+| MINOR 5 | The منتصف الليل key is vowelled in the genitive. | Voc kept. Gloss is now 'midnight (after حتى)'. |
+| MINOR 6 | Glosses of عشرين and عاما. | عشرين is now 'twenty (as an object or after a preposition)', and عاما is now 'years (after 11 to 99)'. |
+| MINOR 7 | The L10 English title repeated the published title. | Title is now 'University today'. titleAr الجامعة اليوم is unchanged. |
+| MINOR 8 | Lesson 6's mixed round had no earlier-lesson item. | Added a ninth together item: `recall(S('I study Arabic at the university.', 'أدرس', 'العربية', 'في', 'الجامعة'))`, which reviews Part One with existing keys. L6 together now has 9 items. The original report line "lesson 6 reviews Part One" is now true. |
+| MINOR 9 (1) | The seat's M2 script used a narrow harakat range, did not map ٱ, and left match pairs and build words out. | /home/claude/scratch/TO-11/m2.ts now strips U+064B to U+065F, U+0670 and U+0640, maps إ أ آ ٱ to ا, and counts every Arabic string in parts (texts, answers, audio, reveals, tiles, prompts, match pairs, build words). Result: still 0 misses (output below). |
+| MINOR 9 (2) | Duplicate vocabulary keys with TO-08, TO-09 and TO-10. | Left for the PM to clear at merge, as instructed. One new detail from IV&V: for طويلة, keep TO-10's 'tall, long (feminine)'. |
+
+Lesson 7 grammar citation, for AC-3:
+- passive, form I: D4 وُلِدَ, D8 كُتِبَتْ, D9 يُقْرَأُ
+- passive, form II (فُعِّلَ): D2 "نُظِّمَتِ الرِّحْلَةُ جَيِّدًا", and the written sentence tripOrganized نظمت الرحلة جيدا
+
+### Checks rerun on a9e2903
+
+All commands were run as `cd /home/claude/wt/TO-11 && ...`.
+- `npx tsc --noEmit -p .`: exit 0.
+- `npx eslint src --max-warnings 0`: exit 0.
+- `npx prettier --check src`: "All matched files use Prettier code style!"
+- `npx vitest run`: `Tests 1 failed | 81 passed (82)`. The one failure is the expected "have unique ids and numbers in order" (`expected 6 to be 1`).
+- M2: `npx vite-node /home/claude/scratch/TO-11/m2.ts src/course/vocab.ts`:
+  ```
+  ak2-l6 #6 words=25 dialogue=11 (longest line 12 words) written=7 drag=7 listen=7 together=9 long-sentences=8 misses=0
+  ak2-l7 #7 words=27 dialogue=11 (longest line 10 words) written=8 drag=7 listen=7 together=8 long-sentences=4 misses=0
+  ak2-l8 #8 words=22 dialogue=11 (longest line 12 words) written=7 drag=7 listen=7 together=8 long-sentences=7 misses=0
+  ak2-l9 #9 words=24 dialogue=12 (longest line 11 words) written=7 drag=7 listen=6 together=8 long-sentences=6 misses=0
+  ak2-l10 #10 words=25 dialogue=12 (longest line 11 words) written=7 drag=7 listen=7 together=8 long-sentences=8 misses=0
+  TOTAL misses/clashes: 0; new keys: 209
+  ```
+- R-17 name scan: `npx vite-node /home/claude/scratch/TO-11/names.ts` gives `fields searched: 447; hits: 0`. The scan is a whole-token search of speaker, voc, tr and en on every dialogue line, plus titles, goals, parts and all vocab entries.
+- Em dashes: 0 in alkitaab2b.ts and vocab-ak2b.ts.
+- `npm run build`: dist reproduces the committed file (`git diff --exit-code dist/index.html` is clean), sha256 09a442ff243c174960e9316d89a98b26c9199aad0277dc5b2b3313d06849e63f.
+- Part Two scorer spec, under R-22:
+  - `CHROME_PATH=/usr/bin/google-chrome npx playwright test tests/e2e/course-writing.spec.ts -g "Al-Kitaab Part Two" --timeout=600000` in the worktree failed at the spec's own `test.setTimeout(180_000)`, which overrides the CLI value. Load average was about 15 on 2 cores.
+  - I reran the same command from a `git archive HEAD` snapshot in /tmp, with the committed dist (same sha256) and only that one constant raised to 600_000 (diff checked). Result: **1 passed (5.7m)**, load average 14.4. The two new written words نظمت and جيدا pass the per-word scorer.
+  - The snapshot was then deleted. No tracked file in the worktree changed, and `git status` is clean apart from the node_modules link.
+- PM note: under this load the Part Two case takes longer than the spec's 180 s cap. It will take longer still once lessons 1 to 5 merge into the same module.

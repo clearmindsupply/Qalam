@@ -47,3 +47,13 @@ R-20 | Installer: `syscall.NewLazyDLL("kernel32.dll")` is accepted (IN-14 wordin
 R-21 | Part Two keeps two casts: lessons 1 to 5 (TO-10's pair) and lessons 6 to 10 (Yusuf and Nadia, TO-11). Each half is a self-contained story; renaming across dozens of vowelled lines risks new errors for no learning gain. Part Three seats keep one cast across each half. Cost if wrong: a rename pass later.
 
 R-22 | The build machine has 2 cores and is loaded by parallel seats, so browser-test timeouts during the program are not counted as failures when the same test passes alone or in CI. Final acceptance (AC-1, AC-5) is judged on a quiet machine and in CI.
+
+R-23 | Recorded deviation from R-07: Part Three (TO-12, TO-13) started at 21:05, after TO-10's language review came back clean (no critical or major language errors) but before TO-10 and TO-11 passed their gates. The open findings were grammar coverage, and that lesson was written into the Part Three orders (one cited line per grammar point). Waiting would have idled two seats for an hour. Cost if wrong: Part Three repeats a Part Two mistake and takes a fix round.
+
+R-24 | Installer resources: tools/windows/genrsrc (a small Go generator for the manifest .syso files) is accepted in place of windres and llvm-rc. IV&V verified its output is byte-identical on regeneration and correct in both exes, and it builds ARM64 where windres cannot. IN-01 wording waived for this. Cost if wrong: switch to llvm-rc later.
+
+R-25 | `titleAr` stays the lesson-number label (الدرس العاشر and so on) on every Part One chapter, as chapters 1 to 9 already do, even where the English title changed. Consistent headers in the path view matter more than an Arabic subtitle. Cost if wrong: add Arabic subtitles later.
+
+R-26 | Working rule from Cal (stated in this conversation: "update on device version as you make changes"): when the Surface is connected through the Claude desktop app, sync dist/index.html and changed files to his project folder as changes land (never `.github/`). When it is not connected, he installs from the GitHub release once one exists. This goes into CLAUDE.md at integration.
+
+R-27 | Path view: the "started" node state is dropped. Progress records only finished parts, so there is no data for a part started and left; the path shows done, next, and not started. Cost if wrong: add partial progress later.

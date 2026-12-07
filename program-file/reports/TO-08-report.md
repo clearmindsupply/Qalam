@@ -56,7 +56,7 @@ Stricter check (`tok.ts`): every key also appears as a whole word, alone or with
 |---|---|---|---|
 | 6 | Free time | hobbies and free time; what a teaching assistant does | dual: أَقْرَأُ ساعَتَيْنِ كُلَّ يَوْم, عندي أختان, هما طالبان. Verbal nouns: القِراءَة, الرَّسْم, الطبخ, السباحة. Why: لِماذا تَدْرُسِينَ العَرَبِيَّة؟ لِأَنِّي ... |
 | 7 | The oldest and the youngest | siblings and family, school exams, the final high school exam; one condolence phrase | superlative: هُوَ أَهَمُّ امْتِحانٍ في مِصْر, أَعْلى الدَّرَجات, أَذْكى واحِدٍ. Fronted predicate: عِنْدَهُ امْتِحاناتٌ كَثِيرَة, عندي درجات جيدة |
-| 8 | What I studied | studies, majors, future plans, using a dictionary; hobbies as review | past tense: دَرَسْتُ, عَمِلْتُ, قَرَأْتُ. Negation with ما: ما سَبَحْتُ مُنْذُ شَهْر, ما قرأت الكتاب. Root and pattern visible in درس / تدرس / دراسة |
+| 8 | What I studied | studies, majors, future plans, using a dictionary; hobbies as review | past tense: دَرَسْتُ, عَمِلْتُ, قَرَأْتُ. Negation with ما: ما سَبَحْتُ مُنْذُ شَهْر, ما قرأت الكتاب. Root and pattern: one verb shown in the past, the present and the verbal noun (دَرَسْتُ / تدرس / الدراسة; match item added in fix round 1, see below) |
 | 9 | My day | daily routine, time of day, meals | present indicative: أَعُودُ, أَنامُ, أَتَناوَلُ. Ordinals: الدَّرْسِ الثّانِي, الساعة السابعة والنصف |
 | 10 | Where the family lives (was "Bigger than") | the family home: rooms, kitchen, garden, bathroom, house compared with apartment | comparative: البَيْتُ أَوْسَعُ مِنْ شَقَّتِي, أَقْرَبُ إِلى. Conditionals: لَوْ كانَ عِنْدِي بَيْتٌ بِحَدِيقَة، لَكُنْتُ ..., إِذا كانَ عِنْدِي وَقْت. Subjunctive: أفضل أن أسكن, تُرِيدُ أَنْ تَزُورَهُم |
 | 11 | Friends | friends, classmates, friendship; feeling shy | qaala: قالَتْ لِي زَمِيلَتِي إِنَّهُ ..., قال صديقي, يقول صديقي. Descriptive clause: مَعَ ناسٍ لا يَعْرِفُهُم, عندي زميل يتكلم الفرنسية. Relative clauses with الذي and التي. Verb patterns: يَتَكَلَّمُ, يَشْعُرُ |
@@ -107,3 +107,35 @@ Line test: I wrote every dialogue line, sentence and gloss myself. The cast is O
 - titleAr was left as lesson-number labels (see the correction section).
 
 Worktree: `/home/claude/wt/TO-08`, branch `wt/TO-08`. Not pushed, no PR opened.
+
+## Fix round 1 (IV&V verification/TO-08-ivv.md, FAIL round 1: 2 major, 9 minor)
+
+Commits b963083 (content) and e09ba7f (dist). After a rebuild the tree is clean.
+
+MAJOR, both fixed. A demonstrative followed by a definite noun is a phrase, so "This is the ..." now uses the pronoun of separation, with the existing keys هو and هي:
+- Chapter 9: `firstLesson` is now هذا هو الدرس الأول and `secondLesson` is هذا هو الدرس الثاني. This covers every use: copy, dictate, the respond model answer, and the toArabic answer `['هذا', 'هو', 'الدرس', 'الأول']`. The heard question is now هَلْ هٰذا هُوَ الدَّرْسُ الأَوَّل؟
+- Chapter 11: the toArabic answer is now `['هذه', 'هي', 'الطالبة', 'التي', 'تسكن|she', 'معي']`. The respond item at مَنْ هٰذِهِ؟ keeps the noun phrase as its answer, as the IV&V record allows.
+- I searched chapters 6 to 13 for any other هذا or هذه followed by an ال noun and translated "This is". There are none. مَنْ هٰذا الشّابُّ ... (chapter 11, line 1) is a correct question with the phrase as its subject. هذا أصعب امتحان, هذا صديقي, هذا أحسن and هذه فرصة كبيرة are full sentences.
+
+MINOR:
+1. كرة القدم: the vowelled form is unchanged (accusative, as used after ألعب); the gloss is now "soccer (after a verb)". Fixed.
+2. Chapter 7 dialogue line 3: the English now reads "I'm the oldest of my brothers and sisters. My little brother is in his last year of school." Fixed.
+3. Chapter 7 dialogue line 8: إِنْ شاءَ اللّٰهُ سَيَحْصُلُ عَلى أَعْلى الدَّرَجات!, transliterated sa-yaḥṣulu, in English "God willing, he'll get the highest grades!" Fixed.
+4. Chapter 10 word bank prompt: لَوْ كانَتْ عِنْدِي حَدِيقَةٌ لَكُنْتُ سَعِيدًا. Fixed.
+5. Chapter 11: the "My friend talks a lot" answer is now in subject-first order, `['صديقي', 'يتكلم', 'كثيرا']`. Fixed.
+6. Chapter 8 root and pattern: added الدراسة to VOCAB_AK1B. The entry is identical to TO-11's, so the merge dedupe is trivial; there are now 84 entries. Also added `studyImportant` (الدراسة مهمة, dictated in Listen) and `match(['درست', 'أدرس', 'الدراسة'])` in Drag and drop. That match replaces the toArabic item for "I traveled to France", so the part still has 8 items; فرنسا remains in the dialogue. الدراسة is in the chapter 8 word list, which now has 22 words. The report's grammar table above is corrected. Fixed.
+7. titleAr: left as the lesson-number label, as the IV&V record recommends. This needs a PM ruling, and no seat change is needed if that ruling is made.
+8. Chapter 8 dialogue line 4: ما سافَرْتُ إِلى أُورُوبّا قَطّ! I wrote it in pausal form, transliterated qaṭṭ, instead of the suggested قَطُّ / qaṭṭu, to follow the house rule of pausal forms at the end of a sentence. Fixed.
+9. Chapter 7 goal: now "Say who is oldest, youngest, or most important with the superlative, talk about the final high school exam, and say what someone has with عند first: عندي امتحان." Fixed.
+
+Checks after the fixes, each run from the worktree:
+- `npx tsc --noEmit -p .` and `npx eslint src --max-warnings 0`: clean.
+- `npx prettier --check src`: "All matched files use Prettier code style!".
+- `npx vitest run`: 11 test files passed, 82 tests passed.
+- `npx vite-node /home/claude/to08-work/m2.ts`: TOTAL M2 misses 0, sentence-only misses 0. Word counts per chapter: 23, 19, 22, 23, 19, 23, 19, 20. Keys defined twice: 0.
+- `tok.ts`: every word appears as a whole word in all 8 lessons.
+- Em dashes: 0.
+- `npm run build`: the rebuilt dist was committed, and a later rebuild leaves the tree clean.
+- Scorer: Part One now has 418 (mode, word) items, up from 416. As instructed, I left the official spec alone (AC-5 belongs to a separate test change). I checked the newly written words with a throwaway spec that was never committed and was deleted afterwards. Every score is above the pass mark of 60: copy|هو 98, recall|هو 98, trace|هو 100, copy|هي 100, recall|الدراسة 96, recall|مهمة 100, copy|الدرس 94, recall|الأول 98.
+
+Effect on the merge: the shared keys with TO-11 are now 10, because الدراسة is identical in both files. All 18 shared keys (8 with TO-10 and 10 with TO-11) have the same vowelled form, so keeping one copy of each is enough.

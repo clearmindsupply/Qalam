@@ -71,3 +71,52 @@
 2026-12-06 20:52 | TO-10 | IVV | IVV-FAIL | round 1 | 2 MAJOR (grammar coverage) 8 MINOR; language clean
 2026-12-06 20:55 | TO-06 | IVV | DISPATCHED | round 2 (resumed)
 2026-12-06 20:55 | TO-10 | CONTENT | FIX-ROUND 1 |
+2026-12-06 21:02 | TO-08 | CONTENT | REPORTED | DONE (criterion 5 timing under load, R-22)
+2026-12-06 21:02 | TO-11 | CONTENT | REPORTED | DONE
+2026-12-06 21:02 | PROGRAM | PM | RULING | R-21 two casts in Part Two; R-22 load-related timeouts
+2026-12-06 21:05 | TO-12 | CONTENT | DISPATCHED | model=opus | wt=/home/claude/wt/TO-12
+2026-12-06 21:05 | TO-13 | CONTENT | DISPATCHED | model=opus | wt=/home/claude/wt/TO-13
+2026-12-06 21:05 | TO-08 | IVV | DISPATCHED | model=opus
+2026-12-06 21:05 | TO-11 | IVV | DISPATCHED | model=opus
+2026-12-06 21:12 | TO-10 | CONTENT | REPORTED | fix round 1 done
+2026-12-06 21:12 | TO-10 | IVV | DISPATCHED | round 2 (resumed)
+2026-12-06 21:20 | TO-14 | DOCS | DISPATCHED | model=opus | wt=/home/claude/wt/TO-14 | Cal request: context folder
+2026-12-06 21:40 | TO-10 | IVV | IVV-PASS | round 2 | PASS WITH FINDINGS (1 MINOR: duplicate keys, PM at merge; keep طويلة 'tall, long (feminine)')
+2026-12-06 21:40 | TO-10 | CONTENT | CLOSED |
+2026-12-06 21:40 | TO-06 | IVV | IVV-FAIL | round 2 | 2 MAJOR (stray exe committed; IN-07 reparse) 8 MINOR
+2026-12-06 21:40 | TO-11 | IVV | IVV-FAIL | round 1 | 1 MAJOR 10 MINOR
+2026-12-06 21:42 | TO-11 | CONTENT | FIX-ROUND 1 |
+2026-12-06 21:42 | TO-06 | INFRA | FIX-ROUND 2 |
+2026-12-06 21:42 | PROGRAM | PM | RULING | R-23 Part Three early start recorded
+2026-12-06 21:45 | TO-14 | DOCS | REPORTED | DONE (5beae66)
+2026-12-06 21:52 | TO-14 | DOCS | REPORTED | addition 0b2f359 (Surface rule, R-23)
+2026-12-06 21:52 | TO-14 | IVV | DISPATCHED | model=opus
+2026-12-06 21:52 | TO-08 | IVV | IVV-FAIL | round 1 | 2 MAJOR (هذا + definite noun) 9 MINOR; AC-5 timing (R-22)
+2026-12-06 21:52 | TO-08 | CONTENT | FIX-ROUND 1 |
+2026-12-06 21:52 | TO-09 | CONTENT | REPORTED | DONE (Part One spec timing, R-22)
+2026-12-06 21:52 | TO-09 | IVV | DISPATCHED | model=opus
+2026-12-06 22:00 | TO-06 | INFRA | REPORTED | fix round 2 done (28e8ebf; history amended, stray exe gone)
+2026-12-06 22:00 | TO-08 | CONTENT | REPORTED | fix round 1 done (e09ba7f)
+2026-12-06 22:00 | PROGRAM | PM | RULING | R-24 genrsrc, R-25 titleAr labels
+2026-12-06 22:00 | TO-14 | PM | DELIVERED | context bundle sent to Cal on request (pre-IV&V copy)
+2026-12-06 22:02 | TO-06 | IVV | DISPATCHED | round 3 (resumed)
+2026-12-06 22:02 | TO-08 | IVV | DISPATCHED | round 2 (resumed)
+2026-12-06 22:02 | TO-15 | QA | DISPATCHED | model=sonnet | wt=/home/claude/wt/TO-15
+2026-12-06 22:10 | TO-14 | IVV | IVV-FAIL | round 1 | 2 MAJOR (stale status, release not yet published) 9 MINOR
+2026-12-06 22:10 | TO-14 | DOCS | FIX-ROUND 1 |
+2026-12-06 22:20 | TO-11 | CONTENT | REPORTED | fix round 1 done (a9e2903)
+2026-12-06 22:20 | TO-14 | DOCS | REPORTED | fix round 1 done (3295488)
+2026-12-06 22:20 | PROGRAM | PM | RULING | R-26 Surface sync working rule
+2026-12-06 22:20 | TO-11 | IVV | DISPATCHED | round 2 (resumed)
+2026-12-06 22:20 | TO-14 | IVV | DISPATCHED | round 2 (resumed)
+2026-12-06 22:32 | TO-14 | IVV | IVV-PASS | round 2 | PASS WITH FINDINGS (2 MINOR: cite R-26; program-file branch unpushed) | carried to release refresh
+2026-12-06 22:32 | TO-14 | DOCS | CLOSED | refresh at release
+2026-12-06 22:32 | TO-07 | DESIGN-ENG | REPORTED | DONE WITH CONCERNS (pen-test timeouts under load, R-22)
+2026-12-06 22:32 | TO-07 | IVV | DISPATCHED | model=opus
+2026-12-06 22:32 | TO-05 | ENGINEERING | REPORTED | DONE WITH LIMITS (R-22)
+2026-12-06 22:32 | TO-05 | IVV | DISPATCHED | model=opus
+2026-12-06 22:32 | PROGRAM | PM | RULING | R-27 no started state
+2026-12-06 22:34 | TO-09 | IVV | IVV-PASS | round 1 | PASS WITH FINDINGS (9 MINOR)
+2026-12-06 22:34 | TO-09 | CONTENT | CLOSED |
+2026-12-06 22:40 | TO-08 | IVV | IVV-PASS | round 2 | PASS
+2026-12-06 22:40 | TO-08 | CONTENT | CLOSED |
