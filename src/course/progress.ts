@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { cleanProgress, readStored } from '../core/stored';
 import type { PartId } from './types';
 
 /** Course progress, kept in this browser only. */
@@ -16,14 +17,9 @@ export type Progress = Record<string, Partial<Record<PartId, PartResult>>>;
 export const PROGRESS_KEY = 'qalam.course.v1';
 const EVENT = 'qalam:progress';
 
+/** Stored progress, checked entry by entry (RT-02): an unsound entry is dropped, never thrown on. */
 export function loadProgress(): Progress {
-  try {
-    const raw = localStorage.getItem(PROGRESS_KEY);
-    const p = raw ? (JSON.parse(raw) as unknown) : {};
-    return p && typeof p === 'object' && !Array.isArray(p) ? (p as Progress) : {};
-  } catch {
-    return {};
-  }
+  return cleanProgress(readStored(PROGRESS_KEY));
 }
 
 /** Replace all progress (loading a backup). */

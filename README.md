@@ -41,7 +41,9 @@ Both shortcuts run Edge in app mode on `Qalam.html`. If Edge is not found, the i
 
 **Update.** Before you update, open Settings and choose Save my progress. If your progress does not show after the update, choose Load progress and pick that file. Then download the newer installer from the release page, close the Qalam window, and run it. It replaces only `Qalam.html`, using a temporary file in the same folder, and puts the shortcuts back. The address of the app never changes. Other files in the folder are left alone. Each new installer is a new file, so the same warnings appear again.
 
-**Your progress.** Progress, settings, and the review queue are saved in Edge, not in the install folder. They survive updates and deleting the folder. They are lost only if you clear Edge's site data. If you saved a Claude key, it is kept in Edge too. Other HTML files you open from disk in the same Edge profile may be able to read it. To avoid that, turn off Remember the key in Settings.
+**Your progress.** Progress, settings, and the review queue are saved in Edge, not in the install folder. They survive updates and deleting the folder. They are lost only if you clear Edge's site data.
+
+**Other files you open in Edge.** Every HTML file you open from disk in the same Edge profile shares Qalam's saved data. Such a file can read and change your progress, settings, review queue, and the list of mistakes free write keeps coming back to. Qalam checks every saved value when it starts, so a bad one is dropped instead of breaking a screen. Your Claude key is not in that saved data: Qalam keeps it for the open window only, and deletes any key an earlier version saved. A file could still read the key if it was opened inside the Qalam window itself while the key is there, so open other files in their own Edge window. Give the key a low spend limit and an expiry, and do not open HTML files you do not trust in this Edge profile.
 
 **Uninstall.** Delete the `%LOCALAPPDATA%\Qalam` folder and the two `Qalam.lnk` shortcuts. Nothing else was installed.
 
@@ -156,7 +158,7 @@ Qalam is not affiliated with or endorsed by Georgetown University Press or the a
 2. In the app, open Settings, paste the key under "Claude (free write)", and tap Test connection.
 3. Sonnet 5.5 is the default model. Opus 5.5 reads messy pages more carefully at about twice the cost. A one-page check typically uses a few thousand tokens; the app shows the tokens and an estimated cost after each check.
 
-What leaves the device: only when you tap Check, a picture of your ink, your optional "meant to write" text, and the short list of recurring patterns, sent to api.anthropic.com. The key is stored in Edge on this device (turn off "Remember the key" to forget it when the window closes).
+What leaves the device: only when you tap Check, a picture of your ink, your optional "meant to write" text, and the short list of recurring patterns, sent to api.anthropic.com. The key is kept for the open Qalam window only, so paste it again each time you open Qalam. It is not in the data Edge saves for Qalam and not in a progress file (see Other files you open in Edge, above). On this device Qalam keeps only the recurring patterns, how many pages you checked, and when; it does not keep the text of your pages.
 
 The app calls the API straight from the browser with your own key, which is fine for a personal tool. A public release needs a small back end that holds the key and forwards requests, so users never see it.
 

@@ -167,15 +167,10 @@ function ClaudeSection() {
             platform.claude.com/settings/keys
           </a>
           . API use is billed separately from a Claude subscription. Give the key an expiration and set a spend limit in the Console. The
-          key is kept in Edge on this device and sent only to api.anthropic.com.
+          key is kept for this Qalam window only, so paste it again after you close Qalam. It is not saved with your progress and settings,
+          and it is sent only to api.anthropic.com.
         </small>
       </label>
-      <Toggle
-        label="Remember the key on this device"
-        note="Off: the key is forgotten when the app window closes."
-        checked={c.remember}
-        onChange={(v) => updateClaude({ remember: v })}
-      />
       <label className="field">
         <span>Workspace ID (only if Claude asks for one)</span>
         <input

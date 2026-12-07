@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { isObj, isText } from '../core/stored';
 
 /**
  * Minimal Claude Messages API client for a personal, bring-your-own-key app.
@@ -13,14 +14,16 @@ export type ClaudeModel = 'claude-sonnet-5-5' | 'claude-opus-5-5' | 'claude-haik
 export type Effort = 'low' | 'medium' | 'high';
 
 export interface ClaudeConfig {
+  /** Kept for this window only (ruling R-34): in memory and sessionStorage, never in localStorage. */
   apiKey: string;
   /** Only needed for keys that are not scoped to a single workspace */
   workspaceId: string;
   model: ClaudeModel;
   effort: Effort;
-  /** Keep the key after Edge closes. Off = forget it when the window closes. */
-  remember: boolean;
 }
+
+/** The Claude options that are saved on the device and travel with a backup. Never the key. */
+export type ClaudeOptions = Omit<ClaudeConfig, 'apiKey'>;
 
 export const API_URL = 'https://api.anthropic.com/v1/messages';
 export const API_VERSION = '2026-10-21';
@@ -31,32 +34,90 @@ export const MODELS: { id: ClaudeModel; label: string; note: string; price?: [nu
   { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5', note: 'Fastest and cheapest. Less reliable on messy writing.' },
 ];
 
-const CFG_KEY = 'qalam.claude.v1';
-const SESSION_KEY = 'qalam.claude.key';
-const DEFAULTS: ClaudeConfig = { apiKey: '', workspaceId: '', model: 'claude-sonnet-5-5', effort: 'medium', remember: true };
+/** localStorage: the options only. Earlier builds also kept the key and a "remember" flag here. */
+export const CFG_KEY = 'qalam.claude.v1';
+/** sessionStorage: the key, for this window only, so a reload keeps it and closing the window forgets it. */
+export const SESSION_KEY = 'qalam.claude.key';
+const DEFAULT_OPTIONS: ClaudeOptions = { workspaceId: '', model: 'claude-sonnet-5-5', effort: 'medium' };
+/** Real keys are about 110 characters. */
+const MAX_KEY = 256;
 
-function load(): ClaudeConfig {
-  try {
-    const raw = localStorage.getItem(CFG_KEY);
-    const c: ClaudeConfig = raw ? { ...DEFAULTS, ...JSON.parse(raw) } : { ...DEFAULTS };
-    if (!c.remember) c.apiKey = sessionStorage.getItem(SESSION_KEY) ?? '';
-    return c;
-  } catch {
-    return { ...DEFAULTS };
-  }
+/** Claude options that are valid; anything else is left out. Used for storage and for a loaded file. */
+export function readClaudeOptions(v: unknown): Partial<ClaudeOptions> {
+  if (!isObj(v)) return {};
+  const out: Partial<ClaudeOptions> = {};
+  if (MODELS.some((m) => m.id === v.model)) out.model = v.model as ClaudeModel;
+  if (v.effort === 'low' || v.effort === 'medium' || v.effort === 'high') out.effort = v.effort;
+  // Sent as a request header, so only the console's id characters (or empty).
+  if (typeof v.workspaceId === 'string' && /^[A-Za-z0-9_-]{0,128}$/.test(v.workspaceId.trim())) out.workspaceId = v.workspaceId.trim();
+  return out;
 }
 
-let cfg = load();
+/** A key read back from sessionStorage, or '' when it is not a plausible key. */
+const cleanKey = (v: unknown) => (isText(v, MAX_KEY) ? v : '');
+
+const optionsOf = ({ workspaceId, model, effort }: ClaudeConfig): ClaudeOptions => ({ workspaceId, model, effort });
+
+/**
+ * Read the config at startup. The key comes from this window's sessionStorage only. Any key or
+ * "remember" flag an earlier build left in localStorage is deleted here, once, along with
+ * anything else that is not a valid option (ruling R-34, red team RT-01).
+ */
+export function loadClaudeConfig(): ClaudeConfig {
+  let raw: string | null = null;
+  try {
+    raw = localStorage.getItem(CFG_KEY);
+  } catch {
+    /* storage blocked */
+  }
+  let parsed: unknown;
+  try {
+    parsed = raw === null ? undefined : JSON.parse(raw);
+  } catch {
+    /* unreadable: replaced below */
+  }
+  const options: ClaudeOptions = { ...DEFAULT_OPTIONS, ...readClaudeOptions(parsed) };
+  const clean = JSON.stringify(options);
+  if (raw !== null && raw !== clean)
+    try {
+      localStorage.setItem(CFG_KEY, clean);
+    } catch {
+      try {
+        localStorage.removeItem(CFG_KEY);
+      } catch {
+        /* storage blocked */
+      }
+    }
+  try {
+    // Never written by any build; removed in case a page planted it.
+    localStorage.removeItem(SESSION_KEY);
+  } catch {
+    /* storage blocked */
+  }
+  let apiKey = '';
+  try {
+    apiKey = cleanKey(sessionStorage.getItem(SESSION_KEY));
+  } catch {
+    /* storage blocked */
+  }
+  return { ...options, apiKey };
+}
+
+let cfg = loadClaudeConfig();
 const listeners = new Set<() => void>();
 
+/** Options to localStorage, the key to sessionStorage. No path writes the key to localStorage. */
 function persist() {
   try {
-    const stored = cfg.remember ? cfg : { ...cfg, apiKey: '' };
-    localStorage.setItem(CFG_KEY, JSON.stringify(stored));
-    if (cfg.remember) sessionStorage.removeItem(SESSION_KEY);
-    else sessionStorage.setItem(SESSION_KEY, cfg.apiKey);
+    localStorage.setItem(CFG_KEY, JSON.stringify(optionsOf(cfg)));
   } catch {
     /* storage unavailable */
+  }
+  try {
+    if (cfg.apiKey) sessionStorage.setItem(SESSION_KEY, cfg.apiKey);
+    else sessionStorage.removeItem(SESSION_KEY);
+  } catch {
+    /* storage unavailable: the key stays in memory for this page */
   }
 }
 
@@ -65,7 +126,8 @@ export function getClaude() {
 }
 
 export function updateClaude(patch: Partial<ClaudeConfig>) {
-  cfg = { ...cfg, ...patch };
+  const { apiKey, workspaceId, model, effort } = { ...cfg, ...patch };
+  cfg = { apiKey, workspaceId, model, effort };
   persist();
   listeners.forEach((l) => l());
 }

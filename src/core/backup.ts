@@ -1,9 +1,10 @@
-import { getClaude, MODELS, updateClaude, type ClaudeConfig } from '../ai/claude';
+import { getClaude, readClaudeOptions, updateClaude, type ClaudeConfig, type ClaudeOptions } from '../ai/claude';
 import { findLesson, isPart } from '../course';
 import { loadProgress, saveProgress, type PartResult, type Progress } from '../course/progress';
-import { isKnownItem, loadReview, saveReview, STEPS, type ReviewEntry, type ReviewState } from '../course/review';
+import { isKnownItem, loadReview, saveReview, STEPS, type ReviewState } from '../course/review';
 import { APP_VERSION } from '../version';
-import { DEFAULT_SETTINGS, getSettings, updateSettings, type Settings } from './settings';
+import { cleanSettings, getSettings, updateSettings, type Settings } from './settings';
+import { cleanReviewEntry, isDate, isInt, isObj } from './stored';
 
 /**
  * Progress backup (ruling R-10): course progress, the review queue, and settings in one JSON
@@ -16,9 +17,6 @@ export const BACKUP_FORMAT = 'qalam-progress';
 export const BACKUP_VERSION = 1;
 /** Larger files are refused before parsing. A whole course of progress and review is far smaller. */
 export const MAX_BACKUP_BYTES = 2_000_000;
-
-/** Claude options that travel with a backup. Never the key, and not "remember", which decides where the key is kept. */
-type ClaudeOptions = Pick<ClaudeConfig, 'model' | 'effort' | 'workspaceId'>;
 
 export interface Backup {
   format: typeof BACKUP_FORMAT;
@@ -60,28 +58,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
 export const backupFileName = (now = new Date()) =>
   `qalam-progress-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.json`;
 
-const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
-const isInt = (v: unknown, min: number, max: number): v is number => Number.isInteger(v) && (v as number) >= min && (v as number) <= max;
-const isBool = (v: unknown): v is boolean => typeof v === 'boolean';
-/** Control characters (CR, LF, NUL, ...) never belong in a stored value. */
-const hasControl = (s: string) => [...s].some((c) => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127);
-const isDate = (v: unknown): v is string => typeof v === 'string' && v.length <= 40 && !Number.isNaN(Date.parse(v));
-/** The latest time a Date can hold, in ms. */
-const MAX_TIME = 8.64e15;
-
-/** What each setting accepts: the ranges and choices the Settings screen offers. */
-const SETTING_RULES: { [K in keyof Settings]: (v: unknown) => boolean } = {
-  penStyle: (v) => v === 'pen' || v === 'qalam',
-  nibSize: (v) => isInt(v, 3, 20),
-  nibAngle: (v) => isInt(v, 20, 90),
-  penOnly: isBool,
-  lowLatency: isBool,
-  sounds: isBool,
-  speakTiles: isBool,
-  voiceURI: (v) => typeof v === 'string' && v.length <= 300 && !hasControl(v),
-  passScore: (v) => isInt(v, 40, 90) && v % 5 === 0,
-};
-
 /** Progress for lessons and parts this course has, with sound numbers. Anything else is left out and counted. */
 function readProgress(v: unknown, skip: () => void): Progress | null {
   if (!isObj(v)) return null;
@@ -112,40 +88,13 @@ function readReview(v: unknown, skip: () => void): ReviewState | null {
   if (!isObj(v)) return null;
   const out: ReviewState = {};
   for (const [key, e] of Object.entries(v)) {
-    const ok =
-      isKnownItem(key) &&
-      isObj(e) &&
-      isInt(e.step, 1, STEPS.length + 1) &&
-      typeof e.due === 'number' &&
-      e.due >= 0 &&
-      e.due <= MAX_TIME &&
-      isInt(e.misses, 0, 100_000);
-    if (!ok) {
+    const entry = isKnownItem(key) ? cleanReviewEntry(e, STEPS.length + 1) : null;
+    if (!entry) {
       skip();
       continue;
     }
-    out[key] = { step: e.step as number, due: e.due as number, misses: e.misses as number } satisfies ReviewEntry;
+    out[key] = entry;
   }
-  return out;
-}
-
-/** Settings that pass their rule; anything else keeps its default. */
-function readSettings(v: unknown): Settings {
-  const out: Settings = { ...DEFAULT_SETTINGS };
-  if (!isObj(v)) return out;
-  for (const k of Object.keys(SETTING_RULES) as (keyof Settings)[])
-    if (SETTING_RULES[k](v[k])) (out as unknown as Record<string, unknown>)[k] = v[k];
-  return out;
-}
-
-/** Claude options that are valid. A key in the file is ignored. */
-function readClaude(v: unknown): Partial<ClaudeOptions> {
-  if (!isObj(v)) return {};
-  const out: Partial<ClaudeOptions> = {};
-  if (MODELS.some((m) => m.id === v.model)) out.model = v.model as ClaudeOptions['model'];
-  if (v.effort === 'low' || v.effort === 'medium' || v.effort === 'high') out.effort = v.effort;
-  // Sent as a request header, so only the console's id characters (or empty).
-  if (typeof v.workspaceId === 'string' && /^[A-Za-z0-9_-]{0,128}$/.test(v.workspaceId)) out.workspaceId = v.workspaceId;
   return out;
 }
 
@@ -184,8 +133,8 @@ export function parseBackup(text: string): ParseResult {
       saved: isDate(v.saved) ? v.saved : '',
       progress,
       review,
-      settings: readSettings(v.settings),
-      claude: { ...claudeOptions(getClaude()), ...readClaude(v.claude) },
+      settings: cleanSettings(v.settings),
+      claude: { ...claudeOptions(getClaude()), ...readClaudeOptions(v.claude) },
     },
   };
 }

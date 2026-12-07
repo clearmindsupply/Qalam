@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { cleanReview, readStored } from '../core/stored';
 import { isGraded } from '../exercises/run';
 import type { Exercise, ExerciseSet } from '../exercises/types';
 import { MODULES } from '.';
@@ -49,14 +50,9 @@ export function itemKey(ex: Exercise): string {
   }
 }
 
+/** The stored queue, checked entry by entry (RT-02): an unsound entry is dropped, never thrown on. */
 export function loadReview(): ReviewState {
-  try {
-    const raw = localStorage.getItem(REVIEW_KEY);
-    const v = raw ? (JSON.parse(raw) as unknown) : {};
-    return v && typeof v === 'object' && !Array.isArray(v) ? (v as ReviewState) : {};
-  } catch {
-    return {};
-  }
+  return cleanReview(readStored(REVIEW_KEY), STEPS.length + 1);
 }
 
 export function saveReview(state: ReviewState) {

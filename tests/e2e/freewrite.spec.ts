@@ -72,13 +72,10 @@ async function mockClaude(page: Page, captured: Captured[], status = 200) {
   });
 }
 
+/** The key lives in the window's sessionStorage (ruling R-34). */
 async function withKey(page: Page) {
   await page.addInitScript(() => {
-    if (!localStorage.getItem('qalam.claude.v1'))
-      localStorage.setItem(
-        'qalam.claude.v1',
-        JSON.stringify({ apiKey: 'sk-ant-test', workspaceId: '', model: 'claude-sonnet-5-5', effort: 'medium', remember: true }),
-      );
+    if (!sessionStorage.getItem('qalam.claude.key')) sessionStorage.setItem('qalam.claude.key', 'sk-ant-test');
   });
 }
 

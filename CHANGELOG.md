@@ -32,10 +32,13 @@ Version 0.2.0: the full course on a path, New words in every lesson, and a Windo
 - The home screen has Course and Practice tabs and leads with the course. The sample sets are no longer on the home screen; Practice draws from the course instead.
 - An item counts as right on the first try only if the first check passed. Passing after Try again no longer counts, so the summary and review see the miss.
 - In a word, each dot must sit near one of the model's dots, so a different word with the same number of dots no longer passes.
+- The Claude API key is kept for the open Qalam window only, so you paste it again each time you open Qalam. The Remember the key setting is gone, and a key that an earlier test build saved is deleted the first time this version opens. Other HTML files opened in the same Edge profile could read a saved key.
+- Free write no longer keeps the text of your checked pages on the device. It keeps the recurring mistakes, how many pages you checked, and when.
 
 ### Fixed
 
 - The top guide line now leaves room for the hamza on أ, which was being cut off in the model.
+- A damaged or unexpected saved value no longer leaves Home, Practice, Settings, or Free write blank. Qalam drops that one value and keeps the rest.
 
 ## [0.1.0] - 2026-11-23
 
