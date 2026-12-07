@@ -1,5 +1,6 @@
 import { VOCAB_AK1A } from './vocab-ak1a';
 import { VOCAB_AK2A } from './vocab-ak2a';
+import { VOCAB_AK2B } from './vocab-ak2b';
 
 /**
  * Course vocabulary. Keys are the word or phrase as it is written (no vowel marks, no
@@ -410,6 +411,7 @@ export const VOCAB: Record<string, VocabEntry> = {
   ...VOCAB_AK1B,
   ...VOCAB_AK1A,
   ...VOCAB_AK2A,
+  ...VOCAB_AK2B,
 };
 
 /** The written form of a key (drops the "|f" marker). */
