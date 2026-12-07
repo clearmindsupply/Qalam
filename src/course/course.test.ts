@@ -198,7 +198,8 @@ describe('course lessons', () => {
     c1.slice(0, -1).forEach((id, i) => expect(nextAfter('ak1-c1', id), id).toEqual({ lessonId: 'ak1-c1', part: c1[i + 1] }));
     expect(nextAfter(ALL_LESSONS.at(-1)!.id, 'together')).toBeNull();
     expect(partSet(findLesson('m1-l1')!.lesson, 'listen').title).toBe('Greetings: Listen and write');
-    expect(partSet(findLesson('m1-l1')!.lesson, 'words-1').title).toBe('Greetings: New words');
+    expect(partSet(findLesson('m1-l1')!.lesson, 'words-1').title).toBe('Greetings: New words 1');
+    expect(partSet(findLesson('m1-l5')!.lesson, 'words-1').title).toBe("What's this?: New words");
   });
 
   it('a lesson number is the number in its Arabic title (Alif Baa and Al-Kitaab Part One only)', () => {

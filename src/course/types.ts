@@ -4,7 +4,7 @@ import type { Exercise } from '../exercises/types';
 /** The parts every lesson writes out by hand. */
 export type FixedPartId = 'written' | 'drag' | 'listen' | 'together';
 
-/** New words parts, generated from a lesson's `words`: words-1, words-2, ... (at most 8 words each). */
+/** New words parts, generated from a lesson's `words`: words-1, words-2, ... (at most 6 words each, R-33). */
 export type WordsPartId = `words-${number}`;
 
 export type PartId = WordsPartId | FixedPartId;

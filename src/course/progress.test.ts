@@ -18,6 +18,18 @@ describe('course progress', () => {
     expect(partsDone(loadProgress(), 'm1-l1')).toBe(2);
   });
 
+  it('keeps the best within the total when a part shrinks or grows', () => {
+    recordPart('m1-l1', 'words-1', 12, 14);
+    // The part now has fewer items: the old best is clamped to the new total.
+    recordPart('m1-l1', 'words-1', 3, 8);
+    expect(loadProgress()['m1-l1']?.['words-1']).toMatchObject({ best: 8, total: 8 });
+    // It grows again (a writing step added): the kept best stays, under the new total.
+    recordPart('m1-l1', 'words-1', 5, 16);
+    expect(loadProgress()['m1-l1']?.['words-1']).toMatchObject({ best: 8, total: 16 });
+    recordPart('m1-l1', 'words-1', 16, 16);
+    expect(loadProgress()['m1-l1']?.['words-1']).toMatchObject({ best: 16, total: 16 });
+  });
+
   it('survives damaged storage', () => {
     localStorage.setItem(PROGRESS_KEY, '{not json');
     expect(loadProgress()).toEqual({});

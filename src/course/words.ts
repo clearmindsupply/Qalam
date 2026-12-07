@@ -1,6 +1,7 @@
 import { shuffle } from '../core/geom';
 import { arabic } from '../script/arabic';
-import type { ChooseExercise, ChooseVariant, Exercise, IntroExercise } from '../exercises/types';
+import type { ChooseExercise, ChooseVariant, Exercise, IntroExercise, WriteExercise } from '../exercises/types';
+import { splitWords } from '../writing/sentence';
 import { match } from './build';
 import { PARTS, type CourseLesson, type CourseModule, type WordsPartId } from './types';
 import { entry, VOCAB, written } from './vocab';
@@ -8,20 +9,22 @@ import { entry, VOCAB, written } from './vocab';
 /**
  * New words parts, generated from a lesson's `words` list so content authors only list words.
  *
- * The words are split in order into groups of at most WORDS_PER_PART (ruling R-08), as even as
- * possible, and each group becomes one part (words-1, words-2, ...). Within a group the words
- * are introduced two at a time on intro cards, each pair is followed by a choose check on each
- * of its words, then a final choose round asks every word of the group again in a shuffled
- * order, and a match of up to four pairs closes the part.
+ * The words are split in order into groups of at most WORDS_PER_PART (rulings R-08, R-33), as
+ * even as possible, and each group becomes one part (words-1, words-2, ...). The part is
+ * pen-first (rulings R-32, R-33): each word gets its intro card followed at once by a copy item,
+ * so the learner writes it while it is shown; then one choose check per word in a shuffled order,
+ * rotating the three kinds of check; then a match of up to four pairs; and the part ends with
+ * every word written from memory, cued by its English and its sound, as the book's written
+ * drills do.
  *
  * Everything here is deterministic: shuffles are seeded from the lesson id, so the same course
  * always builds the same exercises, and review keys stay stable across reloads.
  */
 
-/** Ruling R-08: a New words part holds at most this many words. */
-export const WORDS_PER_PART = 8;
+/** Rulings R-08 and R-33: a New words part holds at most this many words. */
+export const WORDS_PER_PART = 6;
 
-export const WORDS_NOTE = 'Meet the new words and hear them, then pick the right meaning, word, or sound.';
+export const WORDS_NOTE = 'Meet each new word and copy it, pick the right meaning, word, or sound, then write each word from memory.';
 
 const VARIANTS: ChooseVariant[] = ['meaning', 'arabic', 'heard'];
 
@@ -311,6 +314,80 @@ function closingMatch(order: string[]): Exercise | null {
   return keys.length >= 2 ? match(keys) : null;
 }
 
+// ---------- pen work (rulings R-32, R-33) ----------
+
+/** A writing item holds one sentence of at most this many words, written one word at a time. */
+export const MAX_WRITE_WORDS = 8;
+
+/**
+ * Whether the letters test allows the text in a letters lesson: every character is a letter
+ * taught by this lesson (cumulative) or a space. Always true without a limit.
+ */
+const lettersAllow = (text: string, taught: Set<string> | null) => !taught || [...text].every((c) => taught.has(c));
+
+/**
+ * Whether a vocabulary key can be written as one copy or recall item in this lesson: in a letters module
+ * only words in taught letters that the letters test allows (R-30), and never more than
+ * MAX_WRITE_WORDS words.
+ */
+export const writable = (key: string, taught: Set<string> | null) =>
+  key in VOCAB &&
+  readable(written(key), taught) &&
+  lettersAllow(written(key), taught) &&
+  splitWords(written(key)).length <= MAX_WRITE_WORDS;
+
+let byMeaning: Map<string, string[]> | null = null;
+
+/**
+ * Other vocabulary words the English cue also names (سلام and السلام are both "peace"), each by
+ * its first key, in VOCAB order, so writing either word counts. Under a letters limit, only those
+ * the lesson may ask for.
+ */
+export function sameMeaning(key: string, taught: Set<string> | null): string[] {
+  if (!byMeaning) {
+    byMeaning = new Map();
+    for (const [k, e] of Object.entries(VOCAB)) byMeaning.set(e.en, [...(byMeaning.get(e.en) ?? []), k]);
+  }
+  const seen = new Set([written(key)]);
+  const out: string[] = [];
+  for (const k of byMeaning.get(entry(key).en) ?? []) {
+    if (seen.has(written(k)) || !writable(k, taught)) continue;
+    seen.add(written(k));
+    out.push(k);
+  }
+  return out;
+}
+
+/**
+ * Copy a new word right after its card (R-33): the word is shown as the model, with its vowelled
+ * form for speech from its own VOCAB entry, marked keys included. Only the word itself counts.
+ */
+export function copyOf(key: string): WriteExercise {
+  const e = entry(key);
+  return { kind: 'write', mode: 'copy', text: written(key), prompt: `Copy the word for: ${e.en}`, say: e.voc, en: e.en };
+}
+
+/**
+ * Write a new word from memory: its English on screen and its vowelled form played (R-32). The
+ * word's own forms come from its VOCAB entry, marked keys ("كيف حالك|f") included; other words
+ * with the same English also count.
+ */
+export function recallOf(key: string, taught: Set<string> | null = null): WriteExercise {
+  const e = entry(key);
+  const ex: WriteExercise = {
+    kind: 'write',
+    mode: 'recall',
+    text: written(key),
+    prompt: `Write the word for: ${e.en}`,
+    audio: e.voc,
+    say: e.voc,
+    en: e.en,
+  };
+  const others = sameMeaning(key, taught);
+  if (others.length) ex.answers = others.map((k) => ({ text: written(k), say: entry(k).voc }));
+  return ex;
+}
+
 /** The New words parts of one lesson. `module` is the module the lesson belongs to. */
 export function wordsParts(lesson: CourseLesson, module: CourseModule): WordsPart[] {
   const groups = groupWords(lessonWords(lesson, module));
@@ -322,23 +399,19 @@ export function wordsParts(lesson: CourseLesson, module: CourseModule): WordsPar
     const id = wordsPartId(gi + 1);
     const seed = (what: string) => `${lesson.id}|${id}|${what}`;
     const exercises: Exercise[] = [];
-    const first = new Map<string, number>();
-    let v = 0;
-    for (let i = 0; i < group.length; i += 2) {
-      const pair = group.slice(i, i + 2);
-      for (const k of pair) exercises.push(introOf(k, exampleFor(k, sentences)));
-      for (const k of pair) {
-        first.set(k, v % 3);
-        exercises.push(chooseOf(k, VARIANTS[v % 3], tiers, seed(`${k}|1`)));
-        v++;
-      }
+    // Each word: its card, then copy it while it is shown (R-33).
+    for (const k of group) {
+      exercises.push(introOf(k, exampleFor(k, sentences)));
+      if (writable(k, taught)) exercises.push(copyOf(k));
     }
-    // The final round asks each word again with a different variant from its first check.
-    let order = shuffle(group, seeded(seed('final')));
+    // One check per word in a shuffled order, never first on the word just copied, rotating the kinds of check.
+    let order = shuffle(group, seeded(seed('checks')));
     if (order.length > 1 && order[0] === group.at(-1)) order = [...order.slice(1), order[0]];
-    order.forEach((k, j) => exercises.push(chooseOf(k, VARIANTS[(first.get(k)! + 1 + (j % 2)) % 3], tiers, seed(`${k}|2`))));
+    order.forEach((k, j) => exercises.push(chooseOf(k, VARIANTS[j % 3], tiers, seed(`${k}|1`))));
     const m = closingMatch(order);
     if (m) exercises.push(m);
+    // Pen work closes the part (R-32): each word of the group written from memory, in lesson order.
+    for (const k of group) if (writable(k, taught)) exercises.push(recallOf(k, taught));
     return { id, label: wordsPartLabel(gi + 1, groups.length), words: group, exercises };
   });
 }

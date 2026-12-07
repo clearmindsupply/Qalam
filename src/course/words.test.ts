@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { advance, gradedCount, startRun } from '../exercises/run';
-import type { ChooseExercise, Exercise, IntroExercise, MatchExercise } from '../exercises/types';
+import type { ChooseExercise, Exercise, IntroExercise, WriteExercise } from '../exercises/types';
+import { splitWords } from '../writing/sentence';
 import { ALL_LESSONS, findLesson, isPart, MODULES, partsOf, unitLabelOf } from '.';
 import { MODULE_AK2 } from './alkitaab2';
 import { MODULE_AK3 } from './alkitaab3';
@@ -8,12 +9,29 @@ import { drillPool } from './drills';
 import { itemKey, loadReview, recordResult } from './review';
 import { PARTS, type CourseLesson, type CourseModule, type WordsPartId } from './types';
 import { entry, VOCAB, written } from './vocab';
-import { chooseOf, distractors, exampleFor, groupWords, lessonWords, normalize, skeleton, WORDS_PER_PART, wordsParts } from './words';
+import {
+  chooseOf,
+  copyOf,
+  distractors,
+  exampleFor,
+  groupWords,
+  lessonWords,
+  MAX_WRITE_WORDS,
+  normalize,
+  recallOf,
+  sameMeaning,
+  skeleton,
+  taughtLetters,
+  WORDS_PER_PART,
+  wordsParts,
+  writable,
+} from './words';
 
 const wordsIdsOf = (l: CourseLesson) => partsOf(l).filter((p) => p.id.startsWith('words-'));
 const moduleOf = (l: CourseLesson) => MODULES.find((m) => m.lessons.some((x) => x.id === l.id))!;
 const chooses = (exs: Exercise[]) => exs.filter((x): x is ChooseExercise => x.kind === 'choose');
 const intros = (exs: Exercise[]) => exs.filter((x): x is IntroExercise => x.kind === 'intro');
+const writes = (exs: Exercise[]) => exs.filter((x): x is WriteExercise => x.kind === 'write');
 
 /** The vocabulary key behind a choose item's right answer. */
 function answerKey(ex: ChooseExercise, pool: string[]): string {
@@ -22,18 +40,19 @@ function answerKey(ex: ChooseExercise, pool: string[]): string {
   return k;
 }
 
-describe('grouping words into New words parts (R-08)', () => {
+describe('grouping words into New words parts (R-08, R-33)', () => {
   const w = (n: number) => Array.from({ length: n }, (_, i) => `w${i}`);
 
-  it('splits in order into the fewest groups of at most 8, as even as possible', () => {
+  it('splits in order into the fewest groups of at most 6 (R-33), as even as possible', () => {
+    expect(WORDS_PER_PART).toBe(6);
     expect(groupWords([])).toEqual([]);
-    expect(groupWords(w(7)).map((g) => g.length)).toEqual([7]);
-    expect(groupWords(w(8)).map((g) => g.length)).toEqual([8]);
-    expect(groupWords(w(9)).map((g) => g.length)).toEqual([5, 4]);
-    expect(groupWords(w(16)).map((g) => g.length)).toEqual([8, 8]);
+    expect(groupWords(w(6)).map((g) => g.length)).toEqual([6]);
+    expect(groupWords(w(7)).map((g) => g.length)).toEqual([4, 3]);
+    expect(groupWords(w(8)).map((g) => g.length)).toEqual([4, 4]);
+    expect(groupWords(w(13)).map((g) => g.length)).toEqual([5, 4, 4]);
     expect(groupWords(w(18)).map((g) => g.length)).toEqual([6, 6, 6]);
-    expect(groupWords(w(24)).map((g) => g.length)).toEqual([8, 8, 8]);
-    expect(groupWords(w(28)).map((g) => g.length)).toEqual([7, 7, 7, 7]);
+    expect(groupWords(w(24)).map((g) => g.length)).toEqual([6, 6, 6, 6]);
+    expect(groupWords(w(28)).map((g) => g.length)).toEqual([6, 6, 6, 5, 5]);
     for (let n = 1; n <= 40; n++) {
       const g = groupWords(w(n));
       expect(g.flat(), `${n}`).toEqual(w(n));
@@ -89,12 +108,13 @@ describe('New words parts in every lesson (AC-2)', () => {
     expect(partsOf(findLesson('ak1-c1')!.lesson).map((p) => p.label)).toContain('New words 1');
   });
 
-  it('each part: words two at a time on intro cards, checks after each pair, a final round on every word, then a match', () => {
+  it('each part is pen-first: each word on its card and copied at once, one check per word, a match, then recall (R-33)', () => {
     for (const m of MODULES)
       for (const l of m.lessons)
         for (const part of wordsParts(l, m)) {
           const exs = part.exercises;
           const where = `${l.id} ${part.id}`;
+          const n = part.words.length;
           // One intro card per word, in word order, spoken from the stored vowelled form.
           expect(
             intros(exs).map((x) => x.word),
@@ -104,39 +124,55 @@ describe('New words parts in every lesson (AC-2)', () => {
             const e = entry(part.words[i]);
             expect([x.say, x.tr, x.en], where).toEqual([e.voc, e.tr, e.en]);
           });
-          // Pairs: intro, intro, check, check (a last odd word: intro, check).
-          let at = 0;
-          for (let i = 0; i < part.words.length; i += 2) {
-            const pair = part.words.slice(i, i + 2);
-            const block = exs.slice(at, at + pair.length * 2);
-            expect(
-              block.map((x) => x.kind),
-              where,
-            ).toEqual([...pair.map(() => 'intro'), ...pair.map(() => 'choose')]);
-            expect(
-              chooses(block).map((x) => answerKey(x, pair)),
-              where,
-            ).toEqual(pair);
-            at += pair.length * 2;
+          // Each word: its card, then a copy item for that word straight after.
+          const head = exs.slice(0, 2 * n);
+          expect(
+            head.map((x) => x.kind),
+            where,
+          ).toEqual(part.words.flatMap(() => ['intro', 'write']));
+          part.words.forEach((k, i) => {
+            const e = entry(k);
+            expect(head[2 * i + 1], `${where} ${k}`).toEqual({
+              kind: 'write',
+              mode: 'copy',
+              text: written(k),
+              prompt: `Copy the word for: ${e.en}`,
+              say: e.voc,
+              en: e.en,
+            });
+          });
+          // Then one check per word, in a shuffled order that never opens on the word just copied.
+          const checks = exs.slice(2 * n, 3 * n);
+          expect(
+            checks.map((x) => x.kind),
+            where,
+          ).toEqual(part.words.map(() => 'choose'));
+          const order = chooses(checks).map((x) => answerKey(x, part.words));
+          expect([...order].sort(), where).toEqual([...part.words].sort());
+          if (n > 1) expect(order[0], where).not.toBe(part.words.at(-1));
+          // The kinds of check rotate: meaning, arabic, heard, meaning, ...
+          expect(
+            chooses(checks).map((x) => x.variant),
+            where,
+          ).toEqual(order.map((_, j) => (['meaning', 'arabic', 'heard'] as const)[j % 3]));
+          // A match of up to four pairs follows when two or more words fit.
+          const rest = exs.slice(3 * n);
+          const mt = rest[0]?.kind === 'match' ? rest[0] : undefined;
+          if (n >= 2) {
+            expect(mt?.kind, where).toBe('match');
+            expect(mt!.pairs.length, where).toBeGreaterThanOrEqual(2);
+            expect(mt!.pairs.length, where).toBeLessThanOrEqual(4);
+            expect(new Set(mt!.pairs.map((p) => p.a)).size, where).toBe(mt!.pairs.length);
+            expect(new Set(mt!.pairs.map((p) => p.b)).size, where).toBe(mt!.pairs.length);
           }
-          // Final round: every word once more, with a different variant from its first check.
-          const final = chooses(exs.slice(at));
-          expect(final.map((x) => answerKey(x, part.words)).sort(), where).toEqual([...part.words].sort());
-          const first = new Map(chooses(exs.slice(0, at)).map((x) => [answerKey(x, part.words), x.variant]));
-          for (const x of final) expect(x.variant, where).not.toBe(first.get(answerKey(x, part.words)));
-          // Every word gets graded checks, and the variants rotate through all three.
-          if (part.words.length >= 2) expect(new Set(chooses(exs).map((x) => x.variant)).size, where).toBe(3);
-          // A match of up to four pairs closes the part when two or more words fit.
-          const last = exs.at(-1)!;
-          if (part.words.length >= 2) {
-            expect(last.kind, where).toBe('match');
-            const mt = last as MatchExercise;
-            expect(mt.pairs.length, where).toBeGreaterThanOrEqual(2);
-            expect(mt.pairs.length, where).toBeLessThanOrEqual(4);
-            expect(new Set(mt.pairs.map((p) => p.a)).size, where).toBe(mt.pairs.length);
-            expect(new Set(mt.pairs.map((p) => p.b)).size, where).toBe(mt.pairs.length);
-          }
-          expect(exs.length, where).toBe(at + final.length + (last.kind === 'match' ? 1 : 0));
+          // Pen work closes the part (R-32): one recall item per word, and nothing after it.
+          expect(
+            rest.slice(mt ? 1 : 0).map((x) => x.kind === 'write' && x.mode),
+            where,
+          ).toEqual(part.words.map(() => 'recall'));
+          expect(exs.length, where).toBe(3 * n + (mt ? 1 : 0) + n);
+          // Pen-first: at least half of the graded items are writing.
+          expect(writes(exs).length / gradedCount(exs), where).toBeGreaterThanOrEqual(0.5);
         }
   });
 
@@ -182,11 +218,140 @@ describe('New words parts in every lesson (AC-2)', () => {
             if (ex.variant !== 'meaning') for (const o of ex.options) [o.text, o.say].forEach((t) => check(t, where));
           }
           if (ex.kind === 'match') for (const pr of ex.pairs) [pr.a, pr.say].forEach((t) => check(t, where));
+          if (ex.kind === 'write')
+            [ex.text, ex.say, ex.audio, ...(ex.answers ?? []).flatMap((a) => [a.text, a.say])].forEach((t) => check(t, where));
         }
     }
     // The filter leaves the module real drills, not just empty parts.
     expect(shown).toBeGreaterThan(100);
     expect(ab.lessons.filter((l) => wordsIdsOf(l).length).length).toBeGreaterThan(ab.lessons.length / 2);
+  });
+});
+
+describe('pen work in every New words part (R-32, R-33)', () => {
+  const all = MODULES.flatMap((m) => m.lessons.flatMap((l) => wordsParts(l, m).map((p) => ({ m, l, p }))));
+
+  it('every New words group ends with one recall item per word, cued by its English and its sound (R-32)', () => {
+    let n = 0;
+    for (const { m, l, p } of all) {
+      const where = `${l.id} ${p.id}`;
+      const lastOther = p.exercises.map((x) => x.kind !== 'write').lastIndexOf(true);
+      const tail = p.exercises.slice(lastOther + 1);
+      // Every word of the group is written, in lesson order: no word is skipped anywhere in the course.
+      expect(
+        tail.map((x) => (x as WriteExercise).text),
+        where,
+      ).toEqual(p.words.map(written));
+      // The other writing items are the copies, one per word, each straight after its card.
+      expect(
+        writes(p.exercises.slice(0, lastOther + 1)).map((x) => `${x.mode} ${x.text}`),
+        where,
+      ).toEqual(p.words.map((k) => `copy ${written(k)}`));
+      tail.forEach((x, i) => {
+        const key = p.words[i];
+        const e = entry(key);
+        expect(x, `${where} ${key}`).toMatchObject({
+          kind: 'write',
+          mode: 'recall',
+          text: written(key),
+          prompt: `Write the word for: ${e.en}`,
+          audio: e.voc,
+          say: e.voc,
+          en: e.en,
+        });
+        expect((x as WriteExercise).title, where).toBeUndefined();
+        expect(x, where).toEqual(recallOf(key, taughtLetters(l, m)));
+        n++;
+      });
+    }
+    // The whole course: as many recall items as New words.
+    expect(n).toBe(MODULES.reduce((a, m) => a + m.lessons.reduce((b, l) => b + lessonWords(l, m).length, 0), 0));
+    expect(n).toBeGreaterThan(900);
+  });
+
+  it('prompts are sentence case with no em dash or en dash, and each item is one sentence of at most eight words', () => {
+    for (const { l, p } of all)
+      for (const x of writes(p.exercises)) {
+        // Sentence case: the instruction is capitalized and the gloss keeps its own case ("I want", "Sami").
+        expect(x.prompt, l.id).toBe(`${x.mode === 'copy' ? 'Copy' : 'Write'} the word for: ${x.en}`);
+        expect(x.prompt, l.id).not.toMatch(/[\u2014\u2013]/);
+        for (const t of [x.text, ...(x.answers ?? []).map((a) => a.text)]) {
+          expect(splitWords(t).length, `${l.id} ${t}`).toBeLessThanOrEqual(MAX_WRITE_WORDS);
+        }
+        // Each written word has its own vowelled form, so checking a word can speak it.
+        for (const { text, say } of [{ text: x.text, say: x.say }, ...(x.answers ?? [])])
+          expect(splitWords(say ?? '').map(normalize), `${l.id} ${text}`).toEqual(splitWords(text).map(normalize));
+      }
+  });
+
+  it('marked keys are written as their word and spoken from their own entry', () => {
+    let marked = 0;
+    for (const { p } of all)
+      for (const key of p.words.filter((k) => k.includes('|'))) {
+        marked++;
+        const x = writes(p.exercises).find((w) => w.audio === entry(key).voc && w.prompt === `Write the word for: ${entry(key).en}`);
+        expect(x?.text, key).toBe(written(key));
+        expect(x?.say, key).toBe(entry(key).voc);
+        const c = writes(p.exercises).find((w) => w.mode === 'copy' && w.prompt === `Copy the word for: ${entry(key).en}`);
+        expect([c?.text, c?.say], key).toEqual([written(key), entry(key).voc]);
+      }
+    expect(marked).toBeGreaterThan(0);
+    // كيف حالك|f is written كيف حالك and said to a woman.
+    expect(recallOf('كيف حالك|f')).toMatchObject({ text: 'كيف حالك', say: 'كَيْفَ حالُكِ', audio: 'كَيْفَ حالُكِ' });
+    expect(copyOf('كيف حالك|f')).toMatchObject({ mode: 'copy', text: 'كيف حالك', say: 'كَيْفَ حالُكِ' });
+  });
+
+  it('another word with the same English also counts, under the same letters limit', () => {
+    // فطور and الفطور both mean "breakfast"; أصبح and صار are both "he became".
+    expect(recallOf('فطور').answers).toEqual([{ text: 'الفطور', say: entry('الفطور').voc }]);
+    expect(recallOf('صار').answers).toEqual([{ text: 'أصبح', say: entry('أصبح').voc }]);
+    expect(recallOf('كتاب').answers).toBeUndefined();
+    // Copying shows the model, so only the word itself counts there.
+    expect(copyOf('فطور').answers).toBeUndefined();
+    // A marked key with the same written form is not another answer.
+    for (const [k, e] of Object.entries(VOCAB))
+      for (const a of sameMeaning(k, null)) {
+        expect(VOCAB[a].en, k).toBe(e.en);
+        expect(written(a), k).not.toBe(written(k));
+      }
+    // In a letters lesson where ل is not taught yet, الفطور is not offered.
+    const taught = new Set([' ', 'ف', 'ط', 'و', 'ر']);
+    expect(recallOf('فطور', taught).answers).toBeUndefined();
+  });
+
+  it('letters modules copy and recall only words in taught letters that the letters test allows (R-30)', () => {
+    const ab = MODULES.find((m) => m.focus === 'letters')!;
+    const allowed = new Set<string>([' ']);
+    let n = 0;
+    for (const l of ab.lessons) {
+      for (const ch of l.letters ?? []) allowed.add(ch);
+      for (const p of wordsParts(l, ab))
+        for (const x of writes(p.exercises))
+          for (const t of [x.text, ...(x.answers ?? []).map((a) => a.text)]) {
+            n++;
+            // The letters test's own rule: every character taught so far, or a space.
+            for (const ch of t) expect(allowed.has(ch), `${l.id} ${p.id} ${t}: ${ch} not taught yet`).toBe(true);
+          }
+    }
+    expect(n).toBeGreaterThan(50);
+    // By unit 2 only ا و ي ب ت ث are taught: باب can be written, شكرا cannot until unit 7.
+    const u2 = taughtLetters(findLesson('ab-u2')!.lesson, ab);
+    expect(writable('باب', u2)).toBe(true);
+    expect(writable('شكرا', u2)).toBe(false);
+    expect(writable('شكرا', taughtLetters(findLesson('ab-u7')!.lesson, ab))).toBe(true);
+    // A letters lesson whose words use untaught letters gets no writing item for them.
+    const lesson: CourseLesson = { ...findLesson('ab-u2')!.lesson, words: ['باب', 'بيت', 'شكرا', 'ثوب'] };
+    const parts = wordsParts(lesson, { ...ab, lessons: ab.lessons.map((x) => (x.id === lesson.id ? lesson : x)) });
+    expect(parts.flatMap((p) => writes(p.exercises).map((x) => `${x.mode} ${x.text}`))).toEqual([
+      'copy باب',
+      'copy بيت',
+      'copy ثوب',
+      'recall باب',
+      'recall بيت',
+      'recall ثوب',
+    ]);
+    // Conversation modules have no such limit.
+    expect(writable('شكرا', null)).toBe(true);
   });
 });
 
@@ -241,26 +406,35 @@ describe('choose items (AC-3)', () => {
     // here while content seats keep editing the real lessons.
     const lesson: CourseLesson = { ...findLesson('m1-l5')!.lesson, id: 'pin', words: ['كتاب', 'قلم', 'بيت', 'باب', 'مدينة'] };
     const pinned = wordsParts(lesson, { ...moduleOf(findLesson('m1-l5')!.lesson), lessons: [lesson] })[0].exercises.map((x) =>
-      x.kind === 'choose' ? `${x.variant}: ${x.options.map((o) => o.text).join(' / ')}` : x.kind,
+      x.kind === 'choose'
+        ? `${x.variant}: ${x.options.map((o) => o.text).join(' / ')}`
+        : x.kind === 'write'
+          ? `${x.mode}: ${x.text}`
+          : x.kind,
     );
     expect(pinned).toMatchInlineSnapshot(`
       [
         "intro",
+        "copy: كتاب",
         "intro",
+        "copy: قلم",
+        "intro",
+        "copy: بيت",
+        "intro",
+        "copy: باب",
+        "intro",
+        "copy: مدينة",
         "meaning: house / book / city / door",
-        "arabic: بَيْت / بَاب / مَدِينَة / قَلَم",
-        "intro",
-        "intro",
-        "heard: بَيْت / كِتَاب / قَلَم / مَدِينَة",
-        "meaning: door / book / city / house",
-        "intro",
-        "arabic: قَلَم / بَيْت / بَاب / مَدِينَة",
-        "arabic: بَيْت / كِتَاب / قَلَم / بَاب",
-        "meaning: door / book / pen / city",
-        "meaning: city / door / house / book",
-        "heard: قَلَم / كِتَاب / بَاب / بَيْت",
-        "heard: بَيْت / مَدِينَة / قَلَم / كِتَاب",
+        "arabic: بَاب / كِتَاب / مَدِينَة / بَيْت",
+        "heard: قَلَم / بَيْت / بَاب / مَدِينَة",
+        "meaning: house / door / city / pen",
+        "arabic: بَيْت / كِتَاب / قَلَم / مَدِينَة",
         "match",
+        "recall: كتاب",
+        "recall: قلم",
+        "recall: بيت",
+        "recall: باب",
+        "recall: مدينة",
       ]
     `);
   });
@@ -371,7 +545,9 @@ describe('routes, labels, drills', () => {
     expect(isPart('words-0')).toBe(false);
     expect(isPart('words-x')).toBe(false);
     expect(isPart('written')).toBe(true);
-    const l = findLesson('m1-l1')!.lesson;
+    // What's this? has six words: one New words part.
+    const l = findLesson('m1-l5')!.lesson;
+    expect(wordsIdsOf(l).length).toBe(1);
     expect(isPart('words-1', l)).toBe(true);
     expect(isPart('words-2', l)).toBe(false);
   });

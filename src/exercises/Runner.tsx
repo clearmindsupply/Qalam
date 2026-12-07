@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Exercise, ExerciseSet } from './types';
 import { ChooseExercise } from './ChooseExercise';
-import { IntroCard } from './IntroCard';
+import { IntroCard, type IntroNext } from './IntroCard';
 import { LetterBuilder } from './LetterBuilder';
 import { MatchPairs } from './MatchPairs';
 import { advance, gradedCount, startRun } from './run';
@@ -9,17 +9,20 @@ import { WordBank } from './WordBank';
 import { WritingExercise } from './WritingExercise';
 import { Icon, Mixed } from './ui';
 
-/** Where an intro card sits among the set's intro cards, and whether a check comes next. */
+/** Where an intro card sits among the set's intro cards, and what comes next. */
 interface IntroPlace {
   index: number;
   count: number;
-  last: boolean;
+  next: IntroNext;
 }
+
+/** What follows an intro card: another card, writing the word, or a check. */
+const nextOf = (ex: Exercise | undefined): IntroNext => (ex?.kind === 'intro' ? 'card' : ex?.kind === 'write' ? 'write' : 'check');
 
 function render(ex: Exercise, onDone: (ok: boolean) => void, intro: IntroPlace) {
   switch (ex.kind) {
     case 'intro':
-      return <IntroCard ex={ex} index={intro.index} count={intro.count} last={intro.last} onDone={onDone} />;
+      return <IntroCard ex={ex} index={intro.index} count={intro.count} next={intro.next} onDone={onDone} />;
     case 'choose':
       return <ChooseExercise ex={ex} onDone={onDone} />;
     case 'write':
@@ -141,7 +144,7 @@ export function Runner({ set, onExit, onResult, onFinish, exitLabel = 'Back to s
           {render(queue[pos].ex, onDone, {
             index: intros.indexOf(queue[pos].ex) + 1,
             count: intros.length,
-            last: queue[pos + 1]?.ex.kind !== 'intro',
+            next: nextOf(queue[pos + 1]?.ex),
           })}
         </main>
       )}
