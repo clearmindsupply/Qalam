@@ -37,12 +37,19 @@ jobs:
             echo "::error file=dist/index.html::dist/index.html is out of date. Run npm run build and commit the result."
             exit 1
           fi
-      # Stands in for the deferred CSP (AR-4, T-08). `if ... exit 1`, because a bare `! grep` that is
-      # not the last line of a step does not fail it.
+      # Stands in for the deferred CSP (AR-4, T-08). grep exits 0 on a match, 1 on none, and 2 or more
+      # when it cannot run (for example, no src/); only 1 passes.
       - name: No HTML injection sinks (T-08)
         run: |
-          if grep -rnE 'dangerouslySetInnerHTML|innerHTML|outerHTML|insertAdjacentHTML|document\.write|srcdoc|createContextualFragment|\beval\(|new Function' src/; then
+          set +e
+          grep -rnE 'dangerouslySetInnerHTML|innerHTML|outerHTML|insertAdjacentHTML|document\.write|srcdoc|createContextualFragment|\beval\(|new Function' src/
+          rc=$?
+          set -e
+          if [ "$rc" -eq 0 ]; then
             echo "::error::HTML injection sink found in src/ (T-08)"
+            exit 1
+          elif [ "$rc" -ne 1 ]; then
+            echo "::error::The sink grep could not run (exit $rc)"
             exit 1
           fi
       # The built page is handy to download, but a full artifact quota must not fail the checks.
