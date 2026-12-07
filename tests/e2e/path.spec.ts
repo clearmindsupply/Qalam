@@ -100,6 +100,8 @@ test('the next node is marked, and Show on path and Continue both land focus on 
 });
 
 test('keyboard: Tab enters each row once, and arrow keys, Home, and End reach every node', async ({ page }) => {
+  // This walks every node in the course, so its time grows with the course: allow 400 ms a node, at least 90 s.
+  test.setTimeout(Math.max(90_000, 400 * ALL_LESSONS.reduce((n, l) => n + pathNodes(l).length, 0)));
   await open(page);
   await openAllModules(page);
   for (const l of ALL_LESSONS) {

@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { findLesson, partsOf } from '../../src/course';
 import { VOCAB } from '../../src/course/vocab';
 import { FAKE_SPEECH, open, spoken } from './helpers';
 
@@ -116,20 +117,16 @@ test('New words: an intro card shows and speaks the word, checks are graded, and
   expect(review.some((k) => k.startsWith('choose|'))).toBe(true);
   expect(review.some((k) => k.startsWith('intro|'))).toBe(false);
 
-  await expect(page.getByRole('button', { name: 'Next: New words 2' })).toBeVisible();
+  // The lesson's parts, as many New words parts as its word list makes, then the four practice parts.
+  const parts = partsOf(findLesson('ak1-c1')!.lesson).map((p) => p.label);
+  expect(parts.slice(0, 2)).toEqual(['New words 1', 'New words 2']);
+  await expect(page.getByRole('button', { name: `Next: ${parts[1]}` })).toBeVisible();
   await page.getByRole('button', { name: 'Back to lesson' }).click();
   await expect(page).toHaveURL(/#\/course\/ak1-c1$/);
   const row = page.locator('.part-row', { hasText: 'New words 1' });
   await expect(row).toHaveClass(/is-done/);
   await expect(row).toContainText(`Best: ${graded - misses} of ${graded} first try`);
-  await expect(page.locator('.part-row .set-title')).toHaveText([
-    'New words 1',
-    'New words 2',
-    'Write',
-    'Drag and drop',
-    'Listen and write',
-    'All together',
-  ]);
+  await expect(page.locator('.part-row .set-title')).toHaveText(parts);
 });
 
 test('a choose item works from the keyboard: number keys pick, Enter checks, Enter continues', async ({ page }) => {
