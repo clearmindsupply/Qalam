@@ -6,7 +6,7 @@ import { MODULE_AK2 } from './alkitaab2';
 import { MODULE_AK3 } from './alkitaab3';
 import { drillPool } from './drills';
 import { itemKey, loadReview, recordResult } from './review';
-import type { CourseLesson, CourseModule, WordsPartId } from './types';
+import { PARTS, type CourseLesson, type CourseModule, type WordsPartId } from './types';
 import { entry, VOCAB, written } from './vocab';
 import { distractors, exampleFor, groupWords, lessonWords, normalize, skeleton, WORDS_PER_PART, wordsParts } from './words';
 
@@ -69,18 +69,22 @@ describe('New words parts in every lesson (AC-2)', () => {
   });
 
   it('labels: "New words" for a single part, else "New words 1", "New words 2", ... and at most 9 parts a lesson', () => {
-    const one = findLesson('ab-u2')!.lesson;
-    expect(wordsIdsOf(one).map((p) => p.label)).toEqual(['New words']);
-    const two = findLesson('ak1-c1')!.lesson;
-    expect(partsOf(two).map((p) => p.label)).toEqual([
-      'New words 1',
-      'New words 2',
-      'Write',
-      'Drag and drop',
-      'Listen and write',
-      'All together',
-    ]);
-    for (const l of ALL_LESSONS) expect(partsOf(l).length, l.id).toBeLessThanOrEqual(9);
+    // How many New words parts a lesson has comes from its word count, so the labels are derived per lesson.
+    for (const l of ALL_LESSONS) {
+      const k = Math.ceil(lessonWords(l, moduleOf(l)).length / WORDS_PER_PART);
+      expect(wordsIdsOf(l).length, l.id).toBe(k);
+      const words = k === 1 ? ['New words'] : Array.from({ length: k }, (_, i) => `New words ${i + 1}`);
+      const rest = PARTS.filter((p) => l.parts[p.id]?.length).map((p) => p.label);
+      expect(
+        partsOf(l).map((p) => p.label),
+        l.id,
+      ).toEqual([...words, ...rest]);
+      expect(partsOf(l).length, l.id).toBeLessThanOrEqual(9);
+    }
+    // Both kinds of label are in the course: a lesson with one New words part and one with several.
+    expect(ALL_LESSONS.some((l) => wordsIdsOf(l).length === 1)).toBe(true);
+    expect(ALL_LESSONS.some((l) => wordsIdsOf(l).length > 1)).toBe(true);
+    expect(partsOf(findLesson('ak1-c1')!.lesson).map((p) => p.label)).toContain('New words 1');
   });
 
   it('each part: words two at a time on intro cards, checks after each pair, a final round on every word, then a match', () => {

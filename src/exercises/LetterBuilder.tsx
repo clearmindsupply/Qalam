@@ -68,7 +68,7 @@ export function LetterBuilder({ ex, onDone }: { ex: BuildExercise; onDone: (ok: 
     const ok = filled && slots.map((id) => byId.get(id!)!.ch).join('') === ex.word;
     setState(ok ? 'correct' : 'wrong');
     sfx(ok ? 'good' : 'bad');
-    setTimeout(() => sayChoice(ex.word), 400);
+    setTimeout(() => sayChoice(ex.word, ex.say), 400);
   };
 
   const tile = (id: string) => (
@@ -84,7 +84,7 @@ export function LetterBuilder({ ex, onDone }: { ex: BuildExercise; onDone: (ok: 
         <p className="ex-sub">Letters change shape when they join. The line shows the word as it is written.</p>
 
         <div className="build-preview">
-          <SpeakButton text={ex.word} label="Hear the word" />
+          <SpeakButton text={ex.word} vocalized={ex.say} label="Hear the word" />
           <div className="build-line" lang="ar" dir="rtl" aria-live="polite" aria-label="Joined word">
             {preview}
           </div>

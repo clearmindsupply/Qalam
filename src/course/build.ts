@@ -1,5 +1,5 @@
 import type { BuildExercise, MatchExercise, WordBankExercise, WriteExercise } from '../exercises/types';
-import { entry, written } from './vocab';
+import { entry, VOCAB, written } from './vocab';
 
 /**
  * Small helpers that turn vocabulary keys into exercises, so lesson files read like a
@@ -79,7 +79,9 @@ export function match(items: (string | [string, string])[], prompt = 'Match the 
     bLang: 'en',
     pairs: items.map((it) => {
       const [key, en] = typeof it === 'string' ? [it, entry(it).en] : it;
-      return { a: written(key), b: en };
+      // Speak a vocabulary word from its own entry: a marked key ("كتب|pass") is not in VOCALIZED.
+      const say = VOCAB[key]?.voc;
+      return say ? { a: written(key), b: en, say } : { a: written(key), b: en };
     }),
   };
 }
@@ -113,5 +115,5 @@ export function toEnglish(arabicVoc: string, answer: string[], distractors: stri
 }
 
 export function buildWord(key: string, extra: string[]): BuildExercise {
-  return { kind: 'build', word: written(key), gloss: entry(key).en, extra };
+  return { kind: 'build', word: written(key), say: entry(key).voc, gloss: entry(key).en, extra };
 }

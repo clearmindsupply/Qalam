@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ALL_LESSONS, MODULES } from '../../src/course';
+import { ALL_LESSONS, findLesson, MODULES, partsOf } from '../../src/course';
 import { pathNodes } from '../../src/screens/path';
 import { FAKE_SPEECH, inkPixels, open, penSession, spoken, utterances, writeOnPad } from './helpers';
 
@@ -24,16 +24,15 @@ test('home shows the course path by module, and a unit title opens its conversat
 
   await expect(page).toHaveURL(/#\/course\/m1-l1$/);
   await expect(page.getByRole('heading', { name: 'Greetings', level: 1 })).toBeVisible();
-  await expect(page.locator('.dialogue .line')).toHaveCount(5);
+  const greetings = findLesson('m1-l1')!.lesson;
+  await expect(page.locator('.dialogue .line')).toHaveCount(greetings.dialogue.length);
   await expect(page.locator('.line-ar').first()).toHaveText('السَّلامُ عَلَيْكُم.');
-  await expect(page.locator('.part-row')).toHaveCount(5);
-  await expect(page.locator('.part-row .set-title')).toHaveText([
-    'New words',
-    'Write',
-    'Drag and drop',
-    'Listen and write',
-    'All together',
-  ]);
+  // One row per part: the New words parts first, then the four practice parts.
+  const parts = partsOf(greetings).map((p) => p.label);
+  expect(parts.slice(-4)).toEqual(['Write', 'Drag and drop', 'Listen and write', 'All together']);
+  expect(parts[0]).toMatch(/^New words( 1)?$/);
+  await expect(page.locator('.part-row')).toHaveCount(parts.length);
+  await expect(page.locator('.part-row .set-title')).toHaveText(parts);
 });
 
 test('the top card starts at the first unfinished part', async ({ page }) => {
@@ -111,12 +110,13 @@ test('the conversation plays line by line in a man’s and a woman’s voice', a
 
 test('transliteration and English can be hidden', async ({ page }) => {
   await open(page, 'course/m1-l2');
-  await expect(page.locator('.line-tr')).toHaveCount(5);
+  const lines = findLesson('m1-l2')!.lesson.dialogue.length;
+  await expect(page.locator('.line-tr')).toHaveCount(lines);
   await page.getByRole('button', { name: 'Transliteration' }).click();
   await expect(page.locator('.line-tr')).toHaveCount(0);
   await page.getByRole('button', { name: 'English' }).click();
   await expect(page.locator('.line-en')).toHaveCount(0);
-  await expect(page.locator('.line-ar')).toHaveCount(5);
+  await expect(page.locator('.line-ar')).toHaveCount(lines);
 });
 
 test('a new word plays from its vowelled form', async ({ page }) => {
