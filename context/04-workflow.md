@@ -1,77 +1,67 @@
 # 04 Workflow
 
-As of 2026-12-06.
+As of test build 4, `feat/full-course` at 83b1301.
 
 ## Branches and pull requests
 
-- `main` is always releasable. Never commit to it directly; every change arrives through a pull request that passes CI, and is squash-merged with the PR title as a Conventional Commit (CLAUDE.md; CONTRIBUTING.md).
-- Branch prefixes: `feat/` (new behavior learners see), `fix/`, `content/` (lessons, words, audio, vowelled spellings), `test/`, `docs/`, `chore/` (tooling, dependencies, CI), `refactor/` (CONTRIBUTING.md, Branches).
-- Commits: `type(scope): summary`, for example `fix(wordbank): drop tiles where the gap was shown`. Types match the prefixes, plus `perf`. One logical change per commit (CONTRIBUTING.md, Commits).
-- Commits made by Claude end with the `Co-Authored-By` and `Claude-Session` lines the session supplies (git log, every commit since 9c8243b).
-- Fill in the PR template (.github/pull_request_template.md).
-- Every behavior change comes with a test; a bug fix starts with a test that fails without it (CONTRIBUTING.md, Tests).
-- Add a CHANGELOG.md entry under Unreleased for anything a learner would notice (CLAUDE.md).
-- Scorer changes keep tests/e2e/scorer.spec.ts passing; change its thresholds only on purpose and say why in the PR (CLAUDE.md).
-- Tests never call the real Claude API; they mock `https://api.anthropic.com/v1/messages` (CLAUDE.md).
-- Never commit API keys or `.env` files (CONTRIBUTING.md, Secrets; .gitignore has `.env*`).
-- The PR that started the program, #12, merged as b2bc183 after green CI (program-file/LEDGER.md, 19:02).
+- `main` is always releasable. Never commit to it directly; every change arrives through a pull request that passes CI and is squash-merged with the PR title as a Conventional Commit (CLAUDE.md; CONTRIBUTING.md).
+- Branch prefixes: `feat/`, `fix/`, `content/` (lessons, words, audio, vowelled spellings), `test/`, `docs/`, `chore/` (tooling, dependencies, CI), `refactor/`. Commits are `type(scope): summary`, one logical change each; types match the prefixes, plus `perf` (CONTRIBUTING.md).
+- Commits made by Claude end with the `Co-Authored-By` and `Claude-Session` lines the session supplies (git log).
+- Every behavior change comes with a test; a bug fix starts with a test that fails without it. Add a CHANGELOG.md entry under Unreleased for anything a learner would notice (CONTRIBUTING.md; CLAUDE.md).
+- Scorer changes keep tests/e2e/scorer.spec.ts passing; change its thresholds only on purpose and say why in the PR. Tests never call the real Claude API; they mock `https://api.anthropic.com/v1/messages` (CLAUDE.md).
+- Never commit API keys or `.env` files (CONTRIBUTING.md, Secrets).
+- Program PATH works on `feat/full-course`. Draft PR #14 ("feat: full Al-Kitaab course as a Duolingo-style path (draft)") is open from `feat/full-course` to `main` at 83b1301. Nothing merges to `main` until Cal has tested (R-05, R-31).
 
 ## Checks
 
 - `npm run check` runs typecheck, lint, format check, unit tests, build, and browser tests, in that order (package.json). Run it before pushing (CLAUDE.md).
-- In this cloud workspace, browser tests use the system Chrome: `CHROME_PATH=/usr/bin/google-chrome npm run test:e2e` (CLAUDE.md), and the full run is `CHROME_PATH=/usr/bin/google-chrome npm run check` (program-file/CHARTER.md, AC-1). playwright.config.ts reads `CHROME_PATH`.
-- Single steps: `npm run typecheck`, `npm run lint`, `npm run format:check` (fix with `npm run format`), `npm test`, `npm run build`, `npm run test:e2e` (CONTRIBUTING.md).
-- Browser tests open the built `dist/index.html` from disk at 1440 by 960, so build first (playwright.config.ts).
-- The build machine has 2 cores. A browser-test timeout while many seats run is not counted as a failure if the same test passes alone or in CI (DECISIONS.md R-22).
+- In the cloud workspace browser tests use the system Chrome: `CHROME_PATH=/usr/bin/google-chrome npm run test:e2e`, or the full `CHROME_PATH=/usr/bin/google-chrome npm run check` (CLAUDE.md; CHARTER.md, AC-1).
+- Browser tests open the built `dist/index.html` from disk, so build first (playwright.config.ts). Run one module's scorer test with `npx playwright test tests/e2e/course-writing.spec.ts -g "<module title>"` (CONTENT-STANDARD.md, section 5).
+- The build machine has 2 cores. A browser-test timeout while many seats run is not a failure if the same test passes alone or in CI (R-22).
+- Rebuild and commit `dist/index.html` with every source change; CI fails if it is stale (CLAUDE.md).
 
 ## CI
 
-.github/workflows/ci.yml runs on pushes to `main` and on pull requests, with `contents: read` permissions.
+.github/workflows/ci.yml runs on pushes to `main` and on pull requests, with `contents: read`, checkout without persisted credentials (RT-05), and older runs on the same ref cancelled.
 
-- Job `checks`: `npm ci`, typecheck, lint, format check, unit tests, build, then fails if `dist/` differs from the commit ("Committed build matches the source"). It uploads `dist/index.html` as an artifact for 7 days, best effort.
-- Job `e2e` (after `checks`): installs Playwright Chromium, builds, runs the browser tests, and uploads the report on failure for 14 days, best effort.
-- Dependabot opens weekly grouped npm updates and GitHub Actions updates (.github/dependabot.yml).
+| Job                            | What it runs                                                                                                                                                             |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Lint, types, unit tests, build | `npm ci`, typecheck, lint, format check, unit tests, build; fails if `dist/` differs from the commit; fails on an HTML injection sink in src/ (T-08); best-effort upload |
+| Installer tests                | Go 1.24.7: `go test ./...` in tools/windows, then `go vet` for Windows amd64 and arm64                                                                                   |
+| Browser tests                  | After the first job: Playwright Chromium, build, `npm run test:e2e`; uploads the report on failure, best effort                                                          |
 
-## The committed build
+Dependabot opens weekly grouped npm and GitHub Actions updates (.github/dependabot.yml). The dev-tool major updates wait for TO-25 (R-38, R-64).
 
-`dist/index.html` is committed so the app runs from a fresh clone without Node. Rebuild with `npm run build` and commit it with every source change; CI fails if it is stale (CONTRIBUTING.md; CLAUDE.md). PATH content seats rebuild and commit `dist/index.html` last (program-file/CONTENT-STANDARD.md, section 5).
+## Program PATH: Task Orders, worktrees and IV&V
 
-## Versions and releases
+- The PM writes a Task Order in program-file/task-orders/ and dispatches one seat for it. Agent worktree isolation was denied, so the PM makes git worktrees by hand at `/home/claude/wt/TO-NN` on branches `wt/TO-NN`, with `node_modules` linked (LEDGER.md, 2026-12-06 19:21).
+- A seat runs every command and commits in its own worktree, never in `/home/claude/qalam`. Seats do not push, open PRs, or dispatch agents. Content seats own one lesson file and one vocab file (CONTENT-STANDARD.md, sections 4 and 6).
+- Every Task Order is gated by IV&V: a fresh agent that gets the order, the deliverable and the report, not the PM's reasoning; it recomputes numbers and runs what runs. Verdicts are PASS, PASS WITH FINDINGS (MINOR only), FAIL, or CANNOT VERIFY; a FAIL sends the seat a fix round (IVV-PROTOCOL.md, section 08). High-stakes work, such as the installer and the Claude key, also gets a second independent IV&V (TO-06, TO-19 and TO-24 in LEDGER.md).
+- Seat reports go to program-file/reports/, IV&V records to program-file/verification/, every event to LEDGER.md, and PM rulings to DECISIONS.md.
+- The PM, or an integration seat (TO-16, TO-22), merges closed worktrees into `feat/full-course`, then pushes it, which runs CI on PR #14 (LEDGER.md: CI lines for builds 1 to 3).
 
-- Semantic Versioning; before 1.0, minor versions may change behavior (CONTRIBUTING.md).
-- To release: `npm version minor --no-git-tag-version` (or `patch`), move the Unreleased notes under the new version, and merge that PR. Then tag `main` with `git tag -a vX.Y.Z -m "vX.Y.Z"`, push the tag, and create a GitHub release with `dist/index.html` attached (CONTRIBUTING.md).
-- Current: 0.1.0 (package.json). There is a local annotated tag `v0.1.0` on 0038e84, not pushed to GitHub, and no GitHub release exists yet: the push-tag and release steps were never done for 0.1.0 (`git tag`; `git ls-remote --tags origin` is empty; verification/TO-14-ivv.md).
+## Test builds
 
-## Release and installer path (planned for PATH, not yet available)
+Cal's rule (R-31): each time a cleared chunk lands on `feat/full-course`, the PM cuts a numbered test build, v0.2.0-test.N, and sends Cal `Qalam.html` and both installers in chat. UI comes first.
 
-Nothing below exists for Cal to use yet. The installer is being built in TO-06 on an unmerged worktree, and no GitHub release or pre-release has been published. The plan is a pre-release `v0.2.0-test.1` on `feat/full-course` carrying the installers and `Qalam.html`; the new build stays on that branch until Cal tests it (CHARTER.md D8; DECISIONS.md R-05).
+1. `feat/full-course` passes `npm run check` on a quiet host. Pushing it runs CI on PR #14, which can finish after the build is sent (build 3: released at ledger 19:25, CI green at 20:20).
+2. `npm run build:windows` (with `-- --ci` for a release build, which runs `npm ci` first) writes `Qalam-Setup-x64.exe`, `Qalam-Setup-arm64.exe`, `Qalam.html` and `SHA256SUMS.txt` into `dist-windows/`, which is not committed (tools/windows/README.md; tools/build-windows.mjs).
+3. The PM writes a read-me for the build (what is new, before you install, install, check these first, known limits, SHA-256 of each file) and sends it with the three files in chat. GitHub release creation is blocked for this session type, so no tag or GitHub release is made (LEDGER.md, 2026-12-07 02:05; README.md, Install on Windows). In the cloud workspace each build's files and read-me are in `/home/claude/out/v0.2.0-test.N/`.
+4. The ledger records `BUILD-N | PM | RELEASED` with the commit, the first 8 hex digits of each hash, and the source fingerprint Settings shows.
+5. Cal installs and tests. Fixes ship as the next build. After his test pass, PR #14 goes to `main`, and the CONTRIBUTING.md release steps (version, tag, GitHub release) apply.
 
-Why an installer: the repo is private, so an app or installer cannot fetch releases without a token, and no token ships. The installer carries the HTML inside it; to update, Cal would download the newer installer from the release page in Edge, signed in to GitHub, and run it (R-05). As built so far in TO-06:
+## The Windows installer
 
-- `npm run build:windows` (tools/build-windows.mjs) builds `Qalam-Setup-x64.exe` and `Qalam-Setup-arm64.exe` in Go with the HTML embedded, plus `Qalam.html` and `SHA256SUMS.txt`, into `dist-windows/`, which is not committed (wt/TO-06 README.md and package.json; program-file/reports/TO-06-report.md).
-- Both architectures ship because the Surface may be ARM64; only x64 can be smoke-tested under Wine (R-11).
-- The installer writes `%LOCALAPPDATA%\Qalam\Qalam.html` and `Qalam.lnk` in the Start menu and on the Desktop, opening Edge in app mode. No admin rights, no network, no registry writes. A re-run replaces only `Qalam.html` (wt/TO-06 README.md, "Install on Windows").
-- The shortcuts pin the Edge profile Edge used last, read from `Local State`, else `Default`, so they open the profile that holds Cal's progress (R-16 revised; profile argument quoted per R-18).
-- One short success message; `--quiet` and `--no-ui` suppress it. If Edge is missing it opens the file in the default browser, makes no shortcuts, and exits 3 (R-15).
-- Unsigned, so Edge and SmartScreen will warn on each new file. If Smart App Control blocks it, `Qalam.html` from the same release is the fallback (R-11, AR-5).
-- State: see program-file/LEDGER.md (TO-06 entries).
+- Built in Go with the HTML embedded. Unsigned, so Edge and SmartScreen warn; if Smart App Control blocks it, `Qalam.html` is the fallback (R-11). Both x64 and ARM64 ship because the Surface may be ARM64; only x64 can be smoke-tested under Wine (R-11).
+- Writes `%LOCALAPPDATA%\Qalam\Qalam.html` and `Qalam.lnk` in the Start menu and on the Desktop, opening Edge in app mode. No admin rights, no network, no registry writes. A re-run replaces only `Qalam.html` (README.md, Install on Windows).
+- Pins the Edge profile Edge used last, read from `Local State`, else `Default`, as one quoted argument (R-16 revised, R-18). Edge is looked up in HKLM App Paths, then HKCU, then the default install folders (R-41).
+- One short success message; `--quiet` and `--no-ui` suppress it. Without Edge it writes the file, opens it in the default browser, makes no shortcuts, and exits 3 (R-15).
+- Progress lives in Edge, not in the install folder. Before an update, Save my progress in Settings (R-10; README.md, Update).
 
-## The Surface: sync and install
+## The Surface
 
-- **What Cal does today.** He opens `dist/index.html` from his Qalam project folder on the Surface. `Open Qalam.cmd` in that folder opens it in its own Edge window (`msedge --app=`), with no install and no internet, and always opens whatever is in `dist/` (README.md, "Open it on the Surface" and Develop; Open Qalam.cmd).
-- **Working rule: keep the Surface copy current.** Cal's stated preference, relayed by the PM on 2026-12-06 and logged with this folder (LEDGER.md, 21:52; not yet a ruling): update the on-device version as changes are made. When the Surface is connected through the Claude desktop app, sync `dist/index.html` and the other changed files to his Qalam project folder as changes land. Never sync `.github/`.
-- **When the Surface is not connected.** The folder keeps the last synced build. The README route also works: pull the repo on the Surface and reopen (README.md, Develop). Once the first pre-release exists (none yet; see above), installing from it becomes the other option.
-- Pen check confirms the pen is coming through: pointer type, pressure, tilt, eraser end, sample rate (README.md).
-- Progress lives in Edge on that device. Clearing site data or moving to another browser starts it empty (README.md, Known limits). Whether Edge keeps it across file paths is unconfirmed, which is why Settings gains progress export and import (R-10; in progress in TO-05).
-- Once the installer is released, follow the install and update steps and the Surface test plan in program-file/baseline/MER-02-user.md, sections 01 and 05. Two known gaps in that plan, R3-2 and R3-3, go into the release docs (R-18).
-- To develop on the Surface: Node 20 or newer, the Windows ARM64 build from nodejs.org (README.md, Develop).
-- `window.__qalam` in the Edge console (F12) exposes scorer hooks for tuning (README.md).
-
-## Worktrees (program PATH)
-
-- Agent worktree isolation was denied, so the PM creates git worktrees by hand at `/home/claude/wt/TO-NN` on branches `wt/TO-NN`, with `node_modules` linked (LEDGER.md, 19:21).
-- A seat runs every command and commits in its own worktree, never in `/home/claude/qalam`. Seats do not push, open PRs, or dispatch agents; the PM merges (Task Orders; CONTENT-STANDARD.md, section 6).
-- Each content seat owns its lesson file and one vocab file, to keep parallel edits apart; the PM resolves small conflicts in `vocab.ts` and `index.ts` (CHARTER.md, section 9; CONTENT-STANDARD.md, section 4).
-- In the cloud workspace, read program-file documents from `/home/claude/qalam/program-file/`, the live copy; a worktree holds the committed snapshot from its branch point. Paths under `/home/claude/` exist only in that workspace (see README.md in this folder).
-- Every Task Order is gated by IV&V (CHARTER.md, section 8). Seat reports go to `program-file/reports/`, IV&V records to `program-file/verification/`, and each event to `LEDGER.md`.
-- In the main clone, the local `main` ref is at be6ba7f, behind `origin/main` (b2bc183). Compare against `origin/main` or `feat/full-course`.
+- **R-26.** When the Surface is connected through the Claude desktop app, copy `dist/index.html` and other changed files to Cal's Qalam project folder as changes land, never `.github/`. When it is not connected, he installs from the GitHub release once one exists (R-26; CLAUDE.md). Until then, he installs the test build files sent in chat.
+- **From the repo folder.** `Open Qalam.cmd` opens `dist/index.html` in its own Edge window, with no install and no internet, and always opens whatever is in `dist/` (README.md, Open it on the Surface; Open Qalam.cmd).
+- **Pen check** shows pointer type, pressure, tilt, eraser end and sample rate (README.md).
+- **S-1**, the one-time Surface check, has not been run: confirm progress carries over from `Open Qalam.cmd` to the installed app, and probe whether Edge keys file:// storage by path (program-file/baseline/MER-02-security.md, section 03, Surface check).
+- To develop on the Surface: Node 20 or newer, the Windows ARM64 build from nodejs.org (README.md, Develop). `window.__qalam` in the Edge console (F12) exposes scorer hooks.
