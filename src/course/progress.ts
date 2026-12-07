@@ -36,11 +36,15 @@ export function saveProgress(p: Progress) {
   window.dispatchEvent(new Event(EVENT));
 }
 
-/** Record a finished part. `firstTry` and `total` count graded items only (intro cards are not answers). */
+/**
+ * Record a finished part. `firstTry` and `total` count graded items only (intro cards are not answers).
+ * A part can shrink when the course changes, so the best kept is never more than the new total.
+ */
 export function recordPart(lessonId: string, part: PartId, firstTry: number, total: number, now = new Date()) {
   const p = loadProgress();
   const prev = p[lessonId]?.[part];
-  p[lessonId] = { ...p[lessonId], [part]: { best: Math.max(firstTry, prev?.best ?? 0), total, at: now.toISOString() } };
+  const best = Math.min(Math.max(firstTry, prev?.best ?? 0), total);
+  p[lessonId] = { ...p[lessonId], [part]: { best, total, at: now.toISOString() } };
   saveProgress(p);
 }
 

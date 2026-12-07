@@ -4,6 +4,11 @@ import { stopSpeaking } from '../audio/tts';
 import type { IntroExercise } from './types';
 import { CheckBar, SpeakButton } from './ui';
 
+/** What follows the card: another card ("Next"), writing the word ("Write it"), or a check ("Start the check"). */
+export type IntroNext = 'card' | 'write' | 'check';
+
+const BUTTON: Record<IntroNext, string> = { card: 'Next', write: 'Write it', check: 'Start the check' };
+
 /**
  * A new word before it is checked: the word, its vowelled form, the transliteration, the
  * meaning, and a sentence from the lesson that uses it. The word is spoken as the card opens.
@@ -13,15 +18,15 @@ export function IntroCard({
   ex,
   index,
   count,
-  last,
+  next,
   onDone,
 }: {
   ex: IntroExercise;
   /** 1-based place among this part's intro cards */
   index: number;
   count: number;
-  /** A check comes next, so the button reads "Start the check" */
-  last: boolean;
+  /** What comes next, which names the button */
+  next: IntroNext;
   onDone: (ok: boolean) => void;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
@@ -75,13 +80,7 @@ export function IntroCard({
           </div>
         )}
       </div>
-      <CheckBar
-        state="idle"
-        canCheck
-        checkLabel={last ? 'Start the check' : 'Next'}
-        onCheck={() => onDone(true)}
-        onContinue={() => onDone(true)}
-      />
+      <CheckBar state="idle" canCheck checkLabel={BUTTON[next]} onCheck={() => onDone(true)} onContinue={() => onDone(true)} />
     </div>
   );
 }
