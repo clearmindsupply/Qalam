@@ -10,7 +10,7 @@ test.describe.configure({ timeout: 120_000 });
 
 const API = 'https://api.anthropic.com/v1/messages';
 
-const taskOf = (id: string) => findLesson(id)!.lesson.parts.compose[0] as ComposeExercise;
+const taskOf = (id: string) => findLesson(id)!.lesson.parts.compose![0] as ComposeExercise;
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(FAKE_SPEECH);

@@ -19,7 +19,7 @@ const AT = '2026-12-01T00:00:00.000Z';
 /** Every part of a lesson done. A New words record carries the part's real total, or loading drops it (R-44 F6). */
 const whole = (id: string) => {
   const lesson = findLesson(id)!.lesson;
-  return Object.fromEntries(partsOf(lesson).map((p) => [p.id, { best: 1, total: gradedCount(lesson.parts[p.id]) || 1, at: AT }]));
+  return Object.fromEntries(partsOf(lesson).map((p) => [p.id, { best: 1, total: gradedCount(lesson.parts[p.id] ?? []) || 1, at: AT }]));
 };
 
 /** Open the app at a route with this progress and review queue saved, the way it would be after earlier sessions. */

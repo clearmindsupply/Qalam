@@ -20,7 +20,10 @@ function allDone(lessonIds: string[]): Progress {
   for (const id of lessonIds) {
     const lesson = ALL_LESSONS.find((l) => l.id === id)!;
     p[id] = Object.fromEntries(
-      pathNodes(lesson).map((n) => [n.part, { best: 1, total: gradedCount(lesson.parts[n.part]) || 1, at: '2026-12-01T00:00:00.000Z' }]),
+      pathNodes(lesson).map((n) => [
+        n.part,
+        { best: 1, total: gradedCount(lesson.parts[n.part] ?? []) || 1, at: '2026-12-01T00:00:00.000Z' },
+      ]),
     );
   }
   return p;

@@ -93,7 +93,7 @@ describe('course lessons', () => {
   it('every Arabic item can be spoken from a vowelled form, New words parts and Write about it included', () => {
     for (const l of ALL_LESSONS) {
       for (const p of partsOf(l)) {
-        for (const ex of l.parts[p.id]) {
+        for (const ex of l.parts[p.id] ?? []) {
           for (const { text, say } of arabicStrings(ex)) {
             const u = speechFor(text, say);
             expect(u?.lang, `${l.id} ${p.id} ${text}`).toBe('ar');

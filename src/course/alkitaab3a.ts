@@ -1,4 +1,4 @@
-import { buildWord, copy, dictate, match, recall, respond, S, toArabic, toEnglish, trace } from './build';
+import { buildWord, copy, dictate, joinArticle, match, recall, respond, S, toArabic, toEnglish, trace } from './build';
 import type { CourseLesson, DialogueLine } from './types';
 
 /**
@@ -377,7 +377,7 @@ const l2: CourseLesson = {
 
 // Lesson 3: old tales today
 const grandmaTold = S('My grandmother used to tell us a story every night.', 'كانت', 'جدتي', 'تحكي', 'لنا', 'حكاية', 'كل', 'ليلة');
-const whileInBed = S('She told the tale while we were in bed.', 'حكت', 'الحكاية', 'ونحن', 'في', 'الفراش');
+const whileInBed = joinArticle(S('She told the tale while we were in bed.', 'حكت', 'الحكاية', 'ونحن', 'في', 'الفراش'));
 const wentOutFullMoon = S('She went out while the moon was full.', 'خرجت', 'والقمر', 'مكتمل');
 const girlBecameHero = S('The girl became the hero of the village.', 'صارت', 'البنت', 'بطلة', 'القرية');
 const storytellerStill = S('The storyteller is still around.', 'ما زال', 'الحكواتي', 'موجودا');
@@ -564,7 +564,7 @@ const touristsVisit = S('Tourists visit the museum every day.', 'يزور', 'ا�
 const didntKnow = S("I didn't know all this.", 'لم', 'أكن', 'أعرف', 'كل', 'هذا');
 const stillRole = S('These institutions still play their role.', 'ما زالت', 'هذه', 'المؤسسات', 'تقوم', 'بدورها');
 const cairoFountains = S('Cairo has many old public fountains.', 'في', 'القاهرة', 'أسبلة', 'قديمة', 'كثيرة');
-const wantEpisode = S('I want us to do an episode on the endowment.', 'أريد', 'أن', 'نقدم', 'حلقة', 'عن', 'الوقف');
+const wantEpisode = joinArticle(S('I want us to do an episode on the endowment.', 'أريد', 'أن', 'نقدم', 'حلقة', 'عن', 'الوقف'));
 const servePeople = S('The endowment is there to serve people.', 'الوقف', 'لخدمة', 'الناس');
 const saidMuseumOld = S('I said that the museum is old.', 'قلت', 'إن', 'المتحف', 'قديم');
 

@@ -1,4 +1,4 @@
-import { buildWord, copy, dictate, match, recall, respond, S, toArabic, toEnglish, trace } from './build';
+import { buildWord, copy, dictate, joinArticle, match, recall, respond, S, toArabic, toEnglish, trace } from './build';
 import type { CourseLesson, DialogueLine } from './types';
 
 /**
@@ -25,7 +25,7 @@ const line = (speaker: 'Faris' | 'Lina', voc: string, tr: string, en: string): D
 const encourageReading = S('We must encourage children to read.', 'يجب', 'أن', 'نشجع', 'الأطفال', 'على', 'القراءة');
 const childrenManySchools = S('Children learn Arabic in many schools.', 'يتعلم', 'الأطفال', 'العربية', 'في', 'مدارس', 'كثيرة');
 const needBoth = S('We need standard and colloquial Arabic together.', 'نحتاج', 'إلى', 'الفصحى', 'والعامية', 'معا');
-const languageChanged = S('The language has changed a great deal.', 'تغيرت', 'اللغة', 'تغيرا', 'كبيرا');
+const languageChanged = joinArticle(S('The language has changed a great deal.', 'تغيرت', 'اللغة', 'تغيرا', 'كبيرا'));
 const dialectsDiffer = S('The dialects differ a great deal.', 'تختلف', 'اللهجات', 'اختلافا', 'كبيرا');
 const fushaWontDie = S('Standard Arabic will not die.', 'لن', 'تموت', 'الفصحى');
 const youngLatin = S('Young people write in Latin letters.', 'يكتب', 'الشباب', 'بحروف', 'لاتينية');
@@ -46,7 +46,9 @@ const saidYouthPolitics = S(
   'بالسياسة',
 );
 const electionsFourYears = S('Elections are held every four years.', 'تقام', 'الانتخابات', 'كل', 'أربع', 'سنوات');
-const separateReligion = S('Some want religion kept separate from politics.', 'بعضهم', 'يريد', 'فصل|separate', 'الدين', 'عن', 'السياسة');
+const separateReligion = joinArticle(
+  S('Some want religion kept separate from politics.', 'بعضهم', 'يريد', 'فصل|separate', 'الدين', 'عن', 'السياسة'),
+);
 const religionSource = S('Others see religion as a source of values.', 'يرى', 'آخرون', 'أن|that', 'الدين', 'مصدر', 'للقيم');
 const turnoutHigh = S('It was said that turnout was high.', 'قيل', 'إن', 'المشاركة', 'كانت', 'عالية');
 const mpsChosen = S('Members of parliament are chosen by election.', 'يختار|pass', 'النواب', 'بالانتخاب');
@@ -60,7 +62,9 @@ const someDontVote = S("Some young people don't vote.", 'بعض', 'الشباب'
 // Lesson 8: globalization
 const brotherProgrammer = S('My brother works as a programmer at a foreign company.', 'يعمل', 'أخي', 'مبرمجا', 'في', 'شركة', 'أجنبية');
 const companiesControl = S('Big companies control the market.', 'تسيطر', 'الشركات', 'الكبرى', 'على', 'السوق');
-const translateArticles = S('I translate articles from French into Arabic.', 'أترجم', 'مقالات', 'من', 'الفرنسية', 'إلى', 'العربية');
+const translateArticles = joinArticle(
+  S('I translate articles from French into Arabic.', 'أترجم', 'مقالات', 'من', 'الفرنسية', 'إلى', 'العربية'),
+);
 const sameShops = S('We see the same shops in every city.', 'نرى', 'المحلات', 'نفسها', 'في', 'كل', 'مدينة');
 const novelsTranslated = S('Many Arabic novels were translated.', 'ترجمت|pass', 'روايات', 'عربية', 'كثيرة');
 const benefitsHarms = S('Globalization has benefits and harms.', 'للعولمة', 'فوائد', 'وأضرار');
@@ -227,7 +231,7 @@ const l6: CourseLesson = {
         ],
         'Match each verb to its meaning.',
       ),
-      toArabic('The language has changed a great deal.', ['تغيرت', 'اللغة', 'تغيرا', 'كبيرا'], ['اختلافا', 'اللهجات']),
+      toArabic('The language has changed a great deal.', languageChanged, ['اختلافا', 'اللهجات']),
       toArabic('so that they love standard Arabic', ['كي', 'يحبوا', 'الفصحى'], ['يحبون', 'العامية']),
       toEnglish('يَتَعَلَّمُ الأَطْفالُ في مَدارِسَ كَثِيرَةٍ لُغَتَيْن', ['Children', 'learn', 'two', 'languages', 'in', 'many', 'schools'], ['one', 'few']),
       toArabic('Young people write in Latin letters.', ['يكتب', 'الشباب', 'بحروف', 'لاتينية'], ['الأطفال', 'العامية']),

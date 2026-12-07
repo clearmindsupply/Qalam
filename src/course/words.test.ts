@@ -248,7 +248,7 @@ describe('New words parts in every lesson (AC-2)', () => {
           if (LETTER.test(ch)) expect(taught.has(ch), `${where} ${text}: ${ch} not taught yet`).toBe(true);
       };
       for (const p of wordsIdsOf(l))
-        for (const ex of l.parts[p.id]) {
+        for (const ex of l.parts[p.id] ?? []) {
           const where = `${l.id} ${p.id} ${ex.kind}`;
           if (ex.kind === 'intro') [ex.word, ex.say, ex.example?.ar, ex.example?.say].forEach((t) => check(t, where));
           if (ex.kind === 'choose') {

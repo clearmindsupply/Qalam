@@ -47,6 +47,8 @@ Version 0.2.0: the full course on a path, New words in every lesson, and a Windo
 - The top guide line now leaves room for the hamza on أ, which was being cut off in the model.
 - A part's best first-try count starts over when an update changes how many items the part has, so it never shows a best earned on other content.
 - New words progress saved by test build 1, when a part held up to 8 words, no longer shows those parts as done, since they now hold other words: redo them. A word you missed keeps its review date, moved to the word's check in this build.
+- Write about it quotes reported speech and sentences with we, us, or our ("Say “I said that the museum is old.”") instead of rewording them, and no longer gives two cues that differ only by yes or no.
+- Nine sentences are now vowelled with the joining vowel before the article, such as مِنَ القاهِرَة, عَنِ الوَقْف, and تَغَيَّرَتِ اللُّغَة, where they showed a sukun; they are spoken that way too.
 - يقلق and تقلق now say whose action they are: "(he, it) worries (someone)" and "(she, it) worries (someone)".
 - A word or sentence said after a check no longer plays over the next item's own word when you move on quickly.
 

@@ -79,16 +79,20 @@ function toSecondPerson(s: string): string {
     .replace(/\bme\b/g, 'you');
 }
 
+/** Sentences that read wrong said back as "Say you ...": reported speech, and anything with we, us, or our. */
+const QUOTE_AS_IS = /^I (said|told|asked)\b|\b(we|us|our)\b/i;
+
 /**
  * The cue for one of the lesson's sentences. A statement about yourself becomes "Say you live in
  * Chicago."; a question becomes "Ask “Where do you live?” (to a man)"; anything else is quoted:
- * "Say “This city is beautiful.”".
+ * "Say “This city is beautiful.”". Reported speech ("I said ...") and sentences with we, us, or
+ * our are quoted too, since "Say you said ..." and "Say you ... us" read wrong (TO-18 F-2).
  */
 export function cueOf(en: string): string {
   const [body, hint] = splitHint(en.trim());
   const tail = hint ? ` ${hint}` : '';
   // One sentence about yourself, with no "you" in it to collide with the shift.
-  if (FIRST_PERSON.test(body) && !/\byou\b/i.test(body) && !/[.?!]\s/.test(body)) {
+  if (FIRST_PERSON.test(body) && !/\byou\b/i.test(body) && !/[.?!]\s/.test(body) && !QUOTE_AS_IS.test(body)) {
     const said = toSecondPerson(body).replace(/[.!]$/, '');
     return `Say ${said}${tail}.`;
   }
@@ -130,8 +134,18 @@ function overlaps(a: string, b: string): boolean {
   return pad(a).includes(pad(b)) || pad(b).includes(pad(a));
 }
 
-/** Two sentences that hold one another, or differ only in the note ("(a woman speaking)"), make one cue. */
-const clash = (a: Candidate, b: Candidate) => overlaps(a.ar, b.ar) || splitHint(a.en)[0] === splitHint(b.en)[0];
+/** The sentence without a leading نعم or لا, so "Yes, this is a book." and "No, this is a book." compare equal. */
+const withoutYesNo = (ar: string) => {
+  const words = splitWords(ar);
+  return (/^(نعم|لا)$/.test(words[0] ?? '') ? words.slice(1) : words).join(' ');
+};
+
+/**
+ * Two sentences that hold one another, differ only in the note ("(a woman speaking)"), or differ
+ * only by a leading نعم or لا (TO-18 F-2), make one cue.
+ */
+const clash = (a: Candidate, b: Candidate) =>
+  overlaps(a.ar, b.ar) || splitHint(a.en)[0] === splitHint(b.en)[0] || withoutYesNo(a.ar) === withoutYesNo(b.ar);
 
 const isQuestion = (c: Candidate) => /\?/.test(splitHint(c.en)[0]);
 

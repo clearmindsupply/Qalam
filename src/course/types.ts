@@ -44,10 +44,10 @@ export interface CourseLesson {
   letters?: string[];
   /**
    * The authored parts. New words parts and Write about it are added when MODULES are assembled
-   * (see words.ts and compose.ts). Like the New words ids, `compose` is typed as a pattern, so a
-   * lesson file need not list it; letters lessons never have it.
+   * (see words.ts and compose.ts). `compose` is optional: a lesson file need not list it, letters
+   * lessons never have it, and the compiler makes every reader allow for that (TO-18 F-3).
    */
-  parts: Record<FixedPartId, Exercise[]> & Record<WordsPartId, Exercise[]> & Record<`${ComposePartId}${string}`, Exercise[]>;
+  parts: Record<FixedPartId, Exercise[]> & Record<WordsPartId, Exercise[]> & Partial<Record<ComposePartId, Exercise[]>>;
 }
 
 /** What one lesson of a module is called, after the book it follows. */

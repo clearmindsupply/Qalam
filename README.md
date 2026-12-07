@@ -79,7 +79,7 @@ Qalam is not affiliated with or endorsed by Georgetown University Press or the a
 **Write about it** (`src/course/compose.ts`, `src/screens/Compose.tsx`)
 
 - The last part of every conversation lesson, a circle on the path like the others. Letters units do not have it. It asks for 3 or 4 sentences of your own on the lesson's topic, the way the book's written work ends in a short paragraph.
-- The task is built from the lesson: its goal as the instruction ("Write 3 or 4 sentences in Arabic: introduce yourself, say where you are from, ..."), and 3 or 4 cues from the lesson's own sentences ("Say you live in Chicago.", "Ask “Where are you from?” (to a man)"). A goal that asks you to ask something gets a question among the cues.
+- The task is built from the lesson: its goal as the instruction ("Write 3 or 4 sentences in Arabic: introduce yourself, say where you are from, ..."), and 3 or 4 cues from the lesson's own sentences ("Say you live in Chicago.", "Ask “Where are you from?” (to a man)"). When the goal asks you to ask something, a question from the lesson is among the cues, if the lesson writes one.
 - You write on the same ruled page as Free write. With a Claude API key, Check with Claude reads the page, corrects it, and marks each mistake, as Free write does. Without a key, tap Done.
 - Either way, the lesson's own sentence for each cue is then shown, vowelled and with a speaker button, and you mark each one "I wrote this" or "Not yet". Finish records the part as done with that count ("Wrote 3 of 4 sentences" on the lesson page). It is not scored by the pad and nothing goes to Review.
 - All vocabulary lives in `src/course/vocab.ts` (and `vocab-*.ts` files spread into it, with no key defined twice) with its vowelled form, transliteration, and meaning, so every Arabic item the course speaks is read correctly. Unit tests check that each vowelled form spells the same word as what is written, and browser tests check that every word the course asks you to write can pass the scorer and that a different course word does not.
@@ -159,7 +159,7 @@ Qalam is not affiliated with or endorsed by Georgetown University Press or the a
 
 **Practice the mechanics**
 
-- Below the course on the home screen, sample sets try each exercise type on its own.
+- The sample sets are no longer on the home screen; the Practice tab drills each kind of exercise from the course instead. Each sample set still opens by address, for example `#/run/trace` or `#/run/wordbank`, which the browser tests use.
 
 ## Set up Claude for free write
 

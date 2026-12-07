@@ -177,6 +177,9 @@ test('listen and answer accepts any of the listed answers, word by word', async 
 });
 
 test('a full sentence is written one word at a time: a wrong word is shown, retried, or filled in', async ({ page }) => {
+  // About 60 s alone and 84 s in a full run on the 2-core build host: 150 s is headroom for a
+  // loaded host, not a weaker check (R-45 O-3).
+  test.setTimeout(150_000);
   await open(page, 'course/m1-l1/written');
   await expect(page.getByRole('heading', { name: 'Copy' })).toBeVisible();
   // Copy shows the sentence in the answer line as the model, with the next word marked.

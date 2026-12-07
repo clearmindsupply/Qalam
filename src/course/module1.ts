@@ -1,4 +1,4 @@
-import { buildWord, copy, dictate, match, recall, respond, S, toArabic, toEnglish, trace } from './build';
+import { buildWord, copy, dictate, joinArticle, match, recall, respond, S, toArabic, toEnglish, trace } from './build';
 import type { CourseLesson, CourseModule } from './types';
 
 /**
@@ -44,7 +44,7 @@ const yesLittle = S('Yes, a little.', 'نعم', 'قليلا');
 const whereFromM = S('Where are you from? (to a man)', 'من', 'أين', 'أنت');
 const fromAmerica = S("I'm from America.", 'أنا', 'من', 'أمريكا');
 const fromEgypt = S("I'm from Egypt.", 'أنا', 'من', 'مصر');
-const fromCairo = S("I'm from Cairo.", 'أنا', 'من', 'القاهرة');
+const fromCairo = joinArticle(S("I'm from Cairo.", 'أنا', 'من', 'القاهرة'));
 const fromAlex = S("I'm from Alexandria.", 'أنا', 'من', 'الإسكندرية');
 const nameAdam = S('Hi, my name is Adam.', 'مرحبا', 'اسمي', 'آدم');
 

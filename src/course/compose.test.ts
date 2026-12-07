@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { isGraded } from '../exercises/run';
 import type { ComposeExercise } from '../exercises/types';
 import { ALL_LESSONS, MODULES, partsOf } from '.';
+import { joinArticle, S, vocOf } from './build';
 import { composeOf, cueOf, MAX_CUES, MIN_CUES, topicOf } from './compose';
 import { isKnownItem, itemKey, loadReview, recordResult } from './review';
 import type { CourseLesson } from './types';
@@ -73,11 +74,48 @@ describe('Write about it', () => {
   });
 
   it('gives a goal that asks the learner to ask something a question cue', () => {
+    // ak2-l1's goal says "ask about the rent", but the lesson writes no question, so it has none to draw on.
     for (const id of ['m1-l1', 'm1-l2', 'm1-l4', 'm1-l5', 'ak1-c6', 'ak2-l3'])
       expect(
         taskOf(ALL_LESSONS.find((l) => l.id === id)!)!.cues.some((c) => c.cue.startsWith('Ask ')),
         id,
       ).toBe(true);
+  });
+
+  it('quotes reported speech and sentences with we, us, or our instead of saying them back (TO-18 F-2)', () => {
+    expect(cueOf('I said that the museum is old.')).toBe('Say “I said that the museum is old.”');
+    expect(cueOf('I told him the news.')).toBe('Say “I told him the news.”');
+    expect(cueOf('I asked where the station is.')).toBe('Say “I asked where the station is.”');
+    expect(cueOf('My grandmother used to tell us a story every night.')).toBe('Say “My grandmother used to tell us a story every night.”');
+    expect(cueOf('I want us to do an episode on the endowment.')).toBe('Say “I want us to do an episode on the endowment.”');
+    expect(cueOf('I live with our family.')).toBe('Say “I live with our family.”');
+    expect(cueOf('I live in Chicago.')).toBe('Say you live in Chicago.');
+    for (const l of conversation)
+      for (const c of taskOf(l)!.cues) expect(c.cue, `${l.id}`).not.toMatch(/^Say you (said|told|asked)\b|^Say you\b.*\b(we|us|our)\b/);
+  });
+
+  it('never cues two sentences that differ only by a leading نعم or لا (TO-18 F-2)', () => {
+    const bare = (ar: string) => ar.replace(/^(نعم|لا) /, '');
+    for (const l of conversation) {
+      const cues = taskOf(l)!.cues.map((c) => bare(c.ar));
+      expect(new Set(cues).size, l.id).toBe(cues.length);
+    }
+    const m1l5 = taskOf(ALL_LESSONS.find((l) => l.id === 'm1-l5')!)!.cues.map((c) => c.ar);
+    expect(m1l5).toContain('نعم هذا كتاب');
+    expect(m1l5).not.toContain('لا هذا كتاب');
+  });
+
+  it('shows every model sentence with the joining vowel before the article, never a sukun (R-45 O-1)', () => {
+    for (const l of conversation) for (const c of taskOf(l)!.cues) expect(c.say ?? '', `${l.id} ${c.ar}`).not.toMatch(/\u0652 ال/);
+    const says = conversation.flatMap((l) => taskOf(l)!.cues.map((c) => c.say));
+    for (const j of ['مِنَ القاهِرَة', 'عَنِ الوَقْف', 'حَكَتِ الحِكايَة', 'تَغَيَّرَتِ اللُّغَة'])
+      expect(
+        says.some((s) => s?.includes(j)),
+        j,
+      ).toBe(true);
+    expect(vocOf(joinArticle(S('from the university', 'من', 'الجامعة')))).toBe('مِنَ الجامِعَة');
+    // Only sentences a content order approved take it; the rest are left as written.
+    expect(vocOf(S('from the university', 'من', 'الجامعة'))).toBe('مِنْ الجامِعَة');
   });
 
   it('is built the same way every time', () => {

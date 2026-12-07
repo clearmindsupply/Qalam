@@ -1,4 +1,4 @@
-import { buildWord, copy, dictate, match, recall, respond, S, toArabic, toEnglish, trace } from './build';
+import { buildWord, copy, dictate, joinArticle, match, recall, respond, S, toArabic, toEnglish, trace } from './build';
 import type { CourseLesson, DialogueLine } from './types';
 
 /**
@@ -46,7 +46,7 @@ const unemploymentHigh = S('Unemployment is high in the village.', 'البطال
 const havePassport = S('I have a passport.', 'عندي', 'جواز سفر');
 const haveVisa = S('I have a visa.', 'عندي', 'تأشيرة');
 const hundredBooks = S('I have a hundred books.', 'عندي', 'مئة', 'كتاب');
-const lovedBoston = S('I loved Boston from the first day.', 'أحببت', 'بوسطن', 'من', 'اليوم', 'الأول');
+const lovedBoston = joinArticle(S('I loved Boston from the first day.', 'أحببت', 'بوسطن', 'من', 'اليوم', 'الأول'));
 const grandfatherKeptWorking = S('My grandfather kept on working.', 'استمر', 'جدي', 'في', 'العمل');
 const heEmigratedCanada = S('He emigrated to Canada.', 'هاجر', 'إلى', 'كندا');
 
@@ -62,7 +62,7 @@ const threeLanguages = S('I speak three languages.', 'أتكلم', 'ثلاث', '
 const tripTenHours = S('The trip is ten hours.', 'الرحلة', 'عشر', 'ساعات');
 const tripOrganized = S('The trip was well organized.', 'نظمت|pass', 'الرحلة', 'جيدا');
 const mapMorocco = S('I have a map of Morocco.', 'عندي', 'خريطة', 'المغرب');
-const boughtCopy = S('I bought a copy of the book.', 'اشتريت', 'نسخة', 'من', 'الكتاب');
+const boughtCopy = joinArticle(S('I bought a copy of the book.', 'اشتريت', 'نسخة', 'من', 'الكتاب'));
 const ticketAndBag = S('I bought a ticket and a small bag.', 'اشتريت', 'تذكرة', 'وحقيبة', 'صغيرة');
 const niceHotel = S('This is a nice hotel.', 'هذا', 'فندق', 'جميل');
 const planeBig = S('The plane is big.', 'الطائرة', 'كبيرة');
