@@ -19,6 +19,9 @@ import {
   serializeBackup,
 } from './backup';
 import { DEFAULT_SETTINGS, getSettings, updateSettings } from './settings';
+import { loadBadges, resetBadges, syncBadges } from '../course/badges';
+import { clearCelebrations, pendingCelebrations } from '../course/celebrations';
+import { grantXp, loadStats, resetStats, updateKeep } from '../course/stats';
 
 const KEY = 'sk-ant-api03-secret-test-key';
 /** New words records must carry the part's current total, or loading drops them (R-44 F6). */
@@ -33,6 +36,9 @@ describe('progress backup', () => {
     sessionStorage.clear();
     resetProgress();
     resetReview();
+    resetStats();
+    resetBadges();
+    clearCelebrations();
     updateSettings({ ...DEFAULT_SETTINGS });
     updateClaude({ apiKey: KEY, model: 'claude-opus-5-5', effort: 'high', workspaceId: 'wrkspc_1' });
   });
@@ -167,6 +173,80 @@ describe('progress backup', () => {
       sounds: false,
     });
     expect(parseBackup(JSON.stringify({ ...good, settings: { passScore: 72 } })).ok && DEFAULT_SETTINGS.passScore).toBe(60);
+  });
+
+  it('version 2 round-trips XP, days, Keep writing counters, badges, and the goal and motion settings', () => {
+    recordPart('ab-u2', 'written', 2, 4);
+    loadBadges();
+    updateSettings({ dailyGoal: 90, motion: 'reduced' });
+    grantXp(40, { items: 6, pen: 3 }, new Date(2026, 11, 5, 10));
+    updateKeep((k) => ({ ...k, items: 30, bestCombo: 12, seen: ['بيت'] }));
+    syncBadges();
+    clearCelebrations();
+    const b = makeBackup();
+    expect(b.version).toBe(2);
+    const text = serializeBackup(b);
+    const before = { stats: loadStats(), badges: loadBadges(), settings: { ...getSettings() } };
+    expect(before.badges.earned['letters-ab-u2']?.tier).toBe(1);
+
+    resetProgress();
+    resetStats();
+    resetBadges();
+    updateSettings({ ...DEFAULT_SETTINGS });
+    const r = parseBackup(text);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    applyBackup(r.backup);
+    expect({ stats: loadStats(), badges: loadBadges(), settings: { ...getSettings() } }).toEqual(before);
+    // No celebrations for a loaded file.
+    expect(pendingCelebrations()).toEqual([]);
+  });
+
+  it("a version 1 file still loads, and leaves this device's stats and badges as they are", () => {
+    grantXp(25, { items: 4, pen: 2 }, new Date(2026, 11, 5, 10));
+    updateKeep((k) => ({ ...k, items: 7 }));
+    const stats = loadStats();
+    const badges = loadBadges();
+    const v1 = {
+      format: 'qalam-progress',
+      version: 1,
+      app: '0.2.0',
+      saved: '2026-12-01T10:00:00.000Z',
+      progress: { 'ab-u3': { written: { best: 3, total: 3, at: '2026-12-01T10:00:00.000Z' } } },
+      review: {},
+      settings: { ...DEFAULT_SETTINGS, dailyGoal: undefined, motion: undefined },
+      claude: { model: 'claude-opus-5-5', effort: 'high', workspaceId: '' },
+    };
+    const r = parseBackup(JSON.stringify(v1));
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.backup.stats).toBeUndefined();
+    expect(r.backup.badges).toBeUndefined();
+    clearCelebrations();
+    applyBackup(r.backup);
+    expect(loadProgress()['ab-u3']?.written?.best).toBe(3);
+    expect(loadStats()).toEqual(stats);
+    // Badges catch up with the loaded progress, silently.
+    expect(loadBadges().earned['letters-ab-u3']?.tier).toBe(1);
+    expect(loadBadges().earned).toMatchObject(badges.earned);
+    expect(pendingCelebrations()).toEqual([]);
+    expect(getSettings().dailyGoal).toBe(60);
+  });
+
+  it('checks the stats and badges in a version 2 file', () => {
+    const good = JSON.parse(serializeBackup(makeBackup())) as Record<string, unknown>;
+    const r = parseBackup(
+      JSON.stringify({
+        ...good,
+        stats: { days: { '2026-12-01': { xp: -4, items: 1, pen: 1, goal: 60 }, '2026-12-02': { xp: 30, items: 3, pen: 1, goal: 60 } } },
+        badges: { earned: { words: { tier: 7, at: [] }, keep: { tier: 1, at: ['2026-12-02T10:00:00.000Z'] } }, seen: 5 },
+      }),
+    );
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(Object.keys(r.backup.stats!.days)).toEqual(['2026-12-02']);
+    expect(r.backup.badges!.earned).toEqual({ keep: { tier: 1, at: ['2026-12-02T10:00:00.000Z'] } });
+    expect(r.backup.badges!.seen).toBe('');
   });
 
   it('names the file by date', () => {

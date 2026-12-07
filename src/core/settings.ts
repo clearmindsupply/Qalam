@@ -3,6 +3,14 @@ import { isBool, isInt, isObj, isText, readStored } from './stored';
 
 export type PenStyle = 'pen' | 'qalam';
 
+/** Daily XP goals the learner can pick (gamify spec 3.3). */
+export const DAILY_GOALS = [30, 60, 90, 120] as const;
+export type DailyGoal = (typeof DAILY_GOALS)[number];
+export const isDailyGoal = (v: unknown): v is DailyGoal => DAILY_GOALS.includes(v as DailyGoal);
+
+/** Full motion, or the same rules as the OS reduced-motion setting (gamify spec G14). */
+export type Motion = 'full' | 'reduced';
+
 export interface Settings {
   /** 'pen' = pressure-sensitive round pen, 'qalam' = angled chisel nib like a reed pen */
   penStyle: PenStyle;
@@ -19,6 +27,10 @@ export interface Settings {
   voiceURI: string;
   /** Handwriting score needed to count an attempt as correct */
   passScore: number;
+  /** XP a day that meets the daily goal */
+  dailyGoal: DailyGoal;
+  /** Reduced turns off confetti and moving celebrations, as the OS setting does */
+  motion: Motion;
 }
 
 const KEY = 'qalam.settings.v1';
@@ -33,6 +45,8 @@ export const DEFAULT_SETTINGS: Settings = {
   speakTiles: true,
   voiceURI: '',
   passScore: 60,
+  dailyGoal: 60,
+  motion: 'full',
 };
 
 /** What each setting accepts: the ranges and choices the Settings screen offers. */
@@ -46,6 +60,8 @@ const SETTING_RULES: { [K in keyof Settings]: (v: unknown) => boolean } = {
   speakTiles: isBool,
   voiceURI: (v) => isText(v, 300),
   passScore: (v) => isInt(v, 40, 90) && v % 5 === 0,
+  dailyGoal: isDailyGoal,
+  motion: (v) => v === 'full' || v === 'reduced',
 };
 
 /** Settings that pass their rule; anything else keeps its default. Used for storage and for a loaded file. */
@@ -72,6 +88,14 @@ export function updateSettings(patch: Partial<Settings>) {
     /* storage unavailable: keep in memory */
   }
   listeners.forEach((l) => l());
+}
+
+/** Call `cb` after every settings change; returns the unsubscribe. */
+export function subscribeSettings(cb: () => void): () => void {
+  listeners.add(cb);
+  return () => {
+    listeners.delete(cb);
+  };
 }
 
 export function useSettings(): Settings {

@@ -2,6 +2,8 @@ import { getClaude, readClaudeOptions, updateClaude, type ClaudeConfig, type Cla
 import { findLesson, isPart } from '../course';
 import { loadProgress, saveProgress, type PartResult, type Progress } from '../course/progress';
 import { isKnownItem, loadReview, saveReview, STEPS, type ReviewState } from '../course/review';
+import { cleanBadges, loadBadges, replaceBadges, syncBadges, type BadgeStore } from '../course/badges';
+import { cleanStats, loadStats, replaceStats, type Stats } from '../course/stats';
 import { APP_VERSION } from '../version';
 import { cleanSettings, getSettings, updateSettings, type Settings } from './settings';
 import { cleanReviewEntry, isDate, isInt, isObj } from './stored';
@@ -11,10 +13,13 @@ import { cleanReviewEntry, isDate, isInt, isObj } from './stored';
  * file, so progress survives a new Edge profile, cleared browsing data, or a new device. The
  * Claude API key is never written to the file, and never read from one. A loaded file keeps
  * only what this course has and values the Settings screen could set; the rest is left out.
+ *
+ * Version 2 (ruling R-36) adds XP and streak stats and badges. A version 1 file still loads and
+ * leaves this device's stats and badges as they are.
  */
 
 export const BACKUP_FORMAT = 'qalam-progress';
-export const BACKUP_VERSION = 1;
+export const BACKUP_VERSION = 2;
 /** Larger files are refused before parsing. A whole course of progress and review is far smaller. */
 export const MAX_BACKUP_BYTES = 2_000_000;
 
@@ -30,6 +35,10 @@ export interface Backup {
   settings: Settings;
   /** Claude options without the key */
   claude: ClaudeOptions;
+  /** XP, days and Keep writing counters (version 2; absent in a version 1 file) */
+  stats?: Stats;
+  /** Badge tiers reached (version 2; absent in a version 1 file) */
+  badges?: BadgeStore;
 }
 
 function claudeOptions(c: ClaudeConfig): ClaudeOptions {
@@ -48,6 +57,8 @@ export function makeBackup(now = new Date()): Backup {
     review: loadReview(),
     settings: { ...getSettings() },
     claude: claudeOptions(getClaude()),
+    stats: loadStats(),
+    badges: loadBadges(now),
   };
 }
 
@@ -135,6 +146,8 @@ export function parseBackup(text: string): ParseResult {
       review,
       settings: cleanSettings(v.settings),
       claude: { ...claudeOptions(getClaude()), ...readClaudeOptions(v.claude) },
+      ...(v.version === 2 && isObj(v.stats) ? { stats: cleanStats(v.stats) } : {}),
+      ...(v.version === 2 && isObj(v.badges) ? { badges: cleanBadges(v.badges) } : {}),
     },
   };
 }
@@ -147,10 +160,17 @@ export function countBackup(b: Pick<Backup, 'progress' | 'review'>): { parts: nu
   };
 }
 
-/** Replace progress, review, and settings with the backup's. The Claude key on this device stays. */
+/**
+ * Replace progress, review, and settings with the backup's, and stats and badges when the file has
+ * them. Badges are then brought up to date silently: no celebrations for a loaded file. The Claude
+ * key on this device stays.
+ */
 export function applyBackup(b: Backup) {
   saveProgress(b.progress);
   saveReview(b.review);
   updateSettings({ ...b.settings });
   updateClaude({ ...b.claude });
+  if (b.stats) replaceStats(b.stats);
+  if (b.badges) replaceBadges(b.badges);
+  syncBadges(new Date(), { silent: true });
 }
