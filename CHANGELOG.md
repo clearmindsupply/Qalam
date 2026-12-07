@@ -30,7 +30,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Changed
 
 - Lesson pages and the home screen count New words parts with the others, and the continue card and the button after a part lead through them in order.
-
+- The Course tab is now a path. Each module has a banner you can open and close, each unit or chapter has a row with one circle per part, and finished parts turn green. The next part is marked "Up next", and the card at the top can show it on the path or open it. Chips jump to a module. Nothing is locked, and after a part, Course puts you back on the circle you opened. Works with the keyboard: Tab moves between rows, and the arrow keys, Home, and End move along a row.
 - Sentences are written one word at a time. Each word is checked on its own, spoken, and set in print in an answer line above the pad, which then clears for the next word. A wrong word can be tried again or filled in. This replaces the word chips, Check word on a full line, and checking the whole sentence at once.
 - An item counts as right on the first try only if the first check passed. Passing after Try again no longer counts, so the summary and review see the miss.
 

@@ -1,10 +1,9 @@
 import { useRef, type KeyboardEvent } from 'react';
-import { ALL_LESSONS, MODULES, partsOf } from '../course';
+import { MODULES } from '../course';
 import { DRILLS, drillPool, type Drill } from '../course/drills';
-import { partsDone, useProgress, type Progress } from '../course/progress';
 import { dueKeys, nextDue, useReview, whenFrom } from '../course/review';
-import type { PartId } from '../course/types';
-import { Icon, Mixed } from '../exercises/ui';
+import { Icon } from '../exercises/ui';
+import { CoursePath } from './CoursePath';
 
 export type HomeTab = 'course' | 'practice';
 
@@ -12,15 +11,6 @@ const TABS: { id: HomeTab; label: string; ar: string; route: string }[] = [
   { id: 'course', label: 'Course', ar: 'الدروس', route: '' },
   { id: 'practice', label: 'Practice', ar: 'تمرين', route: 'practice' },
 ];
-
-/** The first part not yet finished, in course order. */
-function nextUp(progress: Progress): { lessonId: string; title: string; part: PartId; partLabel: string } | null {
-  for (const l of ALL_LESSONS) {
-    const p = partsOf(l).find((x) => !progress[l.id]?.[x.id]);
-    if (p) return { lessonId: l.id, title: l.title, part: p.id, partLabel: p.label };
-  }
-  return null;
-}
 
 export function Home({ go, tab, scope = 'all' }: { go: (route: string) => void; tab: HomeTab; scope?: string }) {
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -78,74 +68,9 @@ export function Home({ go, tab, scope = 'all' }: { go: (route: string) => void; 
       </div>
 
       <section className="sheet" role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
-        {tab === 'course' ? <CourseTab go={go} /> : <PracticeTab go={go} scope={scope} />}
+        {tab === 'course' ? <CoursePath go={go} review={<ReviewCard go={go} />} /> : <PracticeTab go={go} scope={scope} />}
       </section>
     </div>
-  );
-}
-
-function CourseTab({ go }: { go: (route: string) => void }) {
-  const progress = useProgress();
-  const next = nextUp(progress);
-  return (
-    <>
-      {next && (
-        <div className="continue">
-          <div className="continue-text">
-            <span className="continue-label">{Object.keys(progress).length ? 'Pick up where you left off' : 'Start here'}</span>
-            <span className="continue-what">
-              <Mixed text={`${next.title}: ${next.partLabel}`} />
-            </span>
-          </div>
-          <button type="button" className="btn btn-primary" onClick={() => go(`course/${next.lessonId}/${next.part}`)}>
-            {Object.keys(progress).length ? 'Continue' : 'Start'}
-          </button>
-        </div>
-      )}
-      <ReviewCard go={go} />
-
-      {MODULES.map((m) => (
-        <section key={m.id} className="module" aria-labelledby={`mod-${m.id}`}>
-          <div className="module-head">
-            <h2 id={`mod-${m.id}`}>
-              Module {m.number}: {m.title}
-            </h2>
-            {m.follows && <p className="module-follows">{m.follows}</p>}
-            <p className="module-summary">{m.summary}</p>
-          </div>
-          <ul className="set-list">
-            {m.lessons.map((l) => {
-              const ids = partsOf(l).map((p) => p.id);
-              const n = partsDone(progress, l.id, ids);
-              const all = n === ids.length;
-              return (
-                <li key={l.id}>
-                  <button type="button" className="set-row lesson-row" onClick={() => go(`course/${l.id}`)}>
-                    <span className={`lesson-num ${all ? 'is-done' : ''}`} aria-hidden="true">
-                      {all ? Icon.check() : l.number}
-                    </span>
-                    <span className="set-text">
-                      <span className="set-title">
-                        <Mixed text={l.title} />
-                      </span>
-                      <span className="set-note">
-                        {l.goal}{' '}
-                        <span className={`lesson-progress ${all ? 'is-done' : ''}`}>
-                          {all ? `All ${ids.length} parts done.` : n ? `${n} of ${ids.length} parts done.` : ''}
-                        </span>
-                      </span>
-                    </span>
-                    <span className="set-glyph" lang="ar" aria-hidden="true">
-                      {l.titleAr}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ))}
-    </>
   );
 }
 
