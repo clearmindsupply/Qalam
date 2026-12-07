@@ -75,13 +75,62 @@ export const skeleton = (key: string) => arabic.skeleton(tokens(written(key)).jo
 
 // ---------- the words of a lesson ----------
 
-/** The lesson's words that get New words parts, in order, once each. Letters modules keep only real VOCAB entries. */
-export function lessonWords(lesson: CourseLesson, module: Pick<CourseModule, 'focus'>): string[] {
+type ModuleShape = Pick<CourseModule, 'focus' | 'lessons'>;
+
+/**
+ * Ruling R-30: in a letters module a New words part shows only what the learner can read, so
+ * every letter must have been taught by this lesson. Cumulative, the rule the letters test
+ * applies to writing: the `letters` of every lesson up to and including this one. Null for
+ * conversation modules, which have no such limit.
+ */
+export function taughtLetters(lesson: CourseLesson, module: ModuleShape): Set<string> | null {
+  if (module.focus !== 'letters') return null;
+  const taught = new Set<string>([' ']);
+  for (const l of module.lessons) {
+    for (const ch of l.letters ?? []) taught.add(ch);
+    if (l.id === lesson.id) break;
+  }
+  return taught;
+}
+
+const HARAKAT = /[\u064B-\u0652\u0670]/g;
+
+/** Whether every letter of the text is taught (vowel marks, punctuation, and spaces aside). Always true without a limit. */
+export const readable = (text: string, taught: Set<string> | null) =>
+  !taught || [...text.replace(HARAKAT, '').replace(PUNCT, ' ')].every((c) => c === ' ' || taught.has(c));
+
+/** A vocabulary key a New words part may show under the limit: a real entry written only in taught letters. */
+const usable = (k: string, taught: Set<string> | null) => k in VOCAB && readable(written(k), taught);
+
+/** Whether three wrong options can be found for the word in the pool, by the rules `distractors` applies. */
+function checkable(key: string, pool: string[]): boolean {
+  const skeletons = new Set([skeleton(key)]);
+  const meanings = new Set([entry(key).en]);
+  let n = 0;
+  for (const c of pool) {
+    if (c === key) continue;
+    const sk = skeleton(c);
+    if (!sk || skeletons.has(sk) || meanings.has(VOCAB[c].en)) continue;
+    skeletons.add(sk);
+    meanings.add(VOCAB[c].en);
+    if (++n === 3) return true;
+  }
+  return false;
+}
+
+/**
+ * The lesson's words that get New words parts, in order, once each. Letters modules keep only
+ * real VOCAB entries whose letters are all taught by this lesson and that can be checked with
+ * wrong options under the same limit (R-30), so a letters lesson may have none.
+ */
+export function lessonWords(lesson: CourseLesson, module: ModuleShape): string[] {
   const seen = new Set<string>();
+  const taught = taughtLetters(lesson, module);
+  const pool = taught ? Object.keys(VOCAB).filter((k) => usable(k, taught)) : [];
   return lesson.words.filter((k) => {
     if (seen.has(k)) return false;
     seen.add(k);
-    if (module.focus === 'letters') return k in VOCAB;
+    if (taught) return usable(k, taught) && checkable(k, pool);
     entry(k); // a conversation lesson naming a word that is not in VOCAB is a content error: fail loudly
     return true;
   });
@@ -232,14 +281,22 @@ export function chooseOf(key: string, variant: ChooseVariant, tiers: string[][],
   }
 }
 
-/** Where distractors come from for a lesson: its own words, earlier lessons, later lessons, all vocabulary. */
+/**
+ * Where distractors come from for a lesson: its own words, earlier lessons, later lessons, all
+ * vocabulary. In a letters module every tier keeps only words written in letters taught by this
+ * lesson (R-30).
+ */
 function distractorTiers(lesson: CourseLesson, module: CourseModule): string[][] {
+  const taught = taughtLetters(lesson, module);
   const i = module.lessons.findIndex((l) => l.id === lesson.id);
-  const words = (ls: CourseLesson[]) => [...new Set(ls.flatMap((l) => lessonWords(l, module)))];
+  const known = (l: CourseLesson) => l.words.filter((k) => k in VOCAB && readable(written(k), taught));
+  const words = (ls: CourseLesson[]) => [...new Set(ls.flatMap(known))];
   const own = lessonWords(lesson, module);
   const earlier = words(module.lessons.slice(0, Math.max(0, i))).filter((k) => !own.includes(k));
   const later = words(module.lessons.slice(i + 1)).filter((k) => !own.includes(k) && !earlier.includes(k));
-  const rest = Object.keys(VOCAB).filter((k) => !own.includes(k) && !earlier.includes(k) && !later.includes(k));
+  const rest = Object.keys(VOCAB).filter(
+    (k) => !own.includes(k) && !earlier.includes(k) && !later.includes(k) && readable(written(k), taught),
+  );
   return [own, earlier, later, rest];
 }
 
@@ -257,7 +314,9 @@ function closingMatch(order: string[]): Exercise | null {
 /** The New words parts of one lesson. `module` is the module the lesson belongs to. */
 export function wordsParts(lesson: CourseLesson, module: CourseModule): WordsPart[] {
   const groups = groupWords(lessonWords(lesson, module));
-  const sentences = sentencesOf(lesson);
+  // An example sentence is shown on the card, so in a letters module it must be readable too (R-30).
+  const taught = taughtLetters(lesson, module);
+  const sentences = sentencesOf(lesson).filter((s) => readable(s.ar, taught));
   const tiers = distractorTiers(lesson, module);
   return groups.map((group, gi) => {
     const id = wordsPartId(gi + 1);

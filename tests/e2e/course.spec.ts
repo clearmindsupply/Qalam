@@ -42,10 +42,11 @@ test('the top card starts at the first unfinished part', async ({ page }) => {
   await page.getByRole('button', { name: 'Start', exact: true }).click();
   const part = pathNodes(first)[0].part;
   await expect(page).toHaveURL(new RegExp(`#/course/${first.id}/${part}$`));
-  // Every lesson opens on New words, whose first card introduces the first word of the part.
+  // A lesson opens on New words when it has them, and the first card introduces the first word of the part.
+  // A letters lesson with no readable words (R-30) opens on its first practice part.
   const cards = (first.parts[part] ?? []).filter((e) => e.kind === 'intro').length;
-  expect(cards).toBeGreaterThan(0);
-  await expect(page.getByRole('heading', { name: `New word 1 of ${cards}` })).toBeVisible();
+  if (part.startsWith('words-')) await expect(page.getByRole('heading', { name: `New word 1 of ${cards}` })).toBeVisible();
+  else await expect(page.locator('.runner-count')).toBeVisible();
 });
 
 test('the practice tab has a button for every practice method', async ({ page }) => {

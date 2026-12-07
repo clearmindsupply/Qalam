@@ -44,12 +44,14 @@ describe('grouping words into New words parts (R-08)', () => {
 });
 
 describe('New words parts in every lesson (AC-2)', () => {
-  it('every lesson in every module has at least one New words part, first, holding its words in order', () => {
+  it('every lesson has at least one New words part, first, holding its words in order (letters lessons: when any word is readable, R-30)', () => {
     expect(ALL_LESSONS.length).toBeGreaterThan(0);
     for (const m of MODULES)
       for (const l of m.lessons) {
         const ids = wordsIdsOf(l);
-        expect(ids.length, l.id).toBeGreaterThanOrEqual(1);
+        // R-30: a letters lesson whose words use untaught letters (or cannot be checked with taught ones) gets none.
+        if (m.focus === 'letters' && !lessonWords(l, m).length) expect(ids, l.id).toEqual([]);
+        else expect(ids.length, l.id).toBeGreaterThanOrEqual(1);
         expect(
           partsOf(l)
             .slice(0, ids.length)
@@ -139,9 +141,52 @@ describe('New words parts in every lesson (AC-2)', () => {
   });
 
   it('letters modules use only words that are real vocabulary entries; other modules fail on unknown words', () => {
+    const ab = MODULES.find((m) => m.focus === 'letters')!;
     const lesson: CourseLesson = { ...findLesson('ab-u2')!.lesson, words: ['باب', 'ززز', 'بيت', 'باب'] };
-    expect(lessonWords(lesson, { focus: 'letters' })).toEqual(['باب', 'بيت']);
-    expect(() => lessonWords(lesson, { focus: 'conversation' })).toThrow(/ززز/);
+    expect(lessonWords(lesson, ab)).toEqual(['باب', 'بيت']);
+    expect(() => lessonWords(lesson, { ...ab, focus: 'conversation' })).toThrow(/ززز/);
+  });
+
+  it('letters modules drill only words written in letters taught by that lesson (R-30)', () => {
+    const ab = MODULES.find((m) => m.focus === 'letters')!;
+    // By unit 2 only ا و ي ب ت ث are taught: شكرا is a real word but not readable yet, باب is.
+    const u2: CourseLesson = { ...findLesson('ab-u2')!.lesson, words: ['شكرا', 'باب', 'بيت', 'ثوب'] };
+    expect(lessonWords(u2, ab)).toEqual(['باب', 'بيت', 'ثوب']);
+    // The same word is drilled once its letters are taught (ش ك ر by unit 7).
+    const u7: CourseLesson = { ...findLesson('ab-u7')!.lesson, words: ['شكرا'] };
+    expect(lessonWords(u7, ab)).toEqual(['شكرا']);
+    // Conversation modules have no such limit.
+    expect(lessonWords(u2, { ...ab, focus: 'conversation' })).toEqual(['شكرا', 'باب', 'بيت', 'ثوب']);
+  });
+
+  it('no New words item in Letters and sounds shows a letter not yet taught (R-30)', () => {
+    const MARKS = /[\u064B-\u0652\u0670]/g;
+    const LETTER = /[\u0621-\u063A\u0641-\u064A\u0660-\u0669]/;
+    const ab = MODULES.find((m) => m.focus === 'letters')!;
+    const taught = new Set<string>();
+    let shown = 0;
+    for (const l of ab.lessons) {
+      for (const ch of l.letters ?? []) taught.add(ch);
+      const check = (text: string | undefined, where: string) => {
+        if (!text) return;
+        shown++;
+        for (const ch of text.replace(MARKS, ''))
+          if (LETTER.test(ch)) expect(taught.has(ch), `${where} ${text}: ${ch} not taught yet`).toBe(true);
+      };
+      for (const p of wordsIdsOf(l))
+        for (const ex of l.parts[p.id]) {
+          const where = `${l.id} ${p.id} ${ex.kind}`;
+          if (ex.kind === 'intro') [ex.word, ex.say, ex.example?.ar, ex.example?.say].forEach((t) => check(t, where));
+          if (ex.kind === 'choose') {
+            if (ex.variant !== 'arabic') check(ex.ask, where);
+            if (ex.variant !== 'meaning') for (const o of ex.options) [o.text, o.say].forEach((t) => check(t, where));
+          }
+          if (ex.kind === 'match') for (const pr of ex.pairs) [pr.a, pr.say].forEach((t) => check(t, where));
+        }
+    }
+    // The filter leaves the module real drills, not just empty parts.
+    expect(shown).toBeGreaterThan(100);
+    expect(ab.lessons.filter((l) => wordsIdsOf(l).length).length).toBeGreaterThan(ab.lessons.length / 2);
   });
 });
 
