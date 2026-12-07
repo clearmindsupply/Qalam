@@ -104,6 +104,8 @@ test('build a word: right only after Try again counts as a miss (R-52)', async (
   await expect(page.locator('.build-line')).toHaveText('◌◌◌◌');
   await expect(page.locator('.retry-now')).toBeVisible();
   await expect(bank.locator('button.tile').first()).toBeFocused();
+  // The retry screen still animates; read the tile's centre once it stands still (TO-21 r2 N-4).
+  await settle(page);
   await penDrag(c, await center(bank.getByRole('button', { name: 'ك', exact: true })), await center(page.locator('.slot').nth(0)));
   for (const ch of ['ت', 'ا', 'ب']) await bank.getByRole('button', { name: ch, exact: true }).click();
   await expect(page.locator('.build-line')).toHaveText('كتاب');
