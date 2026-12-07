@@ -10,7 +10,7 @@ export const VOCAB_AK1B: Record<string, VocabEntry> = {
   معيد: { voc: 'مُعِيد', tr: 'muʿīd', en: 'teaching assistant (man)' },
   الرسم: { voc: 'الرَّسْم', tr: 'ar-rasm', en: 'drawing' },
   الطبخ: { voc: 'الطَّبْخ', tr: 'aṭ-ṭabkh', en: 'cooking' },
-  'كرة القدم': { voc: 'كُرَةَ القَدَم', tr: 'kurata l-qadam', en: 'soccer' },
+  'كرة القدم': { voc: 'كُرَةَ القَدَم', tr: 'kurata l-qadam', en: 'soccer (after a verb)' },
   ألعب: { voc: 'أَلْعَب', tr: 'alʿab', en: 'I play' },
   أشاهد: { voc: 'أُشاهِد', tr: 'ushāhid', en: 'I watch' },
   الأفلام: { voc: 'الأَفْلام', tr: 'al-aflām', en: 'films, movies' },
@@ -31,6 +31,7 @@ export const VOCAB_AK1B: Record<string, VocabEntry> = {
   أذاكر: { voc: 'أُذاكِر', tr: 'udhākir', en: 'I study (for exams)' },
 
   // Chapter 8: studies, majors, and the future
+  الدراسة: { voc: 'الدِّراسَة', tr: 'ad-dirāsa', en: 'studying, studies' },
   المستقبل: { voc: 'المُسْتَقْبَل', tr: 'al-mustaqbal', en: 'the future' },
   الاقتصاد: { voc: 'الاقْتِصاد', tr: 'al-iqtiṣād', en: 'economics' },
   الهندسة: { voc: 'الهَنْدَسَة', tr: 'al-handasa', en: 'engineering' },
