@@ -14,6 +14,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 	"syscall"
 
@@ -32,11 +33,10 @@ const (
 	linkName   = "Qalam.lnk"
 	linkDesc   = "Qalam"
 
-	exitOK      = 0
-	exitFail    = 1
-	exitNoEdge  = 3
-	attrReparse = 0x400
-	msgTitle    = "Qalam setup"
+	exitOK     = 0
+	exitFail   = 1
+	exitNoEdge = 3
+	msgTitle   = "Qalam setup"
 )
 
 type options struct{ quiet, noLaunch bool }
@@ -56,9 +56,11 @@ func parseArgs(args []string) options {
 }
 
 func main() {
+	if !initSystemDLLs() {
+		os.Exit(exitFail)
+	}
 	runtime.LockOSThread() // COM apartment calls must stay on one thread
 	opts := parseArgs(os.Args[1:])
-	initSystemDLLs()
 	msg, code := run(opts)
 	if !opts.quiet && msg != "" {
 		showMessage(msg, code != exitOK && code != exitNoEdge)
@@ -85,16 +87,21 @@ func run(opts options) (string, int) {
 	links := []string{filepath.Join(programs, linkName), filepath.Join(desktop, linkName)}
 
 	// Safety checks before any write.
-	if err := checkDir(installDir); err != nil {
+	if err := check(kindFolder, installDir); err != nil {
 		return failText(installDir, err), exitFail
 	}
-	if err := checkFile(htmlPath); err != nil {
+	if err := check(kindHTML, htmlPath); err != nil {
 		return failText(htmlPath, err), exitFail
 	}
+	// A bad shortcut path skips only that shortcut, never the whole install.
+	var skipped []string
+	var okLinks []string
 	for _, l := range links {
-		if err := checkFile(l); err != nil {
-			return failText(l, err), exitFail
+		if err := check(kindLink, l); err != nil {
+			skipped = append(skipped, l+" ("+err.Error()+")")
+			continue
 		}
+		okLinks = append(okLinks, l)
 	}
 
 	if err := writeHTML(installDir, htmlPath); err != nil {
@@ -124,9 +131,9 @@ func run(opts options) (string, int) {
 	// because "Profile 1" holds a space.
 	linkArgs := `"--profile-directory=` + profile + `" --app=` + url
 
-	for i, l := range links {
+	for _, l := range okLinks {
 		if err := makeShortcut(l, edge, linkArgs, installDir); err != nil {
-			return "Qalam was updated at " + htmlPath + ", but a shortcut could not be made. " + err.Error() + "\n\nPath: " + links[i], exitFail
+			skipped = append(skipped, l+" ("+err.Error()+")")
 		}
 	}
 	if !opts.noLaunch {
@@ -136,6 +143,9 @@ func run(opts options) (string, int) {
 			return "Qalam is installed, but Edge would not start: " + err.Error() + ". Open Qalam from the Start menu.", exitFail
 		}
 		_ = cmd.Process.Release()
+	}
+	if len(skipped) > 0 {
+		return "Qalam was updated at " + htmlPath + ", but " + strconv.Itoa(len(skipped)) + " shortcut(s) were skipped:\n\n" + strings.Join(skipped, "\n"), exitFail
 	}
 	return "Qalam is installed in " + installDir + ". Shortcuts named Qalam are on your Start menu and Desktop. Version " + version + ". If Qalam was already open, close its window and open it again to see the new version.", exitOK
 }
@@ -171,45 +181,36 @@ func checkAbs(p string) error {
 	return nil
 }
 
-func isReparse(fi os.FileInfo) bool {
-	if d, ok := fi.Sys().(*syscall.Win32FileAttributeData); ok {
-		return d.FileAttributes&attrReparse != 0
+// probe reports whether a path exists, with its attributes and reparse tag,
+// using FindFirstFile (os.ModeSymlink alone misses junctions).
+func probe(p string) (found bool, attrs, tag uint32, err error) {
+	p16, err := syscall.UTF16PtrFromString(p)
+	if err != nil {
+		return false, 0, 0, err
 	}
-	return false
+	var fd syscall.Win32finddata
+	h, err := syscall.FindFirstFile(p16, &fd)
+	if err != nil {
+		if errors.Is(err, syscall.ERROR_FILE_NOT_FOUND) || errors.Is(err, syscall.ERROR_PATH_NOT_FOUND) {
+			return false, 0, 0, nil
+		}
+		return false, 0, 0, err
+	}
+	syscall.FindClose(h)
+	return true, fd.FileAttributes, fd.Reserved0, nil
 }
 
-// checkDir allows a missing folder or a normal folder, never a link.
-func checkDir(p string) error {
-	fi, err := os.Lstat(p)
-	if errors.Is(err, os.ErrNotExist) {
-		return nil
-	}
+// check returns an error when writing to p is not allowed.
+func check(kind, p string) error {
+	found, attrs, tag, err := probe(p)
 	if err != nil {
 		return err
 	}
-	if isReparse(fi) || fi.Mode()&os.ModeSymlink != 0 {
-		return errors.New("This folder is a link, so Qalam will not write to it.")
-	}
-	if !fi.IsDir() {
-		return errors.New("A file is in the way of the Qalam folder.")
-	}
-	return nil
-}
-
-// checkFile allows a missing path or a normal file, never a link or folder.
-func checkFile(p string) error {
-	fi, err := os.Lstat(p)
-	if errors.Is(err, os.ErrNotExist) {
+	if !found {
 		return nil
 	}
-	if err != nil {
-		return err
-	}
-	if isReparse(fi) || fi.Mode()&os.ModeSymlink != 0 {
-		return errors.New("This path is a link, so Qalam will not write to it.")
-	}
-	if fi.IsDir() {
-		return errors.New("A folder is in the way of this file.")
+	if msg := refuse(kind, attrs, tag); msg != "" {
+		return errors.New(msg)
 	}
 	return nil
 }

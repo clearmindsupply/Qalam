@@ -28,7 +28,12 @@ if (!ver.stdout || !ver.stdout.includes(` ${GO_VERSION} `)) {
   process.exit(1);
 }
 
+if (process.argv.includes('--ci')) run('npm', ['ci'], { cwd: root });
 run('npm', ['run', 'build'], { cwd: root });
+if (spawnSync('git', ['diff', '--quiet', '--', 'dist/'], { cwd: root }).status !== 0) {
+  console.error('dist/ differs from the commit; commit the build first.');
+  process.exit(1);
+}
 
 mkdirSync(join(goDir, 'payload'), { recursive: true });
 copyFileSync(join(root, 'dist', 'index.html'), join(goDir, 'payload', 'Qalam.html'));

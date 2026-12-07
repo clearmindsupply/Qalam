@@ -4,6 +4,7 @@ package main
 
 import (
 	"errors"
+	"path/filepath"
 	"syscall"
 	"unsafe"
 )
@@ -20,10 +21,15 @@ const loadLibrarySearchSystem32 = 0x00000800
 
 var sysDLLs = map[string]syscall.Handle{}
 
-// initSystemDLLs is the first call in main: it restricts the DLL search to
-// System32 for everything loaded afterwards.
-func initSystemDLLs() {
-	kernel32.NewProc("SetDefaultDllDirectories").Call(loadLibrarySearchSystem32)
+// initSystemDLLs is the first statement of main: it restricts the DLL
+// search to System32 for everything loaded afterwards. A failure is fatal.
+func initSystemDLLs() bool {
+	p := kernel32.NewProc("SetDefaultDllDirectories")
+	if p.Find() != nil {
+		return false
+	}
+	r, _, _ := p.Call(loadLibrarySearchSystem32)
+	return r != 0
 }
 
 func sysProc(dll, proc string) (uintptr, error) {
@@ -107,9 +113,11 @@ func openDefault(path string) error {
 	if err != nil {
 		return err
 	}
-	call("ole32.dll", "CoInitializeEx", 0, 0x2|0x4)
-	defer call("ole32.dll", "CoUninitialize")
-	r, e := call("shell32.dll", "ShellExecuteW", 0, uintptr(unsafe.Pointer(v)), uintptr(unsafe.Pointer(p)), 0, 0, 1)
+	if hr, _ := call("ole32.dll", "CoInitializeEx", 0, 0x2|0x4); int32(hr) >= 0 {
+		defer call("ole32.dll", "CoUninitialize")
+	}
+	d, _ := syscall.UTF16PtrFromString(filepath.Dir(path))
+	r, e := call("shell32.dll", "ShellExecuteW", 0, uintptr(unsafe.Pointer(v)), uintptr(unsafe.Pointer(p)), 0, uintptr(unsafe.Pointer(d)), 1)
 	if e != nil {
 		return e
 	}
