@@ -115,6 +115,17 @@ test('the key is kept in memory only: no storage holds it, app routes keep it, a
   await expect(workspace).toHaveValue('');
   expect(await storedEverywhere(page)).not.toContain(misplaced);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('qalam.claude.v1')!).workspaceId)).toBe('');
+  // The same key pasted after a valid ID already in the field (TO-24 round 2, N-1): refused, the ID stays.
+  const validId = 'wrkspc_01e2eValidWorkspace9';
+  await workspace.fill(validId);
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await workspace.press('End');
+  await page.keyboard.insertText(misplaced);
+  await expect(page.getByRole('alert')).toHaveText('That looks like an API key. Paste it in the API key field.');
+  await expect(workspace).toHaveValue(validId);
+  expect(await storedEverywhere(page)).not.toContain(misplaced);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('qalam.claude.v1')!).workspaceId)).toBe(validId);
+  await workspace.fill('');
 
   // Moving around inside the app keeps the key: free write has it, and Settings still shows it.
   await page.evaluate(() => (window.location.hash = '/free'));

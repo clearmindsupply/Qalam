@@ -181,7 +181,7 @@ function ClaudeSection() {
           value={c.workspaceId}
           placeholder="wrkspc_…"
           onChange={(e) => {
-            // An API key pasted here by mistake is never stored (TO-24 IV&V B, F-2).
+            // A value that holds an API key anywhere, even after other text, is never stored (IV&V B F-2, R-60).
             const keyHere = looksLikeKey(e.target.value);
             setKeyInWorkspace(keyHere);
             if (!keyHere) updateClaude({ workspaceId: e.target.value });

@@ -269,9 +269,11 @@ describe('where the key is kept (ruling R-54, red team RT-01)', () => {
     expect(everythingStored()).not.toContain(KEY);
     expect(JSON.parse(localStorage.getItem(CFG_KEY)!)).toEqual({ workspaceId: '', model: 'claude-opus-5-5', effort: 'high' });
     expect(readClaudeOptions({ workspaceId: ` ${KEY}` })).toEqual({});
+    // A key pasted after a workspace ID (TO-24 round 2, N-1).
+    expect(readClaudeOptions({ workspaceId: `ws1${KEY}` })).toEqual({});
     expect(readClaudeOptions({ workspaceId: 'wrkspc_01abc' })).toEqual({ workspaceId: 'wrkspc_01abc' });
     expect(looksLikeKey(' sk-ant-api03-x')).toBe(true);
-    expect(looksLikeKey('wrkspc_sk-ant-')).toBe(false);
+    expect(looksLikeKey('wrkspc_sk-ant-')).toBe(true);
   });
 
   it('keeps the key in memory when storage is blocked', () => {
