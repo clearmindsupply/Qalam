@@ -65,7 +65,7 @@ Run 1 tail (`CHROME_PATH=/usr/bin/google-chrome npm run check`, load average 8 t
 EXIT 1
 ```
 
-RUN2_PLACEHOLDER
+Run 2 (19:35 to 19:53, load average 13 to 16). Typecheck, lint, format, 109/109 unit tests, and the build passed again. In e2e, three pen-writing tests timed out before I stopped the run to free CPU for the other seats: course-writing "Al-Kitaab Part One" (3.2 min), course "listen and write" (1.6 min), and course "a full sentence" (1.6 min). Run 1 passed the first two of these. The New words, words.spec, and other course.spec tests reached before the stop all passed.
 
 ## Deviations from the design spec (TO-05 governs where they differ)
 

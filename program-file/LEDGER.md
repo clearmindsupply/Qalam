@@ -120,3 +120,13 @@
 2026-12-06 22:34 | TO-09 | CONTENT | CLOSED |
 2026-12-06 22:40 | TO-08 | IVV | IVV-PASS | round 2 | PASS
 2026-12-06 22:40 | TO-08 | CONTENT | CLOSED |
+2026-12-06 23:05 | TO-06 | IVV | IVV-PASS | round 3 | PASS WITH FINDINGS (2 MINOR)
+2026-12-06 23:05 | TO-06 | IVV-2 | DISPATCHED | fresh second IV&V (high stakes; also TO-03 second check per R-19)
+2026-12-06 23:05 | TO-11 | IVV | IVV-PASS | round 2 | PASS WITH FINDINGS (1 MINOR dup keys, cleared at merge)
+2026-12-06 23:05 | TO-11 | CONTENT | CLOSED |
+2026-12-06 23:05 | TO-12 | CONTENT | REPORTED | DONE (R-22 timing)
+2026-12-06 23:05 | TO-13 | CONTENT | REPORTED | DONE (R-22 timing)
+2026-12-06 23:05 | INTEGRATION | PM | MERGED | TO-08, TO-09, TO-10, TO-11 content; 32 duplicate keys cleared; TO-05 merged (3 unit tests fail on data growth); TO-07 merge aborted for an integration seat
+2026-12-06 23:10 | TO-16 | INTEGRATION | DISPATCHED | model=opus | wt=/home/claude/wt/INT
+2026-12-06 23:10 | TO-12 | IVV | DISPATCHED | model=opus
+2026-12-06 23:10 | TO-13 | IVV | DISPATCHED | model=opus
