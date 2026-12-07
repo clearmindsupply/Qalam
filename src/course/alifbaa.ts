@@ -5,7 +5,9 @@ import { entry } from './vocab';
 
 /**
  * Letters and sounds, in the order the Alif Baa textbook (third edition) teaches them:
- * long vowels first, then the consonants in groups. Every word written in a unit uses
+ * long vowels first, then the consonants in groups. Unit 1 is the book's overview of sounds
+ * and script; Qalam has it write the three long vowels, so it can be practised by pen like
+ * every other unit, and unit 2 adds ب ت ث to them. Every word written in a unit uses
  * only letters taught up to that unit. The conversations follow each unit's theme
  * (greetings, introductions, taking leave, coffee, feelings, describing people) and are
  * original to Qalam.
@@ -24,13 +26,61 @@ const line = (speaker: 'Karim' | 'Huda', voc: string, tr: string, en: string): D
   en,
 });
 
+const u1: CourseLesson = {
+  id: 'ab-u1',
+  number: 1,
+  title: 'Sounds, script, ا و ي',
+  titleAr: 'الوحدة الأولى',
+  goal: 'Hear how Arabic sounds, see that the script runs right to left and joins its letters, and write the three long vowels: alif, wāw, and yāʾ. Greet someone, formally and informally.',
+  letters: ['ا', 'و', 'ي'],
+  dialogue: [
+    line('Karim', 'السَّلامُ عَلَيْكُم.', 'as-salāmu ʿalaykum.', 'Hello. (peace be upon you)'),
+    line('Huda', 'وَعَلَيْكُمُ السَّلام.', 'wa-ʿalaykumu s-salām.', 'Hello. (and upon you peace)'),
+    line('Karim', 'أَنا كَرِيم. ما اسْمُكِ؟', 'anā Karīm. mā smuki?', "I'm Karim. What's your name?"),
+    line('Huda', 'اِسْمِي هُدى. مَرْحَبًا يا كَرِيم!', 'ismī Hudā. marḥaban yā Karīm!', 'My name is Huda. Hi, Karim!'),
+    line('Karim', 'كَيْفَ حالُكِ يا هُدى؟', 'kayfa ḥāluki yā Hudā?', 'How are you, Huda?'),
+    line('Huda', 'بِخَيْر، شُكْرًا. وَأَنْتَ؟', 'bi-khayr, shukran. wa-anta?', 'Fine, thanks. And you?'),
+    line('Karim', 'الحَمْدُ لِلّه.', 'al-ḥamdu lillāh.', 'Fine, thank God.'),
+  ],
+  words: ['السلام عليكم', 'وعليكم السلام', 'مرحبا', 'اسمي', 'ما اسمك|f', 'كيف حالك|f', 'بخير', 'شكرا', 'وأنت', 'الحمد لله', 'يا', 'واو'],
+  parts: {
+    // A lone alif is copied and written from memory, not traced: the scorer test's synthetic pen
+    // leaves no ink when it traces a single alif at pad size (tests/e2e/course-writing.spec.ts).
+    written: [traceLetter('و'), traceLetter('ي'), trace(W('يا')), copyLetter('ا'), copyLetter('و'), copy(W('يا')), recallLetter('ي')],
+    drag: [
+      matchSounds(['ا', 'و', 'ي'], 'Match each long vowel to its sound.'),
+      match(
+        [
+          ['ا', 'ā'],
+          ['و', 'ū'],
+          ['ي', 'ī'],
+        ],
+        'Match each long vowel to the way transliteration writes it.',
+      ),
+      buildWord('يا', ['و']),
+      buildWord('واو', ['ي']),
+      match(['السلام عليكم', 'مرحبا', 'شكرا', 'بخير']),
+      toEnglish('كَيْفَ حالُكِ؟', ['How', 'are', 'you'], ['fine', 'thanks', 'name']),
+    ],
+    listen: [dictateLetter('ا'), dictateLetter('و'), dictateLetter('ي'), dictate(W('يا')), dictate(W('واو'))],
+    together: [
+      recallLetter('ا'),
+      recallLetter('و'),
+      recallW('يا'),
+      copy(W('واو')),
+      match(['وعليكم السلام', 'الحمد لله', 'اسمي', 'وأنت']),
+      toEnglish('اِسْمِي هُدى', ['My', 'name', 'is', 'Huda'], ['Karim', 'your', 'what']),
+    ],
+  },
+};
+
 const u2: CourseLesson = {
   id: 'ab-u2',
-  number: 1,
-  title: 'Long vowels and ب ت ث',
+  number: 2,
+  title: 'ب ت ث',
   titleAr: 'الوحدة الثانية',
-  goal: 'Write alif, wāw, and yāʾ, and the three letters shaped like a dish: bāʾ, tāʾ, thāʾ.',
-  letters: ['ا', 'و', 'ي', 'ب', 'ت', 'ث'],
+  goal: 'Write bāʾ, tāʾ, and thāʾ, the three letters shaped like a dish, and join them to the long vowels in your first words.',
+  letters: ['ب', 'ت', 'ث'],
   dialogue: [
     line('Karim', 'أَهْلًا!', 'ahlan!', 'Hi!'),
     line('Huda', 'أَهْلًا وَسَهْلًا.', 'ahlan wa-sahlan.', 'Welcome.'),
@@ -54,7 +104,7 @@ const u2: CourseLesson = {
 
 const u3: CourseLesson = {
   id: 'ab-u3',
-  number: 2,
+  number: 3,
   title: 'ج ح خ',
   titleAr: 'الوحدة الثالثة',
   goal: 'Write jīm, ḥāʾ, and khāʾ, which share one shape and differ by a dot, and greet someone in the morning.',
@@ -81,7 +131,7 @@ const u3: CourseLesson = {
 
 const u4: CourseLesson = {
   id: 'ab-u4',
-  number: 3,
+  number: 4,
   title: 'Hamza, numbers, د ذ ر ز',
   titleAr: 'الوحدة الرابعة',
   goal: 'Write hamza on alif, the numerals, and dāl, dhāl, rāʾ, zāy, which never join the letter after them. Address a teacher politely.',
@@ -101,6 +151,7 @@ const u4: CourseLesson = {
       copyLetter('ز'),
       copy(W('أخت')),
       copy(W('خبز')),
+      copy(W('إذا')),
       recallW('ورد'),
       copyLetter('٣'),
       copyLetter('٧'),
@@ -126,7 +177,7 @@ const u4: CourseLesson = {
 
 const u5: CourseLesson = {
   id: 'ab-u5',
-  number: 4,
+  number: 5,
   title: 'Shadda, س ش ص ض',
   titleAr: 'الوحدة الخامسة',
   goal: 'Write sīn and shīn, and the heavy ṣād and ḍād. Ask for something politely and say goodbye.',
@@ -163,7 +214,7 @@ const u5: CourseLesson = {
 
 const u6: CourseLesson = {
   id: 'ab-u6',
-  number: 5,
+  number: 6,
   title: 'ة ط ظ ع غ',
   titleAr: 'الوحدة السادسة',
   goal: 'Write tāʾ marbūṭa, the heavy ṭāʾ and ẓāʾ, and ʿayn and ghayn. Offer and accept coffee, and describe with adjectives.',
@@ -200,7 +251,7 @@ const u6: CourseLesson = {
 
 const u7: CourseLesson = {
   id: 'ab-u7',
-  number: 6,
+  number: 7,
   title: 'ف ق ك ل',
   titleAr: 'الوحدة السابعة',
   goal: 'Write fāʾ, qāf, kāf, and lām, and lām-alif. Write your first two-word phrases, and use everyday expressions with God.',
@@ -244,7 +295,7 @@ const u7: CourseLesson = {
 
 const u8: CourseLesson = {
   id: 'ab-u8',
-  number: 7,
+  number: 8,
   title: 'م ن ه, more hamza',
   titleAr: 'الوحدة الثامنة',
   goal: 'Write mīm, nūn, and hāʾ, and hamza on wāw and yāʾ. Say how you are feeling in a full sentence.',
@@ -297,7 +348,7 @@ const u8: CourseLesson = {
 
 const u9: CourseLesson = {
   id: 'ab-u9',
-  number: 8,
+  number: 9,
   title: 'The definite article',
   titleAr: 'الوحدة التاسعة',
   goal: 'Write al- (the), hear when its lām is silent before sun letters, and describe people in full sentences.',
@@ -346,7 +397,7 @@ const u9: CourseLesson = {
 
 const u10: CourseLesson = {
   id: 'ab-u10',
-  number: 9,
+  number: 10,
   title: 'ى, dagger alif, tanwīn',
   titleAr: 'الوحدة العاشرة',
   goal: 'Write alif maqṣūra, read the small dagger alif in هٰذا and لٰكِن, and write longer sentences.',
@@ -398,7 +449,7 @@ export const MODULE_AB: CourseModule = {
   number: 1,
   focus: 'letters',
   title: 'Letters and sounds',
-  follows: 'Follows the letter order of Alif Baa, units 2 to 10',
+  follows: 'Follows the letter order of Alif Baa, units 1 to 10',
   summary: 'Every letter in the order the textbook teaches it, with words built only from letters you already know.',
-  lessons: [u2, u3, u4, u5, u6, u7, u8, u9, u10],
+  lessons: [u1, u2, u3, u4, u5, u6, u7, u8, u9, u10],
 };

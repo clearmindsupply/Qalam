@@ -1,3 +1,5 @@
+import { VOCAB_AK1A } from './vocab-ak1a';
+
 /**
  * Course vocabulary. Keys are the word or phrase as it is written (no vowel marks, no
  * punctuation). A key ending in "|f" is the form used when speaking to a woman; it is
@@ -405,6 +407,7 @@ export const VOCAB: Record<string, VocabEntry> = {
   وأذهب: { voc: 'وَأَذْهَب', tr: 'wa-adhhab', en: 'and I go' },
 
   ...VOCAB_AK1B,
+  ...VOCAB_AK1A,
 };
 
 /** The written form of a key (drops the "|f" marker). */
