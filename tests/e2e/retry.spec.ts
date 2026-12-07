@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { VOCAB } from '../../src/course/vocab';
-import { FAKE_SPEECH, inkPixels, open, penDrag, penSession, spoken, writeOnPad } from './helpers';
+import { FAKE_SPEECH, inkPixels, open, openWithKey, penDrag, penSession, spoken, writeOnPad } from './helpers';
 
 /**
  * Wrong answers (MER-02 gamify addendum v2, section 8): the explanation slip, one retry that earns
@@ -149,13 +149,8 @@ test('RT-15: a wrong answer through every state makes no request to the Claude A
     calls++;
     return route.fulfill({ status: 200, contentType: 'application/json', body: '{"content":[{"type":"text","text":"{}"}]}' });
   });
-  // The key is typed into Settings, as a learner would.
-  await open(page, 'settings');
-  const key = page.locator('label.field', { hasText: 'API key' }).locator('input');
-  await key.fill('sk-ant-test-0000');
-  await key.press('Tab');
-  await expect(key).toHaveValue('sk-ant-test-0000');
-  await open(page, 'course/m1-l1/words-1');
+  // The key is typed into Settings, as a learner would (it lives in memory only, R-54).
+  await openWithKey(page, 'course/m1-l1/words-1');
   await toChoose(page, 1);
   const right = await rightAnswer(page);
   const bar = page.locator('.checkbar');
