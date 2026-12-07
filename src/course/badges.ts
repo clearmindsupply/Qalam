@@ -19,7 +19,8 @@ const EVENT = 'qalam:badges';
 
 export type BadgeLook = 'green' | 'slate' | 'ink' | 'saffron' | 'illuminated';
 export type BadgeGroup = 'letters' | 'words' | 'path' | 'habits';
-export type Glyph = { ar: string | [string, string]; size: number } | { num: 'tier' } | { icon: 'book' | 'goal' | 'drop' };
+/** Arabic text (one or two lines), the tier's number (the streak adds its drop above), or an icon. */
+export type Glyph = { ar: string | [string, string]; size: number } | { num: 'tier'; drop?: boolean } | { icon: 'book' | 'goal' | 'drop' };
 
 export interface BadgeCtx {
   progress: Progress;
@@ -327,7 +328,7 @@ function buildBadges(): BadgeDef[] {
       id: 'streak',
       group: 'habits',
       name: 'Streak',
-      glyph: { num: 'tier' },
+      glyph: { num: 'tier', drop: true },
       tiers: [3, 7, 30, 100, 365],
       unit: ['day', 'days'],
       rule: (n) => `Keep a ${n} day streak.`,

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { updateSettings, useSettings } from '../core/settings';
+import { StatsBar } from './StatsBar';
 import { Icon } from '../exercises/ui';
 import { InkPad, type InkPadHandle } from '../ink/InkPad';
 import { PAD_COLORS } from '../writing/guides';
@@ -84,6 +85,7 @@ export function PenLab({ onExit }: { onExit: () => void }) {
           {Icon.close()}
         </button>
         <h1 className="lab-title">Pen check</h1>
+        <StatsBar mode="auto" />
       </header>
       <div className="lab-body">
         <InkPad

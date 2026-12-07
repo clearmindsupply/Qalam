@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { MODELS, useClaude } from '../ai/claude';
 import { makePracticeSet } from '../ai/practice';
 import { topPatterns, useProfile } from '../ai/profile';
+import { StatsBar } from './StatsBar';
 import { Icon } from '../exercises/ui';
 import { InkPad, type InkPadHandle } from '../ink/InkPad';
 import { ErrorPanel, LoadingPanel, PageTools, ReviewPanel, STATUS_LABEL, useClaudeCheck, useRuledPage, withArabic } from './writingPage';
@@ -111,6 +112,7 @@ export function FreeWrite({ onExit, go }: { onExit: () => void; go: (route: stri
         <h1 className="lab-title">Free write</h1>
         <span className="tool-grow" />
         {hasKey && <span className="fw-model">{modelLabel}</span>}
+        <StatsBar mode="auto" />
       </header>
       <div className="free-body">
         <section className="free-main">

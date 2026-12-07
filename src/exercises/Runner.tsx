@@ -7,6 +7,7 @@ import { MatchPairs } from './MatchPairs';
 import { advance, gradedCount, startRun } from './run';
 import { WordBank } from './WordBank';
 import { WritingExercise } from './WritingExercise';
+import { StatsBar } from '../screens/StatsBar';
 import { Icon, Mixed } from './ui';
 
 /** Where an intro card sits among the set's intro cards, and what comes next. */
@@ -110,6 +111,7 @@ export function Runner({ set, onExit, onResult, onFinish, exitLabel = 'Back to s
         <span className="runner-count">
           {Math.min(doneCount, total)}/{total}
         </span>
+        <StatsBar mode="compact" />
       </header>
 
       {finished ? (

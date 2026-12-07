@@ -6,6 +6,7 @@ import { recordPart } from '../course/progress';
 import type { ComposeExercise } from '../exercises/types';
 import { Icon, Mixed } from '../exercises/ui';
 import { InkPad, type InkPadHandle } from '../ink/InkPad';
+import { StatsBar } from './StatsBar';
 import { ErrorPanel, LoadingPanel, PageTools, ReviewPanel, useClaudeCheck, useRuledPage } from './writingPage';
 
 type Mark = 'yes' | 'no';
@@ -214,6 +215,7 @@ function ComposePage({
         <h1 className="lab-title">Write about it</h1>
         <span className="tool-grow" />
         {hasKey && <span className="fw-model">{modelLabel}</span>}
+        <StatsBar mode="compact" />
       </header>
       <div className="free-body">
         <section className="free-main">

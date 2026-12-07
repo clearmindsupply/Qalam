@@ -3339,3 +3339,131 @@ input[role='switch']:checked::before {
     right: 20px;
   }
 }
+
+/* ---------- stats bar: streak, daily goal, level, badges on every screen (MER-02-gamify 3.7) ---------- */
+
+.stats-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.stat-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 12px 0 8px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid var(--tile-edge);
+  box-shadow: 0 3px 0 var(--tile-lip);
+  font: 800 16px/1 var(--round);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform 80ms,
+    box-shadow 80ms;
+}
+
+.stat-pill:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--tile-lip);
+}
+
+.stat-pill svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+
+.stat-pill .seal {
+  height: auto;
+}
+
+.stat-pill .new-dot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--saffron);
+  border: 2px solid var(--ink);
+}
+
+.stats-bar.is-compact .stat-pill {
+  height: 36px;
+  font-size: 15px;
+}
+
+.pill-narrow {
+  display: none;
+}
+
+/* Home: in the tab row on wide screens, its own row above the tabs on narrow ones. */
+.tabs-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.tabs-row .tabs {
+  margin-top: 0;
+}
+
+.tabs-row .stats-bar {
+  margin-left: auto;
+  align-self: center;
+  padding-bottom: 6px;
+}
+
+.home-stats-narrow {
+  display: none;
+}
+
+.runner-top .stats-bar,
+.lesson-top .stats-bar {
+  margin-left: auto;
+}
+
+@media (max-width: 760px) {
+  /* TO-20 F1: the goal pill is the ring alone, the level pill is short; names keep the numbers. */
+  .pill-goal .pill-text {
+    display: none;
+  }
+  .pill-goal {
+    padding: 0 7px;
+  }
+  .pill-wide {
+    display: none;
+  }
+  .pill-narrow {
+    display: inline;
+  }
+  .stats-bar.is-auto .pill-level,
+  .stats-bar.is-auto .pill-badges {
+    display: none;
+  }
+  .stats-bar.is-auto .stat-pill {
+    height: 36px;
+    font-size: 15px;
+  }
+  .home-stats-wide {
+    display: none;
+  }
+  .home-stats-narrow {
+    display: flex;
+    justify-content: space-between;
+    margin: 14px 0 0;
+  }
+  .runner-top {
+    gap: 10px;
+    padding: 12px 16px;
+  }
+}

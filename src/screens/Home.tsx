@@ -6,6 +6,7 @@ import { dueKeys, nextDue, useReview, whenFrom } from '../course/review';
 import { todaySet, todayText } from '../course/today';
 import { Icon } from '../exercises/ui';
 import { CoursePath } from './CoursePath';
+import { StatsBar } from './StatsBar';
 import { unitName } from './path';
 
 export type HomeTab = 'course' | 'practice';
@@ -46,29 +47,33 @@ export function Home({ go, tab, scope }: { go: (route: string) => void; tab: Hom
         </nav>
       </header>
 
-      <div className="tabs" role="tablist" aria-label="Home">
-        {TABS.map((t, i) => (
-          <button
-            key={t.id}
-            ref={(el) => {
-              tabRefs.current[i] = el;
-            }}
-            type="button"
-            role="tab"
-            id={`tab-${t.id}`}
-            aria-selected={tab === t.id}
-            aria-controls={`panel-${t.id}`}
-            tabIndex={tab === t.id ? 0 : -1}
-            className={`tab ${tab === t.id ? 'is-on' : ''}`}
-            onClick={() => go(t.route)}
-            onKeyDown={(e) => onTabKey(e, i)}
-          >
-            <span className="tab-ar" lang="ar" aria-hidden="true">
-              {t.ar}
-            </span>
-            <span className="tab-en">{t.label}</span>
-          </button>
-        ))}
+      <StatsBar className="home-stats-narrow" />
+      <div className="tabs-row">
+        <div className="tabs" role="tablist" aria-label="Home">
+          {TABS.map((t, i) => (
+            <button
+              key={t.id}
+              ref={(el) => {
+                tabRefs.current[i] = el;
+              }}
+              type="button"
+              role="tab"
+              id={`tab-${t.id}`}
+              aria-selected={tab === t.id}
+              aria-controls={`panel-${t.id}`}
+              tabIndex={tab === t.id ? 0 : -1}
+              className={`tab ${tab === t.id ? 'is-on' : ''}`}
+              onClick={() => go(t.route)}
+              onKeyDown={(e) => onTabKey(e, i)}
+            >
+              <span className="tab-ar" lang="ar" aria-hidden="true">
+                {t.ar}
+              </span>
+              <span className="tab-en">{t.label}</span>
+            </button>
+          ))}
+        </div>
+        <StatsBar className="home-stats-wide" />
       </div>
 
       <section className="sheet" role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>

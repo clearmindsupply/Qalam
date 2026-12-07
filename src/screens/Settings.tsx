@@ -15,6 +15,7 @@ import {
   type ParseResult,
 } from '../core/backup';
 import { DEFAULT_SETTINGS, updateSettings, useSettings } from '../core/settings';
+import { StatsBar } from './StatsBar';
 import { Icon } from '../exercises/ui';
 import { APP_SOURCE, APP_VERSION } from '../version';
 
@@ -258,6 +259,7 @@ export function Settings({ onExit }: { onExit: () => void }) {
           {Icon.close()}
         </button>
         <h1 className="lab-title">Settings</h1>
+        <StatsBar mode="auto" />
       </header>
       <div className="settings-body">
         <section>
