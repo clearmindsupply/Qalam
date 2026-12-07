@@ -202,7 +202,8 @@ describe('progress backup', () => {
     expect(pendingCelebrations()).toEqual([]);
   });
 
-  it("a version 1 file still loads, and leaves this device's stats and badges as they are", () => {
+  it("a version 1 file still loads, and leaves this device's stats, badges, daily goal and Motion as they are", () => {
+    updateSettings({ dailyGoal: 120, motion: 'reduced' });
     grantXp(25, { items: 4, pen: 2 }, new Date(2026, 11, 5, 10));
     updateKeep((k) => ({ ...k, items: 7 }));
     const stats = loadStats();
@@ -230,7 +231,7 @@ describe('progress backup', () => {
     expect(loadBadges().earned['letters-ab-u3']?.tier).toBe(1);
     expect(loadBadges().earned).toMatchObject(badges.earned);
     expect(pendingCelebrations()).toEqual([]);
-    expect(getSettings().dailyGoal).toBe(60);
+    expect(getSettings()).toMatchObject({ dailyGoal: 120, motion: 'reduced' });
   });
 
   it('checks the stats and badges in a version 2 file', () => {

@@ -43,7 +43,7 @@ Version 0.2.0: the full course on a path, New words in every lesson, and a Windo
 
 - A refreshed look: bold rounded type for headings, numbers and buttons, buttons and answers that press down, brighter right and wrong colours, and a darker focus ring.
 - A match with a mistake along the way, and a word built right only after Try again, now count as missed, as other items do: they come back once at the end of the part and go to Review.
-- Progress files are version 2 and also hold XP, streak days and badges. Older copies of Qalam refuse them, so update every copy before moving progress; version 1 files still load.
+- Progress files are version 2 and also hold XP, streak days and badges. Older copies of Qalam refuse them, so update every copy before moving progress; version 1 files still load, and leave your XP, badges, daily goal and Motion setting as they are.
 
 - The home screen has one heading, the app name, and no longer scrolls sideways on a phone-width window: the header wraps.
 - Trace, Copy, Write from memory (recall), and Listen and write in Practice now include the New words words, so each draws from 1483 items across the course instead of 657. Where an English cue names two words, such as فطور and الفطور for "breakfast", the item lists both and either counts. Word quiz asks one check per word.

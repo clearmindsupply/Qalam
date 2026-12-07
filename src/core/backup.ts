@@ -134,6 +134,12 @@ export function parseBackup(text: string): ParseResult {
   const progress = readProgress(v.progress, skip);
   const review = readReview(v.review, skip);
   if (!progress || !review) return { ok: false, error: DAMAGED };
+  // A file from before the daily goal and the Motion setting existed (version 1) leaves this
+  // device's values as they are, as it does its stats and badges.
+  const settings = cleanSettings(v.settings);
+  const raw = isObj(v.settings) ? v.settings : {};
+  if (raw.dailyGoal === undefined) settings.dailyGoal = getSettings().dailyGoal;
+  if (raw.motion === undefined) settings.motion = getSettings().motion;
   return {
     ok: true,
     skipped,
@@ -144,7 +150,7 @@ export function parseBackup(text: string): ParseResult {
       saved: isDate(v.saved) ? v.saved : '',
       progress,
       review,
-      settings: cleanSettings(v.settings),
+      settings,
       claude: { ...claudeOptions(getClaude()), ...readClaudeOptions(v.claude) },
       ...(v.version === 2 && isObj(v.stats) ? { stats: cleanStats(v.stats) } : {}),
       ...(v.version === 2 && isObj(v.badges) ? { badges: cleanBadges(v.badges) } : {}),

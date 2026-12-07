@@ -100,12 +100,6 @@ export function levelOf(total: number): number {
 /** XP across every day plus the backfill. */
 export const totalXp = (s: Stats) => s.backfill + Object.values(s.days).reduce((n, d) => n + d.xp, 0);
 
-/** Today's XP and the goal it is measured against (today's stored goal, else the setting). */
-export function todayXp(s: Stats, now = new Date()): { xp: number; goal: DailyGoal } {
-  const d = s.days[dayKey(now)];
-  return { xp: d?.xp ?? 0, goal: getSettings().dailyGoal };
-}
-
 // ---------- streak ----------
 
 /** The local day after a day key, across month ends and clock changes. */
@@ -184,10 +178,14 @@ export const bestDay = (s: Stats) => Object.values(s.days).reduce((n, d) => Math
 // ---------- validation and storage ----------
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
-/** A local day key that names a real date ("2026-02-30" does not). */
+/** The years a day key may name: anything else is hostile or broken data (a three-digit year would stop the streak walk). */
+export const MIN_YEAR = 2000;
+export const MAX_YEAR = 2100;
+/** A local day key that names a real date ("2026-02-30" does not) in the years 2000 to 2100. */
 export const isDayKey = (v: unknown): v is string => {
   if (typeof v !== 'string' || !DAY_RE.test(v)) return false;
   const [y, m, d] = v.split('-').map(Number);
+  if (y < MIN_YEAR || y > MAX_YEAR) return false;
   const t = new Date(y, m - 1, d);
   return t.getFullYear() === y && t.getMonth() === m - 1 && t.getDate() === d;
 };

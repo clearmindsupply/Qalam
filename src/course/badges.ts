@@ -182,7 +182,9 @@ export function courseCounts() {
 
 // ---------- the table ----------
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+/** A count as the unlock and rule lines write it: thousands grouped, as "Next level at 1,000." (IV&V F-4). */
+const num = (n: number) => n.toLocaleString('en-US');
+const plural = (n: number, one: string, many: string) => `${num(n)} ${n === 1 ? one : many}`;
 
 /** Glyph sizes measured for the 120 by 128 seal (spec 4.3); four-letter groups go on two lines except unit 4. */
 const LETTER_GLYPH: Record<string, number> = {
@@ -359,7 +361,7 @@ function buildBadges(): BadgeDef[] {
       glyph: { ar: 'اكتب', size: 32 },
       tiers: [25, 100, 300, 1000, 3000],
       unit: ['item', 'items'],
-      rule: (n) => `Write ${n} items in Keep writing.`,
+      rule: (n) => `Write ${num(n)} items in Keep writing.`,
       unlock: (t, v) => `Level ${t} of 5. You have written ${plural(v, 'item', 'items')} in Keep writing.`,
       value: ({ stats }) => stats.keep.items,
     },
@@ -387,7 +389,7 @@ export function unlockText(def: BadgeDef, tier: number, value: number): string {
   const said = def.unlock(tier, value);
   if (def.tiers.length === 1) return `New badge. ${said}`;
   const next = def.tiers[tier];
-  return next ? `${said} Next level at ${next.toLocaleString('en-US')}.` : said;
+  return next ? `${said} Next level at ${num(next)}.` : said;
 }
 
 // ---------- state ----------

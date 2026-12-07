@@ -210,10 +210,14 @@ describe('badge values (spec 4.2)', () => {
     expect(unlockText(findBadge('letters-ab-u2')!, 1, 1)).toBe('New badge. You wrote every letter in this group.');
     expect(unlockText(findBadge('words')!, 2, 120)).toBe('Level 2 of 5. You have learned 120 words. Next level at 250.');
     expect(unlockText(findBadge('in-a-row')!, 3, 50)).toBe('Level 3 of 3. Your best run is 50.');
+    // One number format in a sentence: thousands grouped in the value and the next level (IV&V F-4).
+    expect(unlockText(findBadge('keep')!, 4, 1000)).toBe(
+      'Level 4 of 5. You have written 1,000 items in Keep writing. Next level at 3,000.',
+    );
+    expect(findBadge('keep')!.rule(3000)).toBe('Write 3,000 items in Keep writing.');
     expect(findBadge('compose')!.rule(1)).toBe('Finish Write about it in 1 lesson.');
     expect(findBadge('units')!.rule(1)).toBe('Finish every part of a unit.');
     expect(findBadge('goal')!.rule(1)).toBe('Meet your daily goal once.');
-    expect(findBadge('keep')!.rule(3000)).toBe('Write 3000 items in Keep writing.');
   });
 });
 

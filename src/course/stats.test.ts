@@ -189,6 +189,17 @@ describe('stats storage (spec 3.6)', () => {
     expect(cleanStats(null)).toEqual(emptyStats());
   });
 
+  it('drops day keys outside 2000 to 2100, so a three-digit or far-past year cannot stop the streak (IV&V F-1)', () => {
+    const days = { '2026-12-05': day(20), '2026-12-06': day(20), '0100-01-01': day(20), '1000-01-01': day(20), '2101-01-01': day(20) };
+    const s = cleanStats({ days });
+    expect(Object.keys(s.days)).toEqual(['2026-12-05', '2026-12-06']);
+    expect(streakOf(s.days, '2026-12-06')).toMatchObject({ current: 2, longest: 2 });
+    expect(['0100-01-01', '1000-01-01', '1999-12-31', '2101-01-01'].map(isDayKey)).toEqual([false, false, false, false]);
+    expect(['2000-01-01', '2100-12-31'].map(isDayKey)).toEqual([true, true]);
+    // Day keys always have four-digit years.
+    expect(dayKey(new Date(999, 0, 2))).toBe('0999-01-02');
+  });
+
   it('keeps the newest 4000 days', () => {
     const days: Record<string, DayStat> = {};
     let d = '2010-01-01';
