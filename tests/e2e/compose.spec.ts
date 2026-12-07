@@ -2,7 +2,7 @@ import { expect, test, type Page, type Route } from '@playwright/test';
 import { findLesson, MODULES } from '../../src/course';
 import type { ComposeExercise } from '../../src/exercises/types';
 import { nodeAriaLabel, nodeId, pathNodes, toggleId } from '../../src/screens/path';
-import { FAKE_SPEECH, open, penSession, spoken, writeOnPad } from './helpers';
+import { FAKE_SPEECH, open, openWithKey, penSession, spoken, writeOnPad } from './helpers';
 
 /** Write about it: the closing connected-writing part of a conversation lesson, with and without a Claude key. */
 
@@ -173,12 +173,9 @@ test('with a key: Claude reads the page with the free-write request, then the le
   const captured: Captured[] = [];
   await mockClaude(page, captured);
   const task = taskOf('m1-l4');
-  // The key lives in the window's sessionStorage and survives only a reload (rulings R-34, R-47): open, put it there, reload.
+  // The key lives in memory only (ruling R-54): type it in Settings, then go to the part inside the app.
   // The model and depth are the defaults, Sonnet 5.5 at medium.
-  await open(page, 'course/m1-l4/compose');
-  await page.evaluate(() => sessionStorage.setItem('qalam.claude.key', 'sk-ant-test'));
-  await page.reload();
-  await page.waitForFunction(() => '__qalam' in window && document.fonts.status === 'loaded');
+  await openWithKey(page, 'course/m1-l4/compose');
   await expect(page.locator('.fw-model')).toHaveText('Claude Sonnet 5.5');
   await expect(page.getByRole('button', { name: 'Done', exact: true })).toHaveCount(0);
   const check = page.getByRole('button', { name: 'Check with Claude' });

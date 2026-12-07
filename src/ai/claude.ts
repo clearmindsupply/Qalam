@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { isObj, isText } from '../core/stored';
+import { isObj } from '../core/stored';
 
 /**
  * Minimal Claude Messages API client for a personal, bring-your-own-key app.
@@ -14,7 +14,7 @@ export type ClaudeModel = 'claude-sonnet-5-5' | 'claude-opus-5-5' | 'claude-haik
 export type Effort = 'low' | 'medium' | 'high';
 
 export interface ClaudeConfig {
-  /** Kept for this window only (ruling R-34): in memory and sessionStorage, never in localStorage. */
+  /** Held in this page's memory only (ruling R-54): never read from or written to localStorage or sessionStorage. */
   apiKey: string;
   /** Only needed for keys that are not scoped to a single workspace */
   workspaceId: string;
@@ -34,13 +34,15 @@ export const MODELS: { id: ClaudeModel; label: string; note: string; price?: [nu
   { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5', note: 'Fastest and cheapest. Less reliable on messy writing.' },
 ];
 
-/** localStorage: the options only. Earlier builds also kept the key and a "remember" flag here. */
+/** localStorage: the options only. Earlier versions also kept the key and a "remember" flag here. */
 export const CFG_KEY = 'qalam.claude.v1';
-/** sessionStorage: the key, for this window only. Kept through a reload and deleted on any other load (R-47). */
-export const SESSION_KEY = 'qalam.claude.key';
+/**
+ * Where earlier versions kept the key in sessionStorage: with "remember" off in 0.1.0 and test
+ * builds 1 and 2, and always in test build 3. This version never reads it; it deletes it from
+ * both stores at startup (a page could plant it in localStorage too).
+ */
+export const OLD_KEY = 'qalam.claude.key';
 const DEFAULT_OPTIONS: ClaudeOptions = { workspaceId: '', model: 'claude-sonnet-5-5', effort: 'medium' };
-/** Real keys are about 110 characters. */
-const MAX_KEY = 256;
 
 /** Claude options that are valid; anything else is left out. Used for storage and for a loaded file. */
 export function readClaudeOptions(v: unknown): Partial<ClaudeOptions> {
@@ -53,30 +55,17 @@ export function readClaudeOptions(v: unknown): Partial<ClaudeOptions> {
   return out;
 }
 
-/** A key read back from sessionStorage, or '' when it is not a plausible key. */
-const cleanKey = (v: unknown) => (isText(v, MAX_KEY) ? v : '');
-
 const optionsOf = ({ workspaceId, model, effort }: ClaudeConfig): ClaudeOptions => ({ workspaceId, model, effort });
 
 /**
- * Whether this page load is a reload (ruling R-47). A first open, a tab Edge restores when it
- * starts, and back or forward all report another type; so does a browser without the entry.
- */
-function isReload(): boolean {
-  try {
-    const nav = performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined;
-    return nav?.type === 'reload';
-  } catch {
-    return false;
-  }
-}
-
-/**
- * Read the config at startup. The key comes from this window's sessionStorage, and only when the
- * page was reloaded (R-47, R-49). On any other load it deletes the key from the window's session
- * data, so a Qalam tab that Edge restores never has it; its bytes leave the profile folder when
- * Edge closes. Any key or "remember" flag an earlier build left in localStorage is deleted here,
- * once, along with anything else that is not a valid option (ruling R-34, red team RT-01).
+ * Read the options at startup and remove every key an earlier version left in Edge's storage
+ * (ruling R-54). The key itself is never read from storage or written to it: it lives in this
+ * page's memory from when it is typed in Settings until the page reloads or closes.
+ *
+ * Earlier versions kept the key in localStorage under `qalam.claude.v1` (0.1.0 and test builds 1
+ * and 2, with "remember" on) or in sessionStorage under `qalam.claude.key` ("remember" off, and
+ * test build 3). Both stores lose `qalam.claude.key`, and `qalam.claude.v1` is rewritten with the
+ * valid options only, which drops any key or "remember" field (ruling R-34, red team RT-01).
  */
 export function loadClaudeConfig(): ClaudeConfig {
   let raw: string | null = null;
@@ -104,47 +93,42 @@ export function loadClaudeConfig(): ClaudeConfig {
       }
     }
   try {
-    // Never written by any build; removed in case a page planted it.
-    localStorage.removeItem(SESSION_KEY);
+    localStorage.removeItem(OLD_KEY);
   } catch {
     /* storage blocked */
   }
-  let apiKey = '';
   try {
-    if (isReload()) apiKey = cleanKey(sessionStorage.getItem(SESSION_KEY));
-    if (!apiKey) sessionStorage.removeItem(SESSION_KEY);
+    sessionStorage.removeItem(OLD_KEY);
   } catch {
     /* storage blocked */
   }
-  return { ...options, apiKey };
+  return { ...options, apiKey: '' };
 }
 
 let cfg = loadClaudeConfig();
 const listeners = new Set<() => void>();
 
-/** Options to localStorage, the key to sessionStorage. No path writes the key to localStorage. */
+/** Saves the options to localStorage. The key is not saved anywhere. */
 function persist() {
   try {
     localStorage.setItem(CFG_KEY, JSON.stringify(optionsOf(cfg)));
   } catch {
     /* storage unavailable */
   }
-  try {
-    if (cfg.apiKey) sessionStorage.setItem(SESSION_KEY, cfg.apiKey);
-    else sessionStorage.removeItem(SESSION_KEY);
-  } catch {
-    /* storage unavailable: the key stays in memory for this page */
-  }
 }
+
+const sameOptions = (a: ClaudeConfig, b: ClaudeConfig) => a.workspaceId === b.workspaceId && a.model === b.model && a.effort === b.effort;
 
 export function getClaude() {
   return cfg;
 }
 
+/** Typing the key changes memory only; a change of option is also saved. */
 export function updateClaude(patch: Partial<ClaudeConfig>) {
   const { apiKey, workspaceId, model, effort } = { ...cfg, ...patch };
+  const before = cfg;
   cfg = { apiKey, workspaceId, model, effort };
-  persist();
+  if (!sameOptions(before, cfg)) persist();
   listeners.forEach((l) => l());
 }
 
