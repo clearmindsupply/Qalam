@@ -1,10 +1,15 @@
-# MER-02 / SECURITY / Threat model: installer, release, content IP        v2
+# MER-02 / SECURITY / Threat model: installer, release, content IP        v3
 
 Program: PATH | Seat: 03 SECURITY | Task Order: TO-03 | Date: 2026-12-06
-Inputs: CHARTER.md v1, DECISIONS.md (R-03, R-05, R-09, R-10, R-11, R-13, R-15, R-16), README.md, CLAUDE.md, CONTRIBUTING.md, .github/workflows/ci.yml, .github/dependabot.yml, package.json, vite.config.ts, `Open Qalam.cmd`, src/course/types.ts, greps of src/ and tests/e2e/.
+Inputs: CHARTER.md v1, DECISIONS.md (R-03, R-05, R-09, R-10, R-11, R-13, R-15, R-16 revised 20:10, R-17), README.md, CLAUDE.md, CONTRIBUTING.md, .github/workflows/ci.yml, .github/dependabot.yml, package.json, vite.config.ts, `Open Qalam.cmd`, src/course/types.ts, greps of src/ and tests/e2e/.
 Defensive only. Not legal advice.
 
-v2 (fix round 1): fixes IV&V TO-03 findings F1 to F13. It aligns with R-09 (no stamp in the page), R-11 (x64 and arm64 exes), R-15 (success message, default-browser fallback, exit 3), and R-16 (`--profile-directory=Default`). It also adds a per-book name table for P4 and M3.
+v2 (fix round 1): fixes IV&V TO-03 findings F1 to F13. It aligns with R-09 (no stamp in the page), R-11 (x64 and arm64 exes) and R-15 (success message, default-browser fallback, exit 3). It also adds a per-book name table for P4 and M3.
+
+v3 (fix round 2): fixes IV&V TO-03 round 2 findings G1 to G6.
+- R-16 revised: the installer pins the profile Edge last used. It reads only `profile.last_used` from Edge's Local State, read only, and validates it strictly. Default is the fallback.
+- New: threat T-25, requirement IN-21, and Local State test cases LS-01 to LS-20.
+- The Tier rules follow R-17.
 
 Severity scale (PERSONAL profile):
 - High: likely loss of Cal's data or money, or a release that cannot be trusted.
@@ -36,7 +41,7 @@ Test methods:
 - **TB1. Build host to artifacts.** The host is trusted to build. Its output must still be reproducible, so that no single host has to be trusted.
 - **TB2. GitHub to Cal.** The repo, Actions and release storage, through to Cal's download in Edge while signed in (R-05).
 - **TB3. Download to Windows.** Mark-of-the-Web, Edge download reputation, SmartScreen, Smart App Control and Defender all sit here.
-- **TB4. Installer process to the file system.** The installer runs as Cal's user at medium integrity. It may write to `<LocalAppData>\Qalam`, the per-user Start menu Programs folder and the Desktop, and nowhere else.
+- **TB4. Installer process to the file system.** The installer runs as Cal's user at medium integrity. It may write to `<LocalAppData>\Qalam`, the per-user Start menu Programs folder and the Desktop, and nowhere else. It may read exactly one file it does not own: Edge's `Local State`, read only (R-16 revised, IN-12). That file is written by Edge, so its contents are untrusted input (T-25).
 - **TB5. Installer to Edge.** One process launch with the two arguments in IN-10. If Edge is missing, the fallback is one ShellExecuteW "open" of Qalam.html (R-15).
 - **TB6. Qalam.html in Edge (a file:// page) to storage and the network.** The only network destination is api.anthropic.com. The app reaches it only when Cal taps Check in Free write or runs the connection test in Settings (src/screens/Settings.tsx:28, src/ai/claude.ts:164).
 - **TB7. Content seats to repo.** Public descriptions of Al-Kitaab go in. Original text comes out.
@@ -57,14 +62,14 @@ In scope:
 
 | ID | Threat | Sev | Fix | Req |
 |----|--------|-----|-----|-----|
-| T-01 | Progress is lost on install or update. Four causes are possible. The installer touches Edge data. The shortcut opens a different profile: with no `--profile-directory`, Edge opens the last-used profile (R-16). An incognito, guest or `--user-data-dir` flag is added. Or the file path changes while Edge keys file:// storage by path. | High | Freeze the path and name `%LOCALAPPDATA%\Qalam\Qalam.html`. Pin `--profile-directory=Default` on the shortcuts and the launch (R-16), and add no other profile flag. The installer never reads or writes Edge data. Run S-1 once. Save my progress (R-10) is the backstop. | IN-05, IN-10, IN-12, S-1 |
+| T-01 | Progress is lost on install or update. Four causes are possible. The installer touches Edge data. The shortcut opens a different profile: with no `--profile-directory`, Edge opens the last-used profile (R-16). An incognito, guest or `--user-data-dir` flag is added. Or the file path changes while Edge keys file:// storage by path. | High | Freeze the path and name `%LOCALAPPDATA%\Qalam\Qalam.html`. Pin the profile Edge last used at install time, read from Local State (R-16 revised). Pin Default when that value is missing or invalid (IN-21). Add no other profile flag. The installer writes no Edge data, and its only read is the one in IN-12. Run S-1 once. Save my progress (R-10) is the backstop. | IN-05, IN-10, IN-12, IN-21, S-1 |
 | T-02 | A tampered or wrong exe is downloaded and runs with full user rights, through account compromise or a wrong upload. | High | The release notes carry the commit SHA and the sha256 of every asset. Cal checks the hash with `Get-FileHash` before running. IV&V rebuilds from the tag and must match. | REL-02, REL-03, DOC-02 |
 | T-03 | The embedded HTML differs from the released Qalam.html, or from what CI checked at the tag. | Medium | The exe embeds the Qalam.html asset. That asset is byte-identical to `dist/index.html` at the tag (R-09). Under Wine, the sha256 of the written file, of the asset, and of `git show <tag>:dist/index.html` must all match. | IN-09, REL-03 |
 | T-04 | The installer writes outside its folder. Causes: a junction or symlink planted at `<LocalAppData>\Qalam` or `Qalam.html`, an odd `LOCALAPPDATA` value, or a path built from input. | Medium | Resolve folders with SHGetKnownFolderPath. Use constant names. Refuse junctions and symlinks. Write a temp file, then rename it. Never delete or recurse. | IN-05 to IN-08 |
 | T-05 | DLL planting. The exe runs from Downloads, where a dropped DLL with a system name could load first. That includes dependent DLLs, which are searched by module name even when the first DLL was loaded by full path, and the application folder comes before the system folder (Microsoft, "Dynamic-link library search order"; IV&V F2). | Medium | Go path: the first statement in main calls `SetDefaultDllDirectories(0x00000800)` (LOAD_LIBRARY_SEARCH_SYSTEM32) through `syscall.NewLazyDLL("kernel32.dll")`, and the exe exits nonzero if that fails. Bare DLL names are allowed only for Go's registered system DLLs. ole32, user32 and every other DLL load with LOAD_LIBRARY_SEARCH_SYSTEM32 or by an absolute System32 path. C path: the same first call. | IN-01, IN-14 |
 | T-06 | Command or argument injection when launching Edge or making shortcuts. Risky inputs are spaces, quotes, `%`, `#` or non-ASCII characters in the profile path, or a concatenated command handed to a shell. | Medium | No shell process at all. Start msedge.exe directly through `os/exec`, which escapes each argument. Use ShellExecuteW only for the R-15 fallback, with the file path as `lpFile` and no parameters. Percent-encode the file URL. Test with a user name that has a space and non-ASCII characters. | IN-10, IN-11 |
 | T-07 | The API key may be readable by other local pages. Chromium has kept one localStorage bucket for file:// pages, so any HTML file Cal opens from disk in the same Edge profile might read `qalam.claude.v1`. This is not confirmed from a primary source (see 07). The key is also stored as plaintext in the Edge profile on disk. | Medium | Accepted under R-11 (AR-1). The README states the exposure and how to turn off Remember the key (DOC-08). The key keeps its spend limit and expiry (README step 1). The installer adds no flag that widens file access. | IN-10, S-1, DOC-08 |
-| T-08 | Script injection in the app sends the key or progress elsewhere. Today src/ has none of the sinks in the pattern below (IV&V grep, 2026-12-06), and Claude's output renders as React text. | Low | IV&V runs `grep -rnE 'dangerouslySetInnerHTML\|innerHTML\|outerHTML\|insertAdjacentHTML\|document\.write\|srcdoc\|createContextualFragment\|eval\(\|new Function' src/` on every feature and content PR. The result must be empty. A CSP meta tag is deferred (R-11, AR-4). | REL-06g |
+| T-08 | Script injection in the app sends the key or progress elsewhere. Today src/ has none of the sinks in the pattern below (IV&V grep, 2026-12-06), and Claude's output renders as React text. | Low | IV&V runs the sink grep in REL-06g on every feature and content PR, and the result must be empty. Copy the command from that code block, not from this table. A CSP meta tag is deferred (R-11, AR-4). | REL-06g |
 | T-09 | The Claude key gets into a build, or a test calls the real API. Today `dist/index.html` holds only the placeholder `sk-ant-api…` (src/screens/Settings.tsx:45). Tests mock the API (tests/e2e/freewrite.spec.ts:4, 51). Neither src/ nor vite.config.ts uses `import.meta.env` or `process.env`. | High if it happened | Run a secret scan on every asset before upload. Never define `VITE_*` variables that hold secrets. Tests keep mocking the API. Neither CI nor Actions holds an Anthropic secret. | IN-13, REL-06f, REL-09 |
 | T-10 | The release workflow is overprivileged or hijackable. Examples: tag-pinned actions that can be moved, `contents: write` on every job, `pull_request_target`, poisoned caches, and `${{ }}` interpolated into scripts. | Medium | Grant least privilege per job. Pin actions to full SHAs. Use no caches and no PR triggers. Pass inputs through `env`. | REL-06 |
 | T-11 | The build cannot be reproduced. Sources of drift: Go build IDs, absolute paths, Go toolchain auto-download, and Node floating on `22`. | Medium | Qalam.html is the committed `dist/index.html`, with no stamp (R-09). Go builds use `-trimpath -buildvcs=false -ldflags "-buildid="` and `GOTOOLCHAIN=local`. Use an exact Node version for the CI rebuild. Build twice and compare. | IN-18, IN-19, REL-03, REL-05 |
@@ -81,6 +86,7 @@ In scope:
 | T-22 | The existing ci.yml pins actions by tag (`actions/checkout@v4`, `setup-node@v4`, `upload-artifact@v4`). | Low | Pin them to SHAs in a `chore/` PR. Dependabot's github-actions updates are already configured. Accepted until then (R-11, AR-8). | REL-07 |
 | T-23 | A publishing token leaks from the build host if the PM publishes with `gh` locally. | Low | Prefer the workflow's GITHUB_TOKEN. Otherwise use a fine-grained token for this repo only, kept out of files and logs. | REL-08 |
 | T-24 | Release integrity rests on Cal's GitHub account (R-05). | Medium | 2FA, plus hash checks. AR-9 went to Cal (R-11). | DOC-02 |
+| T-25 | A Local State value gets injected into Edge's arguments. `profile.last_used` comes from a file Edge writes, and it flows into msedge.exe's argv and into both shortcuts. A malformed or planted value could do four kinds of harm. It could add flags (`Default --no-sandbox`). It could break out of quoting (`Profile 2" --inprivate`). It could point outside User Data (`..\x`). Or it could exhaust memory with a huge file. A long-held handle could also block Edge's own atomic write of Local State. Separately, the file holds other profile details, and the installer must not expose them. | Medium | The value must exactly match the pattern in IN-21's code block: `Default`, or `Profile` plus one space plus 1 to 4 ASCII digits with no leading zero. Anything else pins Default. Read with one bounded read capped at 4 MiB, then close the file at once. Decode only `profile.last_used`. Any read or parse error pins Default. Never log, show or store any other part of the file. Quote the token in the shortcut's argument string. Covered by test cases LS-01 to LS-20. | IN-10, IN-12, IN-21 |
 
 ## 03 / Installer requirements
 
@@ -101,13 +107,55 @@ Each item is testable by S, W, B, or D (IN-20).
 7. Take listings of `$WINEPREFIX/drive_c` with `find ... -type f -o -type l | sort`, and record the sha256 of each file. Diff the listings taken before and after.
 8. Grep the registry in `$WINEPREFIX/*.reg`, not `~/.wine`.
 9. Run the no-network check (IN-02) inside `unshare -rn`.
+10. **Local State cases (IN-12, IN-21).** Before each case:
+    - start from the same fresh prefix state;
+    - put a stub `msedge.exe` in place;
+    - write the case's content to `$WINEPREFIX/drive_c/users/<user>/AppData/Local/Microsoft/Edge/User Data/Local State`;
+    - create one sibling file `User Data/Default/keep.txt`;
+    - record the sha256 of both files and a listing of `User Data`.
+
+    Run the exe with `--no-ui`, then run `wineserver -w`. Each case passes when all of these hold:
+    - the exit code is 0;
+    - the first line of the stub's argv log is exactly `--profile-directory=<expected>`;
+    - `strings -el` on both `.lnk` files shows the same folder;
+    - Local State, `keep.txt` and the `User Data` listing are all unchanged.
+
+    The cases:
+
+| Case | Local State content (JSON shown as written to disk) | Expected folder |
+|------|------------------------------------------------------|-----------------|
+| LS-01 | file missing (and `User Data` missing) | `Default` |
+| LS-02 | empty file (0 bytes) | `Default` |
+| LS-03 | `{` (invalid JSON) | `Default` |
+| LS-04 | `{"profile":{}}` (key missing) | `Default` |
+| LS-05 | `{"profile":{"last_used":2}}` (wrong type) | `Default` |
+| LS-06 | `{"profile":{"last_used":"Profile 2"}}` | `Profile 2` |
+| LS-07 | `{"profile":{"last_used":"Default"}}` | `Default` |
+| LS-08 | `{"profile":{"last_used":"Profile 37"},"browser":{"x":1}}` (other keys present) | `Profile 37` |
+| LS-09 | `{"profile":{"last_used":"..\\x"}}` | `Default` |
+| LS-10 | `{"profile":{"last_used":"Default --no-sandbox"}}` | `Default` |
+| LS-11 | `{"profile":{"last_used":"Profile 2\" --inprivate"}}` | `Default` |
+| LS-12 | `{"profile":{"last_used":"Profile 0"}}` | `Default` |
+| LS-13 | `{"profile":{"last_used":"Profile 12345"}}` | `Default` |
+| LS-14 | `{"profile":{"last_used":"profile 2"}}` (case) | `Default` |
+| LS-15 | `{"profile":{"last_used":" Profile 2"}}` and, separately, `"Profile 2\n"` | `Default` |
+| LS-16 | `{"profile":{"last_used":"Profile ٢"}}` (Arabic-Indic digit) | `Default` |
+| LS-17 | `{"profile":{"last_used":"Default\u0000x"}}` | `Default` |
+| LS-18 | `{"profile":{"last_used":"Guest Profile"}}` | `Default` |
+| LS-19 | LS-06 content padded with spaces to 5 MiB | `Default` |
+| LS-20 | `Local State` is a directory, not a file | `Default` |
 
 ### Requirements
 
 - **IN-01 Toolchain.**
   - Go 1.24.7, standard library only: `go list -m all` prints only the main module.
   - `CGO_ENABLED=0`.
-  - Manifest resource objects come from `x86_64-w64-mingw32-windres` (x64), and from `llvm-rc` plus `llvm-cvtres /machine:ARM64` (arm64). Both tools are on the build host.
+  - Manifest resource objects:
+    - x64: `tools/windows/rsrc_windows_amd64.syso`, from `x86_64-w64-mingw32-windres`.
+    - arm64: `tools/windows/rsrc_windows_arm64.syso`, from `llvm-rc` then `llvm-cvtres /machine:ARM64 /TIMESTAMP:0`.
+    - The `_windows_<arch>` suffix is required. Without it, Go links both objects into both builds, and both fail (IV&V G4: "too many .rsrc sections" on amd64, "unknown ARM64 relocation type 3" on arm64).
+    - `/TIMESTAMP:0` is required because llvm-cvtres otherwise writes the current time into the object.
+    - All of these tools are on the build host.
   - If the PM rules for C instead:
     - link only kernel32, user32, shell32, ole32 and uuid;
     - make the IN-14 first call;
@@ -179,10 +227,10 @@ Each item is testable by S, W, B, or D (IN-20).
   (W, B)
 - **IN-10 Shortcuts.**
   - **Names and target.** Both shortcuts are named `Qalam.lnk` and target the absolute path of msedge.exe.
-  - **Arguments.** Exactly two tokens, in this order: `--profile-directory=Default` (R-16) and `--app=<fileURL>`.
+  - **Arguments.** Exactly two tokens, in this order: `--profile-directory=<folder>` and `--app=<fileURL>`. `<folder>` is the value IN-21 returns (R-16 revised). In the shortcut's single argument string, always wrap the first token in double quotes: `"--profile-directory=<folder>" --app=<fileURL>`. The validated folder can hold a space but never a quote or a backslash, so this quoting is always correct.
   - **File URL.** `<fileURL>` is `file:///` plus the path with backslashes turned into slashes. Every byte outside the RFC 3986 unreserved characters, `/` and `:` is percent-encoded: space, `#`, `%` and non-ASCII characters (as UTF-8). For the harness user name in step 4, the result must equal `[System.Uri]::new($path).AbsoluteUri` as used in `Open Qalam.cmd`. PowerShell is not on the host, so IV&V checks this one value on the Surface or accepts it as unverified.
   - **Working folder and icon.** The working folder is `<LocalAppData>\Qalam`. The icon is msedge.exe index 0, or none; never a UNC or remote path.
-  - **Forbidden flags.** None of these may appear in the arguments: `--user-data-dir`, `--inprivate`, `--guest`, `--allow-file-access-from-files`, `--disable-web-security`, `--remote-debugging-port`, `--remote-debugging-pipe`, `--no-sandbox`, `--load-extension`, `--disable-features`, `--enable-features`. No other `--profile-directory` value is allowed.
+  - **Forbidden flags.** None of these may appear in the arguments: `--user-data-dir`, `--inprivate`, `--guest`, `--allow-file-access-from-files`, `--disable-web-security`, `--remote-debugging-port`, `--remote-debugging-pipe`, `--no-sandbox`, `--load-extension`, `--disable-features`, `--enable-features`. The only `--profile-directory` value allowed is one that IN-21 returns.
   - **How they are written.** Create the shortcuts with IShellLinkW and IPersistFile, using ole32 and shell32 loaded per IN-14, or write them byte for byte per MS-SHLLINK.
   - **Re-runs.** A re-run overwrites only these two files.
   - **Check.** `strings -el Qalam.lnk` shows the target and the two arguments.
@@ -192,17 +240,29 @@ Each item is testable by S, W, B, or D (IN-20).
   - **Normal path.** After a successful write, the exe starts msedge.exe directly with `os/exec`, using the IN-10 arguments, and does not wait.
   - **No shell programs.** The source has no reference to `cmd.exe`, `powershell`, `pwsh`, `wscript`, `cscript`, `mshta`, `rundll32` or `explorer.exe`.
   - **Finding Edge.** Look it up in App Paths (IN-04), then try `%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe`, then the same path under `%ProgramFiles%`. The result must be an absolute path to an existing file.
-  - **Edge missing (R-15).** The exe writes `Qalam.html` and skips the shortcuts. It opens the file once with `ShellExecuteW(NULL, "open", <absolute path of Qalam.html>, NULL, <folder>, SW_SHOWNORMAL)`, then exits with code 3.
+  - **Edge missing (R-15).**
+    - The exe writes `Qalam.html` and skips the shortcuts.
+    - It opens the file once with `ShellExecuteW(NULL, "open", <absolute path of Qalam.html>, NULL, <folder>, SW_SHOWNORMAL)`, then exits with code 3.
+    - If ShellExecuteW returns 32 or less, the exe still exits 3. When a message is shown, it names the full path of Qalam.html so Cal can open it by hand.
+    - When Edge is missing, the exe does not read Local State.
+  - **`--no-launch`.** Skips both the Edge launch and the fallback open. The exit code is still 0 with Edge present and 3 with Edge missing.
   - **W check, Edge present.** A stub `msedge.exe` at the Program Files path logs exactly two lines, equal to the IN-10 arguments.
-  - **W check, Edge missing.** With no stub, the exit code is 3, `Qalam.html` exists, and no `.lnk` exists.
+  - **W check, Edge missing.** With no stub, the exit code is 3, `Qalam.html` exists and no `.lnk` exists. This holds whether or not the disabled winebrowser makes ShellExecuteW fail.
 
   (S, W)
-- **IN-12 Storage untouched.**
-  - The exe never opens, lists, writes or deletes anything under `<LocalAppData>\Microsoft\Edge` or any other browser data.
-  - Neither the source nor any binary contains `User Data`, `Local Storage` or `leveldb`.
-  - The install path and file name are frozen as of v0.2.0. Changing either needs a Ruling and a migration plan.
+- **IN-12 Storage untouched, with one read (R-16 revised).**
+  - **The one file it reads.** Under Edge's data the exe reads exactly one file: `<LocalAppData>\Microsoft\Edge\User Data\Local State`. `<LocalAppData>` comes from SHGetKnownFolderPath, never from the environment.
+  - **How it reads.** Open read only with `os.Open`, read at most 4 MiB + 1 byte through `io.LimitReader`, and close the file before any other step. The bounded read is the size check, so there is no separate stat, and no race between a stat and the read. Do not hold the handle: Go opens files without FILE_SHARE_DELETE (src/syscall/syscall_windows.go:374), so a held handle can block Edge's atomic rewrite of Local State.
+  - **Size cap.** If more than 4 MiB comes back, discard it and pin Default.
+  - **Nothing else under Edge's data.** The exe never writes, creates, renames, deletes, locks, lists, stats or opens any other path under `<LocalAppData>\Microsoft\Edge`. That includes checking whether the chosen profile folder exists, any other browser data, and the Local State directory entry.
+  - **Privacy.** No part of the file other than the validated folder name is logged, shown, stored or passed on. The success message may name the folder.
+  - **Strings.** The source and binaries may contain `User Data` and `Local State`. They must not contain `Local Storage`, `leveldb`, `Preferences`, `Cookies`, `Login Data`, `History` or `Web Data`. The match is case-sensitive. A hit in the binary that traces to Go runtime text rather than installer source is recorded and reviewed. A hit in the installer source always fails.
+  - **Frozen path.** The install path and file name are frozen as of v0.2.0. Changing either needs a Ruling and a migration plan.
+  - **Checks.**
+    - S: grep the source for every path literal and every `os.` or `syscall.` call that touches a file under `Microsoft\Edge`; there must be exactly one, the `os.Open` above. Then grep the strings of both exes.
+    - W: harness step 10. Local State, `keep.txt` and the `User Data` listing are unchanged in every case.
 
-  (S)
+  (S, W)
 - **IN-13 No secrets.**
   - For each exe and the payload, `! grep -aqE 'sk-ant-[A-Za-z0-9]+-[A-Za-z0-9_-]{20,}' <file>` exits 0. Equivalently, `grep -aEc` with the same pattern prints `0`. Note that grep exits 1 when there is no match, so check the printed count, not the exit status.
   - The pattern skips the Settings placeholder `sk-ant-api…`.
@@ -213,7 +273,11 @@ Each item is testable by S, W, B, or D (IN-20).
   - (a) The first statement in `main` is the `SetDefaultDllDirectories(0x00000800)` call from T-05, made through `syscall.NewLazyDLL("kernel32.dll")`. A failed call exits nonzero before anything is written.
   - (b) A bare DLL name in `NewLazyDLL` or `LoadDLL` is allowed only for the names Go registers as system DLLs, which load from System32 only (/usr/local/go/src/syscall/dll_windows.go:72): advapi32, bcryptprimitives, crypt32, dnsapi, iphlpapi, kernel32, mswsock, netapi32, ntdll, psapi, secur32, shell32, userenv, ws2_32.
   - (c) ole32.dll, user32.dll and every other DLL load through `LoadLibraryExW` with LOAD_LIBRARY_SEARCH_SYSTEM32 (0x00000800), or by an absolute path built from `GetSystemDirectoryW`.
-  - Check: the call in (a) is the first statement of `main`, and every `NewLazyDLL`, `LoadDLL` or `LoadLibraryExW` argument is either a name from (b) or absolute.
+  - Check:
+    - The call in (a) is the first statement of `main`.
+    - Every `NewLazyDLL`, `LoadDLL` or `LoadLibraryExW` argument is either a name from (b) or absolute.
+    - The installer package has no `init()` function.
+    - There is no package-level `LoadDLL`, `MustLoadDLL`, `LoadLibrary` or `.Load()`/`.Find()` call. Go runs package-level initializers and `init()` before `main`. A package-level `NewLazyDLL` is fine, because it loads nothing until first use.
 
   (S)
 - **IN-15 Arguments.**
@@ -234,8 +298,8 @@ Each item is testable by S, W, B, or D (IN-20).
 - **IN-17 One payload.** Exactly one embedded file. The exe extracts nothing else and writes no logs. (S)
 - **IN-18 Reproducible.**
   - For each exe, two runs of `npm run build:windows` from the same commit, in two different absolute directories at different times, give the same sha256.
-  - Both manifest `.syso` objects are deterministic: IV&V measured windres at 997ea2c8...d598 on two runs.
-  - If an object is not deterministic, commit it next to its `.rc` with its sha256 in a comment.
+  - Reproducibility is judged on the exes. The `.syso` objects are inputs: they are generated per IN-01 (`/TIMESTAMP:0` for llvm-cvtres), and their hashes are not a pass condition.
+  - If an object cannot be made deterministic, commit it next to its `.rc` with its sha256 in a comment, and regenerate it only on purpose.
 
   (B)
 - **IN-19 Build command.** `npm run build:windows` does the following, in order:
@@ -247,6 +311,26 @@ Each item is testable by S, W, B, or D (IN-20).
 
   The script fails unless `go version` prints `go1.24.7`. (S, B)
 - **IN-20 Removal is documented.** The README lists what to delete to uninstall: the folder and the two shortcuts. It also says that progress lives in Edge, not in the folder. (D)
+- **IN-21 Profile value validation (R-16 revised, T-25).**
+  - **Where the code lives.** Parsing and validation live in a package with no OS-specific code, `tools/windows/internal/edgeprofile`. It exposes one function: given the bytes from IN-12 (or a read error), it returns the folder.
+  - **The rules, in order:**
+    1. A read error, a missing file, or more than 4 MiB: return `Default`.
+    2. Decode with `encoding/json` into a struct that holds only ``Profile struct{ LastUsed string `json:"last_used"` } `json:"profile"` ``. Any decode error, including a wrong type: return `Default`.
+    3. If the value fully matches the pattern below, return it unchanged.
+    4. Otherwise return `Default`.
+
+    ```
+    ^(Default|Profile [1-9][0-9]{0,3})$
+    ```
+
+  - **The pattern.** Compile it with Go's `regexp`. Without the `m` flag, Go's `$` matches only at the end of the text, so a trailing newline fails. `[0-9]` is ASCII only. The result can only be `Default` or `Profile` plus one space plus 1 to 4 digits, so it cannot hold a quote, a backslash, a slash, `..`, `-`, a leading or trailing space, NUL, or a non-ASCII character.
+  - **Nothing else changes the value.** No trimming, case folding or unescaping happens before the match.
+  - **Unit tests.** A table test `edgeprofile_test.go` covers cases LS-02 to LS-19 from harness step 10, as bytes. It runs on Linux with `go test ./tools/windows/internal/edgeprofile`.
+  - **Checks.**
+    - S: the package exists. The pattern string appears once in source, byte for byte as above. `go test` passes. The only caller passes the result straight into the IN-10 arguments.
+    - W: harness step 10, cases LS-01 to LS-20, run on the x64 exe.
+
+  (S, W)
 
 ### Surface check (Cal, once, before updates are called safe)
 
@@ -293,7 +377,17 @@ S-1 cannot run under Wine, because Wine has no Edge.
   - d. `actions/checkout` uses `persist-credentials: false` and checks out the tag.
   - e. No caches: no `cache: npm` and no `actions/cache`. Use `actions/setup-go` with `go-version: '1.24.7'` and `cache: false`.
   - f. No repository secrets. Only GITHUB_TOKEN, and only in the publish job. There is no Anthropic key in Actions.
-  - g. The build job runs the ci.yml checks, then the T-08 sink grep (expected empty), then IN-19. It uploads the assets as an artifact and writes their sha256 values to its job output.
+  - g. The build job runs three things in order:
+    1. The ci.yml checks.
+    2. The sink grep below, which T-08 points to. It passes when this command exits 0, meaning nothing matched. The pattern uses plain `|` separators. Do not copy it from a Markdown table, because `\|` is a literal pipe in GNU grep `-E` (IV&V G3).
+
+       ```
+       ! grep -rnE 'dangerouslySetInnerHTML|innerHTML|outerHTML|insertAdjacentHTML|document\.write|srcdoc|createContextualFragment|eval\(|new Function' src/
+       ```
+
+    3. IN-19.
+
+    It then uploads the assets as an artifact and writes their sha256 values to its job output.
   - h. The publish job downloads the artifact and checks each sha256 against the build job's output. It then runs REL-09, then `gh release create` with the REL-02 notes.
   - i. Do not put `github.event.*` values or inputs straight into `run:` with `${{ }}`. Pass them through `env:`. The tag input must match `^v[0-9]+\.[0-9]+\.[0-9]+(-test\.[0-9]+)?$`.
   - j. Set `concurrency: release-<tag>` with `cancel-in-progress: false`.
@@ -319,7 +413,10 @@ S-1 cannot run under Wine, because Wine has no Edge.
   2. Check its hash.
   3. Save it as `%LOCALAPPDATA%\Qalam\Qalam.html`.
   4. Open it in Edge.
-  5. Make a shortcut by hand: target msedge.exe, arguments `--profile-directory=Default --app=` plus the file URL.
+  5. Make a shortcut by hand.
+     - Find the profile folder: in the Edge window that holds Qalam progress, open edge://version and take the last folder of "Profile path" (for example `Default` or `Profile 2`).
+     - Target: msedge.exe.
+     - Arguments: `"--profile-directory=<that folder>" --app=` plus the file URL.
 - **DOC-05 What the installer does.** State:
   - what it does and the exact paths;
   - that it needs no admin rights and no internet;
@@ -330,7 +427,11 @@ S-1 cannot run under Wine, because Wine has no Edge.
 - **DOC-06 Verifiable claims only.** Do not say "safe" or "virus-free". Claim only what can be checked: this file's hash matches the release built from commit X.
 - **DOC-07 Not affiliated.** Add the line "Qalam is not affiliated with or endorsed by Georgetown University Press or the authors of Al-Kitaab." Keep the existing no-copy line (README.md:28).
 - **DOC-08 Key exposure (R-11, AR-1).** State that other HTML files opened from disk in the same Edge profile may be able to read the saved key, and how to turn off Remember the key.
-- **DOC-09 Profile pin (R-16).** State that the shortcuts open Edge's Default profile, and how to edit the shortcut if Cal keeps Qalam in another profile.
+- **DOC-09 Profile pin (R-16 revised).** Explain four things:
+  - The shortcuts open the Edge profile that Edge last used when the installer ran, or Default if that cannot be read.
+  - Run the installer right after using Qalam in the normal Edge window.
+  - How to check: before installing, open edge://version in the Edge window that holds Qalam progress and note the last folder of "Profile path". After installing, the shortcut's Target shows the same folder.
+  - If it does not match, edit the shortcut's `--profile-directory` value to that folder.
 
 ## 05 / Content IP rule and IV&V check method
 
@@ -371,7 +472,7 @@ The rule applies to every line added or changed in `src/course/` and the vocab f
   - Do not copy a glossary entry, its notation, or a dictionary's gloss text.
   - A dictionary may be used to check a word the seat already chose.
 - **P4 Characters and story.**
-  - Do not use the books' recurring characters as speakers.
+  - Do not use the books' recurring characters as speakers or as named characters (R-17).
   - Do not retell their stories or biographies.
   - Do not reuse their family names.
   - Use the table below. Qalam's own cast (Omar, Mona, Layla, Adam, Sami, Karim in src/course today) is fine, subject to the Tier B rule.
@@ -413,12 +514,12 @@ The Arabic column is the standard spelling of each published English name. The s
 | Part Two | Ibrahim | إبراهيم | Ibrāhīm | One half of a young engaged Egyptian couple, Ibrahim and Muna [S3][S2] | B |
 | Part Two | Muna, Mona (two characters) | منى | Munā | The other half of each engaged couple: Ibrahim and Muna, and Ghassan and Muna [S3][S2] | B |
 
-- **Tier A.** Never a speaker, and never a recurring named person, in any module.
+- **Tier A.** Never a speaker and never a named character in any module (R-17).
 - **Tier B (very common names).** A Tier B name fails only in one of these cases:
   - Ibrahim and Muna/Mona are both speakers in one module;
   - Muna/Mona is a speaker alongside Ghassan;
-  - any dialogue presents a Muna/Mona and an Ibrahim as engaged, or as a couple.
-- Qalam's existing Mona is a speaker with Omar in Part One (src/course/alkitaab1.ts:14, 113). She passes, and she may continue in Part Two as long as she is not paired with an Ibrahim or a Ghassan.
+  - any dialogue writes Muna/Mona into an engagement story, with anyone (R-17).
+- Qalam's existing Mona is a speaker with Omar in Part One (src/course/alkitaab1.ts:14, 113). She passes. She may continue in Part Two provided she is never paired with an Ibrahim or a Ghassan and never written into an engagement story (R-17).
 
 Extended family members of the Part One families are not named in any public source found. The family-name rows cover them.
 
@@ -470,11 +571,10 @@ Run these per new or changed module, and record the results in the IV&V report.
     - Pattern for name N: `(^|[^\u0621-\u064A])[وفبلك]?N(ا)?(?=$|[^\u0621-\u064A])`.
     - Do not fold ى to ي. That would make منى match مني ("from me").
   - **Verdict per hit.**
-    - A Tier A name in a `speaker` field: FAIL.
-    - A Tier A name anywhere else: review under P4. It passes only as a one-off mention that is not one of the books' people.
+    - A Tier A name in any field: FAIL. The only exception is a non-person use, such as a word that happens to contain the letters, and it must be recorded with the line.
     - A Tier B name: apply the Tier B rule.
   - **Baseline run, 2026-12-06, HEAD 9bf5ef8.**
-    - The Latin search finds 34 hits for `mona` in src/course/alkitaab1.ts, all Qalam's Mona (speaker with Omar).
+    - In src/course/alkitaab1.ts, the Latin search finds 34 hits for `mona` and 1 hit for `muna` (the `tr` field "Munā" at line 113). All are Qalam's Mona, a speaker with Omar.
     - The Arabic search finds منى once (alkitaab1.ts:113, vowelled مُنى).
     - There are no Tier A hits.
     - A naive grep for مها matches inside رحمها (alkitaab1.ts:575 and 610, vocab.ts:316). The whole-token pattern does not.
@@ -508,7 +608,7 @@ Run these per new or changed module, and record the results in the IV&V report.
 | AR-7 | IV&V cannot compare content against the books themselves, and must not add a copy to the repo. | R-11: accepted, with checks M1 to M4. Get counsel before any public release. | A copied line with no web footprint could slip through. |
 | AR-8 | ci.yml is pinned by tag until a `chore/` PR (T-22). | R-11: accepted. | A moved tag could run other code in CI, with a read-only token. |
 | AR-9 | Release trust depends on Cal's GitHub account (T-24). | R-11: sent to Cal to confirm 2FA. | Account takeover could replace both the assets and the notes. |
-| AR-10 | Rulings R-15 and R-16 deviate from the v1 baseline: a success dialog, a default-browser fallback, and the Default profile pin. | Already ruled. Recorded here for the audit trail. | If Cal keeps Qalam in a non-Default profile, the shortcut opens without his progress until he edits it (DOC-09). R-10 export is the backstop. |
+| AR-10 | Rulings R-15 and R-16 (revised) deviate from the v1 baseline. R-15 adds a success dialog and a default-browser fallback. R-16 adds a profile pin taken from Edge's Local State, which means one read-only file access under Edge's data. | Already ruled. Recorded here for the audit trail. Controlled by IN-12, IN-21 and T-25. | Three residual risks. If Edge last used a different profile at install time, the shortcut opens that profile without Cal's progress until he edits it (DOC-09). The `profile.last_used` key name is Chromium's and is not confirmed on the Surface. If the key moves, every install pins Default. R-10 export is the backstop. |
 
 ## 07 / Limits
 
@@ -519,6 +619,9 @@ Run these per new or changed module, and record the results in the IV&V report.
   - Whether SetDefaultDllDirectories works under the Wine version IV&V installs was not checked. If it fails there, the W run fails by design (IN-14a).
   - Whether OneDrive placeholders on the Desktop use reparse tags other than symlink and mount point is stated, not tested. INFRA confirms on the Surface (IN-07).
   - The installer-detection claim (T-17) is from knowledge, not a fetched source.
+  - The Local State key `profile.last_used` is Chromium's `prefs::kProfileLastUsed`. That is stated from knowledge and has not been checked against Edge on the Surface. If it is wrong, every install pins Default (AR-10).
+  - Whether ShellExecuteW fails under Wine with winebrowser disabled is not known. IN-11 makes the exit code 3 either way.
+- **Validator probe.** IN-21's pattern and decode rules were checked by a Go 1.24.7 probe outside the repo against LS-02 to LS-19: 19 inputs, counting LS-15's two variants, with 0 failures. LS-01 and LS-20 are file-system cases and need Wine.
 - **Character names.** The name table rests on four public sources (S1 to S4). The Arabic spellings are standard renderings of the published English names. Extended family first names were not found in public sources.
 - **Review scope.** Code review covered only the files listed in the header and the greps cited.
 - **Not legal advice.** The copyright and trademark points are risk-reduction practice.

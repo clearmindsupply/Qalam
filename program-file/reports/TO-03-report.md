@@ -146,3 +146,72 @@ Tier A means never a speaker. Tier B means a fail only when used in the books' p
 1. **Qalam's own Mona.** Part One already has a Mona (paired with Omar), and Part Two of the books has two Munas. Part Two seats may keep Mona, but must not pair her with an Ibrahim or a Ghassan, or write her into an engagement story. TO-10 and TO-11 need this line now.
 2. **Two existing M2 misses.** IV&V's M2 run found إذا in ab-u4 and ماذا in ak1-c1. Both predate the rule. TO-08 and TO-09 should fix them.
 3. **Protocol 08.** A fresh second IV&V is required before this TO closes.
+
+## Fix round 2
+
+### STATUS
+
+COMPLETE. MER-02 is now v3. It fixes the major (G1) and all 5 minors (G2 to G6) from round 2, following each finding's stated fix and the PM's direction. It aligns with R-16 (revised 20:10) and R-17.
+
+Counts: 25 threats (T-25 is new), IN-01 to IN-21 (IN-21 is new), 20 Local State test cases (LS-01 to LS-20), REL-01 to REL-09, DOC-01 to DOC-09, AR-1 to AR-10, P1 to P8, and M1 to M5. Neither file contains an em or en dash.
+
+### What changed
+
+**G1 and the PM's direction (R-16 revised)**
+
+- **Header, TB4 and T-01.** All three now follow R-16 revised: pin the profile Edge last used, read from Local State, with Default as the fallback. The installer writes no Edge data.
+- **New threat T-25.** A Local State value injected into Edge's arguments. It covers flag injection, quote breakout, path traversal, oversized files, holding a handle on Edge's file, and exposure of the file's other profile details.
+- **IN-12 rewritten.** The exe reads exactly one file under Edge's data: `User Data\Local State`, under a `<LocalAppData>` that comes from SHGetKnownFolderPath.
+  - It opens the file read only, reads at most 4 MiB + 1 byte through `io.LimitReader`, and closes it before any other step. Holding the handle could block Edge's rewrite (Go opens without FILE_SHARE_DELETE).
+  - Nothing else under Edge's data is touched in any way, including a check that the profile folder exists.
+  - No other part of the file is logged or shown.
+  - The binary may contain `User Data` and `Local State`, and must not contain `Local Storage`, `leveldb`, `Preferences`, `Cookies`, `Login Data`, `History` or `Web Data`.
+- **New IN-21 (validation).** The code lives in an OS-neutral package, `tools/windows/internal/edgeprofile`.
+  - Any read error, or a file over 4 MiB, gives Default.
+  - `encoding/json` decodes into a struct holding only `profile.last_used`. Any decode error gives Default.
+  - The value must exactly match `^(Default|Profile [1-9][0-9]{0,3})$`, written in a code block. No trimming, case folding or unescaping happens first.
+  - The table test runs on Linux with `go test`.
+- **IN-10 and IN-11.** The tokens are now `--profile-directory=<IN-21 folder>` and `--app=<fileURL>`. The first token is always quoted in the `.lnk` argument string. The forbidden flag list is kept.
+- **Harness step 10.** Adds cases LS-01 to LS-20:
+  - valid: LS-06, LS-07, LS-08;
+  - missing: LS-01, LS-04;
+  - malformed: LS-02, LS-03, LS-05, LS-19, LS-20;
+  - hostile: LS-09 to LS-18.
+
+  Each case checks the stub's argv, both `.lnk` files, and that Local State, a sibling `keep.txt` and the `User Data` listing are unchanged.
+- **DOC-04 step 5 and DOC-09.** These now use the edge://version "Profile path" check from R-16.
+- **AR-10.** Restated for R-16 revised.
+
+**G2 to G6**
+
+- **G2 (R-17).**
+  - Tier A now reads "never a speaker and never a named character".
+  - The M3 verdict is FAIL for a Tier A name in any field, except a recorded non-person use.
+  - Tier B now covers any engagement story for Muna/Mona, with anyone.
+  - P4 says "speakers or named characters".
+  - The baseline run now includes the 1 `muna` hit.
+- **G3.** The sink grep moved into REL-06g as a fenced block with plain `|`, and T-08 now refers to it. IV&V's two-file test reproduced here with GNU grep: a file containing `x.innerHTML = y` matches (exit 0), and a clean file does not (exit 1).
+- **G4.**
+  - IN-01 names the objects `rsrc_windows_amd64.syso` and `rsrc_windows_arm64.syso`, and adds `llvm-cvtres ... /TIMESTAMP:0`.
+  - IN-18 drops the 997ea2c8 sentence, judges reproducibility on the exes, and keeps the commit-the-object fallback.
+- **G5.** The IN-14 check now requires no `init()` function and no package-level `LoadDLL`, `MustLoadDLL`, `LoadLibrary` or `.Load()`/`.Find()` call. A package-level `NewLazyDLL` stays allowed.
+- **G6.** IN-11 now says:
+  - If ShellExecuteW returns 32 or less, the exe still exits 3, and the message names the full path of Qalam.html.
+  - `--no-launch` skips the fallback open.
+  - With Edge missing, the exe does not read Local State.
+
+### EVIDENCE (round 2)
+
+- **Validator probe.** A Go 1.24.7 program in /tmp/lsprobe, outside the repo, applies IN-21's exact pattern and decode rules to LS-02 to LS-19: 19 inputs, counting LS-15's two variants, with 0 failures. "Profile 2" and "Profile 37" pass through unchanged. Every other case gives Default, including the 5 MiB file, `Profile ٢`, the NUL, the trailing newline and the quote breakout.
+- **Sink grep.** Extracted from the REL-06g fenced block and run with GNU grep `-rnE`, it matched the file containing `innerHTML` and did not match the clean file.
+
+### LIMITS (round 2)
+
+- **Not confirmed on Edge.** The Local State key name `profile.last_used` (Chromium `prefs::kProfileLastUsed`) is stated from knowledge. If it is wrong, every install pins Default. AR-10 records this.
+- **Not run.** LS-01, LS-20 and every other W item need Wine, which is not installed.
+- **Not tested.** ShellExecuteW behavior under Wine with winebrowser disabled. IN-11 makes the exit code 3 regardless.
+
+### Concerns for PM
+
+1. **INFRA is building to v2.** TO-06 was dispatched under v2. INFRA needs IN-10, IN-11, IN-12 and IN-21, plus the G4 object names, now.
+2. **Second IV&V still required.** Protocol 08 needs a fresh second IV&V before this TO closes.

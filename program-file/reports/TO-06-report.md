@@ -51,3 +51,28 @@ MER-02-user sections 01 and 03; MER-02-security sections 03 and 04; CHARTER D7, 
 - TO and baseline conflict. TO-06 asks for a message box on success and a `--quiet` flag; IN-16 says no dialog on success and `--no-ui`. I followed the TO (success box shown) and accept both flag names. Edge missing: TO says open in default browser; IN-11 says skip shortcuts and launch. I followed the TO (shortcuts open the html through the default handler, ShellExecute "open", exit code 3).
 - Go on Linux needed a hand-written .syso generator because windres cannot target ARM64; the .syso files are committed.
 - Cal should run the S-1 Surface check once.
+
+## Fix round 1 (commit 338b49c on wt/TO-06)
+
+Builds after the fix: x64 c0adb8685674..., arm64 8bcd4d4bb287... (full hashes in dist-windows/SHA256SUMS.txt); two consecutive builds identical. Qalam.html unchanged (4feca56b...). The exe hashes changed because of the code fix and the -X main.version stamp.
+
+Wine method: IV&V's fix (XDG_RUNTIME_DIR=/run/user/0), fresh prefix with user "Jo Sé", winemenubuilder and winebrowser disabled, stub msedge.exe in Program Files (x86) writing argv to Z:\tmp\edge-argv.txt, harness /tmp/cases.py.
+
+| Item | Fix (file:line) | Evidence |
+|---|---|---|
+| F1 | main.go:104-118: Edge missing writes the file, makes no shortcuts, does not read Local State, opens default browser only if not --no-launch and reports the real result of openDefault, exit 3. win_windows.go openDefault now calls CoInitializeEx(0x2\|0x4) and CoUninitialize. READMEs updated. | Wine, no stub, Local State present: exit 3, Qalam.html present, no Qalam.lnk anywhere. |
+| F2 | main.go:140: "Qalam is installed in <folder>. Shortcuts named Qalam are on your Start menu and Desktop. Version <v>. ..." | Static. Not shown under Wine (--no-ui). |
+| F3 | win_windows.go:46 and :124 `//go:uintptrescapes` on call and vtbl; `str` returns *uint16 and is converted inline at each use. | `go build -gcflags=-m`: "moved to heap: out", "link", "pf". Build with `-gcflags=qalam-setup=-d=maymorestack=runtime.mayMoreStackMove`: Wine exit 0, correct argv, 3 of 3 runs plus the LS cases. |
+| F4 | main.go:59 runtime.LockOSThread() first in main. | Static. |
+| F5 | main.go:~130: shortcut failures say Qalam was updated at the path and a shortcut could not be made; pre-write failures keep "Nothing else was changed." COM errors are now full sentences (win_windows.go). | Static. |
+| F6 | win_windows.go:13-17 comment cites syscall/zsyscall_windows.go:43 and runtime/syscall_windows.go:418; needs the PM ruling. | Static. |
+| F7 | build-windows.mjs reads package.json version and passes `-X main.version=`; shown in the success message. "Old version" not done. | Build output; hashes stable across two builds. |
+| F8 | fileurl_test.go: `#` case added. | go test ok. |
+| F9 | gofmt applied; comment now says checkAbs. | gofmt -l clean. |
+| F10 | README Smart App Control paragraph gives the usual msedge.exe path and URL form. | Read. |
+| R-16 revised | internal/edgeprofile/edgeprofile.go (pattern once, json struct with only profile.last_used, 4 MiB cap); main.go:143-152 readLocalState: os.Open, io.LimitReader(MaxBytes+1), close before any other step, path from SHGetKnownFolderPath; main.go:121 result goes into both shortcuts (main.go:125) and the launch (main.go:134). No hard-coded Default except the fallback. | go test internal/edgeprofile covers LS-02..19 plus Profile 12. |
+| R-18 quoting | .lnk args: `"--profile-directory=<f>" --app=<url>` (main.go:125). Launch passes the profile as its own exec argument (main.go:134), so Go quotes it. | Wine, Local State "Profile 12": stub argv has exactly 2 entries, `--profile-directory=Profile 12` and `--app=file:///C:/users/Jo%20S%C3%A9/...`; `strings -el` on both .lnk shows `"--profile-directory=Profile 12" --app=...`. |
+| Baseline v3 IN-10, IN-11, IN-12, IN-21 | As above. IN-12 strings check: no Local Storage, leveldb, Login Data, Web Data in source or binaries (Preferences, Cookies, History absent from source). The only path under Edge's data is Local State (main.go:146). | Wine LS-01 to LS-20 (LS-15 as 15a and 15b) plus Profile 12: 22 of 22 PASS on exit code 0, first argv line, two argv entries, both .lnk show the same folder, Local State, keep.txt and the User Data listing unchanged. |
+| IN-01 object names | rsrc_windows_amd64.syso and rsrc_windows_arm64.syso (suffix present). They come from tools/windows/genrsrc, not windres or llvm-rc; IV&V accepted it in round 1. | Builds link on both arches. |
+
+LIMITS: ARM64 still not run. The success message box was not seen (only --no-ui under Wine). F6 and the "old version" part of F7 need a PM ruling. Neither new hashes nor new code have been through a second IV&V.

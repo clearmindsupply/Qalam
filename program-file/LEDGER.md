@@ -51,3 +51,23 @@
 2026-12-06 20:12 | TO-10 TO-11 | PM | RULING | R-17 sent mid-run
 2026-12-06 20:12 | TO-02 | USER | FIX-ROUND 2 |
 2026-12-06 20:12 | TO-03 | IVV | DISPATCHED | round 2 (resumed)
+2026-12-06 20:20 | TO-10 | CONTENT | REPORTED | DONE | reports/TO-10-report.md
+2026-12-06 20:20 | TO-10 | IVV | DISPATCHED | model=opus | content + language + IP
+2026-12-06 20:20 | TO-02 | IVV | DISPATCHED | round 3 (resumed)
+2026-12-06 20:21 | TO-09 | CONTENT | DISPATCHED | model=opus | wt=/home/claude/wt/TO-09
+2026-12-06 20:24 | TO-03 | IVV | IVV-FAIL | round 2 | 1 MAJOR (G1, R-16 revision) 5 MINOR
+2026-12-06 20:24 | TO-03 | SECURITY | FIX-ROUND 2 |
+2026-12-06 20:24 | TO-02 | USER | REPORTED | fix round 2 done
+2026-12-06 20:32 | TO-06 | IVV | IVV-FAIL | round 1 | 3 MAJOR 7 MINOR (Wine now runs)
+2026-12-06 20:32 | TO-02 | IVV | IVV-FAIL | round 3 | 1 MAJOR 2 MINOR
+2026-12-06 20:32 | TO-02 | PM | PARKED | R-18: accepted with limits, items carried to TO-06 and release docs
+2026-12-06 20:32 | TO-03 | SECURITY | REPORTED | fix round 2 done (v3)
+2026-12-06 20:35 | TO-06 | INFRA | FIX-ROUND 1 | F1-F3, R-16 revised, R-18 quoting, MER-02-security v3
+2026-12-06 20:35 | TO-03 | IVV | DISPATCHED | round 3 (resumed)
+2026-12-06 20:41 | TO-03 | IVV | IVV-PASS | round 3 | PASS WITH FINDINGS (4 MINOR)
+2026-12-06 20:41 | TO-03 | SECURITY | CLOSED | second check via TO-06 double IV&V (R-19)
+2026-12-06 20:52 | TO-06 | INFRA | REPORTED | fix round 1 done (338b49c)
+2026-12-06 20:52 | TO-06 | PM | RULING | R-20 kernel32 load, no old-version display
+2026-12-06 20:52 | TO-10 | IVV | IVV-FAIL | round 1 | 2 MAJOR (grammar coverage) 8 MINOR; language clean
+2026-12-06 20:55 | TO-06 | IVV | DISPATCHED | round 2 (resumed)
+2026-12-06 20:55 | TO-10 | CONTENT | FIX-ROUND 1 |
