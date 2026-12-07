@@ -317,3 +317,4 @@
 2026-12-07 14:34 | TO-27 | PM | CLOSED | TO-27 v2 records acceptance 6 and 7
 2026-12-07 14:34 | FINAL | IVV | IVV-PASS | round 2 PASS WITH FINDINGS; npm run check exit 0 on a quiet host; CI run 47833545991 green, 169 of 169
 2026-12-07 14:34 | PROGRAM | PM | RULING | R-68 R-67 wording; program closes pending Cal's test
+2026-12-07 14:36 | PROGRAM | PM | BRIEF | Build Brief PDF written (program-file/BRIEF.md); context bundle refreshed and mirrored to the Project
