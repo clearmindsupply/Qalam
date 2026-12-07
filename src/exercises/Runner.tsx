@@ -1,4 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { getSettings } from '../core/settings';
+import { loadStats } from '../course/stats';
+import { dayKey } from '../course/today';
+import { CompleteScreen, formatTime, type StatTile } from './CompleteScreen';
 import type { Exercise, ExerciseSet } from './types';
 import { ChooseExercise } from './ChooseExercise';
 import { IntroCard, type IntroNext } from './IntroCard';
@@ -8,7 +12,7 @@ import { advance, gradedCount, startRun } from './run';
 import { WordBank } from './WordBank';
 import { WritingExercise } from './WritingExercise';
 import { StatsBar } from '../screens/StatsBar';
-import { Icon, Mixed } from './ui';
+import { Icon } from './ui';
 
 /** Where an intro card sits among the set's intro cards, and what comes next. */
 interface IntroPlace {
@@ -47,18 +51,25 @@ function render(ex: Exercise, onDone: (ok: boolean) => void, intro: IntroPlace) 
 export interface RunnerProps {
   set: ExerciseSet;
   onExit: () => void;
-  /** Called with each first-try answer (retries and intro cards are not reported) */
-  onResult?: (ex: Exercise, ok: boolean) => void;
-  /** Called once each time the set is finished, with graded items only (intro cards are not answers) */
-  onFinish?: (firstTry: number, total: number) => void;
+  /** Called with each first-try answer (retries and intro cards are not reported). Returns the XP it earned. */
+  onResult?: (ex: Exercise, ok: boolean) => number | void;
+  /** Called once each time the set is finished, with graded items only (intro cards are not answers). Returns the XP it earned. */
+  onFinish?: (firstTry: number, total: number) => number | void;
   /** Label for the button that leaves after finishing */
   exitLabel?: string;
   /** Optional button to move on after finishing */
   next?: { label: string; go: () => void };
+  /** Course parts and Today offer Keep writing when they are finished */
+  keep?: () => void;
 }
 
-export function Runner({ set, onExit, onResult, onFinish, exitLabel = 'Back to start', next }: RunnerProps) {
+/** Today's XP so far. */
+const dayXp = () => loadStats().days[dayKey()]?.xp ?? 0;
+
+export function Runner({ set, onExit, onResult, onFinish, exitLabel = 'Back to start', next, keep }: RunnerProps) {
   const [run, setRun] = useState(() => startRun(set.exercises));
+  /** When this run started, the XP it has earned, today's XP when it started, and when it finished. */
+  const [session, setSession] = useState(() => ({ start: Date.now(), xp: 0, dayStart: dayXp(), end: 0 }));
   const [hasKeys, setHasKeys] = useState(false);
   const { queue, pos, firstTry, done: doneCount } = run;
   // The bar and the counter move with every card; the score counts answers only.
@@ -70,7 +81,10 @@ export function Runner({ set, onExit, onResult, onFinish, exitLabel = 'Back to s
     const cur = queue[pos];
     const { state, report } = advance(run, ok);
     setRun(state);
-    if (report) onResult?.(cur.ex, ok);
+    if (report) {
+      const xp = onResult?.(cur.ex, ok);
+      if (xp) setSession((s) => ({ ...s, xp: s.xp + xp }));
+    }
   };
 
   const finished = pos >= queue.length;
@@ -84,8 +98,14 @@ export function Runner({ set, onExit, onResult, onFinish, exitLabel = 'Back to s
     }
     if (reported.current) return;
     reported.current = true;
-    onFinish?.(firstTry, graded);
+    const xp = onFinish?.(firstTry, graded);
+    setSession((s) => ({ ...s, xp: s.xp + (xp || 0), end: Date.now() }));
   }, [finished, firstTry, graded, onFinish]);
+
+  const again = () => {
+    setRun(startRun(set.exercises, '-again'));
+    setSession({ start: Date.now(), xp: 0, dayStart: dayXp(), end: 0 });
+  };
 
   return (
     <div
@@ -115,34 +135,29 @@ export function Runner({ set, onExit, onResult, onFinish, exitLabel = 'Back to s
       </header>
 
       {finished ? (
-        <div className="summary">
-          <p className="summary-glyph" lang="ar" aria-hidden="true">
-            أحسنت
-          </p>
-          <h2>
-            <Mixed text={set.title} /> complete
-          </h2>
-          <p className="ex-sub">
-            {firstTry} of {graded} right on the first try.
-          </p>
-          <div className="summary-actions">
-            <button type="button" className="btn btn-secondary" onClick={onExit}>
-              {exitLabel}
-            </button>
-            <button
-              type="button"
-              className={next ? 'btn btn-secondary' : 'btn btn-primary'}
-              onClick={() => setRun(startRun(set.exercises, '-again'))}
-            >
-              Practice again
-            </button>
-            {next && (
-              <button type="button" className="btn btn-primary" onClick={next.go}>
-                {next.label}
-              </button>
-            )}
-          </div>
-        </div>
+        <CompleteScreen
+          title={`${set.title} complete`}
+          perfect={graded > 0 && firstTry === graded}
+          tiles={[
+            { kind: 'xp', label: 'XP earned', value: session.xp, format: (n) => `+${n}` },
+            ...(graded > 0
+              ? [
+                  {
+                    kind: 'first',
+                    label: firstTry === graded ? 'Perfect' : 'First try',
+                    value: Math.round((100 * firstTry) / graded),
+                    format: (n: number) => `${n}%`,
+                  } satisfies StatTile,
+                ]
+              : []),
+            { kind: 'time', label: 'Time', value: Math.max(0, (session.end || Date.now()) - session.start), format: formatTime },
+          ]}
+          goal={{ before: session.dayStart, after: dayXp(), goal: getSettings().dailyGoal }}
+          back={{ label: exitLabel, run: onExit }}
+          again={{ label: 'Practice again', run: again }}
+          secondary={keep ? { label: 'Keep writing', run: keep } : undefined}
+          primary={next ? { label: next.label, run: next.go } : { label: 'Continue', run: onExit }}
+        />
       ) : (
         <main className="runner-main" key={queue[pos].key}>
           {queue[pos].retry && <p className="retry-note">Another try at one you missed.</p>}

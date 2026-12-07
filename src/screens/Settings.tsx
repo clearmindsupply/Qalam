@@ -15,6 +15,7 @@ import {
   type ParseResult,
 } from '../core/backup';
 import { DEFAULT_SETTINGS, updateSettings, useSettings } from '../core/settings';
+import { useFlushOnMount } from './Celebrate';
 import { StatsBar } from './StatsBar';
 import { Icon } from '../exercises/ui';
 import { APP_SOURCE, APP_VERSION } from '../version';
@@ -251,6 +252,7 @@ function ClaudeSection() {
 
 export function Settings({ onExit }: { onExit: () => void }) {
   const s = useSettings();
+  useFlushOnMount();
   const voices = useVoices('ar');
   return (
     <div className="settings">

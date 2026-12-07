@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { ALL_LESSONS, MODULES } from '../../src/course';
 import { gradedCount } from '../../src/exercises/run';
 import { nodeAriaLabel, nodeId, pathNodes, toggleId, trackLabel, unitBtnId, unitName, type NodeState } from '../../src/screens/path';
-import { FAKE_SPEECH, open } from './helpers';
+import { FAKE_SPEECH, open, finishWith } from './helpers';
 
 /** The Course tab path: banners, unit rows, one node per part, the next node, keyboard and focus. */
 
@@ -199,8 +199,8 @@ test('a finished part shows as done on the path, with focus back on its node', a
     .getByRole('button', { name: nodeAriaLabel(m, lesson, listen, 'not started') })
     .click();
   await expect(page).toHaveURL(new RegExp(`#/course/${lesson.id}/listen$`));
-  while ((await page.locator('.summary').count()) === 0) await page.getByRole('button', { name: 'Skip' }).click();
-  await page.getByRole('button', { name: 'Back to lesson' }).click();
+  while ((await page.locator('.done').count()) === 0) await page.getByRole('button', { name: 'Skip' }).click();
+  await finishWith(page, 'Back to lesson');
   await page.getByRole('button', { name: 'Course' }).click();
 
   const node = page.locator(`#${nodeId(lesson.id, 'listen')}`);

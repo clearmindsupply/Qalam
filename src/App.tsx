@@ -4,12 +4,17 @@ import { findLesson, isPart, nextAfter, partLabel, partSet } from './course';
 import { drillSet, findDrill, type DrillId } from './course/drills';
 import { loadProgress, recordPart } from './course/progress';
 import { dueKeys, loadReview, recordResult, reviewSet, useReview } from './course/review';
+import { rewardAnswer, rewardFinish } from './course/rewards';
 import { todaySet } from './course/today';
+import type { Exercise } from './exercises/types';
+import { KeepRunner } from './exercises/KeepRunner';
 import { Runner } from './exercises/Runner';
 import { Compose } from './screens/Compose';
 import { FreeWrite } from './screens/FreeWrite';
 import { Home } from './screens/Home';
 import { LessonOverview } from './screens/LessonOverview';
+import { CelebrateHost } from './screens/Celebrate';
+import { markJustDone } from './screens/path';
 import { ErrorBoundary } from './screens/ErrorBoundary';
 import { PenLab } from './screens/PenLab';
 import { Settings } from './screens/Settings';
@@ -31,14 +36,27 @@ function useRoute(): [string, (r: string) => void] {
   return [route, (r: string) => (window.location.hash = `/${r}`)];
 }
 
-/** The app: every screen sits inside one error boundary (R-40). */
+/** The app: every screen sits inside one error boundary (R-40); celebrations play over it. */
 export function App() {
   return (
     <ErrorBoundary>
-      <Screen />
+      <div id="app-screen">
+        <Screen />
+      </div>
+      <CelebrateHost />
     </ErrorBoundary>
   );
 }
+
+/** A first-try answer: XP for it (gamify spec 3.5), then the review queue as before. Returns the XP. */
+function answered(ex: Exercise, ok: boolean): number {
+  const xp = rewardAnswer(ex, ok);
+  recordResult(ex, ok);
+  return xp;
+}
+
+/** A finished drill round, review round or Today session: +5. */
+const roundDone = (firstTry: number, total: number) => rewardFinish('round', firstTry, total);
 
 /** The screen for the current route. */
 function Screen() {
@@ -72,7 +90,9 @@ function Screen() {
         key={route}
         set={today}
         onExit={() => go(homeTab.current)}
-        onResult={recordResult}
+        onResult={answered}
+        onFinish={roundDone}
+        keep={() => go('keep')}
         exitLabel={homeTab.current.startsWith('practice') ? 'Back to practice' : 'Back to the course'}
       />
     );
@@ -85,7 +105,8 @@ function Screen() {
         key={route}
         set={review.set}
         onExit={() => go('practice')}
-        onResult={recordResult}
+        onResult={answered}
+        onFinish={roundDone}
         exitLabel="Back to practice"
         next={more ? { label: 'Next round', go: () => go(`review/${review.round + 1}`) } : undefined}
       />
@@ -99,7 +120,8 @@ function Screen() {
         key={route}
         set={drill.set}
         onExit={() => go(back)}
-        onResult={recordResult}
+        onResult={answered}
+        onFinish={roundDone}
         exitLabel="Back to practice"
         next={{ label: 'New round', go: () => go(`drill/${drill.id}/${drill.scope}/${drill.round + 1}`) }}
       />
@@ -119,8 +141,13 @@ function Screen() {
           set={partSet(found.lesson, part)}
           onExit={() => go(`course/${lessonId}`)}
           exitLabel="Back to lesson"
-          onResult={recordResult}
-          onFinish={(firstTry, total) => recordPart(lessonId, part, firstTry, total)}
+          onResult={answered}
+          onFinish={(firstTry, total) => {
+            recordPart(lessonId, part, firstTry, total);
+            markJustDone(lessonId, part);
+            return rewardFinish('part', firstTry, total);
+          }}
+          keep={() => go(`keep/${lessonId}`)}
           next={
             next && nextLabel
               ? {
@@ -133,6 +160,12 @@ function Screen() {
       );
     }
     if (found) return <LessonOverview key={route} lessonId={lessonId} go={go} />;
+  }
+  // Keep writing: from the Practice tab or the path's end (#/keep), or from the end of a lesson part (#/keep/<lesson>).
+  if (route === 'keep' || route.startsWith('keep/')) {
+    const focus = route.slice(5);
+    const lessonId = focus && findLesson(focus) ? focus : undefined;
+    return <KeepRunner key={route} focus={lessonId} onExit={() => go(lessonId ? `course/${lessonId}` : homeTab.current)} />;
   }
   if (route.startsWith('run/')) {
     const set = findSet(route.slice(4));

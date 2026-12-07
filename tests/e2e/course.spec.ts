@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { ALL_LESSONS, findLesson, MODULES, partsOf } from '../../src/course';
 import { pathNodes } from '../../src/screens/path';
-import { FAKE_SPEECH, inkPixels, open, penSession, spoken, utterances, writeOnPad } from './helpers';
+import { FAKE_SPEECH, inkPixels, open, penSession, spoken, utterances, writeOnPad, finishWith } from './helpers';
 
 // Writing a sentence with the simulated pen takes a while, more so with tests running in parallel.
 test.describe.configure({ timeout: 90_000 });
@@ -77,9 +77,9 @@ test('a practice drill runs a round from the chosen module, then offers a new ro
   await page.locator('.drill', { hasText: 'Match pairs' }).click();
   await expect(page).toHaveURL(/#\/drill\/match\/ab\/?/);
   await expect(page.locator('.runner-count')).toHaveText('0/4');
-  while ((await page.locator('.summary').count()) === 0) await page.getByRole('button', { name: 'Skip' }).first().click();
+  while ((await page.locator('.done').count()) === 0) await page.getByRole('button', { name: 'Skip' }).first().click();
   await expect(page.getByRole('heading', { name: /Match pairs complete/ })).toBeVisible();
-  await page.getByRole('button', { name: 'New round' }).click();
+  await finishWith(page, 'New round');
   await expect(page).toHaveURL(/#\/drill\/match\/ab\/2$/);
   await expect(page.locator('.runner-count')).toHaveText('0/4');
   await page.getByRole('button', { name: 'Close lesson' }).click();
@@ -235,8 +235,8 @@ test('missed items come back in review on both tabs', async ({ page }) => {
   await page.getByRole('radio', { name: 'Letters and sounds' }).click();
   await page.locator('.drill', { hasText: 'Build a word' }).click();
   const skip = page.getByRole('button', { name: 'Skip' });
-  while ((await page.locator('.summary').count()) === 0) await skip.click();
-  await page.getByRole('button', { name: 'Back to practice' }).click();
+  while ((await page.locator('.done').count()) === 0) await skip.click();
+  await finishWith(page, 'Back to practice');
   await expect(page.locator('.review-card')).toContainText('6 items you missed are due.');
 
   await page.getByRole('tab', { name: /Course/ }).click();
@@ -244,10 +244,10 @@ test('missed items come back in review on both tabs', async ({ page }) => {
   await page.getByRole('button', { name: 'Review now' }).click();
   await expect(page).toHaveURL(/#\/review$/);
   await expect(page.locator('.runner-count')).toHaveText('0/6');
-  while ((await page.locator('.summary').count()) === 0) await skip.click();
+  while ((await page.locator('.done').count()) === 0) await skip.click();
   await expect(page.getByRole('heading', { name: 'Review complete' })).toBeVisible();
   // Missed again, so they are still due: another round is offered.
-  await page.getByRole('button', { name: 'Next round' }).click();
+  await finishWith(page, 'Next round');
   await expect(page).toHaveURL(/#\/review\/2$/);
   await page.getByRole('button', { name: 'Close lesson' }).click();
   await expect(page).toHaveURL(/#\/practice$/);
@@ -269,10 +269,10 @@ test('finishing a part marks it done on the lesson and on the path', async ({ pa
   await open(page, 'course/m1-l3/listen');
   const skip = page.getByRole('button', { name: 'Skip' });
   // Every skipped item comes back once at the end, so skip each twice.
-  while ((await page.locator('.summary').count()) === 0) await skip.click();
+  while ((await page.locator('.done').count()) === 0) await skip.click();
   await expect(page.getByRole('heading', { name: /Listen and write complete/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Next: All together' })).toBeVisible();
-  await page.getByRole('button', { name: 'Back to lesson' }).click();
+  await finishWith(page, 'Back to lesson');
 
   await expect(page).toHaveURL(/#\/course\/m1-l3$/);
   const row = page.locator('.part-row', { hasText: 'Listen and write' });
@@ -289,23 +289,23 @@ test('finishing a part marks it done on the lesson and on the path', async ({ pa
 
 test('All together leads to Write about it, and the last letters unit leads to the next lesson', async ({ page }) => {
   await open(page, 'course/m1-l1/together');
-  while ((await page.locator('.summary').count()) === 0) {
+  while ((await page.locator('.done').count()) === 0) {
     const skip = page.getByRole('button', { name: 'Skip' });
     if (await skip.count()) await skip.first().click();
     else await page.getByRole('button', { name: 'Continue' }).click();
   }
-  await page.getByRole('button', { name: 'Next: Write about it' }).click();
+  await finishWith(page, 'Next: Write about it');
   await expect(page).toHaveURL(/#\/course\/m1-l1\/compose$/);
   await expect(page.getByRole('heading', { name: 'Write about it', level: 1 })).toBeVisible();
 
   // A letters unit has no Write about it: its last part leads straight to the next lesson.
   await open(page, 'course/ab-u10/together');
-  while ((await page.locator('.summary').count()) === 0) {
+  while ((await page.locator('.done').count()) === 0) {
     const skip = page.getByRole('button', { name: 'Skip' });
     if (await skip.count()) await skip.first().click();
     else await page.getByRole('button', { name: 'Continue' }).click();
   }
-  await page.getByRole('button', { name: 'Next lesson' }).click();
+  await finishWith(page, 'Next lesson');
   await expect(page).toHaveURL(/#\/course\/m1-l1$/);
   await expect(page.getByRole('heading', { name: 'Greetings', level: 1 })).toBeVisible();
 });

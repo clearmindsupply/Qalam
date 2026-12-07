@@ -93,7 +93,16 @@ interface Attempt {
  * sentence is written one word at a time: each word is checked and spoken on its own, then
  * set in print in the answer line above the pad, and the pad clears for the next word.
  */
-export function WritingExercise({ ex, onDone }: { ex: WriteExercise; onDone: (ok: boolean) => void }) {
+export function WritingExercise({
+  ex,
+  onDone,
+  rewardNote,
+}: {
+  ex: WriteExercise;
+  onDone: (ok: boolean) => void;
+  /** Keep writing: what a right first try earns, added to the result line so it is announced with it (" +4 XP") */
+  rewardNote?: () => string | undefined;
+}) {
   const settings = useSettings();
   const script = arabic;
   const pad = useRef<InkPadHandle>(null);
@@ -333,6 +342,7 @@ export function WritingExercise({ ex, onDone }: { ex: WriteExercise; onDone: (ok
         <>
           {reveal}
           {all ? 'Every word right on the first try.' : `${firstTry} of ${setWords.length} words right on the first try.`}
+          {all && !skipped && rewardNote?.()}
         </>
       ),
     };
@@ -354,6 +364,7 @@ export function WritingExercise({ ex, onDone }: { ex: WriteExercise; onDone: (ok
             </p>
           )}
           {feedbackFor(attempt.result, attempt.ok)}
+          {!multi && attempt.ok && !missed && rewardNote?.()}
         </>
       ),
     };

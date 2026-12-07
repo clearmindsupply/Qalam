@@ -17,6 +17,7 @@ import {
   saveOpen,
   shortOf,
   takeFocus,
+  takeJustDone,
   toggleId,
   trackLabel,
   unitBtnId,
@@ -95,6 +96,8 @@ export function CoursePath({ go, review }: { go: (route: string) => void; review
   const started = anyDone(progress);
 
   const [open, setOpen] = useState<string[]>(() => loadOpen() ?? (next ? [next.module.id] : []));
+  /** The part just finished, animated once on this visit (gamify spec 5.5). */
+  const [justDone] = useState(takeJustDone);
   const [focusReq, setFocusReq] = useState<FocusRequest | null>(null);
   /** The node last focused in each row, so Tab comes back to it. */
   const [rove, setRove] = useState<Record<string, string>>({});
@@ -172,8 +175,24 @@ export function CoursePath({ go, review }: { go: (route: string) => void; review
           rove={rove}
           onRove={onRove}
           go={go}
+          justDone={justDone}
         />
       ))}
+
+      <div className="path-keep">
+        <button
+          type="button"
+          className="path-node path-keep-node"
+          aria-label="Keep writing, practice everything you have studied"
+          onClick={() => go('keep')}
+        >
+          {Icon.pen()}
+        </button>
+        <span className="path-keep-text">
+          <span className="path-keep-label">Keep writing</span>
+          <span className="path-keep-note">The path ends here. Writing does not.</span>
+        </span>
+      </div>
     </>
   );
 }
@@ -197,8 +216,11 @@ function NextCard({
           <span className="continue-what">Every part is done.</span>
         </div>
         <div className="path-next-actions">
-          <button type="button" className="btn btn-primary" onClick={() => go('practice')}>
+          <button type="button" className="btn btn-secondary" onClick={() => go('practice')}>
             Go to practice
+          </button>
+          <button type="button" className="btn btn-primary" onClick={() => go('keep')}>
+            Keep writing
           </button>
         </div>
       </div>
@@ -238,9 +260,10 @@ interface ModuleProps {
   rove: Record<string, string>;
   onRove: (lessonId: string, part: string) => void;
   go: (route: string) => void;
+  justDone: { lessonId: string; part: string } | null;
 }
 
-function PathModule({ module: m, progress, next, started, isOpen, onToggle, rove, onRove, go }: ModuleProps) {
+function PathModule({ module: m, progress, next, started, isOpen, onToggle, rove, onRove, go, justDone }: ModuleProps) {
   const total = m.lessons.reduce((n, l) => n + pathNodes(l).length, 0);
   const done = m.lessons.reduce((n, l) => n + doneIn(progress, l), 0);
   const complete = total > 0 && done === total;
@@ -287,6 +310,7 @@ function PathModule({ module: m, progress, next, started, isOpen, onToggle, rove
               roved={rove[l.id]}
               onRove={onRove}
               go={go}
+              justDone={justDone}
             />
           ))}
       </ol>
@@ -303,9 +327,10 @@ interface UnitProps {
   roved: string | undefined;
   onRove: (lessonId: string, part: string) => void;
   go: (route: string) => void;
+  justDone: { lessonId: string; part: string } | null;
 }
 
-function PathUnit({ module: m, lesson: l, progress, next, started, roved, onRove, go }: UnitProps) {
+function PathUnit({ module: m, lesson: l, progress, next, started, roved, onRove, go, justDone }: UnitProps) {
   const nodes = pathNodes(l);
   const done = nodes.filter((n) => isDone(progress, l.id, n.part)).length;
   const allDone = nodes.length > 0 && done === nodes.length;
@@ -363,8 +388,16 @@ function PathUnit({ module: m, lesson: l, progress, next, started, roved, onRove
         {nodes.map((n) => {
           const isNext = n.part === nextPart;
           const state: NodeState = isDone(progress, l.id, n.part) ? 'done' : isNext ? 'next' : 'not started';
+          const fresh = state === 'done' && justDone?.lessonId === l.id && justDone.part === n.part;
+          const classes = [
+            'path-node-item',
+            state === 'done' && 'is-done',
+            isNext && 'is-next',
+            fresh && 'is-just-done',
+            isNext && justDone && 'is-just-next',
+          ];
           return (
-            <li key={n.part} role="none" className={`path-node-item ${state === 'done' ? 'is-done' : ''} ${isNext ? 'is-next' : ''}`}>
+            <li key={n.part} role="none" className={classes.filter(Boolean).join(' ')}>
               <button
                 type="button"
                 id={nodeId(l.id, n.part)}
@@ -380,6 +413,13 @@ function PathUnit({ module: m, lesson: l, progress, next, started, roved, onRove
               >
                 {state === 'done' ? Icon.check() : iconFor(n.icon)}
               </button>
+              {fresh && (
+                <span className="node-dots" aria-hidden="true">
+                  {Array.from({ length: 8 }, (_, i) => (
+                    <i key={i} style={{ ['--a' as string]: `${i * 45}deg` }} />
+                  ))}
+                </span>
+              )}
               <span className="path-node-label" aria-hidden="true">
                 {n.label}
               </span>

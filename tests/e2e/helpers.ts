@@ -130,3 +130,25 @@ export const inkPixels = (page: Page, pad = '.pad', layer = 1) =>
     },
     [pad, layer] as const,
   );
+
+/**
+ * Celebrations play when a complete-screen button is pressed (gamify spec 5.0): press Continue on
+ * each overlay until none is left. Returns how many played.
+ */
+export async function pastCelebrations(page: Page): Promise<number> {
+  let n = 0;
+  for (let i = 0; i < 12; i++) {
+    await page.waitForTimeout(120);
+    const dialog = page.locator('.celebrate');
+    if (!(await dialog.count())) return n;
+    await dialog.getByRole('button', { name: 'Continue' }).click();
+    n++;
+  }
+  return n;
+}
+
+/** Press a complete-screen button, then go past any celebrations it plays first. */
+export async function finishWith(page: Page, name: string) {
+  await page.locator('.done-foot').getByRole('button', { name, exact: true }).click();
+  await pastCelebrations(page);
+}

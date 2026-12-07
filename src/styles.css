@@ -47,7 +47,8 @@
 
 html,
 body,
-#root {
+#root,
+#app-screen {
   height: 100%;
   margin: 0;
 }
@@ -3465,5 +3466,1156 @@ input[role='switch']:checked::before {
   .runner-top {
     gap: 10px;
     padding: 12px 16px;
+  }
+}
+
+/* ---------- lesson complete (MER-02-gamify 5.1) ---------- */
+
+@keyframes fade-up {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.done {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.done-main {
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+}
+
+.done-inner {
+  margin: auto;
+  width: 100%;
+  max-width: 780px;
+  padding: 24px 24px 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.done-word-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+/* The praise word writes itself in, right to left, as a pen would. Green on sheet is 4.90:1. */
+.done-word {
+  margin: 0;
+  padding: 0 0.1em;
+  font: 700 104px/1.35 var(--ar);
+  color: var(--green);
+  animation: write-in 900ms cubic-bezier(0.45, 0.05, 0.35, 1) 100ms both;
+}
+
+@keyframes write-in {
+  from {
+    clip-path: inset(-20% -2% -20% 100%);
+  }
+  to {
+    clip-path: inset(-20% -2% -20% -2%);
+  }
+}
+
+.done-underline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6px;
+  width: 100%;
+  height: 22px;
+  overflow: visible;
+}
+
+.done-underline path {
+  fill: none;
+  stroke: var(--saffron);
+  stroke-width: 10;
+  stroke-linecap: round;
+  opacity: 0.85;
+  stroke-dasharray: 340;
+  stroke-dashoffset: 0;
+  animation: underline 480ms cubic-bezier(0.3, 0.7, 0.3, 1) 860ms both;
+}
+
+@keyframes underline {
+  from {
+    stroke-dashoffset: 340;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.done-title {
+  margin: 6px 0 0;
+  max-width: 40ch;
+  font: 800 28px/1.25 var(--round);
+  animation: fade-up 260ms ease-out 900ms both;
+}
+
+.done-note {
+  margin: 6px 0 0;
+  color: var(--ink-2);
+  animation: fade-up 260ms ease-out 940ms both;
+}
+
+.done-tiles {
+  --tile-w: 168px;
+  display: grid;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  margin-top: 28px;
+}
+
+.tile-stat {
+  --c: var(--green);
+  --l: var(--green-lip);
+  display: flex;
+  flex-direction: column;
+  border: 2px solid var(--c);
+  background: var(--c);
+  border-radius: 16px;
+  box-shadow: 0 4px 0 var(--l);
+  overflow: hidden;
+  color: #fff;
+  animation: tile-in 340ms cubic-bezier(0.2, 0.9, 0.25, 1.25) both;
+}
+
+.tile-stat.is-xp {
+  --c: var(--saffron);
+  --l: var(--saffron-lip);
+  color: var(--ink);
+}
+
+.tile-stat.is-time,
+.tile-stat.is-run {
+  --c: var(--ink);
+  --l: var(--ink-lip);
+}
+
+@keyframes tile-in {
+  from {
+    transform: translateY(18px) scale(0.94);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.tile-stat-label {
+  padding: 5px 10px 4px;
+  font: 800 14px/1.3 var(--round);
+}
+
+.tile-stat-value {
+  margin: 0 2px 2px;
+  padding: 10px 8px 12px;
+  border-radius: 12px;
+  background: #fff;
+  font: 900 34px/1 var(--round);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.done-goal {
+  width: min(520px, 100%);
+  margin-top: 28px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  animation: fade-up 260ms ease-out 1350ms both;
+}
+
+.done-goal-label {
+  font: 800 16px/1.2 var(--round);
+}
+
+.goal-bar {
+  height: 16px;
+  border-radius: 999px;
+  background: var(--track);
+  overflow: hidden;
+}
+
+.goal-fill {
+  position: relative;
+  height: 100%;
+  width: var(--to);
+  border-radius: 999px;
+  background: var(--green);
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.12);
+  animation: goal-fill 600ms cubic-bezier(0.2, 0.9, 0.25, 1) 1500ms both;
+}
+
+@keyframes goal-fill {
+  from {
+    width: var(--from);
+  }
+  to {
+    width: var(--to);
+  }
+}
+
+.done-goal-num {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 800 16px/1.2 var(--round);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.goal-check {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--saffron);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  animation: pop-in 320ms cubic-bezier(0.2, 0.9, 0.25, 1.4) 2100ms both;
+}
+
+.done-foot {
+  background: var(--paper);
+  border-top: 2px solid #dbe5e0;
+  padding: 14px 24px 18px;
+}
+
+.done-foot-inner {
+  max-width: 980px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.done-quiet {
+  display: flex;
+  gap: 4px;
+  margin-right: auto;
+}
+
+@media (max-width: 760px) {
+  .done-inner {
+    padding: 16px 0 28px 16px;
+  }
+  .done-word {
+    font-size: 80px;
+  }
+  .done-title {
+    font-size: 22px;
+  }
+  .done-tiles {
+    --tile-w: 1fr;
+    gap: 10px;
+  }
+  .tile-stat-label {
+    font-size: 13px;
+  }
+  .tile-stat-value {
+    font-size: 26px;
+  }
+  .done-goal {
+    grid-template-columns: auto 1fr;
+    row-gap: 8px;
+  }
+  .done-goal-num {
+    justify-self: end;
+  }
+  .goal-bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .done-foot {
+    padding: 12px 16px 16px;
+  }
+  .done-foot-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .done-primary {
+    order: -2;
+  }
+  .done-keep {
+    order: -1;
+  }
+  .done-quiet {
+    margin: 0;
+    justify-content: center;
+  }
+}
+
+/* ---------- celebrations: badge, level, streak (MER-02-gamify 5.2 to 5.4) ---------- */
+
+.celebrate {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: flex;
+  animation: cel-page 200ms ease-out both;
+}
+
+@keyframes cel-page {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.cel-body {
+  margin: auto;
+  width: 100%;
+  max-width: 640px;
+  padding: 28px 24px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.cel-stage {
+  position: relative;
+  width: 300px;
+  height: 300px;
+  display: grid;
+  place-items: center;
+}
+
+.cel-seal {
+  position: relative;
+  display: block;
+  width: 200px;
+  transform-origin: 50% 47%;
+  animation: seal-stamp 620ms cubic-bezier(0.3, 0.7, 0.4, 1) 120ms both;
+}
+
+.cel-seal .seal {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@keyframes seal-stamp {
+  0% {
+    transform: translateY(-48px) scale(1.7) rotate(-16deg);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  58% {
+    transform: translateY(0) scale(0.9) rotate(3deg);
+  }
+  74% {
+    transform: scale(1.05) rotate(-1.5deg);
+  }
+  88% {
+    transform: scale(0.99) rotate(0.5deg);
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* A bright band across the seal once it lands, clipped to the face. */
+.cel-shine {
+  position: absolute;
+  left: 0;
+  top: -3px;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cel-shine::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 130%;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: skewX(-12deg);
+  animation: shine 700ms ease-in-out 900ms both;
+}
+
+@keyframes shine {
+  from {
+    left: -60%;
+  }
+  to {
+    left: 130%;
+  }
+}
+
+.cel-splat {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  width: 216px;
+  height: 216px;
+  margin: -108px 0 0 -108px;
+  border-radius: 50%;
+  border: 6px solid;
+  opacity: 0;
+  animation: splat 480ms cubic-bezier(0.1, 0.7, 0.3, 1) 480ms both;
+}
+
+@keyframes splat {
+  from {
+    transform: scale(0.6);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+.cel-dots {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+}
+
+.cel-dots i {
+  position: absolute;
+  left: -5px;
+  top: -5px;
+  width: 10px;
+  height: 10px;
+  opacity: 0;
+  transform: rotate(var(--a)) translateY(-142px) rotate(45deg) scale(0.6);
+  animation: ink-dots 520ms cubic-bezier(0.15, 0.8, 0.3, 1) 480ms both;
+}
+
+@keyframes ink-dots {
+  0% {
+    transform: rotate(var(--a)) translateY(-70px) rotate(45deg);
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--a)) translateY(-142px) rotate(45deg) scale(0.6);
+    opacity: 0;
+  }
+}
+
+/* Illuminated badges only: still saffron rays, one finite quarter turn (TO-20 F9). */
+.cel-rays {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  width: 420px;
+  height: 420px;
+  margin: -210px 0 0 -210px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(rgba(224, 165, 38, 0.3) 0 7.5deg, transparent 7.5deg 15deg);
+  -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%);
+  mask: radial-gradient(circle, #000 30%, transparent 70%);
+  opacity: 1;
+  transform: rotate(90deg);
+  animation:
+    rays-in 400ms ease-out 400ms both,
+    rays-turn 6s ease-out 400ms both;
+}
+
+@keyframes rays-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rays-turn {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(90deg);
+  }
+}
+
+.cel-h {
+  margin-top: 8px;
+  font: 800 34px/1.2 var(--round);
+  animation: fade-up 280ms ease-out 620ms both;
+}
+
+.cel-h .ar-inline {
+  font-size: 1.15em;
+}
+
+.cel-p {
+  margin: 8px 0 0;
+  max-width: 40ch;
+  font-size: 18px;
+  color: var(--ink-2);
+  animation: fade-up 280ms ease-out 700ms both;
+}
+
+.cel-tier {
+  display: flex;
+  gap: 6px;
+  margin-top: 16px;
+  animation: fade-up 280ms ease-out 740ms both;
+}
+
+.cel-tier i {
+  width: 14px;
+  height: 14px;
+  transform: rotate(45deg);
+  background: var(--track);
+  box-shadow: inset 0 0 0 2px var(--tile-lip);
+}
+
+.cel-tier i.is-on {
+  background: var(--saffron);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.cel-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 26px;
+  animation: fade-up 280ms ease-out 780ms both;
+}
+
+/* Level up: a saffron plate stamped down, the number rolling over. */
+.level-plate {
+  display: grid;
+  place-items: center;
+  width: 160px;
+  height: 160px;
+  border-radius: 36px;
+  background: var(--saffron);
+  box-shadow: 0 8px 0 var(--saffron-lip);
+  overflow: hidden;
+  font: 900 88px/1 var(--round);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  animation: seal-stamp 620ms cubic-bezier(0.3, 0.7, 0.4, 1) 120ms both;
+}
+
+.odo {
+  position: relative;
+  display: inline-block;
+  height: 1.1em;
+  line-height: 1.1;
+  overflow: hidden;
+}
+
+.odo-old,
+.odo-new {
+  display: block;
+}
+
+.odo-old {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  transform: translateY(-110%);
+  animation: odo-out 300ms cubic-bezier(0.2, 0.9, 0.25, 1.3) 560ms both;
+}
+
+.odo-new {
+  animation: odo-in 300ms cubic-bezier(0.2, 0.9, 0.25, 1.3) 560ms both;
+}
+
+@keyframes odo-out {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-110%);
+  }
+}
+
+@keyframes odo-in {
+  from {
+    transform: translateY(110%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* Streak: the drop fills with saffron from the bottom, the count rolls on, today pops in the week. */
+.cel-streak .cel-stage {
+  height: auto;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.cel-drop {
+  width: 120px;
+  height: 120px;
+}
+
+.drop-fill-rect {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: drop-fill 700ms ease-out 150ms both;
+}
+
+@keyframes drop-fill {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.cel-streak-n {
+  margin-top: 4px;
+  font: 900 64px/1 var(--round);
+  font-variant-numeric: tabular-nums;
+}
+
+.cel-streak .odo-old,
+.cel-streak .odo-new {
+  animation-delay: 850ms;
+}
+
+.week-strip {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 18px;
+  animation: fade-up 280ms ease-out 740ms both;
+}
+
+.week-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.week-letter {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.week-dot {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.week-day.is-counted .week-dot {
+  background: var(--green);
+}
+
+.week-day.is-rest .week-dot {
+  background: var(--saffron-bg);
+  border: 2px solid var(--saffron-lip);
+}
+
+.week-day.is-missed .week-dot {
+  background: var(--slot);
+  border: 2px solid var(--tile-lip);
+}
+
+.week-day.is-today.is-counted .week-dot {
+  animation: pop-in 320ms cubic-bezier(0.2, 0.9, 0.25, 1.4) 900ms both;
+}
+
+.rest-bars {
+  width: 9px;
+  height: 12px;
+  border-left: 3px solid var(--ink);
+  border-right: 3px solid var(--ink);
+}
+
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+}
+
+@media (max-width: 760px) {
+  .cel-stage {
+    width: 260px;
+    height: 250px;
+  }
+  .cel-seal {
+    width: 168px;
+  }
+  .cel-h {
+    font-size: 28px;
+  }
+  .cel-actions {
+    flex-direction: column-reverse;
+    width: 100%;
+    max-width: 360px;
+  }
+  .level-plate {
+    width: 132px;
+    height: 132px;
+    border-radius: 30px;
+    font-size: 72px;
+  }
+  .cel-drop {
+    width: 96px;
+    height: 96px;
+  }
+  .cel-streak-n {
+    font-size: 52px;
+  }
+  .week-strip {
+    gap: 6px;
+  }
+  .week-dot {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+/* ---------- path node done: the part just finished, once (MER-02-gamify 5.5) ---------- */
+
+.path-node-item.is-just-done .path-node {
+  animation: node-done 420ms cubic-bezier(0.2, 0.9, 0.25, 1.3) 150ms both;
+}
+
+@keyframes node-done {
+  0% {
+    transform: scale(1);
+    background: #fff;
+    border-color: var(--ink-3);
+  }
+  40% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+    background: var(--green);
+    border-color: var(--green);
+  }
+}
+
+.path-node-item.is-just-done .path-node svg path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+  animation: check-draw 300ms ease-out 400ms both;
+}
+
+@keyframes check-draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.node-dots {
+  position: absolute;
+  left: 50%;
+  top: 28px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.node-dots i {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  background: var(--green);
+  opacity: 0;
+  transform: rotate(var(--a)) translateY(-40px) rotate(45deg) scale(0.6);
+  animation: node-dots 420ms cubic-bezier(0.15, 0.8, 0.3, 1) 300ms both;
+}
+
+@keyframes node-dots {
+  0% {
+    transform: rotate(var(--a)) translateY(-26px) rotate(45deg);
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--a)) translateY(-40px) rotate(45deg) scale(0.6);
+    opacity: 0;
+  }
+}
+
+.path-node-item.is-just-done + .path-node-item.is-done::before {
+  transform-origin: left;
+  animation: connector 360ms ease-out 500ms both;
+}
+
+@keyframes connector {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.path-node-item.is-just-next .path-next-tag {
+  animation: tag-in 240ms ease-out 700ms both;
+}
+
+@keyframes tag-in {
+  from {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* ---------- Keep writing (MER-02-gamify 6) ---------- */
+
+.keep-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding: 16px 20px;
+  border-radius: 18px;
+  background: #fff;
+  border: 2px solid var(--tile-edge);
+}
+
+.keep-glyph {
+  font: 700 40px/1.2 var(--ar);
+  color: var(--ink);
+}
+
+.keep-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.keep-label {
+  font: 800 20px/1.3 var(--round);
+}
+
+.keep-what {
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.keep-card .btn {
+  flex: none;
+}
+
+.keep-top {
+  position: relative;
+}
+
+.keep-finish {
+  flex: none;
+}
+
+.keep-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+.keep-meter-marks {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.keep-meter-marks i {
+  width: 12px;
+  height: 12px;
+  transform: rotate(45deg);
+  background: var(--track);
+  box-shadow: inset 0 0 0 2px var(--tile-lip);
+}
+
+.keep-meter-marks i.is-on {
+  background: var(--saffron);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.keep-meter-text {
+  font: 700 14px/1.2 var(--ui);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.combo {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid var(--tile-edge);
+  color: var(--ink);
+  font: 800 15px/1 var(--round);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  animation: bump 220ms ease-out;
+}
+
+.combo.is-hot {
+  background: var(--saffron);
+  border-color: var(--saffron);
+  box-shadow: 0 3px 0 var(--saffron-lip);
+}
+
+.combo.is-out {
+  opacity: 0;
+  animation: combo-out 200ms ease-out;
+}
+
+@keyframes bump {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes combo-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.keep-xp {
+  position: relative;
+  flex: none;
+  font: 900 20px/1 var(--round);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The XP float: right-ink on right-bg, 6.81:1. */
+.xp-float {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--right-bg);
+  color: var(--right-ink);
+  font: 800 14px/1.3 var(--round);
+  opacity: 0;
+  pointer-events: none;
+  animation: xp-float 700ms ease-out both;
+}
+
+@keyframes xp-float {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-18px);
+    opacity: 0;
+  }
+}
+
+.toast {
+  position: absolute;
+  top: 72px;
+  left: 50%;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid var(--tile-edge);
+  box-shadow: 0 3px 0 var(--tile-lip);
+  font: 800 15px/1.2 var(--round);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  animation:
+    toast-in 200ms ease-out both,
+    toast-out 200ms ease-in 2800ms both;
+}
+
+.toast svg {
+  width: 20px;
+  height: 20px;
+}
+
+@keyframes toast-in {
+  from {
+    transform: translate(-50%, -8px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(-50%);
+    opacity: 1;
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+  }
+}
+
+.runner.keep {
+  position: relative;
+}
+
+.keep-missed {
+  width: min(560px, 100%);
+  margin-top: 28px;
+  text-align: left;
+}
+
+.keep-missed h3 {
+  margin: 0 0 8px;
+  font: 800 18px/1.3 var(--round);
+}
+
+.keep-missed ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.keep-missed li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.keep-missed-ar {
+  font: 28px/1.4 var(--ar);
+}
+
+.keep-missed-en {
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+/* The path's closing row: the path ends, writing goes on. */
+.path-keep {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 8px;
+  padding: 18px 4px 4px;
+  border-top: 1px solid var(--rule-strong);
+}
+
+.path-keep-node {
+  flex: none;
+  background: var(--saffron);
+  border-color: var(--ink);
+  color: var(--ink);
+  box-shadow: 0 5px 0 var(--ink);
+}
+
+.path-keep-node:active {
+  box-shadow: 0 0 0 var(--ink);
+}
+
+.path-keep-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.path-keep-label {
+  font: 800 18px/1.3 var(--round);
+}
+
+.path-keep-note {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+@media (max-width: 760px) {
+  .keep-card {
+    flex-wrap: wrap;
+  }
+  .keep-card .btn {
+    flex: 1 1 100%;
+  }
+  .keep-top {
+    gap: 10px;
+  }
+  .keep-meter-marks {
+    gap: 4px;
+  }
+  .keep-meter-marks i {
+    width: 10px;
+    height: 10px;
+  }
+  .keep-meter-text,
+  .keep-xp-unit {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .keep-stats {
+    display: none;
   }
 }
