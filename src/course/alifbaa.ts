@@ -31,7 +31,7 @@ const u1: CourseLesson = {
   number: 1,
   title: 'Sounds, script, ا و ي',
   titleAr: 'الوحدة الأولى',
-  goal: 'Hear how Arabic sounds, see that the script runs right to left and joins its letters, and write the three long vowels: alif, wāw, and yāʾ. Greet someone, formally and informally.',
+  goal: 'Hear and write the three long vowels, alif, wāw, and yāʾ, match them to ā, ū, and ī in transliteration, see that yāʾ joins the alif after it in يا while wāw and alif never join the next letter, and greet someone and give your name.',
   letters: ['ا', 'و', 'ي'],
   dialogue: [
     line('Karim', 'السَّلامُ عَلَيْكُم.', 'as-salāmu ʿalaykum.', 'Hello. (peace be upon you)'),
@@ -57,10 +57,15 @@ const u1: CourseLesson = {
         ],
         'Match each long vowel to the way transliteration writes it.',
       ),
+      match(
+        [
+          ['يا', 'joined: yāʾ links to the alif after it'],
+          ['واو', 'not joined: wāw and alif never link to the next letter'],
+        ],
+        'Match each word to how its letters join.',
+      ),
       buildWord('يا', ['و']),
       buildWord('واو', ['ي']),
-      match(['السلام عليكم', 'مرحبا', 'شكرا', 'بخير']),
-      toEnglish('كَيْفَ حالُكِ؟', ['How', 'are', 'you'], ['fine', 'thanks', 'name']),
     ],
     listen: [dictateLetter('ا'), dictateLetter('و'), dictateLetter('ي'), dictate(W('يا')), dictate(W('واو'))],
     together: [
@@ -68,8 +73,7 @@ const u1: CourseLesson = {
       recallLetter('و'),
       recallW('يا'),
       copy(W('واو')),
-      match(['وعليكم السلام', 'الحمد لله', 'اسمي', 'وأنت']),
-      toEnglish('اِسْمِي هُدى', ['My', 'name', 'is', 'Huda'], ['Karim', 'your', 'what']),
+      matchSounds(['ي', 'ا', 'و'], 'Match each long vowel to its sound again.'),
     ],
   },
 };
