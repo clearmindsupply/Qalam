@@ -17,6 +17,7 @@ import {
   shortOf,
   takeFocus,
   toggleId,
+  trackLabel,
   unitBtnId,
   unitName,
   type NextNode,
@@ -348,7 +349,7 @@ function PathUnit({ module: m, lesson: l, progress, next, started, roved, onRove
           {allDone ? `${words}, all ${nodes.length} parts done` : `${words}, ${done} of ${nodes.length} parts`}
         </p>
       </header>
-      <ol className="path-track" role="toolbar" aria-label={`${unit} parts`} onKeyDown={onTrackKey}>
+      <ol className="path-track" role="toolbar" aria-label={trackLabel(m, l)} onKeyDown={onTrackKey}>
         {nodes.map((n) => {
           const isNext = n.part === nextPart;
           const state: NodeState = isDone(progress, l.id, n.part) ? 'done' : isNext ? 'next' : 'not started';

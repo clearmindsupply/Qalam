@@ -13,6 +13,7 @@ import {
   saveOpen,
   shortOf,
   takeFocus,
+  trackLabel,
   unitLabelOf,
   unitName,
 } from './path';
@@ -65,9 +66,20 @@ describe('path nodes', () => {
   it('names a node by unit, part, and state', () => {
     const l = fake('fake-3', ['words-1', 'words-2', 'words-3', 'written']);
     const [, second, , write] = pathNodes(l);
-    expect(nodeAriaLabel(chapters, l, second, 'next')).toBe('Chapter 4, New words 2 of 3, up next');
-    expect(nodeAriaLabel(chapters, l, write, 'not started')).toBe('Chapter 4, written, not started');
-    expect(nodeAriaLabel(chapters, l, write, 'done')).toBe('Chapter 4, written, done');
+    expect(nodeAriaLabel(chapters, l, second, 'next')).toBe('Part One, Chapter 4, New words 2 of 3, up next');
+    expect(nodeAriaLabel(chapters, l, write, 'not started')).toBe('Part One, Chapter 4, written, not started');
+    expect(nodeAriaLabel(chapters, l, write, 'done')).toBe('Part One, Chapter 4, written, done');
+    expect(trackLabel(chapters, l)).toBe('Part One, Chapter 4 parts');
+  });
+
+  it('gives every node and every row in the course a name of its own', () => {
+    const nodes = ALL_LESSONS.flatMap((l) => {
+      const m = MODULES.find((x) => x.lessons.includes(l))!;
+      return pathNodes(l).map((n) => nodeAriaLabel(m, l, n, 'not started'));
+    });
+    expect(new Set(nodes).size).toBe(nodes.length);
+    const rows = MODULES.flatMap((m) => m.lessons.map((l) => trackLabel(m, l)));
+    expect(new Set(rows).size).toBe(rows.length);
   });
 });
 
@@ -79,7 +91,9 @@ describe('module labels', () => {
   });
 
   it('gives each module short chip text', () => {
-    expect(MODULES.map(shortOf)).toEqual(['Letters', 'Conversations', 'Part One']);
+    const SHORT: Record<string, string> = { ab: 'Letters', m1: 'Conversations', ak1: 'Part One', ak2: 'Part Two', ak3: 'Part Three' };
+    for (const m of MODULES) expect(shortOf(m), m.id).toBe(SHORT[m.id]);
+    for (const id of ['ak2', 'ak3']) expect(shortOf({ ...MODULES[0], id } as CourseModule), id).toBe(SHORT[id]);
   });
 });
 

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ALL_LESSONS, MODULES } from '../../src/course';
-import { nodeAriaLabel, nodeId, pathNodes, toggleId, unitBtnId, unitName, type NodeState } from '../../src/screens/path';
+import { nodeAriaLabel, nodeId, pathNodes, toggleId, trackLabel, unitBtnId, unitName, type NodeState } from '../../src/screens/path';
 import { FAKE_SPEECH, open } from './helpers';
 
 /** The Course tab path: banners, unit rows, one node per part, the next node, keyboard and focus. */
@@ -56,7 +56,7 @@ test('every unit has one node per part, named for its unit, part, and state', as
       const unit = page.locator('.path-unit', { has: page.locator(`#${unitBtnId(l.id)}`) });
       await expect(unit.getByRole('heading', { level: 3 })).toHaveAccessibleName(`${unitName(m, l)} ${l.title}`);
       await expect(unit.locator('.path-unit-meta')).toHaveText(`${l.words.length} words, 0 of ${nodes.length} parts`);
-      const toolbar = unit.getByRole('toolbar', { name: `${unitName(m, l)} parts` });
+      const toolbar = unit.getByRole('toolbar', { name: trackLabel(m, l), exact: true });
       await expect(toolbar.locator('.path-node')).toHaveCount(nodes.length);
       await expect(toolbar.locator('.path-node-label')).toHaveText(nodes.map((n) => n.label));
       const names = nodes.map((n, i) => nodeAriaLabel(m, l, n, (l === first && i === 0 ? 'next' : 'not started') as NodeState));
@@ -64,6 +64,43 @@ test('every unit has one node per part, named for its unit, part, and state', as
     }
   }
   await expect(page.locator('.path-unit')).toHaveCount(ALL_LESSONS.length);
+  // The module comes first in every name, so no two nodes or rows share one.
+  const names = await page.locator('.path-node').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
+  expect(new Set(names).size).toBe(names.length);
+  const rows = await page.getByRole('toolbar').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
+  expect(new Set(rows).size).toBe(rows.length);
+});
+
+test('focus rings on the path are ink, so they stand out from the sheet and the saffron card', async ({ page }) => {
+  await open(page);
+  const ring = () =>
+    page.evaluate(() => {
+      const el = document.activeElement as HTMLElement;
+      const s = getComputedStyle(el);
+      return {
+        id: el.id || el.textContent,
+        visible: el.matches(':focus-visible'),
+        style: s.outlineStyle,
+        width: s.outlineWidth,
+        color: s.outlineColor,
+      };
+    });
+  const ink = { visible: true, style: 'solid', width: '3px', color: 'rgb(28, 37, 65)' };
+  // Reach each control by keyboard, the way focus rings are drawn.
+  const stops = [
+    page.getByRole('button', { name: 'Show on path' }),
+    page.getByRole('button', { name: 'Start', exact: true }),
+    page.getByRole('group', { name: 'Jump to module' }).getByRole('button').first(),
+    page.locator(`#${toggleId(MODULES[0].id)}`),
+    page.locator(`#${unitBtnId(ALL_LESSONS[0].id)}`),
+  ];
+  for (const stop of stops) {
+    await stop.focus();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    await expect(stop).toBeFocused();
+    expect(await ring()).toMatchObject(ink);
+  }
 });
 
 test('the next node is marked, and Show on path and Continue both land focus on it', async ({ page }) => {

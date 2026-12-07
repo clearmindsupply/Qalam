@@ -2386,8 +2386,12 @@ input[role='switch']:checked::before {
   text-underline-offset: 4px;
 }
 
-.path-unit-title-btn:focus-visible {
-  outline: 3px solid var(--saffron);
+/* Ink, not the app's saffron ring: 3:1 or better against the sheet, saffron-bg and white chips (WCAG 1.4.11). */
+.path-unit-title-btn:focus-visible,
+.path-module-toggle:focus-visible,
+.path-jump .chip:focus-visible,
+.path-next .btn:focus-visible {
+  outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
 
@@ -2505,7 +2509,7 @@ input[role='switch']:checked::before {
 }
 
 .path-node-label {
-  margin-top: 6px;
+  margin-top: 12px;
   padding: 0 4px;
   min-height: calc(2 * 1.3em);
   font: 14px/1.3 var(--ui);
