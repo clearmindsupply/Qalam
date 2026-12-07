@@ -1,18 +1,19 @@
-import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+import { expect, test, type BrowserContext, type Frame, type Page } from '@playwright/test';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { open } from './helpers';
+import { APP, open } from './helpers';
 
 /**
- * Ruling R-34 and red team RT-01, RT-02: the Claude key lives in the window's sessionStorage only,
- * any key an earlier build saved is deleted, and hostile values in shared storage do not blank a
- * screen. Every other HTML file opened from disk in the same profile shares Qalam's localStorage.
+ * Ruling R-54 and red team RT-01, RT-02: the Claude key lives in the page's memory only, never in
+ * localStorage or sessionStorage; any key an earlier version saved is deleted; and hostile values
+ * in shared storage do not blank a screen. Every other HTML file opened from disk in the same
+ * profile shares Qalam's localStorage.
  */
 
 const API = 'https://api.anthropic.com/v1/messages';
-const KEY = 'sk-ant-api03-e2e-session-only-0123456789abcdef';
+const KEY = 'sk-ant-api03-e2e-memory-only-0123456789abcdef';
 
 /** Fail closed: no test here reaches the network. The API mock is added per page, which takes precedence. */
 test.beforeEach(async ({ context }) => {
@@ -31,24 +32,26 @@ async function mockClaude(page: Page, auth: string[]) {
   });
 }
 
-/** Everything in this profile's file:// localStorage, as one string, read from any page. */
-const savedEverywhere = (page: Page) =>
-  page.evaluate(() =>
-    Object.keys(localStorage)
-      .map((k) => `${k}=${localStorage.getItem(k)}`)
-      .join('\n'),
-  );
+/** Everything in this profile's file:// localStorage and this tab's sessionStorage, as one string. */
+const storedEverywhere = (page: Page | Frame) =>
+  page.evaluate(() => [localStorage, sessionStorage].flatMap((s) => Object.keys(s).map((k) => `${k}=${s.getItem(k)}`)).join('\n'));
+
+/** A page saved to disk in its own folder, as another HTML file Cal might open. */
+function pageOnDisk(name: string, html: string): string {
+  const dir = mkdtempSync(join(tmpdir(), 'qalam-probe-'));
+  const file = join(dir, name);
+  writeFileSync(file, `<!doctype html><meta charset="utf-8"><title>${name}</title>${html}`);
+  return pathToFileURL(file).href;
+}
 
 /**
- * The red team's probe (RT-01): a page saved to disk in another folder. It turns "remember" back
- * on and records any stored value that looks like a key. It reports booleans and lengths only.
+ * The red team's probe (RT-01): it turns "remember" back on and records every storage event,
+ * noting whether its value looks like a key.
  */
-function probePage(): string {
-  const dir = mkdtempSync(join(tmpdir(), 'qalam-probe-'));
-  const file = join(dir, 'saved-page.html');
-  writeFileSync(
-    file,
-    `<!doctype html><meta charset="utf-8"><title>probe</title><script>
+const probePage = () =>
+  pageOnDisk(
+    'saved-page.html',
+    `<script>
 window.seen = [];
 const c = JSON.parse(localStorage.getItem('qalam.claude.v1') || '{}');
 c.remember = true;
@@ -58,10 +61,11 @@ addEventListener('storage', (e) => {
 });
 </script>`,
   );
-  return pathToFileURL(file).href;
-}
 
-test('the key is kept for this window only, never in shared storage, and a probe page cannot get it back', async ({ context, page }) => {
+const navigationType = (page: Page) =>
+  page.evaluate(() => (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type);
+
+test('the key is kept in memory only: no storage holds it, app routes keep it, and a reload drops it', async ({ context, page }) => {
   const probe = await context.newPage();
   await probe.goto(probePage());
 
@@ -69,78 +73,139 @@ test('the key is kept for this window only, never in shared storage, and a probe
   await mockClaude(page, auth);
   await open(page, 'settings');
   await expect(page.getByText('Remember the key', { exact: false })).toHaveCount(0);
-  await expect(page.getByText('kept for this Qalam window and survives a reload')).toBeVisible();
+  await expect(page.getByText('Qalam keeps the key in memory for this window only.')).toBeVisible();
 
+  // The field does not invite Edge to save or restore it: a password field with autocomplete off,
+  // no name or id that reads as a login, and no form around it.
   const field = page.getByPlaceholder('sk-ant-api…');
+  expect(
+    await field.evaluate((el: HTMLInputElement) => ({
+      type: el.type,
+      autocomplete: el.getAttribute('autocomplete'),
+      spellcheck: el.spellcheck,
+      name: el.name,
+      id: el.id,
+      form: el.form !== null || el.closest('form') !== null,
+    })),
+  ).toEqual({ type: 'password', autocomplete: 'off', spellcheck: false, name: '', id: '', form: false });
+
   await field.fill(KEY);
   await page.getByRole('button', { name: 'Test connection' }).click();
   await expect(page.getByRole('status')).toContainText('Connected. Claude replied: جاهز');
   expect(auth).toEqual([`Bearer ${KEY}`]);
 
-  // In this window's sessionStorage; nowhere in localStorage, which every local page shares.
-  expect(await page.evaluate(() => sessionStorage.getItem('qalam.claude.key'))).toBe(KEY);
-  expect(await savedEverywhere(page)).not.toContain(KEY);
-  expect(await savedEverywhere(probe)).not.toContain(KEY);
-  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('qalam.claude.v1')!));
-  expect(stored).toEqual({ workspaceId: '', model: 'claude-sonnet-5-5', effort: 'medium' });
-
-  // The probe saw Qalam's writes, but none of them held the key.
+  // Not in this tab's sessionStorage, and nowhere in localStorage, which every local page shares.
+  expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
+  expect(await storedEverywhere(page)).not.toContain(KEY);
+  expect(await storedEverywhere(probe)).not.toContain(KEY);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('qalam.claude.v1')!))).toEqual({
+    workspaceId: '',
+    model: 'claude-sonnet-5-5',
+    effort: 'medium',
+  });
+  // The probe saw no write that held anything like a key.
   const seen = await probe.evaluate(() => (window as unknown as { seen: { key: string; looksLikeKey: boolean }[] }).seen);
-  expect(seen.length).toBeGreaterThan(0);
   expect(seen.filter((s) => s.looksLikeKey)).toEqual([]);
 
-  // A reload of the same window keeps the key.
+  // A key pasted into Workspace ID by mistake is not stored, and Settings says where it goes (IV&V B, F-2).
+  const misplaced = 'sk-ant-api03-e2e-pasted-in-workspace-0123456789';
+  const workspace = page.getByPlaceholder('wrkspc_…');
+  await workspace.fill(misplaced);
+  await expect(page.getByRole('alert')).toHaveText('That looks like an API key. Paste it in the API key field.');
+  await expect(workspace).toHaveValue('');
+  expect(await storedEverywhere(page)).not.toContain(misplaced);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('qalam.claude.v1')!).workspaceId)).toBe('');
+  // The same key pasted after a valid ID already in the field (TO-24 round 2, N-1): refused, the ID stays.
+  const validId = 'wrkspc_01e2eValidWorkspace9';
+  await workspace.fill(validId);
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await workspace.press('End');
+  await page.keyboard.insertText(misplaced);
+  await expect(page.getByRole('alert')).toHaveText('That looks like an API key. Paste it in the API key field.');
+  await expect(workspace).toHaveValue(validId);
+  expect(await storedEverywhere(page)).not.toContain(misplaced);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('qalam.claude.v1')!).workspaceId)).toBe(validId);
+  await workspace.fill('');
+
+  // Moving around inside the app keeps the key: free write has it, and Settings still shows it.
+  await page.evaluate(() => (window.location.hash = '/free'));
+  await expect(page.getByRole('button', { name: 'Check with Claude' })).toBeVisible();
+  await expect(page.locator('.free-side')).not.toContainText('Connect Claude');
+  await page.evaluate(() => (window.location.hash = '/'));
+  await expect(page.getByRole('tabpanel')).toBeVisible();
+  await page.evaluate(() => (window.location.hash = '/settings'));
+  await expect(field).toHaveValue(KEY);
+  expect(await navigationType(page)).toBe('navigate');
+  expect(await storedEverywhere(page)).not.toContain(KEY);
+
+  // A reload of the same window drops it, and free write asks for it again.
   await page.reload();
   await page.waitForFunction(() => '__qalam' in window);
   expect(await navigationType(page)).toBe('reload');
-  await expect(field).toHaveValue(KEY);
+  await expect(field).toHaveValue('');
+  await page.evaluate(() => (window.location.hash = '/free'));
+  await expect(page.locator('.free-side')).toContainText('Connect Claude');
 
-  // A new window does not have it, and free write asks for it.
+  // A new window never had it.
   const other = await context.newPage();
-  await open(other, 'free');
-  await expect(other.locator('.free-side')).toContainText('Connect Claude');
   await open(other, 'settings');
   await expect(other.getByPlaceholder('sk-ant-api…')).toHaveValue('');
-
-  // Clearing the field forgets it in this window too.
-  await field.fill('');
-  expect(await page.evaluate(() => sessionStorage.getItem('qalam.claude.key'))).toBeNull();
+  expect(await storedEverywhere(other)).not.toContain(KEY);
 });
 
-const navigationType = (page: Page) =>
-  page.evaluate(() => (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type);
-
-test('only a reload keeps the key: a new open and back or forward in the same tab delete it (R-47)', async ({ page }) => {
+test('leaving Qalam and coming back, by a new open or by back, does not bring the key back', async ({ page }) => {
   const field = page.getByPlaceholder('sk-ant-api…');
-  const sessionKey = () => page.evaluate(() => sessionStorage.getItem('qalam.claude.key'));
   const loaded = () => page.waitForFunction(() => '__qalam' in window);
 
   await open(page, 'settings');
   await field.fill(KEY);
-  await page.reload();
-  await loaded();
-  expect(await navigationType(page)).toBe('reload');
-  await expect(field).toHaveValue(KEY);
-
-  // A new open in the same tab, which keeps the tab's sessionStorage: navigate.
   await page.goto('about:blank');
   await open(page, 'settings');
   expect(await navigationType(page)).toBe('navigate');
   await expect(field).toHaveValue('');
-  expect(await sessionKey()).toBeNull();
 
-  // Back to Qalam from another page: back_forward, the type a tab Edge restores at start also reports.
   await field.fill(KEY);
-  expect(await sessionKey()).toBe(KEY);
   await page.goto('about:blank');
   await page.goBack();
   await loaded();
   expect(await navigationType(page)).toBe('back_forward');
   await expect(field).toHaveValue('');
-  expect(await sessionKey()).toBeNull();
+  expect(await storedEverywhere(page)).not.toContain(KEY);
 });
 
-test('the first run of this build deletes a key an earlier build saved', async ({ page }) => {
+test('a page that frames Qalam cannot read the key typed into it', async ({ page }) => {
+  const framer = pageOnDisk(
+    'frame.html',
+    `<iframe id="q" style="width:1200px;height:900px"></iframe>
+<script>
+document.getElementById('q').src = decodeURIComponent(location.hash.slice(1));
+window.report = () => {
+  const out = { stored: [localStorage, sessionStorage].flatMap((s) => Object.keys(s).map((k) => k + '=' + s.getItem(k))).join('\\n') };
+  const f = document.getElementById('q');
+  try { out.doc = f.contentWindow.document.documentElement.outerHTML.length; } catch (e) { out.doc = 'blocked'; }
+  try { out.inputs = [...f.contentWindow.document.querySelectorAll('input')].map((i) => i.value).join('|'); } catch (e) { out.inputs = 'blocked'; }
+  try { out.fetch = typeof f.contentWindow.fetch; } catch (e) { out.fetch = 'blocked'; }
+  out.contentDocument = f.contentDocument === null ? 'null' : 'readable';
+  return out;
+};
+</script>`,
+  );
+  await page.goto(`${framer}#${encodeURIComponent(`${APP}#/settings`)}`);
+  const frame = page.frameLocator('#q');
+  await frame.getByPlaceholder('sk-ant-api…').fill(KEY);
+  await expect(frame.getByPlaceholder('sk-ant-api…')).toHaveValue(KEY);
+  const report = await page.evaluate(() => (window as unknown as { report(): Record<string, unknown> }).report());
+  expect(report).toEqual({
+    stored: expect.not.stringContaining(KEY),
+    doc: 'blocked',
+    inputs: 'blocked',
+    fetch: 'blocked',
+    contentDocument: 'null',
+  });
+});
+
+test('a key an earlier version saved is deleted on load, from either store', async ({ page }) => {
+  // 0.1.0 and test builds 1 and 2: the key in localStorage, with "remember" on.
   await page.addInitScript((key) => {
     if (sessionStorage.getItem('seeded')) return;
     sessionStorage.setItem('seeded', '1');
@@ -151,8 +216,8 @@ test('the first run of this build deletes a key an earlier build saved', async (
   }, KEY);
   await open(page, 'free');
   await expect(page.locator('.free-side')).toContainText('Connect Claude');
-  expect(await savedEverywhere(page)).not.toContain(KEY);
-  expect(await savedEverywhere(page)).not.toContain('remember');
+  expect(await storedEverywhere(page)).not.toContain(KEY);
+  expect(await storedEverywhere(page)).not.toContain('remember');
   // The other options survive.
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('qalam.claude.v1')!))).toEqual({
     workspaceId: '',
@@ -161,6 +226,17 @@ test('the first run of this build deletes a key an earlier build saved', async (
   });
   await open(page, 'settings');
   await expect(page.locator('select').first()).toHaveValue('claude-opus-5-5');
+
+  // Test build 3: the key in this tab's sessionStorage, which it kept through a reload. This version
+  // deletes it on the reload. A copy planted in localStorage under that name goes too.
+  await page.evaluate((key) => {
+    sessionStorage.setItem('qalam.claude.key', key);
+    localStorage.setItem('qalam.claude.key', key);
+  }, KEY);
+  await page.reload();
+  await page.waitForFunction(() => '__qalam' in window);
+  await expect(page.getByPlaceholder('sk-ant-api…')).toHaveValue('');
+  expect(await storedEverywhere(page)).not.toContain(KEY);
 });
 
 /** Wrong values for every key Qalam keeps, including the three red team crash cases. */
