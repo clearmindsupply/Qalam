@@ -61,6 +61,10 @@ Qalam is not affiliated with or endorsed by Georgetown University Press or the a
 - **Start** (or Continue) on the card at the top opens the next part on the path straight away; Show on path scrolls to it. Chips jump to a module.
 - **The lesson page**: tap a unit's title on the path (for example "Chapter 4 Food and drink") to open its overview, with the conversation, the new words, and every part with your best score. Start and the circles skip this page and go straight to a part; Back to lesson returns to it.
 - Practice has a button for each practice method: Trace, Copy, Write from memory, Listen and write, Listen and answer, Word quiz, Build a sentence, Match pairs, Build a word, and Free write with Claude. Choose what each round draws from (`src/course/drills.ts`): What I have studied (every lesson with a finished part, and the default once you have progress), the whole course, one module, or, after picking a module, one of its lessons from the lesson picker. New round draws again.
+- **XP, daily goal and streak** (`src/course/stats.ts`): a right first-try answer earns XP, more for pen work (1 for a tap, 1 plus the words written, up to 6, for a pen item), and finishing a part, round or session earns 5 more (5 again when every answer was right). The daily goal is 30, 60, 90 or 120 XP (Settings or Achievements). A day with 10 XP or more counts toward the streak; every 7 counted days earn a rest day (2 at most), which keeps the streak through a missed day. Levels go up as XP adds up. A bar on every screen shows the streak, the goal, the level and the badges, and opens Achievements.
+- **Badges and Achievements** (`src/course/badges.ts`, `src/screens/Achievements.tsx`): 24 badges, one for each letter group, all 28 letters, words learned, sentences written, Write about it, units, perfect parts, each module, streak, daily goal, Keep writing and runs of right answers. Many have levels. Each is a teacher's stamp drawn in code with Arabic on its face. Achievements shows them all with personal records.
+- **Celebrations**: a part ends on a notebook page where the praise word writes itself in, with XP, first-try and time tiles and the daily goal bar. A new badge, a level and the day's streak each get their own page after you press a button there. All silent; Settings, Motion, Reduced (or reduced motion in Windows) shows everything at rest.
+- **Keep writing** (`src/course/keep.ts`): an endless pen session from the Practice tab, the end of a part, or the end of the path. Due review writing comes first, then what you have studied, weighted to recent lessons and misses, with a new word every 8 items. A miss comes back after 3 items. Finish shows the session and what to practice again.
 - Review (`src/course/review.ts`): anything missed on the first try, in a lesson or a drill, comes back for review. It is due right away, then after 1, 3, 7, 14, and 30 days each time you get it right, and leaves the queue after that. Missing it again starts it over. A right answer before the item is due does not move it on. The Review card on the Practice tab shows how many items are due or when the next one is, and a Review now button runs a round of up to ten. The Course tab shows the card too when something is due. The queue is kept in this browser.
 
 **Course** (`src/course/`)
@@ -98,7 +102,7 @@ Qalam is not affiliated with or endorsed by Georgetown University Press or the a
 
 **Settings**
 
-- Save my progress downloads `qalam-progress-YYYY-MM-DD.json` with your course progress, review queue, and settings. Load progress reads it back, says what it will replace, and asks first. Use it before updating Qalam, switching Edge profiles, clearing browsing data, or moving to another device. Pages opened from disk share one storage area (the `file://` origin; measured in Chrome, not yet in Edge on Windows), so moving or replacing the HTML file in another folder keeps your progress in the same Edge profile. Save first anyway when you move it. The Claude API key is never written to the file.
+- Save my progress downloads `qalam-progress-YYYY-MM-DD.json` with your course progress, review queue, settings, XP, streak days, Keep writing counts, and badges. This file is version 2: an older copy of Qalam refuses it ("saved by a newer version"), so update every copy of Qalam before you move progress between them. A version 1 file from an older copy still loads; it leaves your XP and badges on this device as they are. Load progress reads it back, says what it will replace, and asks first. Use it before updating Qalam, switching Edge profiles, clearing browsing data, or moving to another device. Pages opened from disk share one storage area (the `file://` origin; measured in Chrome, not yet in Edge on Windows), so moving or replacing the HTML file in another folder keeps your progress in the same Edge profile. Save first anyway when you move it. The Claude API key is never written to the file.
 - The bottom of Settings shows the version and a source fingerprint, for example "Version 0.2.0, source abc1234". The fingerprint is the first seven hex digits of a SHA-256 over `src/` and `package.json`, so the same source always builds the same file.
 
 **Writing pad**
@@ -214,6 +218,13 @@ context/       notes for new Claude sessions: overview, architecture, course, wo
 ```
 
 Adding another writing system (Korean, Devanagari) means adding a `ScriptConfig` with its font, guide-line characters, writing direction, and look-alike groups. The pad, scorer, and drag engine do not change.
+
+## Fonts
+
+Qalam bundles two typefaces in the single HTML file, both under the SIL Open Font License, Version 1.1 (https://openfontlicense.org). The license text is in each package's `LICENSE` file under `node_modules/@fontsource/`.
+
+- Noto Naskh Arabic (`@fontsource/noto-naskh-arabic`), weights 400 and 700, Arabic subset: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic).
+- Nunito (`@fontsource/nunito`), weights 800 and 900, Latin subset, used as "Qalam Rounded" for headings, numbers and buttons: Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito).
 
 ## Known limits
 

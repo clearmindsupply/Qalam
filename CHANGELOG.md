@@ -30,8 +30,16 @@ Version 0.2.0: the full course on a path, New words in every lesson, and a Windo
 - Today: a button at the top of both home tabs starts one daily session of about 12 items: what is due in Review, then writing from memory and from dictation from the lessons you have studied, then 2 New words checks from the unit you are on. At least half the items are pen work, and the session stays the same all day.
 - Practice can draw from What I have studied, every lesson with a finished part, which is the default once you have progress. After picking a module, a lesson picker narrows a drill to one lesson.
 - If a screen fails while it is shown, Qalam shows "Something went wrong. Your progress is saved." with a Back to home button, instead of a blank window.
+- XP, a daily goal and a streak. Right first-try answers earn XP, pen work most, and finishing earns a bonus. Pick a daily goal of 30, 60, 90 or 120 XP. A day with 10 XP counts toward the streak, and every 7 counted days earn a rest day that keeps the streak through a missed day. A bar on every screen shows streak, goal, level and badges.
+- 24 badges: one for each letter group and all 28 letters, words learned, sentences written, Write about it, units, perfect parts, each module, streak, daily goal, Keep writing and runs of right answers. The Achievements page shows them all, with your level, streak, the last 7 days and personal records.
+- A complete page after every part, round and session: the praise word writes itself in, with XP, first-try and time tiles and the daily goal bar. New badges, a new level and the day's streak each get a page of their own. Celebrations are silent.
+- Keep writing: an endless pen session from the Practice tab, the end of a part, and the end of the path, with a new word every 8 items, missed items coming back, and a summary of what to practice again.
+- Settings, Goals and motion: the daily goal, and Motion, Full or Reduced. Reduced turns off confetti and moving celebrations, as the Windows reduced motion setting does.
 
 ### Changed
+
+- A refreshed look: bold rounded type for headings, numbers and buttons, buttons and answers that press down, brighter right and wrong colours, and a darker focus ring.
+- Progress files are version 2 and also hold XP, streak days and badges. Older copies of Qalam refuse them, so update every copy before moving progress; version 1 files still load.
 
 - The home screen has one heading, the app name, and no longer scrolls sideways on a phone-width window: the header wraps.
 - Trace, Copy, Write from memory (recall), and Listen and write in Practice now include the New words words, so each draws from 1483 items across the course instead of 657. Where an English cue names two words, such as فطور and الفطور for "breakfast", the item lists both and either counts. Word quiz asks one check per word.

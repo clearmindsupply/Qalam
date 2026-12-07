@@ -5050,3 +5050,42 @@ input[role='switch']:checked::before {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* ---------- Settings: goals and motion (MER-02-gamify 9) ---------- */
+
+.goal-seg {
+  align-self: stretch;
+}
+
+.goal-seg button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 10px;
+}
+
+.goal-seg .seg-label {
+  font: 800 15px/1.2 var(--round);
+}
+
+.goal-seg small {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.goal-seg button.is-on small {
+  color: #fff;
+}
+
+@media (max-width: 760px) {
+  .goal-seg {
+    flex-wrap: wrap;
+  }
+  .goal-seg button {
+    flex: 1 1 45%;
+  }
+  .goal-seg button + button {
+    border-left: 0;
+  }
+}
