@@ -89,6 +89,7 @@ export const VOCAB_AK2A: Record<string, VocabEntry> = {
   كم: { voc: 'كَمْ', tr: 'kam', en: 'how much, how many' },
   'من الصعب': { voc: 'مِنَ الصَّعْب', tr: 'mina ṣ-ṣaʿb', en: 'it is hard (to)' },
   'من الممكن': { voc: 'مِنَ المُمْكِن', tr: 'mina l-mumkin', en: 'it is possible (to)' },
+  الذهاب: { voc: 'الذَّهاب', tr: 'adh-dhahāb', en: 'going' },
   أدفع: { voc: 'أَدْفَع', tr: 'adfaʿ', en: '(to) pay (I)' },
   تعلمت: { voc: 'تَعَلَّمْتُ', tr: 'taʿallamtu', en: 'I learned' },
   المساومة: { voc: 'المُساوَمَة', tr: 'al-musāwama', en: 'bargaining' },
@@ -130,6 +131,8 @@ export const VOCAB_AK2A: Record<string, VocabEntry> = {
   قريب: { voc: 'قَرِيب', tr: 'qarīb', en: 'near, close' },
   'كل عام وأنت بخير': { voc: 'كُلُّ عامٍ وَأَنْتَ بِخَيْر', tr: 'kullu ʿāmin wa-anta bi-khayr', en: 'happy holidays (to a man)' },
   عروس: { voc: 'عَرُوس', tr: 'ʿarūs', en: 'bride' },
+  العروس: { voc: 'العَرُوس', tr: 'al-ʿarūs', en: 'the bride' },
+  أبو: { voc: 'أَبُو', tr: 'abū', en: 'father of (before a noun)' },
 
   // Part Two, lesson 5: a misunderstanding
   حائر: { voc: 'حائِر', tr: 'ḥāʾir', en: 'confused, unsure' },
@@ -168,4 +171,5 @@ export const VOCAB_AK2A: Record<string, VocabEntry> = {
   ومطبخ: { voc: 'وَمَطْبَخ', tr: 'wa-maṭbakh', en: 'and a kitchen' },
   وأمريكية: { voc: 'وَأَمْرِيكِيَّة', tr: 'wa-amrīkiyya', en: 'and American (woman)' },
   لأمي: { voc: 'لِأُمِّي', tr: 'li-ummī', en: 'for my mother' },
+  وأخاك: { voc: 'وَأَخاك', tr: 'wa-akhāk', en: 'and your brother (as an object)' },
 };

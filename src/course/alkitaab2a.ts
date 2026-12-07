@@ -38,7 +38,8 @@ const aptExpensive = S('The apartment is expensive.', 'الشقة', 'غالية'
 const aptComfortable = S('The apartment is comfortable.', 'الشقة', 'مريحة');
 const haveCar = S('I have a car.', 'عندي', 'سيارة');
 const husbandEngineer = S('My husband is an engineer.', 'زوجي', 'مهندس');
-const furnitureNew = S('The furniture is new.', 'الأثاث', 'جديد');
+// Part One, chapter 13, for the mixed round
+const decidedStayHere = S('I decided to stay here.', 'قررت', 'أن', 'أبقى', 'هنا');
 
 const l1: CourseLesson = {
   id: 'ak2-l1',
@@ -179,7 +180,7 @@ const l1: CourseLesson = {
       match(['الحي', 'هادئ', 'واسعة', 'غالية', 'الأثاث']),
       toArabic('The house is bigger than the apartment.', ['البيت', 'أكبر', 'من', 'الشقة'], ['أصغر', 'شقة']),
       recall(husbandEngineer),
-      dictate(furnitureNew),
+      dictate(decidedStayHere),
     ],
   },
 };
@@ -194,7 +195,7 @@ const americanArabOrigin = S("I'm an American of Arab origin.", 'أنا', 'أم�
 const friendsAtClub = S('My friends who are at the club are from Lebanon.', 'أصدقائي', 'الذين', 'في', 'النادي', 'من', 'لبنان');
 const speakAsFather = S('I speak Arabic the way my father does.', 'أتكلم', 'العربية', 'كما', 'يتكلم', 'أبي');
 const speakWhenVisit = S('I speak Arabic when I visit my family.', 'أتكلم', 'العربية', 'عندما', 'أزور', 'عائلتي');
-const identityHard = S('Identity is a hard question.', 'الهوية', 'سؤال', 'صعب');
+const identityHard = S('The question of identity is hard.', 'سؤال', 'الهوية', 'صعب');
 const thisNormal = S('This is normal.', 'هذا', 'طبيعي');
 const clubNotFar = S("The club isn't far.", 'النادي', 'ليس', 'بعيدا');
 const likeMyBrother = S('He is like my brother.', 'هو', 'مثل', 'أخي');
@@ -237,8 +238,8 @@ const l2: CourseLesson = {
     ),
     line(
       'Ziyad',
-      'وَهَلْ تَشْعُرِينَ أَنَّكِ عَرَبِيَّةٌ أَمْ أَمْرِيكِيَّة؟',
-      'wa-hal tashʿurīna annaki ʿarabiyyatun am amrīkiyya?',
+      'أَتَشْعُرِينَ أَنَّكِ عَرَبِيَّةٌ أَمْ أَمْرِيكِيَّة؟',
+      'a-tashʿurīna annaki ʿarabiyyatun am amrīkiyya?',
       'And do you feel that you are Arab or American?',
     ),
     line(
@@ -335,7 +336,7 @@ const l2: CourseLesson = {
       dictate(fatherNoNight),
       recall(americanArabOrigin),
       toArabic('The landlord is a kind man.', landlordKind.keys, ['زوجي', 'جميل']),
-      respond({ voc: 'هَلْ أَنْتِ عَرَبِيَّةٌ أَمْ أَمْرِيكِيَّة؟', en: 'Are you Arab or American? (to a woman)' }, 'Answer as Salma: both, together.', [
+      respond({ voc: 'أَأَنْتِ عَرَبِيَّةٌ أَمْ أَمْرِيكِيَّة؟', en: 'Are you Arab or American? (to a woman)' }, 'Answer as Salma: both, together.', [
         arabAmericanTogether,
       ]),
       dictate(speakAsFather),
@@ -349,7 +350,7 @@ const l2: CourseLesson = {
 const buyGiftMother = S('I want to buy a gift for my mother.', 'أريد', 'أن', 'أشتري', 'هدية', 'لأمي');
 const arrivedLate = S('I arrived at the market late today.', 'وصلت', 'إلى', 'السوق', 'متأخرا', 'اليوم');
 const roadLong = S('The road to the market was long.', 'كان', 'الطريق', 'إلى', 'السوق', 'طويلا');
-const possibleTomorrow = S('We can go to the market tomorrow.', 'من الممكن', 'أن', 'نذهب', 'إلى', 'السوق', 'غدا');
+const possibleTomorrow = S('Going to the market tomorrow is possible.', 'من الممكن', 'الذهاب', 'إلى', 'السوق', 'غدا');
 const learnedBargaining = S('I learned to bargain in an old market.', 'تعلمت', 'المساومة', 'في', 'سوق', 'قديمة');
 const hardToPay = S("It's hard for me to pay this price.", 'من الصعب', 'أن', 'أدفع', 'هذا', 'السعر');
 const preferRed = S('I prefer red.', 'أفضل', 'الأحمر');
@@ -409,9 +410,9 @@ const l3: CourseLesson = {
     ),
     line(
       'Salma',
-      'مِنَ الصَّعْبِ أَنْ أَدْفَعَ أَرْبَعِين. سَأَتَكَلَّمُ مَعَه.',
-      'mina ṣ-ṣaʿbi an adfaʿa arbaʿīn. sa-atakallamu maʿah.',
-      "It's hard for me to pay forty. I'll talk to him.",
+      'مِنَ الصَّعْبِ دَفْعُ أَرْبَعِينَ دُولارًا. سَأَتَكَلَّمُ مَعَه.',
+      'mina ṣ-ṣaʿbi dafʿu arbaʿīna dūlāran. sa-atakallamu maʿah.',
+      "Paying forty dollars is hard for me. I'll talk to him.",
     ),
     line(
       'Ziyad',
@@ -467,6 +468,7 @@ const l3: CourseLesson = {
     'سجادة',
     'بيضاء',
     'من الممكن',
+    'الذهاب',
   ],
   parts: {
     written: [
@@ -484,7 +486,7 @@ const l3: CourseLesson = {
         [
           ['الأحمر', 'red'],
           ['الأزرق', 'blue'],
-          ['بيضاء', 'white'],
+          ['أبيض', 'white'],
           ['أخضر', 'green'],
           ['أسود', 'black'],
         ],
@@ -522,7 +524,9 @@ const l3: CourseLesson = {
 
 // Lesson 4: an invitation to a wedding
 const brotherMarryJune = S('My brother is getting married in June.', 'أخي', 'سيتزوج', 'في', 'شهر', 'يونيو');
-const inviteYouWedding = S('I invite you to the wedding in May. (to a man)', 'أدعوك', 'إلى', 'العرس', 'في', 'شهر', 'مايو');
+const inviteYouWedding = S('I invite you to the wedding in June. (to a man)', 'أدعوك', 'إلى', 'العرس', 'في', 'شهر', 'يونيو');
+const inviteYouAndBrother = S('I invite you and your brother to the wedding. (to a man)', 'أدعوك', 'وأخاك', 'إلى', 'العرس');
+const brideFatherKind = S("The bride's father is a kind man.", 'أبو', 'العروس', 'رجل', 'لطيف');
 const putCardsEnvelopes = S('We put the invitation cards in the envelopes.', 'نضع', 'بطاقات', 'الدعوة', 'في', 'الظروف');
 const invitedRelatives = S('We invited all the relatives to the party.', 'دعونا', 'كل', 'الأقارب', 'إلى', 'الحفلة');
 const sendInvitationMay = S('We send the invitation in May.', 'نرسل', 'الدعوة', 'في', 'شهر', 'مايو');
@@ -553,9 +557,9 @@ const l4: CourseLesson = {
     line('Ziyad', 'مَبْرُوك! مَتى العُرْسُ بِالضَّبْط؟', 'mabrūk! matā l-ʿursu bi-ḍ-ḍabṭ?', 'Congratulations! When exactly is the wedding?'),
     line(
       'Salma',
-      'يَوْمَ السَّبْتِ، العِشْرِينَ مِنْ يُونْيُو. وَأَنا أَدْعُوكَ بِاسْمِ العائِلَة.',
-      'yawma s-sabti, al-ʿishrīna min yūnyū. wa-anā adʿūka bi-smi l-ʿāʾila.',
-      "Saturday, the twentieth of June. And I'm inviting you on behalf of the family.",
+      'يَوْمَ السَّبْتِ، العِشْرِينَ مِنْ يُونْيُو. وَأَنا أَدْعُوكَ وَأَخاكَ بِاسْمِ العائِلَة.',
+      'yawma s-sabti, al-ʿishrīna min yūnyū. wa-anā adʿūka wa-akhāka bi-smi l-ʿāʾila.',
+      "Saturday, the twentieth of June. And I'm inviting you and your brother on behalf of the family.",
     ),
     line(
       'Ziyad',
@@ -579,9 +583,9 @@ const l4: CourseLesson = {
     line('Ziyad', 'سَهْل! وَأَيْنَ سَتَكُونُ الحَفْلَة؟', 'sahl! wa-ayna sa-takūnu l-ḥafla?', 'Easy! And where will the party be?'),
     line(
       'Salma',
-      'في قاعَةٍ كَبِيرَةٍ قُرْبَ البَحْر. دَعَوْنا كُلَّ الأَقارِبِ وَالأَصْدِقاء.',
-      'fī qāʿatin kabīratin qurba l-baḥr. daʿawnā kulla l-aqāribi wa-l-aṣdiqāʾ.',
-      'In a big hall near the sea. We invited all our relatives and friends.',
+      'في قاعَةٍ كَبِيرَةٍ قُرْبَ البَحْر. دَعَوْنا كُلَّ الأَقارِب، وَأَبُو العَرُوسِ دَعا أَصْدِقاءَه.',
+      'fī qāʿatin kabīratin qurba l-baḥr. daʿawnā kulla l-aqārib, wa-abū l-ʿarūsi daʿā aṣdiqāʾah.',
+      "In a big hall near the sea. We invited all the relatives, and the bride's father invited his friends.",
     ),
     line(
       'Ziyad',
@@ -597,9 +601,9 @@ const l4: CourseLesson = {
     ),
     line(
       'Ziyad',
-      'وَأَنْتِ بِخَيْر! أَتَمَنّى لِكَرِيمٍ وَعَرُوسِهِ حَياةً سَعِيدَة.',
-      'wa-anti bi-khayr! atamannā li-Karīmin wa-ʿarūsihi ḥayātan saʿīda.',
-      'Same to you! I wish Karim and his bride a happy life.',
+      'وَأَنْتِ بِخَيْر! أَتَمَنّى لِأَخِيكِ وَعَرُوسِهِ حَياةً سَعِيدَة.',
+      'wa-anti bi-khayr! atamannā li-akhīki wa-ʿarūsihi ḥayātan saʿīda.',
+      'Same to you! I wish your brother and his bride a happy life.',
     ),
   ],
   words: [
@@ -629,12 +633,14 @@ const l4: CourseLesson = {
     'العيد',
     'كل عام وأنت بخير',
     'عروس',
+    'أبو',
   ],
   parts: {
     written: [
       copy(brotherMarryJune),
       trace(happyNews),
       copy(inviteYouWedding),
+      copy(inviteYouAndBrother),
       copy(partyInBigHall),
       copy(noSuit),
       recall(weddingInJune),
@@ -646,13 +652,14 @@ const l4: CourseLesson = {
       toArabic('We put the invitation cards in the envelopes.', putCardsEnvelopes.keys, ['نرسل', 'الحفلة']),
       toArabic('We invited all the relatives to the party.', invitedRelatives.keys, ['أدعوك', 'العرس']),
       toEnglish('لَيْسَ عِنْدِي بَدْلَة', ['I', "don't", 'have', 'a', 'suit'], ['dress', 'we', 'need']),
-      toEnglish('أَتَمَنّى لَهُما حَياةً سَعِيدَة', ['I', 'wish', 'them', 'a', 'happy', 'life'], ['we', 'long', 'hope']),
+      toEnglish('أَتَمَنّى لِأَخِيكَ حَياةً سَعِيدَة', ['I', 'wish', 'your', 'brother', 'a', 'happy', 'life'], ['them', 'sister', 'long']),
       buildWord('بدلة', ['ت', 'ذ']),
     ],
     listen: [
       dictate(sendInvitationMay),
       dictate(twoMonthsOnly),
       dictate(whatWearWedding),
+      dictate(brideFatherKind),
       respond({ voc: 'مَتى العُرْس؟', en: 'When is the wedding?' }, 'Answer: in June.', [weddingInJune]),
       respond({ voc: 'كُلُّ عامٍ وَأَنْتَ بِخَيْر!', en: 'Happy holidays! (to a man)' }, 'Answer: wish him the same.', [
         S('Same to you! (to a man)', 'وأنت', 'بخير'),
@@ -748,9 +755,9 @@ const l5: CourseLesson = {
     ),
     line(
       'Salma',
-      'رائِع! الصَّدِيقانِ الحَقِيقِيّانِ يَفْهَمانِ بَعْضَهُما.',
-      'rāʾiʿ! aṣ-ṣadīqāni l-ḥaqīqiyyāni yafhamāni baʿḍahumā.',
-      'Wonderful! Two true friends understand each other.',
+      'رائِع! الصَّدِيقانِ الحَقِيقِيّانِ يَتَفاهَمان.',
+      'rāʾiʿ! aṣ-ṣadīqāni l-ḥaqīqiyyāni yatafāhamān.',
+      'Wonderful! True friends understand each other.',
     ),
     line(
       'Ziyad',
