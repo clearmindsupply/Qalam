@@ -1,9 +1,114 @@
-import { useState } from 'react';
+import { useRef, useState, type ChangeEvent } from 'react';
 import { ClaudeError, MODELS, testConnection, updateClaude, useClaude, type ClaudeModel, type Effort } from '../ai/claude';
 import { clearProfile, useProfile } from '../ai/profile';
 import { speak, useVoices } from '../audio/tts';
+import {
+  applyBackup,
+  backupFileName,
+  countBackup,
+  makeBackup,
+  MAX_BACKUP_BYTES,
+  parseBackup,
+  serializeBackup,
+  TOO_LARGE,
+  type Backup,
+} from '../core/backup';
 import { DEFAULT_SETTINGS, updateSettings, useSettings } from '../core/settings';
 import { Icon } from '../exercises/ui';
+import { APP_SOURCE, APP_VERSION } from '../version';
+
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const what = (c: { parts: number; review: number }) =>
+  `${count(c.parts, 'finished part', 'finished parts')} and ${count(c.review, 'review item', 'review items')}`;
+
+/** Save progress to a file, and load it back (for moving to a new copy of the app or a new device). */
+function ProgressSection() {
+  const input = useRef<HTMLInputElement>(null);
+  const [pending, setPending] = useState<{ backup: Backup; name: string } | null>(null);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const save = () => {
+    const b = makeBackup();
+    const name = backupFileName();
+    const url = URL.createObjectURL(new Blob([serializeBackup(b)], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    setPending(null);
+    setMsg({ ok: true, text: `Saved ${what(countBackup(b))} to ${name}. Your Claude key is not in the file.` });
+  };
+
+  const onFile = async (e: ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    e.target.value = '';
+    if (!f) return;
+    const r = f.size > MAX_BACKUP_BYTES ? ({ ok: false, error: TOO_LARGE } as const) : parseBackup(await f.text());
+    if (!r.ok) {
+      setPending(null);
+      setMsg({ ok: false, text: r.error });
+      return;
+    }
+    setMsg(null);
+    setPending({ backup: r.backup, name: f.name });
+  };
+
+  const load = () => {
+    if (!pending) return;
+    applyBackup(pending.backup);
+    setMsg({ ok: true, text: `Loaded ${what(countBackup(pending.backup))} from ${pending.name}.` });
+    setPending(null);
+  };
+
+  const saved = pending?.backup.saved ? new Date(pending.backup.saved) : null;
+  return (
+    <section>
+      <h2>Progress</h2>
+      <div className="field">
+        <span>Back up your progress</span>
+        <small>
+          Your progress, review queue, and settings are kept in Edge on this device only. Save them to a file before you update or move
+          Qalam, then load the file to bring them back. Your Claude key is never saved in the file.
+        </small>
+        <span className="voice-row">
+          <button type="button" className="btn btn-secondary" onClick={save}>
+            Save my progress
+          </button>
+          <button type="button" className="btn btn-secondary" onClick={() => input.current?.click()}>
+            Load progress
+          </button>
+          <input ref={input} type="file" accept=".json,application/json" hidden onChange={onFile} aria-label="Progress file" />
+        </span>
+      </div>
+      {pending && (
+        <div className="field load-confirm" role="group" aria-labelledby="load-h">
+          <span id="load-h">Load {pending.name}?</span>
+          <small>
+            {saved && !Number.isNaN(saved.getTime()) ? `Saved on ${saved.toLocaleDateString()} by Qalam ${pending.backup.app}. ` : ''}
+            Loading it replaces what is on this device now: {what(countBackup(makeBackup()))} become {what(countBackup(pending.backup))},
+            and your settings change to the ones in the file. Your Claude key stays as it is.
+          </small>
+          <span className="voice-row">
+            <button type="button" className="btn btn-primary" onClick={load}>
+              Replace my progress
+            </button>
+            <button type="button" className="btn btn-quiet" onClick={() => setPending(null)}>
+              Cancel
+            </button>
+          </span>
+        </div>
+      )}
+      {msg && (
+        <small className={msg.ok ? 'msg-good' : 'msg-bad'} role="status">
+          {msg.text}
+        </small>
+      )}
+    </section>
+  );
+}
 
 function Toggle({ label, note, checked, onChange }: { label: string; note?: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
@@ -253,9 +358,15 @@ export function Settings({ onExit }: { onExit: () => void }) {
           </label>
         </section>
 
+        <ProgressSection />
+
         <button type="button" className="btn btn-quiet" onClick={() => updateSettings({ ...DEFAULT_SETTINGS })}>
           Restore defaults
         </button>
+
+        <p className="version-line">
+          Version {APP_VERSION}, source {APP_SOURCE}
+        </p>
       </div>
     </div>
   );

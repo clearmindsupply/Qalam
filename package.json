@@ -1,7 +1,7 @@
 {
   "name": "qalam",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Pen-first language learning app. Arabic first. Mechanics build: handwriting pad and drag-and-drop exercises.",
   "type": "module",
   "scripts": {
