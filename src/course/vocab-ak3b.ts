@@ -41,8 +41,8 @@ export const VOCAB_AK3B: Record<string, VocabEntry> = {
   نحتاج: { voc: 'نَحْتاج', tr: 'naḥtāj', en: 'we need' },
   معا: { voc: 'مَعًا', tr: 'maʿan', en: 'together' },
   كثيرة: { voc: 'كَثِيرَة', tr: 'kathīra', en: 'many (feminine)' },
-  اتكتب: { voc: 'اِتْكَتَب', tr: 'itkatab', en: 'it was written (Egyptian)' },
-  انكتب: { voc: 'اِنْكَتَب', tr: 'inkatab', en: 'it was written (Syrian)' },
+  اتكتب: { voc: 'اِتْكَتَب', tr: 'itkatab', en: 'it was written (Egyptian colloquial)' },
+  انكتب: { voc: 'اِنْكَتَب', tr: 'inkatab', en: 'it was written (Syrian colloquial)' },
 
   // Part Three, lesson 7: religion and public life
   الدين: { voc: 'الدِّين', tr: 'ad-dīn', en: 'religion' },
@@ -102,7 +102,7 @@ export const VOCAB_AK3B: Record<string, VocabEntry> = {
   برمج: { voc: 'بَرْمَجَ', tr: 'barmaja', en: 'he programmed' },
   تطبيقات: { voc: 'تَطْبِيقات', tr: 'taṭbīqāt', en: 'apps' },
   أجنبية: { voc: 'أَجْنَبِيَّة', tr: 'ajnabiyya', en: 'foreign (feminine)' },
-  تسيطر: { voc: 'تُسَيْطِر', tr: 'tusayṭir', en: 'they control (feminine)' },
+  تسيطر: { voc: 'تُسَيْطِر', tr: 'tusayṭir', en: 'it controls (feminine); they control (with a plural thing)' },
   سيطر: { voc: 'سَيْطَرَ', tr: 'sayṭara', en: 'he took control' },
   الشركات: { voc: 'الشَّرِكات', tr: 'ash-sharikāt', en: 'the companies' },
   الكبرى: { voc: 'الكُبْرى', tr: 'al-kubrā', en: 'big, major (feminine)' },
@@ -137,7 +137,7 @@ export const VOCAB_AK3B: Record<string, VocabEntry> = {
   أمام: { voc: 'أَمام', tr: 'amām', en: 'before, in front of' },
   القانون: { voc: 'القانُون', tr: 'al-qānūn', en: 'the law' },
   للقانون: { voc: 'لِلْقانُون', tr: 'li-l-qānūn', en: 'for the law' },
-  الأمازيغية: { voc: 'الأَمازِيغِيَّة', tr: 'al-amāzīghiyya', en: 'Amazigh (after a feminine word)' },
+  الأمازيغية: { voc: 'الأَمازِيغِيَّة', tr: 'al-amāzīghiyya', en: 'Amazigh (the language)' },
   لغة: { voc: 'لُغَة', tr: 'lugha', en: 'language' },
   رسمية: { voc: 'رَسْمِيَّة', tr: 'rasmiyya', en: 'official (feminine)' },
   المغرب: { voc: 'المَغْرِب', tr: 'al-maghrib', en: 'Morocco' },

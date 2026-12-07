@@ -220,8 +220,8 @@ const l6: CourseLesson = {
       match(['الفصحى', 'العامية', 'اللهجات', 'مدارس', 'الشباب']),
       match(
         [
-          ['اتكتب', 'it was written (Egyptian)'],
-          ['انكتب', 'it was written (Syrian)'],
+          ['اتكتب', 'it was written (Egyptian colloquial)'],
+          ['انكتب', 'it was written (Syrian colloquial)'],
           ['انقسم', 'it split'],
           ['تغيرت', 'it changed'],
         ],
@@ -822,7 +822,6 @@ const l10: CourseLesson = {
     'ألواح',
     'السطح',
     'نركب',
-    'بدأنا',
     'أفصل',
     'النفايات',
     'نحافظ',
