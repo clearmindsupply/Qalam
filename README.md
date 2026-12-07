@@ -10,6 +10,43 @@ Start with **Pen check** to confirm the pen is coming through: it shows pointer 
 
 Settings and course progress are saved in Edge on this device.
 
+## Install on Windows
+
+The installer is a small program that puts Qalam in your user folder and adds shortcuts. It is unsigned, so Windows and Edge will warn before running it. That is expected for a personal build.
+
+**Get it.** Open the repository's Releases page in Edge while signed in to GitHub (the repository is private), open the pre-release, and download one of the files under Assets:
+
+- `Qalam-Setup-x64.exe` for a standard 64-bit Windows PC.
+- `Qalam-Setup-arm64.exe` for an ARM64 PC, such as a Surface Pro with a Snapdragon chip.
+
+To check which you have, open Settings, System, About, and read System type. "x64-based processor" means x64. "ARM-based processor" means ARM64.
+
+**Check the file.** The release notes list a SHA-256 for each file. In PowerShell, run `Get-FileHash .\Qalam-Setup-x64.exe -Algorithm SHA256` (use the name of the file you downloaded) and compare the result with the release notes. If it differs, delete the file and do not run it. A match shows only that the file is the one built for that release.
+
+**Run it.** Edge may say the file is not commonly downloaded: open the downloads list, choose the three dots, Keep, then Show more, then Keep anyway. Windows SmartScreen may show "Windows protected your PC": choose More info, then Run anyway. Qalam then installs and opens in its own Edge window. A short message tells you it worked, or what went wrong.
+
+**If Smart App Control blocks it.** Smart App Control blocks unsigned programs and has no Run anyway button. Use the fallback: download `Qalam.html` from the same release, check its hash with `Get-FileHash`, save it as `%LOCALAPPDATA%\Qalam\Qalam.html`, and open it in Edge. To make a shortcut by hand, set the target to `msedge.exe` and the arguments to `--app=` followed by the file URL of that file. The target is usually `"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"`. The argument is `--app=file:///C:/Users/<you>/AppData/Local/Qalam/Qalam.html`, with any space in your user name written as `%20`. Then add your Edge profile: in the Edge window that has your progress, open `edge://version`, take the last folder of Profile path (for example `Default` or `Profile 2`), and put `"--profile-directory=<that folder>"` before `--app=` in the arguments.
+
+**What the installer does.** It needs no admin rights and no internet. It writes these and nothing else:
+
+- `%LOCALAPPDATA%\Qalam\Qalam.html`, the whole app in one file.
+- `Qalam.lnk` in your Start menu Programs folder.
+- `Qalam.lnk` on your Desktop.
+
+Both shortcuts run Edge in app mode on `Qalam.html`. If Edge is not found, the installer still writes `Qalam.html`, makes no shortcuts, opens the file in your default browser, and says so. Apart from reading that one profile name, it does not open Edge's data, and it never changes Edge's data, settings, or policies. It writes nothing to the registry.
+
+**Which Edge profile it opens.** Your progress lives in one Edge profile, so the shortcuts must open that one. At install time the installer reads, and never changes, the name of the profile Edge used last from its `Local State` file, and pins it in both shortcuts and in the first launch (for example `Profile 1`). If it cannot read a valid name, it pins `Default`. Install right after using Qalam in your normal Edge window. To check, open `edge://version` in the Edge window that has your progress and note the last folder of Profile path. Then right-click the Qalam shortcut, choose Properties, and look for the same folder after `--profile-directory=` in Target. If they differ, edit that one value in each shortcut.
+
+**Update.** Download the newer installer from the release page, close the Qalam window, and run it. It replaces only `Qalam.html`, using a temporary file in the same folder, and puts the shortcuts back. The address of the app never changes. Other files in the folder are left alone. Each new installer is a new file, so the same warnings appear again.
+
+**Your progress.** Progress, settings, and the review queue are saved in Edge, not in the install folder. They survive updates and deleting the folder. They are lost only if you clear Edge's site data. If you saved a Claude key, it is kept in Edge too. Other HTML files you open from disk in the same Edge profile may be able to read it. To avoid that, turn off Remember the key in Settings.
+
+**Uninstall.** Delete the `%LOCALAPPDATA%\Qalam` folder and the two `Qalam.lnk` shortcuts. Nothing else was installed.
+
+**Build it yourself.** `npm run build:windows` builds the app and both installers into `dist-windows/`, with `SHA256SUMS.txt`. It needs Go 1.24.7 and the normal Node setup. See `tools/windows/README.md`.
+
+Qalam is not affiliated with or endorsed by Georgetown University Press or the authors of Al-Kitaab.
+
 ## What works
 
 **Home screen**
