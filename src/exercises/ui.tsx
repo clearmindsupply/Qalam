@@ -188,7 +188,7 @@ export function CheckBar(p: CheckBarProps) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Enter' || e.repeat) return;
       const a = document.activeElement as HTMLElement | null;
-      if (a?.closest('.tile, input, select, textarea, .icon-btn, .tool')) return;
+      if (a?.closest('.tile, input, select, textarea, .icon-btn, .tool, .choose-opt')) return;
       if (primary) {
         e.preventDefault();
         primary();

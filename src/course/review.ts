@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { isGraded } from '../exercises/run';
 import type { Exercise, ExerciseSet } from '../exercises/types';
 import { MODULES } from '.';
 import { DRILLS, drillPool } from './drills';
@@ -39,6 +40,11 @@ export function itemKey(ex: Exercise): string {
       return `match|${ex.pairs.map((p) => `${p.a}=${p.b}`).join(',')}`;
     case 'build':
       return `build|${ex.word}`;
+    case 'choose':
+      return `choose|${ex.variant}|${ex.answer}`;
+    case 'intro':
+      // Never recorded (intro cards are not answers); named only so every kind has a key.
+      return `intro|${ex.word}`;
   }
 }
 
@@ -52,7 +58,7 @@ export function loadReview(): ReviewState {
   }
 }
 
-function saveReview(state: ReviewState) {
+export function saveReview(state: ReviewState) {
   try {
     localStorage.setItem(REVIEW_KEY, JSON.stringify(state));
   } catch {
@@ -74,8 +80,9 @@ export function nextEntry(prev: ReviewEntry | undefined, ok: boolean, now: numbe
   return { step: prev.step + 1, due: now + STEPS[prev.step - 1] * DAY, misses: prev.misses };
 }
 
-/** Record a first-try answer. */
+/** Record a first-try answer. Intro cards are never recorded. */
 export function recordResult(ex: Exercise, ok: boolean, now = Date.now()) {
+  if (!isGraded(ex)) return;
   const state = loadReview();
   const key = itemKey(ex);
   const next = nextEntry(state[key], ok, now);
@@ -100,8 +107,11 @@ let index: Map<string, Exercise> | null = null;
 function exerciseIndex(): Map<string, Exercise> {
   if (index) return index;
   index = new Map();
-  for (const m of MODULES) for (const l of m.lessons) for (const ex of Object.values(l.parts).flat()) index.set(itemKey(ex), ex);
-  for (const d of DRILLS) for (const ex of drillPool(d.id, 'all')) if (!index.has(itemKey(ex))) index.set(itemKey(ex), ex);
+  const add = (ex: Exercise) => {
+    if (isGraded(ex) && !index!.has(itemKey(ex))) index!.set(itemKey(ex), ex);
+  };
+  for (const m of MODULES) for (const l of m.lessons) for (const ex of Object.values(l.parts).flat()) add(ex);
+  for (const d of DRILLS) for (const ex of drillPool(d.id, 'all')) add(ex);
   return index;
 }
 
