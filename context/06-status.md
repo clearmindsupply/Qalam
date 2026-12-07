@@ -1,6 +1,6 @@
 # 06 Status
 
-As of test build 4: `feat/full-course` at 83b1301, ledger time 2026-12-08 01:50 (TO-26 dispatched). For the live state of anything open, read program-file/LEDGER.md and program-file/verification/.
+As of test build 4: `feat/full-course` at 83b1301, plus TO-27 and the final records at 1e9cf59. For the live state of anything open, read program-file/LEDGER.md and program-file/verification/.
 
 ## Test builds
 
@@ -25,12 +25,12 @@ TO-27 (after build 4) made CI green and added the AC-3 and AC-4 size tests; its 
 
 ## Task Orders
 
-All closed except TO-26 (LEDGER.md). TO-02 was parked with limits (R-18); TO-19's key storage was re-scoped to TO-24 (R-54).
+All closed except TO-25, the backlog held for Cal's notes (LEDGER.md). TO-02 was parked with limits (R-18); TO-19's key storage was re-scoped to TO-24 (R-54).
 
 - Baseline: TO-01 INTEL (series map), TO-02 USER (Surface install), TO-03 SECURITY (threat model, IP rule), TO-04 DESIGN (path, New words card, choose exercise).
 - Build and content: TO-05 New words, version stamp, backup; TO-06 installer; TO-07 path; TO-08 and TO-09 Part One and Alif Baa unit 1; TO-10 and TO-11 Part Two; TO-12 and TO-13 Part Three; TO-15 per-lesson scorer spec.
 - Later builds: TO-16 and TO-22 integration; TO-17 pen-first New words; TO-18 Write about it, Today, scopes; TO-19 stored-value checks and hardening; TO-20 gamify design (baseline/MER-02-gamify.md); TO-21 gamify build; TO-23 wrong-answer and XP addendum (baseline/MER-02-gamify-addendum.md); TO-24 memory-only key.
-- Docs: TO-14 wrote this folder before build 1; TO-26 is this refresh to build 4, pending IV&V.
+- Docs: TO-14 wrote this folder before build 1; TO-26 is this refresh to build 4, covered by the final audit (R-66). TO-27 made CI green after build 4.
 
 ## Open
 
