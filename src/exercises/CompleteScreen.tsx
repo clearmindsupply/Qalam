@@ -2,6 +2,7 @@ import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { reducedMotion } from '../core/motion';
 import { confettiLater } from '../screens/confetti';
 import { flushThen, isCelebrating, useCountUp } from '../screens/Celebrate';
+import { FanBurst } from '../screens/StatsBar';
 import { Mixed } from './ui';
 
 /**
@@ -31,6 +32,8 @@ export interface CompleteProps {
   title: string;
   /** Every graded item right on the first try: the praise word is ممتاز, else أحسنت */
   perfect: boolean;
+  /** A perfect course part: the teacher's mark beside the praise word (addendum 5.6) */
+  mark?: boolean;
   tiles: StatTile[];
   /** Today's XP when the session started and now, and the goal */
   goal: { before: number; after: number; goal: number };
@@ -123,6 +126,15 @@ export function CompleteScreen(p: CompleteProps) {
             <svg className="done-underline" viewBox="0 0 320 22" preserveAspectRatio="none" aria-hidden="true">
               <path d="M312 12C230 4 120 20 8 9" />
             </svg>
+            {p.mark && p.perfect && (
+              <span className="perfect-mark" aria-hidden="true">
+                <svg viewBox="0 0 112 84">
+                  <path d="M88 14C70 2 30 4 14 24C2 40 10 66 40 74C70 82 104 68 104 44C104 28 92 18 74 14" />
+                </svg>
+                <b lang="ar">١٠٠٪</b>
+                <FanBurst />
+              </span>
+            )}
           </div>
           <h2 className="done-title" tabIndex={-1} ref={h}>
             <Mixed text={p.title} />
@@ -144,6 +156,7 @@ export function CompleteScreen(p: CompleteProps) {
               {crossed ? `Goal met: ${after} of ${goal} XP` : `${after} of ${goal} XP`}
               {crossed && (
                 <span className="goal-check" aria-hidden="true">
+                  <FanBurst />
                   <svg viewBox="0 0 24 24" width="16" height="16">
                     <path
                       d="M20 6 9 17l-5-5"

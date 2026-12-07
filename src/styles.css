@@ -5699,3 +5699,387 @@ input[role='switch']:checked::before {
     display: none;
   }
 }
+
+/* ---------- more celebrations (MER-02 gamify addendum 5) ---------- */
+
+/* Complete screen: the goal check's burst (5.5), and a backstop against sideways scroll. */
+.done {
+  overflow-x: clip;
+}
+
+.goal-check {
+  position: relative;
+}
+
+.goal-check .fan-burst {
+  --burst-at: 2180ms;
+}
+
+/* A shared stroke draw: from --dash to 0, final when nothing moves. */
+@keyframes draw-line {
+  from {
+    stroke-dashoffset: var(--dash, 300);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Perfect part: a saffron ring round ١٠٠٪ in the margin, as a teacher grades a perfect page (5.6). */
+.perfect-mark {
+  position: absolute;
+  right: -112px;
+  top: 4px;
+  width: 112px;
+  height: 84px;
+  transform: rotate(-8deg);
+  pointer-events: none;
+}
+
+.perfect-mark svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.perfect-mark path {
+  fill: none;
+  stroke: var(--saffron);
+  stroke-width: 6;
+  stroke-linecap: round;
+  opacity: 0.9;
+  stroke-dasharray: 300;
+  stroke-dashoffset: 0;
+  --dash: 300;
+  animation: draw-line 420ms cubic-bezier(0.3, 0.7, 0.3, 1) 1400ms both;
+}
+
+.perfect-mark b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 700 30px/1 var(--ar);
+  color: var(--ink);
+  animation: pop-in 320ms cubic-bezier(0.2, 0.9, 0.25, 1.4) 1560ms both;
+}
+
+.perfect-mark .fan-burst {
+  --burst-at: 1700ms;
+}
+
+.perfect-mark .fan-burst i {
+  --r0: 50px;
+  --r1: 72px;
+}
+
+/* Streak milestones (5.2): a ring of saffron nuqta stamps round the drop, with splat, dots and confetti. */
+.cel-streak.is-milestone .cel-stage {
+  display: block;
+  width: 300px;
+  height: 300px;
+  min-height: 0;
+}
+
+.is-milestone .cel-drop {
+  position: absolute;
+  left: 90px;
+  top: 52px;
+  z-index: 2;
+  width: 120px;
+  height: 120px;
+}
+
+.is-milestone .cel-streak-n {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 214px;
+  height: 72px;
+  margin: 0;
+  font: 900 64px/72px var(--round);
+  text-align: center;
+}
+
+.is-milestone .cel-splat,
+.is-milestone .cel-dots,
+.is-milestone .cel-rays,
+.ms-ring {
+  left: 150px;
+  top: 112px;
+}
+
+.is-milestone .cel-splat,
+.is-milestone .cel-dots i {
+  animation-delay: 900ms;
+}
+
+.ms-ring {
+  position: absolute;
+  z-index: 1;
+  width: 0;
+  height: 0;
+}
+
+.ms-ring i {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  background: var(--saffron);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  transform: rotate(var(--a)) translateY(-88px) rotate(calc(45deg - var(--a)));
+  animation: ms-pop 240ms cubic-bezier(0.2, 0.9, 0.25, 1.4) calc(900ms + var(--i) * 30ms) both;
+}
+
+@keyframes ms-pop {
+  from {
+    transform: rotate(var(--a)) translateY(-70px) rotate(calc(45deg - var(--a))) scale(0);
+  }
+  to {
+    transform: rotate(var(--a)) translateY(-88px) rotate(calc(45deg - var(--a))) scale(1);
+  }
+}
+
+.is-milestone .week-strip {
+  margin-top: 4px;
+}
+
+.cel-ms {
+  margin: 4px 0 0;
+  font: 800 20px/1.3 var(--round);
+  color: var(--ink);
+  animation: fade-up 280ms ease-out 680ms both;
+}
+
+/* Unit complete (5.3): the lesson's Arabic title writes itself in, then its row of parts fills. */
+.cel-unit .cel-stage {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+}
+
+.unit-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 30px;
+  max-width: 100%;
+  margin-bottom: 14px;
+}
+
+.unit-ar-wrap {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  padding: 0 10px;
+}
+
+.unit-ar-wrap .done-underline {
+  bottom: -14px;
+}
+
+.unit-ar {
+  display: block;
+  font: 700 56px/1.45 var(--ar);
+  color: var(--ink);
+  text-wrap: balance;
+  animation: write-in 900ms cubic-bezier(0.45, 0.05, 0.35, 1) 100ms both;
+}
+
+.unit-row {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+}
+
+.unit-row li {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid var(--green);
+  background: var(--green);
+  box-shadow: 0 4px 0 var(--green-lip);
+  animation: node-done 420ms cubic-bezier(0.2, 0.9, 0.25, 1.3) calc(1000ms + var(--i) * 80ms) both;
+}
+
+.unit-row li + li {
+  margin-left: 14px;
+}
+
+.unit-row li + li::before {
+  content: '';
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  width: 14px;
+  height: 4px;
+  margin-top: -2px;
+  background: var(--green);
+  transform-origin: left;
+  animation: connector 200ms ease-out calc(1000ms + var(--i) * 80ms) both;
+}
+
+.unit-row li svg {
+  width: 22px;
+  height: 22px;
+}
+
+.unit-row li svg path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+  animation: check-draw 300ms ease-out calc(1250ms + var(--i) * 80ms) both;
+}
+
+.cel-unit .cel-h {
+  animation: fade-up 280ms ease-out 1000ms both;
+}
+
+.cel-unit .cel-p {
+  animation: fade-up 280ms ease-out 1080ms both;
+}
+
+.cel-unit .cel-actions {
+  animation: fade-up 280ms ease-out 1160ms both;
+}
+
+/* All 28 letters (5.7): the alphabet set round the seal, right to left across the top. */
+.has-wreath .cel-stage {
+  width: 340px;
+  height: 340px;
+}
+
+.wreath {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  z-index: 3;
+  width: 0;
+  height: 0;
+}
+
+.wreath b {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  display: grid;
+  place-items: center;
+  font: 700 22px/1 var(--ar);
+  color: var(--ink);
+  transform: rotate(var(--a)) translateY(-136px) rotate(calc(-1 * var(--a)));
+  animation: wreath-in 260ms cubic-bezier(0.2, 0.9, 0.25, 1.3) calc(560ms + var(--i) * 40ms) both;
+}
+
+@keyframes wreath-in {
+  from {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(-120px) rotate(calc(-1 * var(--a))) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(var(--a)) translateY(-136px) rotate(calc(-1 * var(--a)));
+  }
+}
+
+@media (max-width: 760px) {
+  .perfect-mark {
+    right: -30px;
+    top: -26px;
+    width: 80px;
+    height: 60px;
+  }
+  .perfect-mark b {
+    font-size: 22px;
+  }
+  .cel-streak.is-milestone .cel-stage {
+    width: 260px;
+    height: 250px;
+  }
+  .is-milestone .cel-drop {
+    left: 82px;
+    top: 36px;
+    width: 96px;
+    height: 96px;
+  }
+  .is-milestone .cel-streak-n {
+    top: 172px;
+    height: 60px;
+    font-size: 52px;
+    line-height: 60px;
+  }
+  .is-milestone .cel-splat,
+  .is-milestone .cel-dots,
+  .is-milestone .cel-rays,
+  .ms-ring {
+    left: 130px;
+    top: 84px;
+  }
+  .ms-ring i {
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    transform: rotate(var(--a)) translateY(-70px) rotate(calc(45deg - var(--a)));
+    animation-name: ms-pop-narrow;
+  }
+  .cel-ms {
+    font-size: 18px;
+  }
+  .unit-ar {
+    font-size: 38px;
+  }
+  .unit-row li {
+    width: 24px;
+    height: 24px;
+  }
+  .unit-row li + li {
+    margin-left: 6px;
+  }
+  .unit-row li + li::before {
+    width: 6px;
+    height: 3px;
+    margin-top: -1.5px;
+  }
+  .unit-row li svg {
+    width: 14px;
+    height: 14px;
+  }
+  .has-wreath .cel-stage {
+    width: 300px;
+    height: 300px;
+  }
+  .wreath b {
+    font-size: 18px;
+    transform: rotate(var(--a)) translateY(-118px) rotate(calc(-1 * var(--a)));
+    animation-name: wreath-in-narrow;
+  }
+}
+
+@keyframes ms-pop-narrow {
+  from {
+    transform: rotate(var(--a)) translateY(-56px) rotate(calc(45deg - var(--a))) scale(0);
+  }
+  to {
+    transform: rotate(var(--a)) translateY(-70px) rotate(calc(45deg - var(--a))) scale(1);
+  }
+}
+
+@keyframes wreath-in-narrow {
+  from {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(-102px) rotate(calc(-1 * var(--a))) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(var(--a)) translateY(-118px) rotate(calc(-1 * var(--a)));
+  }
+}

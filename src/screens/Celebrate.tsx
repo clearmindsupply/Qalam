@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { reducedMotion } from '../core/motion';
-import { BADGE_IDS, ctxNow, findBadge, lookOf, tierNumber, unlockText } from '../course/badges';
+import { findLesson, partsOf, unitLabelOf } from '../course';
+import { ALPHABET_28, BADGE_IDS, ctxNow, findBadge, lessonComplete, lookOf, tierNumber, unlockText } from '../course/badges';
 import { drainCelebrations, type Celebration } from '../course/celebrations';
+import { loadProgress } from '../course/progress';
 import { loadStats, prevDay, REST_MAX, streakOf, totalXp, xpForLevel } from '../course/stats';
 import { dayKey } from '../course/today';
 import { Mixed } from '../exercises/ui';
@@ -157,6 +159,10 @@ interface PageProps {
   stage: ReactNode;
   title: ReactNode;
   text: ReactNode;
+  /** Between the stage and the heading (the streak milestone's week strip) */
+  before?: ReactNode;
+  /** Between the heading and the paragraph (the milestone line) */
+  lead?: ReactNode;
   extra?: ReactNode;
   actions: { label: string; run: () => void; primary?: boolean }[];
   className?: string;
@@ -164,7 +170,7 @@ interface PageProps {
 }
 
 /** The overlay page: stage, heading, paragraph, buttons; dialog behaviour. */
-function Page({ stage, title, text, extra, actions, className = '', stageRef }: PageProps) {
+function Page({ stage, title, text, before, lead, extra, actions, className = '', stageRef }: PageProps) {
   const h = useRef<HTMLHeadingElement>(null);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -190,9 +196,11 @@ function Page({ stage, title, text, extra, actions, className = '', stageRef }: 
         <div className="cel-stage" ref={stageRef}>
           {stage}
         </div>
+        {before}
         <h2 className="cel-h" id="cel-h" tabIndex={-1} ref={h}>
           {title}
         </h2>
+        {lead}
         <p className="cel-p">{text}</p>
         {extra}
         <div className="cel-actions">
@@ -207,23 +215,26 @@ function Page({ stage, title, text, extra, actions, className = '', stageRef }: 
   );
 }
 
-/** Emitters 30px inside the stage's left and right edges, at half height. */
-const stageOrigins = (el: HTMLElement | null): Origin[] => {
+/** Emitters 30px inside the stage's left and right edges, at half height (or `at` of it). */
+const stageOrigins = (el: HTMLElement | null, at = 0.5): Origin[] => {
   const r = el?.getBoundingClientRect();
   if (!r) return [];
-  const y = r.top + r.height / 2;
+  const y = r.top + r.height * at;
   return [
     { x: r.left + 30, y, from: -85, to: -30 },
     { x: r.right - 30, y, from: -150, to: -95 },
   ];
 };
 
-function useConfetti(on: boolean, delay: number, stage: React.RefObject<HTMLDivElement>) {
+function useConfetti(on: boolean, delay: number, stage: React.RefObject<HTMLDivElement>, at = 0.5) {
   useEffect(() => {
     if (!on) return;
-    return confettiLater(delay, () => stageOrigins(stage.current));
-  }, [on, delay, stage]);
+    return confettiLater(delay, () => stageOrigins(stage.current, at));
+  }, [on, delay, stage, at]);
 }
+
+/** A custom property for an inline style. */
+const vars = (v: Record<string, string | number>) => v as CSSProperties;
 
 // ---------- the overlays ----------
 
@@ -231,6 +242,7 @@ function Overlay({ c, more }: { c: Celebration; more: number }) {
   if (c.kind === 'badge') return <BadgeOverlay id={c.id} tier={c.tier} more={more} />;
   if (c.kind === 'level') return <LevelOverlay from={c.from} to={c.to} />;
   if (c.kind === 'streak') return <StreakOverlay />;
+  if (c.id.startsWith('unit:')) return <UnitOverlay lessonId={c.id.slice(5)} />;
   return <MomentOverlay id={c.id} />;
 }
 
@@ -240,7 +252,10 @@ function BadgeOverlay({ id, tier, more }: { id: string; tier: number; more: numb
   const def = findBadge(id);
   const stage = useRef<HTMLDivElement>(null);
   const look = def ? lookOf(def, tier) : 'ink';
-  useConfetti(look === 'illuminated', 480, stage);
+  // Illuminated looks, and the saffron module badges (addendum 5.4), get rays and confetti.
+  const rays = look === 'illuminated' || (id.startsWith('module-') && look === 'saffron');
+  const wreath = id === 'letters-all';
+  useConfetti(rays, 480, stage);
   if (!def) return null;
   const value = Math.max(def.tiers[tier - 1] ?? 0, def.value(ctxNow()));
   const [splat, dots] = SPLAT[look];
@@ -250,16 +265,17 @@ function BadgeOverlay({ id, tier, more }: { id: string; tier: number; more: numb
   const tiered = def.tiers.length > 1;
   return (
     <Page
-      className={`cel-badge look-${look}`}
+      className={`cel-badge look-${look} ${wreath ? 'has-wreath' : ''}`}
       stageRef={stage}
       stage={
         <>
-          {look === 'illuminated' && <span className="cel-rays" aria-hidden="true" />}
+          {rays && <span className="cel-rays" aria-hidden="true" />}
           <Splat splat={splat} dots={dots} />
           <span className="cel-seal">
             <Seal look={look} glyph={def.glyph} num={tierNumber(def, tier)} size={200} />
             <span className="cel-shine" aria-hidden="true" />
           </span>
+          {wreath && <Wreath />}
         </>
       }
       title={<Mixed text={def.name} />}
@@ -347,11 +363,28 @@ export function WeekStrip({ week }: { week: ReturnType<typeof weekOf>['week'] })
   );
 }
 
+/** Streak milestones (addendum 5.2): 3, 7, 14, 30, 100 and 365 days, then every 365. */
+export const STREAK_MILESTONES = [3, 7, 14, 30, 100, 365];
+export const isStreakMilestone = (n: number) => STREAK_MILESTONES.includes(n) || (n > 365 && n % 365 === 0);
+export function milestoneLine(n: number): string {
+  const lines: Record<number, string> = {
+    3: 'Three days of writing in a row.',
+    7: 'A full week of writing.',
+    14: 'Two full weeks of writing.',
+    30: 'A full month of writing.',
+    100: 'A hundred days of writing.',
+    365: 'A full year of writing.',
+  };
+  return lines[n] ?? `${n / 365} full years of writing.`;
+}
+
 function StreakOverlay() {
   const stage = useRef<HTMLDivElement>(null);
   const { week, streak } = weekOf();
   const n = streak.current;
-  useConfetti(STREAK_TIERS.includes(n), 900, stage);
+  const milestone = isStreakMilestone(n);
+  // Confetti on every milestone from the stamp (900 ms), from 40 percent of the stage's height.
+  useConfetti(milestone || STREAK_TIERS.includes(n), 900, stage, milestone ? 0.4 : 0.5);
   const rest = streak.earnedRestToday
     ? ' You earned a rest day. It keeps your streak if you miss a day.'
     : streak.held > 0
@@ -359,27 +392,112 @@ function StreakOverlay() {
       : '';
   return (
     <Page
-      className="cel-streak"
+      className={`cel-streak ${milestone ? 'is-milestone' : ''}`}
       stageRef={stage}
       stage={
         <>
+          {milestone && n >= 100 && <span className="cel-rays" aria-hidden="true" />}
+          {milestone && (
+            <>
+              <span className="ms-ring" aria-hidden="true">
+                {Array.from({ length: 16 }, (_, i) => (
+                  <i key={i} style={vars({ '--a': `${i * 22.5}deg`, '--i': i })} />
+                ))}
+              </span>
+              <Splat splat="var(--saffron)" dots="var(--ink)" />
+            </>
+          )}
           <svg className="cel-drop" viewBox="0 0 24 24" aria-hidden="true">
             <defs>
               <clipPath id="drop-fill">
                 <rect className="drop-fill-rect" x="0" y="0" width="24" height="24" />
               </clipPath>
             </defs>
+            {milestone && <path d={DROP_PATH} fill="#fff" />}
             <path d={DROP_PATH} fill="var(--saffron)" clipPath="url(#drop-fill)" />
-            <path d={DROP_PATH} fill="none" stroke="var(--ink)" strokeWidth="1.6" strokeLinejoin="round" />
+            <path d={DROP_PATH} fill="none" stroke="var(--ink)" strokeWidth={milestone ? 1.5 : 1.6} strokeLinejoin="round" />
           </svg>
           <span className="cel-streak-n">
             <Odometer from={Math.max(0, n - 1)} to={n} />
           </span>
         </>
       }
+      before={milestone ? <WeekStrip week={week} /> : undefined}
       title={`${n} day streak`}
+      lead={milestone ? <p className="cel-ms">{milestoneLine(n)}</p> : undefined}
       text={`Come back tomorrow to make it ${n + 1}.${rest}`}
-      extra={<WeekStrip week={week} />}
+      extra={milestone ? undefined : <WeekStrip week={week} />}
+      actions={[{ label: 'Continue', run: () => advance(), primary: true }]}
+    />
+  );
+}
+
+/** The 28 letters round the all-letters seal (addendum 5.7), right to left across the top. */
+function Wreath() {
+  return (
+    <span className="wreath" lang="ar" aria-hidden="true">
+      {ALPHABET_28.map((ch, i) => (
+        <b key={ch} style={vars({ '--a': `${(-i * 360) / 28}deg`, '--i': i })}>
+          {ch}
+        </b>
+      ))}
+    </span>
+  );
+}
+
+const CHECK_PATH = 'M20 6 9 17l-5-5';
+
+/**
+ * Unit complete (addendum 5.3): the lesson's Arabic title writes itself in, underlined in saffron,
+ * then its row of parts fills, one node after another. Confetti from the row's two ends.
+ */
+function UnitOverlay({ lessonId }: { lessonId: string }) {
+  const row = useRef<HTMLOListElement>(null);
+  const found = findLesson(lessonId);
+  const parts = found ? partsOf(found.lesson) : [];
+  useEffect(() => {
+    if (!parts.length) return;
+    return confettiLater(1000 + parts.length * 80 + 200, () => {
+      const r = row.current?.getBoundingClientRect();
+      if (!r) return [];
+      const y = r.top + r.height / 2;
+      return [
+        { x: r.left, y, from: -100, to: -40 },
+        { x: r.right, y, from: -140, to: -80 },
+      ];
+    });
+  }, [parts.length]);
+  if (!found) return <MomentOverlay id={lessonId} />;
+  const { lesson, module } = found;
+  const label = unitLabelOf(module).toLowerCase();
+  const progress = loadProgress();
+  const k = module.lessons.filter((l) => lessonComplete(progress, l)).length;
+  return (
+    <Page
+      className="cel-unit"
+      stage={
+        <span className="unit-stage">
+          <span className="unit-ar-wrap">
+            <span className="unit-ar" lang="ar" dir="rtl" aria-hidden="true">
+              {lesson.titleAr}
+            </span>
+            <svg className="done-underline" viewBox="0 0 320 22" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M312 12C230 4 120 20 8 9" />
+            </svg>
+          </span>
+          <ol className="unit-row" ref={row} aria-hidden="true">
+            {parts.map((p, i) => (
+              <li key={p.id} style={vars({ '--i': i })}>
+                <svg viewBox="0 0 24 24">
+                  <path d={CHECK_PATH} fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </li>
+            ))}
+          </ol>
+        </span>
+      }
+      title={`${lesson.title} complete`}
+      text={`You finished every part of this ${label}. ${k} of ${module.lessons.length} ${label}s done in ${module.title}.`}
       actions={[{ label: 'Continue', run: () => advance(), primary: true }]}
     />
   );

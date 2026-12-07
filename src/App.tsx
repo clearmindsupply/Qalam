@@ -146,6 +146,7 @@ function Screen() {
           set={partSet(found.lesson, part)}
           onExit={() => go(`course/${lessonId}`)}
           exitLabel="Back to lesson"
+          part
           onAnswer={granted}
           onResult={answered}
           onFinish={(firstTry, total) => {

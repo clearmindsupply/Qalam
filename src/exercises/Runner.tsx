@@ -67,12 +67,14 @@ export interface RunnerProps {
   next?: { label: string; go: () => void };
   /** Course parts and Today offer Keep writing when they are finished */
   keep?: () => void;
+  /** A course part: a perfect one gets the teacher's mark (addendum 5.6) */
+  part?: boolean;
 }
 
 /** Today's XP so far. */
 const dayXp = () => loadStats().days[dayKey()]?.xp ?? 0;
 
-export function Runner({ set, onExit, onAnswer, onResult, onFinish, exitLabel = 'Back to start', next, keep }: RunnerProps) {
+export function Runner({ set, onExit, onAnswer, onResult, onFinish, exitLabel = 'Back to start', next, keep, part }: RunnerProps) {
   const [run, setRun] = useState(() => startRun(set.exercises));
   /** When this run started, the XP it has earned, today's XP when it started, and when it finished. */
   const [session, setSession] = useState(() => ({ start: Date.now(), xp: 0, dayStart: dayXp(), end: 0 }));
@@ -167,6 +169,7 @@ export function Runner({ set, onExit, onAnswer, onResult, onFinish, exitLabel = 
         <CompleteScreen
           title={`${set.title} complete`}
           perfect={graded > 0 && firstTry === graded}
+          mark={part}
           tiles={[
             { kind: 'xp', label: 'XP earned', value: session.xp, format: (n) => `+${n}` },
             ...(graded > 0
