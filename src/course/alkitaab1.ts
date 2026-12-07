@@ -67,7 +67,7 @@ const uniBig = S('The university is big.', 'الجامعة', 'كبيرة');
 const whoAreYouM = S('Who are you? (to a man)', 'من|who', 'أنت');
 const yesStudentF = S("Yes, I'm a student. (a woman speaking)", 'نعم', 'أنا', 'طالبة');
 const whatStudyF = S('What do you study? (to a woman)', 'ماذا', 'تدرسين');
-const studyHistory = S('I study history.', 'أدرس', 'التاريخ');
+const studyArabic = S('I study Arabic.', 'أدرس', 'العربية');
 const studyAmericanHistory = S('I study American history at the university.', 'أدرس', 'التاريخ', 'الأمريكي', 'في', 'الجامعة');
 const classmateMoroccan = S('My classmate (a woman) is Moroccan.', 'زميلتي', 'مغربية');
 const heMoroccan = S('He is Moroccan.', 'هو', 'مغربي');
@@ -144,6 +144,9 @@ const desertFifty = S('The temperature in the desert is fifty.', 'درجة ال�
 const likeSnow = S('I like snow.', 'أحب', 'الثلج');
 const noRain = S("I don't like rain.", 'لا', 'أحب', 'المطر');
 const somethingCold = S('Will you drink something cold? (to a man)', 'تشرب', 'شيئا', 'باردا');
+const winterEleven = S('The temperature in winter is eleven.', 'درجة الحرارة', 'في', 'الشتاء', 'إحدى عشرة');
+const autumnFifteen = S('The temperature in autumn is fifteen.', 'درجة الحرارة', 'في', 'الخريف', 'خمس عشرة');
+const todayTwentyFive = S('The temperature today is twenty-five.', 'درجة الحرارة', 'اليوم', 'خمس وعشرون');
 
 const ch1: CourseLesson = {
   id: 'ak1-c1',
@@ -226,7 +229,7 @@ const ch1: CourseLesson = {
         S("I'm from America.", 'أنا من أمريكا'),
       ]),
       respond({ voc: 'أَيْنَ تَسْكُن؟', en: 'Where do you live?' }, 'Answer: you live in Washington.', [liveWashington]),
-      respond({ voc: 'مَاذا تَدْرُسِين؟', en: 'What do you study? (to a woman)' }, 'Answer as Mona: you study history.', [studyHistory]),
+      respond({ voc: 'مَاذا تَدْرُسِين؟', en: 'What do you study? (to a woman)' }, 'Answer as Mona: you study Arabic.', [studyArabic]),
     ],
     together: [
       dictate(studentLiveWashington),
@@ -585,7 +588,7 @@ const ch5: CourseLesson = {
   number: 5,
   title: 'Hot summers, cold winters',
   titleAr: 'الدرس الخامس',
-  goal: 'Talk about the weather and the four seasons, point things out with هذا and هذه and ذلك and تلك, use the tens up to fifty, and say when with صيفا and شتاء.',
+  goal: 'Talk about the weather and the four seasons, point things out with هذا and هذه and ذلك and تلك, give temperatures from eleven to fifty, and say when with صيفا and شتاء.',
   dialogue: [
     line('Mona', 'الجَوُّ حارٌّ جِدًّا اليَوْم!', 'al-jawwu ḥārrun jiddan l-yawm!', "It's very hot today!"),
     line('Omar', 'نَعَم، دَرَجَةُ الحَرارَةِ أَرْبَعُون.', 'naʿam, darajatu l-ḥarārati arbaʿūn.', 'Yes, the temperature is forty.'),
@@ -626,16 +629,16 @@ const ch5: CourseLesson = {
     'شتاء',
     'الثلج',
     'المطر',
-    'الصحراء',
     'درجة الحرارة',
     'عشرون',
     'ثلاثون',
     'أربعون',
     'خمسون',
+    'خمس عشرة',
+    'خمس وعشرون',
     'هذه',
     'ذلك',
     'تلك',
-    'شيئا',
   ],
   parts: {
     written: [
@@ -645,6 +648,7 @@ const ch5: CourseLesson = {
       copy(beautifulCity),
       copy(thisCityBeautiful),
       copy(tempThirty),
+      copy(autumnFifteen),
       recall(noSummer),
       recall(beautifulHouse),
       recall(coldInWinter),
@@ -652,6 +656,7 @@ const ch5: CourseLesson = {
     drag: [
       match(['حار', 'بارد', 'الصيف', 'الشتاء', 'اليوم']),
       match(['عشرون', 'ثلاثون', 'أربعون', 'خمسون', 'سبعة'], 'Match the numbers.'),
+      match(['إحدى عشرة', 'خمس عشرة', 'خمس وعشرون', 'خمسون'], 'Match the temperatures.'),
       toArabic('The weather is cold today.', ['الجو', 'بارد', 'اليوم'], ['حار', 'الصيف']),
       toArabic('This is a beautiful city.', ['هذه', 'مدينة', 'جميلة'], ['هذا', 'جميل']),
       toArabic('That university is big.', ['تلك', 'الجامعة', 'كبيرة'], ['ذلك', 'كبير']),
@@ -666,6 +671,7 @@ const ch5: CourseLesson = {
       dictate(thatHouseOld),
       dictate(autumnMild),
       dictate(desertFifty),
+      dictate(winterEleven),
       respond({ voc: 'كَيْفَ الجَوُّ اليَوْم؟', en: 'How is the weather today?' }, 'Answer: it is cold today.', [
         coldToday,
         S('The weather is cold.', 'الجو', 'بارد'),
@@ -679,6 +685,10 @@ const ch5: CourseLesson = {
       toArabic('I drink tea.', ['أشرب', 'الشاي'], ['آكل', 'القهوة']),
       respond({ voc: 'ما دَرَجَةُ الحَرارَة؟', en: 'What is the temperature?' }, 'Answer: thirty.', [tempThirty, S('Thirty.', 'ثلاثون')]),
       dictate(springTwenty),
+      respond({ voc: 'ما دَرَجَةُ الحَرارَةِ اليَوْم؟', en: 'What is the temperature today?' }, 'Answer: twenty-five.', [
+        todayTwentyFive,
+        S('Twenty-five.', 'خمس وعشرون'),
+      ]),
       recall(hotInSummer),
       recall(somethingCold),
       recall(thatUniBig),
