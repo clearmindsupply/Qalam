@@ -3,6 +3,7 @@ import type { ChooseExercise, Exercise, ExerciseSet, WriteExercise } from '../ex
 import { MODULES, partsOf } from '.';
 import { loadProgress, type Progress } from './progress';
 import type { CourseLesson } from './types';
+import { isWordsPartId } from './words';
 
 /**
  * Practice drills: one kind of exercise at a time, drawn from the course. Writing drills
@@ -109,11 +110,22 @@ function exercisesIn(scope: DrillScope, progress?: Progress): Exercise[] {
   return scopeLessons(scope, progress).flatMap((l) => Object.values(l.parts).flat());
 }
 
-/** Every distinct thing these lessons ask to be written, once each. */
+/**
+ * Every distinct thing these lessons ask to be written, once each. A New words word is copied
+ * before it is recalled, and only its recall lists the other words its English also names, so
+ * those answers are kept with the first item (R-44 F3).
+ */
 export function writablesOf(lessons: CourseLesson[]): WriteExercise[] {
   const seen = new Map<string, WriteExercise>();
   for (const l of lessons)
-    for (const ex of Object.values(l.parts).flat()) if (ex.kind === 'write' && ex.en && !seen.has(ex.text)) seen.set(ex.text, ex);
+    for (const [part, exercises] of Object.entries(l.parts))
+      for (const ex of exercises) {
+        if (ex.kind !== 'write' || !ex.en) continue;
+        const kept = seen.get(ex.text);
+        if (!kept) seen.set(ex.text, ex);
+        else if (isWordsPartId(part) && ex.mode === 'recall' && ex.answers?.length && !kept.answers?.length)
+          seen.set(ex.text, { ...kept, answers: ex.answers });
+      }
   return [...seen.values()];
 }
 
@@ -123,7 +135,8 @@ const isLetter = (text: string) => [...text].length === 1;
 
 /** A writing item of the course, asked in another mode: traced, copied, written from memory, or from dictation. */
 export function asMode(ex: WriteExercise, id: 'trace' | 'copy' | 'recall' | 'dictation'): WriteExercise {
-  const base = { kind: 'write' as const, text: ex.text, say: ex.say, en: ex.en };
+  // Other right answers stay with the item: a recall cue in English can name more than one word (R-44 F3).
+  const base = { kind: 'write' as const, text: ex.text, say: ex.say, en: ex.en, ...(ex.answers?.length ? { answers: ex.answers } : {}) };
   const what = isLetter(ex.text) ? ex.en : `“${ex.en}”`;
   // No second full stop after a meaning that already ends in one.
   const end = /[.?!]$/.test(ex.en ?? '') ? '' : '.';

@@ -24,7 +24,7 @@ import { entry, VOCAB, written } from './vocab';
 /** Rulings R-08 and R-33: a New words part holds at most this many words. */
 export const WORDS_PER_PART = 6;
 
-export const WORDS_NOTE = 'Meet each new word and copy it, pick the right meaning, word, or sound, then write each word from memory.';
+export const WORDS_NOTE = 'Meet each new word and copy it. Then check what it means. Last, write each word from memory.';
 
 const VARIANTS: ChooseVariant[] = ['meaning', 'arabic', 'heard'];
 
@@ -139,20 +139,46 @@ export function lessonWords(lesson: CourseLesson, module: ModuleShape): string[]
   });
 }
 
-/** Split in order into the fewest groups of at most `size`, as even as possible (9 words: 5 and 4). */
-export function groupWords(words: string[], size = WORDS_PER_PART): string[][] {
+/** Group sizes for n groups of `count` words, as even as possible, larger first (9 in 2: 5 and 4). */
+function evenSizes(count: number, n: number): number[] {
+  const base = Math.floor(count / n);
+  return Array.from({ length: n }, (_, i) => base + (i < count % n ? 1 : 0));
+}
+
+/** Fill groups of these sizes in order. A word whose meaning is already in its group moves to the next group, first. */
+function fill(words: string[], sizes: number[], meaning?: (k: string) => string): { groups: string[][]; left: string[] } {
+  const groups: string[][] = [];
+  let pending = [...words];
+  for (const len of sizes) {
+    const group: string[] = [];
+    const moved: string[] = [];
+    while (group.length < len && pending.length) {
+      const k = pending.shift()!;
+      if (meaning && group.some((x) => meaning(x) === meaning(k))) moved.push(k);
+      else group.push(k);
+    }
+    pending = [...moved, ...pending];
+    groups.push(group);
+  }
+  return { groups, left: pending };
+}
+
+/**
+ * Split in order into the fewest groups of at most `size`, as even as possible (9 words: 5 and 4).
+ * With `meaning`, two words with the same meaning never share a group (R-44 F1): the later one
+ * moves to the next group, which takes it first, and the group it left takes the next word in its
+ * place. A word that has to move out of the last group makes one group more: the words are split
+ * evenly into one more group if that keeps every pair apart, else the words that moved get a group
+ * of their own.
+ */
+export function groupWords(words: string[], size = WORDS_PER_PART, meaning?: (k: string) => string): string[][] {
   if (!words.length) return [];
   const n = Math.ceil(words.length / size);
-  const base = Math.floor(words.length / n);
-  const extra = words.length % n;
-  const groups: string[][] = [];
-  let at = 0;
-  for (let i = 0; i < n; i++) {
-    const len = base + (i < extra ? 1 : 0);
-    groups.push(words.slice(at, at + len));
-    at += len;
-  }
-  return groups;
+  const plain = fill(words, evenSizes(words.length, n), meaning);
+  if (!plain.left.length) return plain.groups;
+  const more = fill(words, evenSizes(words.length, n + 1), meaning);
+  if (!more.left.length) return more.groups;
+  return [...plain.groups, ...groupWords(plain.left, size, meaning)];
 }
 
 // ---------- example sentences ----------
@@ -390,7 +416,8 @@ export function recallOf(key: string, taught: Set<string> | null = null): WriteE
 
 /** The New words parts of one lesson. `module` is the module the lesson belongs to. */
 export function wordsParts(lesson: CourseLesson, module: CourseModule): WordsPart[] {
-  const groups = groupWords(lessonWords(lesson, module));
+  // Two words with the same English never share a part, so a recall cue names one word (R-44 F1).
+  const groups = groupWords(lessonWords(lesson, module), WORDS_PER_PART, (k) => entry(k).en);
   // An example sentence is shown on the card, so in a letters module it must be readable too (R-30).
   const taught = taughtLetters(lesson, module);
   const sentences = sentencesOf(lesson).filter((s) => readable(s.ar, taught));

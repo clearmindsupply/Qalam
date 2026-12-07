@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { MODULES } from '.';
+import { gradedCount } from '../exercises/run';
+import { findLesson, MODULES } from '.';
 import { defaultScope, DRILLS, drillPool, drillSet, isScope, scopeLessons, studiedLessons } from './drills';
 import { PROGRESS_KEY } from './progress';
+import type { WriteExercise } from '../exercises/types';
 
 describe('practice drills', () => {
   it('every drill has material in the whole course and in each module that teaches it', () => {
@@ -19,6 +21,37 @@ describe('practice drills', () => {
     expect(new Set(texts).size).toBe(texts.length);
     expect(texts).toContain('ب');
     expect(texts).toContain('أنا طالب مصري');
+  });
+
+  it('Recall accepts either word an English cue names: the drill item keeps the answers its New words recall lists (R-44 F3)', () => {
+    const recall = drillPool('recall', 'all').filter((ex): ex is WriteExercise => ex.kind === 'write');
+    const accepted = (text: string) => {
+      const ex = recall.find((x) => x.text === text)!;
+      expect(ex.prompt).toBe('Write in Arabic: “breakfast”');
+      return [ex.text, ...(ex.answers ?? []).map((a) => a.text)].sort();
+    };
+    expect(accepted('فطور')).toEqual(['الفطور', 'فطور']);
+    expect(accepted('الفطور')).toEqual(['الفطور', 'فطور']);
+    // Every New words recall's other answers reach the drill item for its word, in every writing drill.
+    const listed = new Map<string, string[]>();
+    for (const m of MODULES)
+      for (const l of m.lessons)
+        for (const [part, exs] of Object.entries(l.parts))
+          for (const ex of exs)
+            if (part.startsWith('words-') && ex.kind === 'write' && ex.mode === 'recall' && ex.answers?.length && !listed.has(ex.text))
+              listed.set(
+                ex.text,
+                ex.answers.map((a) => a.text),
+              );
+    expect(listed.size).toBeGreaterThan(10);
+    for (const id of ['trace', 'copy', 'recall', 'dictation'] as const) {
+      const pool = drillPool(id, 'all').filter((ex): ex is WriteExercise => ex.kind === 'write');
+      for (const [text, answers] of listed)
+        expect(
+          pool.find((x) => x.text === text)?.answers?.map((a) => a.text),
+          `${id} ${text}`,
+        ).toEqual(answers);
+    }
   });
 
   it('dictation plays the vowelled form and hides the text', () => {
@@ -67,7 +100,9 @@ describe('practice scopes', () => {
   });
 
   it('reads saved progress when none is given', () => {
-    localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+    // A stored New words record must carry the part's current total, or it is dropped on load (R-44 F6).
+    const total = gradedCount(findLesson('ak1-c3')!.lesson.parts['words-1']);
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify({ ...progress, 'ak1-c3': { 'words-1': { ...done, total } } }));
     expect(scopeLessons('studied').map((l) => l.id)).toEqual(['m1-l2', 'ak1-c3']);
     localStorage.clear();
     expect(scopeLessons('studied')).toEqual([]);

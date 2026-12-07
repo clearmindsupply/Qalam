@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { getClaude, updateClaude } from '../ai/claude';
+import { gradedCount } from '../exercises/run';
+import { findLesson } from '../course';
 import { loadProgress, recordPart, resetProgress } from '../course/progress';
 import { drillPool } from '../course/drills';
 import { itemKey, loadReview, resetReview, saveReview } from '../course/review';
@@ -19,6 +21,9 @@ import {
 import { DEFAULT_SETTINGS, getSettings, updateSettings } from './settings';
 
 const KEY = 'sk-ant-api03-secret-test-key';
+/** New words records must carry the part's current total, or loading drops them (R-44 F6). */
+const M1_WORDS = gradedCount(findLesson('m1-l1')!.lesson.parts['words-1']);
+const AK1_WORDS = gradedCount(findLesson('ak1-c1')!.lesson.parts['words-2']);
 /** A review key the course has. */
 const CHOOSE = itemKey(drillPool('words', 'all')[0]);
 
@@ -33,7 +38,7 @@ describe('progress backup', () => {
   });
 
   it('holds progress, the review queue, and settings, but never the Claude key', () => {
-    recordPart('m1-l1', 'words-1', 9, 12, new Date('2026-12-01T10:00:00Z'));
+    recordPart('m1-l1', 'words-1', 9, M1_WORDS, new Date('2026-12-01T10:00:00Z'));
     recordPart('m1-l1', 'written', 4, 6, new Date('2026-12-01T10:05:00Z'));
     saveReview({ [CHOOSE]: { step: 2, due: 5, misses: 1 } });
     updateSettings({ nibSize: 12, penStyle: 'qalam' });
@@ -44,7 +49,7 @@ describe('progress backup', () => {
     expect(b.format).toBe('qalam-progress');
     expect(b.version).toBe(BACKUP_VERSION);
     expect(b.saved).toBe('2026-12-06T12:00:00.000Z');
-    expect(b.progress['m1-l1']?.['words-1']).toEqual({ best: 9, total: 12, at: '2026-12-01T10:00:00.000Z' });
+    expect(b.progress['m1-l1']?.['words-1']).toEqual({ best: 9, total: M1_WORDS, at: '2026-12-01T10:00:00.000Z' });
     expect(b.review).toEqual({ [CHOOSE]: { step: 2, due: 5, misses: 1 } });
     expect(b.settings.nibSize).toBe(12);
     expect(b.claude).toEqual({ model: 'claude-opus-5-5', effort: 'high', workspaceId: 'wrkspc_1' });
@@ -52,7 +57,7 @@ describe('progress backup', () => {
   });
 
   it('round-trips: save, clear, load gives back the same progress, review, and settings', () => {
-    recordPart('ak1-c1', 'words-2', 7, 10);
+    recordPart('ak1-c1', 'words-2', 7, AK1_WORDS);
     saveReview({ 'build|بيت': { step: 1, due: 0, misses: 3 } });
     updateSettings({ passScore: 75, sounds: false });
     const text = serializeBackup(makeBackup());

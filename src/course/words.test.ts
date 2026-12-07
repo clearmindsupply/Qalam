@@ -60,6 +60,20 @@ describe('grouping words into New words parts (R-08, R-33)', () => {
       expect(Math.max(...g.map((x) => x.length)), `${n}`).toBeLessThanOrEqual(WORDS_PER_PART);
     }
   });
+
+  it('never puts two words with the same meaning in one group: the later one moves to the next group (R-44 F1)', () => {
+    const meaning = (k: string) => k.replace(/'$/, '');
+    // b' shares b's meaning: it moves to the second group, which takes it first, and e moves up.
+    expect(groupWords(['a', 'b', "b'", 'c', 'd', 'e', 'f', 'g'], 4, meaning)).toEqual([
+      ['a', 'b', 'c', 'd'],
+      ["b'", 'e', 'f', 'g'],
+    ]);
+    // In the last group there is no next one, so the words split into one group more.
+    expect(groupWords(['a', 'b', 'c', "c'"], 4, meaning)).toEqual([['a', 'b', 'c'], ["c'"]]);
+    expect(groupWords([...w(18), 'x', "x'", ...w(4).map((k) => `${k}z`)], 6, meaning).map((g) => g.length)).toEqual([5, 5, 5, 5, 4]);
+    // Without clashes it is the plain split.
+    for (let n = 1; n <= 40; n++) expect(groupWords(w(n), 6, meaning), `${n}`).toEqual(groupWords(w(n)));
+  });
 });
 
 describe('New words parts in every lesson (AC-2)', () => {
@@ -79,20 +93,44 @@ describe('New words parts in every lesson (AC-2)', () => {
         ).toEqual(ids.map((_, i) => `words-${i + 1}`));
         const parts = wordsParts(l, m);
         expect(parts.map((p) => p.id)).toEqual(ids.map((p) => p.id));
+        // In lesson order, except that a word sharing its English with one before it in the same
+        // part moves to the next part (R-44 F1).
         expect(
           parts.flatMap((p) => p.words),
           l.id,
-        ).toEqual(lessonWords(l, m));
+        ).toEqual(groupWords(lessonWords(l, m), WORDS_PER_PART, (k) => entry(k).en).flat());
+        expect(parts.flatMap((p) => p.words).sort(), l.id).toEqual([...lessonWords(l, m)].sort());
         for (const p of parts) expect(p.words.length, `${l.id} ${p.id}`).toBeLessThanOrEqual(WORDS_PER_PART);
         // The assembled lesson carries exactly what the generator builds.
         for (const p of parts) expect(l.parts[p.id], `${l.id} ${p.id}`).toEqual(p.exercises);
       }
   });
 
+  it('no New words part holds two words with the same English, so each recall cue names one word (R-44 F1)', () => {
+    let parts = 0;
+    for (const m of MODULES)
+      for (const l of m.lessons)
+        for (const p of wordsParts(l, m)) {
+          parts++;
+          const glosses = p.words.map((k) => entry(k).en);
+          expect(new Set(glosses).size, `${l.id} ${p.id}: ${glosses.join(' / ')}`).toBe(glosses.length);
+          // No recall item accepts another word of its own part.
+          for (const ex of writes(p.exercises))
+            for (const a of ex.answers ?? []) expect(p.words.map(written), `${l.id} ${p.id} ${ex.text}`).not.toContain(a.text);
+        }
+    expect(parts).toBeGreaterThan(100);
+    // The case that raised it: أصبح and صار ("he became") were both in ak2-l9 New words 4.
+    const { lesson, module } = findLesson('ak2-l9')!;
+    const holding = (k: string) => wordsParts(lesson, module).findIndex((p) => p.words.includes(k));
+    expect(holding('صار')).toBe(holding('أصبح') + 1);
+  });
+
   it('labels: "New words" for a single part, else "New words 1", "New words 2", ... and at most 10 parts a lesson (R-39)', () => {
     // How many New words parts a lesson has comes from its word count, so the labels are derived per lesson.
     for (const l of ALL_LESSONS) {
-      const k = Math.ceil(lessonWords(l, moduleOf(l)).length / WORDS_PER_PART);
+      // The fewest parts the word count allows, one more where two words share an English meaning (R-44 F1).
+      const k = groupWords(lessonWords(l, moduleOf(l)), WORDS_PER_PART, (x) => entry(x).en).length;
+      expect(k, l.id).toBeLessThanOrEqual(Math.ceil(lessonWords(l, moduleOf(l)).length / WORDS_PER_PART) + 1);
       expect(wordsIdsOf(l).length, l.id).toBe(k);
       const words = k === 1 ? ['New words'] : Array.from({ length: k }, (_, i) => `New words ${i + 1}`);
       const rest = PARTS.filter((p) => l.parts[p.id]?.length).map((p) => p.label);

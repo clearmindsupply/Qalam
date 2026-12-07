@@ -53,6 +53,10 @@ export function itemKey(ex: Exercise): string {
 }
 
 export function loadReview(): ReviewState {
+  return mapStaleChecks(readReview());
+}
+
+function readReview(): ReviewState {
   try {
     const raw = localStorage.getItem(REVIEW_KEY);
     const v = raw ? (JSON.parse(raw) as unknown) : {};
@@ -60,6 +64,42 @@ export function loadReview(): ReviewState {
   } catch {
     return {};
   }
+}
+
+/**
+ * R-44 F6: a New words check is named `choose|<kind>|<word>`, and each word now has one check, so
+ * a check an earlier build asked (`choose|meaning|بيت` where the word is now checked as
+ * `choose|heard|بيت`) moves to the word's current check with its schedule. If the current check
+ * already has an entry, that one stays; of several old ones, the one due soonest moves. A key
+ * whose word has no check now is kept as stored (review skips it).
+ */
+export function mapStaleChecks(state: ReviewState): ReviewState {
+  let out: ReviewState | null = null;
+  const idx = exerciseIndex();
+  for (const [key, entry] of Object.entries(state)) {
+    const m = /^choose\|[^|]*\|(.*)$/.exec(key);
+    if (!m || idx.has(key)) continue;
+    const now = currentCheck(m[1]);
+    if (!now) continue;
+    out ??= { ...state };
+    delete out[key];
+    const there = out[now];
+    if (!there || (!(now in state) && entry.due < there.due)) out[now] = entry;
+  }
+  return out ?? state;
+}
+
+let checks: Map<string, string> | null = null;
+/** The key of a word's New words check in this build, by its vocabulary key (the first in course order). */
+function currentCheck(word: string): string | undefined {
+  if (!checks) {
+    checks = new Map();
+    for (const k of exerciseIndex().keys()) {
+      const m = /^choose\|[^|]*\|(.*)$/.exec(k);
+      if (m && !checks.has(m[1])) checks.set(m[1], k);
+    }
+  }
+  return checks.get(word);
 }
 
 export function saveReview(state: ReviewState) {

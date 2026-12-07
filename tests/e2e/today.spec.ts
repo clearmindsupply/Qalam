@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { findLesson, partsOf } from '../../src/course';
+import { gradedCount } from '../../src/exercises/run';
 import { drillPool } from '../../src/course/drills';
 import { itemKey } from '../../src/course/review';
 import { isPen, todaySet } from '../../src/course/today';
@@ -15,7 +16,11 @@ test.beforeEach(async ({ page }) => {
 
 type Progress = Record<string, Record<string, { best: number; total: number; at: string }>>;
 const AT = '2026-12-01T00:00:00.000Z';
-const whole = (id: string) => Object.fromEntries(partsOf(findLesson(id)!.lesson).map((p) => [p.id, { best: 1, total: 1, at: AT }]));
+/** Every part of a lesson done. A New words record carries the part's real total, or loading drops it (R-44 F6). */
+const whole = (id: string) => {
+  const lesson = findLesson(id)!.lesson;
+  return Object.fromEntries(partsOf(lesson).map((p) => [p.id, { best: 1, total: gradedCount(lesson.parts[p.id]) || 1, at: AT }]));
+};
 
 /** Open the app at a route with this progress and review queue saved, the way it would be after earlier sessions. */
 async function openWith(page: Page, route: string, progress: Progress, review: Record<string, unknown> = {}) {

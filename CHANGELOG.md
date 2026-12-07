@@ -34,6 +34,8 @@ Version 0.2.0: the full course on a path, New words in every lesson, and a Windo
 ### Changed
 
 - The home screen has one heading, the app name, and no longer scrolls sideways on a phone-width window: the header wraps.
+- Trace, Copy, Write from memory (recall), and Listen and write in Practice now include the New words words, so each draws from 1483 items across the course instead of 657. Where an English cue names two words, such as فطور and الفطور for "breakfast", the item lists both and either counts. Word quiz asks one check per word.
+- Two words with the same English, such as أصبح and صار ("he became"), are never in the same New words part, so a cue to write from memory names one word. Part Two lesson 9 now has five New words parts.
 - The path keeps each unit on one line, now up to 10 circles. The circles are larger for the pen, and in a narrow window the line scrolls sideways on its own instead of wrapping.
 - Test builds arrive by message with their files attached; the README says so and no longer says Al-Kitaab Part Two is unwritten.
 - The home screen has Course and Practice tabs and leads with the course. The sample sets are no longer on the home screen; Practice draws from the course instead.
@@ -43,7 +45,9 @@ Version 0.2.0: the full course on a path, New words in every lesson, and a Windo
 ### Fixed
 
 - The top guide line now leaves room for the hamza on أ, which was being cut off in the model.
-- A part's best first-try count can no longer be more than its number of items when the part gets shorter after an update.
+- A part's best first-try count starts over when an update changes how many items the part has, so it never shows a best earned on other content.
+- New words progress saved by test build 1, when a part held up to 8 words, no longer shows those parts as done, since they now hold other words: redo them. A word you missed keeps its review date, moved to the word's check in this build.
+- يقلق and تقلق now say whose action they are: "(he, it) worries (someone)" and "(she, it) worries (someone)".
 - A word or sentence said after a check no longer plays over the next item's own word when you move on quickly.
 
 ## [0.1.0] - 2026-11-23

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ALL_LESSONS, MODULES } from '../../src/course';
+import { gradedCount } from '../../src/exercises/run';
 import { nodeAriaLabel, nodeId, pathNodes, toggleId, trackLabel, unitBtnId, unitName, type NodeState } from '../../src/screens/path';
 import { FAKE_SPEECH, open } from './helpers';
 
@@ -13,12 +14,14 @@ test.beforeEach(async ({ page }) => {
 
 type Progress = Record<string, Record<string, { best: number; total: number; at: string }>>;
 
-/** Progress with every part of these lessons done. */
+/** Progress with every part of these lessons done. A New words record carries the part's real total, or loading drops it (R-44 F6). */
 function allDone(lessonIds: string[]): Progress {
   const p: Progress = {};
   for (const id of lessonIds) {
     const lesson = ALL_LESSONS.find((l) => l.id === id)!;
-    p[id] = Object.fromEntries(pathNodes(lesson).map((n) => [n.part, { best: 1, total: 1, at: '2026-12-01T00:00:00.000Z' }]));
+    p[id] = Object.fromEntries(
+      pathNodes(lesson).map((n) => [n.part, { best: 1, total: gradedCount(lesson.parts[n.part]) || 1, at: '2026-12-01T00:00:00.000Z' }]),
+    );
   }
   return p;
 }
