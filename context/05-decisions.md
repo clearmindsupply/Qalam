@@ -1,6 +1,6 @@
 # 05 Decisions
 
-As of 2026-12-06. One line each: the decision, then the reason, then where it is recorded. Program rulings R-01 to R-22 are in program-file/DECISIONS.md; when a ruling was revised, the revision is what counts.
+As of 2026-12-06. One line each: the decision, then the reason, then where it is recorded. Program rulings R-01 to R-23 are in program-file/DECISIONS.md; when a ruling was revised, the revision is what counts.
 
 ## From the build history (on main)
 
@@ -50,3 +50,4 @@ As of 2026-12-06. One line each: the decision, then the reason, then where it is
 - R-20 Loading `kernel32.dll` by name is accepted, and the old version is not shown. Go loads it from System32, and the installer keeps no state.
 - R-21 Part Two keeps two casts, lessons 1 to 5 and 6 to 10. Renaming across many vowelled lines risks new errors.
 - R-22 Browser-test timeouts under load are not failures if the test passes alone or in CI. The build machine has 2 cores.
+- R-23 Recorded deviation from R-07: Part Three (TO-12, TO-13) started at 21:05, before Part Two passed its gates, once TO-10's language review came back clean; the open grammar-coverage lesson was written into the Part Three orders. Waiting would have idled two seats for an hour.

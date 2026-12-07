@@ -57,6 +57,7 @@ The repo is private, so an app or installer cannot fetch releases without a toke
 
 ## The Surface: sync and install
 
+- **Working rule: keep the Surface copy current.** Cal's stated preference: "update on device version as you make changes" (said in the PATH session, relayed by the PM to TO-14 on 2026-12-06). When the Surface is connected through the Claude desktop app, sync `dist/index.html`, and the other files that changed, to his Qalam project folder on the Surface as changes land. Never sync `.github/`. When the Surface is not connected, Cal installs from the GitHub release instead (the installer or `Qalam.html`, see the installer section above).
 - Today: the Surface runs the repo's committed `dist/index.html`. `Open Qalam.cmd` opens it in its own Edge window (`msedge --app=`), with no install and no internet. It always opens whatever is in `dist/`, so after a merge, pull the repo on the Surface and reopen (README.md, "Open it on the Surface" and Develop; Open Qalam.cmd).
 - Pen check confirms the pen is coming through: pointer type, pressure, tilt, eraser end, sample rate (README.md).
 - Progress lives in Edge on that device. Clearing site data or moving to another browser starts it empty (README.md, Known limits). Whether Edge keeps it across file paths is unconfirmed, which is why Settings gains progress export and import (R-10; in progress in TO-05).

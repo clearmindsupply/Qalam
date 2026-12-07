@@ -20,7 +20,7 @@ For a quick start read 01 and 06. Read 03 before touching lesson content, and 04
 These files summarize. They do not replace:
 
 - `CLAUDE.md` (rules for Claude in this repo), `README.md` (features and known limits), `CONTRIBUTING.md` (workflow), `CHANGELOG.md`.
-- The PATH program file, `program-file/` on `feat/full-course` (live copy at `/home/claude/qalam/program-file/`): `CHARTER.md`, `DECISIONS.md` (rulings R-01 to R-22), `LEDGER.md` (live status), `CONTENT-STANDARD.md`, `baseline/` (MER-02 intel, user, security, and design reports).
+- The PATH program file, `program-file/` on `feat/full-course` (live copy at `/home/claude/qalam/program-file/`): `CHARTER.md`, `DECISIONS.md` (rulings R-01 to R-23), `LEDGER.md` (live status), `CONTENT-STANDARD.md`, `baseline/` (MER-02 intel, user, security, and design reports).
 
 If a note here disagrees with the code or with those files, the code and those files win. Fix the note.
 
