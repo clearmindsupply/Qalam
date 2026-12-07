@@ -130,7 +130,6 @@ Lesson 10. The map lists no grammar for lesson 10, so the lesson reviews lessons
 - absolute object: D6 (:777) تَنْتَشِرُ انْتِشارًا سَرِيعًا, and `solarSpreading`
 - verbs of initiation: D7 (:783) بَدَأْنا نُرَكِّبُ and D8 (:789) أَخَذْتُ أَفْصِلُ, and `beganPanels`
 - object of purpose: D12 (:808) حِرْصًا عَلى أَرْضٍ, and `plantTrees`
-- diptotes: مَناطِقِ, the genitive in idafa in D3
 
 **AC-3b. Neutral treatment of sensitive topics.** MET. These are the lines that present positions.
 
@@ -269,3 +268,75 @@ At merge, keep one entry per key. For عن, "from, about" covers both uses.
 - course.spec.ts may have a hard-coded lesson-row count that changes with a new module, as TO-11 found. I did not run or edit it; it belongs to another seat or the PM.
 - The full browser suite and `npm run check` were not run. The TO names vitest and the Part Three writing spec, and the machine is shared.
 - Nothing pushed, no PR opened, no agents dispatched.
+
+## Polish round
+
+This round follows R-29 and fixes the five MINOR findings in verification/TO-13-ivv.md. It adds two commits on top of 8c94baa, not pushed:
+
+| Commit | Message |
+|---|---|
+| f9d8984 | content: Part Three lessons 6 to 10, IV&V polish round |
+| 6e6d429 | content: rebuild dist after Part Three lessons 6 to 10 polish round |
+
+### Fixes
+
+1. **تسيطر gloss** (vocab-ak3b.ts:105). The gloss is now "it controls (feminine); they control (with a plural thing)". This follows the pattern used for تنتشر and ترتفع.
+
+2. **الأمازيغية gloss** (vocab-ak3b.ts:140). The gloss is now "Amazigh (the language)", which fits its only use, الأمازيغية لغة رسمية في المغرب.
+   - This makes it differ from TO-11's copy of the key, which keeps "Amazigh (after a feminine word)".
+   - At merge, keep one entry per key. Mine fits this lesson; TO-11's fits its "رأس السنة الأمازيغية".
+   - A neutral merged gloss would be "Amazigh (feminine)".
+
+3. **Colloquial forms: where they appear, and their notation.** The PM chose option (a), a full statement plus consistent notation, so the two forms stay as lesson 6 words. The colloquial forms اتكتب and انكتب appear in exactly four places, all in lesson 6:
+   - Dialogue D10 (alkitaab3b.ts:168), quoted with « » beside standard كُتِبَ: "يَقُولُ المِصْرِيُّونَ «اِتْكَتَب»، وَالسُّورِيُّونَ «اِنْكَتَب»، وَفي الفُصْحى «كُتِبَ»".
+   - The lesson 6 drag match (alkitaab3b.ts:221-229), which pairs them with انقسم and تغيرت.
+   - The lesson 6 `words` list (alkitaab3b.ts:206-207). Once R-08's generated New words nodes land, they will be shown as new vocabulary, with the dialect named in the gloss.
+   - VOCAB_AK3B (vocab-ak3b.ts:44-45).
+
+   They are not writing items. No other dialogue line or exercise uses any colloquial form; IV&V's marker scan and the scorer item set both confirm this.
+
+   Notation: the old labels "(Egyptian)" and "(Syrian)" are now "(Egyptian colloquial)" and "(Syrian colloquial)", in both VOCAB and the match pairs, so the two places read the same.
+   - "Syrian" is kept rather than "Levantine" because the dialogue line says السُّورِيُّونَ and the S5 grammar item names Syrian colloquial.
+   - The form is shared across the Levant, so "Levantine colloquial" would also be accurate. It is a one-word change if the PM prefers it.
+   - Unmarked glosses stay standard Arabic, as everywhere else in the course.
+
+4. **بدأنا counted as new in lesson 10.** It is removed from the lesson 10 `words` list, because lesson 9 teaches the base form بدأ. Lesson 10 now has 27 words. The VOCAB entry stays for `beganPanels` and dialogue D7.
+
+5. **Report diptote line.** The item "diptotes: مَناطِقِ, the genitive in idafa in D3" is removed from lesson 10's review list in AC-3. A diptote in idafa takes kasra like any noun, so that line did not show diptote behavior. Lesson 10 has no grammar on S5, so no criterion changes. The diptote evidence for the course stays where it is: lesson 6 D6 (مَدارِسَ, :144) and lesson 8 D7 (فَوائِدَ, :470).
+
+### Checks after the fixes
+
+All commands ran from `/home/claude/wt/TO-13`.
+- `npx tsc --noEmit -p .`: exit 0.
+- `npx eslint src --max-warnings 0`: exit 0.
+- `npx prettier --check src`: "All matched files use Prettier code style!"
+- `npx vitest run`: `Test Files 1 failed | 10 passed (11)`, `Tests 2 failed | 80 passed (82)`. Only the two expected failures remain:
+  - "have unique ids and numbers in order" (`expected 6 to be 1`)
+  - "modules are numbered in study order" (`[1,2,3,5]` vs `[1,2,3,4]`)
+- M2 tie: `npx vite-node /home/claude/scratch/TO-13/check.ts`
+
+```
+ak3-l6 #6 words=22 dialogue=12 (longest 11 words; Faris/m, Lina/f) written=7 drag=7 listen=7 together=8 long-sentences=4 misses=0 unknown=0 words-from-base=0
+ak3-l7 #7 words=24 dialogue=12 (longest 12 words; Faris/m, Lina/f) written=7 drag=7 listen=7 together=8 long-sentences=5 misses=0 unknown=0 words-from-base=0
+ak3-l8 #8 words=26 dialogue=12 (longest 12 words; Faris/m, Lina/f) written=7 drag=7 listen=7 together=8 long-sentences=5 misses=0 unknown=0 words-from-base=0
+ak3-l9 #9 words=26 dialogue=12 (longest 12 words; Faris/m, Lina/f) written=7 drag=7 listen=7 together=8 long-sentences=9 misses=0 unknown=0 words-from-base=0
+ak3-l10 #10 words=27 dialogue=12 (longest 12 words; Faris/m, Lina/f) written=7 drag=7 listen=7 together=8 long-sentences=7 misses=0 unknown=0 words-from-base=0
+VOCAB_AK3B entries: 192; overrides of base vocab.ts: 0; unused: 0
+TOTAL M2 misses + unknown keys: 0
+```
+
+- `npm run build` was run, and dist was committed in 6e6d429. A second build leaves dist/index.html unchanged (`git diff --exit-code` is clean).
+- The scorer spec was not rerun. No writing item changed in this round: the changes are glosses, match-pair English text, and one `words` entry. So the scorer item set is identical to the one IV&V passed under R-22.
+- Em dashes: 0 in both source files.
+
+### Cross-seat state
+
+These are not findings. TO-12 has now committed its lessons (8609a7b). Against them:
+- None of my `words` keys is listed in a TO-12 `words` list.
+- Of the nine keys I held back for TO-12, seven are taught there. يكتب and القوانين are not. Only يكتب matters, since القوانين is used only in dialogue. It can go back into lesson 6's list at merge if TO-12 still does not teach it. I left it out of this round because the round is limited to the IV&V findings.
+- The duplicate scan now finds 37 keys. The new one is يقال, which TO-12 now also defines, with the same voc, tr and en. TO-12 uses it but does not list it as a new word.
+- Gloss differences are now:
+  - كثيرة (vs TO-11)
+  - عن (vs TO-12)
+  - الأمازيغية (vs TO-11, from fix 2)
+

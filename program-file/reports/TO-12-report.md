@@ -255,3 +255,36 @@ P8: I recognize no line of 5 or more words as matching the books. كان يا م
 - CHANGELOG.md is not updated. It is not a TO-12 deliverable, and the Charter (D9) gives it to the PM. Suggested entry: "Al-Kitaab Part Three lessons 1 to 5: literature and writers, women in work and law, folk tales today, endowments and public institutions, and young people."
 - tests/e2e/course.spec.ts has a hard-coded lesson-row count that this module raises by 5. I left it alone because it is not my file.
 - Nothing is pushed, no PR is open, and no agents were dispatched.
+
+## Polish round
+
+Ruling R-29. Source: verification/TO-12-ivv.md (PASS WITH FINDINGS, 12 MINOR). Each fix follows the record's text. The commits are on `wt/TO-12`:
+
+| Commit | Message |
+|---|---|
+| 74031cd | content: Part Three lessons 1 to 5, IV&V polish round |
+| 9402d39 | content: rebuild dist after Part Three lessons 1 to 5 polish round |
+
+Nothing is pushed.
+
+| # | Finding | Fix |
+|---|---|---|
+| 1 | L3 D8 oath without إنّ and the lam | voc "وَاللّهِ إِنَّها لَقِصَّةٌ مُخِيفَة! وَكَيْفَ نَجَتْ مِنْه؟", tr "wa-llāhi innahā la-qiṣṣatun mukhīfa! ...". The new line is the dialogue citation for the و of oath. |
+| 2 | "Full moon" as كامل | L3 D7 now reads "خَرَجَتْ وَالقَمَرُ مُكْتَمِل ..." (tr "muktamil"). `wentOutFullMoon` is خرجت والقمر مكتمل. In L3 `words`, كامل is replaced by مكتمل. In VOCAB_AK3A, the كامل entry is replaced by مكتمل { مُكْتَمِل, muktamil, "full (of the moon)" }. |
+| 3 | يُوقِفُ for "to endow" | L4 D5 voc يَقِفُ الشَّخْصُ مالًا, tr "yaqifu sh-shakhṣu mālan". |
+| 4 | A graduate called طالبة | L5 D4 voc "كَتَبَتْ لِي شابَّةٌ: ...", tr "shābbatun", en "A young woman wrote to me: ...". |
+| 5 | "comic books" | L3 D11 en "... films, TV series and illustrated books." |
+| 6 | في سنوات sounds unfinished | `mayTakeYears` is now قد يكتب الكاتب رواية في عدة سنوات (7 words). New VOCAB_AK3A entry عدة { عِدَّة, ʿidda, "several" }. |
+| 7 | L4 exercises state contested facts with no hedge | (a) `visitedOldest` is now زرت جامعة من أقدم الجامعات في العالم (7 words). The toEnglish item is "زُرْتُ جامِعَةً مِنْ أَقْدَمِ الجامِعاتِ في العالَم", with tiles "I visited one of the oldest universities in the world". This is the new L4 exercise citation for the hollow verb. (b) `spentInheritance` is now يقال إنها أنفقت ميراثها كله عليها. New entries: يقال { يُقال, yuqāl, "it is said" }, the same voc as TO-13's and so a known duplicate, and إنها { إِنَّها, innahā, "that she (after قال)" }. |
+| 8 | VOCAB forms and glosses | وسائل التواصل voc is now the nominative citation form وَسائِلُ التَّواصُل (tr "wasāʾilu t-tawāṣul"). The بجائزة gloss is "a prize (after فاز)". The كرة القدم gloss is "soccer (after a verb)", which matches TO-08. |
+| 9 | Merge hazard: the الماضي gloss and the clash list | Skipped on the PM's instruction, since the PM handles merges. The record's merge note stands: keep the gloss "the past; last (with a masculine word)". The LIMITS clash list above was not re-audited; IV&V counts 47 shared keys. |
+| 10 | Neutrality: "هٰذا رَأْيٌ مُهِمّ" praises only the judge's view | L2 D8 voc "رَأْيانِ مُخْتَلِفان. وَماذا عَنِ المَرْأَةِ في البَرْلَمان؟", tr "raʾyāni mukhtalifān. ...", en "Two different views. And what about women in parliament?" |
+| 11 | Missing helping vowel in a transliteration | L4 D3 tr "assasathā mraʾatuni smuhā ...". |
+| 12 | Bidi reordering in goals | L2 "... such as محامٍ (lawyer), القاضي (the judge) and الماضي (the past)". L3 "narrate with كان, then صار and ظل". L4 "زار (visit), قال (say), قام (carry out) and استفاد (benefit)". L5 "after أن, after لن and after لم". |
+
+Checks after the fixes (worktree `/home/claude/wt/TO-12`):
+- **Static checks.** `npx tsc --noEmit -p .` exit 0. `npx eslint src --max-warnings 0` exit 0. `npx prettier --check src`: "All matched files use Prettier code style!"
+- **Unit tests.** `npx vitest run`: Tests 1 failed, 81 passed (82). The only failure is the expected "modules are numbered in study order" (`[1, 2, 3, 5]`), because Part Two is absent from this branch.
+- **M2 tie.** `npx vite-node /home/claude/qalam/program-file/reports/TO-12-m2-check.ts`: misses=0 and sentenceOnlyMisses=0 in all five lessons. Words are 26/26/27/24/22. VOCAB_AK3A has 262 entries, redefines no base key, and has no unused entry. The vowel scan is clean. No `words` key is already a new word in TO-08 to TO-11, and no shared key differs in voc.
+- **Scorer.** The official spec still times out at 180 s under load (R-22). I ran a temporary copy with only the timeout raised, then deleted it. Result: `cases=334 failing=0 min=92.0`, 1 passed (4.6m) at load average 12. The new written words scored عدة 100, يقال 100, إنها 100 and الجامعات 99. مكتمل is not a writing item, since it appears only in a drag item.
+- **Build.** `npm run build` was rebuilt and committed last. A fresh build matches the committed file (sha256 81a3ed0a...63df).

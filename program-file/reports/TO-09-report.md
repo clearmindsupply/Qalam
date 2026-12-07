@@ -118,3 +118,34 @@ No book text, book word list, or third-party copy of either was open while writi
 ## WORKTREE
 
 `/home/claude/wt/TO-09`, branch `wt/TO-09`, commits `9b937a9` and `de3274c` on base `4a5b407`.
+
+## Polish round
+
+Source: verification/TO-09-ivv.md (PASS WITH FINDINGS, 9 MINOR), Rulings R-28 and R-29. Commits `01abe5b` (content) and `449792b` (dist) on `wt/TO-09`, on top of `de3274c`. The PM keeps the two merge items (duplicate keys; course.spec.ts).
+
+Fixes, in the record's order:
+- **Untaught letters in ab-u1 reading items.** The greeting match and word-bank items in drag and together are gone. Drag gains a match of يا and واو to how their letters join; together gains a second sound match of ا و ي. Every greeting key stays in the lesson through the dialogue, so M2 holds. A read-item check (match pairs, word-bank tiles and Arabic prompts against the letters taught so far) now reports `ab-u1: read items with untaught letters: none`.
+- **ab-u1 goal.** It now reads: "Hear and write the three long vowels, alif, wāw, and yāʾ, match them to ā, ū, and ī in transliteration, see that yāʾ joins the alif after it in يا while wāw and alif never join the next letter, and greet someone and give your name." Each claim has an item: dictation and writing, the sound and transliteration matches, the new joining match, and the dialogue.
+- **ch1 respond.** "Answer as Mona: you study Arabic." with the model answer أدرس العربية, matching D9. `studyHistory` is removed; التاريخ stays in D8 and in the five-word sentence.
+- **الحمص.** voc `الحِمِّص`, tr `al-ḥimmiṣ`, gloss unchanged (`hummus`).
+- **يا.** Gloss `O (before a name, to call someone)`.
+- **ch5 numbers 11 to 100.** New VOCAB_AK1A keys, all with feminine agreement because they stand for درجة:
+  - `إحدى عشرة` (eleven)
+  - `خمس عشرة` (fifteen)
+  - `خمس وعشرون` (twenty-five)
+  New items:
+  - copy "The temperature in autumn is fifteen." (درجة الحرارة في الخريف خمس عشرة)
+  - dictate "The temperature in winter is eleven."
+  - a listen-and-answer for "What is the temperature today?" (model: درجة الحرارة اليوم خمس وعشرون)
+  - a match of the temperatures 11, 15, 25 and 50
+  The goal now says "give temperatures from eleven to fifty". Fifteen and twenty-five join the word list in place of شيئا and الصحراء, which stay in the chapter's sentences (still 24 words). None of the three keys exists in any other seat's file. TO-11 has `عشرة` (ten), a different key.
+
+Checks after the fixes, from `/home/claude/wt/TO-09`:
+- `npx vitest run`: 11 files, 82 tests passed.
+- `npx tsc --noEmit -p .`, `npx eslint src --max-warnings 0` and `npx prettier --check src`: clean.
+- M2 (`npx vite-node /home/claude/qalam/program-file/reports/TO-09-m2-check.ts`): `M2 MISSES IN SCOPE (*): 0`. Words: ab-u1 12, c1 20, c2 22, c3 20, c4 24, c5 24.
+- Scorer:
+  - `course-writing.spec.ts -g "Letters and sounds"`: 1 passed (1.9 min, load 11.4).
+  - A temporary probe with the spec's scoring code over ab-u1, ak1-c1, ak1-c4 and ak1-c5: 160 items, 0 fails. It covers the new words إحدى, عشرة, خمس, وعشرون and العربية. The probe file was deleted and never committed.
+- `npm run build`: dist committed, and a second rebuild leaves no diff.
+- No em dashes in the changed lines.

@@ -130,3 +130,51 @@
 2026-12-06 23:10 | TO-16 | INTEGRATION | DISPATCHED | model=opus | wt=/home/claude/wt/INT
 2026-12-06 23:10 | TO-12 | IVV | DISPATCHED | model=opus
 2026-12-06 23:10 | TO-13 | IVV | DISPATCHED | model=opus
+2026-12-06 23:20 | TO-15 | QA | REPORTED | DONE (b9cf42e); PM asked for first-lesson dedupe
+2026-12-06 23:32 | TO-15 | QA | REPORTED | dedupe done (1ebffa8)
+2026-12-06 23:32 | TO-15 | IVV | DISPATCHED | model=opus
+2026-12-06 23:45 | TO-12 | IVV | IVV-PASS | round 1 | PASS WITH FINDINGS (12 MINOR)
+2026-12-06 23:45 | TO-13 | IVV | IVV-PASS | round 1 | PASS WITH FINDINGS (5 MINOR)
+2026-12-06 23:45 | PROGRAM | PM | RULING | R-28 unit 1 letters, R-29 polish round for TO-09, TO-12, TO-13
+2026-12-06 23:47 | TO-09 TO-12 TO-13 | CONTENT | FIX-ROUND polish | R-29
+2026-12-06 23:58 | TO-07 | IVV | IVV-FAIL | round 1 | 1 MAJOR (focus contrast) 3 MINOR
+2026-12-06 23:58 | TO-07 | DESIGN-ENG | FIX-ROUND 1 |
+2026-12-06 23:58 | TO-13 | CONTENT | REPORTED | polish done
+2026-12-06 23:58 | TO-13 | IVV | DISPATCHED | polish re-check
+2026-12-07 00:08 | TO-05 | IVV | IVV-PASS | round 1 | PASS WITH FINDINGS (10 MINOR)
+2026-12-07 00:08 | TO-05 | ENGINEERING | FIX-ROUND polish | R-29 extended
+2026-12-07 00:08 | TO-13 | IVV | IVV-PASS | polish re-check | PASS
+2026-12-07 00:08 | TO-13 | CONTENT | CLOSED |
+2026-12-07 00:08 | TO-12 | IVV | DISPATCHED | polish re-check
+2026-12-07 00:08 | TO-09 | IVV | DISPATCHED | polish re-check
+2026-12-07 00:15 | TO-07 | DESIGN-ENG | REPORTED | fix round 1 done (9c9bbd8)
+2026-12-07 00:15 | TO-07 | IVV | DISPATCHED | round 2 (resumed)
+2026-12-07 00:22 | TO-06 | IVV-2 | IVV-PASS | second IV&V PASS WITH FINDINGS (7 MINOR)
+2026-12-07 00:22 | TO-06 | INFRA | CLOSED | both keys
+2026-12-07 00:22 | TO-03 | SECURITY | CLOSED | second check satisfied by TO-06 IVV-2 (R-19)
+2026-12-07 00:24 | TO-06 | INFRA | FIX-ROUND polish | second IV&V minors before release
+2026-12-07 00:30 | TO-15 | IVV | IVV-PASS | round 1 | PASS WITH FINDINGS (3 MINOR)
+2026-12-07 00:30 | TO-15 | QA | CLOSED |
+2026-12-07 00:30 | TO-16 | PM | DISPATCHED | merge queue: TO-15, TO-13 now; TO-07, TO-05, TO-09, TO-12, TO-06 on clearance
+2026-12-07 00:45 | TO-12 | IVV | IVV-PASS | polish re-check | PASS
+2026-12-07 00:45 | TO-12 | CONTENT | CLOSED |
+2026-12-07 00:45 | TO-09 | IVV | IVV-PASS | polish re-check | PASS WITH FINDINGS (N1 -> R-30)
+2026-12-07 00:45 | TO-09 | CONTENT | CLOSED |
+2026-12-07 00:45 | TO-06 | INFRA | REPORTED | polish done (ee64de8)
+2026-12-07 00:45 | TO-06 | IVV-2 | DISPATCHED | polish re-check
+2026-12-07 00:45 | TO-05 | ENGINEERING | REPORTED | polish done (3680c3c)
+2026-12-07 00:45 | TO-05 | IVV | DISPATCHED | polish re-check
+2026-12-07 00:45 | PROGRAM | PM | RULING | R-30 letters-module New words filter
+2026-12-07 01:00 | TO-07 | IVV | IVV-PASS | round 2 | PASS WITH FINDINGS (1 MINOR)
+2026-12-07 01:00 | TO-07 | DESIGN-ENG | CLOSED |
+2026-12-07 01:00 | TO-05 | IVV | IVV-PASS | polish re-check | PASS WITH FINDINGS (3 MINOR -> later build)
+2026-12-07 01:00 | TO-05 | ENGINEERING | CLOSED | R2-1..R2-3 carried to next build
+2026-12-07 01:00 | PROGRAM | PM | RULING | R-31 incremental test builds, UI first (Cal)
+2026-12-07 01:15 | TO-06 | IVV-2 | IVV-PASS | polish re-check | PASS WITH FINDINGS (2 MINOR)
+2026-12-07 01:15 | TO-06 | INFRA | CLOSED | ee64de8 cleared for build
+2026-12-07 01:15 | TO-05 | ENGINEERING | REPORTED | polish 2 (8323ad3)
+2026-12-07 01:15 | TO-05 | IVV | DISPATCHED | polish 2 re-check
+2026-12-07 01:25 | PROGRAM | PM | RULING | R-32 writing step in New words (test build 2), Cal
+2026-12-07 01:40 | TO-05 | IVV | IVV-PASS | polish 2 re-check | PASS WITH FINDINGS (R3-1 recordPart clamp -> TO-17)
+2026-12-07 01:40 | TO-16 | PM | MESSAGE | merge 8323ad3, then report for test build 1
+2026-12-07 01:55 | TO-16 | INTEGRATION | REPORTED | green at 3922a20 (vitest 126/126, e2e 68/68 quiet host, dist reproducible)

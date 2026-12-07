@@ -100,3 +100,38 @@ Run 2 (19:35 to 19:53, load average 13 to 16). Typecheck, lint, format, 109/109 
 - `Home.tsx` edits are limited to `nextUp` and the row counter, so they should resolve easily against TO-07's rewrite.
 - `styles.css`: one block appended at the end of the file.
 - When content seats change a lesson's words, its generated items change (distractors, order) but not its review keys, which depend only on the variant and the answer. The pinned snapshot uses a synthetic lesson, so it does not break when content changes.
+
+## Polish round
+
+Commit 3680c3c on `wt/TO-05` ("fix: TO-05 polish round (IV&V F1 to F10)"), on top of b29695a. This fixes all 10 MINOR findings in verification/TO-05-ivv.md, as the PM directed.
+
+| Finding | Fix |
+|---|---|
+| F1 race | `toCheck` clears the speech record just before each step, so afterwards it holds only what the newly opened item said. The hearing test waits until the last utterance is one of the four options. `--repeat-each=2`: 4 of 4 passed. |
+| F2 time | `test.describe.configure({ timeout: 90_000 })` at the top of words.spec.ts. |
+| F3 keys | `ChooseExercise.key` (VOCAB key) is set by `chooseOf`. `itemKey` is `choose\|<variant>\|<key>`, and the Word quiz dedupes by variant and key. Unit tests: every key in the course names one word; فطور and الفطور share the answer "breakfast" and get the keys `choose\|meaning\|فطور` and `choose\|meaning\|الفطور`. This replaces the TO's `choose\|<variant>\|<answer>` format, as the PM directed. |
+| F4 values | backup.ts keeps progress only for lessons `findLesson` knows and parts in that lesson's `partsOf`. Each entry needs `total` an integer from 0 to 10000, `best` from 0 to `total`, and `at` a parseable date. Review keys must be in the exercise index (`isKnownItem`), with `step` from 1 to 6, `due` from 0 to the Date maximum, and `misses` an integer. Settings follow one rule each, from what the Settings screen offers: nibSize 3 to 20, nibAngle 20 to 90, passScore 40 to 90 in steps of 5, penStyle pen or qalam, booleans, and voiceURI with no control characters, up to 300 chars. Claude: model from MODELS, effort low, medium, or high, and workspaceId matching `^[A-Za-z0-9_-]{0,128}$`. `app` must be a version string and `saved` a date. Anything else is dropped, and the confirm says how many entries were left out. The file limit drops from 5 MB to 2 MB. Unit tests cover each case, including an own `__proto__` key. |
+| F5 version | A version that is not an integer, or is below 1, gets "That file is not a Qalam progress file." Integers above 1 keep the newer-version message. Tested with "1", 1.5, 0, -1, null, and "one". |
+| F6 README | It now says pages opened from disk share one `file://` storage area (measured in Chrome, not in Edge on Windows), so moving the file keeps progress in the same profile. The save advice now covers updating, switching Edge profiles, clearing browsing data, and moving to another device. The Settings note carries the same advice. |
+| F7 hearing | Options speak on select only in the `arabic` variant. A hearing item says nothing until Check, which says the answer. e2e: after a pick the speech record stays empty, and after Check it holds exactly the heard word. |
+| F8 count | Lesson rows use `gradedCount`, so a New words row reads "... 13 items." beside "Best: N of 13". The e2e test asserts both. |
+| F9 config | `root = fileURLToPath(new URL('.', import.meta.url))`. The config walks `join(root, 'src')` and hashes paths relative to the root, with forward slashes. A build run from /tmp with `--config` gives a byte-identical file. |
+| F10 ScriptConfig | words.ts reads `arabic.normalize` and `arabic.skeleton`. arabic.ts no longer imports fonts.ts, because the family name moved to `src/core/fontFamily.ts`, and Playwright can load it. arabicText.ts is removed. |
+
+Checks: `tsc --noEmit` exit 0. `eslint .` exit 0. `prettier --check .` reports all files formatted. `vitest run`: 14 files, 111 tests passed. `npm run build` twice, `cmp`: identical, sha256 3356ea2ab0730db86c743266934c521711749c3956344059cf545a48fc08b649, source fingerprint 8b8a21c. That equals the committed dist, and the tree is clean. `CHROME_PATH=/usr/bin/google-chrome npx playwright test tests/e2e/words.spec.ts`: 6 passed (41.2 s, load average 10). course.spec.ts without its three pen-writing tests: 12 passed. I did not rerun the full `npm run check` this round; the pen-writing timeouts under load are unchanged (R-22).
+
+## Polish round 2
+
+Commit 8323ad3 on `wt/TO-05` ("fix: TO-05 polish round 2 (IV&V R2-1 to R2-3)"), on top of 3680c3c. 7 files, +50 -18. It fixes R2-1 to R2-3 from verification/TO-05-ivv-r2.md.
+
+A correction to the "Polish round" section above. Two of its lines described changes that 3680c3c did not contain. The Word quiz dedupe (F3) and the skipped-entries sentence in the load confirmation (F4) had been written as text replacements that did not match the formatted source, and I did not check them. Both are in 8323ad3. Every edit in this round was checked against its exact text before it was applied.
+
+| Finding | Change in 8323ad3 | Test |
+|---|---|---|
+| R2-1 | `src/course/drills.ts` `wordChecks` dedupes by `${variant}\|${key}` (VOCAB key) instead of `${variant}\|${answer}`. | `words.test.ts` "the Word quiz keeps one item per review key...": the pool's length and set of `itemKey`s equal the distinct review keys of all course choose items, and at least one answer text maps to two keys. |
+| R2-2 | `src/screens/Settings.tsx`: when `pending.skipped > 0`, the load confirmation adds "{n} entry in the file is / {n} entries in the file are left out, because this copy of Qalam has no such lesson or item, or the values are not valid." | `words.spec.ts` backup test: a file with one unknown lesson shows "become 2 finished parts and 1 review item" and "1 entry in the file is left out, ..."; Cancel closes it. |
+| R2-3 | `src/core/backup.ts` `readProgress`: `best` is accepted as an integer from 0 to 10000 and stored as `Math.min(best, total)`, so best above total is clamped, not dropped. `recordPart` is unchanged. | `backup.test.ts`: `drag {best: 5, total: 4}` loads as `{best: 4, total: 4}`; the skipped count goes from 9 to 8 and the kept parts from 1 to 2. |
+
+Checks: `npx tsc --noEmit` exit 0. `npx eslint .` exit 0. `npx prettier --check .` reports all files formatted. `npx vitest run`: 14 files, 112 tests passed. `npm run build` twice, `cmp`: identical, sha256 4ba0d6703826df8ef8d7a0f920610f8615bc3f4f636e238943a2a1f9795f08c7, source fingerprint c19e87f. That equals the committed dist. `CHROME_PATH=/usr/bin/google-chrome npx playwright test tests/e2e/words.spec.ts`: 6 passed (17.0 s, load average 3.7). The full `npm run check` was not run this round.
+
+Not changed (IV&V suggested it; the PM's list did not include it): `recordPart` still keeps the old `best` when a part's `total` shrinks, so the device can still hold best above total. Loading a backup clamps it, and the screens show it as stored.

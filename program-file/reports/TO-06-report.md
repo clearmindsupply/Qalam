@@ -93,3 +93,17 @@ Builds: x64 ea4b3f71..., arm64 da1b6d44... (SHA256SUMS.txt), identical across tw
 | G10 | gofmt -w; `gofmt -l tools/windows` now empty. | |
 
 Wine re-run (new x64 exe): LS-01 to LS-20 plus Profile 12, all PASS, failures 0. Stack-move build (maymorestack): LS-01, LS-06, Profile 12 pass in 3 of 3 runs. Static: go vet both arches, go test, eslint, prettier clean.
+
+## Polish round
+
+Builds: x64 311e1675..., arm64 3b1762a3... (SHA256SUMS.txt). Identical across two consecutive builds, and a build with GOAMD64=v2 and GOEXPERIMENT set in the caller's environment gave the same hashes. Qalam.html unchanged.
+
+1. README: the Edge download hold sentence now ends "Get it"; hash command is `Get-FileHash "$HOME\Downloads\Qalam-Setup-x64.exe" -Algorithm SHA256`.
+2. README Update: "Before you update, open Settings and choose Save my progress. If your progress does not show after the update, choose Load progress and pick that file." (the feature itself is on feat/full-course).
+3. `npm ci` runs with `npm run build:windows -- --ci`; documented as the release command in README and tools/windows/README.md. Not run here, because node_modules is a shared symlink. PM should put that exact command in the release notes.
+4. build-windows.mjs sets GOAMD64=v1, GOARM64=v8.0, GOEXPERIMENT empty after the env spread.
+5. build-windows.mjs runs `go run ./genrsrc` (GOOS and GOARCH unset) and fails if git diff on the two .syso files is nonzero. Passed.
+6. main.go messages: "Qalam is installed at" for skipped shortcuts; Edge start failure now names the path, says "Open Qalam from its shortcut, or open <path> in Edge", and lists skipped shortcuts; tools README exit-code line reworded.
+7. makeShortcut defers CoUninitialize only when CoInitializeEx succeeded.
+
+Wine (new x64 exe): LS-01 to LS-20 plus Profile 12, failures 0. go vet both arches, go test, eslint, prettier, gofmt clean.
