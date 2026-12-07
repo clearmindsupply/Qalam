@@ -243,7 +243,7 @@ test('Settings shows the version and the source fingerprint', async ({ page }) =
 
 test('progress saves to a file and loads back, and the Claude key is never in the file', async ({ page }) => {
   const KEY = 'sk-ant-api03-e2e-secret';
-  await page.addInitScript((key) => {
+  await page.addInitScript(() => {
     if (localStorage.getItem('seeded')) return;
     localStorage.setItem('seeded', '1');
     localStorage.setItem(
@@ -257,9 +257,10 @@ test('progress saves to a file and loads back, and the Claude key is never in th
     );
     localStorage.setItem('qalam.review.v1', JSON.stringify({ 'build|بيت': { step: 2, due: 1, misses: 1 } }));
     localStorage.setItem('qalam.claude.v1', JSON.stringify({ workspaceId: '', model: 'claude-opus-5-5', effort: 'high' }));
-    sessionStorage.setItem('qalam.claude.key', key);
-  }, KEY);
+  });
   await open(page, 'settings');
+  // The key lives in this window's sessionStorage and survives the reload below (rulings R-34, R-47).
+  await page.getByPlaceholder('sk-ant-api…').fill(KEY);
   const before = await page.evaluate(() => [localStorage.getItem('qalam.course.v1'), localStorage.getItem('qalam.review.v1')]);
 
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save my progress' }).click()]);

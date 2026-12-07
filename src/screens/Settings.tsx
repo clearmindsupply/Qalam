@@ -167,8 +167,10 @@ function ClaudeSection() {
             platform.claude.com/settings/keys
           </a>
           . API use is billed separately from a Claude subscription. Give the key an expiration and set a spend limit in the Console. The
-          key is kept for this Qalam window only, so paste it again after you close Qalam. It is not saved with your progress and settings,
-          and it is sent only to api.anthropic.com.
+          key is kept for this Qalam window and survives a reload. You paste it again each time you open Qalam. Edge writes the window's
+          session data, including the key, to your Edge profile folder while Qalam is open. After Qalam closes, that copy can stay on disk
+          until a later Edge start, depending on your Edge start-up setting. Other HTML files cannot read it. Clearing this field before you
+          close Qalam removes it.
         </small>
       </label>
       <label className="field">

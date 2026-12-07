@@ -69,7 +69,7 @@ test('the key is kept for this window only, never in shared storage, and a probe
   await mockClaude(page, auth);
   await open(page, 'settings');
   await expect(page.getByText('Remember the key', { exact: false })).toHaveCount(0);
-  await expect(page.getByText('kept for this Qalam window only')).toBeVisible();
+  await expect(page.getByText('kept for this Qalam window and survives a reload')).toBeVisible();
 
   const field = page.getByPlaceholder('sk-ant-api…');
   await field.fill(KEY);
@@ -92,6 +92,7 @@ test('the key is kept for this window only, never in shared storage, and a probe
   // A reload of the same window keeps the key.
   await page.reload();
   await page.waitForFunction(() => '__qalam' in window);
+  expect(await navigationType(page)).toBe('reload');
   await expect(field).toHaveValue(KEY);
 
   // A new window does not have it, and free write asks for it.
@@ -104,6 +105,39 @@ test('the key is kept for this window only, never in shared storage, and a probe
   // Clearing the field forgets it in this window too.
   await field.fill('');
   expect(await page.evaluate(() => sessionStorage.getItem('qalam.claude.key'))).toBeNull();
+});
+
+const navigationType = (page: Page) =>
+  page.evaluate(() => (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type);
+
+test('only a reload keeps the key: a new open and back or forward in the same tab delete it (R-47)', async ({ page }) => {
+  const field = page.getByPlaceholder('sk-ant-api…');
+  const sessionKey = () => page.evaluate(() => sessionStorage.getItem('qalam.claude.key'));
+  const loaded = () => page.waitForFunction(() => '__qalam' in window);
+
+  await open(page, 'settings');
+  await field.fill(KEY);
+  await page.reload();
+  await loaded();
+  expect(await navigationType(page)).toBe('reload');
+  await expect(field).toHaveValue(KEY);
+
+  // A new open in the same tab, which keeps the tab's sessionStorage: navigate.
+  await page.goto('about:blank');
+  await open(page, 'settings');
+  expect(await navigationType(page)).toBe('navigate');
+  await expect(field).toHaveValue('');
+  expect(await sessionKey()).toBeNull();
+
+  // Back to Qalam from another page: back_forward, the type a tab Edge restores at start also reports.
+  await field.fill(KEY);
+  expect(await sessionKey()).toBe(KEY);
+  await page.goto('about:blank');
+  await page.goBack();
+  await loaded();
+  expect(await navigationType(page)).toBe('back_forward');
+  await expect(field).toHaveValue('');
+  expect(await sessionKey()).toBeNull();
 });
 
 test('the first run of this build deletes a key an earlier build saved', async ({ page }) => {

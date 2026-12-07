@@ -72,11 +72,12 @@ async function mockClaude(page: Page, captured: Captured[], status = 200) {
   });
 }
 
-/** The key lives in the window's sessionStorage (ruling R-34). */
-async function withKey(page: Page) {
-  await page.addInitScript(() => {
-    if (!sessionStorage.getItem('qalam.claude.key')) sessionStorage.setItem('qalam.claude.key', 'sk-ant-test');
-  });
+/** The key lives in the window's sessionStorage and survives only a reload (rulings R-34, R-47): open, put it there, reload. */
+async function openWithKey(page: Page, route: string) {
+  await open(page, route);
+  await page.evaluate(() => sessionStorage.setItem('qalam.claude.key', 'sk-ant-test'));
+  await page.reload();
+  await page.waitForFunction(() => '__qalam' in window && document.fonts.status === 'loaded');
 }
 
 test('without a key, free write asks for one', async ({ page }) => {
@@ -88,9 +89,8 @@ test('without a key, free write asks for one', async ({ page }) => {
 test('a check sends a well-formed request and shows the review on the page', async ({ page }) => {
   const captured: Captured[] = [];
   await page.addInitScript(FAKE_SPEECH);
-  await withKey(page);
   await mockClaude(page, captured);
-  await open(page, 'free');
+  await openWithKey(page, 'free');
   await page.locator('.free-intent input').fill('A door, a house');
   await writeFirstLine(page);
   await page.getByRole('button', { name: 'Check with Claude' }).click();
@@ -144,9 +144,8 @@ test('a check sends a well-formed request and shows the review on the page', asy
 });
 
 test('a rejected key and a busy API show plain messages', async ({ page }) => {
-  await withKey(page);
   await mockClaude(page, [], 401);
-  await open(page, 'free');
+  await openWithKey(page, 'free');
   await writeFirstLine(page);
   await page.getByRole('button', { name: 'Check with Claude' }).click();
   await expect(page.locator('.free-side')).toContainText('Claude did not accept the API key');

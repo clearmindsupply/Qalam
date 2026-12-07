@@ -36,7 +36,7 @@ export const MODELS: { id: ClaudeModel; label: string; note: string; price?: [nu
 
 /** localStorage: the options only. Earlier builds also kept the key and a "remember" flag here. */
 export const CFG_KEY = 'qalam.claude.v1';
-/** sessionStorage: the key, for this window only, so a reload keeps it and closing the window forgets it. */
+/** sessionStorage: the key, for this window only. Kept through a reload and deleted on any other load (R-47). */
 export const SESSION_KEY = 'qalam.claude.key';
 const DEFAULT_OPTIONS: ClaudeOptions = { workspaceId: '', model: 'claude-sonnet-5-5', effort: 'medium' };
 /** Real keys are about 110 characters. */
@@ -59,9 +59,23 @@ const cleanKey = (v: unknown) => (isText(v, MAX_KEY) ? v : '');
 const optionsOf = ({ workspaceId, model, effort }: ClaudeConfig): ClaudeOptions => ({ workspaceId, model, effort });
 
 /**
- * Read the config at startup. The key comes from this window's sessionStorage only. Any key or
- * "remember" flag an earlier build left in localStorage is deleted here, once, along with
- * anything else that is not a valid option (ruling R-34, red team RT-01).
+ * Whether this page load is a reload (ruling R-47). A first open, a tab Edge restores when it
+ * starts, and back or forward all report another type; so does a browser without the entry.
+ */
+function isReload(): boolean {
+  try {
+    const nav = performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined;
+    return nav?.type === 'reload';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Read the config at startup. The key comes from this window's sessionStorage, and only when the
+ * page was reloaded (R-47); on any other load it is deleted, so a Qalam tab that Edge restores
+ * never has it. Any key or "remember" flag an earlier build left in localStorage is deleted here,
+ * once, along with anything else that is not a valid option (ruling R-34, red team RT-01).
  */
 export function loadClaudeConfig(): ClaudeConfig {
   let raw: string | null = null;
@@ -96,7 +110,8 @@ export function loadClaudeConfig(): ClaudeConfig {
   }
   let apiKey = '';
   try {
-    apiKey = cleanKey(sessionStorage.getItem(SESSION_KEY));
+    if (isReload()) apiKey = cleanKey(sessionStorage.getItem(SESSION_KEY));
+    if (!apiKey) sessionStorage.removeItem(SESSION_KEY);
   } catch {
     /* storage blocked */
   }

@@ -106,7 +106,24 @@ describe('estimateCost', () => {
   });
 });
 
-describe('where the key is kept (ruling R-34, red team RT-01)', () => {
+/**
+ * Sets what performance.getEntriesByType('navigation') reports, as a browser would for this load:
+ * a type, null for no entry, or undefined to remove the stub (jsdom has no such method).
+ */
+function navigation(type: string | null | undefined) {
+  if (type === undefined) {
+    delete (performance as { getEntriesByType?: unknown }).getEntriesByType;
+    return;
+  }
+  const entries = type ? [{ entryType: 'navigation', type }] : [];
+  Object.defineProperty(performance, 'getEntriesByType', {
+    configurable: true,
+    writable: true,
+    value: (t: string) => (t === 'navigation' ? entries : []),
+  });
+}
+
+describe('where the key is kept (rulings R-34 and R-47, red team RT-01)', () => {
   const KEY = 'sk-ant-api03-unit-test-key-0123456789';
   /** Every value in localStorage, joined, to search for the key. */
   const everythingSaved = () =>
@@ -119,6 +136,7 @@ describe('where the key is kept (ruling R-34, red team RT-01)', () => {
     sessionStorage.clear();
     updateClaude({ apiKey: '', workspaceId: '', model: 'claude-sonnet-5-5', effort: 'medium' });
   });
+  afterEach(() => navigation(undefined));
 
   it('keeps the key in sessionStorage only, and the options in localStorage', () => {
     updateClaude({ apiKey: KEY });
@@ -192,13 +210,44 @@ describe('where the key is kept (ruling R-34, red team RT-01)', () => {
     }
   });
 
-  it('takes the key from this window only, and ignores a value that cannot be a key', () => {
+  it('takes the key from this window on a reload, and ignores and deletes a value that cannot be a key', () => {
+    navigation('reload');
     sessionStorage.setItem(SESSION_KEY, KEY);
     expect(loadClaudeConfig().apiKey).toBe(KEY);
+    expect(sessionStorage.getItem(SESSION_KEY)).toBe(KEY);
     for (const bad of ['sk-ant\r\nX-Evil: 1', 'k'.repeat(257)]) {
       sessionStorage.setItem(SESSION_KEY, bad);
       expect(loadClaudeConfig().apiKey).toBe('');
+      expect(sessionStorage.getItem(SESSION_KEY)).toBeNull();
     }
+  });
+
+  // R-47: a first open reports navigate, a tab Edge restores at start reports back_forward (measured
+  // in TO-19 IV&V round 2), and so does back or forward. Only a reload keeps the key.
+  it.each([
+    ['reload', KEY],
+    ['navigate', ''],
+    ['back_forward', ''],
+    ['prerender', ''],
+    [null, ''], // no navigation entry
+  ])('on a %s load the key is %j', (type, want) => {
+    navigation(type);
+    sessionStorage.setItem(SESSION_KEY, KEY);
+    expect(loadClaudeConfig().apiKey).toBe(want);
+    expect(sessionStorage.getItem(SESSION_KEY)).toBe(want || null);
+  });
+
+  it('deletes the key when the navigation entry cannot be read', () => {
+    Object.defineProperty(performance, 'getEntriesByType', {
+      configurable: true,
+      writable: true,
+      value: () => {
+        throw new Error('blocked');
+      },
+    });
+    sessionStorage.setItem(SESSION_KEY, KEY);
+    expect(loadClaudeConfig().apiKey).toBe('');
+    expect(sessionStorage.getItem(SESSION_KEY)).toBeNull();
   });
 
   it('runs the migration when the app starts', async () => {
@@ -207,6 +256,7 @@ describe('where the key is kept (ruling R-34, red team RT-01)', () => {
       JSON.stringify({ apiKey: KEY, workspaceId: '', model: 'claude-haiku-5-5', effort: 'low', remember: true }),
     );
     sessionStorage.setItem(SESSION_KEY, 'sk-ant-api03-this-window');
+    navigation('reload');
     vi.resetModules();
     const fresh = await import('./claude');
     expect(fresh.getClaude()).toEqual({ apiKey: 'sk-ant-api03-this-window', workspaceId: '', model: 'claude-haiku-5-5', effort: 'low' });
