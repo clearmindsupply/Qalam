@@ -1,4 +1,4 @@
-import { buildWord, copy, dictate, match, recall, respond, S, toArabic, toEnglish, trace } from './build';
+import { buildWord, copy, dictate, joinArticle, match, recall, respond, S, toArabic, toEnglish, trace } from './build';
 import type { CourseLesson, CourseModule, DialogueLine } from './types';
 
 /**
@@ -123,7 +123,7 @@ const heNoRice = S("He doesn't eat rice.", 'هو', 'لا', 'يأكل', 'الأر
 const cookChicken = S('I cook chicken every day.', 'أطبخ', 'الدجاج', 'كل', 'يوم');
 const dontRememberName = S("I don't remember his name.", 'لا', 'أتذكر', 'اسمه');
 const hisNameSami = S('His name is Sami.', 'اسمه', 'سامي');
-const knowHimUni = S('I know him from the university.', 'أعرفه', 'من', 'الجامعة');
+const knowHimUni = joinArticle(S('I know him from the university.', 'أعرفه', 'من', 'الجامعة'));
 
 const hotToday = S('The weather is hot today.', 'الجو', 'حار', 'اليوم');
 const winterVeryCold = S('Winter is very cold.', 'الشتاء', 'بارد', 'جدا');
@@ -731,7 +731,7 @@ const goodGrades = S('I have good grades.', 'عندي', 'درجات', 'جيدة'
 const studiedBusiness = S('I studied business.', 'درست', 'التجارة');
 const brotherStudied = S('My brother studied business.', 'درس|past', 'أخي', 'التجارة');
 const didntStudyLit = S("I didn't study literature.", 'ما|not', 'درست', 'الأدب');
-const graduatedUni = S('I graduated from the university.', 'تخرجت', 'من', 'الجامعة');
+const graduatedUni = joinArticle(S('I graduated from the university.', 'تخرجت', 'من', 'الجامعة'));
 const traveledFrance = S('I traveled to France.', 'سافرت', 'إلى', 'فرنسا');
 const workedBank = S('I worked at a bank.', 'عملت', 'في', 'بنك');
 const noTravelLastYear = S("I didn't travel last year.", 'ما|not', 'سافرت', 'السنة', 'الماضية');
@@ -757,17 +757,17 @@ const alwaysHungry = S("I'm always hungry in the morning. (a man speaking)", 'أ
 const wakeSevenThirty = S('I wake up at half past seven.', 'أستيقظ', 'الساعة', 'السابعة', 'والنصف');
 const usuallyWorkMorning = S('I usually go to work in the morning.', 'عادة', 'أذهب', 'إلى', 'العمل', 'صباحا');
 
-const houseBigger = S('The house is bigger than the apartment.', 'البيت', 'أكبر', 'من', 'الشقة');
-const houseRoomier = S('The house is roomier than the apartment.', 'البيت', 'أوسع', 'من', 'الشقة');
+const houseBigger = joinArticle(S('The house is bigger than the apartment.', 'البيت', 'أكبر', 'من', 'الشقة'));
+const houseRoomier = joinArticle(S('The house is roomier than the apartment.', 'البيت', 'أوسع', 'من', 'الشقة'));
 const apartmentCloser = S('The apartment is closer to the university.', 'الشقة', 'أقرب', 'إلى', 'الجامعة');
-const kitchenBigger = S('The kitchen is bigger than the room.', 'المطبخ', 'أكبر', 'من', 'الغرفة');
+const kitchenBigger = joinArticle(S('The kitchen is bigger than the room.', 'المطبخ', 'أكبر', 'من', 'الغرفة'));
 const gardenSmall = S('The garden is small.', 'الحديقة', 'صغيرة');
 const bathroomNew = S('The bathroom is new.', 'الحمام', 'جديد');
 const weLiveBigHouse = S('We live in a big house.', 'نسكن', 'في', 'بيت', 'كبير');
 const preferHouse = S('I prefer to live in a house.', 'أفضل', 'أن', 'أسكن', 'في', 'بيت');
 const visitFamily = S('I want to visit my family.', 'أريد', 'أن', 'أزور', 'عائلتي');
 const thisBetter = S('This is better.', 'هذا', 'أحسن');
-const arabicEasier = S('Arabic is easier than French.', 'العربية', 'أسهل', 'من', 'الفرنسية');
+const arabicEasier = joinArticle(S('Arabic is easier than French.', 'العربية', 'أسهل', 'من', 'الفرنسية'));
 const wantTravel = S('I want to travel.', 'أريد', 'أن', 'أسافر');
 const ifTravelVisit = S('If I travel, I visit my family.', 'إذا', 'سافرت', 'أزور', 'عائلتي');
 
@@ -1325,7 +1325,7 @@ const ch10: CourseLesson = {
     drag: [
       match(['أحسن', 'أسهل', 'أوسع', 'أقرب', 'البحر']),
       match(['غرفة', 'المطبخ', 'الحديقة', 'الحمام']),
-      toArabic('The house is roomier than the apartment.', ['البيت', 'أوسع', 'من', 'الشقة'], ['أصغر', 'في']),
+      toArabic('The house is roomier than the apartment.', houseRoomier, ['أصغر', 'في']),
       toArabic('I want to visit my family.', ['أريد', 'أن', 'أزور', 'عائلتي'], ['أسكن', 'أمي']),
       toEnglish('العَرَبِيَّةُ أَسْهَلُ مِنَ الفَرَنْسِيَّة', ['Arabic', 'is', 'easier', 'than', 'French'], ['harder', 'English']),
       toEnglish('لَوْ كانَتْ عِنْدِي حَدِيقَةٌ لَكُنْتُ سَعِيدًا', ['If', 'I', 'had', 'a', 'garden', 'I', 'would', 'be', 'happy'], ['house', 'sad']),

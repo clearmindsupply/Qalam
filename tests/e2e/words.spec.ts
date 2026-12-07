@@ -294,9 +294,11 @@ test('Settings shows the version and the source fingerprint', async ({ page }) =
 
 test('progress saves to a file and loads back, and the Claude key is never in the file', async ({ page }) => {
   const KEY = 'sk-ant-api03-e2e-secret';
-  await page.addInitScript((key) => {
-    if (localStorage.getItem('seeded')) return;
-    localStorage.setItem('seeded', '1');
+  // Saved data is written once the page has loaded, then the page reloads to read it. Chrome can
+  // drop what an init script writes at document start by the next reload (3 to 5 runs in 20 on the
+  // build host), which brought the progress back after it was removed below.
+  await open(page, 'settings');
+  await page.evaluate(() => {
     localStorage.setItem(
       'qalam.course.v1',
       JSON.stringify({
@@ -307,12 +309,12 @@ test('progress saves to a file and loads back, and the Claude key is never in th
       }),
     );
     localStorage.setItem('qalam.review.v1', JSON.stringify({ 'build|بيت': { step: 2, due: 1, misses: 1 } }));
-    localStorage.setItem(
-      'qalam.claude.v1',
-      JSON.stringify({ apiKey: key, workspaceId: '', model: 'claude-opus-5-5', effort: 'high', remember: true }),
-    );
-  }, KEY);
-  await open(page, 'settings');
+    localStorage.setItem('qalam.claude.v1', JSON.stringify({ workspaceId: '', model: 'claude-opus-5-5', effort: 'high' }));
+  });
+  await page.reload();
+  await page.waitForFunction(() => '__qalam' in window && document.fonts.status === 'loaded');
+  // The key lives in this window's sessionStorage and survives the reload below (rulings R-34, R-47).
+  await page.getByPlaceholder('sk-ant-api…').fill(KEY);
   const before = await page.evaluate(() => [localStorage.getItem('qalam.course.v1'), localStorage.getItem('qalam.review.v1')]);
 
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save my progress' }).click()]);
@@ -343,8 +345,7 @@ test('progress saves to a file and loads back, and the Claude key is never in th
 
   const after = await page.evaluate(() => [localStorage.getItem('qalam.course.v1'), localStorage.getItem('qalam.review.v1')]);
   expect(after.map((s) => JSON.parse(s!))).toEqual(before.map((s) => JSON.parse(s!)));
-  const claude = await page.evaluate(() => JSON.parse(localStorage.getItem('qalam.claude.v1')!));
-  expect(claude.apiKey).toBe(KEY);
+  expect(await page.evaluate(() => sessionStorage.getItem('qalam.claude.key'))).toBe(KEY);
 
   // Entries this copy of Qalam has no lesson or item for are left out, and the confirm says so.
   const partial = JSON.parse(text);

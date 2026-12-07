@@ -13,12 +13,37 @@ import { entry, VOCAB, written } from './vocab';
 export interface Sentence {
   keys: string[];
   en: string;
+  /** Spoken with the joining vowel before the article (see joinArticle) */
+  join?: boolean;
 }
 
 export const S = (en: string, ...keys: string[]): Sentence => ({ en, keys });
 
+/**
+ * The sentence with the joining vowel where a word ending in sukun meets the article, as full
+ * vowelling has it: مِنْ ال becomes مِنَ ال, عَنْ ال becomes عَنِ ال, and a verb's -تْ ال becomes
+ * -تِ ال. Only the vowel at the junction changes, word for word, so each word can still be spoken
+ * on its own. Used where a content order has approved it (R-45 O-1).
+ */
+export const joinArticle = (s: Sentence): Sentence => ({ ...s, join: true });
+
+const SUKUN = '\u0652';
+const MARKS = /[\u064B-\u0652\u0670]/g;
+
+function joined(vocs: string[]): string[] {
+  return vocs.map((w, i) => {
+    const next = vocs[i + 1]?.replace(MARKS, '');
+    if (!next?.startsWith('ال') || !w.endsWith(SUKUN)) return w;
+    const stem = w.slice(0, -1);
+    return stem + (stem.replace(MARKS, '') === 'من' ? '\u064E' : '\u0650');
+  });
+}
+
 export const textOf = (s: Sentence) => s.keys.map(written).join(' ');
-export const vocOf = (s: Sentence) => s.keys.map((k) => entry(k).voc).join(' ');
+export const vocOf = (s: Sentence) => {
+  const vocs = s.keys.map((k) => entry(k).voc);
+  return (s.join ? joined(vocs) : vocs).join(' ');
+};
 const trOf = (s: Sentence) => s.keys.map((k) => entry(k).tr).join(' ');
 
 type Heard = Sentence | { voc: string; en: string };
@@ -88,16 +113,17 @@ export function match(items: (string | [string, string])[], prompt = 'Match the 
 
 const tile = (key: string) => ({ text: written(key), say: entry(key).voc });
 
-/** English prompt, build the Arabic from word tiles. */
-export function toArabic(english: string, answer: string[], distractors: string[]): WordBankExercise {
+/** English prompt, build the Arabic from word tiles. The answer is a list of keys, or a sentence. */
+export function toArabic(english: string, answer: string[] | Sentence, distractors: string[]): WordBankExercise {
+  const sentence = Array.isArray(answer) ? { en: english, keys: answer } : answer;
   return {
     kind: 'wordbank',
     prompt: english,
     promptLang: 'en',
     answerLang: 'ar',
-    tiles: [...answer, ...distractors].map(tile),
-    answers: [answer.map(written)],
-    answerSay: answer.map((k) => entry(k).voc).join(' '),
+    tiles: [...sentence.keys, ...distractors].map(tile),
+    answers: [sentence.keys.map(written)],
+    answerSay: vocOf(sentence),
   };
 }
 

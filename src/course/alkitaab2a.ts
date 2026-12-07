@@ -1,4 +1,4 @@
-import { buildWord, copy, dictate, match, recall, respond, S, toArabic, toEnglish, trace } from './build';
+import { buildWord, copy, dictate, joinArticle, match, recall, respond, S, toArabic, toEnglish, trace } from './build';
 import type { CourseLesson, DialogueLine } from './types';
 
 /**
@@ -22,7 +22,9 @@ const line = (speaker: 'Ziyad' | 'Salma', voc: string, tr: string, en: string): 
 });
 
 // Lesson 1: finding a home
-const hopeFindNear = S('I hope to find an apartment near the university.', 'أتمنى', 'أن', 'أجد', 'شقة', 'قريبة', 'من', 'الجامعة');
+const hopeFindNear = joinArticle(
+  S('I hope to find an apartment near the university.', 'أتمنى', 'أن', 'أجد', 'شقة', 'قريبة', 'من', 'الجامعة'),
+);
 const wantRentBoston = S('I want to rent a spacious apartment in Boston.', 'أريد', 'أن', 'أستأجر', 'شقة', 'واسعة', 'في', 'بوسطن');
 const settledAfterWedding = S('We settled in this neighborhood after we married.', 'استقررنا', 'في', 'هذا', 'الحي', 'بعد', 'الزواج');
 const bedroomKitchen = S('The apartment has a bedroom and a big kitchen.', 'في', 'الشقة', 'غرفة نوم', 'ومطبخ', 'كبير');
@@ -149,7 +151,7 @@ const l1: CourseLesson = {
       toArabic('The landlord is a kind man.', landlordKind.keys, ['زوجي', 'جميل']),
       toArabic('I moved to Boston.', movedBoston.keys, ['أستأجر', 'من']),
       toEnglish('عِنْدَهُ سَيّارَةٌ كَبِيرَة', ['He', 'has', 'a', 'big', 'car'], ['small', 'She', 'house']),
-      toArabic('I hope to find an apartment near the university.', hopeFindNear.keys, ['أستأجر', 'بعيد']),
+      toArabic('I hope to find an apartment near the university.', hopeFindNear, ['أستأجر', 'بعيد']),
       toEnglish('أَتَمَنّى أَنْ أَسْتَقِرَّ هُنا', ['I', 'hope', 'to', 'settle', 'here'], ['move', 'there', 'we']),
       buildWord('مطبخ', ['ح', 'ج']),
     ],
@@ -178,7 +180,11 @@ const l1: CourseLesson = {
       ),
       dictate(neighborhoodQuiet),
       match(['الحي', 'هادئ', 'واسعة', 'غالية', 'الأثاث']),
-      toArabic('The house is bigger than the apartment.', ['البيت', 'أكبر', 'من', 'الشقة'], ['أصغر', 'شقة']),
+      toArabic(
+        'The house is bigger than the apartment.',
+        joinArticle(S('The house is bigger than the apartment.', 'البيت', 'أكبر', 'من', 'الشقة')),
+        ['أصغر', 'شقة'],
+      ),
       recall(husbandEngineer),
       dictate(decidedStayHere),
     ],
@@ -685,7 +691,7 @@ const l4: CourseLesson = {
 
 // Lesson 5: a misunderstanding
 const sentTwoMessages = S('I sent two messages to my friend yesterday.', 'أرسلت', 'رسالتين', 'إلى', 'صديقي', 'أمس');
-const talkBetter = S('In my opinion, talking is better than messages.', 'في', 'رأيي', 'الكلام', 'أحسن', 'من', 'الرسائل');
+const talkBetter = joinArticle(S('In my opinion, talking is better than messages.', 'في', 'رأيي', 'الكلام', 'أحسن', 'من', 'الرسائل'));
 const friendsComing = S('The two friends are coming to my house tomorrow.', 'الصديقان', 'قادمان', 'إلى', 'بيتي', 'غدا');
 const sureNotEnough = S("I'm sure that messages aren't enough. (a man speaking)", 'أنا', 'متأكد', 'أن|that', 'الرسائل', 'لا', 'تكفي');
 const misunderstanding = S('This is a simple misunderstanding.', 'هذا', 'سوء تفاهم', 'بسيط');

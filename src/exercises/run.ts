@@ -21,8 +21,8 @@ export interface RunState {
   done: number;
 }
 
-/** Whether an exercise is an answer that counts: intro cards are not. */
-export const isGraded = (ex: Exercise) => ex.kind !== 'intro';
+/** Whether an exercise is an answer that counts: intro cards are not, and neither is Write about it (marked by the learner). */
+export const isGraded = (ex: Exercise) => ex.kind !== 'intro' && ex.kind !== 'compose';
 
 /** Graded items in a set: the total reported when it is finished. */
 export const gradedCount = (exercises: Exercise[]) => exercises.filter(isGraded).length;

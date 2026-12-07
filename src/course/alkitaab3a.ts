@@ -1,4 +1,4 @@
-import { buildWord, copy, dictate, match, recall, respond, S, toArabic, toEnglish, trace } from './build';
+import { buildWord, copy, dictate, joinArticle, match, recall, respond, S, toArabic, toEnglish, trace } from './build';
 import type { CourseLesson, DialogueLine } from './types';
 
 /**
@@ -203,15 +203,8 @@ const shareDiffers = S('The share differs from country to country.', 'النسب
 const quotaSystem = S('Some countries have set up a quota system.', 'بعض', 'الدول', 'وضعت', 'نظام', 'الحصص');
 const someSeeFair = S('Some people think the quotas are fair.', 'يرى', 'بعض', 'الناس', 'أن|that', 'الحصص', 'عادلة');
 const othersSeeUnfair = S('Others see them as unfair.', 'يراها', 'آخرون', 'غير', 'عادلة');
-const moreWomenStudents = S(
-  'In some universities, there are more women students than men.',
-  'في',
-  'بعض',
-  'الجامعات',
-  'الطالبات',
-  'أكثر',
-  'من',
-  'الطلاب',
+const moreWomenStudents = joinArticle(
+  S('In some universities, there are more women students than men.', 'في', 'بعض', 'الجامعات', 'الطالبات', 'أكثر', 'من', 'الطلاب'),
 );
 const judgesRole = S("A judge's role is to apply the law.", 'دور', 'القاضي', 'أن', 'يطبق', 'القانون');
 const calledRetiredJudge = S('I called a retired judge.', 'اتصلت', 'بقاض', 'متقاعد');
@@ -377,15 +370,17 @@ const l2: CourseLesson = {
 
 // Lesson 3: old tales today
 const grandmaTold = S('My grandmother used to tell us a story every night.', 'كانت', 'جدتي', 'تحكي', 'لنا', 'حكاية', 'كل', 'ليلة');
-const whileInBed = S('She told the tale while we were in bed.', 'حكت', 'الحكاية', 'ونحن', 'في', 'الفراش');
+const whileInBed = joinArticle(S('She told the tale while we were in bed.', 'حكت', 'الحكاية', 'ونحن', 'في', 'الفراش'));
 const wentOutFullMoon = S('She went out while the moon was full.', 'خرجت', 'والقمر', 'مكتمل');
-const girlBecameHero = S('The girl became the hero of the village.', 'صارت', 'البنت', 'بطلة', 'القرية');
+const girlBecameHero = joinArticle(S('The girl became the hero of the village.', 'صارت', 'البنت', 'بطلة', 'القرية'));
 const storytellerStill = S('The storyteller is still around.', 'ما زال', 'الحكواتي', 'موجودا');
-const mindStronger = S('The mind is stronger than force.', 'العقل', 'أقوى', 'من', 'القوة');
+const mindStronger = joinArticle(S('The mind is stronger than force.', 'العقل', 'أقوى', 'من', 'القوة'));
 const tellUsTale = S('Tell us a tale, please. (to a woman)', 'احكي', 'لنا', 'حكاية', 'من فضلك');
 const listenersWrite = S('Listeners, write to us with your tales!', 'أيها', 'المستمعون', 'اكتبوا', 'لنا', 'حكاياتكم');
 const listenThisTale = S('Listen to this tale! (to a group)', 'اسمعوا', 'هذه', 'الحكاية');
-const talesBecameFilms = S('Folk tales have become films and TV series.', 'أصبحت', 'الحكايات', 'الشعبية', 'أفلاما', 'ومسلسلات');
+const talesBecameFilms = joinArticle(
+  S('Folk tales have become films and TV series.', 'أصبحت', 'الحكايات', 'الشعبية', 'أفلاما', 'ومسلسلات'),
+);
 const grandmaProverbs = S('My grandmother knows a lot of proverbs.', 'جدتي', 'تعرف', 'أمثالا', 'كثيرة');
 const keptWalking = S('She kept walking until morning.', 'ظلت', 'تمشي', 'حتى', 'الصباح');
 const cleverGirl = S('The girl is clever and fears nothing.', 'البنت', 'ذكية', 'ولا', 'تخاف', 'شيئا');
@@ -516,7 +511,7 @@ const l3: CourseLesson = {
         ['The', 'storyteller', 'used', 'to', 'tell', 'stories', 'in', 'cafés'],
         ['songs', 'schools', 'never'],
       ),
-      toArabic('The mind is stronger than force.', mindStronger.keys, ['أصغر', 'قصر']),
+      toArabic('The mind is stronger than force.', mindStronger, ['أصغر', 'قصر']),
       buildWord('قرية', ['ف', 'ت']),
     ],
     listen: [
@@ -558,13 +553,13 @@ const ninthCentury = S('She founded it in the ninth century.', 'أسستها', '
 const spentInheritance = S('It is said she spent all her inheritance on it.', 'يقال', 'إنها', 'أنفقت', 'ميراثها', 'كله', 'عليها');
 const fundsSchools = S('The endowment funds schools and hospitals.', 'الوقف', 'يمول', 'المدارس', 'والمستشفيات');
 const patientsFree = S('Patients used to be treated for free.', 'كان', 'المرضى', 'يعالجون', 'مجانا');
-const studentsBenefit = S('The students benefit from the library.', 'يستفيد', 'الطلاب', 'من', 'المكتبة');
-const becameMuseum = S('The old school became a museum.', 'صارت', 'المدرسة', 'القديمة', 'متحفا');
+const studentsBenefit = joinArticle(S('The students benefit from the library.', 'يستفيد', 'الطلاب', 'من', 'المكتبة'));
+const becameMuseum = joinArticle(S('The old school became a museum.', 'صارت', 'المدرسة', 'القديمة', 'متحفا'));
 const touristsVisit = S('Tourists visit the museum every day.', 'يزور', 'السياح', 'المتحف', 'كل', 'يوم');
 const didntKnow = S("I didn't know all this.", 'لم', 'أكن', 'أعرف', 'كل', 'هذا');
 const stillRole = S('These institutions still play their role.', 'ما زالت', 'هذه', 'المؤسسات', 'تقوم', 'بدورها');
 const cairoFountains = S('Cairo has many old public fountains.', 'في', 'القاهرة', 'أسبلة', 'قديمة', 'كثيرة');
-const wantEpisode = S('I want us to do an episode on the endowment.', 'أريد', 'أن', 'نقدم', 'حلقة', 'عن', 'الوقف');
+const wantEpisode = joinArticle(S('I want us to do an episode on the endowment.', 'أريد', 'أن', 'نقدم', 'حلقة', 'عن', 'الوقف'));
 const servePeople = S('The endowment is there to serve people.', 'الوقف', 'لخدمة', 'الناس');
 const saidMuseumOld = S('I said that the museum is old.', 'قلت', 'إن', 'المتحف', 'قديم');
 
@@ -713,7 +708,7 @@ const l4: CourseLesson = {
       recall(studentsBenefit),
       copy(saidMuseumOld),
       respond({ voc: 'هَلْ كُنْتَ تَعْرِفُ هٰذا؟', en: 'Did you know this? (to a man)' }, "Answer: you didn't know all this.", [didntKnow]),
-      toArabic('The girl became the hero of the village.', girlBecameHero.keys, ['أصبحت', 'قرية']),
+      toArabic('The girl became the hero of the village.', girlBecameHero, ['أصبحت', 'قرية']),
       match(['زرت', 'يزور', 'قلت', 'أكن']),
       recall(storytellerStill),
       dictate(hearBothViews),
@@ -722,7 +717,7 @@ const l4: CourseLesson = {
 };
 
 // Lesson 5: a new generation
-const manyLookForWork = S('Many young people are looking for work.', 'كثير', 'من', 'الشباب', 'يبحثون', 'عن', 'عمل');
+const manyLookForWork = joinArticle(S('Many young people are looking for work.', 'كثير', 'من', 'الشباب', 'يبحثون', 'عن', 'عمل'));
 const notFoundYet = S("I haven't found a job yet.", 'لم', 'أجد', 'عملا', 'حتى الآن');
 const wontLeave = S("I won't leave my country.", 'لن', 'أترك', 'بلدي');
 const someEmigrate = S('Some young people want to emigrate.', 'بعض', 'الشباب', 'يريدون', 'أن', 'يهاجروا');
@@ -880,7 +875,7 @@ const l5: CourseLesson = {
       respond({ voc: 'مَاذا يَنْتَظِرُ الشَّباب؟', en: 'What are young people waiting for?' }, 'Answer as one of them: a better future.', [
         betterFuture,
       ]),
-      toArabic('The students benefit from the library.', studentsBenefit.keys, ['يستفيدون', 'المكتبات']),
+      toArabic('The students benefit from the library.', studentsBenefit, ['يستفيدون', 'المكتبات']),
       match(['لم', 'لن', 'أن', 'لا'], 'Match each word to its meaning.'),
       recall(housingProblem),
       dictate(cleverGirl),

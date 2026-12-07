@@ -1,0 +1,87 @@
+import type { PartResult, Progress } from '../course/progress';
+import type { ReviewEntry, ReviewState } from '../course/review';
+
+/**
+ * Checks for values read back from storage or a progress file (red team RT-02). Every HTML file
+ * opened from disk in the same Edge profile shares Qalam's storage and can write to it, and an
+ * older copy of Qalam can read what a newer one saved. So nothing read back is trusted: each
+ * loader keeps the entries that pass and drops or defaults the rest, one key at a time, so one
+ * bad value cannot blank a screen.
+ *
+ * This module imports types only, so any loader can use it without an import cycle.
+ */
+
+export const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+export const isInt = (v: unknown, min: number, max: number): v is number =>
+  Number.isInteger(v) && (v as number) >= min && (v as number) <= max;
+export const isBool = (v: unknown): v is boolean => typeof v === 'boolean';
+/** Control characters (CR, LF, NUL, ...) never belong in a stored value. */
+export const hasControl = (s: string) => [...s].some((c) => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127);
+export const isDate = (v: unknown): v is string => typeof v === 'string' && v.length <= 40 && !Number.isNaN(Date.parse(v));
+/** A short plain string: at most `max` characters, no control characters. */
+export const isText = (v: unknown, max: number): v is string => typeof v === 'string' && v.length <= max && !hasControl(v);
+/** The latest time a Date can hold, in ms. */
+export const MAX_TIME = 8.64e15;
+
+/** Object keys that could reach a prototype when copied, or that no Qalam id uses. */
+export const isSafeKey = (k: string, max = 200) =>
+  k.length > 0 && k.length <= max && !hasControl(k) && k !== '__proto__' && k !== 'constructor' && k !== 'prototype';
+
+/** The parsed JSON at a storage key, or undefined when it is missing, unreadable, or storage is blocked. */
+export function readStored(key: string): unknown {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw === null ? undefined : (JSON.parse(raw) as unknown);
+  } catch {
+    return undefined;
+  }
+}
+
+/** A part result with sound numbers, or null. A best above the total is clamped, as a loaded file is. */
+function cleanPart(r: unknown): PartResult | null {
+  if (!isObj(r) || !isInt(r.total, 0, 10_000) || !isInt(r.best, 0, 10_000) || !isDate(r.at)) return null;
+  return { best: Math.min(r.best, r.total), total: r.total, at: r.at };
+}
+
+/**
+ * Stored course progress, shape only. Lessons and parts this copy does not know are kept, so an
+ * older copy does not erase a newer one's progress; entries with unsound values are dropped.
+ */
+export function cleanProgress(v: unknown): Progress {
+  const out: Progress = {};
+  if (!isObj(v)) return out;
+  for (const [lessonId, parts] of Object.entries(v)) {
+    if (!isSafeKey(lessonId) || !isObj(parts)) continue;
+    const kept: Record<string, PartResult> = {};
+    for (const [part, r] of Object.entries(parts)) {
+      const ok = isSafeKey(part, 40) ? cleanPart(r) : null;
+      if (ok) kept[part] = ok;
+    }
+    if (Object.keys(kept).length) out[lessonId] = kept;
+  }
+  return out;
+}
+
+/** A review entry with sound numbers, or null. */
+export function cleanReviewEntry(e: unknown, maxStep: number): ReviewEntry | null {
+  if (!isObj(e) || !isInt(e.step, 1, maxStep) || !isInt(e.misses, 0, 100_000)) return null;
+  if (typeof e.due !== 'number' || !Number.isFinite(e.due) || e.due < 0 || e.due > MAX_TIME) return null;
+  return { step: e.step, due: e.due, misses: e.misses };
+}
+
+/** The longest review key the course makes is a few hundred characters (a match item). */
+const MAX_REVIEW_KEY = 4000;
+
+/**
+ * The stored review queue, shape only. Keys the course no longer has are kept (review skips
+ * them), so an older copy does not erase a newer one's queue; unsound entries are dropped.
+ */
+export function cleanReview(v: unknown, maxStep: number): ReviewState {
+  const out: ReviewState = {};
+  if (!isObj(v)) return out;
+  for (const [key, e] of Object.entries(v)) {
+    const ok = isSafeKey(key, MAX_REVIEW_KEY) ? cleanReviewEntry(e, maxStep) : null;
+    if (ok) out[key] = ok;
+  }
+  return out;
+}

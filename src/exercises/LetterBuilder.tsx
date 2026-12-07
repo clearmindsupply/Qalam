@@ -4,6 +4,7 @@ import { sayChoice } from '../audio/speech';
 import { shuffle } from '../core/geom';
 import { useDragEngine } from '../dnd/useDragEngine';
 import { useFlip } from '../dnd/useFlip';
+import { useLater } from './later';
 import type { BuildExercise } from './types';
 import { CheckBar, SpeakButton, type CheckState } from './ui';
 
@@ -20,6 +21,7 @@ export function LetterBuilder({ ex, onDone }: { ex: BuildExercise; onDone: (ok: 
   const [slots, setSlots] = useState<(string | null)[]>(() => letters.map(() => null));
   const [hover, setHover] = useState<number | null>(null);
   const [state, setState] = useState<CheckState>('idle');
+  const later = useLater();
   const root = useRef<HTMLDivElement>(null);
   const flip = useFlip(root);
 
@@ -68,7 +70,7 @@ export function LetterBuilder({ ex, onDone }: { ex: BuildExercise; onDone: (ok: 
     const ok = filled && slots.map((id) => byId.get(id!)!.ch).join('') === ex.word;
     setState(ok ? 'correct' : 'wrong');
     sfx(ok ? 'good' : 'bad');
-    setTimeout(() => sayChoice(ex.word, ex.say), 400);
+    later(() => sayChoice(ex.word, ex.say), 400);
   };
 
   const tile = (id: string) => (

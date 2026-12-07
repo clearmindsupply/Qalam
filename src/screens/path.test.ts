@@ -47,8 +47,22 @@ describe('path nodes', () => {
     for (const l of ALL_LESSONS) expect(pathNodes(l).map((n) => n.part)).toEqual(partsOf(l).map((p) => p.id));
   });
 
-  it('fits every unit on one row at 1440: at most 9 nodes', () => {
-    for (const l of ALL_LESSONS) expect(pathNodes(l).length, l.id).toBeLessThanOrEqual(9);
+  it('ends every conversation lesson with a Write about it node, and no letters unit', () => {
+    for (const m of MODULES)
+      for (const l of m.lessons) {
+        const last = pathNodes(l).at(-1)!;
+        if (m.focus === 'conversation')
+          expect([last.part, last.label, last.spoken, last.icon], l.id).toEqual(['compose', 'Write about it', 'Write about it', 'page']);
+        else
+          expect(
+            pathNodes(l).some((n) => n.part === 'compose'),
+            l.id,
+          ).toBe(false);
+      }
+  });
+
+  it('fits every unit on one row at 1440: at most 10 nodes (R-39)', () => {
+    for (const l of ALL_LESSONS) expect(pathNodes(l).length, l.id).toBeLessThanOrEqual(10);
   });
 
   it('numbers New words nodes only when a unit has more than one', () => {

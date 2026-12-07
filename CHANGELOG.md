@@ -26,17 +26,34 @@ Version 0.2.0: the full course on a path, New words in every lesson, and a Windo
 - Course progress is saved in the browser. Save my progress and Load progress in Settings back up course progress, the review queue, and settings to a file and load them back, for example before updating Qalam. The Claude API key is never saved in the file.
 - Settings shows the version and a source fingerprint, such as "Version 0.2.0, source abc1234".
 - Windows installer: `npm run build:windows` builds `Qalam-Setup-x64.exe` and `Qalam-Setup-arm64.exe`, which install or update Qalam in your user folder with Start menu and Desktop shortcuts, offline and without admin rights. See Install on Windows in the README.
+- Write about it: every conversation lesson now ends with a connected-writing part, a circle on the path after All together. It asks for 3 or 4 sentences of your own on the lesson's topic, with the lesson's goal as the instruction and cues from its own sentences ("Say you live in Chicago."). Write on the ruled Free write page; with a Claude API key, Claude reads and corrects it. Then compare with the lesson's sentences and mark each "I wrote this" or "Not yet". Letters units do not have it, and nothing from it goes to review.
+- Today: a button at the top of both home tabs starts one daily session of about 12 items: what is due in Review, then writing from memory and from dictation from the lessons you have studied, then 2 New words checks from the unit you are on. At least half the items are pen work, and the session stays the same all day.
+- Practice can draw from What I have studied, every lesson with a finished part, which is the default once you have progress. After picking a module, a lesson picker narrows a drill to one lesson.
+- If a screen fails while it is shown, Qalam shows "Something went wrong. Your progress is saved." with a Back to home button, instead of a blank window.
 
 ### Changed
 
+- The home screen has one heading, the app name, and no longer scrolls sideways on a phone-width window: the header wraps.
+- Trace, Copy, Write from memory (recall), and Listen and write in Practice now include the New words words, so each draws from 1483 items across the course instead of 657. Where an English cue names two words, such as فطور and الفطور for "breakfast", the item lists both and either counts. Word quiz asks one check per word.
+- Two words with the same English, such as أصبح and صار ("he became"), are never in the same New words part, so a cue to write from memory names one word. Part Two lesson 9 now has five New words parts.
+- The path keeps each unit on one line, now up to 10 circles. The circles are larger for the pen, and in a narrow window the line scrolls sideways on its own instead of wrapping.
+- Test builds arrive by message with their files attached; the README says so and no longer says Al-Kitaab Part Two is unwritten.
 - The home screen has Course and Practice tabs and leads with the course. The sample sets are no longer on the home screen; Practice draws from the course instead.
 - An item counts as right on the first try only if the first check passed. Passing after Try again no longer counts, so the summary and review see the miss.
 - In a word, each dot must sit near one of the model's dots, so a different word with the same number of dots no longer passes.
+- The Claude API key is kept for the open Qalam window and survives a reload. You paste it again each time you open Qalam. Edge writes the window's session data, including the key, to your Edge profile folder while Qalam is open. After Qalam closes, that copy can stay on disk, even through later Edge starts, depending on your Edge start-up setting. Other HTML files cannot read it unless one is opened in the Qalam window itself while the key is there. Clearing the key field before you close Qalam removes it from the window, and Edge's copy goes when Edge itself closes. The Remember the key setting is gone, and a key that an earlier test build saved is deleted the first time this version opens. Other HTML files opened in the same Edge profile could read a saved key.
+- Free write no longer keeps the text of your checked pages on the device, apart from the words you last chose to practice. It keeps the recurring mistakes, how many pages you checked, when you checked each of the last 30 and how many mistakes each had, and the letters you last chose to practice.
 
 ### Fixed
 
 - The top guide line now leaves room for the hamza on أ, which was being cut off in the model.
-- A part's best first-try count can no longer be more than its number of items when the part gets shorter after an update.
+- A part's best first-try count starts over when an update changes how many items the part has, so it never shows a best earned on other content.
+- New words progress saved by test build 1, when a part held up to 8 words, no longer shows those parts as done, since they now hold other words: redo them. A word you missed keeps its review date, moved to the word's check in this build.
+- Write about it quotes reported speech and sentences with we, us, or our ("Say “I said that the museum is old.”") instead of rewording them, and no longer gives two cues that differ only by yes or no.
+- Every sentence is now vowelled with the joining vowel before the article, such as مِنَ القاهِرَة, عَنِ الوَقْف, تَغَيَّرَتِ اللُّغَة, and أَوِ الفَقْر. 31 sentences showed a sukun there; they are spoken the new way too.
+- يقلق and تقلق now say whose action they are: "(he, it) worries (someone)" and "(she, it) worries (someone)".
+- A word or sentence said after a check no longer plays over the next item's own word when you move on quickly.
+- A damaged or unexpected saved value no longer leaves Home, Practice, Settings, or Free write blank. Qalam drops that one value and keeps the rest.
 
 ## [0.1.0] - 2026-11-23
 
