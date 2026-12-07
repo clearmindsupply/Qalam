@@ -89,7 +89,7 @@ describe('New words parts in every lesson (AC-2)', () => {
       }
   });
 
-  it('labels: "New words" for a single part, else "New words 1", "New words 2", ... and at most 9 parts a lesson', () => {
+  it('labels: "New words" for a single part, else "New words 1", "New words 2", ... and at most 10 parts a lesson (R-39)', () => {
     // How many New words parts a lesson has comes from its word count, so the labels are derived per lesson.
     for (const l of ALL_LESSONS) {
       const k = Math.ceil(lessonWords(l, moduleOf(l)).length / WORDS_PER_PART);
@@ -100,7 +100,7 @@ describe('New words parts in every lesson (AC-2)', () => {
         partsOf(l).map((p) => p.label),
         l.id,
       ).toEqual([...words, ...rest]);
-      expect(partsOf(l).length, l.id).toBeLessThanOrEqual(9);
+      expect(partsOf(l).length, l.id).toBeLessThanOrEqual(10);
     }
     // Both kinds of label are in the course: a lesson with one New words part and one with several.
     expect(ALL_LESSONS.some((l) => wordsIdsOf(l).length === 1)).toBe(true);

@@ -256,39 +256,54 @@ test('with every part done, the top card says so and leads to practice', async (
   await expect(page).toHaveURL(/#\/practice$/);
 });
 
-/** Grow the first open row to 9 nodes, the most a unit may have (design spec E8), by copying its last node. */
-async function nineNodeRow(page: Page) {
-  return page.evaluate(() => {
-    const track = document.querySelector('.path-track')!;
-    while (track.children.length < 9) track.append(track.lastElementChild!.cloneNode(true));
-    const items = [...track.children].map((li) => li.getBoundingClientRect());
+/** The longest row in the course: 10 nodes (R-39), for example 5 New words parts and 5 others. */
+const longest = ALL_LESSONS.reduce((a, l) => (pathNodes(l).length > pathNodes(a).length ? l : a));
+const longestModule = MODULES.find((m) => m.lessons.includes(longest))!;
+
+/** Open the longest row's module and measure that row: its lines, slots, node size, and scrolling. */
+async function longestRow(page: Page) {
+  await open(page);
+  const t = page.locator(`#${toggleId(longestModule.id)}`);
+  if ((await t.getAttribute('aria-expanded')) === 'false') await t.click();
+  const track = page.getByRole('toolbar', { name: trackLabel(longestModule, longest), exact: true });
+  await track.scrollIntoViewIfNeeded();
+  return track.evaluate((el) => {
+    const items = [...el.children].map((li) => li.getBoundingClientRect());
+    const nodes = [...el.querySelectorAll('.path-node')].map((b) => b.getBoundingClientRect());
     return {
+      nodes: nodes.length,
       lines: new Set(items.map((r) => Math.round(r.top))).size,
       slot: Math.round(items[0].width),
-      right: Math.max(...items.map((r) => r.right)),
-      edge: track.getBoundingClientRect().right,
+      hit: Math.min(...nodes.flatMap((r) => [r.width, r.height])),
+      inside: el.scrollWidth - el.clientWidth,
     };
   });
 }
 
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
-test('the path fits the window: 9 nodes on one line at 1440, and no sideways scroll at 800', async ({ page }) => {
-  await open(page);
-  await openAllModules(page);
+test('the path fits the window: 10 nodes on one line, a 56px hit area, and no sideways scroll on the page', async ({ page }) => {
+  expect(pathNodes(longest).length).toBe(10);
+  // At 1440 and 1024 the row fits the home column in 80px slots.
+  for (const width of [1440, 1024]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await longestRow(page), `${width}px`).toEqual({ nodes: 10, lines: 1, slot: 80, hit: 56, inside: 0 });
+    expect(await sideways(page), `${width}px`).toBe(0);
+  }
+  // On a phone the row stays one line in 64px slots and scrolls inside its own track, never the page.
+  await page.setViewportSize({ width: 390, height: 844 });
+  const narrow = await longestRow(page);
+  expect(narrow).toMatchObject({ nodes: 10, lines: 1, slot: 64, hit: 56 });
+  expect(narrow.inside).toBeGreaterThan(0);
   expect(await sideways(page)).toBe(0);
-  const wide = await nineNodeRow(page);
-  expect([wide.lines, wide.slot]).toEqual([1, 88]);
-  expect(wide.right).toBeLessThanOrEqual(wide.edge);
-  expect(await sideways(page)).toBe(0);
-
-  await page.setViewportSize({ width: 800, height: 900 });
-  await open(page);
-  await openAllModules(page);
-  expect(await sideways(page)).toBe(0);
-  // Below 922px the slots narrow to 70px and the track may wrap, so even 9 nodes stay inside the sheet.
-  const row = await nineNodeRow(page);
-  expect(row.slot).toBe(70);
-  expect(row.right).toBeLessThanOrEqual(row.edge);
+  // The keyboard reaches the last node, and the track scrolls it into view.
+  const track = page.getByRole('toolbar', { name: trackLabel(longestModule, longest), exact: true });
+  await track.locator('.path-node').first().focus();
+  await page.keyboard.press('End');
+  const last = track.locator('.path-node').last();
+  await expect(last).toBeFocused();
+  const [box, frame] = [(await last.boundingBox())!, (await track.boundingBox())!];
+  expect(box.x).toBeGreaterThanOrEqual(frame.x);
+  expect(box.x + box.width).toBeLessThanOrEqual(frame.x + frame.width);
   expect(await sideways(page)).toBe(0);
 });

@@ -2719,16 +2719,24 @@ input[role='switch']:checked::before {
   font-weight: 600;
 }
 
+/*
+ * One row per unit, never wrapped (R-39). A slot is a tenth of the track, between 64px and 80px,
+ * so 10 nodes fit the home column from about 930px up and node i sits at the same x in every row.
+ * In a narrower window the row scrolls sideways inside the track, never the page. The padding
+ * keeps the next node's ring and focus outline inside the scroll box.
+ */
 .path-track {
   display: flex;
   list-style: none;
-  margin: 12px 0 0;
-  padding: 0;
+  margin: 0 -8px;
+  padding: 12px 8px 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
 }
 
 .path-node-item {
   flex: none;
-  width: 88px;
+  width: clamp(64px, 10%, 80px);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -2738,7 +2746,7 @@ input[role='switch']:checked::before {
 .path-node-item + .path-node-item::before {
   content: '';
   position: absolute;
-  top: 23px;
+  top: 27px;
   right: 50%;
   width: 100%;
   height: 2px;
@@ -2749,11 +2757,12 @@ input[role='switch']:checked::before {
   background: var(--green);
 }
 
+/* 56px across: the whole circle is the hit area, at least 56 by 56 for the pen (R-39). */
 .path-node {
   position: relative;
   z-index: 1;
-  width: 48px;
-  height: 48px;
+  width: 56px;
+  height: 56px;
   padding: 0;
   border-radius: 50%;
   border: 2px solid var(--ink-3);
@@ -2765,8 +2774,8 @@ input[role='switch']:checked::before {
 }
 
 .path-node svg {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
 }
 
 .path-node-item:not(.is-done, .is-next) .path-node:hover {
@@ -2854,20 +2863,6 @@ input[role='switch']:checked::before {
   .path-node:active,
   .choose-opt:active {
     transform: none;
-  }
-}
-
-/* Fixed 88px slots fit 9 nodes from 922px up; below that the track wraps in 70px slots. */
-@media (max-width: 921px) {
-  .path-track {
-    flex-wrap: wrap;
-    row-gap: 12px;
-  }
-  .path-node-item {
-    width: 70px;
-  }
-  .path-node-item + .path-node-item::before {
-    display: none;
   }
 }
 

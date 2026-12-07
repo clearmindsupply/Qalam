@@ -33,6 +33,7 @@ Version 0.2.0: the full course on a path, New words in every lesson, and a Windo
 ### Changed
 
 - The home screen has one heading, the app name, and no longer scrolls sideways on a phone-width window: the header wraps.
+- The path keeps each unit on one line, now up to 10 circles. The circles are larger for the pen, and in a narrow window the line scrolls sideways on its own instead of wrapping.
 - Test builds arrive by message with their files attached; the README says so and no longer says Al-Kitaab Part Two is unwritten.
 - The home screen has Course and Practice tabs and leads with the course. The sample sets are no longer on the home screen; Practice draws from the course instead.
 - An item counts as right on the first try only if the first check passed. Passing after Try again no longer counts, so the summary and review see the miss.

@@ -61,8 +61,8 @@ describe('path nodes', () => {
       }
   });
 
-  it('fits every unit on one row at 1440: at most 9 nodes', () => {
-    for (const l of ALL_LESSONS) expect(pathNodes(l).length, l.id).toBeLessThanOrEqual(9);
+  it('fits every unit on one row at 1440: at most 10 nodes (R-39)', () => {
+    for (const l of ALL_LESSONS) expect(pathNodes(l).length, l.id).toBeLessThanOrEqual(10);
   });
 
   it('numbers New words nodes only when a unit has more than one', () => {
