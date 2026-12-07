@@ -180,7 +180,11 @@ const l1: CourseLesson = {
       ),
       dictate(neighborhoodQuiet),
       match(['الحي', 'هادئ', 'واسعة', 'غالية', 'الأثاث']),
-      toArabic('The house is bigger than the apartment.', ['البيت', 'أكبر', 'من', 'الشقة'], ['أصغر', 'شقة']),
+      toArabic(
+        'The house is bigger than the apartment.',
+        joinArticle(S('The house is bigger than the apartment.', 'البيت', 'أكبر', 'من', 'الشقة')),
+        ['أصغر', 'شقة'],
+      ),
       recall(husbandEngineer),
       dictate(decidedStayHere),
     ],
@@ -687,7 +691,7 @@ const l4: CourseLesson = {
 
 // Lesson 5: a misunderstanding
 const sentTwoMessages = S('I sent two messages to my friend yesterday.', 'أرسلت', 'رسالتين', 'إلى', 'صديقي', 'أمس');
-const talkBetter = S('In my opinion, talking is better than messages.', 'في', 'رأيي', 'الكلام', 'أحسن', 'من', 'الرسائل');
+const talkBetter = joinArticle(S('In my opinion, talking is better than messages.', 'في', 'رأيي', 'الكلام', 'أحسن', 'من', 'الرسائل'));
 const friendsComing = S('The two friends are coming to my house tomorrow.', 'الصديقان', 'قادمان', 'إلى', 'بيتي', 'غدا');
 const sureNotEnough = S("I'm sure that messages aren't enough. (a man speaking)", 'أنا', 'متأكد', 'أن|that', 'الرسائل', 'لا', 'تكفي');
 const misunderstanding = S('This is a simple misunderstanding.', 'هذا', 'سوء تفاهم', 'بسيط');

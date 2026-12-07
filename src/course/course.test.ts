@@ -90,6 +90,23 @@ describe('course lessons', () => {
     }
   });
 
+  it('no vowelled sentence has a sukun directly before a word starting with ال: it takes the joining vowel (R-45 O-1, R-50)', () => {
+    const SUKUN_BEFORE_ARTICLE = /\u0652\s+ال/;
+    const vowelled: [string, string][] = Object.entries(VOCAB).map(([k, e]) => [`VOCAB ${k}`, e.voc]);
+    for (const l of ALL_LESSONS) {
+      for (const d of l.dialogue) vowelled.push([`${l.id} dialogue`, d.voc]);
+      for (const p of partsOf(l))
+        for (const ex of l.parts[p.id] ?? []) {
+          const where = `${l.id} ${p.id}`;
+          for (const { text, say } of arabicStrings(ex)) vowelled.push([where, speechFor(text, say)?.text ?? '']);
+          if (ex.kind === 'write') vowelled.push([where, ex.audio ?? ''], [where, ex.reveal?.ar ?? '']);
+          if (ex.kind === 'wordbank') vowelled.push([where, ex.answerSay ?? '']);
+        }
+    }
+    expect(vowelled.length).toBeGreaterThan(5000);
+    for (const [where, voc] of vowelled) expect(voc, where).not.toMatch(SUKUN_BEFORE_ARTICLE);
+  });
+
   it('every Arabic item can be spoken from a vowelled form, New words parts and Write about it included', () => {
     for (const l of ALL_LESSONS) {
       for (const p of partsOf(l)) {

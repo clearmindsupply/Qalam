@@ -53,7 +53,7 @@ const religionSource = S('Others see religion as a source of values.', 'يرى',
 const turnoutHigh = S('It was said that turnout was high.', 'قيل', 'إن', 'المشاركة', 'كانت', 'عالية');
 const mpsChosen = S('Members of parliament are chosen by election.', 'يختار|pass', 'النواب', 'بالانتخاب');
 const noDoubt = S('There is no doubt about that.', 'لا', 'شك', 'في', 'ذلك');
-const pictureNotSimple = S('The picture is not simple.', 'ليست', 'الصورة', 'بسيطة');
+const pictureNotSimple = joinArticle(S('The picture is not simple.', 'ليست', 'الصورة', 'بسيطة'));
 const topicNotEasy = S('The topic is not easy.', 'ليس', 'الموضوع', 'سهلا');
 const describePositions = S('My job is to describe the positions.', 'عملي', 'أن', 'أصف', 'المواقف');
 const differentViews = S('We found different views.', 'وجدنا', 'آراء', 'مختلفة');
@@ -385,7 +385,7 @@ const l7: CourseLesson = {
     ],
     drag: [
       match(['الدين', 'السياسة', 'الانتخابات', 'النواب', 'المواقف']),
-      toArabic('The picture is not simple.', ['ليست', 'الصورة', 'بسيطة'], ['ليس', 'بسيط']),
+      toArabic('The picture is not simple.', pictureNotSimple, ['ليس', 'بسيط']),
       toArabic('The topic is not easy.', ['ليس', 'الموضوع', 'سهلا'], ['ليست', 'بسيطة']),
       toEnglish('لا شَكَّ أَنَّ المَوْضُوعَ حَسّاس', ['There', 'is', 'no', 'doubt', 'that', 'the', 'topic', 'is', 'sensitive'], ['simple', 'easy']),
       toEnglish('تُقامُ الانْتِخاباتُ كُلَّ خَمْسِ سَنَوات', ['Elections', 'are', 'held', 'every', 'five', 'years'], ['four', 'chosen']),

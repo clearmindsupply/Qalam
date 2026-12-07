@@ -22,7 +22,9 @@ const line = (speaker: 'Yusuf' | 'Nadia', voc: string, tr: string, en: string): 
 });
 
 // Lesson 6: migration
-const someEmigrate = S('Some people emigrate because of war or poverty.', 'يهاجر', 'بعض', 'الناس', 'بسبب', 'الحرب', 'أو', 'الفقر');
+const someEmigrate = joinArticle(
+  S('Some people emigrate because of war or poverty.', 'يهاجر', 'بعض', 'الناس', 'بسبب', 'الحرب', 'أو', 'الفقر'),
+);
 const grandfatherLeft = S(
   "My grandfather left the village because he didn't find work.",
   'ترك',
@@ -60,7 +62,7 @@ const bornAmman = S('I was born in Amman.', 'ولدت', 'في', 'عمان');
 const writtenFez = S('The book was written in Fez.', 'كتب|pass', 'الكتاب', 'في', 'فاس');
 const threeLanguages = S('I speak three languages.', 'أتكلم', 'ثلاث', 'لغات');
 const tripTenHours = S('The trip is ten hours.', 'الرحلة', 'عشر', 'ساعات');
-const tripOrganized = S('The trip was well organized.', 'نظمت|pass', 'الرحلة', 'جيدا');
+const tripOrganized = joinArticle(S('The trip was well organized.', 'نظمت|pass', 'الرحلة', 'جيدا'));
 const mapMorocco = S('I have a map of Morocco.', 'عندي', 'خريطة', 'المغرب');
 const boughtCopy = joinArticle(S('I bought a copy of the book.', 'اشتريت', 'نسخة', 'من', 'الكتاب'));
 const ticketAndBag = S('I bought a ticket and a small bag.', 'اشتريت', 'تذكرة', 'وحقيبة', 'صغيرة');
@@ -71,7 +73,7 @@ const visitedFourCities = S('We visited four cities.', 'زرنا', 'أربع', '
 // Lesson 8: holidays and celebrations
 const exchangeSweets = S('We exchange sweets with the neighbors on the holiday.', 'نتبادل', 'الحلويات', 'مع', 'الجيران', 'في', 'العيد');
 const helpMotherKitchen = S('I help my mother in the kitchen before the holiday.', 'أساعد', 'أمي', 'في', 'المطبخ', 'قبل', 'العيد');
-const fastDawnSunset = S('People fast from dawn until sunset.', 'يصوم', 'الناس', 'من', 'الفجر', 'إلى', 'غروب', 'الشمس');
+const fastDawnSunset = joinArticle(S('People fast from dawn until sunset.', 'يصوم', 'الناس', 'من', 'الفجر', 'إلى', 'غروب', 'الشمس'));
 const cookiesKnownJordan = S('Holiday cookies are well known in Jordan.', 'كعك', 'العيد', 'معروف', 'في', 'الأردن');
 const celebrateThreeDays = S('People celebrate the holiday for three days.', 'يحتفل', 'الناس', 'بالعيد', 'ثلاثة', 'أيام');
 const amazighNewYear = S('The Amazigh new year is in January.', 'رأس السنة', 'الأمازيغية', 'في', 'يناير');
@@ -132,7 +134,7 @@ const professorExperience = S('My professor is a man of long experience.', 'أس
 const cairoUniHistory = S('Cairo University has a long history.', 'جامعة', 'القاهرة', 'ذات', 'تاريخ', 'طويل');
 const tuitionExpensive = S('Tuition is expensive.', 'الرسوم الدراسية', 'غالية');
 const campusBeautiful = S('The campus is very beautiful.', 'الحرم الجامعي', 'جميل', 'جدا');
-const examsEnded = S('The exams ended last week.', 'انتهت', 'الامتحانات', 'الأسبوع', 'الماضي');
+const examsEnded = joinArticle(S('The exams ended last week.', 'انتهت', 'الامتحانات', 'الأسبوع', 'الماضي'));
 const classesEndFour = S('Classes end at four.', 'تنتهي', 'المحاضرات', 'الساعة', 'الرابعة');
 const seeProfessor = S('I will see the professor tomorrow.', 'سأرى', 'الأستاذ', 'غدا');
 const sawCampus = S('I saw the lecture hall.', 'رأيت', 'القاعة');
@@ -523,7 +525,7 @@ const l8: CourseLesson = {
     drag: [
       match(['رمضان', 'الصيام', 'العيد', 'الجيران', 'هدية']),
       match(['معروف', 'مصنوع', 'مشهور', 'صائم', 'ذاهب'], 'Match the participles.'),
-      toArabic('People fast from dawn until sunset.', ['يصوم', 'الناس', 'من', 'الفجر', 'إلى', 'غروب', 'الشمس'], ['الإفطار', 'صائم']),
+      toArabic('People fast from dawn until sunset.', fastDawnSunset, ['الإفطار', 'صائم']),
       toArabic("I'm going to the university. (a man speaking)", ['أنا', 'ذاهب', 'إلى', 'الجامعة'], ['صائم', 'من']),
       toEnglish('المَعْمُولُ مَعْرُوفٌ في الأُرْدُن', ['Maamoul', 'is', 'well', 'known', 'in', 'Jordan'], ['made', 'Egypt']),
       toArabic('Easter is in the spring.', ['عيد الفصح', 'في', 'الربيع'], ['العيد', 'الشتاء']),
