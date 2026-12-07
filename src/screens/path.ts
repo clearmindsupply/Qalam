@@ -25,7 +25,7 @@ export const shortOf = (m: CourseModule): string => (m as { short?: string }).sh
 /** "Chapter 4": the unit's label and number, used in its header, the top card and node names. */
 export const unitName = (m: CourseModule, l: CourseLesson) => `${unitLabelOf(m)} ${l.number}`;
 
-export type NodeIcon = 'book' | 'pen' | 'grip' | 'speaker' | 'star';
+export type NodeIcon = 'book' | 'pen' | 'grip' | 'speaker' | 'star' | 'page';
 
 export interface PathNode {
   part: PartId;
@@ -36,9 +36,12 @@ export interface PathNode {
   icon: NodeIcon;
 }
 
-const ICONS: Record<string, NodeIcon> = { written: 'pen', drag: 'grip', listen: 'speaker', together: 'star' };
+const ICONS: Record<string, NodeIcon> = { written: 'pen', drag: 'grip', listen: 'speaker', together: 'star', compose: 'page' };
 
-/** One node per part, from partsOf: New words parts first (when the lesson has them), then the four parts. */
+/**
+ * One node per part, from partsOf: New words parts first (when the lesson has them), then the four
+ * parts, then Write about it in conversation lessons.
+ */
 export function pathNodes(lesson: CourseLesson): PathNode[] {
   const parts = partsOf(lesson);
   const k = parts.filter((p) => isWordsPartId(p.id)).length;

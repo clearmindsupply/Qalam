@@ -30,6 +30,9 @@ function render(ex: Exercise, onDone: (ok: boolean) => void, intro: IntroPlace) 
       return <MatchPairs ex={ex} onDone={onDone} />;
     case 'build':
       return <LetterBuilder ex={ex} onDone={onDone} />;
+    case 'compose':
+      // Write about it has its own screen (screens/Compose.tsx); no set the Runner plays holds one.
+      return null;
   }
 }
 

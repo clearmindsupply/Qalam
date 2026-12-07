@@ -1,6 +1,6 @@
 # Qalam
 
-Pen-first language learning, starting with Arabic. Lessons are built around short conversations. Every lesson starts with its new words, then is practiced four ways: writing the words by hand on a scored pad, arranging them with drag and drop, hearing Arabic and writing what was said or an answer to it, and a mixed round with earlier lessons.
+Pen-first language learning, starting with Arabic. Lessons are built around short conversations. Every lesson starts with its new words, then is practiced four ways: writing the words by hand on a scored pad, arranging them with drag and drop, hearing Arabic and writing what was said or an answer to it, and a mixed round with earlier lessons. Every conversation lesson ends with Write about it, a few sentences of your own on the lesson's topic, and a Today session each day mixes review with writing from what you have studied.
 
 ## Open it on the Surface
 
@@ -14,7 +14,7 @@ Settings and course progress are saved in Edge on this device.
 
 The installer is a small program that puts Qalam in your user folder and adds shortcuts. It is unsigned, so Windows and Edge will warn before running it. That is expected for a personal build.
 
-**Get it.** Open the repository's Releases page in Edge while signed in to GitHub (the repository is private), open the pre-release, and download one of the files under Assets:
+**Get it.** Test builds arrive by message: the installers and `Qalam.html` come attached to the message that announces the build, and are not on the Releases page. A release that has been tested and merged is on the repository's Releases page: open it in Edge while signed in to GitHub (the repository is private) and download one of the files under Assets:
 
 - `Qalam-Setup-x64.exe` for a standard 64-bit Windows PC.
 - `Qalam-Setup-arm64.exe` for an ARM64 PC, such as a Surface Pro with a Snapdragon chip.
@@ -39,7 +39,7 @@ Both shortcuts run Edge in app mode on `Qalam.html`. If Edge is not found, the i
 
 **Which Edge profile it opens.** Your progress lives in one Edge profile, so the shortcuts must open that one. At install time the installer reads, and never changes, the name of the profile Edge used last from its `Local State` file, and pins it in both shortcuts and in the first launch (for example `Profile 1`). If it cannot read a valid name, it pins `Default`. Install right after using Qalam in your normal Edge window. To check, open `edge://version` in the Edge window that has your progress and note the last folder of Profile path. Then right-click the Qalam shortcut, choose Properties, and look for the same folder after `--profile-directory=` in Target. If they differ, edit that one value in each shortcut.
 
-**Update.** Before you update, open Settings and choose Save my progress. If your progress does not show after the update, choose Load progress and pick that file. Then download the newer installer from the release page, close the Qalam window, and run it. It replaces only `Qalam.html`, using a temporary file in the same folder, and puts the shortcuts back. The address of the app never changes. Other files in the folder are left alone. Each new installer is a new file, so the same warnings appear again.
+**Update.** Before you update, open Settings and choose Save my progress. If your progress does not show after the update, choose Load progress and pick that file. Then get the newer installer (attached to the message for a test build, or from the release page), close the Qalam window, and run it. It replaces only `Qalam.html`, using a temporary file in the same folder, and puts the shortcuts back. The address of the app never changes. Other files in the folder are left alone. Each new installer is a new file, so the same warnings appear again.
 
 **Your progress.** Progress, settings, and the review queue are saved in Edge, not in the install folder. They survive updates and deleting the folder. They are lost only if you clear Edge's site data. If you saved a Claude key, it is kept in Edge too. Other HTML files you open from disk in the same Edge profile may be able to read it. To avoid that, turn off Remember the key in Settings.
 
@@ -54,8 +54,11 @@ Qalam is not affiliated with or endorsed by Georgetown University Press or the a
 **Home screen**
 
 - Two tabs, Course and Practice, styled as tabs on a notebook sheet. Arrow keys move between them.
-- Course is a path (`src/screens/CoursePath.tsx`): a banner for each module that opens and closes, a row for each unit, lesson, or chapter with one circle per part, finished parts in green, and the next part marked Up next. The card at the top shows the next part on the path or opens it, and chips jump to a module. Nothing is locked. Tab moves between rows; the arrow keys, Home, and End move along a row. After a part, the Course tab puts focus back on the circle you opened.
-- Practice has a button for each practice method: Trace, Copy, Write from memory, Listen and write, Listen and answer, Word quiz, Build a sentence, Match pairs, Build a word, and Free write with Claude. Choose the whole course or one module; each round draws items at random from it (`src/course/drills.ts`), and New round draws again.
+- **Today** sits at the top of both tabs (`src/course/today.ts`). One tap starts the day's session of about 12 items: up to 5 Review items that are due, then writing from memory and from dictation drawn from the lessons you have studied (any part finished), then 2 New words checks from the unit you are on. At least half the items are pen work. The session is the same all day and changes the next day; anything you miss goes to Review.
+- Course is a path (`src/screens/CoursePath.tsx`): a banner for each module that opens and closes, a row for each unit, lesson, or chapter with one circle per part, finished parts in green, and the next part marked Up next. Nothing is locked. Tab moves between rows; the arrow keys, Home, and End move along a row. After a part, the Course tab puts focus back on the circle you opened.
+- **Start** (or Continue) on the card at the top opens the next part on the path straight away; Show on path scrolls to it. Chips jump to a module.
+- **The lesson page**: tap a unit's title on the path (for example "Chapter 4 Food and drink") to open its overview, with the conversation, the new words, and every part with your best score. Start and the circles skip this page and go straight to a part; Back to lesson returns to it.
+- Practice has a button for each practice method: Trace, Copy, Write from memory, Listen and write, Listen and answer, Word quiz, Build a sentence, Match pairs, Build a word, and Free write with Claude. Choose what each round draws from (`src/course/drills.ts`): What I have studied (every lesson with a finished part, and the default once you have progress), the whole course, one module, or, after picking a module, one of its lessons from the lesson picker. New round draws again.
 - Review (`src/course/review.ts`): anything missed on the first try, in a lesson or a drill, comes back for review. It is due right away, then after 1, 3, 7, 14, and 30 days each time you get it right, and leaves the queue after that. Missing it again starts it over. A right answer before the item is due does not move it on. The Review card on the Practice tab shows how many items are due or when the next one is, and a Review now button runs a round of up to ten. The Course tab shows the card too when something is due. The queue is kept in this browser.
 
 **Course** (`src/course/`)
@@ -69,9 +72,16 @@ Qalam is not affiliated with or endorsed by Georgetown University Press or the a
 - The conversations, characters, sentences, and exercises are written for Qalam. Nothing is copied from the textbooks, which are the publisher's copyrighted material; the modules follow their sequence so the app lines up with a class that uses them.
 - Each lesson opens with its conversation between a man and a woman. Play it all, or one line at a time, in a man's and a woman's voice. Transliteration and English can be shown or hidden. The new words are listed with their vowelled spelling, and tapping one plays it.
 - Every writing item is a full sentence from the lesson's conversation, such as بخير شكرا or أنا من أمريكا.
-- Every lesson starts with **New words** (see below), then four parts: **Write** (trace, copy, then write from memory), **Drag and drop** (build sentences in both directions, match meanings, build words from letters), **Listen and write** (hear a word and write it, or hear a question and write your answer, with Play and Slow buttons and what was said shown after checking), and **All together** (a mixed round that brings back earlier lessons).
+- Every lesson starts with **New words** (see below), then four parts: **Write** (trace, copy, then write from memory), **Drag and drop** (build sentences in both directions, match meanings, build words from letters), **Listen and write** (hear a word and write it, or hear a question and write your answer, with Play and Slow buttons and what was said shown after checking), and **All together** (a mixed round that brings back earlier lessons). Conversation lessons then close with **Write about it** (see below).
 - Answers can have more than one correct form: asked how you are, both بخير and الحمد لله count.
 - Finishing a part checks it off on the lesson and on the path, with your best first-try count. The summary leads to the next part, then the next lesson.
+
+**Write about it** (`src/course/compose.ts`, `src/screens/Compose.tsx`)
+
+- The last part of every conversation lesson, a circle on the path like the others. Letters units do not have it. It asks for 3 or 4 sentences of your own on the lesson's topic, the way the book's written work ends in a short paragraph.
+- The task is built from the lesson: its goal as the instruction ("Write 3 or 4 sentences in Arabic: introduce yourself, say where you are from, ..."), and 3 or 4 cues from the lesson's own sentences ("Say you live in Chicago.", "Ask “Where are you from?” (to a man)"). A goal that asks you to ask something gets a question among the cues.
+- You write on the same ruled page as Free write. With a Claude API key, Check with Claude reads the page, corrects it, and marks each mistake, as Free write does. Without a key, tap Done.
+- Either way, the lesson's own sentence for each cue is then shown, vowelled and with a speaker button, and you mark each one "I wrote this" or "Not yet". Finish records the part as done with that count ("Wrote 3 of 4 sentences" on the lesson page). It is not scored by the pad and nothing goes to Review.
 - All vocabulary lives in `src/course/vocab.ts` (and `vocab-*.ts` files spread into it, with no key defined twice) with its vowelled form, transliteration, and meaning, so every Arabic item the course speaks is read correctly. Unit tests check that each vowelled form spells the same word as what is written, and browser tests check that every word the course asks you to write can pass the scorer and that a different course word does not.
 
 **New words** (`src/course/words.ts`)
@@ -189,12 +199,12 @@ src/
   writing/     line layout and guides, the scorer, raster helpers, the Show me animation
   dnd/         drag engine and FLIP animation hook
   exercises/   WritingExercise, WordBank, MatchPairs, LetterBuilder, Runner, shared UI
-  course/      course types, vocabulary, exercise and letter builders, New words, the modules, practice drills, saved progress
+  course/      course types, vocabulary, exercise and letter builders, New words, Write about it, the modules, practice drills and scopes, Today, saved progress
   content/     sample.ts: sample sets for each exercise type; vocalized.ts: vowelled forms for speech
-  screens/     Home, the Course path, Lesson overview, Free write, Pen check, Settings
+  screens/     Home, the Course path, Lesson overview, Write about it, Free write and its shared ruled page, Pen check, Settings
   ai/          Claude API client, page image export, audit prompt and schema, writing profile, practice sets
   audio/       speech rules (letter names, vowelled text), browser voices, sound effects
-tests/e2e/     Playwright browser tests (scorer calibration, pen pad, drag and drop, speech, free write, course, path, New words)
+tests/e2e/     Playwright browser tests (scorer calibration, pen pad, drag and drop, speech, free write, course, path, New words, Write about it, Today and Practice scopes)
 tools/         build-windows.mjs and windows/, the Go installer for x64 and ARM64 (see tools/windows/README.md)
 context/       notes for new Claude sessions: overview, architecture, course, workflow, decisions, status
 .github/       CI workflow, Dependabot, PR and issue templates
@@ -208,7 +218,6 @@ Adding another writing system (Korean, Devanagari) means adding a `ScriptConfig`
 - Show me animates parts of the letter, not true stroke paths. Authored stroke-order data per letter would replace it.
 - Speech uses Edge's voices. The Arabic natural voices need an internet connection; offline speech needs an Arabic voice installed in Windows.
 - Free write needs an internet connection and a Claude API key. Everything else works offline.
-- Al-Kitaab Part Two is not written yet.
 - The review queue lives in one browser. Clearing site data or moving to another browser starts it empty.
 - A dot written far enough off its spot to rest on a neighboring letter can be read as part of that letter, and the dot count then comes up short. The reverse also happens: a short piece of a letter written with a separate pen stroke, away from the body, can be counted as a dot.
 - Writing a sentence word by word does not practice spacing between words on a line.

@@ -27,9 +27,9 @@ test('home shows the course path by module, and a unit title opens its conversat
   const greetings = findLesson('m1-l1')!.lesson;
   await expect(page.locator('.dialogue .line')).toHaveCount(greetings.dialogue.length);
   await expect(page.locator('.line-ar').first()).toHaveText('السَّلامُ عَلَيْكُم.');
-  // One row per part: the New words parts first, then the four practice parts.
+  // One row per part: the New words parts first, then the four practice parts, then Write about it.
   const parts = partsOf(greetings).map((p) => p.label);
-  expect(parts.slice(-4)).toEqual(['Write', 'Drag and drop', 'Listen and write', 'All together']);
+  expect(parts.slice(-5)).toEqual(['Write', 'Drag and drop', 'Listen and write', 'All together', 'Write about it']);
   expect(parts[0]).toMatch(/^New words( 1)?$/);
   await expect(page.locator('.part-row')).toHaveCount(parts.length);
   await expect(page.locator('.part-row .set-title')).toHaveText(parts);
@@ -284,14 +284,25 @@ test('finishing a part marks it done on the lesson and on the path', async ({ pa
   );
 });
 
-test('the last part of a lesson leads to the next lesson', async ({ page }) => {
+test('All together leads to Write about it, and the last letters unit leads to the next lesson', async ({ page }) => {
   await open(page, 'course/m1-l1/together');
   while ((await page.locator('.summary').count()) === 0) {
     const skip = page.getByRole('button', { name: 'Skip' });
     if (await skip.count()) await skip.first().click();
     else await page.getByRole('button', { name: 'Continue' }).click();
   }
+  await page.getByRole('button', { name: 'Next: Write about it' }).click();
+  await expect(page).toHaveURL(/#\/course\/m1-l1\/compose$/);
+  await expect(page.getByRole('heading', { name: 'Write about it', level: 1 })).toBeVisible();
+
+  // A letters unit has no Write about it: its last part leads straight to the next lesson.
+  await open(page, 'course/ab-u10/together');
+  while ((await page.locator('.summary').count()) === 0) {
+    const skip = page.getByRole('button', { name: 'Skip' });
+    if (await skip.count()) await skip.first().click();
+    else await page.getByRole('button', { name: 'Continue' }).click();
+  }
   await page.getByRole('button', { name: 'Next lesson' }).click();
-  await expect(page).toHaveURL(/#\/course\/m1-l2$/);
-  await expect(page.getByRole('heading', { name: 'Names', level: 1 })).toBeVisible();
+  await expect(page).toHaveURL(/#\/course\/m1-l1$/);
+  await expect(page.getByRole('heading', { name: 'Greetings', level: 1 })).toBeVisible();
 });

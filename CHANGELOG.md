@@ -26,9 +26,14 @@ Version 0.2.0: the full course on a path, New words in every lesson, and a Windo
 - Course progress is saved in the browser. Save my progress and Load progress in Settings back up course progress, the review queue, and settings to a file and load them back, for example before updating Qalam. The Claude API key is never saved in the file.
 - Settings shows the version and a source fingerprint, such as "Version 0.2.0, source abc1234".
 - Windows installer: `npm run build:windows` builds `Qalam-Setup-x64.exe` and `Qalam-Setup-arm64.exe`, which install or update Qalam in your user folder with Start menu and Desktop shortcuts, offline and without admin rights. See Install on Windows in the README.
+- Write about it: every conversation lesson now ends with a connected-writing part, a circle on the path after All together. It asks for 3 or 4 sentences of your own on the lesson's topic, with the lesson's goal as the instruction and cues from its own sentences ("Say you live in Chicago."). Write on the ruled Free write page; with a Claude API key, Claude reads and corrects it. Then compare with the lesson's sentences and mark each "I wrote this" or "Not yet". Letters units do not have it, and nothing from it goes to review.
+- Today: a button at the top of both home tabs starts one daily session of about 12 items: what is due in Review, then writing from memory and from dictation from the lessons you have studied, then 2 New words checks from the unit you are on. At least half the items are pen work, and the session stays the same all day.
+- Practice can draw from What I have studied, every lesson with a finished part, which is the default once you have progress. After picking a module, a lesson picker narrows a drill to one lesson.
 
 ### Changed
 
+- The home screen has one heading, the app name, and no longer scrolls sideways on a phone-width window: the header wraps.
+- Test builds arrive by message with their files attached; the README says so and no longer says Al-Kitaab Part Two is unwritten.
 - The home screen has Course and Practice tabs and leads with the course. The sample sets are no longer on the home screen; Practice draws from the course instead.
 - An item counts as right on the first try only if the first check passed. Passing after Try again no longer counts, so the summary and review see the miss.
 - In a word, each dot must sit near one of the model's dots, so a different word with the same number of dots no longer passes.

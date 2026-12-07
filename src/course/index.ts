@@ -4,26 +4,38 @@ import { MODULE_AK1 } from './alkitaab1';
 import { MODULE_AK2 } from './alkitaab2';
 import { MODULE_AK3 } from './alkitaab3';
 import { MODULE_1 } from './module1';
+import { withCompose, writtenIn } from './compose';
 import { PARTS, type CourseLesson, type CourseModule, type PartId, type UnitLabel } from './types';
 import { isWordsPartId, withWords, WORDS_NOTE, wordsPartId, wordsPartLabel } from './words';
 
 /** What each book calls one lesson, for modules whose file does not set `unitLabel`. */
 const UNIT_LABELS: Record<string, UnitLabel> = { ab: 'Unit', m1: 'Lesson', ak1: 'Chapter', ak2: 'Lesson', ak3: 'Lesson' };
 
-/** A module as studied: its unit label set, and New words parts generated from each lesson's `words`. */
-function assemble(module: CourseModule): CourseModule {
+/**
+ * A module as studied: its unit label set, New words parts generated from each lesson's `words`,
+ * and, in conversation modules, a Write about it part closing each lesson. `earlier` collects the
+ * sentences written so far in course order, so Write about it only cues a lesson's own sentences.
+ */
+function assemble(module: CourseModule, earlier: Set<string>): CourseModule {
   return {
     ...module,
     unitLabel: module.unitLabel ?? UNIT_LABELS[module.id] ?? 'Lesson',
-    lessons: module.lessons.map((l) => withWords(l, module)),
+    lessons: module.lessons.map((l) => {
+      const words = withWords(l, module);
+      const lesson = module.focus === 'conversation' ? withCompose(words, earlier) : words;
+      for (const t of writtenIn(l)) earlier.add(t);
+      return lesson;
+    }),
   };
 }
 
 /** In study order: letters, first conversations, then the Al-Kitaab chapters, as written by their authors. */
 const BOOKS: CourseModule[] = [MODULE_AB, MODULE_1, MODULE_AK1, MODULE_AK2, MODULE_AK3];
 
+const written = new Set<string>();
+
 /** Every module, assembled. Screens, drills, and review read only this. */
-export const MODULES: CourseModule[] = BOOKS.map(assemble);
+export const MODULES: CourseModule[] = BOOKS.map((m) => assemble(m, written));
 
 export const ALL_LESSONS: CourseLesson[] = MODULES.flatMap((m) => m.lessons);
 
@@ -53,7 +65,8 @@ function wordsIds(lesson: CourseLesson): PartId[] {
 
 /**
  * The parts of one lesson, in the order they are studied: New words 1, New words 2, ..., then
- * Write, Drag and drop, Listen and write, All together. Screens list parts through this.
+ * Write, Drag and drop, Listen and write, All together, and Write about it in conversation
+ * lessons. Screens list parts through this.
  */
 export function partsOf(lesson: CourseLesson): LessonPart[] {
   const words = wordsIds(lesson);
