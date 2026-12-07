@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { cleanProgress, readStored } from '../core/stored';
 import { gradedCount } from '../exercises/run';
 import { findLesson } from '.';
 import type { PartId } from './types';
@@ -19,18 +20,12 @@ export type Progress = Record<string, Partial<Record<PartId, PartResult>>>;
 export const PROGRESS_KEY = 'qalam.course.v1';
 const EVENT = 'qalam:progress';
 
+/**
+ * Stored progress, checked entry by entry (RT-02): an unsound entry is dropped, never thrown on.
+ * Then New words records made for other words are dropped (R-44 F6).
+ */
 export function loadProgress(): Progress {
-  return dropStaleWords(readProgress());
-}
-
-function readProgress(): Progress {
-  try {
-    const raw = localStorage.getItem(PROGRESS_KEY);
-    const p = raw ? (JSON.parse(raw) as unknown) : {};
-    return p && typeof p === 'object' && !Array.isArray(p) ? (p as Progress) : {};
-  } catch {
-    return {};
-  }
+  return dropStaleWords(cleanProgress(readStored(PROGRESS_KEY)));
 }
 
 /** The graded count of a lesson's New words part as the course builds it now, or undefined if it has no such part. */

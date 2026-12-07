@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { isDate, isInt, isObj, readStored } from '../core/stored';
 import type { AuditIssue, AuditResult } from './audit';
 
 /**
@@ -21,27 +22,84 @@ export interface Pattern {
 export interface WritingProfile {
   sessions: number;
   patterns: Record<string, Pattern>;
-  history: { at: string; transcription: string; corrected: string; issues: number }[];
+  /** When each page was checked and how many issues it had. No page text is kept (red team RT-03). */
+  history: { at: string; issues: number }[];
 }
 
-const KEY = 'qalam.writingProfile.v1';
+const LABELS: Record<AuditIssue['category'], (l: string | null) => string> = {
+  dots: (l) => (l ? `dots on ${l}` : 'dots'),
+  letter_shape: (l) => (l ? `shape of ${l}` : 'letter shapes'),
+  joining: (l) => (l ? `joining ${l}` : 'joining letters'),
+  proportion: (l) => (l ? `size of ${l}` : 'letter size'),
+  baseline: (l) => (l ? `${l} on the baseline` : 'staying on the baseline'),
+  spacing: () => 'spacing between words',
+  spelling: () => 'spelling',
+  grammar: () => 'grammar',
+  word_choice: () => 'word choice',
+  other: () => 'other',
+};
+
+const LANGUAGE = new Set(['spacing', 'spelling', 'grammar', 'word_choice', 'other']);
+
+export const PROFILE_KEY = 'qalam.writingProfile.v1';
 const EMPTY: WritingProfile = { sessions: 0, patterns: {}, history: [] };
+const MAX_HISTORY = 30;
+const MAX_PATTERNS = 500;
+const STATUSES: PatternStatus[] = ['improved', 'still_present', 'not_tested'];
+const ARABIC_LETTER = /^[\u0621-\u064A]$/;
 
-function load(): WritingProfile {
-  try {
-    const raw = localStorage.getItem(KEY);
-    return raw ? { ...EMPTY, ...JSON.parse(raw) } : { ...EMPTY };
-  } catch {
-    return { ...EMPTY };
-  }
+/**
+ * A pattern rebuilt from its key, or null. Labels go along with every free write check, so a
+ * stored label is never trusted: it is made again from the category and letter in the key.
+ */
+function cleanPattern(key: string, v: unknown): Pattern | null {
+  if (!isObj(v) || !isInt(v.count, 1, 1_000_000) || !isDate(v.last)) return null;
+  const [category, letter, extra] = key.split(':');
+  if (extra !== undefined || !Object.hasOwn(LABELS, category)) return null;
+  const cat = category as AuditIssue['category'];
+  if (letter !== undefined && (LANGUAGE.has(cat) || !ARABIC_LETTER.test(letter))) return null;
+  const p: Pattern = { key, label: LABELS[cat](letter ?? null), letter: letter ?? null, count: v.count, last: v.last };
+  if (STATUSES.includes(v.status as PatternStatus)) p.status = v.status as PatternStatus;
+  return p;
 }
 
-let profile = load();
+/** A stored profile, checked field by field (RT-02). Unsound patterns and page text are dropped. */
+export function cleanProfile(v: unknown): WritingProfile {
+  if (!isObj(v)) return { ...EMPTY, patterns: {}, history: [] };
+  const patterns: Record<string, Pattern> = {};
+  if (isObj(v.patterns))
+    for (const [key, p] of Object.entries(v.patterns).slice(0, MAX_PATTERNS)) {
+      const ok = cleanPattern(key, p);
+      if (ok) patterns[key] = ok;
+    }
+  const history = Array.isArray(v.history)
+    ? v.history
+        .slice(0, MAX_HISTORY)
+        .filter((h): h is { at: string; issues: number } => isObj(h) && isDate(h.at) && isInt(h.issues, 0, 1000))
+        .map(({ at, issues }) => ({ at, issues }))
+    : [];
+  return { sessions: isInt(v.sessions, 0, 1_000_000) ? v.sessions : 0, patterns, history };
+}
+
+/** Read the profile at startup, and save it back cleaned if it held anything else, such as page text from an earlier build. */
+export function loadProfile(): WritingProfile {
+  const stored = readStored(PROFILE_KEY);
+  const clean = cleanProfile(stored);
+  if (stored !== undefined && JSON.stringify(stored) !== JSON.stringify(clean))
+    try {
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(clean));
+    } catch {
+      /* storage blocked */
+    }
+  return clean;
+}
+
+let profile = loadProfile();
 const listeners = new Set<() => void>();
 
 function save() {
   try {
-    localStorage.setItem(KEY, JSON.stringify(profile));
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
   } catch {
     /* ignore */
   }
@@ -59,21 +117,6 @@ export function useProfile(): WritingProfile {
     () => profile,
   );
 }
-
-const LABELS: Record<AuditIssue['category'], (l: string | null) => string> = {
-  dots: (l) => (l ? `dots on ${l}` : 'dots'),
-  letter_shape: (l) => (l ? `shape of ${l}` : 'letter shapes'),
-  joining: (l) => (l ? `joining ${l}` : 'joining letters'),
-  proportion: (l) => (l ? `size of ${l}` : 'letter size'),
-  baseline: (l) => (l ? `${l} on the baseline` : 'staying on the baseline'),
-  spacing: () => 'spacing between words',
-  spelling: () => 'spelling',
-  grammar: () => 'grammar',
-  word_choice: () => 'word choice',
-  other: () => 'other',
-};
-
-const LANGUAGE = new Set(['spacing', 'spelling', 'grammar', 'word_choice', 'other']);
 
 function patternsOf(issue: AuditIssue): { key: string; label: string; letter: string | null }[] {
   if (LANGUAGE.has(issue.category) || !issue.letters.length)
@@ -100,10 +143,7 @@ export function recordAudit(r: AuditResult) {
   profile = {
     sessions: profile.sessions + 1,
     patterns,
-    history: [{ at: now, transcription: r.transcription, corrected: r.corrected, issues: r.issues.length }, ...profile.history].slice(
-      0,
-      30,
-    ),
+    history: [{ at: now, issues: r.issues.length }, ...profile.history].slice(0, MAX_HISTORY),
   };
   save();
 }

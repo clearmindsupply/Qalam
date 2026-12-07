@@ -35,6 +35,17 @@ func TestFolder(t *testing.T) {
 		{"LS-18", ls(`"Guest Profile"`), "Default"},
 		{"LS-19 padded", pad, "Default"},
 		{"Profile 12", ls(`"Profile 12"`), "Profile 12"},
+		// RT-08: keys match exactly, as in Chromium, and the last duplicate wins, as in Chromium.
+		{"LS-21 case-folded duplicate", []byte(`{"profile":{"last_used":"Profile 2"},"PROFILE":{"LAST_USED":"Profile 7"}}`), "Profile 2"},
+		{"LS-22 wrong case only", []byte(`{"Profile":{"Last_Used":"Profile 9"}}`), "Default"},
+		{"LS-23 UTF-8 BOM", append([]byte("\xEF\xBB\xBF"), ls(`"Profile 2"`)...), "Default"},
+		{"LS-24 invalid UTF-8 elsewhere", []byte("{\"x\":\"\xff\",\"profile\":{\"last_used\":\"Profile 2\"}}"), "Default"},
+		{"LS-25 duplicate, last wins", []byte(`{"profile":{"last_used":"Profile 2","last_used":"Profile 3"}}`), "Profile 3"},
+		{"LS-26 duplicate profile, last wins", []byte(`{"profile":{"last_used":"Profile 2"},"profile":{}}`), "Default"},
+		{"LS-27 profile null", []byte(`{"profile":null}`), "Default"},
+		{"LS-28 last_used null", ls(`null`), "Default"},
+		{"LS-29 top level not an object", []byte(`["profile"]`), "Default"},
+		{"LS-30 profile not an object", []byte(`{"profile":"Profile 2"}`), "Default"},
 	}
 	for _, c := range cases {
 		if got := Folder(c.in, nil); got != c.want {

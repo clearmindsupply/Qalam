@@ -171,15 +171,14 @@ async function mockClaude(page: Page, captured: Captured[]) {
 
 test('with a key: Claude reads the page with the free-write request, then the learner compares and finishes', async ({ page }) => {
   const captured: Captured[] = [];
-  await page.addInitScript(() => {
-    localStorage.setItem(
-      'qalam.claude.v1',
-      JSON.stringify({ apiKey: 'sk-ant-test', workspaceId: '', model: 'claude-sonnet-5-5', effort: 'medium', remember: true }),
-    );
-  });
   await mockClaude(page, captured);
   const task = taskOf('m1-l4');
+  // The key lives in the window's sessionStorage and survives only a reload (rulings R-34, R-47): open, put it there, reload.
+  // The model and depth are the defaults, Sonnet 5.5 at medium.
   await open(page, 'course/m1-l4/compose');
+  await page.evaluate(() => sessionStorage.setItem('qalam.claude.key', 'sk-ant-test'));
+  await page.reload();
+  await page.waitForFunction(() => '__qalam' in window && document.fonts.status === 'loaded');
   await expect(page.locator('.fw-model')).toHaveText('Claude Sonnet 5.5');
   await expect(page.getByRole('button', { name: 'Done', exact: true })).toHaveCount(0);
   const check = page.getByRole('button', { name: 'Check with Claude' });

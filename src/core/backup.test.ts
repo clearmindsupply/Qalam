@@ -34,7 +34,7 @@ describe('progress backup', () => {
     resetProgress();
     resetReview();
     updateSettings({ ...DEFAULT_SETTINGS });
-    updateClaude({ apiKey: KEY, model: 'claude-opus-5-5', effort: 'high', workspaceId: 'wrkspc_1', remember: true });
+    updateClaude({ apiKey: KEY, model: 'claude-opus-5-5', effort: 'high', workspaceId: 'wrkspc_1' });
   });
 
   it('holds progress, the review queue, and settings, but never the Claude key', () => {

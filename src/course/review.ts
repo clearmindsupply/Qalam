@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { cleanReview, readStored } from '../core/stored';
 import { isGraded } from '../exercises/run';
 import type { Exercise, ExerciseSet } from '../exercises/types';
 import { MODULES } from '.';
@@ -52,18 +53,12 @@ export function itemKey(ex: Exercise): string {
   }
 }
 
+/**
+ * The stored queue, checked entry by entry (RT-02): an unsound entry is dropped, never thrown on.
+ * Then checks an earlier build asked move to the word's current check (R-44 F6).
+ */
 export function loadReview(): ReviewState {
-  return mapStaleChecks(readReview());
-}
-
-function readReview(): ReviewState {
-  try {
-    const raw = localStorage.getItem(REVIEW_KEY);
-    const v = raw ? (JSON.parse(raw) as unknown) : {};
-    return v && typeof v === 'object' && !Array.isArray(v) ? (v as ReviewState) : {};
-  } catch {
-    return {};
-  }
+  return mapStaleChecks(cleanReview(readStored(REVIEW_KEY), STEPS.length + 1));
 }
 
 /**

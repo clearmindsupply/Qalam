@@ -41,6 +41,8 @@ Version 0.2.0: the full course on a path, New words in every lesson, and a Windo
 - The home screen has Course and Practice tabs and leads with the course. The sample sets are no longer on the home screen; Practice draws from the course instead.
 - An item counts as right on the first try only if the first check passed. Passing after Try again no longer counts, so the summary and review see the miss.
 - In a word, each dot must sit near one of the model's dots, so a different word with the same number of dots no longer passes.
+- The Claude API key is kept for the open Qalam window and survives a reload. You paste it again each time you open Qalam. Edge writes the window's session data, including the key, to your Edge profile folder while Qalam is open. After Qalam closes, that copy can stay on disk, even through later Edge starts, depending on your Edge start-up setting. Other HTML files cannot read it unless one is opened in the Qalam window itself while the key is there. Clearing the key field before you close Qalam removes it from the window, and Edge's copy goes when Edge itself closes. The Remember the key setting is gone, and a key that an earlier test build saved is deleted the first time this version opens. Other HTML files opened in the same Edge profile could read a saved key.
+- Free write no longer keeps the text of your checked pages on the device, apart from the words you last chose to practice. It keeps the recurring mistakes, how many pages you checked, when you checked each of the last 30 and how many mistakes each had, and the letters you last chose to practice.
 
 ### Fixed
 
@@ -51,6 +53,7 @@ Version 0.2.0: the full course on a path, New words in every lesson, and a Windo
 - Every sentence is now vowelled with the joining vowel before the article, such as مِنَ القاهِرَة, عَنِ الوَقْف, تَغَيَّرَتِ اللُّغَة, and أَوِ الفَقْر. 31 sentences showed a sukun there; they are spoken the new way too.
 - يقلق and تقلق now say whose action they are: "(he, it) worries (someone)" and "(she, it) worries (someone)".
 - A word or sentence said after a check no longer plays over the next item's own word when you move on quickly.
+- A damaged or unexpected saved value no longer leaves Home, Practice, Settings, or Free write blank. Qalam drops that one value and keeps the rest.
 
 ## [0.1.0] - 2026-11-23
 

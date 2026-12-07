@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { isBool, isInt, isObj, isText, readStored } from './stored';
 
 export type PenStyle = 'pen' | 'qalam';
 
@@ -34,16 +35,29 @@ export const DEFAULT_SETTINGS: Settings = {
   passScore: 60,
 };
 
-function load(): Settings {
-  try {
-    const raw = localStorage.getItem(KEY);
-    return raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : { ...DEFAULT_SETTINGS };
-  } catch {
-    return { ...DEFAULT_SETTINGS };
-  }
+/** What each setting accepts: the ranges and choices the Settings screen offers. */
+const SETTING_RULES: { [K in keyof Settings]: (v: unknown) => boolean } = {
+  penStyle: (v) => v === 'pen' || v === 'qalam',
+  nibSize: (v) => isInt(v, 3, 20),
+  nibAngle: (v) => isInt(v, 20, 90),
+  penOnly: isBool,
+  lowLatency: isBool,
+  sounds: isBool,
+  speakTiles: isBool,
+  voiceURI: (v) => isText(v, 300),
+  passScore: (v) => isInt(v, 40, 90) && v % 5 === 0,
+};
+
+/** Settings that pass their rule; anything else keeps its default. Used for storage and for a loaded file. */
+export function cleanSettings(v: unknown): Settings {
+  const out: Settings = { ...DEFAULT_SETTINGS };
+  if (!isObj(v)) return out;
+  for (const k of Object.keys(SETTING_RULES) as (keyof Settings)[])
+    if (SETTING_RULES[k](v[k])) (out as unknown as Record<string, unknown>)[k] = v[k];
+  return out;
 }
 
-let current: Settings = load();
+let current: Settings = cleanSettings(readStored(KEY));
 const listeners = new Set<() => void>();
 
 export function getSettings(): Settings {
