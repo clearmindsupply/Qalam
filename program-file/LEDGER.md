@@ -303,3 +303,12 @@
 2026-12-07 12:16 | PROGRAM | PM | NOTE | R-65: earlier PM ledger times were estimates; times now from date -u (UTC)
 2026-12-07 12:16 | TO-26 | DOCS | REPORTED | DONE (b41a621), bundle at /home/claude/out/qalam-context.md
 2026-12-07 12:16 | PROGRAM | PM | RULING | R-65 ledger time, TO-07 focus ring to TO-25
+2026-12-07 12:17 | TO-26 | PM | CLOSED | context bundle sent to Cal and mirrored to the Project (claude/qalam-context.md); checked by PM read-through, final audit covers it
+2026-12-07 12:17 | FINAL | IVV | DISPATCHED | whole-program audit, model=opus
+2026-12-07 12:42 | BUILD-4 | CI | FAIL | 646cc99 browser tests: retry.spec F-7 at 390x844 221 px (CI Chromium fonts), dragdrop.spec:91 flaky; 167 passed
+2026-12-07 12:42 | TO-27 | ENGINEERING | DISPATCHED | model=opus | CI green on build 4
+2026-12-07 12:50 | FINAL | IVV | IVV-FAIL | round 1: AC-1 (tests), AC-3/4 (missing unit tests), AC-11 (no pre-release); 6 MINOR
+2026-12-07 12:50 | PROGRAM | PM | RULING | R-66 final audit findings, AC-11 amended (override)
+2026-12-07 12:50 | TO-27 | PM | AMEND | adds xp.spec:168 and AC-3/4 unit tests
+2026-12-07 13:41 | TO-27 | ENGINEERING | REPORTED | DONE WITH CONCERNS (18ced1d)
+2026-12-07 13:41 | PROGRAM | PM | RULING | R-67 TO-27 departures
