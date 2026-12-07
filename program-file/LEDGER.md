@@ -283,3 +283,18 @@
 2026-12-07 18:40 | TO-24 | IVV | DISPATCHED | round 3, scoped to N-1
 2026-12-07 19:10 | TO-24 | IVV | IVV-PASS | round 3 PASS (A lineage); B passed with findings, both fixed and re-verified
 2026-12-07 19:10 | TO-24 | PM | CLOSED | memory-only key verified by two independent checks
+2026-12-07 19:25 | BUILD-3 | PM | RELEASED | test build 3 at aa8eeda, sent in chat (x64 bfe75852, arm64 68be8ccc, html f4bbddc5), source 084a1a6
+2026-12-07 20:20 | BUILD-3 | CI | PASS | aa8eeda: lint, unit, build, installer and browser tests green
+2026-12-07 20:20 | TO-21 | ENGINEERING | REPORTED | DONE WITH LIMITS (head f4bd959), vitest 280, e2e 114, course-writing 50
+2026-12-07 20:20 | PROGRAM | PM | RULING | R-61 TO-21 limits
+2026-12-07 20:20 | TO-21 | IVV | DISPATCHED | two seats in parallel: logic and data, UI and motion
+2026-12-07 21:40 | TO-21 | IVV | IVV-PASS | logic seat: PASS WITH FINDINGS, 5 MINOR
+2026-12-07 22:20 | TO-21 | IVV | IVV-PASS | UI seat: PASS WITH FINDINGS, 10 MINOR
+2026-12-07 22:20 | PROGRAM | PM | RULING | R-62 fix all 15 minors before build 4
+2026-12-07 22:20 | TO-21 | ENGINEERING | FIX-ROUND 1 | resumed seat
+2026-12-07 23:55 | TO-21 | ENGINEERING | REPORTED | fix round 1 DONE (80c169c), vitest 281, e2e 119, course-writing 50
+2026-12-07 23:55 | PROGRAM | PM | RULING | R-63 polish concerns
+2026-12-07 23:55 | TO-21 | IVV | DISPATCHED | round 2, scoped to both records
+2026-12-08 01:10 | TO-21 | IVV | IVV-PASS | round 2 PASS WITH FINDINGS, 4 MINOR
+2026-12-08 01:10 | TO-21 | PM | CLOSED | ships as build 4; minors to TO-25 (R-64)
+2026-12-08 01:10 | PROGRAM | PM | RULING | R-64 close TO-21, TO-25 backlog
