@@ -266,22 +266,16 @@ func fileExists(p string) bool {
 	return err == nil && !fi.IsDir()
 }
 
+// findEdge returns msedge.exe from HKLM App Paths, HKCU App Paths, or Program
+// Files, in that order (edge.go), or "" when none names an existing file.
 func findEdge() string {
 	const key = `Software\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe`
-	for _, root := range []syscall.Handle{syscall.HKEY_CURRENT_USER, syscall.HKEY_LOCAL_MACHINE} {
-		if p := regDefault(root, key); fileExists(p) {
-			return p
-		}
-	}
-	rest := `Microsoft\Edge\Application\msedge.exe`
-	for _, env := range []string{"ProgramFiles(x86)", "ProgramFiles"} {
-		if base := os.Getenv(env); base != "" {
-			if p := filepath.Join(base, rest); fileExists(p) {
-				return p
-			}
-		}
-	}
-	return ""
+	return pickEdge(edgeCandidates(
+		regDefault(syscall.HKEY_LOCAL_MACHINE, key),
+		regDefault(syscall.HKEY_CURRENT_USER, key),
+		os.Getenv("ProgramFiles(x86)"),
+		os.Getenv("ProgramFiles"),
+	), fileExists)
 }
 
 func regDefault(root syscall.Handle, subkey string) string {
