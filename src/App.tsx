@@ -13,6 +13,7 @@ import { Compose } from './screens/Compose';
 import { FreeWrite } from './screens/FreeWrite';
 import { Home } from './screens/Home';
 import { LessonOverview } from './screens/LessonOverview';
+import { Achievements } from './screens/Achievements';
 import { CelebrateHost } from './screens/Celebrate';
 import { markJustDone } from './screens/path';
 import { ErrorBoundary } from './screens/ErrorBoundary';
@@ -171,6 +172,8 @@ function Screen() {
     const set = findSet(route.slice(4));
     if (set) return <Runner key={route} set={set} onExit={home} />;
   }
+  if (route === 'achievements' || route.startsWith('achievements/'))
+    return <Achievements key={route} section={route.split('/')[1]} go={go} />;
   if (route === 'free') return <FreeWrite onExit={() => go('practice')} go={go} />;
   if (route === 'pen') return <PenLab onExit={home} />;
   if (route === 'settings') return <Settings onExit={home} />;
