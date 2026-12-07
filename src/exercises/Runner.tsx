@@ -105,7 +105,7 @@ export function Runner({ set, onExit, onResult, onFinish, exitLabel = 'Back to s
           aria-valuenow={doneCount}
           aria-label={set.title}
         >
-          <div className="progress-fill" style={{ transform: `scaleX(${progress})` }} />
+          <div className="progress-fill" style={{ width: `${progress * 100}%` }} />
         </div>
         <span className="runner-count">
           {Math.min(doneCount, total)}/{total}

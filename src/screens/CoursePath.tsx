@@ -1,4 +1,5 @@
 import { useEffect, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { scrollBehavior } from '../core/motion';
 import { MODULES } from '../course';
 import { useProgress, type Progress } from '../course/progress';
 import type { CourseLesson, CourseModule } from '../course/types';
@@ -81,8 +82,6 @@ const iconFor = (kind: NodeIcon) =>
           : kind === 'page'
             ? PathIcon.page()
             : PathIcon.star();
-
-const scrollBehavior = (): ScrollBehavior => (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
 
 type FocusRequest = { id: string; scroll: 'center' | 'start' | 'none' };
 
@@ -271,7 +270,7 @@ function PathModule({ module: m, progress, next, started, isOpen, onToggle, rove
           {m.follows && <p className="module-follows">{m.follows}</p>}
           <p className="module-summary">{m.summary}</p>
           <div className="path-bar" role="img" aria-label={`${done} of ${total} parts done`}>
-            <div className="path-bar-fill" style={{ transform: `scaleX(${total ? done / total : 0})` }} />
+            <div className="path-bar-fill" style={{ width: `${total ? (100 * done) / total : 0}%` }} />
           </div>
         </div>
       )}

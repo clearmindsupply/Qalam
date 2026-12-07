@@ -323,7 +323,10 @@ test('progress saves to a file and loads back, and the Claude key is never in th
   const text = readFileSync(file, 'utf8');
   expect(text).not.toContain(KEY);
   expect(text).not.toContain('apiKey');
-  expect(JSON.parse(text)).toMatchObject({ format: 'qalam-progress', version: 1, app: '0.2.0' });
+  expect(JSON.parse(text)).toMatchObject({ format: 'qalam-progress', version: 2, app: '0.2.0' });
+  // Version 2 carries XP stats and badges (R-36).
+  expect(JSON.parse(text).stats).toMatchObject({ v: 1, keep: { items: 0 } });
+  expect(JSON.parse(text).badges).toMatchObject({ v: 1, earned: {} });
   await expect(page.getByRole('status')).toContainText('Saved 2 finished parts and 1 review item');
 
   // Lose the progress, as a new copy of the app would.

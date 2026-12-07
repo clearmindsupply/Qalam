@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { sfx } from '../audio/sfx';
 import { sayChoice, sayNow } from '../audio/speech';
 import { stopSpeaking } from '../audio/tts';
+import { reducedMotion } from '../core/motion';
 import { updateSettings, useSettings } from '../core/settings';
 import { InkPad, type InkPadHandle } from '../ink/InkPad';
 import type { Stroke } from '../ink/types';
@@ -185,7 +186,7 @@ export function WritingExercise({ ex, onDone }: { ex: WriteExercise; onDone: (ok
     demoStop.current = playDemo(ctx, current, L, script, {
       color: 'rgba(28, 37, 65, 0.55)',
       tip: '#E0A526',
-      reduced: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+      reduced: reducedMotion(),
       onDone: () => setDemoing(false),
     });
   };

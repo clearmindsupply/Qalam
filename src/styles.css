@@ -16,9 +16,27 @@
   --tile-edge: #cbd8d1;
   --slot: #e1e9e4;
 
+  /* Gamify refresh (MER-02-gamify 7.1): a darker lip under everything pressable, brighter right and wrong. */
+  --tile-lip: #7a8f86; /* 3.07:1 on paper, 3.34:1 on sheet, 3.44:1 on white */
+  --ink-lip: #0c1228;
+  --green-lip: #1c5737;
+  --red-lip: #8a2a1f;
+  --saffron-lip: #9a6b12; /* 4.17:1 on paper, 4.55:1 on sheet */
+  --slate: #4a5578;
+  --slate-lip: #333b57;
+  --track: #d9e4de;
+  --right-bg: #cdeed8;
+  --right-ink: #1c5737; /* 6.81:1 on right-bg */
+  --right-edge: #9fd8b3;
+  --wrong-bg: #fbd9d2;
+  --wrong-ink: #8a2a1f; /* 6.56:1 on wrong-bg */
+  --wrong-edge: #f2b2a6;
+
   --ui: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --display: 'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --ar: 'Qalam Naskh', 'Noto Naskh Arabic', 'Traditional Arabic', serif;
+  /* Bundled Nunito 800 and 900, Latin only: headings, numbers and buttons. Arabic never uses it. */
+  --round: 'Qalam Rounded', 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
 
   color-scheme: light;
 }
@@ -48,8 +66,14 @@ button {
 }
 
 :focus-visible {
-  outline: 3px solid var(--saffron);
+  outline: 3px solid var(--ink);
   outline-offset: 2px;
+}
+
+/* Headings that take focus from a script (after a screen change) show no ring. */
+h1[tabindex='-1']:focus,
+h2[tabindex='-1']:focus {
+  outline: none;
 }
 
 [lang='ar'],
@@ -59,7 +83,8 @@ button {
 
 h1,
 h2 {
-  font-family: var(--display);
+  font-family: var(--round);
+  font-weight: 800;
   margin: 0;
 }
 
@@ -71,31 +96,38 @@ h2 {
   justify-content: center;
   gap: 8px;
   border: 0;
-  border-radius: 14px;
-  padding: 13px 26px;
-  font-weight: 600;
-  font-size: 16px;
+  border-radius: 16px;
+  padding: 14px 28px;
+  font: 800 17px/1.2 var(--round);
+  letter-spacing: 0.01em;
   cursor: pointer;
   transition:
-    transform 0.06s,
-    box-shadow 0.06s,
+    transform 80ms ease-out,
+    box-shadow 80ms ease-out,
+    filter 120ms,
     background-color 0.15s;
-  min-height: 48px;
+  min-height: 52px;
+}
+
+/* If it has a dark lip, you can press it: pressing moves it down by the lip. */
+.btn:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 transparent;
 }
 
 .btn-primary {
   background: var(--ink);
   color: #fff;
-  box-shadow: 0 4px 0 #0c1228;
+  box-shadow: 0 4px 0 var(--ink-lip);
 }
 
-.btn-primary:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow: 0 2px 0 #0c1228;
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(1.18);
 }
 
 .btn-primary:disabled {
   background: #c5cfca;
+  color: #fff;
   box-shadow: 0 4px 0 #adb9b3;
   cursor: default;
 }
@@ -104,19 +136,39 @@ h2 {
   background: #fff;
   color: var(--ink);
   border: 2px solid var(--tile-edge);
-  box-shadow: 0 3px 0 var(--tile-edge);
+  box-shadow: 0 4px 0 var(--tile-lip);
 }
 
-.btn-secondary:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--tile-edge);
+.btn-secondary:hover:not(:disabled) {
+  background: #f6faf8;
 }
 
+.btn-secondary:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.btn-saffron {
+  background: var(--saffron);
+  color: var(--ink);
+  box-shadow: 0 4px 0 var(--saffron-lip);
+}
+
+.btn-saffron:hover {
+  filter: brightness(1.06);
+}
+
+/* Quiet buttons keep their plain look: no lip, the body face. */
 .btn-quiet {
   background: transparent;
   color: var(--ink-2);
   padding: 10px 14px;
   min-height: 44px;
+  font: 700 16px/1.2 var(--ui);
+}
+
+.btn-quiet:active:not(:disabled) {
+  transform: none;
 }
 
 .btn-quiet:hover {
@@ -240,9 +292,7 @@ h2 {
 }
 
 .set-title {
-  font-family: var(--display);
-  font-size: 20px;
-  font-weight: 600;
+  font: 800 20px/1.3 var(--round);
 }
 
 .set-note {
@@ -279,25 +329,40 @@ h2 {
 
 .progress {
   flex: 1;
-  height: 14px;
+  height: 16px;
   border-radius: 999px;
-  background: #d9e4de;
+  background: var(--track);
   overflow: hidden;
 }
 
+/* Width, not scaleX, so the rounded end and the shine do not stretch. Green on the track is 3.87:1. */
 .progress-fill {
+  position: relative;
   height: 100%;
   background: var(--green);
-  transform-origin: left;
-  transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.25, 1);
+  transition: width 400ms cubic-bezier(0.2, 0.9, 0.25, 1);
   box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.12);
   border-radius: 999px;
 }
 
+.progress-fill::after,
+.path-bar-fill::after,
+.goal-fill::after,
+.ach-bar-fill::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 3px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.32);
+}
+
 .runner-count {
+  font: 800 15px/1 var(--round);
   font-variant-numeric: tabular-nums;
-  color: var(--ink-3);
-  font-size: 14px;
+  color: var(--ink-2);
   min-width: 3ch;
 }
 
@@ -347,9 +412,7 @@ h2 {
 }
 
 .ex-title {
-  font-size: 26px;
-  font-weight: 700;
-  line-height: 1.25;
+  font: 800 26px/1.25 var(--round);
 }
 
 .ex-sub {
@@ -516,13 +579,13 @@ h2 {
 }
 
 .checkbar[data-state='correct'] {
-  background: var(--green-bg);
-  border-top-color: #bfe0cb;
+  background: var(--right-bg);
+  border-top-color: var(--right-edge);
 }
 
 .checkbar[data-state='wrong'] {
-  background: var(--red-bg);
-  border-top-color: #efc6bf;
+  background: var(--wrong-bg);
+  border-top-color: var(--wrong-edge);
 }
 
 .checkbar-inner {
@@ -540,6 +603,18 @@ h2 {
   align-items: center;
   gap: 16px;
   min-width: 0;
+  animation: result-in 200ms ease-out both;
+}
+
+@keyframes result-in {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
 }
 
 .checkbar-actions {
@@ -554,34 +629,54 @@ h2 {
   width: 52px;
   height: 52px;
   border-radius: 50%;
+  border: 3px solid currentColor;
   background: #fff;
   flex: none;
+  animation: pop-in 280ms cubic-bezier(0.2, 0.9, 0.25, 1.4) both;
 }
 
-[data-state='correct'] .result-icon,
-[data-state='correct'] .result-title {
+/* The icons stay green (5.05:1 on white) and red (5.44:1); the titles take the deeper inks. */
+[data-state='correct'] .result-icon {
   color: var(--green);
 }
 
-[data-state='wrong'] .result-icon,
-[data-state='wrong'] .result-title {
+[data-state='wrong'] .result-icon {
   color: var(--red);
+}
+
+[data-state='correct'] .result-title {
+  color: var(--right-ink);
+}
+
+[data-state='wrong'] .result-title {
+  color: var(--wrong-ink);
 }
 
 [data-state='correct'] .btn-primary {
   background: var(--green);
-  box-shadow: 0 4px 0 #1c5737;
+  box-shadow: 0 4px 0 var(--green-lip);
 }
 
 [data-state='wrong'] .btn-primary {
   background: var(--red);
-  box-shadow: 0 4px 0 #8a2a1f;
+  box-shadow: 0 4px 0 var(--red-lip);
 }
 
 .result-title {
-  font-family: var(--display);
-  font-size: 22px;
+  font: 800 24px/1.2 var(--round);
   display: block;
+}
+
+@keyframes pop-in {
+  0% {
+    transform: scale(0);
+  }
+  70% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 .result-detail {
@@ -654,7 +749,7 @@ h2 {
   background: #fff;
   color: var(--ink);
   border: 2px solid var(--tile-edge);
-  border-bottom-width: 4px;
+  box-shadow: 0 4px 0 var(--tile-lip);
   border-radius: 12px;
   cursor: grab;
   touch-action: none;
@@ -664,11 +759,24 @@ h2 {
   transition:
     background-color 0.15s,
     border-color 0.15s,
-    opacity 0.2s;
+    opacity 0.2s,
+    transform 80ms ease-out,
+    box-shadow 80ms ease-out;
 }
 
 .tile:hover:not(:disabled) {
   background: #f6faf8;
+}
+
+.tile:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--tile-lip);
+}
+
+/* Slots and gaps are places, not buttons: no lip. */
+.tile-slot,
+.drag-float {
+  box-shadow: none;
 }
 
 .tile-ar {
@@ -788,16 +896,31 @@ h2 {
   cursor: default;
 }
 
+.match-card.is-matched {
+  box-shadow: none;
+}
+
 .match-card.flash-good {
-  background: var(--green-bg);
+  background: var(--right-bg);
   border-color: var(--green);
+  color: var(--right-ink);
+  box-shadow: 0 4px 0 var(--green-lip);
   opacity: 1;
+  animation: pop 260ms ease-out;
 }
 
 .match-card.flash-bad {
-  background: var(--red-bg);
+  background: var(--wrong-bg);
   border-color: var(--red);
+  color: var(--wrong-ink);
+  box-shadow: 0 4px 0 var(--red-lip);
   animation: shake 0.32s;
+}
+
+@keyframes pop {
+  40% {
+    transform: scale(1.06);
+  }
 }
 
 @keyframes shake {
@@ -1117,6 +1240,10 @@ input[role='switch']:checked::before {
   }
 }
 
+/*
+ * Reduced motion (MER-02-gamify 5.7): the OS setting and Settings, Motion, Reduced (the root class)
+ * apply the same rules. Everything shows its final state at once; pressables change colour only.
+ */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1124,6 +1251,59 @@ input[role='switch']:checked::before {
     animation: none !important;
     transition: none !important;
   }
+  .done-underline path {
+    stroke-dashoffset: 0;
+  }
+  .goal-fill {
+    width: var(--to) !important;
+  }
+  .cel-rays {
+    opacity: 1;
+  }
+  .btn:active,
+  .stat-pill:active,
+  .path-node:active,
+  .choose-opt:active,
+  .tile:active,
+  .chip:active,
+  .badge-card:active,
+  .drill:active,
+  .match-card:active,
+  .keep-card .btn:active,
+  .tab:active,
+  .seal-btn:active {
+    transform: none !important;
+  }
+}
+
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.reduce-motion .done-underline path {
+  stroke-dashoffset: 0;
+}
+.reduce-motion .goal-fill {
+  width: var(--to) !important;
+}
+.reduce-motion .cel-rays {
+  opacity: 1;
+}
+.reduce-motion .btn:active,
+.reduce-motion .stat-pill:active,
+.reduce-motion .path-node:active,
+.reduce-motion .choose-opt:active,
+.reduce-motion .tile:active,
+.reduce-motion .chip:active,
+.reduce-motion .badge-card:active,
+.reduce-motion .drill:active,
+.reduce-motion .match-card:active,
+.reduce-motion .keep-card .btn:active,
+.reduce-motion .tab:active,
+.reduce-motion .seal-btn:active {
+  transform: none !important;
 }
 
 .slot:has(.tile) {
@@ -1584,20 +1764,30 @@ input[role='switch']:checked::before {
 }
 
 .chip {
-  min-height: 40px;
-  padding: 6px 14px;
-  border-radius: 20px;
-  border: 1px solid var(--tile-edge);
+  min-height: 44px;
+  padding: 6px 16px;
+  border-radius: 22px;
+  border: 2px solid var(--tile-edge);
   background: #fff;
-  color: var(--ink-2);
-  font-size: 14px;
+  color: var(--ink);
+  font: 800 15px/1.2 var(--round);
   cursor: pointer;
+  box-shadow: 0 3px 0 var(--tile-lip);
+  transition:
+    transform 80ms ease-out,
+    box-shadow 80ms ease-out;
+}
+
+.chip:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--tile-lip);
 }
 
 .chip.is-on {
+  background: var(--ink);
+  color: #fff;
   border-color: var(--ink);
-  color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--ink);
+  box-shadow: 0 3px 0 var(--ink-lip);
 }
 
 .play-all {
@@ -1995,15 +2185,18 @@ input[role='switch']:checked::before {
 }
 
 .tab-en {
-  font-size: 14px;
-  font-weight: 600;
+  font: 800 15px/1.2 var(--round);
+}
+
+.tab:active {
+  transform: translateY(1px);
 }
 
 .tab.is-on {
   background: var(--sheet);
   border-color: var(--rule-strong);
   color: var(--ink);
-  box-shadow: inset 0 3px 0 var(--saffron);
+  box-shadow: inset 0 4px 0 var(--saffron);
 }
 
 .sheet {
@@ -2021,7 +2214,7 @@ input[role='switch']:checked::before {
   justify-content: space-between;
   gap: 20px;
   padding: 16px 20px;
-  border-radius: 14px;
+  border-radius: 18px;
   background: var(--saffron-bg);
   border: 1px solid #ecd59a;
 }
@@ -2039,9 +2232,7 @@ input[role='switch']:checked::before {
 }
 
 .continue-what {
-  font-family: var(--display);
-  font-size: 20px;
-  font-weight: 600;
+  font: 800 20px/1.3 var(--round);
 }
 
 .module {
@@ -2110,11 +2301,14 @@ input[role='switch']:checked::before {
   min-height: 170px;
   padding: 12px 16px 14px;
   border: 2px solid var(--tile-edge);
-  border-radius: 14px;
+  border-radius: 18px;
   background: #fff;
-  box-shadow: 0 3px 0 var(--tile-edge);
+  box-shadow: 0 4px 0 var(--tile-lip);
   text-align: left;
   cursor: pointer;
+  transition:
+    transform 80ms ease-out,
+    box-shadow 80ms ease-out;
 }
 
 .drill:hover:not(:disabled) {
@@ -2122,8 +2316,8 @@ input[role='switch']:checked::before {
 }
 
 .drill:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--tile-edge);
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--tile-lip);
 }
 
 .drill:disabled {
@@ -2138,9 +2332,7 @@ input[role='switch']:checked::before {
 }
 
 .drill-label {
-  font-family: var(--display);
-  font-size: 18px;
-  font-weight: 600;
+  font: 800 18px/1.3 var(--round);
 }
 
 .drill-note {
@@ -2151,8 +2343,9 @@ input[role='switch']:checked::before {
 
 .drill-count {
   margin-top: 6px;
-  font-size: 13px;
-  color: var(--ink-3);
+  font: 800 13px/1.3 var(--round);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
 }
 
 @media (max-width: 760px) {
@@ -2371,7 +2564,7 @@ input[role='switch']:checked::before {
   padding: 12px 18px;
   background: #fff;
   border: 2px solid var(--tile-edge);
-  border-bottom-width: 4px;
+  box-shadow: 0 4px 0 var(--tile-lip);
   border-radius: 14px;
   display: flex;
   align-items: center;
@@ -2384,7 +2577,8 @@ input[role='switch']:checked::before {
   transition:
     background-color 0.15s,
     border-color 0.15s,
-    transform 0.06s;
+    transform 80ms ease-out,
+    box-shadow 80ms ease-out;
 }
 
 .choose-opt.is-ar {
@@ -2397,19 +2591,25 @@ input[role='switch']:checked::before {
 
 .choose-opt.is-selected {
   border-color: var(--ink);
-  box-shadow: inset 0 0 0 2px var(--ink);
+  box-shadow:
+    inset 0 0 0 2px var(--ink),
+    0 4px 0 var(--ink-lip);
 }
 
 .choose-opt.is-correct {
-  background: var(--green-bg);
+  background: var(--right-bg);
   border-color: var(--green);
-  color: #1c5737;
+  color: var(--right-ink);
+  box-shadow: 0 4px 0 var(--green-lip);
+  animation: pop 260ms ease-out;
 }
 
 .choose-opt.is-wrong {
-  background: var(--red-bg);
+  background: var(--wrong-bg);
   border-color: var(--red);
-  color: #8a2a1f;
+  color: var(--wrong-ink);
+  box-shadow: 0 4px 0 var(--red-lip);
+  animation: shake 320ms;
 }
 
 .choose-opt.is-dim {
@@ -2427,8 +2627,8 @@ input[role='switch']:checked::before {
 }
 
 .choose-opt:active {
-  transform: translateY(2px);
-  border-bottom-width: 2px;
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--tile-lip);
 }
 
 .choose-key {
@@ -2563,7 +2763,7 @@ input[role='switch']:checked::before {
 
 .path-module-title {
   margin: 0;
-  font: 700 22px/1.3 var(--display);
+  font: 800 22px/1.3 var(--round);
 }
 
 .path-module-toggle {
@@ -2611,7 +2811,8 @@ input[role='switch']:checked::before {
   flex: none;
   margin-left: auto;
   padding-left: 12px;
-  font: 14px/1.4 var(--ui);
+  font: 800 14px/1.4 var(--round);
+  font-variant-numeric: tabular-nums;
   color: var(--ink-2);
 }
 
@@ -2625,18 +2826,23 @@ input[role='switch']:checked::before {
 }
 
 .path-bar {
-  height: 8px;
+  height: 10px;
   margin: 8px 0 4px;
-  border-radius: 4px;
-  background: var(--slot);
+  border-radius: 5px;
+  background: var(--track);
   overflow: hidden;
 }
 
 .path-bar-fill {
+  position: relative;
   height: 100%;
-  border-radius: 4px;
+  border-radius: 5px;
   background: var(--green);
-  transform-origin: left;
+}
+
+.path-bar-fill::after {
+  top: 2px;
+  height: 3px;
 }
 
 .path-units {
@@ -2669,7 +2875,7 @@ input[role='switch']:checked::before {
   grid-area: title;
   min-width: 0;
   margin: 0;
-  font: 600 20px/1.4 var(--display);
+  font: 800 20px/1.4 var(--round);
 }
 
 .path-unit-title-btn {
@@ -2746,7 +2952,7 @@ input[role='switch']:checked::before {
 .path-node-item + .path-node-item::before {
   content: '';
   position: absolute;
-  top: 27px;
+  top: 29px;
   right: 50%;
   width: 100%;
   height: 2px;
@@ -2758,6 +2964,7 @@ input[role='switch']:checked::before {
 }
 
 /* 56px across: the whole circle is the hit area, at least 56 by 56 for the pen (R-39). */
+/* The spec's 52px node is kept at R-39's 56px hit area; the lip and states are the spec's (7.5). */
 .path-node {
   position: relative;
   z-index: 1;
@@ -2771,6 +2978,10 @@ input[role='switch']:checked::before {
   display: grid;
   place-items: center;
   cursor: pointer;
+  box-shadow: 0 5px 0 var(--tile-lip);
+  transition:
+    transform 80ms,
+    box-shadow 80ms;
 }
 
 .path-node svg {
@@ -2788,13 +2999,15 @@ input[role='switch']:checked::before {
 }
 
 .path-node:active {
-  transform: translateY(2px);
+  transform: translateY(5px);
+  box-shadow: 0 0 0 var(--tile-lip);
 }
 
 .path-node-item.is-done .path-node {
   background: var(--green);
   border-color: var(--green);
   color: #fff;
+  box-shadow: 0 5px 0 var(--green-lip);
 }
 
 .path-node-item.is-next .path-node {
@@ -2802,14 +3015,14 @@ input[role='switch']:checked::before {
   border-color: var(--ink);
   color: var(--ink);
   box-shadow:
-    0 4px 0 var(--ink),
+    0 5px 0 var(--ink),
     0 0 0 3px var(--sheet),
     0 0 0 5px var(--saffron);
 }
 
 .path-node-item.is-next .path-node:active {
   box-shadow:
-    0 2px 0 var(--ink),
+    0 0 0 var(--ink),
     0 0 0 3px var(--sheet),
     0 0 0 5px var(--saffron);
 }
@@ -2819,7 +3032,7 @@ input[role='switch']:checked::before {
 }
 
 .path-node-label {
-  margin-top: 12px;
+  margin-top: 14px;
   padding: 0 4px;
   min-height: calc(2 * 1.3em);
   font: 14px/1.3 var(--ui);
@@ -2844,7 +3057,7 @@ input[role='switch']:checked::before {
   border-radius: 8px;
   background: var(--ink);
   color: #fff;
-  font: 600 13px/1.3 var(--ui);
+  font: 800 13px/1.3 var(--round);
   white-space: nowrap;
 }
 
@@ -3091,4 +3304,38 @@ input[role='switch']:checked::before {
 .crash-text {
   font: 600 24px/1.4 var(--display);
   color: var(--ink);
+}
+
+/* ---------- the notebook page: where celebrations happen (MER-02-gamify 5.1, TO-20 F2) ---------- */
+
+/*
+ * Ruled lines every 40px and a red-pen margin on the right, as in an Arabic exercise book. The page
+ * is the main area only, never the top bar or the footer, and the margin line sits under the
+ * content and never takes a tap.
+ */
+.page {
+  position: relative;
+  isolation: isolate;
+  background: repeating-linear-gradient(to bottom, transparent 0 39px, rgba(143, 185, 170, 0.32) 39px 40px), var(--sheet);
+}
+
+.page::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 72px;
+  width: 2px;
+  background: rgba(192, 57, 43, 0.32);
+  pointer-events: none;
+  z-index: -1;
+}
+
+@media (max-width: 760px) {
+  .page {
+    padding-right: 28px;
+  }
+  .page::after {
+    right: 20px;
+  }
 }
