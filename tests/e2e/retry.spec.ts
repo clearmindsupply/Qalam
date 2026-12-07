@@ -361,3 +361,59 @@ for (const [w, h, strict] of [
     await expect(page.locator('.aword').nth(3)).toHaveClass(/is-skipped/);
   });
 }
+
+test('RT-6: an item skipped before any answer counts one answer, a miss, and earns nothing', async ({ page }) => {
+  await open(page, 'course/m1-l1/words-1');
+  await toChoose(page, 1);
+  const t0 = await today(page);
+  await page.locator('.checkbar').getByRole('button', { name: 'Skip', exact: true }).click();
+  await expect.poll(async () => (await today(page)).items).toBe(t0.items + 1);
+  expect(await today(page)).toEqual({ xp: t0.xp, items: t0.items + 1 });
+});
+
+test('RT-7: a re-queued appearance gets its own retry, and earns nothing either way', async ({ page }) => {
+  await open(page, 'course/m1-l1/words-1');
+  const bar = page.locator('.checkbar');
+  // Skip every first appearance, so the graded items come back at the end.
+  for (let guard = 0; guard < 60 && !(await page.locator('.runner-main > .retry-note').count()); guard++) {
+    if (await page.locator('.ex-intro').count()) await bar.locator('.btn-primary').click();
+    else await bar.getByRole('button', { name: 'Skip', exact: true }).click();
+  }
+  let withRetry = false,
+    rightFirst = false;
+  for (let guard = 0; guard < 40 && !(await page.locator('.done').count()) && !(withRetry && rightFirst); guard++) {
+    if (!(await page.locator('.ex-choose').count())) {
+      await bar.getByRole('button', { name: 'Skip', exact: true }).click();
+      continue;
+    }
+    await expect(page.locator('.runner-main > .retry-note')).toHaveText('Another try at one you missed.');
+    const t0 = await today(page);
+    const right = await rightAnswer(page);
+    if (!withRetry) {
+      // Wrong, then the immediate retry right: no XP, no answer counted, no pop.
+      await option(
+        page,
+        (await texts(page)).find((t) => t !== right)!,
+      ).click();
+      await page.getByRole('button', { name: 'Check', exact: true }).click();
+      await expect(bar.locator('.checkbar-actions .btn')).toHaveText(['Continue', 'Try again']);
+      await bar.getByRole('button', { name: 'Try again' }).click();
+      await option(page, right).click();
+      await page.getByRole('button', { name: 'Check', exact: true }).click();
+      await expect(page.locator('.result-title')).toHaveText('Right on the retry');
+      withRetry = true;
+    } else {
+      // Right at once: still nothing, and no pop or drawer.
+      await option(page, right).click();
+      await page.getByRole('button', { name: 'Check', exact: true }).click();
+      await expect(bar).toHaveAttribute('data-state', 'correct');
+      rightFirst = true;
+    }
+    await expect(page.locator('.xp-pop')).toHaveCount(0);
+    await expect(page.locator('.goal-drawer')).toHaveCount(0);
+    expect(await today(page)).toEqual(t0);
+    await bar.getByRole('button', { name: 'Continue' }).click();
+    expect(await today(page)).toEqual(t0);
+  }
+  expect([withRetry, rightFirst]).toEqual([true, true]);
+});
