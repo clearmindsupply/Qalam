@@ -410,11 +410,12 @@ export function WritingExercise({
     return () => window.removeEventListener('keydown', onKey);
   }, [locked]);
 
-  // At the first miss and after Show answer, the pad (with the answer on it) stays in view.
+  // At each miss and after Show answer, the pad (with its marks or the answer on it) stays in view.
+  // W2 too (F-7, TO-27): a longer slip in a wider body font must not leave the pad under the bar.
   useEffect(() => {
-    if (w1 || sState)
+    if (w1 || w2 || sState)
       root.current?.querySelector('.pad')?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'instant' : 'auto' });
-  }, [w1, sState]);
+  }, [w1, w2, sState]);
 
   // The explanation of the miss on the pad.
   const rows = useMemo(() => {

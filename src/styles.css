@@ -5727,6 +5727,17 @@ input[role='switch']:checked::before {
     flex-wrap: nowrap;
     align-items: flex-start;
   }
+  /*
+   * F-7 (TO-27): the prompt keeps two lines while a result shows, so the head is the same height
+   * whatever the body font. A wider face (DejaVu Sans on Linux) wrapped it to three and pushed the
+   * pad 24 px under the bar.
+   */
+  .is-result .write-head .ex-sub {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
   .goal-drawer-face .drawer-label,
   .goal-drawer-face .drawer-unit {
     display: none;
