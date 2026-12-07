@@ -103,5 +103,5 @@ export const VOCAB_AK1B: Record<string, VocabEntry> = {
   تعلمت: { voc: 'تَعَلَّمْتُ', tr: 'taʿallamtu', en: 'I learned' },
   أصدقائي: { voc: 'أَصْدِقائِي', tr: 'aṣdiqāʾī', en: 'my friends' },
   عملا: { voc: 'عَمَلًا', tr: 'ʿamalan', en: 'work, a job (after a verb)' },
-  بعد: { voc: 'بَعْد', tr: 'baʿd', en: 'after' },
+  بعد: { voc: 'بَعْدَ', tr: 'baʿda', en: 'after' },
 };
