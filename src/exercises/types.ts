@@ -91,6 +91,8 @@ export interface ChooseExercise {
   options: { text: string; say?: string }[];
   /** The text of the right option */
   answer: string;
+  /** VOCAB key of the word being checked: names the item in review, so two words with one meaning stay apart */
+  key: string;
   /** The meaning of the word being checked, for the feedback line and for hearing items when no Arabic voice is installed */
   en?: string;
 }

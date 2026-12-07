@@ -1,5 +1,5 @@
 import { shuffle } from '../core/geom';
-import { arabicSkeleton, normalizeArabic } from '../script/arabicText';
+import { arabic } from '../script/arabic';
 import type { ChooseExercise, ChooseVariant, Exercise, IntroExercise } from '../exercises/types';
 import { match } from './build';
 import { PARTS, type CourseLesson, type CourseModule, type WordsPartId } from './types';
@@ -61,17 +61,17 @@ export function seeded(seed: string): () => number {
   };
 }
 
-// ---------- text helpers (the rules live with the Arabic script config, src/script) ----------
+// ---------- text helpers (the rules are the Arabic ScriptConfig's, src/script/arabic.ts) ----------
 
 const PUNCT = /[.,!?;:،؛؟"“”«»()]/g;
 
 /** Compare by letters: see ScriptConfig.normalize. */
-export const normalize = (s: string) => normalizeArabic(s);
+export const normalize = (s: string) => arabic.normalize(s);
 
 const tokens = (s: string) => normalize(s.replace(PUNCT, ' ')).split(/\s+/).filter(Boolean);
 
 /** Consonant frame of a vocabulary key: see ScriptConfig.skeleton. */
-export const skeleton = (key: string) => arabicSkeleton(tokens(written(key)).join(' '));
+export const skeleton = (key: string) => arabic.skeleton(tokens(written(key)).join(' '));
 
 // ---------- the words of a lesson ----------
 
@@ -194,7 +194,7 @@ export function distractors(key: string, tiers: string[][], seed: string): strin
 export function chooseOf(key: string, variant: ChooseVariant, tiers: string[][], seed: string): ChooseExercise {
   const e = entry(key);
   const keys = shuffle([key, ...distractors(key, tiers, seed)], seeded(`${seed}|order`));
-  const arabic = (k: string) => ({ text: entry(k).voc, say: entry(k).voc });
+  const arabicOption = (k: string) => ({ text: entry(k).voc, say: entry(k).voc });
   switch (variant) {
     case 'meaning':
       return {
@@ -204,6 +204,7 @@ export function chooseOf(key: string, variant: ChooseVariant, tiers: string[][],
         ask: e.voc,
         options: keys.map((k) => ({ text: entry(k).en })),
         answer: e.en,
+        key,
         en: e.en,
       };
     case 'arabic':
@@ -212,8 +213,9 @@ export function chooseOf(key: string, variant: ChooseVariant, tiers: string[][],
         variant,
         prompt: `Which word means '${e.en}'?`,
         ask: e.en,
-        options: keys.map(arabic),
+        options: keys.map(arabicOption),
         answer: e.voc,
+        key,
         en: e.en,
       };
     case 'heard':
@@ -222,8 +224,9 @@ export function chooseOf(key: string, variant: ChooseVariant, tiers: string[][],
         variant,
         prompt: 'Which word did you hear?',
         ask: e.voc,
-        options: keys.map(arabic),
+        options: keys.map(arabicOption),
         answer: e.voc,
+        key,
         en: e.en,
       };
   }

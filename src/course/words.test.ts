@@ -8,7 +8,7 @@ import { drillPool } from './drills';
 import { itemKey, loadReview, recordResult } from './review';
 import { PARTS, type CourseLesson, type CourseModule, type WordsPartId } from './types';
 import { entry, VOCAB, written } from './vocab';
-import { distractors, exampleFor, groupWords, lessonWords, normalize, skeleton, WORDS_PER_PART, wordsParts } from './words';
+import { chooseOf, distractors, exampleFor, groupWords, lessonWords, normalize, skeleton, WORDS_PER_PART, wordsParts } from './words';
 
 const wordsIdsOf = (l: CourseLesson) => partsOf(l).filter((p) => p.id.startsWith('words-'));
 const moduleOf = (l: CourseLesson) => MODULES.find((m) => m.lessons.some((x) => x.id === l.id))!;
@@ -272,12 +272,28 @@ describe('review and the runner (AC-5, AC-7)', () => {
   const intro = intros(part)[0];
   const check = chooses(part)[0];
 
-  it('a choose item is recorded to review under choose|variant|answer; an intro card never is', () => {
-    expect(itemKey(check)).toBe(`choose|${check.variant}|${check.answer}`);
+  it('a choose item is recorded to review under choose|variant|vocabulary key; an intro card never is', () => {
+    expect(itemKey(check)).toBe(`choose|${check.variant}|${check.key}`);
+    expect(check.key in VOCAB).toBe(true);
     recordResult(intro, false);
     expect(loadReview()).toEqual({});
     recordResult(check, false);
     expect(Object.keys(loadReview())).toEqual([itemKey(check)]);
+  });
+
+  it('two words with the same meaning keep separate review keys', () => {
+    const all = MODULES.flatMap((m) => m.lessons.flatMap((l) => wordsParts(l, m).flatMap((p) => chooses(p.exercises))));
+    // Each key names one word and one kind of question, wherever the word is taught.
+    const asks = new Map<string, Set<string>>();
+    for (const x of all) asks.set(itemKey(x), new Set([...(asks.get(itemKey(x)) ?? []), `${x.ask}|${x.answer}`]));
+    for (const [k, set] of asks) expect(set.size, k).toBe(1);
+    // فطور and الفطور both mean "breakfast": same answer text, two review keys.
+    const tiers = [['كتاب', 'قلم', 'بيت', 'باب', 'مدينة']];
+    const a = chooseOf('فطور', 'meaning', tiers, 's');
+    const b = chooseOf('الفطور', 'meaning', tiers, 's');
+    expect(a.answer).toBe(b.answer);
+    expect(itemKey(a)).toBe('choose|meaning|فطور');
+    expect(itemKey(b)).toBe('choose|meaning|الفطور');
   });
 
   it('the runner leaves intro cards out of first-try counts, totals, retries, and results', () => {

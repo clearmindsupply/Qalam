@@ -41,7 +41,8 @@ export function itemKey(ex: Exercise): string {
     case 'build':
       return `build|${ex.word}`;
     case 'choose':
-      return `choose|${ex.variant}|${ex.answer}`;
+      // By vocabulary key, not by the answer's text: two words can share one English meaning.
+      return `choose|${ex.variant}|${ex.key}`;
     case 'intro':
       // Never recorded (intro cards are not answers); named only so every kind has a key.
       return `intro|${ex.word}`;
@@ -114,6 +115,9 @@ function exerciseIndex(): Map<string, Exercise> {
   for (const d of DRILLS) for (const ex of drillPool(d.id, 'all')) add(ex);
   return index;
 }
+
+/** Whether a review key names an item the course or the drills can still produce. */
+export const isKnownItem = (key: string) => exerciseIndex().has(key);
 
 /** Keys due now that still exist in the course, soonest first. */
 export function dueKeys(state: ReviewState, now = Date.now()): string[] {

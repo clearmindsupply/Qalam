@@ -4,6 +4,7 @@ import { speakAsync, stopSpeaking, useVoices } from '../audio/tts';
 import { findLesson, partsOf } from '../course';
 import { useProgress } from '../course/progress';
 import { entry, written } from '../course/vocab';
+import { gradedCount } from '../exercises/run';
 import { Icon, Mixed } from '../exercises/ui';
 
 /**
@@ -173,7 +174,8 @@ export function LessonOverview({ lessonId, go }: { lessonId: string; go: (route:
         <ol className="parts">
           {partsOf(lesson).map((p) => {
             const r = done[p.id];
-            const n = lesson.parts[p.id]?.length ?? 0;
+            // Graded items only, the same count as "Best: N of M" (intro cards are not answers).
+            const n = gradedCount(lesson.parts[p.id] ?? []);
             return (
               <li key={p.id}>
                 <button type="button" className={`part-row ${r ? 'is-done' : ''}`} onClick={() => go(`course/${lesson.id}/${p.id}`)}>

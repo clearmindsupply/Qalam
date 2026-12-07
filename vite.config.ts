@@ -1,14 +1,18 @@
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 
-/** Every file under a folder, as forward-slash paths. */
+/** The folder this config file is in (the repository root), whatever the working directory. */
+const root = fileURLToPath(new URL('.', import.meta.url));
+
+/** Every file under a folder, as absolute paths. */
 function filesUnder(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
-    const p = `${dir}/${d.name}`;
+    const p = join(dir, d.name);
     return d.isDirectory() ? filesUnder(p) : d.isFile() ? [p] : [];
   });
 }
@@ -19,8 +23,9 @@ function filesUnder(dir: string): string[] {
  * change and never with the time of the build, so building twice gives the same file. Line
  * endings are made LF first, so a Windows checkout gives the same value.
  */
-function sourceFingerprint(root: string): string {
-  const files = [...filesUnder('src'), 'package.json'].sort();
+function sourceFingerprint(): string {
+  // Paths relative to the root with forward slashes ("src/App.tsx"), so every machine sorts and hashes the same names.
+  const files = [...filesUnder(join(root, 'src')), join(root, 'package.json')].map((f) => relative(root, f).split('\\').join('/')).sort();
   const h = createHash('sha256');
   for (const f of files) {
     h.update(`${f}\n`);
@@ -30,7 +35,6 @@ function sourceFingerprint(root: string): string {
   return h.digest('hex').slice(0, 7);
 }
 
-const root = process.cwd();
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { version: string };
 
 // The build is one self-contained HTML file (fonts and code inlined), so the app
@@ -41,6 +45,6 @@ export default defineConfig({
   build: { target: 'es2020', outDir: 'dist' },
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
-    __APP_SOURCE__: JSON.stringify(sourceFingerprint(root)),
+    __APP_SOURCE__: JSON.stringify(sourceFingerprint()),
   },
 });

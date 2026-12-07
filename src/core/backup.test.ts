@@ -1,11 +1,26 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { getClaude, updateClaude } from '../ai/claude';
 import { loadProgress, recordPart, resetProgress } from '../course/progress';
-import { loadReview, resetReview, saveReview } from '../course/review';
-import { applyBackup, backupFileName, BACKUP_VERSION, countBackup, makeBackup, parseBackup, serializeBackup } from './backup';
+import { drillPool } from '../course/drills';
+import { itemKey, loadReview, resetReview, saveReview } from '../course/review';
+import {
+  applyBackup,
+  backupFileName,
+  BACKUP_VERSION,
+  countBackup,
+  DAMAGED,
+  makeBackup,
+  MAX_BACKUP_BYTES,
+  NEWER,
+  NOT_A_BACKUP,
+  parseBackup,
+  serializeBackup,
+} from './backup';
 import { DEFAULT_SETTINGS, getSettings, updateSettings } from './settings';
 
 const KEY = 'sk-ant-api03-secret-test-key';
+/** A review key the course has. */
+const CHOOSE = itemKey(drillPool('words', 'all')[0]);
 
 describe('progress backup', () => {
   beforeEach(() => {
@@ -20,7 +35,7 @@ describe('progress backup', () => {
   it('holds progress, the review queue, and settings, but never the Claude key', () => {
     recordPart('m1-l1', 'words-1', 9, 12, new Date('2026-12-01T10:00:00Z'));
     recordPart('m1-l1', 'written', 4, 6, new Date('2026-12-01T10:05:00Z'));
-    saveReview({ 'choose|meaning|book': { step: 2, due: 5, misses: 1 } });
+    saveReview({ [CHOOSE]: { step: 2, due: 5, misses: 1 } });
     updateSettings({ nibSize: 12, penStyle: 'qalam' });
     const b = makeBackup(new Date('2026-12-06T12:00:00Z'));
     const text = serializeBackup(b);
@@ -30,7 +45,7 @@ describe('progress backup', () => {
     expect(b.version).toBe(BACKUP_VERSION);
     expect(b.saved).toBe('2026-12-06T12:00:00.000Z');
     expect(b.progress['m1-l1']?.['words-1']).toEqual({ best: 9, total: 12, at: '2026-12-01T10:00:00.000Z' });
-    expect(b.review).toEqual({ 'choose|meaning|book': { step: 2, due: 5, misses: 1 } });
+    expect(b.review).toEqual({ [CHOOSE]: { step: 2, due: 5, misses: 1 } });
     expect(b.settings.nibSize).toBe(12);
     expect(b.claude).toEqual({ model: 'claude-opus-5-5', effort: 'high', workspaceId: 'wrkspc_1' });
     expect(countBackup(b)).toEqual({ parts: 2, review: 1 });
@@ -67,30 +82,86 @@ describe('progress backup', () => {
     expect(getClaude().model).toBe('claude-haiku-5-5');
   });
 
-  it('refuses files that are not progress files, newer versions, and damaged data, changing nothing', () => {
+  it('refuses files that are not progress files, newer versions, malformed versions, and damaged data', () => {
     const good = JSON.parse(serializeBackup(makeBackup())) as Record<string, unknown>;
     const bad = (patch: Record<string, unknown>) => parseBackup(JSON.stringify({ ...good, ...patch }));
-    expect(parseBackup('not json')).toEqual({ ok: false, error: 'That file is not a Qalam progress file.' });
-    expect(parseBackup('[]').ok).toBe(false);
-    expect(bad({ format: 'something-else' }).ok).toBe(false);
-    expect(bad({ version: BACKUP_VERSION + 1 })).toEqual({
-      ok: false,
-      error: 'That file was saved by a newer version of Qalam. Update Qalam, then load it again.',
-    });
-    expect(bad({ version: 'one' }).ok).toBe(false);
-    expect(bad({ progress: { 'm1-l1': { nonsense: { best: 1, total: 2, at: 'x' } } } }).ok).toBe(false);
-    expect(bad({ progress: { 'm1-l1': { written: { best: '1', total: 2, at: 'x' } } } }).ok).toBe(false);
-    expect(bad({ review: { k: { step: 1 } } }).ok).toBe(false);
-    expect(bad({ review: [] }).ok).toBe(false);
-    expect(parseBackup('x'.repeat(5_000_001)).ok).toBe(false);
+    expect(parseBackup('not json')).toEqual({ ok: false, error: NOT_A_BACKUP });
+    expect(parseBackup('[]')).toEqual({ ok: false, error: NOT_A_BACKUP });
+    expect(bad({ format: 'something-else' })).toEqual({ ok: false, error: NOT_A_BACKUP });
+    expect(bad({ version: BACKUP_VERSION + 1 })).toEqual({ ok: false, error: NEWER });
+    // A version that is not a whole number is not a newer file: updating would not help.
+    for (const version of ['1', 1.5, 0, -1, null, 'one'])
+      expect(bad({ version }), String(version)).toEqual({ ok: false, error: NOT_A_BACKUP });
+    expect(bad({ review: [] })).toEqual({ ok: false, error: DAMAGED });
+    expect(bad({ progress: 'x' })).toEqual({ ok: false, error: DAMAGED });
+    expect(parseBackup('x'.repeat(MAX_BACKUP_BYTES + 1)).ok).toBe(false);
   });
 
-  it('unknown or mistyped settings fall back to their defaults', () => {
+  it('keeps only lessons, parts, and review items the course has, with sound numbers, and counts what it leaves out', () => {
     const good = JSON.parse(serializeBackup(makeBackup())) as Record<string, unknown>;
-    const r = parseBackup(JSON.stringify({ ...good, settings: { nibSize: 'big', penStyle: 'brush', passScore: 70, extra: 1 } }));
+    const at = '2026-12-01T10:00:00.000Z';
+    const r = parseBackup(
+      JSON.stringify({
+        ...good,
+        progress: {
+          'm1-l1': {
+            'words-1': { best: 9, total: 13, at },
+            'words-7': { best: 1, total: 2, at }, // no such part in this lesson
+            written: { best: '1', total: 2, at }, // not a number
+            drag: { best: 5, total: 4, at }, // best above total
+            listen: { best: 1, total: 2, at: 'yesterday' }, // not a date
+          },
+          'no-such-lesson': { written: { best: 1, total: 2, at } },
+          ['__proto__']: { written: { best: 1, total: 2, at } }, // an own "__proto__" key, as JSON.parse makes one
+        },
+        review: {
+          [CHOOSE]: { step: 2, due: 5, misses: 1 },
+          'choose|meaning|nonsense': { step: 1, due: 0, misses: 1 }, // not in the course
+          'build|بيت': { step: 99, due: 0, misses: 1 }, // step out of range
+          'intro|كتاب': { step: 1, due: 0, misses: 1 }, // intro cards are never reviewed
+        },
+        app: '<img src=x onerror=alert(1)>',
+        saved: 'not a date',
+      }),
+    );
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(r.backup.settings).toEqual({ ...DEFAULT_SETTINGS, passScore: 70 });
+    expect(r.backup.progress).toEqual({ 'm1-l1': { 'words-1': { best: 9, total: 13, at } } });
+    expect(r.backup.review).toEqual({ [CHOOSE]: { step: 2, due: 5, misses: 1 } });
+    expect(r.skipped).toBe(9);
+    expect(countBackup(r.backup)).toEqual({ parts: 1, review: 1 });
+    expect(r.backup.app).toBe('unknown');
+    expect(r.backup.saved).toBe('');
+    expect(({} as Record<string, unknown>).written).toBeUndefined();
+  });
+
+  it('settings outside what the Settings screen offers, and unsafe Claude options, fall back', () => {
+    const good = JSON.parse(serializeBackup(makeBackup())) as Record<string, unknown>;
+    const r = parseBackup(
+      JSON.stringify({
+        ...good,
+        app: '0.2.0',
+        settings: { nibSize: 1e9, nibAngle: 1e300, passScore: -50, penStyle: 'brush', voiceURI: 'a\r\nb', sounds: 'yes', extra: 1 },
+        claude: { model: 'gpt', effort: 'max', workspaceId: 'wrk\r\nX-Evil: 1' },
+      }),
+    );
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.backup.settings).toEqual(DEFAULT_SETTINGS);
+    expect(r.backup.claude).toEqual({ model: 'claude-opus-5-5', effort: 'high', workspaceId: 'wrkspc_1' });
+    expect(r.backup.app).toBe('0.2.0');
+    const ok = parseBackup(
+      JSON.stringify({ ...good, settings: { nibSize: 12, nibAngle: 45, passScore: 75, penStyle: 'qalam', sounds: false } }),
+    );
+    expect(ok.ok && ok.backup.settings).toEqual({
+      ...DEFAULT_SETTINGS,
+      nibSize: 12,
+      nibAngle: 45,
+      passScore: 75,
+      penStyle: 'qalam',
+      sounds: false,
+    });
+    expect(parseBackup(JSON.stringify({ ...good, settings: { passScore: 72 } })).ok && DEFAULT_SETTINGS.passScore).toBe(60);
   });
 
   it('names the file by date', () => {
