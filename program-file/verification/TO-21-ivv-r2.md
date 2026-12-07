@@ -29,7 +29,7 @@ Task measurements (head build from disk)
 | Check | Result |
 |-------|--------|
 | Sideways scroll, every 50 ms | 0 of 7,688 samples over 31 runs (max sample gap 159 ms under load), including one full celebration sequence at 1368 and at 390: complete screen 3.6 s with confetti, 14 day streak milestone, Unit complete, Level 4, Streak badge (each held 3.4 s), then the path in the same document. |
-| Retaken screenshots | Looked at all 22 (02, 03-1 to 03-4, 08, 09, 10, 10b, 11, 12 at 1368 and 390): no overlap, no sideways scroll, ring number inside the ring, 3-day milestone form in 03-1 (R-63). See N-3 for the set as a whole. |
+| Retaken screenshots | Opened 9 of the 22 retaken shots (02-1368, 03-1-1368, 03-4-390, 08-390, 09-390, 10-390, 10b-1368, 11-1368, 12-390) and 04-, 06- and 07-1440: the retaken ones show no overlap, no clipped control, the ring number inside the ring, the 3-day milestone form in 03-1 (R-63) and the drawer burst inside the bar. See N-3 for the set as a whole. |
 | Changed user-facing text | 407 added lines: 0 em dashes, 0 en dashes, 0 exclamation marks outside code, no placeholder. New strings are sentence case ("Write 1,000 items in Keep writing.", the README and CHANGELOG v1 lines). Dist text: 0 em dashes, 2 en dashes (existing PenLab marks, as round 1). |
 | Fingerprints | Recomputed from `git archive`: 1fe79a8 d67e17c, a4a9357 d67e17c, eafe5b2 716eda8, 80c169c 46a7823, each in its own commit's dist, as the report says. |
 
