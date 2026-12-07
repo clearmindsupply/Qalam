@@ -29,7 +29,7 @@ const bestKnownWriter = S('She is the best-known writer in her country.', 'هي'
 const mostProductive = S('He is the most productive of the writers.', 'هو', 'أكثر', 'الكتاب|writers', 'إنتاجا');
 const easyStyle = S('The novel has an easy style.', 'الرواية', 'سهلة', 'الأسلوب');
 const deepIdeas = S('She is a writer with deep ideas.', 'هي', 'كاتبة', 'عميقة', 'الأفكار');
-const mayTakeYears = S('A writer may write a novel over several years.', 'قد', 'يكتب', 'الكاتب', 'رواية', 'في', 'سنوات');
+const mayTakeYears = S('A writer may write a novel over several years.', 'قد', 'يكتب', 'الكاتب', 'رواية', 'في', 'عدة', 'سنوات');
 const youngerThanMe = S('She is younger than me.', 'هي', 'أصغر', 'مني', 'سنا');
 const twentyStories = S('I have read twenty short stories.', 'قرأت', 'عشرين', 'قصة', 'قصيرة');
 const mahfouzKnown = S('Naguib Mahfouz is one of the best-known Arab writers.', 'نجيب محفوظ', 'من', 'أشهر', 'الكتاب|writers', 'العرب');
@@ -222,7 +222,7 @@ const l2: CourseLesson = {
   number: 2,
   title: 'Women, work and the law',
   titleAr: 'المرأة بين العمل والقانون',
-  goal: 'Talk about women as judges, lawyers and members of parliament, report different views without taking a side, and use case endings and defective nouns such as محامٍ, القاضي and الماضي.',
+  goal: 'Talk about women as judges, lawyers and members of parliament, report different views without taking a side, and use case endings and defective nouns such as محامٍ (lawyer), القاضي (the judge) and الماضي (the past).',
   dialogue: [
     line(
       'Rana',
@@ -263,9 +263,9 @@ const l2: CourseLesson = {
     ),
     line(
       'Nabil',
-      'هٰذا رَأْيٌ مُهِمّ. وَماذا عَنِ المَرْأَةِ في البَرْلَمان؟',
-      'hādhā raʾyun muhimm. wa-mādhā ʿani l-marʾati fī l-barlamān?',
-      'That is an important view. And what about women in parliament?',
+      'رَأْيانِ مُخْتَلِفان. وَماذا عَنِ المَرْأَةِ في البَرْلَمان؟',
+      'raʾyāni mukhtalifān. wa-mādhā ʿani l-marʾati fī l-barlamān?',
+      'Two different views. And what about women in parliament?',
     ),
     line(
       'Rana',
@@ -378,7 +378,7 @@ const l2: CourseLesson = {
 // Lesson 3: old tales today
 const grandmaTold = S('My grandmother used to tell us a story every night.', 'كانت', 'جدتي', 'تحكي', 'لنا', 'حكاية', 'كل', 'ليلة');
 const whileInBed = S('She told the tale while we were in bed.', 'حكت', 'الحكاية', 'ونحن', 'في', 'الفراش');
-const wentOutFullMoon = S('She went out while the moon was full.', 'خرجت', 'والقمر', 'كامل');
+const wentOutFullMoon = S('She went out while the moon was full.', 'خرجت', 'والقمر', 'مكتمل');
 const girlBecameHero = S('The girl became the hero of the village.', 'صارت', 'البنت', 'بطلة', 'القرية');
 const storytellerStill = S('The storyteller is still around.', 'ما زال', 'الحكواتي', 'موجودا');
 const mindStronger = S('The mind is stronger than force.', 'العقل', 'أقوى', 'من', 'القوة');
@@ -397,7 +397,7 @@ const l3: CourseLesson = {
   number: 3,
   title: 'Old tales today',
   titleAr: 'حكايات قديمة في زمن جديد',
-  goal: 'Tell a short folk tale, talk about storytellers and proverbs, open a program with أيها المستمعون, give instructions with the imperative, narrate with كان, صار and ظل, and add a scene with the و of circumstance.',
+  goal: 'Tell a short folk tale, talk about storytellers and proverbs, open a program with أيها المستمعون, give instructions with the imperative, narrate with كان, then صار and ظل, and add a scene with the و of circumstance.',
   dialogue: [
     line(
       'Rana',
@@ -432,14 +432,14 @@ const l3: CourseLesson = {
     line('Nabil', 'وَماذا حَدَثَ لَها؟', 'wa-mādhā ḥadatha lahā?', 'And what happened to her?'),
     line(
       'Rana',
-      'خَرَجَتْ وَالقَمَرُ كامِل، وَظَلَّتْ تَمْشِي حَتّى وَصَلَتْ إِلى قَصْرِ الغُول.',
-      'kharajat wal-qamaru kāmil, wa-ẓallat tamshī ḥattā waṣalat ilā qaṣri l-ghūl.',
+      'خَرَجَتْ وَالقَمَرُ مُكْتَمِل، وَظَلَّتْ تَمْشِي حَتّى وَصَلَتْ إِلى قَصْرِ الغُول.',
+      'kharajat wal-qamaru muktamil, wa-ẓallat tamshī ḥattā waṣalat ilā qaṣri l-ghūl.',
       "She went out under a full moon, and kept walking until she reached the ogre's palace.",
     ),
     line(
       'Nabil',
-      'وَاللّهِ قِصَّةٌ مُخِيفَة! وَكَيْفَ نَجَتْ مِنْه؟',
-      'wa-llāhi qiṣṣatun mukhīfa! wa-kayfa najat minh?',
+      'وَاللّهِ إِنَّها لَقِصَّةٌ مُخِيفَة! وَكَيْفَ نَجَتْ مِنْه؟',
+      'wa-llāhi innahā la-qiṣṣatun mukhīfa! wa-kayfa najat minh?',
       'Honestly, what a scary story! And how did she get away from him?',
     ),
     line(
@@ -458,7 +458,7 @@ const l3: CourseLesson = {
       'Rana',
       'في مَقاهٍ قَلِيلَة. لٰكِنَّ الحِكاياتِ أَصْبَحَتْ أَفْلامًا وَمُسَلْسَلاتٍ وَكُتُبًا مُصَوَّرَة.',
       'fī maqāhin qalīla. lākinna l-ḥikāyāti aṣbaḥat aflāman wa-musalsalātin wa-kutuban muṣawwara.',
-      'In a few cafés. But the tales have become films, TV series and comic books.',
+      'In a few cafés. But the tales have become films, TV series and illustrated books.',
     ),
     line(
       'Nabil',
@@ -476,7 +476,7 @@ const l3: CourseLesson = {
     'ذكية',
     'تخاف',
     'حدث',
-    'كامل',
+    'مكتمل',
     'ظلت',
     'قصر',
     'الغول',
@@ -552,10 +552,10 @@ const l3: CourseLesson = {
 };
 
 // Lesson 4: endowments and public institutions
-const visitedOldest = S('I visited the oldest university in the world.', 'زرت', 'أقدم', 'جامعة', 'في', 'العالم');
+const visitedOldest = S('I visited one of the oldest universities in the world.', 'زرت', 'جامعة', 'من', 'أقدم', 'الجامعات', 'في', 'العالم');
 const womanFounded = S('A woman founded the university.', 'أسست', 'امرأة', 'الجامعة');
 const ninthCentury = S('She founded it in the ninth century.', 'أسستها', 'في', 'القرن', 'التاسع');
-const spentInheritance = S('She spent all her inheritance on it.', 'أنفقت', 'ميراثها', 'كله', 'عليها');
+const spentInheritance = S('It is said she spent all her inheritance on it.', 'يقال', 'إنها', 'أنفقت', 'ميراثها', 'كله', 'عليها');
 const fundsSchools = S('The endowment funds schools and hospitals.', 'الوقف', 'يمول', 'المدارس', 'والمستشفيات');
 const patientsFree = S('Patients used to be treated for free.', 'كان', 'المرضى', 'يعالجون', 'مجانا');
 const studentsBenefit = S('The students benefit from the library.', 'يستفيد', 'الطلاب', 'من', 'المكتبة');
@@ -573,7 +573,7 @@ const l4: CourseLesson = {
   number: 4,
   title: 'Endowments and public institutions',
   titleAr: 'الوقف ومؤسسات المجتمع',
-  goal: 'Describe historic institutions such as the waqf, hospitals, schools and public fountains, say who founded what and when, and use hollow verbs such as زار, قال, قام and استفاد in the past and the present.',
+  goal: 'Describe historic institutions such as the waqf, hospitals, schools and public fountains, say who founded what and when, and use hollow verbs such as زار (visit), قال (say), قام (carry out) and استفاد (benefit) in the past and the present.',
   dialogue: [
     line(
       'Rana',
@@ -590,7 +590,7 @@ const l4: CourseLesson = {
     line(
       'Rana',
       'صَحِيح. أَسَّسَتْها امْرَأَةٌ اسْمُها فاطِمَةُ الفِهْرِيَّةُ في القَرْنِ التّاسِعِ المِيلادِيّ.',
-      'ṣaḥīḥ. assasathā mraʾatun smuhā Fāṭimatu l-Fihriyyatu fī l-qarni t-tāsiʿi l-mīlādī.',
+      'ṣaḥīḥ. assasathā mraʾatuni smuhā Fāṭimatu l-Fihriyyatu fī l-qarni t-tāsiʿi l-mīlādī.',
       'Right. A woman named Fatima al-Fihri founded it in the ninth century.',
     ),
     line(
@@ -601,8 +601,8 @@ const l4: CourseLesson = {
     ),
     line(
       'Rana',
-      'وَهٰذِهِ فِكْرَةُ الوَقْف: يُوقِفُ الشَّخْصُ مالًا أَوْ بَيْتًا لِخِدْمَةِ النّاس.',
-      'wa-hādhihi fikratu l-waqf: yūqifu sh-shakhṣu mālan aw baytan li-khidmati n-nās.',
+      'وَهٰذِهِ فِكْرَةُ الوَقْف: يَقِفُ الشَّخْصُ مالًا أَوْ بَيْتًا لِخِدْمَةِ النّاس.',
+      'wa-hādhihi fikratu l-waqf: yaqifu sh-shakhṣu mālan aw baytan li-khidmati n-nās.',
       'And that is the idea of the waqf: a person sets aside money or a house to serve people.',
     ),
     line(
@@ -689,8 +689,8 @@ const l4: CourseLesson = {
       toArabic('Tourists visit the museum every day.', touristsVisit.keys, ['زرت', 'المرضى']),
       toArabic('A woman founded the university.', womanFounded.keys, ['أنفقت', 'المدرسة']),
       toEnglish(
-        'زُرْتُ أَقْدَمَ جامِعَةٍ في العالَم',
-        ['I', 'visited', 'the', 'oldest', 'university', 'in', 'the', 'world'],
+        'زُرْتُ جامِعَةً مِنْ أَقْدَمِ الجامِعاتِ في العالَم',
+        ['I', 'visited', 'one', 'of', 'the', 'oldest', 'universities', 'in', 'the', 'world'],
         ['newest', 'city', 'she'],
       ),
       toEnglish('لَمْ أَكُنْ أَعْرِفُ كُلَّ هٰذا', ['I', "didn't", 'know', 'all', 'this'], ['that', 'we', 'see']),
@@ -745,7 +745,7 @@ const l5: CourseLesson = {
   number: 5,
   title: 'A new generation',
   titleAr: 'جيل جديد',
-  goal: 'Talk about what young people worry about, do in their free time and hope for, recognize verb forms I to X, and use the present tense after أن, لن and لم.',
+  goal: 'Talk about what young people worry about, do in their free time and hope for, recognize verb forms I to X, and use the present tense after أن, after لن and after لم.',
   dialogue: [
     line(
       'Nabil',
@@ -767,9 +767,9 @@ const l5: CourseLesson = {
     ),
     line(
       'Rana',
-      'كَتَبَتْ لِي طالِبَةٌ: تَخَرَّجْتُ قَبْلَ سَنَتَيْنِ وَلَمْ أَجِدْ عَمَلًا حَتّى الآنْ.',
-      'katabat lī ṭālibatun: takharrajtu qabla sanatayni wa-lam ajid ʿamalan ḥattā l-ān.',
-      'A student wrote to me: "I graduated two years ago and haven\'t found a job yet."',
+      'كَتَبَتْ لِي شابَّةٌ: تَخَرَّجْتُ قَبْلَ سَنَتَيْنِ وَلَمْ أَجِدْ عَمَلًا حَتّى الآنْ.',
+      'katabat lī shābbatun: takharrajtu qabla sanatayni wa-lam ajid ʿamalan ḥattā l-ān.',
+      'A young woman wrote to me: "I graduated two years ago and haven\'t found a job yet."',
     ),
     line('Nabil', 'وَهَلْ يُفَكِّرُ الشَّبابُ في الهِجْرَة؟', 'wa-hal yufakkiru sh-shabābu fī l-hijra?', 'And are young people thinking of emigrating?'),
     line(

@@ -11,7 +11,7 @@ import type { VocabEntry } from './vocab';
  *   الناس, الطلاب, الماضي, أصبحت, جدتي, القرية, ما زال, شيئا, المكتبة, المدرسة, قديمة, أجد, عمل,
  *   عملا, أترك, بلدي, يهاجر, البطالة, أصدقائي, يفكر, ألعب, كرة القدم, المستقبل, يجب.
  * - Part Three lessons 6 to 10 (vocab-ak3b.ts, in progress): أكثر, يكتب, سنوات, القانون, آخرون,
- *   تختلف, المستمعون, حقوق, عن, كانت, قرية, الشباب, and some of the keys above.
+ *   تختلف, المستمعون, حقوق, عن, كانت, قرية, الشباب, يقال, and some of the keys above.
  */
 export const VOCAB_AK3A: Record<string, VocabEntry> = {
   // Part Three, lesson 1: writers and their books
@@ -28,7 +28,7 @@ export const VOCAB_AK3A: Record<string, VocabEntry> = {
   'قصة قصيرة': { voc: 'قِصَّة قَصِيرَة', tr: 'qiṣṣa qaṣīra', en: 'short story' },
   قصة: { voc: 'قِصَّة', tr: 'qiṣṣa', en: 'story' },
   جائزة: { voc: 'جائِزَة', tr: 'jāʾiza', en: 'prize' },
-  بجائزة: { voc: 'بِجائِزَة', tr: 'bi-jāʾiza', en: 'a prize (after won)' },
+  بجائزة: { voc: 'بِجائِزَة', tr: 'bi-jāʾiza', en: 'a prize (after فاز)' },
   فاز: { voc: 'فازَ', tr: 'fāza', en: 'he won' },
   فازت: { voc: 'فازَتْ', tr: 'fāzat', en: 'she won, it won' },
   أدبية: { voc: 'أَدَبِيَّة', tr: 'adabiyya', en: 'literary (feminine)' },
@@ -62,6 +62,7 @@ export const VOCAB_AK3A: Record<string, VocabEntry> = {
   مرتين: { voc: 'مَرَّتَيْن', tr: 'marratayn', en: 'twice' },
   بلدها: { voc: 'بَلَدِها', tr: 'baladihā', en: 'her country' },
   يكتب: { voc: 'يَكْتُب', tr: 'yaktub', en: 'he writes' },
+  عدة: { voc: 'عِدَّة', tr: 'ʿidda', en: 'several' },
   سنوات: { voc: 'سَنَوات', tr: 'sanawāt', en: 'years' },
   كتبت: { voc: 'كَتَبْتُ', tr: 'katabtu', en: 'I wrote' },
   سأكتب: { voc: 'سَأَكْتُب', tr: 'sa-aktub', en: 'I will write' },
@@ -155,7 +156,7 @@ export const VOCAB_AK3A: Record<string, VocabEntry> = {
   حدث: { voc: 'حَدَثَ', tr: 'ḥadatha', en: 'it happened' },
   خرجت: { voc: 'خَرَجَتْ', tr: 'kharajat', en: 'she went out' },
   والقمر: { voc: 'وَالقَمَر', tr: 'wal-qamar', en: 'while the moon (was)' },
-  كامل: { voc: 'كامِل', tr: 'kāmil', en: 'full, whole' },
+  مكتمل: { voc: 'مُكْتَمِل', tr: 'muktamil', en: 'full (of the moon)' },
   ظلت: { voc: 'ظَلَّتْ', tr: 'ẓallat', en: 'she kept (doing)' },
   تمشي: { voc: 'تَمْشِي', tr: 'tamshī', en: '(she) walks' },
   حتى: { voc: 'حَتّى', tr: 'ḥattā', en: 'until' },
@@ -195,6 +196,8 @@ export const VOCAB_AK3A: Record<string, VocabEntry> = {
   امرأة: { voc: 'اِمْرَأَة', tr: 'imraʾa', en: 'a woman' },
   القرن: { voc: 'القَرْن', tr: 'al-qarn', en: 'the century' },
   التاسع: { voc: 'التّاسِع', tr: 'at-tāsiʿ', en: 'the ninth' },
+  يقال: { voc: 'يُقال', tr: 'yuqāl', en: 'it is said' },
+  إنها: { voc: 'إِنَّها', tr: 'innahā', en: 'that she (after قال)' },
   ميراث: { voc: 'مِيراث', tr: 'mīrāth', en: 'inheritance' },
   ميراثها: { voc: 'مِيراثَها', tr: 'mīrāthahā', en: 'her inheritance' },
   كله: { voc: 'كُلَّه', tr: 'kullah', en: 'all of it' },
@@ -251,7 +254,7 @@ export const VOCAB_AK3A: Record<string, VocabEntry> = {
   أهل: { voc: 'أَهْل', tr: 'ahl', en: 'family, relatives' },
   أهلهم: { voc: 'أَهْلِهِم', tr: 'ahlihim', en: 'their families' },
   يستخدم: { voc: 'يَسْتَخْدِم', tr: 'yastakhdim', en: '(to) use (he)' },
-  'وسائل التواصل': { voc: 'وَسائِلَ التَّواصُل', tr: 'wasāʾila t-tawāṣul', en: 'social media' },
+  'وسائل التواصل': { voc: 'وَسائِلُ التَّواصُل', tr: 'wasāʾilu t-tawāṣul', en: 'social media' },
   كثيرا: { voc: 'كَثِيرًا', tr: 'kathīran', en: 'a lot' },
   يتطوع: { voc: 'يَتَطَوَّع', tr: 'yataṭawwaʿ', en: '(he) volunteers' },
   أتطوع: { voc: 'أَتَطَوَّع', tr: 'ataṭawwaʿ', en: 'I volunteer' },
@@ -279,7 +282,7 @@ export const VOCAB_AK3A: Record<string, VocabEntry> = {
   يفكر: { voc: 'يُفَكِّر', tr: 'yufakkir', en: 'he thinks' },
   كنت: { voc: 'كُنْتُ', tr: 'kuntu', en: 'I was, I used to' },
   ألعب: { voc: 'أَلْعَب', tr: 'alʿab', en: 'I play' },
-  'كرة القدم': { voc: 'كُرَةَ القَدَم', tr: 'kurata l-qadam', en: 'soccer' },
+  'كرة القدم': { voc: 'كُرَةَ القَدَم', tr: 'kurata l-qadam', en: 'soccer (after a verb)' },
   يشاركوا: { voc: 'يُشارِكُوا', tr: 'yushārikū', en: '(to) take part (they, after أن)' },
   بناء: { voc: 'بِناء', tr: 'bināʾ', en: 'building' },
   مجتمع: { voc: 'مُجْتَمَع', tr: 'mujtamaʿ', en: 'society' },
