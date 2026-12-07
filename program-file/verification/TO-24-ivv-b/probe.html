@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><title>probe</title>
+<script>
+// Reports what this file can see, as booleans and lengths, and posts it to its opener or parent.
+window.report = function (tag) {
+  const dump = (s) => { try { return Object.keys(s).map((k) => k + '=' + s.getItem(k)).join('\n'); } catch (e) { return 'ERR ' + e.name; } };
+  const r = {
+    href: location.href.slice(-40),
+    localHasTag: dump(localStorage).includes(tag),
+    sessionHasTag: dump(sessionStorage).includes(tag),
+    sessionKeys: (() => { try { return Object.keys(sessionStorage); } catch (e) { return e.name; } })(),
+    localKeys: (() => { try { return Object.keys(localStorage); } catch (e) { return e.name; } })(),
+    historyLength: history.length,
+    historyStateHasTag: JSON.stringify(history.state ?? null).includes(tag),
+    nameHasTag: window.name.includes(tag),
+    referrer: document.referrer,
+    perfHasTag: performance.getEntries().map((e) => e.name).join(' ').includes(tag),
+    hasOpener: !!window.opener,
+    inFrame: window.top !== window.self,
+  };
+  try { r.parentDoc = !!parent.document && parent !== window ? 'readable' : 'self'; } catch (e) { r.parentDoc = e.name; }
+  try { r.openerDoc = window.opener ? (window.opener.document ? 'readable' : 'none') : 'no opener'; } catch (e) { r.openerDoc = e.name; }
+  return r;
+};
+window.seen = [];
+addEventListener('storage', (e) => window.seen.push({ key: e.key, url: (e.url || '').slice(-30), hasTag: String(e.newValue).includes(window.TAG || '@@') || String(e.oldValue).includes(window.TAG || '@@'), looksLikeKey: /sk-ant-/.test(String(e.newValue)) }));
+const t = new URLSearchParams(location.search).get('tag');
+if (t) { window.TAG = t; const r = window.report(t); try { (window.opener || window.parent).postMessage({ probe: r }, '*'); } catch (e) {} }
+</script>

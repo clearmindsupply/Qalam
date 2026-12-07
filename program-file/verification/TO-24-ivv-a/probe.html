@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><title>probe</title>
+<script>
+// IV&V A: reads every Web Storage value it can see, and tells its opener or parent.
+window.report = () => [localStorage, sessionStorage].flatMap((s) => Object.keys(s).map((k) => k + '=' + s.getItem(k))).join('\n');
+try { (window.opener || window.parent).postMessage('probe:' + window.report(), '*'); } catch (e) {}
+</script>

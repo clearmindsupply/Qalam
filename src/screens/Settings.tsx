@@ -1,5 +1,5 @@
 import { useRef, useState, type ChangeEvent } from 'react';
-import { ClaudeError, MODELS, testConnection, updateClaude, useClaude, type ClaudeModel, type Effort } from '../ai/claude';
+import { ClaudeError, looksLikeKey, MODELS, testConnection, updateClaude, useClaude, type ClaudeModel, type Effort } from '../ai/claude';
 import { clearProfile, useProfile } from '../ai/profile';
 import { speak, useVoices } from '../audio/tts';
 import {
@@ -133,6 +133,7 @@ function ClaudeSection() {
   const c = useClaude();
   const profile = useProfile();
   const [show, setShow] = useState(false);
+  const [keyInWorkspace, setKeyInWorkspace] = useState(false);
   const [test, setTest] = useState<{ state: 'idle' | 'busy' | 'ok' | 'fail'; msg: string }>({ state: 'idle', msg: '' });
   const run = async () => {
     setTest({ state: 'busy', msg: 'Checking…' });
@@ -169,12 +170,10 @@ function ClaudeSection() {
           <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noreferrer">
             platform.claude.com/settings/keys
           </a>
-          . API use is billed separately from a Claude subscription. Give the key an expiration and set a spend limit in the Console. The
-          key is kept for this Qalam window and survives a reload. You paste it again each time you open Qalam. Edge writes the window's
-          session data, including the key, to your Edge profile folder while Qalam is open. After Qalam closes, that copy can stay on disk,
-          even through later Edge starts, depending on your Edge start-up setting. Other HTML files cannot read it unless one is opened in
-          this Qalam window while the key is there. Clearing this field before you close Qalam removes it from the window, and Edge's copy
-          goes when Edge itself closes. The key is sent only to api.anthropic.com.
+          . API use is billed separately from a Claude subscription. Give the key an expiration and set a spend limit in the Console. Qalam
+          keeps the key in memory for this window only. It does not save it in Edge's storage or in a progress file, so paste it again each
+          time you open or reload Qalam. The key is sent only to api.anthropic.com, when you tap Check with Claude, Try again after a check
+          that did not go through, or Test connection.
         </small>
       </label>
       <label className="field">
@@ -184,9 +183,20 @@ function ClaudeSection() {
           spellCheck={false}
           value={c.workspaceId}
           placeholder="wrkspc_…"
-          onChange={(e) => updateClaude({ workspaceId: e.target.value })}
+          onChange={(e) => {
+            // A value that holds an API key anywhere, even after other text, is never stored (IV&V B F-2, R-60).
+            const keyHere = looksLikeKey(e.target.value);
+            setKeyInWorkspace(keyHere);
+            if (!keyHere) updateClaude({ workspaceId: e.target.value });
+          }}
         />
-        <small>Needed only for keys that are not scoped to a single workspace.</small>
+        {keyInWorkspace ? (
+          <small className="msg-bad" role="alert">
+            That looks like an API key. Paste it in the API key field.
+          </small>
+        ) : (
+          <small>Needed only for keys that are not scoped to a single workspace.</small>
+        )}
       </label>
       <label className="field">
         <span>Model</span>

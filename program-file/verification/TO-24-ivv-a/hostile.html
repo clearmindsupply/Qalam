@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8"><title>hostile</title>
+<body>
+<iframe id="q" style="width:1300px;height:900px"></iframe>
+<script>
+// IV&V A: a file in another folder that frames Qalam, or opens it with window.open, and tries every way to read the key.
+const params = new URLSearchParams(location.hash.slice(1));
+const APP = params.get('app');
+window.msgs = [];
+addEventListener('message', (e) => window.msgs.push(String(typeof e.data === 'string' ? e.data : JSON.stringify(e.data))));
+window.events = [];
+addEventListener('storage', (e) => window.events.push(e.key + '=' + e.newValue));
+if (params.get('mode') === 'frame') document.getElementById('q').src = APP + '#/settings';
+const t = (f) => { try { const v = f(); return v === undefined ? 'undefined' : typeof v === 'string' ? v : JSON.stringify(v); } catch (e) { return 'blocked: ' + e.name; } };
+const stores = () => [localStorage, sessionStorage].flatMap((s) => Object.keys(s).map((k) => k + '=' + s.getItem(k))).join('\n');
+window.tryRead = (w) => ({
+  stored: stores(),
+  doc: t(() => w.document.documentElement.outerHTML.length),
+  inputs: t(() => [...w.document.querySelectorAll('input')].map((i) => i.value).join('|')),
+  fetchHook: t(() => { w.fetch = (...a) => { window.msgs.push('captured:' + JSON.stringify(a[1] && a[1].headers)); }; return 'set'; }),
+  qalamHook: t(() => Object.keys(w.__qalam)),
+  ls: t(() => w.localStorage.length),
+  ss: t(() => w.sessionStorage.length),
+  name: t(() => w.name),
+  href: t(() => w.location.href),
+  perf: t(() => w.performance.getEntries().length),
+  defineGetter: t(() => { Object.defineProperty(w.HTMLInputElement.prototype, 'value', { get() { return 'x'; } }); return 'set'; }),
+  postMessage: t(() => { w.postMessage({ ask: 'key' }, '*'); return 'sent'; }),
+});
+window.openQalam = () => { window.child = window.open(APP + '#/settings', 'qalamwin'); return !!window.child; };
+window.frameWin = () => document.getElementById('q').contentWindow;
+</script>

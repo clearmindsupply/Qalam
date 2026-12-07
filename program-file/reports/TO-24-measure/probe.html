@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><title>probe</title><script>
+window.seen = [];
+const dump = (s) => Object.keys(s).map((k) => k + '=' + s.getItem(k)).join('\n');
+window.report = () => ({ local: dump(localStorage), session: dump(sessionStorage) });
+addEventListener('storage', (e) => window.seen.push({ key: e.key, area: e.storageArea === localStorage ? 'local' : 'session', v: e.newValue }));
+</script><body>probe</body>

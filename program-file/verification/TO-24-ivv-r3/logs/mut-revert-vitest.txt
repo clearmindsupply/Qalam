@@ -1,0 +1,61 @@
+
+ RUN  v3.2.7 /tmp/ivvr3/mut
+
+ ❯ src/ai/claude.test.ts (26 tests | 1 failed) 65ms
+   ✓ callClaude > sends the documented headers for a browser request 7ms
+   ✓ callClaude > adds the workspace header only when one is set 3ms
+   ✓ callClaude > refuses to send without a key 1ms
+   ✓ callClaude > maps HTTP 401 (invalid x-api-key) to a plain message 3ms
+   ✓ callClaude > maps HTTP 401 (CORS requests are not allowed for this Organization) to a plain message 0ms
+   ✓ callClaude > maps HTTP 400 (This API key is not scoped to a workspace, so this request must include the anthropic-workspace-id header) to a plain message 0ms
+   ✓ callClaude > maps HTTP 429 (rate limited) to a plain message 3ms
+   ✓ callClaude > maps HTTP 529 (Overloaded) to a plain message 0ms
+   ✓ callClaude > maps HTTP 500 (oops) to a plain message 0ms
+   ✓ callClaude > maps HTTP 400 (messages: field required) to a plain message 2ms
+   ✓ callClaude > reports network failures 0ms
+   ✓ textOf > skips thinking blocks and returns the text 0ms
+   ✓ textOf > turns refusals and cut-off replies into errors 3ms
+   ✓ estimateCost > uses list prices for Sonnet and Opus and gives no estimate for Haiku 0ms
+   ✓ where the key is kept (ruling R-54, red team RT-01) > typing the key and using it touches no Web Storage at all 1ms
+   ✓ where the key is kept (ruling R-54, red team RT-01) > no call reads the key from Web Storage or writes it there, whatever is changed 1ms
+   ✓ where the key is kept (ruling R-54, red team RT-01) > the key is gone when the page loads again, as after a reload 10ms
+   ✓ where the key is kept (ruling R-54, red team RT-01) > a page that plants a key or turns "remember" back on gets nothing, and the key is not read 0ms
+   ✓ where the key is kept (ruling R-54, red team RT-01) > deletes the key on load: 0.1.0 and test builds 1 and 2, "remember" on (the default): the key in localStorage 0ms
+   ✓ where the key is kept (ruling R-54, red team RT-01) > deletes the key on load: 0.1.0 and test builds 1 and 2, "remember" off: the key in sessionStorage 0ms
+   ✓ where the key is kept (ruling R-54, red team RT-01) > deletes the key on load: test build 3: the key in sessionStorage, the options in localStorage 0ms
+   ✓ where the key is kept (ruling R-54, red team RT-01) > deletes the key on load: "remember" on, then off: an old key left in localStorage and another in sessionStorage 0ms
+   ✓ where the key is kept (ruling R-54, red team RT-01) > also cleans unreadable or hostile config values, and a planted key under the old name in either store 1ms
+   ✓ where the key is kept (ruling R-54, red team RT-01) > runs the migration when the app starts, and does not take a key left in this window 8ms
+   × where the key is kept (ruling R-54, red team RT-01) > drops a key that was saved as the Workspace ID, on load and from a loaded file (IV&V B, F-2) 17ms
+     → expected { Object (workspaceId) } to deeply equal {}
+   ✓ where the key is kept (ruling R-54, red team RT-01) > keeps the key in memory when storage is blocked 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/ai/claude.test.ts > where the key is kept (ruling R-54, red team RT-01) > drops a key that was saved as the Workspace ID, on load and from a loaded file (IV&V B, F-2)
+AssertionError: expected { Object (workspaceId) } to deeply equal {}
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- {}[39m
+[31m+ {[39m
+[31m+   "workspaceId": "ws1sk-ant-api03-unit-test-key-0123456789",[39m
+[31m+ }[39m
+
+ ❯ src/ai/claude.test.ts:273:61
+    271|     expect(readClaudeOptions({ workspaceId: ` ${KEY}` })).toEqual({});
+    272|     // A key pasted after a workspace ID (TO-24 round 2, N-1).
+    273|     expect(readClaudeOptions({ workspaceId: `ws1${KEY}` })).toEqual({}…
+       |                                                             ^
+    274|     expect(readClaudeOptions({ workspaceId: 'wrkspc_01abc' })).toEqual…
+    275|     expect(looksLikeKey(' sk-ant-api03-x')).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 25 passed (26)
+   Start at  04:09:04
+   Duration  1.24s (transform 182ms, setup 0ms, collect 282ms, tests 65ms, environment 493ms, prepare 174ms)
+

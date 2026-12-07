@@ -1,0 +1,50 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › tests/e2e/storage.spec.ts:68:1 › the key is kept in memory only: no storage holds it, app routes keep it, and a reload drops it (6.6s)
+
+
+  1) [chromium] › tests/e2e/storage.spec.ts:68:1 › the key is kept in memory only: no storage holds it, app routes keep it, and a reload drops it 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('alert')
+    Expected: "That looks like an API key. Paste it in the API key field."
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" getByRole('alert') with timeout 5000ms
+      - waiting for getByRole('alert')
+
+
+      122 |   await workspace.press('End');
+      123 |   await page.keyboard.insertText(misplaced);
+    > 124 |   await expect(page.getByRole('alert')).toHaveText('That looks like an API key. Paste it in the API key field.');
+          |                                         ^
+      125 |   await expect(workspace).toHaveValue(validId);
+      126 |   expect(await storedEverywhere(page)).not.toContain(misplaced);
+      127 |   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('qalam.claude.v1')!).workspaceId)).toBe(validId);
+        at /tmp/ivvr3/mut/tests/e2e/storage.spec.ts:124:41
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/storage-the-key-is-kept-in-47270-ep-it-and-a-reload-drops-it-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/storage-the-key-is-kept-in-47270-ep-it-and-a-reload-drops-it-chromium/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/storage-the-key-is-kept-in-47270-ep-it-and-a-reload-drops-it-chromium/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/storage-the-key-is-kept-in-47270-ep-it-and-a-reload-drops-it-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/storage-the-key-is-kept-in-47270-ep-it-and-a-reload-drops-it-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests/e2e/storage.spec.ts:68:1 › the key is kept in memory only: no storage holds it, app routes keep it, and a reload drops it 
+exit 1

@@ -1,0 +1,105 @@
+
+## A. A key pasted into the Workspace ID field, every place
+PASS  A1 empty field, insertText: before, field "", no alert
+PASS  A1 empty field, insertText: alert reads the note
+PASS  A1 empty field, insertText: field reads "" (the value before the paste)
+PASS  A1 empty field, insertText: no localStorage or sessionStorage key or value holds any of the key
+PASS  A1 empty field, insertText: qalam.claude.v1 {"workspaceId":"","model":"claude-sonnet-5-5","effort":"medium"}
+PASS  A2 after a valid ID (End, insertText): before, field "wrkspc_01IVVR3validWorkspace9", no alert
+PASS  A2 after a valid ID (End, insertText): alert reads the note
+PASS  A2 after a valid ID (End, insertText): field reads "wrkspc_01IVVR3validWorkspace9" (the value before the paste)
+PASS  A2 after a valid ID (End, insertText): no localStorage or sessionStorage key or value holds any of the key
+PASS  A2 after a valid ID (End, insertText): qalam.claude.v1 {"workspaceId":"wrkspc_01IVVR3validWorkspace9","model":"claude-sonnet-5-5","effort":"medium"}
+PASS  A3 after "ws1" (End, insertText): before, field "ws1", no alert
+PASS  A3 after "ws1" (End, insertText): alert reads the note
+PASS  A3 after "ws1" (End, insertText): field reads "ws1" (the value before the paste)
+PASS  A3 after "ws1" (End, insertText): no localStorage or sessionStorage key or value holds any of the key
+PASS  A3 after "ws1" (End, insertText): qalam.claude.v1 {"workspaceId":"ws1","model":"claude-sonnet-5-5","effort":"medium"}
+PASS  A4 ANTHROPIC_API_KEY= line into an empty field (insertText): before, field "", no alert
+PASS  A4 ANTHROPIC_API_KEY= line into an empty field (insertText): alert reads the note
+PASS  A4 ANTHROPIC_API_KEY= line into an empty field (insertText): field reads "" (the value before the paste)
+PASS  A4 ANTHROPIC_API_KEY= line into an empty field (insertText): no localStorage or sessionStorage key or value holds any of the key
+PASS  A4 ANTHROPIC_API_KEY= line into an empty field (insertText): qalam.claude.v1 {"workspaceId":"","model":"claude-sonnet-5-5","effort":"medium"}
+PASS  A5 ANTHROPIC_API_KEY= line after a valid ID (End, insertText): before, field "wrkspc_01IVVR3validWorkspace9", no alert
+PASS  A5 ANTHROPIC_API_KEY= line after a valid ID (End, insertText): alert reads the note
+PASS  A5 ANTHROPIC_API_KEY= line after a valid ID (End, insertText): field reads "wrkspc_01IVVR3validWorkspace9" (the value before the paste)
+PASS  A5 ANTHROPIC_API_KEY= line after a valid ID (End, insertText): no localStorage or sessionStorage key or value holds any of the key
+PASS  A5 ANTHROPIC_API_KEY= line after a valid ID (End, insertText): qalam.claude.v1 {"workspaceId":"wrkspc_01IVVR3validWorkspace9","model":"claude-sonnet-5-5","effort":"medium"}
+PASS  A6 in the middle of a valid ID (caret at 10): before, field "wrkspc_01IVVR3validWorkspace9", no alert
+PASS  A6 in the middle of a valid ID (caret at 10): alert reads the note
+PASS  A6 in the middle of a valid ID (caret at 10): field reads "wrkspc_01IVVR3validWorkspace9" (the value before the paste)
+PASS  A6 in the middle of a valid ID (caret at 10): no localStorage or sessionStorage key or value holds any of the key
+PASS  A6 in the middle of a valid ID (caret at 10): qalam.claude.v1 {"workspaceId":"wrkspc_01IVVR3validWorkspace9","model":"claude-sonnet-5-5","effort":"medium"}
+PASS  A7 at the start of a valid ID (Home, insertText): before, field "wrkspc_01IVVR3validWorkspace9", no alert
+PASS  A7 at the start of a valid ID (Home, insertText): alert reads the note
+PASS  A7 at the start of a valid ID (Home, insertText): field reads "wrkspc_01IVVR3validWorkspace9" (the value before the paste)
+PASS  A7 at the start of a valid ID (Home, insertText): no localStorage or sessionStorage key or value holds any of the key
+PASS  A7 at the start of a valid ID (Home, insertText): qalam.claude.v1 {"workspaceId":"wrkspc_01IVVR3validWorkspace9","model":"claude-sonnet-5-5","effort":"medium"}
+PASS  A8 replacing the whole valid ID (Ctrl+A, insertText): before, field "wrkspc_01IVVR3validWorkspace9", no alert
+PASS  A8 replacing the whole valid ID (Ctrl+A, insertText): alert reads the note
+PASS  A8 replacing the whole valid ID (Ctrl+A, insertText): field reads "wrkspc_01IVVR3validWorkspace9" (the value before the paste)
+PASS  A8 replacing the whole valid ID (Ctrl+A, insertText): no localStorage or sessionStorage key or value holds any of the key
+PASS  A8 replacing the whole valid ID (Ctrl+A, insertText): qalam.claude.v1 {"workspaceId":"wrkspc_01IVVR3validWorkspace9","model":"claude-sonnet-5-5","effort":"medium"}
+PASS  A9 real Ctrl+V after a valid ID: before, field "wrkspc_01IVVR3validWorkspace9", no alert
+PASS  A9 real Ctrl+V after a valid ID: alert reads the note
+PASS  A9 real Ctrl+V after a valid ID: field reads "wrkspc_01IVVR3validWorkspace9" (the value before the paste)
+PASS  A9 real Ctrl+V after a valid ID: no localStorage or sessionStorage key or value holds any of the key
+PASS  A9 real Ctrl+V after a valid ID: qalam.claude.v1 {"workspaceId":"wrkspc_01IVVR3validWorkspace9","model":"claude-sonnet-5-5","effort":"medium"}
+PASS  A10 real Ctrl+V of an ANTHROPIC_API_KEY= line after "ws1": before, field "ws1", no alert
+PASS  A10 real Ctrl+V of an ANTHROPIC_API_KEY= line after "ws1": alert reads the note
+PASS  A10 real Ctrl+V of an ANTHROPIC_API_KEY= line after "ws1": field reads "ws1" (the value before the paste)
+PASS  A10 real Ctrl+V of an ANTHROPIC_API_KEY= line after "ws1": no localStorage or sessionStorage key or value holds any of the key
+PASS  A10 real Ctrl+V of an ANTHROPIC_API_KEY= line after "ws1": qalam.claude.v1 {"workspaceId":"ws1","model":"claude-sonnet-5-5","effort":"medium"}
+PASS  A11 quoted key with spaces after a valid ID: before, field "wrkspc_01IVVR3validWorkspace9", no alert
+PASS  A11 quoted key with spaces after a valid ID: alert reads the note
+PASS  A11 quoted key with spaces after a valid ID: field reads "wrkspc_01IVVR3validWorkspace9" (the value before the paste)
+PASS  A11 quoted key with spaces after a valid ID: no localStorage or sessionStorage key or value holds any of the key
+PASS  A11 quoted key with spaces after a valid ID: qalam.claude.v1 {"workspaceId":"wrkspc_01IVVR3validWorkspace9","model":"claude-sonnet-5-5","effort":"medium"}
+PASS  A12 fill() of ID + key (one input event): before, field "", no alert
+PASS  A12 fill() of ID + key (one input event): alert reads the note
+PASS  A12 fill() of ID + key (one input event): field reads "" (the value before the paste)
+PASS  A12 fill() of ID + key (one input event): no localStorage or sessionStorage key or value holds any of the key
+PASS  A12 fill() of ID + key (one input event): qalam.claude.v1 {"workspaceId":"","model":"claude-sonnet-5-5","effort":"medium"}
+PASS  A probe in another folder: no key fragment in either store or in 24 storage events
+INFO  A probe localStorage now: qalam.claude.v1={"workspaceId":"","model":"claude-sonnet-5-5","effort":"medium"}
+PASS  A Test connection after a refused paste: anthropic-workspace-id "wrkspc_01IVVR3validWorkspace9"
+PASS  A Test connection: authorization carries the API key from the API key field
+PASS  A Test connection: no header or body holds any of the pasted key
+PASS  A typing after a refusal clears the note and stores "wrkspc_01IVVR3validWorkspace9X"
+PASS  A after reload: the valid ID is in the field and in qalam.claude.v1
+PASS  A after reload: Test connection still sends the valid ID
+PASS  A after reload: the probe reads no key fragment
+PASS  A after reload: Qalam's own stores hold neither key
+PASS  A no request went anywhere but the mocked API (none)
+
+## B. A stored Workspace ID that holds a key after other text
+PASS  B1 "ws1" + key (N-1 3b): stored after open {"workspaceId":"","model":"claude-opus-5-5","effort":"high"}
+PASS  B1 "ws1" + key (N-1 3b): the probe in another folder reads no key fragment after Qalam opens
+PASS  B1 "ws1" + key (N-1 3b): Settings shows workspace "" and model claude-opus-5-5
+PASS  B1 "ws1" + key (N-1 3b): Test connection workspace header undefined
+PASS  B2 "wrkspc_01ab" + key (119 chars): stored after open {"workspaceId":"","model":"claude-haiku-5-5","effort":"low"}
+PASS  B2 "wrkspc_01ab" + key (119 chars): the probe in another folder reads no key fragment after Qalam opens
+PASS  B2 "wrkspc_01ab" + key (119 chars): Settings shows workspace "" and model claude-haiku-5-5
+PASS  B2 "wrkspc_01ab" + key (119 chars): Test connection workspace header undefined
+PASS  B3 key + "ws1" with spaces: stored after open {"workspaceId":"","model":"claude-opus-5-5","effort":"low"}
+PASS  B3 key + "ws1" with spaces: the probe in another folder reads no key fragment after Qalam opens
+PASS  B3 key + "ws1" with spaces: Settings shows workspace "" and model claude-opus-5-5
+PASS  B3 key + "ws1" with spaces: Test connection workspace header undefined
+PASS  B4 ANTHROPIC_API_KEY= line: stored after open {"workspaceId":"","model":"claude-opus-5-5","effort":"high"}
+PASS  B4 ANTHROPIC_API_KEY= line: the probe in another folder reads no key fragment after Qalam opens
+PASS  B4 ANTHROPIC_API_KEY= line: Settings shows workspace "" and model claude-opus-5-5
+PASS  B4 ANTHROPIC_API_KEY= line: Test connection workspace header undefined
+PASS  B5 valid ID (control): stored after open {"workspaceId":"wrkspc_01IVVR3validWorkspace9","model":"claude-opus-5-5","effort":"high"}
+PASS  B5 valid ID (control): the probe in another folder reads no key fragment after Qalam opens
+PASS  B5 valid ID (control): Settings shows workspace "wrkspc_01IVVR3validWorkspace9" and model claude-opus-5-5
+PASS  B5 valid ID (control): Test connection workspace header "wrkspc_01IVVR3validWorkspace9"
+INFO  B6 O-1 shape (the key less its 7th character, 107 chars) after open: kept true
+
+## C. Loading a progress file
+PASS  C1 "ws1" + key: after load {"workspaceId":"wrkspc_01IVVR3before","model":"claude-opus-5-5","effort":"high"}
+PASS  C1 "ws1" + key: no store holds any of the key
+PASS  C2 "wrkspc_01ab" + key: after load {"workspaceId":"wrkspc_01IVVR3before","model":"claude-opus-5-5","effort":"high"}
+PASS  C2 "wrkspc_01ab" + key: no store holds any of the key
+
+fails 0
+exit 0

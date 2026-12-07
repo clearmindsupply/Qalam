@@ -77,3 +77,63 @@ The minimatch change was checked in a scratch copy (/tmp/to19-ci) with a fresh `
 6. **RT-08 limits.** Matches Chromium on exact keys and duplicates. Deliberately stricter on a UTF-8 BOM (Chromium skips it; we pin Default) and invalid UTF-8. Still looser than Chromium on nesting depth and lone surrogate escapes. Every outcome is Default or a name that passes the pattern, so T-25 stays closed.
 7. **Residual for the key (R-34).** A hostile page opened inside the Qalam window itself (for example a file dragged onto it) shares that window's sessionStorage and can read the key. Chromium may also keep session storage on disk for crash restore, so the docs say "for this window" and avoid "never on the device". Other local pages can still read and change progress, settings, review, recurring patterns and the Claude options (model, effort, workspace id), within the validated values.
 8. **Newer-version settings.** Settings now keep only known keys, so an older copy that saves settings drops a newer copy's new settings (before, unknown keys were carried along). Progress and review keep unknown entries.
+
+## Fix round 1
+
+Record: verification/TO-19-ivv.md (FAIL, one MAJOR docs finding). Commits on wt/TO-19 over ed26315: cb02991 (F-1, F-2), 3fe6fcb (F-3), b91b6ba (F-4, dist rebuilt).
+
+| Finding | Fix and evidence |
+|---|---|
+| F-1 (MAJOR) | README.md:161 now uses the record's sentences: the key "is not in the saved data that other files can read, and not in a progress file", and "Edge does write the window's session data, including the key, to your Edge profile folder while Qalam is open, and may keep it there until Edge next starts." Re-read README.md:46 ("not in that saved data", meaning the data other files share) and the Settings note ("not saved with your progress and settings"): both still say only what is true, as the record found, so they are unchanged. |
+| F-2 | README.md:46 list adds "the practice letters and words from your last free write check, and your Claude model, depth, and workspace ID"; README.md:161 now reads "keeps the recurring patterns, how many pages you checked and when, and the practice letters and words from your last check". |
+| F-3 | ci.yml sink step: `set +e`, grep, `rc=$?`, `set -e`; rc 0 fails ("HTML injection sink found"), rc other than 1 fails ("The sink grep could not run (exit N)"). Extracted from the parsed YAML (PyYAML, `python3 -I`) and run under `bash -eo pipefail`: clean src/ exit 0; planted `innerHTML` exit 1; no src/ prints "No such file or directory" then exit 1. |
+| F-4 | profile.test.ts builds `patterns` with JSON.parse from text that has an own `"__proto__"` key (asserted with `Object.hasOwn` before the call), then asserts the result has no own `__proto__`, `Object.getPrototypeOf(p.patterns) === Object.prototype`, and `({}).count` is undefined. Mutation check: letting `__proto__` through in cleanProfile makes the test fail (prototype assertion); reverted. |
+
+Checks on b91b6ba: tsc 0; eslint 0; prettier clean; vitest 16 files, 143 of 143; `npm run build` twice gives the same dist/index.html, sha256 a79f74257c393373c5dffbf39684144ab48c17fb6db48a92b1e0cfba1b8350c4 (source fingerprint ec3ce44 to 6194c35, because the fingerprint covers src/ including tests), committed. E2e, system Chrome, 1 worker, load about 2: storage.spec 4 of 4 and freewrite.spec 3 of 3 passed; words.spec "Settings shows the version and the source fingerprint" passed. No em or en dashes in added lines.
+
+Concerns for this round:
+1. dist/index.html changed (fingerprint only), so the round 1 installer hashes in EVIDENCE 5 no longer match the head. Rebuild the installers from the release commit before any test build ships.
+2. The record's suggestion that R-34 and T-07 say "for the open window, and on disk until Edge next starts" is a PM document change; not made here.
+
+## Fix round 2
+
+Record: verification/TO-19-ivv-r2.md (FAIL, N-1 MAJOR, N-2 MINOR). Ruling R-47 (replaces R-46). Commits on wt/TO-19 over b91b6ba: d257220 (code, Settings note, tests, dist), 2184756 (README, CHANGELOG).
+
+| Item | Fix and evidence |
+|---|---|
+| R-47 code | src/ai/claude.ts `isReload()` reads `performance.getEntriesByType?.('navigation')[0]?.type`; `loadClaudeConfig` keeps the sessionStorage key only on `reload` and removes it on any other type, with no entry, or when the read throws (also when the stored value is not a plausible key). |
+| R-47 unit test | claude.test.ts stubs the navigation entry: reload keeps the key; navigate, back_forward, prerender, no entry and a throwing read each give `''` and remove `qalam.claude.key`. 27 of 27 pass; with the gate removed (`isReload() \|\| true`) 5 fail. |
+| R-47 e2e | storage.spec.ts "only a reload keeps the key" drives a reload (type `reload`, key kept), `about:blank` then a new open in the same tab (type `navigate`, field empty, sessionStorage null), and `about:blank` then Back (type `back_forward`, field empty, sessionStorage null). Passes on d257220; on the b91b6ba build it fails at the navigate step (field still holds the key). freewrite.spec now opens, sets the key, and reloads; the words.spec backup test types the key in Settings (TO-17 file, that test only). |
+| N-1 docs | README.md:161, the Settings note (Settings.tsx:169-173) and CHANGELOG.md:35 now say only R-47's list: kept for the open Qalam window and survives a reload; you paste it again each time you open Qalam; Edge writes the window's session data, including the key, to the profile folder while Qalam is open; after Qalam closes that copy can stay on disk until a later Edge start, depending on the start-up setting; other HTML files cannot read it; clearing the key field before closing removes it. Dropped as outside that list: "not in a progress file" (README.md:161; README.md:90 still says it) and, in the Settings note, "not saved with your progress and settings" and "sent only to api.anthropic.com". The CHANGELOG line keeps the R-34 change itself (Remember removed, old saved keys deleted). |
+| N-2 | README.md:46 sentences 2 and 3 and README.md:161's last sentence are the record's replacement text, word for word; R-47 changes no statement in them. |
+
+Checks on 2184756: tsc 0; eslint 0; prettier clean; vitest 16 files, 149 of 149; `npm run build` twice, same dist/index.html sha256 76e38f5d3b26d91f4a55bb3f5116f43971c53e0a06b88150be10617486b1cd90, committed. E2e, system Chrome, 1 worker, load about 1.8: storage.spec 5 of 5, freewrite.spec 3 of 3, words.spec 6 of 6 (14 passed). No em or en dashes in added lines.
+
+Concerns for this round:
+1. Removing "sent only to api.anthropic.com" from the Settings note follows "docs say only this" strictly. It was verified true in round 2. The PM can put it back if R-47 is about storage claims only.
+2. The N-2 text says "when you checked each page"; free write keeps the last 30 pages' times and mistake counts, plus a total page count, which Settings shows. CHANGELOG.md:36 still says it keeps "the recurring mistakes, how many pages you checked, and when", which is not in this round's list and does not mention the practice set. Left as is.
+3. The README.md:46 list says "everything Qalam saves there". If TO-18 adds stored values (Today, Practice scope), the list must grow at merge.
+4. R-47's residual: a closed app-mode window can still leave the key in the profile folder on disk until a later Edge start (R-47 docs say so). A reload that Edge reported as another type would ask Cal to paste the key again.
+5. dist changed again, so the installers need a rebuild before any test build ships (O-2).
+6. context/02-architecture.md:66-67 still describe Remember (O-1); not in this order's areas.
+
+## Fix round 3
+
+Record: verification/TO-19-ivv-r3.md (FAIL on prescribed wording: N3-1, N3-2 MAJOR, N3-3 MINOR; R-47 code verified). Rulings R-48, R-49. Commits on wt/TO-19 over 2184756: c7cdcdb (Settings note, claude.ts comment, dist), 11ce0a3 (README, CHANGELOG).
+
+| Item | Final text and evidence |
+|---|---|
+| N3-1 | Settings note: "Other HTML files cannot read it unless one is opened in this Qalam window while the key is there." README.md:161: "Other HTML files cannot read it unless one is opened in the Qalam window itself while the key is there (see Other files you open in Edge, above)." CHANGELOG.md:35: "Other HTML files cannot read it unless one is opened in the Qalam window itself while the key is there." |
+| N3-2 (a) | Settings note, README.md:161 and CHANGELOG.md:35: "After Qalam closes, that copy can stay on disk, even through later Edge starts, depending on your Edge start-up setting." |
+| N3-2 (b) | Settings note: "Clearing this field before you close Qalam removes it from the window, and Edge's copy goes when Edge itself closes." README.md:161: "Clearing the key field in Settings before you close Qalam removes it from the window, and Edge's copy goes when Edge itself closes." CHANGELOG.md:35: "Clearing the key field before you close Qalam removes it from the window, and Edge's copy goes when Edge itself closes." |
+| R-48 | Settings note: "The key is sent only to api.anthropic.com." README.md:161: "The key is never in a progress file." |
+| N3-3 | README.md:46: "and from free write the recurring mistakes, how many pages you have checked, when you checked each of the last 30 and how many mistakes each had, and the letters and words you last chose to practice." README.md:161: "On this device Qalam keeps the recurring patterns, how many pages you have checked, when you checked each of the last 30 and how many mistakes each had, and the letters and words you last chose to practice." CHANGELOG.md:36: "Free write no longer keeps the text of your checked pages on the device, apart from the words you last chose to practice. It keeps the recurring mistakes, how many pages you checked, and when you checked each of the last 30 and how many mistakes each had." All are the record's text word for word. |
+| Code comment | The old claim was not in any comment (grep for "disk copy" and "cleared at that load" in src and tests: none). The loadClaudeConfig comment now states R-49's code clause: "On any other load it deletes the key from the window's session data, so a Qalam tab that Edge restores never has it; its bytes leave the profile folder when Edge closes." No code changed. The d257220 commit message's "clears the disk copy" claim is corrected in c7cdcdb's message; the earlier commit was not rewritten. |
+
+Checks on 11ce0a3: tsc 0; eslint 0; prettier clean; vitest 16 files, 149 of 149; `npm run build` twice, same dist/index.html sha256 cad665ddc3fa5af5d87355f36bdcf58e66f2771d50d44a8c630b9c40d32be06b, committed, and the built page holds the new note. storage.spec 5 of 5 (system Chrome, 1 worker). Sweeps: grep of src, tests, README and CHANGELOG for the old phrases ("until a later Edge start", "cannot read it.", "removes it.", "each page and how many"): none. U+2014 and U+2013 in added lines (dist excluded): none. Every changed sentence starts with a capital and uses sentence case; Edge, Qalam, Settings and Course stay capitalized as names.
+
+Concerns for this round:
+1. R-48 says CHANGELOG's stored-data line should list the practice set. The record's CHANGELOG.md:36 text, which R-49 adopts, names the practice words but not the practice letters. Applied as written.
+2. R-49's residuals (on disk through later starts; Edge's copy goes only when Edge closes, and Windows startup boost can keep Edge running) are documented, not removed. Surface check S-1 should repeat the round 3 runs in Edge.
+3. dist changed again (cad665dd...), so the installers need a rebuild before any test build ships.
+4. O-3 (words.spec backup test flaky in full-spec runs, from before round 2, TO-17's file) and O-1 (context/02-architecture.md still describes Remember the key) remain open, outside this order's areas.

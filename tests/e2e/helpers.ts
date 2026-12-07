@@ -12,6 +12,22 @@ export async function open(page: Page, route = '') {
   await page.waitForFunction(() => '__qalam' in window && document.fonts.status === 'loaded');
 }
 
+/** The fake key the specs type in Settings. Every request that carries it is mocked. */
+export const FAKE_KEY = 'sk-ant-test';
+
+/**
+ * Open Settings, type the key, then move to a route inside the app. The key lives in the page's
+ * memory only (ruling R-54): it stays through the app's own hash routes and is gone after a reload.
+ */
+export async function openWithKey(page: Page, route: string, key = FAKE_KEY) {
+  await open(page, 'settings');
+  await page.getByPlaceholder('sk-ant-api…').fill(key);
+  await page.evaluate((r) => {
+    window.location.hash = `/${r}`;
+  }, route);
+  await page.waitForFunction((r) => window.location.hash === `#/${r}`, route);
+}
+
 export const penSession = (page: Page) => page.context().newCDPSession(page);
 
 /** Wait until tiles have finished gliding into place, so measured positions are final. */

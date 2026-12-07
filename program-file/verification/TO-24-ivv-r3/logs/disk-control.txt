@@ -1,0 +1,26 @@
+## disk-r3.cjs on 9ba334a (positive control) normal default app (profile /tmp/ivvr3/prof/d3)
+app file:///tmp/ivvr3/app-9ba/index.html | mode app | close normal | startup default | tag IVVRTHREECONTROL
+  Workspace ID paste empty: alert "That looks like an API key. Paste it in the API key field."; field ""; Web Storage holds a key false
+  Workspace ID paste after valid ID: alert null; field "wrkspc_01IVVR3diskValid9sk-ant-api03-IVVRTHREECONTROLWS-Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4"; Web Storage holds a key true
+  Workspace ID paste after ws1: alert null; field "ws1sk-ant-api03-IVVRTHREECONTROLWS-Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4"; Web Storage holds a key true
+  Workspace ID paste env line after valid ID: alert null; field "wrkspc_01IVVR3diskValid9ANTHROPIC_API_KEY=sk-ant-api03-IVVRTHREECONTROLWS-Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4Hw4"; Web Storage holds a key true
+  qalam.claude.v1: {"workspaceId":"wrkspc_01IVVR3diskValid9","model":"claude-sonnet-5-5","effort":"medium"}
+  after Test connection, a free write Check and 5 route changes: field holds key true; Web Storage holds key false
+  first on disk after ~3 s: ascii:Default/LocalStorage-wal
+[scan open, 45 s after typing] files 180, hits: ascii:Default/LocalStorage-wal
+  after reload: nav reload; field empty true; Web Storage holds key false
+[scan after reload] files 180, hits: ascii:Default/LocalStorage-wal
+[scan key typed again, 8 s] files 180, hits: ascii:Default/LocalStorage-wal
+  chrome ended (normal): exit 0 signal null
+[scan after normal close] files 174, hits: (none)
+  start 2 pages: ["chrome://new-tab-page/"]
+[scan start 2, running] files 203, hits: (none)
+  chrome ended (normal): exit 0 signal null
+[scan start 2, after normal close] files 197, hits: (none)
+  start 3 pages: ["chrome://new-tab-page/"]
+[scan start 3, running] files 205, hits: (none)
+  chrome ended (normal): exit 0 signal null
+[scan start 3, after normal close] files 199, hits: (none)
+  Login Data rows: 0
+  requests: 3, to the API: 3, key only in header 'authorization': true; other requests carrying the key: 0
+exit 0

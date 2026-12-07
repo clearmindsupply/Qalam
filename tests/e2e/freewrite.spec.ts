@@ -1,5 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
-import { FAKE_SPEECH, open, penSession, spoken, writeOnPad } from './helpers';
+import { FAKE_SPEECH, open, openWithKey, penSession, spoken, writeOnPad } from './helpers';
 
 const API = 'https://api.anthropic.com/v1/messages';
 
@@ -70,14 +70,6 @@ async function mockClaude(page: Page, captured: Captured[], status = 200) {
       body: JSON.stringify(reply),
     });
   });
-}
-
-/** The key lives in the window's sessionStorage and survives only a reload (rulings R-34, R-47): open, put it there, reload. */
-async function openWithKey(page: Page, route: string) {
-  await open(page, route);
-  await page.evaluate(() => sessionStorage.setItem('qalam.claude.key', 'sk-ant-test'));
-  await page.reload();
-  await page.waitForFunction(() => '__qalam' in window && document.fonts.status === 'loaded');
 }
 
 test('without a key, free write asks for one', async ({ page }) => {

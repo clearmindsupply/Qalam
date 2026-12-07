@@ -93,3 +93,7 @@ DONE. All six acceptance criteria are met and tested. tsc, eslint, prettier, and
 4. Write about it prompts in Parts Two and Three are long, because they keep the goal's grammar clauses on purpose. With a key, the learner still self-marks after Claude's review, so every compose record means the same thing (sentences written out of cues).
 5. The README line "Practice the mechanics: sample sets on the home screen" is stale from before this order. I left it, as it is outside the order's README items.
 6. Full `npm run check` was not run as one command; its parts were run separately as listed.
+
+## PM correction (IV&V F-1, R-45)
+
+The question-cue rule above is corrected: when the goal asks you to ask something, a question from the lesson is among the cues only if the lesson writes one. ak2-l1 writes no question, so its four cues are statements. README carries the corrected rule (TO-22).

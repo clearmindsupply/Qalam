@@ -315,8 +315,9 @@ test('progress saves to a file and loads back, and the Claude key is never in th
   });
   await page.reload();
   await page.waitForFunction(() => '__qalam' in window && document.fonts.status === 'loaded');
-  // The key lives in this window's sessionStorage and survives the reload below (rulings R-34, R-47).
-  await page.getByPlaceholder('sk-ant-api…').fill(KEY);
+  // The key lives in memory only (ruling R-54).
+  const field = page.getByPlaceholder('sk-ant-api…');
+  await field.fill(KEY);
   const before = await page.evaluate(() => [localStorage.getItem('qalam.course.v1'), localStorage.getItem('qalam.review.v1')]);
 
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save my progress' }).click()]);
@@ -338,6 +339,9 @@ test('progress saves to a file and loads back, and the Claude key is never in th
   });
   await page.reload();
   await page.waitForFunction(() => '__qalam' in window);
+  // A reload forgets the key, so it is pasted again; loading a file leaves it as it is.
+  await expect(field).toHaveValue('');
+  await field.fill(KEY);
 
   await page
     .locator('input[type=file]')
@@ -350,7 +354,11 @@ test('progress saves to a file and loads back, and the Claude key is never in th
 
   const after = await page.evaluate(() => [localStorage.getItem('qalam.course.v1'), localStorage.getItem('qalam.review.v1')]);
   expect(after.map((s) => JSON.parse(s!))).toEqual(before.map((s) => JSON.parse(s!)));
-  expect(await page.evaluate(() => sessionStorage.getItem('qalam.claude.key'))).toBe(KEY);
+  await expect(field).toHaveValue(KEY);
+  const stored = await page.evaluate(() =>
+    [localStorage, sessionStorage].flatMap((st) => Object.keys(st).map((k) => `${k}=${st.getItem(k)}`)).join('\n'),
+  );
+  expect(stored).not.toContain(KEY);
 
   // Entries this copy of Qalam has no lesson or item for are left out, and the confirm says so.
   const partial = JSON.parse(text);

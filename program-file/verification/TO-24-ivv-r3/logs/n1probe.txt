@@ -1,0 +1,3 @@
+short ID (119 chars): alert 1; a probe in another folder reads the key false
+29-character ID (137 chars): alert 1; a probe in another folder reads the key false
+exit 0

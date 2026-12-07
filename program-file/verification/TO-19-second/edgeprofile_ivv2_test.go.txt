@@ -1,0 +1,51 @@
+package edgeprofile
+
+import (
+	"strings"
+	"testing"
+)
+
+func TestIVV2(t *testing.T) {
+	deep := strings.Repeat(`{"a":`, 300) + `1` + strings.Repeat(`}`, 300)
+	cases := []struct {
+		name string
+		in   string
+		want string
+		note string
+	}{
+		{"escaped key names", `{"profile":{"last_used":"Profile 2"}}`, "Profile 2", "chromium decodes escapes in keys too"},
+		{"escaped space in value", `{"profile":{"last_used":"Profile 2"}}`, "Profile 2", "same as chromium"},
+		{"trailing comma", `{"profile":{"last_used":"Profile 2",}}`, "Default", "stricter than chromium prefs (allow trailing commas)"},
+		{"comment", `{"profile":{/*x*/"last_used":"Profile 2"}}`, "Default", "stricter"},
+		{"lone surrogate elsewhere", `{"x":"\ud800","profile":{"last_used":"Profile 2"}}`, "?", "chromium rejects whole file"},
+		{"depth 300 elsewhere", `{"x":` + deep + `,"profile":{"last_used":"Profile 2"}}`, "?", "chromium rejects (depth 200)"},
+		{"number value", `{"profile":{"last_used":2}}`, "Default", ""},
+		{"key with trailing space", `{"profile ":{"last_used":"Profile 2"}}`, "Default", ""},
+		{"nested profile ignored", `{"x":{"profile":{"last_used":"Profile 2"}}}`, "Default", ""},
+		{"case dup in profile", `{"profile":{"LAST_USED":"Profile 7","last_used":"Profile 2"}}`, "Profile 2", ""},
+		{"case dup reversed", `{"profile":{"last_used":"Profile 2","LAST_USED":"Profile 7"}}`, "Profile 2", ""},
+		{"__proto__ like key", `{"__proto__":{"last_used":"Profile 3"},"profile":{"last_used":"Profile 2"}}`, "Profile 2", ""},
+		{"NUL in value", "{\"profile\":{\"last_used\":\"Profile 2\\u0000\"}}", "Default", ""},
+		{"newline escape", `{"profile":{"last_used":"Profile 2\n"}}`, "Default", ""},
+		{"traversal", `{"profile":{"last_used":"..\\Profile 2"}}`, "Default", ""},
+		{"Profile 0", `{"profile":{"last_used":"Profile 0"}}`, "Default", ""},
+		{"Profile 10000", `{"profile":{"last_used":"Profile 10000"}}`, "Default", ""},
+		{"Profile 9999", `{"profile":{"last_used":"Profile 9999"}}`, "Profile 9999", ""},
+		{"trailing garbage", `{"profile":{"last_used":"Profile 2"}} x`, "Default", ""},
+		{"two roots", `{"profile":{"last_used":"Profile 2"}}{}`, "Default", ""},
+		{"empty", ``, "Default", ""},
+		{"whitespace only", "  \n", "Default", ""},
+	}
+	for _, c := range cases {
+		got := Folder([]byte(c.in), nil)
+		t.Logf("%-28s got %-14q want %-14q %s", c.name, got, c.want, c.note)
+		if c.want != "?" && got != c.want {
+			t.Errorf("%s: got %q want %q", c.name, got, c.want)
+		}
+	}
+	// size limit
+	big := `{"profile":{"last_used":"Profile 2"},"x":"` + strings.Repeat("a", MaxBytes) + `"}`
+	if got := Folder([]byte(big), nil); got != "Default" {
+		t.Errorf("oversize: got %q", got)
+	}
+}
