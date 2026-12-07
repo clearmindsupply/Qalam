@@ -211,3 +211,43 @@
 2026-12-07 05:20 | TO-17 | IVV | IVV-PASS | PASS WITH FINDINGS, 6 MINOR, round 1
 2026-12-07 05:20 | TO-17 | PM | CLOSED | findings carried into TO-22 by R-44
 2026-12-07 05:20 | PROGRAM | PM | RULING | R-44 TO-17 findings, build 1 progress
+2026-12-07 05:45 | BUILD-2 | PM | RELEASED | test build 2 at e06c975, sent in chat (x64 51cb85be, arm64 1847bea2, html 5747f3a8), source 0f9bfe3
+2026-12-07 06:05 | TO-18 | IVV | IVV-PASS | PASS WITH FINDINGS, 3 MINOR, 6 observations, round 1
+2026-12-07 06:05 | TO-18 | PM | CLOSED | findings carried into TO-22 by R-45
+2026-12-07 06:05 | PROGRAM | PM | RULING | R-45 TO-18 findings
+2026-12-07 06:20 | TO-19 | IVV | IVV-FAIL | round 1, 1 MAJOR (README key claim), 3 MINOR
+2026-12-07 06:20 | TO-19 | SECURITY | FIX-ROUND 1 | resumed seat with verification/TO-19-ivv.md
+2026-12-07 06:20 | PROGRAM | PM | RULING | R-46 key-on-disk wording
+2026-12-07 06:24 | TO-22 | INTEGRATION | DISPATCHED | model=opus | brief=task-orders/TO-22.md (TO-19 merge held for fix round)
+2026-12-07 06:45 | TO-19 | SECURITY | REPORTED | fix round 1 DONE (cb02991, 3fe6fcb, b91b6ba)
+2026-12-07 06:45 | TO-19 | IVV | DISPATCHED | round 2, scoped to F-1..F-4
+2026-12-07 06:45 | BUILD-2 | CI | FAIL | Browser tests: words.spec.ts:67 recall audio poll, first run and retry; 117 passed
+2026-12-07 06:45 | TO-22 | PM | AMEND | AC 11 added: explain and fix the CI words.spec failure
+2026-12-07 07:20 | TO-19 | IVV | IVV-FAIL | round 2, N-1 MAJOR (key claims under Continue where you left off), N-2 MINOR
+2026-12-07 07:20 | PROGRAM | PM | RULING | R-47 replaces R-46: reload-only key, exact docs
+2026-12-07 07:20 | TO-19 | SECURITY | FIX-ROUND 2 | resumed seat with verification/TO-19-ivv-r2.md and R-47
+2026-12-07 07:45 | TO-19 | SECURITY | REPORTED | fix round 2 DONE (d257220, 2184756)
+2026-12-07 07:45 | TO-19 | IVV | DISPATCHED | round 3, scoped to N-1, N-2 and R-47
+2026-12-07 07:45 | PROGRAM | PM | RULING | R-48 scope of R-47 docs rule
+2026-12-07 08:35 | TO-19 | IVV | IVV-FAIL | round 3, N3-1 and N3-2 MAJOR (prescribed key wording), N3-3 MINOR; code verified
+2026-12-07 08:35 | PROGRAM | PM | RULING | R-49 amends R-47 with measured wording
+2026-12-07 08:35 | TO-19 | SECURITY | FIX-ROUND 3 | final round, docs only
+2026-12-07 08:55 | TO-19 | SECURITY | REPORTED | fix round 3 DONE (c7cdcdb, 11ce0a3)
+2026-12-07 08:55 | TO-19 | IVV | DISPATCHED | round 4, docs-only re-check
+2026-12-07 09:05 | TO-22 | INTEGRATION | REPORTED | NEEDS CONTEXT: all done except TO-19 merge (head 714a3d7)
+2026-12-07 09:05 | PROGRAM | PM | RULING | R-50 TO-22 concerns
+2026-12-07 09:20 | TO-19 | IVV | IVV-PASS | round 4 PASS WITH FINDINGS (N4-1 MINOR, to TO-22); first lineage closed
+2026-12-07 09:20 | TO-19 | IVV | DISPATCHED | second independent IV&V (security control), model=opus
+2026-12-07 09:20 | TO-22 | PM | CLEARED | merge wt/TO-19 at 11ce0a3, apply N4-1
+2026-12-07 09:40 | TO-22 | INTEGRATION | REPORTED | DONE (29bbfb6), 191 unit, 81 e2e plus course-writing 50
+2026-12-07 09:40 | USER | CAL | REQUEST | wrong-answer explain and retry without points; XP pop and progress bar; more VFX
+2026-12-07 09:40 | PROGRAM | PM | RULING | R-51 Cal's request into build 4 via TO-23 and TO-21
+2026-12-07 09:50 | TO-22 | IVV | DISPATCHED | model=opus
+2026-12-07 09:50 | TO-21 | ENGINEERING | DISPATCHED | model=opus | base 29bbfb6
+2026-12-07 09:50 | TO-23 | DESIGN | DISPATCHED | model=opus | addendum for R-51
+2026-12-07 11:10 | TO-23 | DESIGN | REPORTED | DONE (MER-02-gamify-addendum.md, 32 screenshots)
+2026-12-07 11:10 | PROGRAM | PM | RULING | R-52 TO-23 behaviour changes
+2026-12-07 11:10 | TO-23 | IVV | DISPATCHED | model=opus
+2026-12-07 11:45 | PROGRAM | PM | NOTE | server restart stopped TO-21, TO-22 IVV, TO-23 IVV (auto-resumed) and TO-19 second IVV (resumed by PM)
+2026-12-07 12:00 | TO-22 | IVV | IVV-PASS | PASS WITH FINDINGS, 3 MINOR, round 1
+2026-12-07 12:00 | TO-22 | PM | CLOSED | F-1 to TO-21, F-2 and F-3 done by PM (R-53)
