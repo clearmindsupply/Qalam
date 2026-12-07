@@ -148,7 +148,9 @@ func makeShortcut(lnk, target, args, workDir string) error {
 	if int32(hr) < 0 && hr != 0x80010106 { // RPC_E_CHANGED_MODE is tolerable
 		return errors.New("Windows could not start its shell.")
 	}
-	defer call("ole32.dll", "CoUninitialize")
+	if int32(hr) >= 0 {
+		defer call("ole32.dll", "CoUninitialize")
+	}
 
 	var link unsafe.Pointer
 	hr, err = call("ole32.dll", "CoCreateInstance", uintptr(unsafe.Pointer(&clsidShellLink)), 0, clsctxInproc,

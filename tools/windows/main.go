@@ -140,12 +140,16 @@ func run(opts options) (string, int) {
 		// Separate arguments: Go quotes the one with a space.
 		cmd := exec.Command(edge, "--profile-directory="+profile, "--app="+url)
 		if err := cmd.Start(); err != nil {
-			return "Qalam is installed, but Edge would not start: " + err.Error() + ". Open Qalam from the Start menu.", exitFail
+			msg := "Qalam is installed at " + htmlPath + ", but Edge would not start: " + err.Error() + ". Open Qalam from its shortcut, or open " + htmlPath + " in Edge."
+			if len(skipped) > 0 {
+				msg += "\n\nThese shortcuts were skipped:\n" + strings.Join(skipped, "\n")
+			}
+			return msg, exitFail
 		}
 		_ = cmd.Process.Release()
 	}
 	if len(skipped) > 0 {
-		return "Qalam was updated at " + htmlPath + ", but " + strconv.Itoa(len(skipped)) + " shortcut(s) were skipped:\n\n" + strings.Join(skipped, "\n"), exitFail
+		return "Qalam is installed at " + htmlPath + ", but " + strconv.Itoa(len(skipped)) + " shortcut(s) were skipped:\n\n" + strings.Join(skipped, "\n"), exitFail
 	}
 	return "Qalam is installed in " + installDir + ". Shortcuts named Qalam are on your Start menu and Desktop. Version " + version + ". If Qalam was already open, close its window and open it again to see the new version.", exitOK
 }
