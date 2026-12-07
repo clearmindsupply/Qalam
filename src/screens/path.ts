@@ -84,9 +84,12 @@ export type NodeState = 'done' | 'next' | 'not started';
 
 export const STATE_WORDS: Record<NodeState, string> = { done: 'done', next: 'up next', 'not started': 'not started' };
 
-/** "Chapter 4, New words 2 of 3, up next" */
+/** "Part One, Chapter 4, New words 2 of 3, up next". The module comes first so names never repeat across modules. */
 export const nodeAriaLabel = (m: CourseModule, l: CourseLesson, n: PathNode, state: NodeState) =>
-  `${unitName(m, l)}, ${n.spoken}, ${STATE_WORDS[state]}`;
+  `${shortOf(m)}, ${unitName(m, l)}, ${n.spoken}, ${STATE_WORDS[state]}`;
+
+/** "Part One, Chapter 4 parts" */
+export const trackLabel = (m: CourseModule, l: CourseLesson) => `${shortOf(m)}, ${unitName(m, l)} parts`;
 
 /** Which modules are open on the path. Absent means the default: the module holding the next node. */
 export const OPEN_KEY = 'qalam.path.open';
