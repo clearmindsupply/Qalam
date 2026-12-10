@@ -318,3 +318,5 @@
 2026-12-07 14:34 | FINAL | IVV | IVV-PASS | round 2 PASS WITH FINDINGS; npm run check exit 0 on a quiet host; CI run 47833545991 green, 169 of 169
 2026-12-07 14:34 | PROGRAM | PM | RULING | R-68 R-67 wording; program closes pending Cal's test
 2026-12-07 14:36 | PROGRAM | PM | BRIEF | Build Brief PDF written (program-file/BRIEF.md); context bundle refreshed and mirrored to the Project
+2026-12-08 00:58 | SURFACE | PM | SYNC | R-26: Surface connected; build 4 installers, Qalam.html and README in 'Qalam test build 4'; repo files at b5c5eb7 (192, no .github or program-file) synced to the project folder
+2026-12-10 22:00 | PROGRAM | PM | CHARTERED | Amendment A-3 phase FLOW; R-69

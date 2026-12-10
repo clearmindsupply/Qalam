@@ -85,3 +85,55 @@ SURGE. Wave 1 baseline (4 seats). Wave 2 build: ENGINEERING, DESIGN-ENG, INFRA. 
 - Real personal data: none. The app stores progress in the learner's browser only.
 - Third-party platforms: GitHub (Cal's own repo). No scraping. Al-Kitaab research uses public descriptions (publisher pages, tables of contents); no copyrighted text is copied into the repo.
 - Dual use: none.
+
+---
+
+# Amendment A-3 / Phase FLOW                                         v1
+
+Opened 2026-12-10 from Cal's request of 2026-12-10 16:55 ET. Same program, repo, branch (`feat/full-course`, draft PR #14) and rules. Class HARDEN, profile PERSONAL, burn SURGE. Task Orders TO-28 on; rulings R-69 on.
+
+## A3.1 / Objective
+
+Sentences are written the way OneNote's ink to text works: each word is checked as it is written, without a Check press, turns from ink into printed Arabic, is spoken, and the learner keeps writing on the same line. Every listening item makes clear what to write and accepts every natural correct answer.
+
+## A3.2 / Cal's request, as steps
+
+1. Audit every audio item: audio, prompt and accepted answers agree (TO-29).
+2. Spike: offline recognition of a written word against course words, and when a word counts as finished (TO-28).
+3. Fix the listening items: clear English prompts, all natural answers, a hint, Done for a complete shorter answer, dictation accepts only what it plays (TO-29 data; TO-30 UI).
+4. Flow writing: auto-check on pause or next-word gap, ink to print in place, spoken, continuous line, misses inline under R-51, R-52, R-55 (TO-30).
+5. "You wrote X": a miss names the course word actually written when the recognizer is confident (TO-31).
+6. Settings: check words as I write on or off, pause Short, Normal, Long; Check word stays (TO-30).
+7. Integration, pen e2e, cold run at 1368 px, final audit, test build 5 (TO-32 on).
+
+## A3.3 / Scope
+
+In: sentence (multi-word) write items in lessons, drills, Today, Keep writing; single words and letters keep their Check (an auto-check for a single word may be added if TO-28 shows it is safe); listening content in `src/course/`; settings. Out: the scorer's thresholds and `tests/e2e/scorer.spec.ts` (unchanged unless a ruling says otherwise); Free write and Write about it pages; online recognition or Claude reading answers (a later option); new dependencies without a ruling.
+
+## A3.4 / Acceptance criteria
+
+- AF-1 Sentence items need no Check press: a word is checked when the pen has been up for the set pause, or at once when the pen starts the next word to its left. Check word stays as a manual fallback. Check by e2e with synthetic pen input.
+- AF-2 A right word turns from ink into printed Naskh in place (animated, instant under reduced motion), is spoken, and joins the answer line; the learner writes the next word on the same line without a clear; a sentence longer than the pad continues (scroll or line feed). Check by e2e and screenshots at 1368x912 and 390x844.
+- AF-3 A wrong word is marked in place with the explain slip; one retry with no XP, then Show answer; R-51, R-52, R-55 hold; XP and review results unchanged from build 4 for the same answers. Check by e2e and the tries unit tests.
+- AF-4 An automatic check never fires while the pen is down, and never judges ink too small to be the whole word, so dots added after the word body are not cut off. Thresholds per TO-28. Check by e2e with a body-then-dots stroke order.
+- AF-5 Settings: "Check words as I write" (on by default) and pause Short, Normal, Long; stored in settings and backup. Check by unit and e2e.
+- AF-6 Every Listen and answer item says in English what to answer; accepts every natural answer form the TO-29 audit lists; a Hint shows the English of one accepted answer; when the words set form a complete answer and a longer one is still possible, Done finishes the item. Check by unit tests over the course data and e2e.
+- AF-7 Dictation, wherever it is made (lessons, drills, Today, Keep writing), accepts only the sentence it plays. Check by unit test.
+- AF-8 The TO-29 audit report covers every audio item with a disposition; a unit test fails on a dictation whose audio does not match its text and on a respond item without a hint. Check by IV&V sampling and by breaking a copy.
+- AF-9 A miss names the course word written when the recognizer is confident, and says nothing when it is not. Check by unit test on synthetic ink.
+- AF-10 `npm run check` green, CI green, `dist/index.html` rebuilt and reproducible, CHANGELOG under Unreleased, scorer.spec thresholds unchanged.
+
+## A3.5 / Roster and waves
+
+Wave 1: TO-28 SPIKE (ENGINEERING with the INTEL lane, opus) and TO-29 CONTENT (opus), parallel, disjoint files. Wave 2: TO-30 ENGINEERING flow UI (opus) and TO-31 ENGINEERING recognizer module (opus), parallel, disjoint files, interface pinned by the TO-28 findings. Wave 3: TO-32 integration and e2e, then cold run (USER), blind review, FINAL IV&V, test build 5. IV&V: a fresh opus agent per gate under program-file/IVV-PROTOCOL.md.
+
+## A3.6 / Risks
+
+- Premature auto-check (a slow writer, dots added last) costs a first try. Mitigation: AF-4, the pause setting, the off switch.
+- Template recognition confuses look-alike words. Mitigation: recognition names a written word only above a measured margin (AF-9); acceptance stays the per-target scorer.
+- Many accepted answers make the per-word target set larger and looser. Mitigation: TO-28 measures it; TO-29 keeps variants to natural forms.
+- Parallel seats on `WritingExercise.tsx`. Mitigation: only TO-30 edits it in wave 2.
+
+## A3.7 / MER-00 gate
+
+No personal data, no third-party platforms, no network use, no dual use. Unchanged from section 10.
