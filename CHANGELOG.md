@@ -57,6 +57,8 @@ Version 0.2.0: the full course on a path, New words in every lesson, and a Windo
 - The Claude API key is kept in memory for the open Qalam window only. Qalam does not save it in Edge's storage or in a progress file, so you paste it again each time you open or reload Qalam. The key is sent only to api.anthropic.com, when you tap Check with Claude, Try again after a check that did not go through, or Test connection. The Remember the key setting is gone, and Qalam deletes any key an earlier version saved each time it opens. If you pasted a real key into an earlier version, delete it in the Console and create a new one. Other HTML files opened in the same Edge profile could read a saved key.
 - A Claude API key pasted into the Workspace ID field by mistake is not saved, and Settings says to paste it in the API key field. Each time it opens, Qalam drops a key that was saved there before.
 - Free write no longer keeps the text of your checked pages on the device, apart from the letters and words you last chose to practice. It keeps the recurring mistakes, how many pages you checked, and when you checked each of the last 30 and how many mistakes each had.
+- Listen and answer in Letters and sounds, First conversations and Al-Kitaab Part One: each prompt says in plain English what to answer and as whom, such as "Answer that you live in Washington." or "Answer as Mona: you study Arabic.", and every natural answer counts: with or without أنا, with or without نعم or لا, and the short answer, such as في واشنطن or الشاي, unless the prompt asks for a full sentence. Each item also has a hint, the English of one right answer, ready for a Hint button.
+- Listen and write in Practice, Today and Keep writing accepts only the sentence it plays. Write from memory, Trace and Copy made from a Listen and answer item accept only answers that say the same English, so "I live in Washington." accepts أنا أسكن في واشنطن but not في واشنطن.
 
 ### Fixed
 
@@ -69,6 +71,8 @@ Version 0.2.0: the full course on a path, New words in every lesson, and a Windo
 - A word or sentence said after a check no longer plays over the next item's own word when you move on quickly.
 - A damaged or unexpected saved value no longer leaves Home, Practice, Settings, or Free write blank. Qalam drops that one value and keeps the rest.
 - The writing pad stays in view after a second wrong try, as it already did after the first and after Show answer. In a window 760 px wide or less, the instruction above the pad keeps to two lines while a result shows, so a wider font no longer pushes the pad under the bar.
+- Bread, tea and bed in Write from memory, Today and Keep writing accept both their forms (خبز and الخبز, شاي and الشاي, سرير and الفراش) once both are taught. In Letters and sounds units 4 and 5, before the article's lām is taught, only خبز, شاي and سرير are asked.
+- Al-Kitaab Part One, chapter 2: "Do you live with your family?" no longer accepts لا أسكن وحدي, which, written without a comma, reads "I don't live alone". Chapter 13: the question before "I decided to stay here" now asks "What did you decide?" instead of "Why did you stay here?".
 
 ## [0.1.0] - 2026-11-23
 
