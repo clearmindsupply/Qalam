@@ -241,14 +241,18 @@ const l6: CourseLesson = {
       dictate(fushaWontDie),
       dictate(languageChanged),
       dictate(sciencesFrench),
-      respond({ voc: 'هَلْ سَتَمُوتُ الفُصْحى؟', en: 'Will standard Arabic die?' }, 'Answer no: standard Arabic will not die.', [
-        fushaWontDie,
-        S('No, standard Arabic will not die.', 'لا', 'لن', 'تموت', 'الفصحى'),
-        S('Standard Arabic will not die.', 'الفصحى', 'لن', 'تموت'),
-        S('No, standard Arabic will not die.', 'لا', 'الفصحى', 'لن', 'تموت'),
-        S('It will not die.', 'لن', 'تموت'),
-        S('No, it will not die.', 'لا', 'لن', 'تموت'),
-      ]),
+      respond(
+        { voc: 'هَلْ سَتَمُوتُ الفُصْحى؟', en: 'Will standard Arabic die?' },
+        'Answer no, in a full sentence: standard Arabic will not die.',
+        [
+          fushaWontDie,
+          S('No, standard Arabic will not die.', 'لا', 'لن', 'تموت', 'الفصحى'),
+          S('Standard Arabic will not die.', 'الفصحى', 'لن', 'تموت'),
+          S('No, standard Arabic will not die.', 'لا', 'الفصحى', 'لن', 'تموت'),
+          S('It will not die.', 'لن', 'تموت'),
+          S('No, it will not die.', 'لا', 'لن', 'تموت'),
+        ],
+      ),
       respond(
         { voc: 'بِأَيِّ حُرُوفٍ يَكْتُبُ الشَّبابُ عَلى الإِنْتَرْنِت؟', en: 'What letters do young people write in online?' },
         'Answer that young people write in Latin letters.',
@@ -427,7 +431,7 @@ const l7: CourseLesson = {
         'Answer in a full sentence: it is said that young people are not interested in politics.',
         [saidYouthPolitics],
       ),
-      respond({ voc: 'هَلِ المَوْضُوعُ سَهْل؟', en: 'Is the topic easy?' }, 'Answer no: the topic is not easy.', [
+      respond({ voc: 'هَلِ المَوْضُوعُ سَهْل؟', en: 'Is the topic easy?' }, 'Answer no, in a full sentence: the topic is not easy.', [
         topicNotEasy,
         S('No, the topic is not easy.', 'لا', 'ليس', 'الموضوع', 'سهلا'),
         S('The topic is not easy.', 'الموضوع', 'ليس', 'سهلا'),
@@ -446,12 +450,16 @@ const l7: CourseLesson = {
       recall(differentViews),
       copy(separateReligion),
       copy(religionSource),
-      respond({ voc: 'هَلْ يُصَوِّتُ كُلُّ الشَّباب؟', en: 'Do all young people vote?' }, "Answer no: some young people don't vote.", [
-        someDontVote,
-        S("No, some young people don't vote.", 'لا', 'بعض', 'الشباب', 'لا', 'يصوتون'),
-        S("Some of them don't vote.", 'بعضهم', 'لا', 'يصوتون'),
-        S("No, some of them don't vote.", 'لا', 'بعضهم', 'لا', 'يصوتون'),
-      ]),
+      respond(
+        { voc: 'هَلْ يُصَوِّتُ كُلُّ الشَّباب؟', en: 'Do all young people vote?' },
+        "Answer no, in a full sentence: some young people don't vote.",
+        [
+          someDontVote,
+          S("No, some young people don't vote.", 'لا', 'بعض', 'الشباب', 'لا', 'يصوتون'),
+          S("Some of them don't vote.", 'بعضهم', 'لا', 'يصوتون'),
+          S("No, some of them don't vote.", 'لا', 'بعضهم', 'لا', 'يصوتون'),
+        ],
+      ),
       dictate(turnoutHigh),
       match(['قيل', 'يقال', 'تقام', 'شك']),
       recall(languageChanged),
@@ -597,6 +605,7 @@ const l8: CourseLesson = {
           heProgrammer,
           S('My brother works as a programmer at a foreign company.', 'أخي', 'يعمل', 'مبرمجا', 'في', 'شركة', 'أجنبية'),
           S('He works as a programmer at a foreign company.', 'يعمل', 'مبرمجا', 'في', 'شركة', 'أجنبية'),
+          S('A programmer.', 'مبرمج'),
         ],
       ),
       respond({ voc: 'مَنْ يُسَيْطِرُ عَلى السُّوق؟', en: 'Who controls the market?' }, 'Answer that big companies control the market.', [
@@ -942,6 +951,9 @@ const l10: CourseLesson = {
         S('Solar energy is spreading fast.', 'الطاقة', 'الشمسية', 'تنتشر', 'انتشارا', 'سريعا'),
         S('It is spreading fast.', 'تنتشر', 'انتشارا', 'سريعا'),
         S('Fast.', 'انتشارا', 'سريعا'),
+        S('Solar energy is spreading fast.', 'تنتشر', 'الطاقة', 'الشمسية', 'بسرعة'),
+        S('Solar energy is spreading fast.', 'الطاقة', 'الشمسية', 'تنتشر', 'بسرعة'),
+        S('It is spreading fast.', 'تنتشر', 'بسرعة'),
       ]),
       respond(
         { voc: 'لِمَاذا تَزْرَعُونَ الأَشْجار؟', en: 'Why do you plant trees? (to a group)' },

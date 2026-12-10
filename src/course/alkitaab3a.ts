@@ -362,7 +362,7 @@ const l2: CourseLesson = {
       ]),
       respond(
         { voc: 'هَلِ النِّسْبَةُ واحِدَةٌ في كُلِّ الدُّوَل؟', en: 'Is the share the same in every country?' },
-        'Answer no: the share differs from country to country.',
+        'Answer no, in a full sentence: the share differs from country to country.',
         [
           shareDiffers,
           S('No, the share differs from country to country.', 'لا', 'النسبة', 'تختلف', 'من', 'بلد', 'إلى', 'بلد'),
@@ -550,7 +550,7 @@ const l3: CourseLesson = {
       ]),
       respond(
         { voc: 'هَلْ ما زالَ الحَكَواتِيُّ مَوْجُودًا؟', en: 'Is the storyteller still around?' },
-        'Answer yes: the storyteller is still around.',
+        'Answer yes, in a full sentence: the storyteller is still around.',
         [
           storytellerStill,
           S('Yes, the storyteller is still around.', 'نعم', 'ما زال', 'الحكواتي', 'موجودا'),
@@ -747,7 +747,7 @@ const l4: CourseLesson = {
       ]),
       respond(
         { voc: 'هَلْ يَسْتَفِيدُ الطُّلّابُ مِنَ المَكْتَبَة؟', en: 'Do the students benefit from the library?' },
-        'Answer yes: the students benefit from the library.',
+        'Answer yes, in a full sentence: the students benefit from the library.',
         [
           studentsBenefit,
           joinArticle(S('Yes, the students benefit from the library.', 'نعم', 'يستفيد', 'الطلاب', 'من', 'المكتبة')),

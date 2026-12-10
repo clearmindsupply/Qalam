@@ -714,6 +714,8 @@ const l4: CourseLesson = {
       respond({ voc: 'مَتى العُرْس؟', en: 'When is the wedding?' }, 'Answer that the wedding is in June.', [
         weddingInJune,
         S('In June.', 'في', 'شهر', 'يونيو'),
+        S('The wedding is in June.', 'العرس', 'في', 'يونيو'),
+        S('In June.', 'في', 'يونيو'),
       ]),
       respond({ voc: 'كُلُّ عامٍ وَأَنْتَ بِخَيْر!', en: 'Happy holidays! (to a man)' }, 'Answer the wish: wish him the same back.', [
         S('Same to you! (to a man)', 'وأنت', 'بخير'),
@@ -888,14 +890,18 @@ const l5: CourseLesson = {
         'Answer that, in your opinion, talking is better than messages.',
         [talkBetter, joinArticle(S('Talking is better than messages.', 'الكلام', 'أحسن', 'من', 'الرسائل'))],
       ),
-      respond({ voc: 'هَلْ رَدَّ صَدِيقُك؟', en: 'Did your friend reply? (to a man)' }, 'Answer no: your friend did not reply.', [
-        didntReply,
-        S("No, my friend didn't reply.", 'لا', 'لم', 'يرد', 'صديقي'),
-        S("My friend didn't reply.", 'صديقي', 'لم', 'يرد'),
-        S("No, my friend didn't reply.", 'لا', 'صديقي', 'لم', 'يرد'),
-        S("He didn't reply.", 'لم', 'يرد'),
-        S("No, he didn't reply.", 'لا', 'لم', 'يرد'),
-      ]),
+      respond(
+        { voc: 'هَلْ رَدَّ صَدِيقُك؟', en: 'Did your friend reply? (to a man)' },
+        'Answer no, in a full sentence: your friend did not reply.',
+        [
+          didntReply,
+          S("No, my friend didn't reply.", 'لا', 'لم', 'يرد', 'صديقي'),
+          S("My friend didn't reply.", 'صديقي', 'لم', 'يرد'),
+          S("No, my friend didn't reply.", 'لا', 'صديقي', 'لم', 'يرد'),
+          S("He didn't reply.", 'لم', 'يرد'),
+          S("No, he didn't reply.", 'لا', 'لم', 'يرد'),
+        ],
+      ),
       respond({ voc: 'كَيْفَ شَكْلُ أُخْتِه؟', en: 'What does his sister look like?' }, 'Answer that she is tall.', [
         sheTall,
         girlTall,

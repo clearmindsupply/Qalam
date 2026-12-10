@@ -138,7 +138,7 @@ const examsEnded = joinArticle(S('The exams ended last week.', 'انتهت', 'ا
 const classesEndFour = S('Classes end at four.', 'تنتهي', 'المحاضرات', 'الساعة', 'الرابعة');
 const seeProfessor = S('I will see the professor tomorrow.', 'سأرى', 'الأستاذ', 'غدا');
 const sawCampus = S('I saw the lecture hall.', 'رأيت', 'القاعة');
-const programTaught = S('The program is taught in Arabic.', 'يدرس|pass', 'برنامج', 'الماجستير', 'بالعربية');
+const programTaught = S("The master's program is taught in Arabic.", 'يدرس|pass', 'برنامج', 'الماجستير', 'بالعربية');
 const acceptedCairoShort = S('I was accepted at Cairo University.', 'قبلت|pass', 'في', 'جامعة', 'القاهرة');
 
 const l6: CourseLesson = {
@@ -720,7 +720,7 @@ const l9: CourseLesson = {
         S('I read the news on my phone.', 'أنا', 'أقرأ', 'الأخبار', 'على', 'هاتفي'),
         S('On my phone.', 'على', 'هاتفي'),
       ]),
-      respond({ voc: 'هَلْ هٰذا خَبَرٌ سِياسِيّ؟', en: 'Is this political news?' }, 'Answer no: it is not political news.', [
+      respond({ voc: 'هَلْ هٰذا خَبَرٌ سِياسِيّ؟', en: 'Is this political news?' }, 'Answer no, in a full sentence: it is not political news.', [
         notPolitical,
         S('No, it is not political.', 'لا', 'ليس', 'سياسيا'),
         S('No, this is not political news.', 'لا', 'هذا', 'ليس', 'خبرا', 'سياسيا'),
@@ -730,7 +730,7 @@ const l9: CourseLesson = {
       ]),
       respond(
         { voc: 'هَلْ ما زالَ أَخُوكَ طالِبًا؟', en: 'Is your brother still a student? (to a man)' },
-        'Answer yes: your brother is still a student.',
+        'Answer yes, in a full sentence: your brother is still a student.',
         [
           brotherStillStudent,
           S('Yes, my brother is still a student.', 'نعم', 'ما زال', 'أخي', 'طالبا'),
@@ -903,13 +903,16 @@ const l10: CourseLesson = {
       respond({ voc: 'مَتى تَنْتَهِي المُحاضَرات؟', en: 'When do classes end?' }, "Answer that classes end at four o'clock.", [
         classesEndFour,
         S("At four o'clock.", 'الساعة', 'الرابعة'),
-        S("Classes end at four o'clock.", 'المحاضرات', 'تنتهي', 'الساعة', 'الرابعة'),
+        S('Classes end at four.', 'المحاضرات', 'تنتهي', 'الساعة', 'الرابعة'),
         S("They end at four o'clock.", 'تنتهي', 'الساعة', 'الرابعة'),
         S("At four o'clock.", 'في', 'الساعة', 'الرابعة'),
+        S('Classes end at four.', 'تنتهي', 'المحاضرات', 'في', 'الساعة', 'الرابعة'),
+        S('Classes end at four.', 'المحاضرات', 'تنتهي', 'في', 'الساعة', 'الرابعة'),
+        S("They end at four o'clock.", 'تنتهي', 'في', 'الساعة', 'الرابعة'),
       ]),
       respond(
         { voc: 'بِأَيِّ لُغَةٍ يُدَرَّسُ البَرْنامَج؟', en: 'What language is the program taught in?' },
-        'Answer that the program is taught in Arabic.',
+        "Answer that the master's program is taught in Arabic.",
         [
           programTaught,
           S("The master's program is taught in Arabic.", 'برنامج', 'الماجستير', 'يدرس|pass', 'بالعربية'),
