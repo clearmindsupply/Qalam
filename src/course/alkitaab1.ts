@@ -992,6 +992,7 @@ const ch6: CourseLesson = {
         S('Reading.', 'القراءة'),
         S('I like reading in my free time.', 'أحب', 'القراءة', 'في', 'وقت الفراغ'),
         S('In my free time I like reading.', 'في', 'وقت الفراغ', 'أحب', 'القراءة'),
+        S('I like reading in my free time.', 'أنا', 'أحب', 'القراءة', 'في', 'وقت الفراغ'),
       ]),
       respond(
         { voc: 'مَاذا يَعْمَلُ ابْنُ عَمِّك؟', en: 'What does your cousin do? (to a man)' },
@@ -1367,6 +1368,7 @@ const ch9: CourseLesson = {
         homeAtSeven,
         S('I come back home at seven.', 'أنا', 'أعود', 'إلى', 'البيت', 'الساعة', 'السابعة'),
         S('I come back at seven.', 'أعود', 'الساعة', 'السابعة'),
+        S('I come back at seven.', 'أنا', 'أعود', 'الساعة', 'السابعة'),
         S('At seven.', 'الساعة', 'السابعة'),
       ]),
     ],
@@ -1485,6 +1487,7 @@ const ch10: CourseLesson = {
           visitFamily,
           S('I want to visit my family.', 'أنا', 'أريد', 'أن', 'أزور', 'عائلتي'),
           S('I want to visit my family in the summer.', 'أريد', 'أن', 'أزور', 'عائلتي', 'في', 'الصيف'),
+          S('I want to visit my family in the summer.', 'أنا', 'أريد', 'أن', 'أزور', 'عائلتي', 'في', 'الصيف'),
         ],
       ),
       respond(
@@ -1499,6 +1502,7 @@ const ch10: CourseLesson = {
           preferHouse,
           S('I prefer to live in a house.', 'أنا', 'أفضل', 'أن', 'أسكن', 'في', 'بيت'),
           S('I prefer the house.', 'أفضل', 'البيت'),
+          S('I prefer the house.', 'أنا', 'أفضل', 'البيت'),
         ],
       ),
     ],
@@ -1645,11 +1649,12 @@ const ch11: CourseLesson = {
       dictate(friendCairoStudent),
       recall(studentWithMe),
       toArabic('I want to visit my family.', ['أريد', 'أن', 'أزور', 'عائلتي'], ['أسافر', 'الشقة']),
-      respond({ voc: 'كَيْفَ تَشْعُر؟', en: 'How do you feel? (to a man)' }, 'Answer that you feel happy sometimes.', [
+      respond({ voc: 'كَيْفَ تَشْعُر؟', en: 'How do you feel? (to a man)' }, 'Answer in a full sentence: you feel happy sometimes.', [
         feelHappy,
         S('I feel happy sometimes.', 'أنا', 'أشعر', 'بالسعادة', 'أحيانا'),
         S('I feel happy sometimes.', 'أحيانا', 'أشعر', 'بالسعادة'),
         S('I feel happy.', 'أشعر', 'بالسعادة'),
+        S('I feel happy.', 'أنا', 'أشعر', 'بالسعادة'),
       ]),
       dictate(friendSaidThanks),
       match(['أصدقاء', 'زميل', 'الناس', 'معي']),
@@ -1755,6 +1760,8 @@ const ch12: CourseLesson = {
           S('I will travel to Egypt.', 'سوف', 'أسافر', 'إلى', 'مصر'),
           S('I will travel to Egypt next year.', 'سأسافر', 'إلى', 'مصر', 'السنة القادمة'),
           S('Next year I will travel to Egypt.', 'السنة القادمة', 'سأسافر', 'إلى', 'مصر'),
+          S('I will travel to Egypt.', 'أنا', 'سوف', 'أسافر', 'إلى', 'مصر'),
+          S('I will travel to Egypt next year.', 'أنا', 'سأسافر', 'إلى', 'مصر', 'السنة القادمة'),
         ],
       ),
       respond(

@@ -42,6 +42,8 @@ const noProblem = S('No problem.', 'لا', 'مشكلة');
 const yesLittle = S('Yes, a little.', 'نعم', 'قليلا');
 
 const whereFromM = S('Where are you from? (to a man)', 'من', 'أين', 'أنت');
+/** The same question as heard in Listen and answer: أَيْنَ keeps its fatha inside the sentence, and it ends as a question. */
+const whereFromQ = { voc: 'مِنْ أَيْنَ أَنْتَ؟', en: 'Where are you from? (to a man)' };
 const fromAmerica = S("I'm from America.", 'أنا', 'من', 'أمريكا');
 const fromEgypt = S("I'm from Egypt.", 'أنا', 'من', 'مصر');
 const fromCairo = joinArticle(S("I'm from Cairo.", 'أنا', 'من', 'القاهرة'));
@@ -252,6 +254,9 @@ const understanding: CourseLesson = {
         S('Yes, I understand a little.', 'نعم', 'أفهم', 'قليلا'),
         S('I understand Arabic a little.', 'أفهم', 'العربية', 'قليلا'),
         S('Yes, I understand Arabic a little.', 'نعم', 'أفهم', 'العربية', 'قليلا'),
+        S('I understand Arabic a little.', 'أنا', 'أفهم', 'العربية', 'قليلا'),
+        S('Yes, I understand a little.', 'نعم', 'أنا', 'أفهم', 'قليلا'),
+        S('Yes, I understand Arabic a little.', 'نعم', 'أنا', 'أفهم', 'العربية', 'قليلا'),
       ]),
       respond({ voc: 'هَلْ تَفْهَم؟', en: 'Do you understand? (to a man)' }, "Answer in a full sentence: you don't understand.", [
         dontUnderstand,
@@ -259,6 +264,7 @@ const understanding: CourseLesson = {
         S("I don't understand.", 'أنا', 'لا', 'أفهم'),
         S("No, I don't understand.", 'لا', 'لا', 'أفهم'),
         S("Excuse me, I don't understand.", 'عفوا', 'أنا', 'لا', 'أفهم'),
+        S("No, I don't understand.", 'لا', 'أنا', 'لا', 'أفهم'),
       ]),
     ],
     together: [
@@ -312,7 +318,7 @@ const whereFrom: CourseLesson = {
       dictate(fromEgypt),
       dictate(whereFromM),
       dictate(fromAlex),
-      respond(whereFromM, 'Answer that you are from America.', [fromAmerica, S('From America.', 'من أمريكا')]),
+      respond(whereFromQ, 'Answer that you are from America.', [fromAmerica, S('From America.', 'من أمريكا')]),
       respond({ voc: 'مِنْ أَيْنَ أَنْتِ يا لَيْلى؟', en: 'Where are you from, Layla?' }, 'Answer as Layla: you are from Alexandria.', [
         fromAlex,
         joinArticle(S('From Alexandria.', 'من', 'الإسكندرية')),
@@ -335,6 +341,9 @@ const whereFrom: CourseLesson = {
         S('I speak Arabic a little.', 'أنا', 'أتكلم', 'العربية', 'قليلا'),
         S('I speak a little.', 'أتكلم', 'قليلا'),
         S('Yes, I speak a little.', 'نعم', 'أتكلم', 'قليلا'),
+        S('I speak a little.', 'أنا', 'أتكلم', 'قليلا'),
+        S('Yes, I speak a little.', 'نعم', 'أنا', 'أتكلم', 'قليلا'),
+        S('Yes, I speak Arabic a little.', 'نعم', 'أنا', 'أتكلم', 'العربية', 'قليلا'),
       ]),
       recall(nameAdam),
       dictate(fromCairo),
@@ -382,7 +391,7 @@ const whatsThis: CourseLesson = {
     together: [
       dictate(whatThisBook),
       toArabic('Excuse me, what is this?', ['عفوا', 'ما', 'هذا'], ['هل', 'شكرا']),
-      respond(whereFromM, 'Answer that you are from America.', [fromAmerica, S('From America.', 'من أمريكا')]),
+      respond(whereFromQ, 'Answer that you are from America.', [fromAmerica, S('From America.', 'من أمريكا')]),
       recall(yesDoor),
       dictate(yesBook),
       match(['قلم', 'باب', 'مصر', 'عفوا', 'بخير']),

@@ -172,33 +172,11 @@ const MADE_ITEMS: Item[] = MODULES.flatMap((m) =>
   ),
 );
 
-/**
- * Al-Kitaab Parts Two and Three are TO-29B's (alkitaab2a.ts to alkitaab3b.ts). On this branch their
- * Listen and answer items that do not yet meet check 3 are listed here by lesson and text, so this
- * file holds the rest of the course now. TO-29B has fixed them on its branch: empty this list at
- * integration (R-70 note).
- */
-const AWAITING_TO_29B = new Set<string>([
-  'ak2-l5|لم يرد صديقي',
-  'ak2-l8|أنا صائم اليوم',
-  'ak2-l8|أنا ذاهب إلى الجامعة',
-  'ak2-l8|كل عام وأنت بخير',
-  'ak2-l9|هذا ليس خبرا سياسيا',
-  'ak3-l3|حكت الحكاية ونحن في الفراش',
-  'ak3-l4|يستفيد الطلاب من المكتبة',
-  'ak3-l7|عملي أن أصف المواقف',
-  'ak3-l8|أترجم مقالات من الفرنسية إلى العربية',
-  'ak3-l9|شاركت في المبادرة رغبة في التعارف',
-  'ak3-l9|لا فرق بين المواطنين أمام القانون',
-  'ak3-l10|أفصل النفايات في البيت',
-]);
-
 function failures(items: Item[], check: number) {
   return items.flatMap(({ where, module, ex }) =>
     problems(ex)[check - 1].map((p) => ({ where, module, text: ex.kind === 'write' ? ex.text : ex.kind === 'choose' ? ex.ask : '', p })),
   );
 }
-const unexpected = (fs: ReturnType<typeof failures>) => fs.filter((f) => !AWAITING_TO_29B.has(`${f.where.split(' ')[0]}|${f.text}`));
 
 describe('listening audit (TO-29)', () => {
   it('finds every kind of listening item in the course', () => {
@@ -211,23 +189,23 @@ describe('listening audit (TO-29)', () => {
   });
 
   it('1. every dictation, in lessons or made by asMode, plays exactly its text', () => {
-    expect(unexpected(failures([...LESSON_ITEMS, ...MADE_ITEMS], 1))).toEqual([]);
+    expect(failures([...LESSON_ITEMS, ...MADE_ITEMS], 1)).toEqual([]);
   });
 
   it('2. no dictation, in lessons or made by asMode, accepts anything it does not play', () => {
-    expect(unexpected(failures([...LESSON_ITEMS, ...MADE_ITEMS], 2))).toEqual([]);
+    expect(failures([...LESSON_ITEMS, ...MADE_ITEMS], 2)).toEqual([]);
   });
 
   it('3. every Listen and answer item has a Hint and a prompt that says what to answer', () => {
-    expect(unexpected(failures(LESSON_ITEMS, 3))).toEqual([]);
+    expect(failures(LESSON_ITEMS, 3)).toEqual([]);
   });
 
   it('4. every accepted answer of every write item is VOCAB words with a matching vowelled form', () => {
-    expect(unexpected(failures([...LESSON_ITEMS, ...MADE_ITEMS], 4))).toEqual([]);
+    expect(failures([...LESSON_ITEMS, ...MADE_ITEMS], 4)).toEqual([]);
   });
 
   it('5. every heard check plays its right option', () => {
-    expect(unexpected(failures(LESSON_ITEMS, 5))).toEqual([]);
+    expect(failures(LESSON_ITEMS, 5)).toEqual([]);
   });
 
   it('6. every trace, copy and recall item made by asMode accepts only answers that say its English (R-70)', () => {
