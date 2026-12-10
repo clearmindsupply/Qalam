@@ -37,7 +37,6 @@ const movedBoston = S('I moved to Boston.', 'انتقلت', 'إلى', 'بوسط�
 const neighborhoodQuiet = S('The neighborhood is quiet.', 'الحي', 'هادئ');
 const aptSpacious = S('The apartment is spacious.', 'الشقة', 'واسعة');
 const aptExpensive = S('The apartment is expensive.', 'الشقة', 'غالية');
-const aptComfortable = S('The apartment is comfortable.', 'الشقة', 'مريحة');
 const haveCar = S('I have a car.', 'عندي', 'سيارة');
 const husbandEngineer = S('My husband is an engineer.', 'زوجي', 'مهندس');
 // Part One, chapter 13, for the mixed round
@@ -160,11 +159,20 @@ const l1: CourseLesson = {
       dictate(aptExpensive),
       dictate(wantRentBoston),
       dictate(bakeryInNeighborhood),
-      respond({ voc: 'كَيْفَ الشَّقَّة؟', en: 'How is the apartment?' }, 'Answer: it is spacious.', [aptSpacious, aptComfortable]),
-      respond({ voc: 'مَاذا تَتَمَنّى؟', en: 'What do you hope for? (to a man)' }, 'Answer: to find an apartment near the university.', [
-        hopeFindNear,
+      respond({ voc: 'كَيْفَ الشَّقَّة؟', en: 'How is the apartment?' }, 'Answer that the apartment is spacious.', [
+        aptSpacious,
+        S('Spacious.', 'واسعة'),
       ]),
-      respond({ voc: 'هَلْ عِنْدَكَ سَيّارَة؟', en: 'Do you have a car? (to a man)' }, 'Answer: yes, you have a car.', [
+      respond(
+        { voc: 'مَاذا تَتَمَنّى؟', en: 'What do you hope for? (to a man)' },
+        'Answer that you hope to find an apartment near the university.',
+        [
+          hopeFindNear,
+          joinArticle(S('I hope to find an apartment near the university.', 'أنا', 'أتمنى', 'أن', 'أجد', 'شقة', 'قريبة', 'من', 'الجامعة')),
+          joinArticle(S('To find an apartment near the university.', 'أن', 'أجد', 'شقة', 'قريبة', 'من', 'الجامعة')),
+        ],
+      ),
+      respond({ voc: 'هَلْ عِنْدَكَ سَيّارَة؟', en: 'Do you have a car? (to a man)' }, 'Answer yes, in a full sentence: you have a car.', [
         haveCar,
         S('Yes, I have a car.', 'نعم', 'عندي', 'سيارة'),
       ]),
@@ -175,8 +183,12 @@ const l1: CourseLesson = {
       copy(sawApt),
       respond(
         { voc: 'أَيْنَ اسْتَقْرَرْتُما بَعْدَ الزَّواج؟', en: 'Where did you two settle after you married?' },
-        'Answer as Salma: in this neighborhood.',
-        [settledAfterWedding],
+        'Answer as Salma: you and your husband settled in this neighborhood after you married.',
+        [
+          settledAfterWedding,
+          S('We settled in this neighborhood after we married.', 'نحن', 'استقررنا', 'في', 'هذا', 'الحي', 'بعد', 'الزواج'),
+          S('In this neighborhood.', 'في', 'هذا', 'الحي'),
+        ],
       ),
       dictate(neighborhoodQuiet),
       match(['الحي', 'هادئ', 'واسعة', 'غالية', 'الأثاث']),
@@ -330,21 +342,36 @@ const l2: CourseLesson = {
       dictate(speakWhenVisit),
       dictate(bornBeirut),
       dictate(thinksLikeGrandfather),
-      respond({ voc: 'مِنْ أَيْنَ أَبُوك؟', en: 'Where is your father from? (to a man)' }, 'Answer: from Lebanon.', [fromLebanon]),
+      respond({ voc: 'مِنْ أَيْنَ أَبُوك؟', en: 'Where is your father from? (to a man)' }, 'Answer that your father is from Lebanon.', [
+        fromLebanon,
+        S('He is from Lebanon.', 'هو', 'من', 'لبنان'),
+        S('From Lebanon.', 'من', 'لبنان'),
+      ]),
       respond(
         { voc: 'هَلْ تَتَكَلَّمُ العَرَبِيَّةَ في البَيْت؟', en: 'Do you speak Arabic at home? (to a man)' },
-        'Answer: you still speak it with your mother.',
-        [stillSpeakArabic],
+        'Answer yes, in a full sentence: you still speak Arabic with your mother.',
+        [
+          stillSpeakArabic,
+          S('Yes, I still speak Arabic with my mother.', 'نعم', 'ما زلت', 'أتكلم', 'العربية', 'مع', 'أمي'),
+          S('I still speak Arabic with my mother.', 'أنا', 'ما زلت', 'أتكلم', 'العربية', 'مع', 'أمي'),
+          S('Yes, I still speak Arabic with my mother.', 'نعم', 'أنا', 'ما زلت', 'أتكلم', 'العربية', 'مع', 'أمي'),
+        ],
       ),
-      respond({ voc: 'كَمْ عُمْرُك؟', en: 'How old are you? (to a man)' }, 'Answer: twenty.', [ageTwenty]),
+      respond({ voc: 'كَمْ عُمْرُك؟', en: 'How old are you? (to a man)' }, 'Answer that you are twenty years old.', [
+        ageTwenty,
+        S('Twenty years.', 'عشرون', 'سنة'),
+        S('Twenty.', 'عشرون'),
+      ]),
     ],
     together: [
       dictate(fatherNoNight),
       recall(americanArabOrigin),
       toArabic('The landlord is a kind man.', landlordKind.keys, ['زوجي', 'جميل']),
-      respond({ voc: 'أَأَنْتِ عَرَبِيَّةٌ أَمْ أَمْرِيكِيَّة؟', en: 'Are you Arab or American? (to a woman)' }, 'Answer as Salma: both, together.', [
-        arabAmericanTogether,
-      ]),
+      respond(
+        { voc: 'أَأَنْتِ عَرَبِيَّةٌ أَمْ أَمْرِيكِيَّة؟', en: 'Are you Arab or American? (to a woman)' },
+        'Answer as Salma: you are Arab and American together.',
+        [arabAmericanTogether, S('Arab and American together. (a woman speaking)', 'عربية', 'وأمريكية', 'معا')],
+      ),
       dictate(speakAsFather),
       match(['لا', 'لم', 'لن', 'ليس'], 'Match each way of saying not.'),
       recall(aptSpacious),
@@ -360,7 +387,6 @@ const possibleTomorrow = S('Going to the market tomorrow is possible.', 'من ا
 const learnedBargaining = S('I learned to bargain in an old market.', 'تعلمت', 'المساومة', 'في', 'سوق', 'قديمة');
 const hardToPay = S("It's hard for me to pay this price.", 'من الصعب', 'أن', 'أدفع', 'هذا', 'السعر');
 const preferRed = S('I prefer red.', 'أفضل', 'الأحمر');
-const preferBlue = S('I prefer blue.', 'أفضل', 'الأزرق');
 const dontLikeBlue = S("I don't like blue.", 'لا', 'أحب', 'الأزرق');
 const priceShawl = S('How much is this shawl?', 'كم', 'سعر', 'هذا', 'الشال');
 const marketCrowded = S('The market is crowded today.', 'السوق', 'مزدحمة', 'اليوم');
@@ -509,17 +535,36 @@ const l3: CourseLesson = {
       dictate(roadLong),
       dictate(sellerBroughtRug),
       dictate(birthdayTomorrow),
-      respond({ voc: 'مَاذا تُرِيدُ أَنْ تَشْتَرِيَ؟', en: 'What do you want to buy? (to a man)' }, 'Answer: a gift for your mother.', [
-        buyGiftMother,
+      respond(
+        { voc: 'مَاذا تُرِيدُ أَنْ تَشْتَرِيَ؟', en: 'What do you want to buy? (to a man)' },
+        'Answer that you want to buy a gift for your mother.',
+        [
+          buyGiftMother,
+          S('I want to buy a gift for my mother.', 'أنا', 'أريد', 'أن', 'أشتري', 'هدية', 'لأمي'),
+          S('A gift for my mother.', 'هدية', 'لأمي'),
+        ],
+      ),
+      respond({ voc: 'أَيَّ لَوْنٍ تُفَضِّل؟', en: 'Which color do you prefer? (to a man)' }, 'Answer that you prefer red.', [
+        preferRed,
+        S('I prefer red.', 'أنا', 'أفضل', 'الأحمر'),
+        S('Red.', 'الأحمر'),
       ]),
-      respond({ voc: 'أَيَّ لَوْنٍ تُفَضِّل؟', en: 'Which color do you prefer? (to a man)' }, 'Answer: red.', [preferRed, preferBlue]),
-      respond({ voc: 'مَتى وَصَلْتَ إِلى السُّوق؟', en: 'When did you get to the market? (to a man)' }, 'Answer: late, today.', [arrivedLate]),
+      respond(
+        { voc: 'مَتى وَصَلْتَ إِلى السُّوق؟', en: 'When did you get to the market? (to a man)' },
+        'Answer as a man, in a full sentence: you arrived at the market late today.',
+        [arrivedLate, S('I arrived at the market late today.', 'أنا', 'وصلت', 'إلى', 'السوق', 'متأخرا', 'اليوم')],
+      ),
     ],
     together: [
       dictate(possibleTomorrow),
       recall(learnedBargaining),
       toArabic('I still speak Arabic with my mother.', stillSpeakArabic.keys, ['لن', 'الإنجليزية']),
-      respond({ voc: 'كَيْفَ كانَ الطَّرِيق؟', en: 'How was the road?' }, 'Answer: it was long.', [roadWasLong, roadLong]),
+      respond({ voc: 'كَيْفَ كانَ الطَّرِيق؟', en: 'How was the road?' }, 'Answer in a full sentence: the road was long.', [
+        roadWasLong,
+        roadLong,
+        S('The road was long.', 'الطريق', 'كان', 'طويلا'),
+        S('It was long.', 'كان', 'طويلا'),
+      ]),
       dictate(hardToPay),
       match(['أشتري', 'أدفع', 'وصلت', 'تعلمت']),
       recall(shawlColor),
@@ -666,22 +711,37 @@ const l4: CourseLesson = {
       dictate(twoMonthsOnly),
       dictate(whatWearWedding),
       dictate(brideFatherKind),
-      respond({ voc: 'مَتى العُرْس؟', en: 'When is the wedding?' }, 'Answer: in June.', [weddingInJune]),
-      respond({ voc: 'كُلُّ عامٍ وَأَنْتَ بِخَيْر!', en: 'Happy holidays! (to a man)' }, 'Answer: wish him the same.', [
+      respond({ voc: 'مَتى العُرْس؟', en: 'When is the wedding?' }, 'Answer that the wedding is in June.', [
+        weddingInJune,
+        S('In June.', 'في', 'شهر', 'يونيو'),
+      ]),
+      respond({ voc: 'كُلُّ عامٍ وَأَنْتَ بِخَيْر!', en: 'Happy holidays! (to a man)' }, 'Answer the wish: wish him the same back.', [
         S('Same to you! (to a man)', 'وأنت', 'بخير'),
       ]),
       respond(
         { voc: 'مَاذا تَضَعُونَ في الظُّرُوف؟', en: 'What are you putting in the envelopes? (to a group)' },
-        'Answer: the invitation cards.',
-        [putCardsEnvelopes],
+        'Answer for the group: we are putting the invitation cards in the envelopes.',
+        [
+          putCardsEnvelopes,
+          S('We put the invitation cards in the envelopes.', 'نحن', 'نضع', 'بطاقات', 'الدعوة', 'في', 'الظروف'),
+          S('The invitation cards.', 'بطاقات', 'الدعوة'),
+        ],
       ),
-      respond({ voc: 'هَلْ تَحْتاجُ إِلى مُساعَدَة؟', en: 'Do you need help? (to a man)' }, 'Answer: yes, you need help.', [needHelp]),
+      respond({ voc: 'هَلْ تَحْتاجُ إِلى مُساعَدَة؟', en: 'Do you need help? (to a man)' }, 'Answer yes, in a full sentence: you need help.', [
+        needHelp,
+        S('I need help.', 'أحتاج', 'إلى', 'مساعدة'),
+        S('Yes, I need help.', 'نعم', 'أنا', 'أحتاج', 'إلى', 'مساعدة'),
+        S('I need help.', 'أنا', 'أحتاج', 'إلى', 'مساعدة'),
+      ]),
     ],
     together: [
       dictate(invitedRelatives),
       recall(happyHolidays),
       toArabic('I want to buy a gift for my mother.', buyGiftMother.keys, ['أدفع', 'سجادة']),
-      respond({ voc: 'أَيْنَ الحَفْلَة؟', en: 'Where is the party?' }, 'Answer: in a big hall.', [partyInBigHall]),
+      respond({ voc: 'أَيْنَ الحَفْلَة؟', en: 'Where is the party?' }, 'Answer that the party is in a big hall.', [
+        partyInBigHall,
+        S('In a big hall.', 'في', 'قاعة', 'كبيرة'),
+      ]),
       dictate(manyPreparations),
       match(['نضع', 'نرسل', 'ألبس', 'دعونا']),
       recall(preferRed),
@@ -825,21 +885,37 @@ const l5: CourseLesson = {
       dictate(friendsComing),
       respond(
         { voc: 'ما رَأْيُكَ في الرَّسائِلِ القَصِيرَة؟', en: 'What do you think of short messages? (to a man)' },
-        'Answer: in your opinion, talking is better.',
-        [talkBetter],
+        'Answer that, in your opinion, talking is better than messages.',
+        [talkBetter, joinArticle(S('Talking is better than messages.', 'الكلام', 'أحسن', 'من', 'الرسائل'))],
       ),
-      respond({ voc: 'هَلْ رَدَّ صَدِيقُك؟', en: 'Did your friend reply? (to a man)' }, 'Answer: he did not.', [didntReply]),
-      respond({ voc: 'كَيْفَ شَكْلُ أُخْتِه؟', en: 'What does his sister look like?' }, 'Answer: she is tall.', [sheTall, girlTall]),
-      respond({ voc: 'هَلْ تَكَلَّمْتُما؟', en: 'Did you two talk?' }, 'Answer: yes, you laughed a lot.', [
+      respond({ voc: 'هَلْ رَدَّ صَدِيقُك؟', en: 'Did your friend reply? (to a man)' }, 'Answer no: your friend did not reply.', [
+        didntReply,
+        S("No, my friend didn't reply.", 'لا', 'لم', 'يرد', 'صديقي'),
+        S("My friend didn't reply.", 'صديقي', 'لم', 'يرد'),
+        S("No, my friend didn't reply.", 'لا', 'صديقي', 'لم', 'يرد'),
+        S("He didn't reply.", 'لم', 'يرد'),
+        S("No, he didn't reply.", 'لا', 'لم', 'يرد'),
+      ]),
+      respond({ voc: 'كَيْفَ شَكْلُ أُخْتِه؟', en: 'What does his sister look like?' }, 'Answer that she is tall.', [
+        sheTall,
+        girlTall,
+        S('Tall.', 'طويلة'),
+      ]),
+      respond({ voc: 'هَلْ تَكَلَّمْتُما؟', en: 'Did you two talk?' }, 'Answer yes for the two of you, in a full sentence: we laughed a lot.', [
         laughedLot,
         S('Yes, we laughed a lot.', 'نعم', 'ضحكنا', 'كثيرا'),
+        S('We laughed a lot.', 'نحن', 'ضحكنا', 'كثيرا'),
+        S('Yes, we laughed a lot.', 'نعم', 'نحن', 'ضحكنا', 'كثيرا'),
       ]),
     ],
     together: [
       dictate(sureNotEnough),
       recall(shouldCall),
       toArabic('My brother is getting married in June.', brotherMarryJune.keys, ['أدعوك', 'مايو']),
-      respond({ voc: 'لِمَاذا هُوَ غاضِب؟', en: 'Why is he angry?' }, 'Answer: it is a simple misunderstanding.', [misunderstanding]),
+      respond({ voc: 'لِمَاذا هُوَ غاضِب؟', en: 'Why is he angry?' }, 'Answer that it is a simple misunderstanding.', [
+        misunderstanding,
+        S('A simple misunderstanding.', 'سوء تفاهم', 'بسيط'),
+      ]),
       dictate(wroteLongMessage),
       match(['يجب', 'ربما', 'أمس', 'كثيرا']),
       recall(maybeAngry),
