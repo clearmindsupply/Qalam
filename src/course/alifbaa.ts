@@ -334,7 +334,7 @@ const u8: CourseLesson = {
       dictateLetter('ه'),
       dictate(W('سؤال')),
       dictate(S("I'm fine.", 'أنا', 'بخير')),
-      respond(S('How are you? (to a man)', 'كيف حالك'), 'Answer: you are tired.', [
+      respond(S('How are you? (to a man)', 'كيف حالك'), 'Answer as a man: you are tired.', [
         S("I'm tired. (a man speaking)", 'أنا', 'تعبان'),
         S('Tired.', 'تعبان'),
       ]),
@@ -384,9 +384,11 @@ const u9: CourseLesson = {
       dictate(S('the moon', 'القمر')),
       dictate(S('He is tall.', 'هو', 'طويل')),
       dictate(S('The girl is beautiful.', 'البنت', 'جميلة')),
-      respond({ voc: 'هَلِ البَيْتُ كَبِير؟', en: 'Is the house big?' }, 'Answer: yes, the house is big.', [
+      respond({ voc: 'هَلِ البَيْتُ كَبِير؟', en: 'Is the house big?' }, 'Answer yes, in a full sentence: the house is big.', [
         S('Yes, the house is big.', 'نعم', 'البيت', 'كبير'),
         S('The house is big.', 'البيت', 'كبير'),
+        S("Yes, it's big.", 'نعم', 'هو', 'كبير'),
+        S("It's big.", 'هو', 'كبير'),
       ]),
     ],
     together: [
@@ -433,7 +435,7 @@ const u10: CourseLesson = {
       dictate(W('إلى')),
       dictate(S('The book is on the table.', 'الكتاب', 'على', 'الطاولة')),
       dictate(S('Thanks very much.', 'شكرا', 'جدا')),
-      respond({ voc: 'هَلْ هٰذا كِتابٌ جَدِيد؟', en: 'Is this a new book?' }, 'Answer: yes, this is a new book.', [
+      respond({ voc: 'هَلْ هٰذا كِتابٌ جَدِيد؟', en: 'Is this a new book?' }, 'Answer yes, in a full sentence: this is a new book.', [
         S('Yes, this is a new book.', 'نعم', 'هذا', 'كتاب', 'جديد'),
         S('This is a new book.', 'هذا', 'كتاب', 'جديد'),
       ]),

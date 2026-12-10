@@ -86,8 +86,12 @@ export function dictate(s: Sentence): WriteExercise {
   };
 }
 
-/** Hear a question or remark, write your answer. The first answer is the model; the others also count. */
-export function respond(heard: Heard, prompt: string, answers: Sentence[]): WriteExercise {
+/**
+ * Hear a question or remark, write your answer. The first answer is the model; the others also
+ * count. The prompt says in English what to answer and as whom; the Hint button shows the model's
+ * English, or `opts.hint` where that reads better.
+ */
+export function respond(heard: Heard, prompt: string, answers: Sentence[], opts?: { hint?: string }): WriteExercise {
   const h = heardOf(heard);
   const [model, ...others] = answers;
   return {
@@ -95,8 +99,9 @@ export function respond(heard: Heard, prompt: string, answers: Sentence[]): Writ
     mode: 'recall',
     title: 'Listen and answer',
     text: textOf(model),
-    answers: others.map((a) => ({ text: textOf(a), say: vocOf(a), keys: a.keys })),
+    answers: others.map((a) => ({ text: textOf(a), say: vocOf(a), keys: a.keys, en: a.en })),
     prompt,
+    hint: opts?.hint ?? model.en,
     audio: h.voc,
     say: vocOf(model),
     en: model.en,

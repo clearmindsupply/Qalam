@@ -117,6 +117,8 @@ function exercisesIn(scope: DrillScope, progress?: Progress): Exercise[] {
  */
 export function writablesOf(lessons: CourseLesson[]): WriteExercise[] {
   const seen = new Map<string, WriteExercise>();
+  /** For each word, the words whose New words recall accepts it, so it accepts them back (R-50) */
+  const back = new Map<string, NonNullable<WriteExercise['answers']>>();
   for (const l of lessons)
     for (const [part, exercises] of Object.entries(l.parts))
       for (const ex of exercises) {
@@ -125,7 +127,24 @@ export function writablesOf(lessons: CourseLesson[]): WriteExercise[] {
         if (!kept) seen.set(ex.text, ex);
         else if (isWordsPartId(part) && ex.mode === 'recall' && ex.answers?.length && !kept.answers?.length)
           seen.set(ex.text, { ...kept, answers: ex.answers });
+        if (isWordsPartId(part) && ex.mode === 'recall')
+          for (const a of ex.answers ?? [])
+            back.set(a.text, [...(back.get(a.text) ?? []), { text: ex.text, say: ex.say, keys: ex.keys, en: ex.en }]);
       }
+  // A word taught where the letters limit (R-30) hid its other form, such as خبز in Alif Baa unit 4,
+  // accepts the form a later lesson teaches (الخبز) once both are in scope (R-50).
+  for (const [text, others] of back) {
+    const ex = seen.get(text);
+    if (!ex) continue;
+    const has = new Set([ex.text, ...(ex.answers ?? []).map((a) => a.text)]);
+    const add: typeof others = [];
+    for (const o of others)
+      if (!has.has(o.text)) {
+        has.add(o.text);
+        add.push(o);
+      }
+    if (add.length) seen.set(text, { ...ex, answers: [...(ex.answers ?? []), ...add] });
+  }
   return [...seen.values()];
 }
 
@@ -133,16 +152,25 @@ const writables = (scope: DrillScope, progress?: Progress) => writablesOf(scopeL
 
 const isLetter = (text: string) => [...text].length === 1;
 
-/** A writing item of the course, asked in another mode: traced, copied, written from memory, or from dictation. */
+/**
+ * A writing item of the course, asked in another mode: traced, copied, written from memory, or from
+ * dictation. The new item never carries a Hint: its prompt states the text, or it plays it.
+ */
 export function asMode(ex: WriteExercise, id: 'trace' | 'copy' | 'recall' | 'dictation'): WriteExercise {
-  // Other right answers stay with the item: a recall cue in English can name more than one word (R-44 F3).
+  // Other right answers stay with the item when they say its English: a recall cue in English can name
+  // more than one word (R-44 F3), and أنا أسكن في واشنطن says "I live in Washington." too. A short or
+  // yes-or-no answer to a Listen and answer question (في واشنطن) says something else, so it stays
+  // behind (R-70), as does any answer that does not say what it means. Dictation accepts only the
+  // sentence it plays (A3.4 AF-7).
+  const kept = id === 'dictation' ? [] : (ex.answers ?? []).filter((a) => a.en !== undefined && a.en === ex.en);
+  const answers = kept.length ? kept : undefined;
   const base = {
     kind: 'write' as const,
     text: ex.text,
     say: ex.say,
     en: ex.en,
     ...(ex.keys ? { keys: ex.keys } : {}),
-    ...(ex.answers?.length ? { answers: ex.answers } : {}),
+    ...(answers ? { answers } : {}),
   };
   const what = isLetter(ex.text) ? ex.en : `“${ex.en}”`;
   // No second full stop after a meaning that already ends in one.

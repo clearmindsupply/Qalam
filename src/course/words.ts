@@ -433,7 +433,7 @@ export function recallOf(key: string, taught: Set<string> | null = null): WriteE
     keys: [key],
   };
   const others = sameMeaning(key, taught);
-  if (others.length) ex.answers = others.map((k) => ({ text: written(k), say: entry(k).voc, keys: [k] }));
+  if (others.length) ex.answers = others.map((k) => ({ text: written(k), say: entry(k).voc, keys: [k], en: entry(k).en }));
   return ex;
 }
 
