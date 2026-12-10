@@ -166,20 +166,34 @@ const l1: CourseLesson = {
       dictate(wonNobel),
       dictate(criticsSay),
       dictate(twentyStories),
-      respond({ voc: 'مَنْ ضَيْفَةُ الحَلْقَة؟', en: "Who is the episode's guest?" }, 'Answer: a young novelist.', [guestNovelist]),
-      respond({ voc: 'هَلْ قَرَأْتَ هٰذِهِ الرِّوايَة؟', en: 'Have you read this novel? (to a man)' }, 'Answer: you have read it twice.', [readTwice]),
+      respond({ voc: 'مَنْ ضَيْفَةُ الحَلْقَة؟', en: "Who is the episode's guest?" }, 'Answer that the guest is a young novelist.', [
+        guestNovelist,
+        S('She is a young novelist.', 'هي', 'روائية', 'شابة'),
+        S('A young novelist.', 'روائية', 'شابة'),
+      ]),
+      respond(
+        { voc: 'هَلْ قَرَأْتَ هٰذِهِ الرِّوايَة؟', en: 'Have you read this novel? (to a man)' },
+        'Answer yes, in a full sentence: you have read it twice.',
+        [readTwice, S('Yes, I have read this novel twice.', 'نعم', 'قد', 'قرأت', 'هذه', 'الرواية', 'مرتين')],
+      ),
       respond(
         { voc: 'مَاذا سَتَكْتُبِينَ لِي؟', en: 'What will you write for me? (to a woman)' },
-        'Answer as Rana: a short summary of each novel.',
-        [willWriteSummary],
+        'Answer as Rana: you will write a short summary of each novel.',
+        [
+          willWriteSummary,
+          S("I'll write a short summary of each novel.", 'أنا', 'سأكتب', 'ملخصا', 'قصيرا', 'لكل', 'رواية'),
+          S('A short summary of each novel.', 'ملخصا', 'قصيرا', 'لكل', 'رواية'),
+        ],
       ),
     ],
     together: [
       dictate(mahfouzKnown),
       recall(poetNovelist),
-      respond({ voc: 'ما رَأْيُكَ في أُسْلُوبِها؟', en: 'What do you think of her style? (to a man)' }, 'Answer: the novel has an easy style.', [
-        easyStyle,
-      ]),
+      respond(
+        { voc: 'ما رَأْيُكَ في أُسْلُوبِها؟', en: 'What do you think of her style? (to a man)' },
+        'Answer that the novel has an easy style.',
+        [easyStyle, S('Easy in style.', 'سهلة', 'الأسلوب')],
+      ),
       toArabic('I have a lot of questions.', manyQuestions.keys, ['سؤال', 'قليلا']),
       match(['ملخص', 'حلقة', 'ضيف', 'النقاد']),
       dictate(summaryEachChapter),
@@ -341,24 +355,34 @@ const l2: CourseLesson = {
       dictate(listenersDecide),
       dictate(moreWomenStudents),
       dictate(calledRetiredJudge),
-      respond({ voc: 'ما عَمَلُ أَبِيك؟', en: "What is your father's job? (to a man)" }, 'Answer: he is a lawyer.', [fatherLawyer]),
+      respond({ voc: 'ما عَمَلُ أَبِيك؟', en: "What is your father's job? (to a man)" }, 'Answer that your father is a lawyer.', [
+        fatherLawyer,
+        S('He is a lawyer.', 'هو', 'محام'),
+        S('A lawyer.', 'محام'),
+      ]),
       respond(
         { voc: 'هَلِ النِّسْبَةُ واحِدَةٌ في كُلِّ الدُّوَل؟', en: 'Is the share the same in every country?' },
-        'Answer: it differs from country to country.',
-        [shareDiffers],
+        'Answer no: the share differs from country to country.',
+        [
+          shareDiffers,
+          S('No, the share differs from country to country.', 'لا', 'النسبة', 'تختلف', 'من', 'بلد', 'إلى', 'بلد'),
+          S('The share differs from country to country.', 'تختلف', 'النسبة', 'من', 'بلد', 'إلى', 'بلد'),
+          S('It differs from country to country.', 'تختلف', 'من', 'بلد', 'إلى', 'بلد'),
+        ],
       ),
       respond(
         { voc: 'مَاذا يَقُولُ المُحامِي عَنِ القَوانِين؟', en: 'What does the lawyer say about the laws?' },
         "Answer with the lawyer's view: some laws should change.",
-        [someLawsChange],
+        [someLawsChange, S('Some laws should change.', 'يجب', 'أن', 'تتغير', 'بعض', 'القوانين')],
       ),
     ],
     together: [
       dictate(hearBothViews),
       recall(othersSeeUnfair),
       copy(askedListeners),
-      respond({ voc: 'مَنْ يُقَرِّرُ في النِّهايَة؟', en: 'Who decides in the end?' }, 'Answer: the listeners decide for themselves.', [
+      respond({ voc: 'مَنْ يُقَرِّرُ في النِّهايَة؟', en: 'Who decides in the end?' }, 'Answer that the listeners decide for themselves.', [
         listenersDecide,
+        S('The listeners.', 'المستمعون'),
       ]),
       toArabic('Her novel has won a big prize.', wonPrize.keys, ['فاز', 'صغيرة']),
       match(['المحامي', 'القاضي', 'الماضي', 'محام']),
@@ -519,15 +543,28 @@ const l3: CourseLesson = {
       dictate(keptWalking),
       dictate(reachedPalace),
       dictate(storytellerCafes),
-      respond({ voc: 'مَاذا حَدَثَ لِلْبِنْت؟', en: 'What happened to the girl?' }, 'Answer: she became the hero of the village.', [
+      respond({ voc: 'مَاذا حَدَثَ لِلْبِنْت؟', en: 'What happened to the girl?' }, 'Answer that she became the hero of the village.', [
         girlBecameHero,
+        S('The girl became the hero of the village.', 'البنت', 'صارت', 'بطلة', 'القرية'),
+        S('She became the hero of the village.', 'صارت', 'بطلة', 'القرية'),
       ]),
-      respond({ voc: 'هَلْ ما زالَ الحَكَواتِيُّ مَوْجُودًا؟', en: 'Is the storyteller still around?' }, 'Answer: he is still around.', [
-        storytellerStill,
-      ]),
-      respond({ voc: 'ما الحِكْمَةُ مِنَ الحِكايَة؟', en: "What is the tale's moral?" }, 'Answer: the mind is stronger than force.', [
-        mindStronger,
-      ]),
+      respond(
+        { voc: 'هَلْ ما زالَ الحَكَواتِيُّ مَوْجُودًا؟', en: 'Is the storyteller still around?' },
+        'Answer yes: the storyteller is still around.',
+        [
+          storytellerStill,
+          S('Yes, the storyteller is still around.', 'نعم', 'ما زال', 'الحكواتي', 'موجودا'),
+          S('The storyteller is still around.', 'الحكواتي', 'ما زال', 'موجودا'),
+          S('Yes, the storyteller is still around.', 'نعم', 'الحكواتي', 'ما زال', 'موجودا'),
+          S('He is still around.', 'ما زال', 'موجودا'),
+          S('Yes, he is still around.', 'نعم', 'ما زال', 'موجودا'),
+        ],
+      ),
+      respond(
+        { voc: 'ما الحِكْمَةُ مِنَ الحِكايَة؟', en: "What is the tale's moral?" },
+        'Answer in a full sentence: the mind is stronger than force.',
+        [mindStronger],
+      ),
     ],
     together: [
       dictate(grandmaProverbs),
@@ -535,7 +572,7 @@ const l3: CourseLesson = {
       copy(listenersWrite),
       respond(
         { voc: 'مَتى كانَتْ جَدَّتُكِ تَحْكِي لَكُم؟', en: 'When did your grandmother tell you stories? (to a woman)' },
-        'Answer: she told the tale while you were in bed.',
+        'Answer as Rana, in a full sentence: she told the tale while we were in bed.',
         [whileInBed],
       ),
       toArabic("A judge's role is to apply the law.", judgesRole.keys, ['المحامي', 'تتغير']),
@@ -697,17 +734,44 @@ const l4: CourseLesson = {
       dictate(ninthCentury),
       dictate(stillRole),
       dictate(touristsVisit),
-      respond({ voc: 'مَاذا يُمَوِّلُ الوَقْف؟', en: 'What does the endowment fund?' }, 'Answer: schools and hospitals.', [fundsSchools]),
-      respond({ voc: 'مَنْ أَسَّسَ الجامِعَة؟', en: 'Who founded the university?' }, 'Answer: a woman founded it.', [womanFounded]),
-      respond({ voc: 'هَلْ يَسْتَفِيدُ الطُّلّابُ مِنَ المَكْتَبَة؟', en: 'Do the students benefit from the library?' }, 'Answer: yes, they do.', [
-        studentsBenefit,
+      respond({ voc: 'مَاذا يُمَوِّلُ الوَقْف؟', en: 'What does the endowment fund?' }, 'Answer that the endowment funds schools and hospitals.', [
+        fundsSchools,
+        S('The endowment funds schools and hospitals.', 'يمول', 'الوقف', 'المدارس', 'والمستشفيات'),
+        S('It funds schools and hospitals.', 'يمول', 'المدارس', 'والمستشفيات'),
+        S('Schools and hospitals.', 'المدارس', 'والمستشفيات'),
       ]),
+      respond({ voc: 'مَنْ أَسَّسَ الجامِعَة؟', en: 'Who founded the university?' }, 'Answer that a woman founded it.', [
+        womanFounded,
+        S('A woman founded it.', 'أسستها', 'امرأة'),
+        S('A woman.', 'امرأة'),
+      ]),
+      respond(
+        { voc: 'هَلْ يَسْتَفِيدُ الطُّلّابُ مِنَ المَكْتَبَة؟', en: 'Do the students benefit from the library?' },
+        'Answer yes: the students benefit from the library.',
+        [
+          studentsBenefit,
+          joinArticle(S('Yes, the students benefit from the library.', 'نعم', 'يستفيد', 'الطلاب', 'من', 'المكتبة')),
+          joinArticle(S('The students benefit from the library.', 'الطلاب', 'يستفيدون', 'من', 'المكتبة')),
+          joinArticle(S('Yes, the students benefit from the library.', 'نعم', 'الطلاب', 'يستفيدون', 'من', 'المكتبة')),
+          joinArticle(S('They benefit from the library.', 'يستفيدون', 'من', 'المكتبة')),
+          joinArticle(S('Yes, they benefit from the library.', 'نعم', 'يستفيدون', 'من', 'المكتبة')),
+        ],
+      ),
     ],
     together: [
       dictate(wantEpisode),
       recall(studentsBenefit),
       copy(saidMuseumOld),
-      respond({ voc: 'هَلْ كُنْتَ تَعْرِفُ هٰذا؟', en: 'Did you know this? (to a man)' }, "Answer: you didn't know all this.", [didntKnow]),
+      respond(
+        { voc: 'هَلْ كُنْتَ تَعْرِفُ هٰذا؟', en: 'Did you know this? (to a man)' },
+        "Answer no, in a full sentence: you didn't know all this.",
+        [
+          didntKnow,
+          S("No, I didn't know all this.", 'لا', 'لم', 'أكن', 'أعرف', 'كل', 'هذا'),
+          S("I didn't know all this.", 'أنا', 'لم', 'أكن', 'أعرف', 'كل', 'هذا'),
+          S("No, I didn't know all this.", 'لا', 'أنا', 'لم', 'أكن', 'أعرف', 'كل', 'هذا'),
+        ],
+      ),
       toArabic('The girl became the hero of the village.', girlBecameHero, ['أصبحت', 'قرية']),
       match(['زرت', 'يزور', 'قلت', 'أكن']),
       recall(storytellerStill),
@@ -857,24 +921,45 @@ const l5: CourseLesson = {
       dictate(keepInTouch),
       dictate(playedFootball),
       dictate(othersStay),
-      respond({ voc: 'مَاذا يُقْلِقُ الشَّباب؟', en: 'What worries young people?' }, 'Answer: unemployment worries them.', [unemploymentWorries]),
-      respond({ voc: 'ما هُمُومُ الشَّبابِ اليَوْم؟', en: "What are young people's worries today?" }, 'Answer: they have many worries.', [
-        manyWorries,
+      respond({ voc: 'مَاذا يُقْلِقُ الشَّباب؟', en: 'What worries young people?' }, 'Answer that unemployment worries young people.', [
+        unemploymentWorries,
+        S('Unemployment worries young people.', 'البطالة', 'تقلق', 'الشباب'),
+        S('Unemployment.', 'البطالة'),
       ]),
-      respond({ voc: 'هَلْ وَجَدْتَ عَمَلًا؟', en: 'Have you found a job? (to a man)' }, 'Answer: not yet.', [notFoundYet]),
+      respond(
+        { voc: 'هَلْ لِلشَّبابِ اليَوْمَ هُمُوم؟', en: 'Do young people have worries today?' },
+        'Answer yes, in a full sentence: young people have many worries.',
+        [manyWorries, S('Yes, young people have many worries.', 'نعم', 'للشباب', 'هموم', 'كثيرة')],
+      ),
+      respond(
+        { voc: 'هَلْ وَجَدْتَ عَمَلًا؟', en: 'Have you found a job? (to a man)' },
+        "Answer no, in a full sentence: you haven't found a job yet.",
+        [
+          notFoundYet,
+          S("No, I haven't found a job yet.", 'لا', 'لم', 'أجد', 'عملا', 'حتى الآن'),
+          S("I haven't found a job yet.", 'أنا', 'لم', 'أجد', 'عملا', 'حتى الآن'),
+          S("No, I haven't found a job yet.", 'لا', 'أنا', 'لم', 'أجد', 'عملا', 'حتى الآن'),
+        ],
+      ),
       respond(
         { voc: 'مَاذا تَفْعَلُ في وَقْتِ الفَراغ؟', en: 'What do you do in your free time? (to a man)' },
-        'Answer: you volunteer with your friends at a charity.',
-        [volunteer],
+        'Answer in a full sentence: you volunteer with your friends at a charity.',
+        [volunteer, S('I volunteer with my friends at a charity.', 'أنا', 'أتطوع', 'مع', 'أصدقائي', 'في', 'جمعية خيرية')],
       ),
     ],
     together: [
       dictate(takePart),
       recall(busyStudyWork),
       copy(thinkFuture),
-      respond({ voc: 'مَاذا يَنْتَظِرُ الشَّباب؟', en: 'What are young people waiting for?' }, 'Answer as one of them: a better future.', [
-        betterFuture,
-      ]),
+      respond(
+        { voc: 'مَاذا يَنْتَظِرُ الشَّباب؟', en: 'What are young people waiting for?' },
+        'Answer as one of the young people: we are waiting for a better future.',
+        [
+          betterFuture,
+          S("We're waiting for a better future.", 'نحن', 'ننتظر', 'مستقبلا', 'أحسن'),
+          S('A better future.', 'مستقبلا', 'أحسن'),
+        ],
+      ),
       toArabic('The students benefit from the library.', studentsBenefit, ['يستفيدون', 'المكتبات']),
       match(['لم', 'لن', 'أن', 'لا'], 'Match each word to its meaning.'),
       recall(housingProblem),
