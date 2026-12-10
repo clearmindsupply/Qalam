@@ -606,7 +606,7 @@ const l8: CourseLesson = {
       ]),
       respond(
         { voc: 'مَاذا تَفْعَلِينَ في عَمَلِكِ؟', en: 'What do you do in your job? (to a woman)' },
-        'Answer in a full sentence: you translate articles from French into Arabic.',
+        'Answer as Lina, in a full sentence: you translate articles from French into Arabic.',
         [
           translateArticles,
           joinArticle(S('I translate articles from French into Arabic.', 'أنا', 'أترجم', 'مقالات', 'من', 'الفرنسية', 'إلى', 'العربية')),
