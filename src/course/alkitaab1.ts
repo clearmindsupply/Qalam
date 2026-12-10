@@ -992,6 +992,7 @@ const ch6: CourseLesson = {
         S('Reading.', 'القراءة'),
         S('I like reading in my free time.', 'أحب', 'القراءة', 'في', 'وقت الفراغ'),
         S('In my free time I like reading.', 'في', 'وقت الفراغ', 'أحب', 'القراءة'),
+        S('In my free time I like reading.', 'أنا', 'في', 'وقت الفراغ', 'أحب', 'القراءة'),
         S('I like reading in my free time.', 'أنا', 'أحب', 'القراءة', 'في', 'وقت الفراغ'),
       ]),
       respond(
@@ -1002,6 +1003,7 @@ const ch6: CourseLesson = {
       respond({ voc: 'لِماذا تَدْرُسُ العَرَبِيَّة؟', en: 'Why do you study Arabic? (to a man)' }, 'Answer that it is because you like travel.', [
         becauseTravel,
         S('I study Arabic because I like travel.', 'أدرس', 'العربية', 'لأني', 'أحب', 'السفر'),
+        S('I study Arabic because I like travel.', 'أنا', 'أدرس', 'العربية', 'لأني', 'أحب', 'السفر'),
       ]),
     ],
     together: [
@@ -1653,6 +1655,7 @@ const ch11: CourseLesson = {
         feelHappy,
         S('I feel happy sometimes.', 'أنا', 'أشعر', 'بالسعادة', 'أحيانا'),
         S('I feel happy sometimes.', 'أحيانا', 'أشعر', 'بالسعادة'),
+        S('I feel happy sometimes.', 'أنا', 'أحيانا', 'أشعر', 'بالسعادة'),
         S('I feel happy.', 'أشعر', 'بالسعادة'),
         S('I feel happy.', 'أنا', 'أشعر', 'بالسعادة'),
       ]),
@@ -1760,6 +1763,7 @@ const ch12: CourseLesson = {
           S('I will travel to Egypt.', 'سوف', 'أسافر', 'إلى', 'مصر'),
           S('I will travel to Egypt next year.', 'سأسافر', 'إلى', 'مصر', 'السنة القادمة'),
           S('Next year I will travel to Egypt.', 'السنة القادمة', 'سأسافر', 'إلى', 'مصر'),
+          S('Next year I will travel to Egypt.', 'أنا', 'السنة القادمة', 'سأسافر', 'إلى', 'مصر'),
           S('I will travel to Egypt.', 'أنا', 'سوف', 'أسافر', 'إلى', 'مصر'),
           S('I will travel to Egypt next year.', 'أنا', 'سأسافر', 'إلى', 'مصر', 'السنة القادمة'),
         ],

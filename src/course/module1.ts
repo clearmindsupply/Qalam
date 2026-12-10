@@ -76,13 +76,8 @@ const FINE: Sentence[] = [
 ];
 /** The answers to "How are you?" with this one as the model. */
 const fineWith = (model: Sentence) => [model, ...FINE.filter((s) => s !== model)];
-/** The same answers after a greeting, for a question that greets first. */
-const greetFine = (greeting: string, en: string): Sentence[] => [
-  S(`${en} Fine, thank God.`, greeting, 'بخير', 'الحمد لله'),
-  S(`${en} Fine, thanks.`, greeting, 'بخير', 'شكرا'),
-  S(`${en} I'm fine.`, greeting, 'أنا', 'بخير'),
-  S(`${en} Fine.`, greeting, 'بخير'),
-];
+/** Every one of those answers after a greeting, for a question that greets first. */
+const greetFine = (greeting: string, en: string): Sentence[] => FINE.map((s) => S(`${en} ${s.en}`, greeting, ...s.keys));
 
 const greetings: CourseLesson = {
   id: 'm1-l1',
@@ -273,7 +268,7 @@ const understanding: CourseLesson = {
       respond(
         { voc: 'السَّلامُ عَلَيْكُم. كَيْفَ حالُك؟', en: 'Hello. How are you? (to a man)' },
         'Answer that you are fine. You can return the greeting first.',
-        [...fineWith(fineGod), helloFine, ...greetFine('وعليكم السلام', 'Hello.')],
+        [...fineWith(fineGod), ...greetFine('وعليكم السلام', 'Hello.')],
       ),
       recall(speakArabicLittle),
       match(['أفهم', 'تفهم', 'أتكلم', 'تتكلم']),
