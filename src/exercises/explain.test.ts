@@ -1,3 +1,5 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe as group, expect, it } from 'vitest';
 import { makePracticeSet } from '../ai/practice';
 import { dictate, S } from '../course/build';
@@ -19,6 +21,7 @@ import {
   tileDiff,
   type ExplainRow,
 } from './explain';
+import { ExplainSlip } from './ExplainSlip';
 import type { ChooseExercise, Exercise, WriteExercise } from './types';
 
 /** Gamify addendum 3.5 and 3.6: one fixture per template row, from real course data. */
@@ -217,6 +220,69 @@ group('pen templates and the Why row', () => {
     expect(text(explain(noKeys, { kind: 'write', result: result(), target: { text: noKeys.text } }, arabic), 'answer')).toBe(
       'بيت كبير means “A big house.”.',
     );
+  });
+});
+
+group('You wrote (AF-9)', () => {
+  const sentence: WriteExercise = {
+    kind: 'write',
+    mode: 'recall',
+    text: 'البيت كبير',
+    say: 'اَلْبَيْتُ كَبِير',
+    prompt: '',
+    en: 'The house is big.',
+    keys: ['البيت', 'كبير'],
+  };
+  const miss = (wrote?: string | null, target = { text: 'كبير', say: entry('كبير').voc, keys: ['كبير'] }) =>
+    explain(sentence, { kind: 'write', result: result(), target, word: 1, wrote }, arabic);
+
+  it('names the word the recognizer read, with its transliteration and meaning from VOCAB', () => {
+    const rows = miss('كتاب');
+    expect(rows.map((r) => r.label)).toEqual(['Answer', 'You wrote', 'Why']);
+    expect(text(rows, 'yours')).toBe(`${entry('كتاب').voc} (kitāb), “book”.`);
+    expect(explainText(rows)).toContain(`You wrote: ${entry('كتاب').voc} (kitāb), “book”.`);
+  });
+
+  it('a word of the item itself takes the item’s vowelled form and key', () => {
+    const rows = miss('البيت');
+    expect(text(rows, 'yours')).toBe(`اَلْبَيْتُ (${entry('البيت').tr}), “${entry('البيت').en}”.`);
+  });
+
+  it('a word VOCAB does not have is shown on its own, still with its speaker button', () => {
+    const rows = miss('مكتبتنا');
+    const r = rows.find((x) => x.mark === 'yours')!;
+    expect(bitsText(r.bits)).toBe('مكتبتنا.');
+    expect(r.bits[0]).toMatchObject({ ar: 'مكتبتنا', speak: true });
+  });
+
+  it('no row when nothing is named, and never the target the ink just missed', () => {
+    for (const wrote of [undefined, null, '', 'كبير']) {
+      const rows = miss(wrote);
+      expect(rows.some((r) => r.label === 'You wrote')).toBe(false);
+      expect(rows.map((r) => r.mark)).toEqual(['answer', 'why']);
+    }
+    // A single word item too.
+    const ex = recallOf('بيت');
+    const one = (wrote: string | null) =>
+      explain(ex, { kind: 'write', result: result(), target: { text: ex.text, say: ex.say, keys: ex.keys }, wrote }, arabic);
+    expect(one('بيت').some((r) => r.mark === 'yours')).toBe(false);
+    expect(one(null).some((r) => r.mark === 'yours')).toBe(false);
+    expect(text(one('باب'), 'yours')).toBe(`${entry('باب').voc} (${entry('باب').tr}), “${entry('باب').en}”.`);
+  });
+
+  it('the slip shows the row with a speaker button, as other Arabic in the slip has', () => {
+    const html = renderToStaticMarkup(createElement(ExplainSlip, { rows: miss('كتاب'), note: true }));
+    expect(html).toContain('<span class="slip-label">You wrote</span>');
+    expect(html).toMatch(
+      /class="slip-row is-yours".*<bdi lang="ar">كِتَاب<\/bdi><button[^>]*class="icon-btn speak"[^>]*aria-label="Hear kitāb"/,
+    );
+    const none = renderToStaticMarkup(createElement(ExplainSlip, { rows: miss(null), note: true }));
+    expect(none).not.toContain('You wrote');
+    expect(none).not.toContain('is-yours');
+  });
+
+  it('plain copy: no em dash, no exclamation mark', () => {
+    for (const w of ['كتاب', 'البيت', 'مكتبتنا']) expect(explainText(miss(w))).not.toMatch(/[—–!]/);
   });
 });
 
