@@ -2,7 +2,7 @@ import { MODULES } from './course';
 import { bitsText, explain, explainText } from './exercises/explain';
 import { arabic, ARABIC_LETTER_NAMES } from './script/arabic';
 import { layoutLine } from './writing/layout';
-import { inkShape, RECOGNIZE, rankScope, scopeFor } from './writing/recognize';
+import { inkShape, RECOGNIZE, rankScope, recognize, scopeFor } from './writing/recognize';
 import { missDeps, recognizeMiss } from './writing/recognizeRun';
 import { buildModelsIdle, buildWordModel, cachedModel, clearWordModels, wordModels } from './writing/wordModel';
 import { dotsIn, getRefInfo, scoreWriting, singleDotArea } from './writing/scorer';
@@ -25,6 +25,7 @@ export function installDebug() {
     scopeFor: (targets: string[]) => scopeFor(targets, MODULES),
     inkShape,
     rankScope,
+    recognize,
     buildWordModel,
     wordModels,
     cachedModel,

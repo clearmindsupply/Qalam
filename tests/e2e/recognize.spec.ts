@@ -293,11 +293,14 @@ test.describe('recognizer on synthetic ink (AF-9)', () => {
   test.describe.configure({ mode: 'serial' });
   let page: Page;
   let rows: Row[] = [];
+  /** Every request the page makes: the recognizer is offline (A3.7) */
+  const requests: string[] = [];
   const list = items();
 
   test.beforeAll(async ({ browser }) => {
     test.setTimeout(5 * 60_000);
     page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
+    page.on('request', (r) => requests.push(r.url()));
     await open(page);
     await installInk(page);
     const before = await page.evaluate(() => JSON.stringify(localStorage));
@@ -430,18 +433,21 @@ test.describe('recognizer on synthetic ink (AF-9)', () => {
         const log: string[] = [];
         let task = 0;
         const real = q.missDeps(input);
-        const deps = { ...real, score: (s: unknown, t: string) => (log.push(`${task} ${t}`), real.score(s, t)) };
-        const next = (fn: () => void) => {
-          const id = setTimeout(() => {
-            task++;
-            fn();
-          }, 0);
-          return () => clearTimeout(id);
+        const deps = {
+          ...real,
+          score: (s: unknown, t: string) => (log.push(`${task} ${t}`), real.score(s, t)),
+          yieldNow: () =>
+            new Promise<void>((ok) =>
+              setTimeout(() => {
+                task++;
+                ok();
+              }, 0),
+            ),
         };
         // Another macrotask the page queues meanwhile (a pen event, a frame): it must get in between.
         const other: number[] = [];
         const probe = setInterval(() => other.push(task), 0);
-        const r = await q.recognizeMiss(input, { deps, next }).result;
+        const r = await q.recognizeMiss(input, { deps }).result;
         clearInterval(probe);
         // Pen down after the first scorer call: the run stops and resolves to null.
         const log2: string[] = [];
@@ -456,7 +462,19 @@ test.describe('recognizer on synthetic ink (AF-9)', () => {
         const run2 = q.recognizeMiss(input, { deps: deps2 });
         const r2 = await run2.result;
         await new Promise((ok) => setTimeout(ok, 300));
-        return { w, log, other, keys: Object.keys(r).sort(), word: r.word, calls: r.calls, r2, log2 };
+        // recognize() itself, with an AbortController the pad would abort on pen down.
+        const log3: string[] = [];
+        const pen = new AbortController();
+        const deps3 = {
+          ...real,
+          score: (s: unknown, t: string) => {
+            log3.push(t);
+            if (log3.length === 1) setTimeout(() => pen.abort(), 0);
+            return real.score(s, t);
+          },
+        };
+        const r3 = await q.recognize(input.strokes, q.scopeFor(it.targets), it.exclude, deps3, q.RECOGNIZE, pen.signal);
+        return { w, log, other, keys: Object.keys(r).sort(), word: r.word, calls: r.calls, r2, log2, r3, log3 };
       },
       { it: list[3], PAD },
     );
@@ -469,6 +487,8 @@ test.describe('recognizer on synthetic ink (AF-9)', () => {
     // Cancelled after the first call: no second call, no naming.
     expect(res.r2).toBeNull();
     expect(res.log2).toHaveLength(1);
+    expect(res.r3).toBeNull();
+    expect(res.log3).toHaveLength(1);
     // The result only names: no score is set, nothing is accepted.
     expect(res.keys).toEqual(
       ['best', 'built', 'busyMs', 'calls', 'margin', 'maxStepMs', 'runnerUp', 'scope', 'shortlist', 'steps', 'wallMs', 'word'].sort(),
@@ -630,5 +650,10 @@ test.describe('recognizer on synthetic ink (AF-9)', () => {
     expect(res.built).toBe(res.size - res.excluded);
     // One model or one scorer call per step: the pen waits at most for one of them.
     expect(res.steps).toBe(res.built + res.calls + 1);
+  });
+
+  test('makes no network request: everything is read from the page itself', () => {
+    expect(requests.length).toBeGreaterThan(0);
+    expect(requests.filter((u) => !/^(file|data|blob):/.test(u))).toEqual([]);
   });
 });

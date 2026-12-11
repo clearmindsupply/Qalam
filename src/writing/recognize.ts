@@ -17,8 +17,10 @@ import { splitWords } from './sentence';
  * runner-up clear the policy. On real handwriting that will be rare at first: it fails toward
  * saying nothing.
  *
- * Pure: no DOM, no canvas, no clock, no scorer inside. What needs the browser is passed in
- * (RecognizeDeps): the word models (wordModel.ts) and the scorer (recognizeRun.ts).
+ * Pure: no DOM, no canvas, no clock, no timers, no scorer inside. What needs the browser is passed
+ * in (RecognizeDeps): the word models (wordModel.ts), the scorer and the yield to the next macrotask
+ * (recognizeRun.ts builds them for the app). recognize() is async and cancellable (TO-28 fix round 1,
+ * IV&V F-6): one scorer call per macrotask, stopped by an abort signal when the pen goes down.
  */
 
 export type Pt = [number, number];
@@ -78,6 +80,9 @@ export interface RecognizePolicy extends ShortlistPolicy, NamePolicy {
   scopes: readonly (keyof VocabScope)[];
 }
 
+/** Shortlist values as pinned in RECOGNIZE (TO-28 fix round 1: size 3). */
+export const DEFAULT_SHORTLIST: ShortlistPolicy = { size: 3, aspectWeight: 0.12, dotWeight: 0.06 };
+
 /**
  * TO-28 "Recommended values for TO-31". The kill criterion fired on time (a whole lesson takes
  * about 1.5 s), so recognition is pruned to 3 scorer calls and names a word only above a high
@@ -97,9 +102,12 @@ export interface RecognizeDeps {
   model(text: string): WordModel;
   /** scoreWriting for one candidate: the item's mode and pass score, the word's slot layout */
   score(strokes: readonly Stroke[], text: string): Scored | null;
+  /** Resolves on the next macrotask: () => new Promise((r) => setTimeout(r, 0)); awaited before every scorer call */
+  yieldNow(): Promise<void>;
   /**
-   * Whether the word's model is already built. Optional: when given, recognizeSteps yields before
-   * each model it would have to build, so a runner can build one per macrotask.
+   * Whether the word's model is already built (TO-31's addition, optional). When given, recognize
+   * also yields before each model it would have to build, so a model not built in idle time is
+   * built one per macrotask too.
    */
   has?(text: string): boolean;
 }
@@ -223,7 +231,7 @@ function chamfer(a: Float32Array, b: Float32Array, ax: number) {
 }
 
 /** How far the ink is from a word's model: lower is closer, in units of body height. */
-export function prefilterCost(ink: InkShape, m: WordModel, policy: ShortlistPolicy = RECOGNIZE) {
+export function prefilterCost(ink: InkShape, m: WordModel, policy: ShortlistPolicy = DEFAULT_SHORTLIST) {
   const shape = chamfer(ink.outline, m.outline, m.aspect);
   const asp = Math.abs(Math.log(Math.max(1e-3, ink.aspect) / Math.max(1e-3, m.aspect)));
   const [lo, hi] = ink.dots;
@@ -235,7 +243,7 @@ export function prefilterCost(ink: InkShape, m: WordModel, policy: ShortlistPoli
 export function rankScope(
   ink: InkShape,
   words: readonly WordModel[],
-  policy: ShortlistPolicy = RECOGNIZE,
+  policy: ShortlistPolicy = DEFAULT_SHORTLIST,
 ): { text: string; cost: number }[] {
   return words.map((m) => ({ text: m.text, cost: prefilterCost(ink, m, policy) })).sort((a, b) => a.cost - b.cost);
 }
@@ -257,23 +265,24 @@ export function nameWord(scored: readonly Scored[], policy: NamePolicy): Naming 
   return { word, best, runnerUp, margin };
 }
 
-/** What recognizeSteps is about to do when it yields: build one word model, or make one scorer call. */
-export type RecognizeStep = { kind: 'model'; text: string } | { kind: 'score'; text: string; scope: keyof VocabScope };
-
 /**
- * Recognition as steps, for a runner that must not block the pen: it yields before every scorer
- * call, and before every word model it would have to build (when deps.has says the model is not
- * built yet), so each step holds at most one of them. recognize() runs it straight through.
- * `exclude` holds words never to name (the targets the ink just missed): they are not even scored.
+ * Name the course word the ink shows, or nothing. `exclude` holds words never to name (the targets
+ * the ink just missed): they are not even scored. One scorer call per macrotask: `deps.yieldNow()` is
+ * awaited before each (and before each word model not built yet, when `deps.has` is given), so the
+ * pen is never blocked for more than one of them; when `signal` is aborted (the pen went down) the
+ * run stops before its next call and resolves to null. At most `size` scorer calls per scope tried.
+ * It only names: nothing here sets, scores or accepts the learner's answer.
  */
-export function* recognizeSteps(
+export async function recognize(
   strokes: readonly Stroke[],
   scope: VocabScope,
   exclude: readonly string[],
   deps: RecognizeDeps,
-  policy: RecognizePolicy,
-): Generator<RecognizeStep, Recognition, void> {
+  policy: RecognizePolicy = RECOGNIZE,
+  signal?: { readonly aborted: boolean },
+): Promise<Recognition | null> {
   const none: Recognition = { word: null, best: null, runnerUp: null, margin: 0, scope: null, shortlist: [], calls: 0 };
+  if (signal?.aborted) return null;
   const ink = inkShape(strokes);
   if (!ink) return none;
   const skip = new Set(exclude);
@@ -283,7 +292,10 @@ export function* recognizeSteps(
     const models: WordModel[] = [];
     for (const w of new Set(scope[name])) {
       if (skip.has(w)) continue;
-      if (deps.has && !deps.has(w)) yield { kind: 'model', text: w };
+      if (deps.has && !deps.has(w)) {
+        await deps.yieldNow();
+        if (signal?.aborted) return null;
+      }
       models.push(deps.model(w));
     }
     const shortlist = rankScope(ink, models, policy)
@@ -291,7 +303,8 @@ export function* recognizeSteps(
       .map((r) => r.text);
     const scored: Scored[] = [];
     for (const t of shortlist) {
-      yield { kind: 'score', text: t, scope: name };
+      await deps.yieldNow();
+      if (signal?.aborted) return null;
       calls++;
       const s = deps.score(strokes, t);
       if (s) scored.push(s);
@@ -300,24 +313,6 @@ export function* recognizeSteps(
     if (last.word) return last;
   }
   return { ...last, word: null, calls };
-}
-
-/**
- * Name the course word the ink shows, or nothing. `exclude` holds words never to name (the
- * targets the ink just missed). The scorer is called at most `size` times per scope tried.
- */
-export function recognize(
-  strokes: readonly Stroke[],
-  scope: VocabScope,
-  exclude: readonly string[],
-  deps: RecognizeDeps,
-  policy: RecognizePolicy,
-): Recognition {
-  const steps = recognizeSteps(strokes, scope, exclude, deps, policy);
-  for (;;) {
-    const r = steps.next();
-    if (r.done) return r.value;
-  }
 }
 
 // ---------- scope ----------

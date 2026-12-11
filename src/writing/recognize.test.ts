@@ -14,8 +14,8 @@ import {
   normaliseOutline,
   rankScope,
   RECOGNIZE,
+  DEFAULT_SHORTLIST,
   recognize,
-  recognizeSteps,
   scopeFor,
   type RecognizeDeps,
   type RecognizePolicy,
@@ -68,6 +68,7 @@ const vee = model(
 describe('RECOGNIZE', () => {
   it('holds the TO-28 recommended values: lesson scope, shortlist 3, minScore 95, minMargin 10', () => {
     expect(RECOGNIZE).toEqual({ scopes: ['lesson'], size: 3, aspectWeight: 0.12, dotWeight: 0.06, minScore: 95, minMargin: 10 });
+    expect(DEFAULT_SHORTLIST).toEqual({ size: 3, aspectWeight: 0.12, dotWeight: 0.06 });
   });
 });
 
@@ -154,16 +155,22 @@ describe('nameWord', () => {
 describe('recognize with fake deps', () => {
   const models = new Map([flat, tall, vee].map((m) => [m.text, m]));
   const ink = [stroke(1, line(0, 0, 0, 120))];
+  /** Fake scorer and models; `log` records each yield and each scorer call, in order. */
   const fake = (scores: Record<string, number>) => {
     const calls: string[] = [];
+    const log: string[] = [];
     const deps: RecognizeDeps = {
       model: (t) => models.get(t)!,
       score: (_, t) => {
         calls.push(t);
+        log.push(`score ${t}`);
         return { text: t, score: scores[t], precision: 0.9, recall: 0.9 };
       },
+      yieldNow: async () => {
+        log.push('yield');
+      },
     };
-    return { deps, calls };
+    return { deps, calls, log };
   };
   const policy: RecognizePolicy = {
     size: 2,
@@ -174,72 +181,110 @@ describe('recognize with fake deps', () => {
     scopes: ['lesson', 'course'],
   };
 
-  it('scores only the shortlist and names the confident word', () => {
-    const { deps, calls } = fake({ tall: 90, flat: 40, vee: 50 });
-    const r = recognize(ink, { lesson: ['flat', 'vee', 'tall'], module: [], course: [] }, [], deps, policy);
+  it('scores only the shortlist, yields before every call, and names the confident word', async () => {
+    const { deps, calls, log } = fake({ tall: 90, flat: 40, vee: 50 });
+    const r = (await recognize(ink, { lesson: ['flat', 'vee', 'tall'], module: [], course: [] }, [], deps, policy))!;
     expect(r).toMatchObject({ word: 'tall', scope: 'lesson', calls: 2 });
     expect(r.shortlist[0]).toBe('tall');
     expect(calls).toEqual(r.shortlist);
+    expect(log).toEqual(['yield', `score ${calls[0]}`, 'yield', `score ${calls[1]}`]);
   });
 
-  it('never names an excluded word, never even scores it, and falls through to the next scope', () => {
+  it('never names an excluded word, never even scores it, and falls through to the next scope', async () => {
     // tall would win every scope by far if it were scored.
     const { deps, calls } = fake({ tall: 100, flat: 40, vee: 50 });
-    const r = recognize(ink, { lesson: ['tall', 'flat'], module: [], course: ['vee', 'tall', 'flat'] }, ['tall'], deps, policy);
+    const r = (await recognize(ink, { lesson: ['tall', 'flat'], module: [], course: ['vee', 'tall', 'flat'] }, ['tall'], deps, policy))!;
     expect(r.word).toBeNull();
     expect(r.scope).toBe('course');
     expect(r.calls).toBe(3);
     expect(calls).not.toContain('tall');
   });
 
-  it('tries the scopes in policy order and stops at the first that names a word', () => {
+  it('tries the scopes in policy order and stops at the first that names a word', async () => {
     const { deps, calls } = fake({ tall: 95, flat: 40, vee: 50 });
     const scope = { lesson: ['vee', 'flat'], module: ['tall', 'vee'], course: ['tall', 'flat', 'vee'] };
-    const r = recognize(ink, scope, [], deps, { ...policy, scopes: ['lesson', 'module', 'course'] });
+    const r = await recognize(ink, scope, [], deps, { ...policy, scopes: ['lesson', 'module', 'course'] });
     expect(r).toMatchObject({ word: 'tall', scope: 'module', calls: 4 });
     // The lesson's shortlist first (in prefilter order), then the module's: tall, nearest the ink, leads it.
     expect(calls.slice(0, 2).sort()).toEqual(['flat', 'vee']);
     expect(calls.slice(2)).toEqual(['tall', 'vee']);
     // Lesson only (the RECOGNIZE scopes): module and course are never looked at.
     const lessonOnly = fake({ tall: 95, flat: 40, vee: 50 });
-    const l = recognize(ink, scope, [], lessonOnly.deps, { ...policy, scopes: ['lesson'] });
+    const l = await recognize(ink, scope, [], lessonOnly.deps, { ...policy, scopes: ['lesson'] });
     expect(l).toMatchObject({ word: null, scope: 'lesson', calls: 2 });
     expect(lessonOnly.calls).not.toContain('tall');
   });
 
-  it('counts its scorer calls: at most `size` per scope, none without ink or words', () => {
+  it('counts its scorer calls: at most `size` per scope, none without ink or words', async () => {
     const { deps } = fake({ tall: 60, flat: 60, vee: 60 });
     const scope = { lesson: ['flat', 'vee', 'tall', 'flat'], module: [], course: ['flat', 'tall'] };
-    expect(recognize(ink, scope, [], deps, { ...policy, size: 3 }).calls).toBe(5);
-    expect(recognize(ink, scope, [], deps, { ...policy, size: 1 }).calls).toBe(2);
-    expect(recognize([], scope, [], deps, policy)).toMatchObject({ word: null, calls: 0, scope: null });
-    expect(recognize(ink, { lesson: [], module: [], course: [] }, [], deps, policy)).toMatchObject({ word: null, calls: 0 });
+    expect((await recognize(ink, scope, [], deps, { ...policy, size: 3 }))!.calls).toBe(5);
+    expect((await recognize(ink, scope, [], deps, { ...policy, size: 1 }))!.calls).toBe(2);
+    expect(await recognize([], scope, [], deps, policy)).toMatchObject({ word: null, calls: 0, scope: null });
+    expect(await recognize(ink, { lesson: [], module: [], course: [] }, [], deps, policy)).toMatchObject({ word: null, calls: 0 });
   });
 
-  it('a scorer that returns nothing names nothing', () => {
-    const deps: RecognizeDeps = { model: (t) => models.get(t)!, score: () => null };
-    expect(recognize(ink, { lesson: ['flat', 'tall'], module: [], course: [] }, [], deps, policy)).toMatchObject({ word: null, calls: 2 });
+  it('uses RECOGNIZE when no policy is given: lesson scope, 3 calls', async () => {
+    const { deps, calls } = fake({ tall: 96, flat: 40, vee: 50 });
+    const r = await recognize(ink, { lesson: ['flat', 'vee', 'tall'], module: ['flat'], course: ['flat'] }, [], deps);
+    expect(r).toMatchObject({ word: 'tall', scope: 'lesson', calls: 3 });
+    expect(calls).toHaveLength(3);
   });
 
-  it('recognizeSteps yields before every scorer call and every model not yet built', () => {
+  it('a scorer that returns nothing names nothing', async () => {
+    const deps: RecognizeDeps = { model: (t) => models.get(t)!, score: () => null, yieldNow: async () => {} };
+    expect(await recognize(ink, { lesson: ['flat', 'tall'], module: [], course: [] }, [], deps, policy)).toMatchObject({
+      word: null,
+      calls: 2,
+    });
+  });
+
+  it('stops before the next scorer call when the pen goes down, and resolves to null', async () => {
+    const signal = { aborted: false };
+    const { deps, calls } = fake({ tall: 90, flat: 40, vee: 50 });
+    const counting = { ...deps, score: (st: readonly Stroke[], t: string) => ((signal.aborted = true), deps.score(st, t)) };
+    expect(await recognize(ink, { lesson: ['flat', 'vee', 'tall'], module: [], course: [] }, [], counting, policy, signal)).toBeNull();
+    expect(calls).toHaveLength(1);
+    // Already aborted: nothing at all.
+    const none = fake({ tall: 90 });
+    expect(await recognize(ink, { lesson: ['tall'], module: [], course: [] }, [], none.deps, policy, { aborted: true })).toBeNull();
+    expect(none.log).toEqual([]);
+    // An AbortController's signal fits.
+    const c = new AbortController();
+    const ac = fake({ tall: 90, flat: 40, vee: 50 });
+    const p = recognize(
+      ink,
+      { lesson: ['flat', 'vee', 'tall'], module: [], course: [] },
+      [],
+      { ...ac.deps, yieldNow: async () => c.abort() },
+      policy,
+      c.signal,
+    );
+    expect(await p).toBeNull();
+    expect(ac.calls).toEqual([]);
+  });
+
+  it('yields before every model not yet built too, when the deps say which are built', async () => {
     const built = new Set(['flat']);
+    const log: string[] = [];
     const deps: RecognizeDeps = {
       has: (t) => built.has(t),
       model: (t) => {
+        if (!built.has(t)) log.push(`model ${t}`);
         built.add(t);
         return models.get(t)!;
       },
-      score: (_, t) => ({ text: t, score: t === 'tall' ? 96 : 50, precision: 0.9, recall: 0.9 }),
+      score: (_, t) => (log.push(`score ${t}`), { text: t, score: t === 'tall' ? 96 : 50, precision: 0.9, recall: 0.9 }),
+      yieldNow: async () => {
+        log.push('yield');
+      },
     };
-    const steps = recognizeSteps(ink, { lesson: ['flat', 'tall', 'vee'], module: [], course: [] }, [], deps, RECOGNIZE);
-    const seen: string[] = [];
-    let r = steps.next();
-    while (!r.done) {
-      seen.push(`${r.value.kind} ${r.value.text}`);
-      r = steps.next();
-    }
-    expect(seen).toEqual(['model tall', 'model vee', 'score tall', 'score vee', 'score flat']);
-    expect(r.value).toMatchObject({ word: 'tall', calls: 3 });
+    const r = await recognize(ink, { lesson: ['flat', 'tall', 'vee'], module: [], course: [] }, [], deps, RECOGNIZE);
+    expect(r).toMatchObject({ word: 'tall', calls: 3 });
+    // Never two pieces of work between yields.
+    expect(log.slice(0, 4)).toEqual(['yield', 'model tall', 'yield', 'model vee']);
+    expect(log.filter((x) => x === 'yield')).toHaveLength(5);
+    for (let i = 0; i < log.length; i++) if (log[i] !== 'yield') expect(log[i - 1]).toBe('yield');
   });
 });
 
