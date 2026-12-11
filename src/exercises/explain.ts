@@ -19,7 +19,7 @@ export type Bit =
 
 export interface ExplainRow {
   mark: 'answer' | 'yours' | 'why';
-  label: 'Answer' | 'You chose' | 'You built' | 'Why';
+  label: 'Answer' | 'You chose' | 'You built' | 'You wrote' | 'Why';
   bits: Bit[];
 }
 
@@ -36,6 +36,11 @@ export type Given =
       /** The retry has been used (W2): the closing advice drops "and try again" */
       retried?: boolean;
       passScore?: number;
+      /**
+       * The course word the recognizer named for the missed ink (src/writing/recognizeRun.ts), when it
+       * was confident (AF-9). Adds the "You wrote" row; nothing, null or the missed target adds none.
+       */
+      wrote?: string | null;
     };
 
 /**
@@ -314,6 +319,33 @@ function penWhy(given: Extract<Given, { kind: 'write' }>, script: ScriptConfig):
   return bits;
 }
 
+/** A word of the item's own text or answers, with its vowelled form and VOCAB key when the item has them. */
+function itemWord(ex: WriteExercise, word: string): { say?: string; key?: string } | undefined {
+  for (const c of [ex, ...(ex.answers ?? [])]) {
+    const words = splitWords(c.text);
+    const i = words.indexOf(word);
+    if (i < 0) continue;
+    const says = c.say ? splitWords(c.say) : [];
+    return { say: says.length === words.length ? says[i] : undefined, key: c.keys?.length === words.length ? c.keys[i] : undefined };
+  }
+  return undefined;
+}
+
+/**
+ * The "You wrote" row (AF-9): the course word the recognizer named, shown and spoken from its
+ * vowelled form, with its transliteration and meaning when VOCAB has them.
+ */
+function wroteRow(ex: WriteExercise, word: string): ExplainRow {
+  const own = itemWord(ex, word);
+  const e = keyEntry(own?.key) ?? keyEntry(word);
+  const say = own?.say ?? e?.voc;
+  return {
+    mark: 'yours',
+    label: 'You wrote',
+    bits: [ar(say ?? word, say, e?.tr), ...trBits(e?.tr), ...(e ? [', ', quoted(e.en)] : []), '.'],
+  };
+}
+
 function writeRows(ex: WriteExercise, given: Extract<Given, { kind: 'write' }>, script: ScriptConfig): ExplainRow[] {
   const rows: ExplainRow[] = [];
   const t = given.target;
@@ -349,6 +381,8 @@ function writeRows(ex: WriteExercise, given: Extract<Given, { kind: 'write' }>, 
     }
     rows.push({ mark: 'answer', label: 'Answer', bits });
   }
+  // Only a word the recognizer was confident about, and never the target the ink just missed.
+  if (given.wrote && given.wrote !== t.text) rows.push(wroteRow(ex, given.wrote));
   if (why.length) rows.push({ mark: 'why', label: 'Why', bits: why });
   return rows;
 }

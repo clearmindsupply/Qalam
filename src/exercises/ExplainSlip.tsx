@@ -4,8 +4,10 @@ import { Icon, SpeakButton } from './ui';
 
 /**
  * The correction slip (gamify addendum 3.9): a white corner of the exercise book with its red
- * margin, inside the CheckBar's wrong state. Up to three labelled rows (Answer, You chose or You
- * built, Why), each with a nuqta marker, and the note "Retries earn no XP." at the first miss.
+ * margin, inside the CheckBar's wrong state. Up to three labelled rows (Answer; You chose, You
+ * built or You wrote; Why), each with a nuqta marker, and the note "Retries earn no XP." at the
+ * first miss. A row's first spoken Arabic run gets a speaker button: the Answer's word, the pick,
+ * or the word the recognizer says was written (AF-9).
  */
 
 function BitView({ b, first }: { b: Bit; first: boolean }) {
