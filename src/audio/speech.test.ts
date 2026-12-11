@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import { LETTER_NAMES_AR, speechFor } from './speech';
+import { afterEach, describe, expect, it } from 'vitest';
+import { DEFAULT_SETTINGS, updateSettings } from '../core/settings';
+import { LETTER_NAMES_AR, sayChoice, speechFor } from './speech';
 
 describe('speechFor', () => {
   it('reads a single letter by its name', () => {
@@ -43,5 +44,40 @@ describe('speechFor', () => {
     expect(speechFor('kh')).toBeNull();
     expect(speechFor('b')).toBeNull();
     expect(speechFor('   ')).toBeNull();
+  });
+});
+
+describe('sayChoice says whether it spoke (MER-02-flow 8.1: the chime plays only when the word was not spoken)', () => {
+  const spoken: string[] = [];
+  const install = (voices: { lang: string; name: string; voiceURI: string }[]) => {
+    spoken.length = 0;
+    (globalThis as Record<string, unknown>).SpeechSynthesisUtterance = class {
+      lang = '';
+      voice: unknown = null;
+      rate = 1;
+      pitch = 1;
+      constructor(public text: string) {}
+    };
+    Object.defineProperty(window, 'speechSynthesis', {
+      configurable: true,
+      value: { getVoices: () => voices, speak: (u: { text: string }) => spoken.push(u.text), cancel() {}, addEventListener() {} },
+    });
+  };
+  afterEach(() => updateSettings({ ...DEFAULT_SETTINGS }));
+
+  it('true when an Arabic voice speaks the word', () => {
+    install([{ lang: 'ar-EG', name: 'Salma', voiceURI: 'salma' }]);
+    expect(sayChoice('كتاب')).toBe(true);
+    expect(spoken).toEqual(['كِتَاب']);
+  });
+
+  it('false with the setting off, or with no Arabic voice', () => {
+    install([{ lang: 'ar-EG', name: 'Salma', voiceURI: 'salma' }]);
+    updateSettings({ speakTiles: false });
+    expect(sayChoice('كتاب')).toBe(false);
+    updateSettings({ speakTiles: true });
+    install([{ lang: 'en-US', name: 'Aria', voiceURI: 'aria' }]);
+    expect(sayChoice('كتاب')).toBe(false);
+    expect(spoken).toEqual([]);
   });
 });

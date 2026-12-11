@@ -41,6 +41,7 @@ export const arabic: ScriptConfig = {
   ],
   flow: 'rtl',
   marginSide: 'right',
+  flowAir: { above: 0.5, below: 0.44 },
   checkDots: true,
   letterDots: {
     ب: [1, 'below'],

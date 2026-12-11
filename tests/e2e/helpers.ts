@@ -134,11 +134,14 @@ export const spoken = (page: Page) =>
 export const utterances = (page: Page) =>
   page.evaluate(() => (window as unknown as { __utterances: { text: string; voice: string; rate: number; pitch: number }[] }).__utterances);
 
-/** Count inked pixels on one of the pad's layers: 1 is the dry ink, 3 the feedback overlay. */
+/**
+ * Count inked pixels on one of the pad's layers: 1 is the dry ink, 3 the feedback overlay. Only the
+ * pad's own four layers count, not the canvases of flow writing's typed words under the ink.
+ */
 export const inkPixels = (page: Page, pad = '.pad', layer = 1) =>
   page.evaluate(
     ([sel, i]) => {
-      const c = document.querySelectorAll<HTMLCanvasElement>(`${sel} canvas`)[i];
+      const c = document.querySelectorAll<HTMLCanvasElement>(`${sel} > canvas`)[i];
       const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
       let n = 0;
       for (let i = 3; i < d.length; i += 4) if (d[i] > 60) n++;
@@ -167,4 +170,104 @@ export async function pastCelebrations(page: Page): Promise<number> {
 export async function finishWith(page: Page, name: string) {
   await page.locator('.done-foot').getByRole('button', { name, exact: true }).click();
   await pastCelebrations(page);
+}
+
+/** The flow line's geometry in pad px, from the flow layer's data attributes (MER-02-flow 2.1). */
+export interface FlowGeom {
+  F: number;
+  baseline: number;
+  cue: number;
+  margin: number;
+  firstRight: number;
+  inset: number;
+  nextRight: number;
+  /** The pad's box on the page */
+  pad: { x: number; y: number; width: number; height: number };
+}
+
+export async function flowGeom(page: Page): Promise<FlowGeom> {
+  const layer = page.locator('.pad .flow-layer');
+  await layer.waitFor({ state: 'attached' });
+  const d = await layer.evaluate((el) => ({ ...(el as HTMLElement).dataset }));
+  const n = (k: string) => Number(d[k]);
+  return {
+    F: n('f'),
+    baseline: n('baseline'),
+    cue: n('cue'),
+    margin: n('margin'),
+    firstRight: n('firstRight'),
+    inset: n('inset'),
+    nextRight: n('nextRight'),
+    pad: (await page.locator('.pad').boundingBox())!,
+  };
+}
+
+/** The size the flow e2e takes skeletons at: whole letters survive it, and it is scaled down to the line (R-72, TO-30D F-9). */
+export const SKELETON_PX = 208;
+
+/**
+ * A word as pen paths in pad px at the flow line's size: the font's skeleton taken at 208 px and
+ * scaled to `F * scale`, its right edge at `right` and its baseline on `baseline`. Bodies come
+ * first, rightmost first as a hand writes them, then one tap per dot.
+ */
+export async function lineInk(page: Page, text: string, F: number, right: number, baseline: number, scale = 1) {
+  const sk = await page.evaluate(
+    ([t, px]) => {
+      const q = (
+        window as unknown as {
+          __qalam: {
+            arabic: unknown;
+            layoutLine(w: number, h: number, t: string, s: unknown): { fontSize: number };
+            skeletonStrokes(t: string, w: number, h: number): Skeleton;
+          };
+        }
+      ).__qalam;
+      const probe = q.layoutLine(4000, 1000, t, q.arabic).fontSize;
+      return q.skeletonStrokes(t, 4000, Math.round((1000 * px) / probe));
+    },
+    [text, SKELETON_PX] as [string, number],
+  );
+  const s = (F * scale) / sk.layout.fontSize;
+  const maxX = Math.max(...sk.parts.flat().map((p) => p.x));
+  const step = Math.max(1, Math.round(4 / s));
+  const at = (p: { x: number; y: number }): Pt => [right - (maxX - p.x) * s, baseline + (p.y - sk.layout.baseline) * s];
+  const bodies = sk.parts.filter((p) => p.length > 1).sort((a, b) => Math.max(...b.map((p) => p.x)) - Math.max(...a.map((p) => p.x)));
+  const dots = sk.parts.filter((p) => p.length === 1);
+  return {
+    bodies: bodies.map((part) => part.filter((_, i) => i % step === 0 || i === part.length - 1).map(at)),
+    dots: dots.map((part) => part.map(at)),
+    fontSize: sk.layout.fontSize,
+  };
+}
+
+/** Pen paths in pad px, written on the pad with the pen, with an optional rest between strokes. */
+export async function writePadPaths(page: Page, c: CDPSession, paths: Pt[][], opts: { pad?: string; gapMs?: number } = {}) {
+  const box = (await page.locator(opts.pad ?? '.pad').boundingBox())!;
+  for (const [i, path] of paths.entries()) {
+    if (i && opts.gapMs) await page.waitForTimeout(opts.gapMs);
+    await penStroke(
+      c,
+      path.map(([x, y]): Pt => [box.x + x, box.y + y]),
+    );
+  }
+}
+
+/**
+ * Write one word on the flow line at line size (R-72): its right edge at `right` (pad px; the next
+ * slot by default) and on the line's baseline. `dots: false` leaves its dots out. Returns the
+ * paths written and the geometry used.
+ */
+export async function writeLineWord(
+  page: Page,
+  c: CDPSession,
+  text: string,
+  opts: { right?: number; scale?: number; dots?: boolean; gapMs?: number; geom?: FlowGeom } = {},
+) {
+  const g = opts.geom ?? (await flowGeom(page));
+  const right = opts.right ?? g.nextRight;
+  const ink = await lineInk(page, text, g.F, right, g.baseline, opts.scale ?? 1.05);
+  const paths = [...ink.bodies, ...(opts.dots === false ? [] : ink.dots)];
+  await writePadPaths(page, c, paths, { gapMs: opts.gapMs });
+  const xs = paths.flat().map((p) => p[0]);
+  return { paths, left: Math.min(...xs), right: Math.max(...xs), geom: g };
 }

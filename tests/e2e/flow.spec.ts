@@ -1,0 +1,941 @@
+import { expect, test, type CDPSession, type Page } from '@playwright/test';
+import {
+  FAKE_SPEECH,
+  flowGeom,
+  inkPixels,
+  lineInk,
+  open,
+  pen,
+  penSession,
+  penStroke,
+  spoken,
+  writeLineWord,
+  writePadPaths,
+  type Pt,
+} from './helpers';
+
+/**
+ * Flow writing (MER-02-flow section 14, TO-30): a sentence written on one line that types itself.
+ * Ink is the font's skeleton taken at 208 px and scaled to the line (R-72). Speech is the fake
+ * voice. Times are measured in the page: a recorder notes every pen-up, every typed word, every
+ * lift and every wait line as the DOM changes.
+ */
+
+const SIZES = [
+  [1368, 912],
+  [390, 844],
+] as const;
+
+const PAUSE = { short: 700, normal: 1200, long: 2000 } as const;
+const FLOW_SETTLE = 600;
+
+/** Settings for the page before the app loads (the Settings screen writes the same key). */
+async function withSettings(page: Page, patch: Record<string, unknown>) {
+  await page.addInitScript((p) => {
+    const k = 'qalam.settings.v1';
+    const cur = JSON.parse(localStorage.getItem(k) ?? '{}');
+    localStorage.setItem(k, JSON.stringify({ ...cur, ...p }));
+  }, patch);
+}
+
+/** Notes pen-ups, typed words, lifts and wait lines with their times, and the animations 50 ms after each set. */
+const RECORDER = `
+  window.__flow = { ups: [], downs: [], sets: [], leaves: [], waits: [], heres: [], inkOut: 0, anims: [] };
+  document.addEventListener('pointerup', () => window.__flow.ups.push(performance.now()), true);
+  document.addEventListener('pointerdown', () => window.__flow.downs.push(performance.now()), true);
+  new MutationObserver((list) => {
+    const f = window.__flow, t = performance.now();
+    for (const m of list) {
+      if (m.type === 'childList')
+        for (const n of m.addedNodes) {
+          if (!(n instanceof HTMLElement)) continue;
+          if (n.classList.contains('flow-set')) {
+            const lefts = [...document.querySelectorAll('.flow-set:not(.is-leaving)')].map((e) => Number(e.dataset.printLeft));
+            f.sets.push({ word: n.dataset.word, t, sweeping: n.classList.contains('is-sweeping'), lefts });
+            setTimeout(() => f.anims.push(document.getAnimations().length), 50);
+          }
+          if (n.classList.contains('flow-cue') && n.classList.contains('is-waiting')) f.waits.push(t);
+          if (n.classList.contains('flow-here')) f.heres.push({ t, left: parseFloat(n.style.left) });
+          if (n.querySelector && n.querySelector('.flow-ink-out, .flow-caret')) f.inkOut++;
+          if (n.classList.contains('flow-ink-out') || n.classList.contains('flow-caret')) f.inkOut++;
+        }
+      if (m.type === 'attributes' && m.target instanceof HTMLElement) {
+        const e = m.target;
+        if (e.classList.contains('flow-set') && e.classList.contains('is-leaving') && !(m.oldValue || '').includes('is-leaving'))
+          f.leaves.push({ word: e.dataset.word, t });
+        if (e.classList.contains('flow-here') && m.attributeName === 'style') f.heres.push({ t, left: parseFloat(e.style.left) });
+        if (e.classList.contains('flow-cue') && e.classList.contains('is-waiting') && !(m.oldValue || '').includes('is-waiting')) f.waits.push(t);
+      }
+    }
+  }).observe(document, { subtree: true, childList: true, attributes: true, attributeOldValue: true, attributeFilter: ['class', 'style'] });
+`;
+
+interface Rec {
+  ups: number[];
+  downs: number[];
+  /** Each typed word as it appeared, with the print-left of every word then on the line */
+  sets: { word: string; t: number; sweeping: boolean; lefts: number[] }[];
+  leaves: { word: string; t: number }[];
+  waits: number[];
+  heres: { t: number; left: number }[];
+  inkOut: number;
+  anims: number[];
+}
+const rec = (page: Page) => page.evaluate(() => (window as unknown as { __flow: Rec }).__flow);
+const now = (page: Page) => page.evaluate(() => performance.now());
+/** Wait, within a frame, until the recorder has seen more than `n` typed words; returns the newest. */
+const nextSet = async (page: Page, n: number) => {
+  await page.waitForFunction((k) => (window as unknown as { __flow: Rec }).__flow.sets.length > k, n, { polling: 'raf', timeout: 8000 });
+  return (await rec(page)).sets[n];
+};
+/** The print width of a word at F, as the line measures it (needsLift, 2.5). */
+const printWidth = (page: Page, word: string, F: number) =>
+  page.evaluate(
+    ([t, px]) => {
+      const ctx = document.createElement('canvas').getContext('2d')!;
+      ctx.font = `400 ${px}px "Qalam Naskh"`;
+      ctx.direction = 'rtl';
+      return ctx.measureText(t).width;
+    },
+    [word, F] as [string, number],
+  );
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(FAKE_SPEECH);
+  await page.addInitScript(RECORDER);
+});
+
+/** Today's stored day: XP and items. */
+const today = (page: Page) =>
+  page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem('qalam.stats.v1') ?? '{"days":{}}');
+    const d = new Date();
+    const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    return { xp: (s.days[k]?.xp as number) ?? 0, items: (s.days[k]?.items as number) ?? 0 };
+  });
+
+const bar = (page: Page) => page.locator('.checkbar');
+const tries = (page: Page) => page.locator('.ex-write').getAttribute('data-tries');
+const typedWord = (page: Page, w: string) => page.locator(`.flow-set[data-word="${w}"]`);
+const HARAKAT = /[ً-ْٰ]/g;
+
+/** Skip items until the write item whose prompt or title matches is on screen. */
+async function skipTo(page: Page, n: number) {
+  for (let i = 0; i < n; i++) await bar(page).getByRole('button', { name: 'Skip', exact: true }).click();
+}
+
+/** Where a typed word's print sits, read from its canvas: the rightmost inked column and the ink rows, pad px. */
+const printInk = (page: Page, w: string) =>
+  page.locator(`.flow-set[data-word="${w}"]`).evaluate((el) => {
+    const set = el as HTMLElement;
+    const c = set.querySelector<HTMLCanvasElement>('canvas.flow-word')!;
+    const r = c.width / set.offsetWidth;
+    const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+    let right = -1,
+      top = Infinity,
+      bottom = -1;
+    for (let y = 0; y < c.height; y++)
+      for (let x = 0; x < c.width; x++)
+        if (d[(y * c.width + x) * 4 + 3] > 60) {
+          right = Math.max(right, x);
+          top = Math.min(top, y);
+          bottom = Math.max(bottom, y);
+        }
+    return { right: set.offsetLeft + (right + 1) / r, top: set.offsetTop + top / r, bottom: set.offsetTop + (bottom + 1) / r };
+  });
+
+/** The same word's ink rows when the font draws it with its baseline at y = 0, px at size F. */
+const fontRows = (page: Page, w: string, F: number) =>
+  page.evaluate(
+    ([word, px]) => {
+      const c = document.createElement('canvas');
+      c.width = Math.ceil(px * 6);
+      c.height = Math.ceil(px * 3);
+      const ctx = c.getContext('2d')!;
+      ctx.font = `400 ${px}px "Qalam Naskh"`;
+      ctx.direction = 'rtl';
+      ctx.textAlign = 'center';
+      const base = Math.round(px * 1.6);
+      ctx.fillText(word, c.width / 2, base);
+      const d = ctx.getImageData(0, 0, c.width, c.height).data;
+      let top = Infinity,
+        bottom = -1;
+      for (let y = 0; y < c.height; y++)
+        for (let x = 0; x < c.width; x++)
+          if (d[(y * c.width + x) * 4 + 3] > 60) {
+            top = Math.min(top, y);
+            bottom = Math.max(bottom, y);
+          }
+      return { top: top - base, bottom: bottom + 1 - base };
+    },
+    [w, F] as [string, number],
+  );
+
+/** The most opaque pixel of the dry ink inside a box of pad px (0 to 255). */
+const dryAlpha = (page: Page, b: { x0: number; x1: number; y0: number; y1: number }) =>
+  page.evaluate((box) => {
+    const c = document.querySelectorAll<HTMLCanvasElement>('.pad > canvas')[1];
+    const r = c.width / c.getBoundingClientRect().width;
+    const x0 = Math.max(0, Math.floor(box.x0 * r)),
+      y0 = Math.max(0, Math.floor(box.y0 * r));
+    const w = Math.max(1, Math.min(c.width, Math.ceil(box.x1 * r)) - x0),
+      h = Math.max(1, Math.min(c.height, Math.ceil(box.y1 * r)) - y0);
+    const d = c.getContext('2d')!.getImageData(x0, y0, w, h).data;
+    let m = 0;
+    for (let i = 3; i < d.length; i += 4) m = Math.max(m, d[i]);
+    return m;
+  }, b);
+
+const boxOf = (paths: Pt[][]) => {
+  const xs = paths.flat().map((p) => p[0]),
+    ys = paths.flat().map((p) => p[1]);
+  return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+};
+
+/** Write a sentence word by word at the next slot, waiting for each to be set by the pause. */
+async function writeAndSet(page: Page, c: CDPSession, words: string[]) {
+  for (const w of words) {
+    await writeLineWord(page, c, w);
+    await expect(
+      typedWord(page, w)
+        .or(page.locator(`.aword.is-set:has-text("${w}")`))
+        .first(),
+    ).toBeAttached({ timeout: 8000 });
+    await page.waitForTimeout(450);
+  }
+}
+
+for (const [W, H] of SIZES) {
+  test.describe(`at ${W}x${H}`, () => {
+    test.beforeEach(async ({ page }) => {
+      await page.setViewportSize({ width: W, height: H });
+    });
+
+    test('AF-1, AF-2: a whole sentence is written with no Check press, typed in place, spoken, and set in the answer line', async ({
+      page,
+    }) => {
+      await withSettings(page, { checkPause: 'short' });
+      // "أنا من مصر", heard and written word by word.
+      await open(page, 'course/m1-l4/listen');
+      await expect(page.locator('.pad.is-flow')).toBeVisible();
+      const c = await penSession(page);
+      const t0 = await today(page);
+      // The item's audio plays as it opens.
+      await expect.poll(async () => (await spoken(page)).length).toBe(1);
+      const words = ['أنا', 'من', 'مصر'];
+      let prevLeft: number | undefined;
+      for (const [i, w] of words.entries()) {
+        const before = (await spoken(page)).length;
+        const g = await flowGeom(page);
+        if (i === 0) expect(g.nextRight).toBe(g.firstRight);
+        const ink = await writeLineWord(page, c, w, { geom: g });
+        await expect(typedWord(page, w)).toBeAttached({ timeout: 6000 });
+        // The print starts where the learner began the word, never over the margin or near the word before (3.1).
+        const pr = Number(await typedWord(page, w).getAttribute('data-print-right'));
+        const lifted = (await page.locator('.flow-set').count()) === 1 && i > 0;
+        const expected = Math.min(ink.right, g.margin - 8, prevLeft === undefined || lifted ? Infinity : prevLeft - 0.3 * g.F);
+        expect(Math.abs(pr - expected)).toBeLessThanOrEqual(2);
+        // Spoken from its vowelled form as it is set.
+        await expect.poll(async () => (await spoken(page)).length).toBeGreaterThan(before);
+        const said = (await spoken(page)).slice(before).map((s) => s.text);
+        expect(said[0].replace(HARAKAT, '')).toBe(w);
+        expect(said[0]).toMatch(HARAKAT);
+        // The answer line takes it.
+        await expect(page.locator('.aword').nth(i)).toHaveClass(/is-set/);
+        await expect(page.locator('.aword').nth(i)).toHaveText(w);
+        await page.waitForTimeout(500);
+        await expect(page.locator('.flow-ink-out')).toHaveCount(0);
+        if (i < words.length - 1) {
+          // Its ink left the pad; its print is on the line's baseline, ending where data-print-right says.
+          expect(await inkPixels(page)).toBe(0);
+          if (await typedWord(page, w).count()) {
+            const p = await printInk(page, w);
+            expect(Math.abs(p.right - pr)).toBeLessThanOrEqual(3);
+            const f = await fontRows(page, w, g.F);
+            expect(Math.abs(p.top - (g.baseline + f.top))).toBeLessThanOrEqual(2);
+            expect(Math.abs(p.bottom - (g.baseline + f.bottom))).toBeLessThanOrEqual(2);
+          }
+          prevLeft = Number(await page.locator('.flow-set').last().getAttribute('data-print-left'));
+        }
+      }
+      await expect(bar(page)).toHaveAttribute('data-state', 'correct');
+      // XP and the day's items move exactly as for a first-try right item (build 4's rule): the result line says what it earned.
+      const earned = Number((await page.locator('.result-detail').textContent())!.match(/\+(\d+) XP/)![1]);
+      expect(earned).toBeGreaterThan(0);
+      expect(await today(page)).toEqual({ xp: t0.xp + earned, items: t0.items + 1 });
+      await expect(page.locator('.result-detail')).toContainText('Every word right on the first try.');
+      await expect(page.getByRole('button', { name: 'Check word' })).toHaveCount(0);
+      // The whole sentence is spoken after the last word, as in build 4.
+      await expect.poll(async () => (await spoken(page)).at(-1)?.text.replace(HARAKAT, '')).toBe('أنا من مصر');
+      await bar(page).getByRole('button', { name: 'Continue' }).click();
+      const review = await page.evaluate(() => JSON.parse(localStorage.getItem('qalam.review.v1') ?? '{}'));
+      const entry = Object.entries(review).find(([key]) => key.includes('أنا من مصر')) as [string, { misses: number }] | undefined;
+      expect(entry?.[1].misses ?? 0).toBe(0);
+    });
+
+    test("AF-1: a stroke started past the gap to the left sets the word at that stroke's pen-up, not after the pause", async ({ page }) => {
+      await withSettings(page, { checkPause: 'long' });
+      await open(page, 'course/m1-l4/listen');
+      const c = await penSession(page);
+      const first = await writeLineWord(page, c, 'أنا');
+      const g = first.geom;
+      // Word 2's first stroke 0.8F to the left: nothing is checked while it is down (TO-28 Q3 rule 2, fix round 1).
+      const ink = await lineInk(page, 'من', g.F, first.left - 0.8 * g.F, g.baseline, 1.05);
+      const [p0, ...rest] = ink.bodies[0];
+      await pen(c, 'mousePressed', [g.pad.x + p0[0], g.pad.y + p0[1]]);
+      for (const p of rest) await pen(c, 'mouseMoved', [g.pad.x + p[0], g.pad.y + p[1]]);
+      await page.waitForTimeout(100);
+      await expect(page.locator('.flow-set')).toHaveCount(0);
+      await pen(c, 'mouseReleased', [g.pad.x + rest.at(-1)![0], g.pad.y + rest.at(-1)![1]]);
+      // At its pen-up the word before it passes and is whole: it is set at once, long before the 2 s pause.
+      const set = await nextSet(page, 0);
+      const r = await rec(page);
+      expect(set.word).toBe('أنا');
+      expect(set.t - r.ups.at(-1)!).toBeLessThan(300);
+      expect(set.t - r.ups.at(-2)!).toBeLessThan(PAUSE.long);
+      await expect(page.locator('.aword').nth(0)).toHaveClass(/is-set/);
+      // The stroke is the start of word 2, which goes on as unchecked ink and is set in its turn.
+      await expect(page.getByRole('button', { name: 'Check word' })).toBeEnabled();
+      await writePadPaths(page, c, [...ink.bodies.slice(1), ...ink.dots]);
+      await expect(typedWord(page, 'من')).toBeAttached({ timeout: 6000 });
+      await expect(page.locator('.aword').nth(1)).toHaveClass(/is-set/);
+    });
+
+    test('F-2 e: two words spaced like print, written without a pause, are told apart at the pause', async ({ page }) => {
+      await withSettings(page, { checkPause: 'short' });
+      await open(page, 'course/m1-l4/listen');
+      const c = await penSession(page);
+      const g = await flowGeom(page);
+      // Both words' ink first, so nothing slows the pen between them: 0.39F apart, the line's print gap
+      // times FLOW_ROOM, under the 0.5F next-word gap.
+      const one = await lineInk(page, 'أنا', g.F, g.nextRight, g.baseline, 1.05);
+      const left = Math.min(...[...one.bodies, ...one.dots].flat().map((p) => p[0]));
+      const two = await lineInk(page, 'من', g.F, left - 0.39 * g.F, g.baseline, 1.05);
+      await writePadPaths(page, c, [...one.bodies, ...one.dots, ...two.bodies, ...two.dots]);
+      const a = await nextSet(page, 0);
+      const b = await nextSet(page, 1);
+      expect([a.word, b.word]).toEqual(['أنا', 'من']);
+      const r = await rec(page);
+      // Both at the pause after the last stroke: the first by the split, the second in its turn.
+      expect(a.t - r.ups.at(-1)!).toBeGreaterThanOrEqual(PAUSE.short - 5);
+      await expect(page.locator('.aword').nth(0)).toHaveClass(/is-set/);
+      await expect(page.locator('.aword').nth(1)).toHaveClass(/is-set/);
+    });
+
+    for (const setting of ['short', 'normal', 'long'] as const)
+      test(`AF-5: the ${setting} pause sets a word ${PAUSE[setting]} ms after the pen-up, with the wait line from 40 percent`, async ({
+        page,
+      }) => {
+        await withSettings(page, { checkPause: setting });
+        // "السلام عليكم": السلام has no dots, so no dot grace applies.
+        await open(page, 'course/m1-l1/listen');
+        const c = await penSession(page);
+        await writeLineWord(page, c, 'السلام');
+        await expect(typedWord(page, 'السلام')).toBeAttached({ timeout: 6000 });
+        const r = await rec(page);
+        const up = r.ups.at(-1)!;
+        const set = r.sets.find((s) => s.word === 'السلام')!.t;
+        const P = PAUSE[setting];
+        expect(set - up).toBeGreaterThanOrEqual(P - 5);
+        expect(set - up).toBeLessThan(P + 450);
+        const wait = r.waits.filter((t) => t > up);
+        expect(wait.length).toBe(1);
+        expect(wait[0] - up).toBeGreaterThanOrEqual(0.4 * P - 5);
+        expect(wait[0] - up).toBeLessThan(0.4 * P + 400);
+      });
+
+    test('AF-4: never while the pen is down, never a dot alone, and dots added after the body are not cut off', async ({ page }) => {
+      await withSettings(page, { checkPause: 'normal' });
+      await open(page, 'course/m1-l4/listen');
+      const c = await penSession(page);
+      const g = await flowGeom(page);
+      // A dot alone: no wait line, no check, however long.
+      await writePadPaths(page, c, [[[g.firstRight - 20, g.baseline - 40]]]);
+      await page.waitForTimeout(3 * PAUSE.normal);
+      expect((await rec(page)).waits).toEqual([]);
+      await expect(page.locator('.flow-set')).toHaveCount(0);
+      expect(await tries(page)).toBe('0 answering');
+      await page.getByRole('button', { name: 'Clear' }).click();
+
+      // The pen held down on the word for three pauses: nothing is checked until it lifts.
+      const word = await writeLineWord(page, c, 'أنا', { geom: g });
+      const [x, y] = word.paths[0][0];
+      await pen(c, 'mousePressed', [g.pad.x + x, g.pad.y + y]);
+      for (let i = 0; i < 36; i++) {
+        await page.waitForTimeout(100);
+        await pen(c, 'mouseMoved', [g.pad.x + x + (i % 2), g.pad.y + y + 1]);
+      }
+      await expect(page.locator('.flow-set')).toHaveCount(0);
+      expect((await rec(page)).waits).toEqual([]);
+      await pen(c, 'mouseReleased', [g.pad.x + x, g.pad.y + y + 1]);
+      await expect(typedWord(page, 'أنا')).toBeAttached({ timeout: 4000 });
+
+      // Word 2, من: the body, a pause shorter than P, then its dot. One check, after the dot, and it passes.
+      const g2 = await flowGeom(page);
+      const ink = await lineInk(page, 'من', g2.F, g2.nextRight, g2.baseline, 1.05);
+      await writePadPaths(page, c, ink.bodies);
+      await page.waitForTimeout(0.5 * PAUSE.normal);
+      await expect(page.locator('.flow-set')).toHaveCount(1);
+      await writePadPaths(page, c, ink.dots);
+      await expect(typedWord(page, 'من')).toBeAttached({ timeout: 4000 });
+      await expect(page.locator('.aword').nth(1)).toHaveClass(/is-set/);
+      await expect(bar(page)).toHaveAttribute('data-state', 'idle');
+    });
+
+    /** Write paths, look away for `ms`, write the rest: the word must be checked once, after the rest, and pass. */
+    async function lookThenFinish(page: Page, c: CDPSession, word: string, before: Pt[][], after: Pt[][], ms: number) {
+      const box = (await page.locator('.pad').boundingBox())!;
+      const onPage = (paths: Pt[][]) => paths.map((p) => p.map(([x, y]): Pt => [box.x + x, box.y + y]));
+      const rest = onPage(after);
+      await writePadPaths(page, c, before);
+      await page.waitForTimeout(ms);
+      // Nothing between the look and the rest of the word but this one read.
+      const seen = (await rec(page)).sets.length;
+      for (const p of rest) await penStroke(c, p);
+      expect(seen, `${word} is not cut before the rest`).toBe(0);
+      const set = await nextSet(page, 0);
+      expect(set.word).toBe(word);
+      expect(set.t).toBeGreaterThan((await rec(page)).ups.at(-1)! + PAUSE.normal - 5);
+      await expect(page.locator('.aword').nth(0)).toHaveClass(/is-set/);
+      expect(await inkPixels(page)).toBe(0);
+    }
+    /** Split a pen path into `n` strokes along its length, as a learner writing letter by letter lifts the pen. */
+    const pieces = (path: Pt[], n: number) =>
+      Array.from({ length: n }, (_, k) =>
+        path.slice(Math.floor((k * path.length) / n), Math.floor(((k + 1) * path.length) / n) + 1),
+      ).filter((x) => x.length > 1);
+    /** Pen paths grouped into a word's parts along the line, rightmost first: paths whose spans come within `join` are one part. */
+    const groups = (paths: Pt[][], join: number) => {
+      const out: { x0: number; x1: number; paths: Pt[][] }[] = [];
+      for (const p of [...paths].sort((a, b) => boxOf([b]).x1 - boxOf([a]).x1)) {
+        const b = boxOf([p]);
+        const g = out.find((o) => b.x0 <= o.x1 + join && b.x1 >= o.x0 - join);
+        if (g) {
+          g.x0 = Math.min(g.x0, b.x0);
+          g.x1 = Math.max(g.x1, b.x1);
+          g.paths.push(p);
+        } else out.push({ x0: b.x0, x1: b.x1, paths: [p] });
+      }
+      return out.map((o) => o.paths);
+    };
+    const isMark = (path: Pt[], F: number) => {
+      const b = boxOf([path]);
+      return Math.max(b.x1 - b.x0, b.y1 - b.y0) < 0.3 * F;
+    };
+
+    test('AF-4, TO-28 F-1 a: a part written letter by letter, then a 1.5 s look before the last part, is not cut', async ({ page }) => {
+      await withSettings(page, { checkPause: 'normal' });
+      // "السلام عليكم": ا, then لسلا letter by letter, a look, then م.
+      await open(page, 'course/m1-l1/listen');
+      const c = await penSession(page);
+      const g = await flowGeom(page);
+      const ink = await lineInk(page, 'السلام', g.F, g.nextRight, g.baseline, 1.05);
+      // The word's parts, from its body paths grouped along the line (right to left): ا, لسلا, م.
+      const parts = groups(ink.bodies, 0.05 * g.F);
+      expect(parts.length, JSON.stringify(parts.map((p) => boxOf(p)))).toBe(3);
+      const [alif, middle, mim] = parts;
+      // لسلا as one connected run of ink, then cut into three strokes that meet end to end, as a learner
+      // lifting the pen between letters writes it.
+      const letters = pieces(middle.flat(), 3);
+      await lookThenFinish(page, c, 'السلام', [...alif, ...letters], [...mim, ...ink.dots], 1500);
+    });
+
+    test('AF-4, TO-28 F-1 b and d: أفهم with نعم also possible, its dot 1.5 s after the body and hamza, is not cut', async ({ page }) => {
+      await withSettings(page, { checkPause: 'normal' });
+      // m1-l3, "Answer that you understand a little.": the first word can be أفهم, نعم, قليلا or أنا.
+      await open(page, 'course/m1-l3/listen');
+      await skipTo(page, 3);
+      await expect(page.locator('.ex-sub')).toHaveText('Answer that you understand a little.');
+      const c = await penSession(page);
+      const g = await flowGeom(page);
+      const ink = await lineInk(page, 'أفهم', g.F, g.nextRight, g.baseline, 1.05);
+      expect(ink.dots.length).toBe(1);
+      await lookThenFinish(page, c, 'أفهم', ink.bodies, ink.dots, 1500);
+    });
+
+    test('AF-4, TO-28 F-1 d: the hamza written last, after a 1.5 s look, is not cut off', async ({ page }) => {
+      await withSettings(page, { checkPause: 'normal' });
+      await open(page, 'course/m1-l4/listen');
+      const c = await penSession(page);
+      const g = await flowGeom(page);
+      const ink = await lineInk(page, 'أنا', g.F, g.nextRight, g.baseline, 1.05);
+      const hamza = ink.bodies.filter((p) => isMark(p, g.F));
+      expect(hamza.length).toBe(1);
+      await lookThenFinish(page, c, 'أنا', [...ink.bodies.filter((p) => !hamza.includes(p)), ...ink.dots], hamza, 1500);
+    });
+
+    test('AF-4, TO-28 F-1 c: a wide gap inside one word does not cut it', async ({ page }) => {
+      await withSettings(page, { checkPause: 'normal' });
+      await open(page, 'course/m1-l1/listen');
+      const c = await penSession(page);
+      const g = await flowGeom(page);
+      const ink = await lineInk(page, 'السلام', g.F, g.nextRight, g.baseline, 1.05);
+      // م, the last part, moved 0.6F further left than print puts it, written straight after the rest.
+      const last = ink.bodies.at(-1)!;
+      const shifted = last.map(([x, y]): Pt => [x - 0.6 * g.F, y]);
+      await writePadPaths(page, c, [...ink.bodies.slice(0, -1), shifted, ...ink.dots]);
+      await page.waitForTimeout(300);
+      expect((await rec(page)).sets.length).toBe(0);
+      await expect(bar(page)).toHaveAttribute('data-state', 'idle');
+      // At the pause it is judged as one word: every stroke goes, as a set word or as the missed word.
+      await expect(page.locator('.flow-set').or(page.locator('.checkbar[data-state="wrong"]')).first()).toBeAttached({ timeout: 5000 });
+      if (await page.locator('.flow-set').count()) expect(await inkPixels(page)).toBe(0);
+      else {
+        expect(await dryAlpha(page, boxOf([shifted]))).toBeGreaterThan(200);
+        expect(await dryAlpha(page, boxOf(ink.bodies.slice(0, -1)))).toBeGreaterThan(200);
+        await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+      }
+    });
+
+    test('AF-3, RT-14: a miss in place, the retry by pen right with no XP, decided once at the end, and back in review', async ({
+      page,
+    }) => {
+      // Normal: the retry's first stroke is checked on screen before the rest of the word is written.
+      await withSettings(page, { checkPause: 'normal' });
+      await open(page, 'course/m1-l4/listen');
+      const c = await penSession(page);
+      const t0 = await today(page);
+      await writeAndSet(page, c, ['أنا']);
+      // Word 2 without its dot: checked by the pause, a miss marked in place.
+      const missed = await writeLineWord(page, c, 'من', { dots: false });
+      await expect(bar(page)).toHaveAttribute('data-state', 'wrong');
+      await expect(bar(page).locator('.checkbar-actions .btn')).toHaveText(['Skip word', 'Try again']);
+      await expect(page.locator('.slip-row.is-answer')).toContainText('Word 2 is ');
+      await expect(page.locator('.flow-cue.is-miss')).toBeVisible();
+      await expect.poll(() => inkPixels(page, '.pad', 3)).toBeGreaterThan(0);
+      expect(await dryAlpha(page, boxOf(missed.paths))).toBeGreaterThan(200);
+      // Word 1's print stays.
+      await expect(typedWord(page, 'أنا')).toBeAttached();
+      expect(await tries(page)).toBe('1 wrong');
+      // A W1 from the pause: the first pen-down is Try again, and its stroke starts the retry.
+      const g = await flowGeom(page);
+      const right = await lineInk(page, 'من', g.F, g.nextRight, g.baseline, 1.05);
+      await writePadPaths(page, c, [right.bodies[0]]);
+      await expect(bar(page)).toHaveAttribute('data-state', 'idle');
+      await expect(bar(page).locator('.retry-note')).toHaveText('Try again. No XP for this one.');
+      await expect(page.locator('.flow-cue.is-miss')).toHaveCount(0);
+      expect(await inkPixels(page, '.pad', 3)).toBe(0);
+      expect(await tries(page)).toBe('1 answering');
+      await writePadPaths(page, c, [...right.bodies.slice(1), ...right.dots]);
+      await expect(typedWord(page, 'من')).toBeAttached({ timeout: 6000 });
+      await expect(typedWord(page, 'من').locator('.flow-cue.is-fixed')).toBeAttached();
+      await expect(page.locator('.aword').nth(1)).toHaveClass(/is-fixed/);
+      await expect(bar(page).locator('.retry-note')).toHaveCount(0);
+      expect(await today(page)).toEqual(t0);
+      await writeAndSet(page, c, ['مصر']);
+      // Decided once, at its last word: a miss, 0 XP, one answer counted.
+      await expect(bar(page)).toHaveAttribute('data-state', 'correct');
+      await expect(page.locator('.result-title')).toHaveText('Sentence done');
+      await expect(page.locator('.result-detail')).toContainText('2 of 3 words right on the first try.');
+      await expect(page.locator('.xp-pop')).toHaveCount(0);
+      expect(await today(page)).toEqual({ xp: t0.xp, items: t0.items + 1 });
+      await bar(page).getByRole('button', { name: 'Continue' }).click();
+      const review = await page.evaluate(() => JSON.parse(localStorage.getItem('qalam.review.v1') ?? '{}'));
+      const entry = Object.entries(review).find(([key]) => key.includes('أنا من مصر')) as [string, { misses: number }] | undefined;
+      expect(entry?.[1].misses).toBe(1);
+      for (let guard = 0; guard < 30 && !(await page.locator('.runner-main > .retry-note').count()); guard++)
+        await bar(page).getByRole('button', { name: 'Skip', exact: true }).click();
+      await expect(page.locator('.runner-main > .retry-note')).toHaveText('Another try at one you missed.');
+    });
+
+    test('AF-3: a retry missed gives W2, Show answer gives S, and Continue fills the word in red with no sweep', async ({ page }) => {
+      await withSettings(page, { checkPause: 'short' });
+      await open(page, 'course/m1-l4/listen');
+      const c = await penSession(page);
+      await writeAndSet(page, c, ['أنا']);
+      await writeLineWord(page, c, 'من', { dots: false });
+      await expect(bar(page).locator('.checkbar-actions .btn')).toHaveText(['Skip word', 'Try again']);
+      await bar(page).getByRole('button', { name: 'Try again' }).click();
+      // By the button: the banner in the bar takes focus.
+      await expect(bar(page).locator('.retry-note')).toBeFocused();
+      await writeLineWord(page, c, 'من', { dots: false });
+      await expect(bar(page).locator('.checkbar-actions .btn')).toHaveText(['Show answer', 'Continue']);
+      await expect(page.locator('.flow-cue.is-miss')).toBeVisible();
+      await bar(page).getByRole('button', { name: 'Show answer' }).click();
+      await expect(bar(page).locator('.checkbar-actions .btn')).toHaveText(['Continue']);
+      await expect(page.locator('.slip-row.is-answer')).toContainText('Word 2 is ');
+      const before = (await rec(page)).sets.length;
+      await bar(page).getByRole('button', { name: 'Continue' }).click();
+      await expect(page.locator('.flow-set.is-skipped')).toBeAttached();
+      const set = (await rec(page)).sets[before];
+      expect(set).toMatchObject({ word: 'من', sweeping: false });
+      expect(await page.locator('.flow-set.is-sweeping').count()).toBe(0);
+      await expect(page.locator('.aword').nth(1)).toHaveClass(/is-skipped/);
+      expect(
+        await page
+          .locator('.aword')
+          .nth(1)
+          .evaluate((e) => getComputedStyle(e).animationDelay),
+      ).toBe('0s');
+      await expect(page.locator('.flow-cue.is-miss')).toHaveCount(0);
+      await expect(bar(page)).toHaveAttribute('data-state', 'idle');
+    });
+
+    /**
+     * Under TO-28's revised rules a check never fires while the pen is down by itself (a next-word
+     * finish waits for the far stroke's pen-up and is always a pass). The one way left is Check word
+     * pressed while a stroke is in progress: here, Enter on the keyboard mid-stroke.
+     */
+    async function missMidStroke(page: Page, c: CDPSession) {
+      await writeAndSet(page, c, ['أنا']);
+      const missed = await writeLineWord(page, c, 'من', { dots: false });
+      const g = missed.geom;
+      const next = await lineInk(page, 'مصر', g.F, missed.left - 0.8 * g.F, g.baseline, 1.05);
+      const s1 = next.bodies[0];
+      const half = Math.floor(s1.length / 2);
+      await pen(c, 'mousePressed', [g.pad.x + s1[0][0], g.pad.y + s1[0][1]]);
+      for (const p of s1.slice(1, half)) await pen(c, 'mouseMoved', [g.pad.x + p[0], g.pad.y + p[1]]);
+      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+      await page.keyboard.press('Enter');
+      return { missed, g, s1, half };
+    }
+
+    test('FLOW_SETTLE and R-73 N-1: a miss found with the pen down shows at its pen-up; strokes inside the settle are held', async ({
+      page,
+    }) => {
+      await withSettings(page, { checkPause: 'long' });
+      await open(page, 'course/m1-l4/listen');
+      const c = await penSession(page);
+      // Sample the pad's, the head's and the answer line's boxes, and the bar, every frame while the pen is down.
+      await page.evaluate(() => {
+        const w = window as unknown as { __samples: string[]; __sampling: boolean };
+        w.__samples = [];
+        w.__sampling = false;
+        const r = (s: string) => JSON.stringify(document.querySelector(s)?.getBoundingClientRect());
+        const tick = () => {
+          if (w.__sampling)
+            w.__samples.push(
+              `${r('.pad')}|${r('.write-head')}|${r('.answer')}|${document.querySelector('.checkbar')?.getAttribute('data-state')}`,
+            );
+          requestAnimationFrame(tick);
+        };
+        tick();
+        document.addEventListener('pointerdown', () => (w.__sampling = true), true);
+        document.addEventListener('pointerup', () => (w.__sampling = false), true);
+      });
+      const { missed, g, s1, half } = await missMidStroke(page, c);
+      for (const p of s1.slice(half)) {
+        await pen(c, 'mouseMoved', [g.pad.x + p[0], g.pad.y + p[1]]);
+        await page.waitForTimeout(16);
+      }
+      // 200 ms after the pen-up that shows W1, a second stroke, well left of the first so the two do not overlap.
+      const x2 = Math.min(...s1.map((p) => p[0])) - 0.6 * g.F;
+      const s2: Pt[] = Array.from({ length: 8 }, (_, k): Pt => [x2 - k * 0.06 * g.F, g.baseline - 0.2 * g.F]);
+      const s2page = s2.map(([x, y]): Pt => [g.pad.x + x, g.pad.y + y]);
+      const samples = await page.evaluate(() => (window as unknown as { __samples: string[] }).__samples.slice());
+      await pen(c, 'mouseReleased', [g.pad.x + s1.at(-1)![0], g.pad.y + s1.at(-1)![1]]);
+      await page.waitForTimeout(200);
+      await penStroke(c, s2page);
+      const r1 = await rec(page);
+      const up = r1.ups.at(-2)!;
+      expect(r1.downs.at(-1)! - up).toBeLessThan(FLOW_SETTLE);
+      // Nothing moved or changed while the pen was down, though the check fired: W1 came at the pen-up.
+      expect(samples.length).toBeGreaterThan(5);
+      expect(new Set(samples.slice(-Math.min(samples.length, 20))).size, 'nothing moves while the pen is down').toBe(1);
+      expect(samples.at(-1)!.endsWith('|idle')).toBe(true);
+      await page.waitForTimeout(50);
+      // Still W1 with the same slip; both strokes held at 35 percent; the marks kept (N-1); the retry not spent.
+      await expect(bar(page)).toHaveAttribute('data-state', 'wrong');
+      await expect(bar(page).locator('.checkbar-actions .btn')).toHaveText(['Skip word', 'Try again']);
+      await expect(page.locator('.slip-row.is-answer')).toContainText('Word 2 is ');
+      await expect(page.locator('.slip-row.is-why')).toContainText('dot');
+      expect(await inkPixels(page, '.pad', 3)).toBeGreaterThan(0);
+      for (const held of [s1, s2]) {
+        expect(await dryAlpha(page, boxOf([held]))).toBeLessThan(110);
+        expect(await dryAlpha(page, boxOf([held]))).toBeGreaterThan(60);
+      }
+      expect(await dryAlpha(page, boxOf(missed.paths))).toBeGreaterThan(200);
+      expect(await tries(page)).toBe('1 wrong');
+      // Rested for the settle time, the next pen-down is Try again: missed word and held strokes clear.
+      await page.waitForTimeout(FLOW_SETTLE + 100);
+      const g2 = await flowGeom(page);
+      const retry = await lineInk(page, 'من', g2.F, g2.nextRight, g2.baseline, 1.05);
+      await writePadPaths(page, c, [retry.bodies[0]]);
+      await expect(bar(page)).toHaveAttribute('data-state', 'idle');
+      await expect(bar(page).locator('.retry-note')).toBeVisible();
+      await expect(bar(page).locator('.retry-note')).not.toBeFocused();
+      expect(await tries(page)).toBe('1 answering');
+      expect(await dryAlpha(page, boxOf([s1]))).toBe(0);
+      expect(await dryAlpha(page, boxOf([s2]))).toBe(0);
+      expect(await inkPixels(page, '.pad', 3)).toBe(0);
+      expect(await inkPixels(page)).toBeGreaterThan(0);
+    });
+
+    test('FLOW_SETTLE: Try again by the button works at once; a W1 from the pause takes the first pen-down as Try again', async ({
+      page,
+    }) => {
+      await withSettings(page, { checkPause: 'long' });
+      await open(page, 'course/m1-l4/listen');
+      const c = await penSession(page);
+      const { g, s1, half } = await missMidStroke(page, c);
+      for (const p of s1.slice(half)) await pen(c, 'mouseMoved', [g.pad.x + p[0], g.pad.y + p[1]]);
+      await pen(c, 'mouseReleased', [g.pad.x + s1.at(-1)![0], g.pad.y + s1.at(-1)![1]]);
+      await expect(bar(page)).toHaveAttribute('data-state', 'wrong');
+      await page.waitForTimeout(100);
+      await bar(page).getByRole('button', { name: 'Try again' }).click();
+      await expect(bar(page)).toHaveAttribute('data-state', 'idle');
+      expect(await inkPixels(page)).toBe(0);
+      // The retry missed again, through the pause this time: Show answer, then Continue fills it in.
+      await writeLineWord(page, c, 'من', { dots: false });
+      await expect(bar(page).locator('.checkbar-actions .btn')).toHaveText(['Show answer', 'Continue'], { timeout: 6000 });
+      await bar(page).getByRole('button', { name: 'Continue' }).click();
+      await expect(page.locator('.flow-set.is-skipped')).toBeAttached();
+      await expect(bar(page)).toHaveAttribute('data-state', 'idle');
+    });
+
+    test('Skip word keeps the strokes held in W1 as the start of the next word, at full ink', async ({ page }) => {
+      await withSettings(page, { checkPause: 'long' });
+      await open(page, 'course/m1-l4/listen');
+      const c = await penSession(page);
+      const { g, s1, half } = await missMidStroke(page, c);
+      for (const p of s1.slice(half)) await pen(c, 'mouseMoved', [g.pad.x + p[0], g.pad.y + p[1]]);
+      await pen(c, 'mouseReleased', [g.pad.x + s1.at(-1)![0], g.pad.y + s1.at(-1)![1]]);
+      await expect(bar(page)).toHaveAttribute('data-state', 'wrong');
+      expect(await dryAlpha(page, boxOf([s1]))).toBeLessThan(110);
+      await bar(page).getByRole('button', { name: 'Skip word' }).click();
+      await expect(page.locator('.flow-set.is-skipped')).toBeAttached();
+      await expect(bar(page)).toHaveAttribute('data-state', 'idle');
+      await page.waitForTimeout(250);
+      expect(await dryAlpha(page, boxOf([s1]))).toBeGreaterThan(200);
+      await expect(page.getByRole('button', { name: 'Check word' })).toBeEnabled();
+    });
+
+    test('AF-6: Hint shows one answer; Done finishes a full shorter answer, by Enter when there is no ink', async ({ page }) => {
+      await withSettings(page, { checkPause: 'short' });
+      // m1-l2, "Answer as a man, yes: you are a student." accepts نعم and نعم أنا طالب.
+      await open(page, 'course/m1-l2/listen');
+      await skipTo(page, 4);
+      await expect(page.locator('.ex-sub')).toHaveText('Answer as a man, yes: you are a student.');
+      const hint = page.getByRole('button', { name: 'Hint' });
+      await expect(hint).toHaveAttribute('aria-expanded', 'false');
+      await hint.click();
+      await expect(page.getByRole('button', { name: 'Hide hint' })).toHaveAttribute('aria-expanded', 'true');
+      await expect(page.locator('.hint-line')).toHaveText("One answer:“Yes, I'm a student.”");
+      await expect(page.locator('.hint-label')).toHaveText('One answer:');
+      await page.getByRole('button', { name: 'Hide hint' }).click();
+      await expect(page.locator('.hint-line')).toHaveCount(0);
+      await expect(hint).toHaveAttribute('aria-expanded', 'false');
+
+      const c = await penSession(page);
+      const t0 = await today(page);
+      await writeLineWord(page, c, 'نعم');
+      await expect(typedWord(page, 'نعم')).toBeAttached({ timeout: 6000 });
+      // A full answer, and a longer one is possible: the item waits, with Done.
+      await page.waitForTimeout(3 * PAUSE.short);
+      await expect(bar(page)).toHaveAttribute('data-state', 'idle');
+      await expect(page.locator('.flow-note')).toHaveText('That is a full answer. Keep writing, or press Done.');
+      await expect(page.locator('.checkbar-actions.is-idle .btn')).toHaveText(['Done', 'Check word']);
+      await expect(page.getByRole('button', { name: 'Check word' })).toBeDisabled();
+      await expect(page.locator('.aword-blank')).toHaveCount(2);
+      await expect(page.locator('.pad')).toHaveAttribute('aria-label', /, or press Done$/);
+      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+      await page.keyboard.press('Enter');
+      await expect(bar(page)).toHaveAttribute('data-state', 'correct');
+      await expect(page.locator('.result-detail')).toContainText('Every word right on the first try.');
+      await expect(page.locator('.reveal-answer')).toHaveText('Answer: نعم');
+      await expect(page.getByRole('button', { name: 'Continue' })).toBeFocused();
+      await expect(page.locator('.aword')).toHaveCount(1);
+      await expect.poll(async () => (await spoken(page)).at(-1)?.text.replace(HARAKAT, '')).toBe('نعم');
+      const after = await today(page);
+      expect(after.items).toBe(t0.items + 1);
+      expect(after.xp).toBeGreaterThan(t0.xp);
+    });
+
+    test('AF-6: writing on past a full answer goes on to the longer one, which finishes by itself', async ({ page }) => {
+      await withSettings(page, { checkPause: 'short' });
+      await open(page, 'course/m1-l2/listen');
+      await skipTo(page, 4);
+      const c = await penSession(page);
+      await writeAndSet(page, c, ['نعم']);
+      await expect(page.locator('.flow-done')).toBeVisible();
+      await writeAndSet(page, c, ['أنا']);
+      await expect(page.locator('.flow-done')).toHaveCount(0);
+      await writeAndSet(page, c, ['طالب']);
+      await expect(bar(page)).toHaveAttribute('data-state', 'correct');
+      await expect(page.locator('.reveal-answer')).toHaveText('Answer: نعم أنا طالب');
+      await expect(page.locator('.result-detail')).toContainText('Every word right on the first try.');
+    });
+
+    test('AF-6: items that used to stop at a shorter answer wait for Done (m1-l5 نعم, m1-l1 بخير)', async ({ page }) => {
+      await withSettings(page, { checkPause: 'short' });
+      for (const [route, skip, first, answer] of [
+        ['course/m1-l5/listen', 3, 'نعم', 'Answer yes: this is a book.'],
+        ['course/m1-l1/listen', 3, 'بخير', 'Answer that you are fine.'],
+      ] as const) {
+        await open(page, route);
+        await skipTo(page, skip);
+        await expect(page.locator('.ex-sub')).toHaveText(answer);
+        const c = await penSession(page);
+        await writeAndSet(page, c, [first]);
+        await page.waitForTimeout(2 * PAUSE.short);
+        await expect(bar(page)).toHaveAttribute('data-state', 'idle');
+        await expect(page.locator('.flow-note')).toBeVisible();
+        await page.locator('.flow-done').click();
+        await expect(bar(page)).toHaveAttribute('data-state', 'correct');
+        await expect(page.locator('.reveal-answer')).toHaveText(`Answer: ${first}`);
+      }
+    });
+
+    test('AF-5: with "Check words as I write" off, nothing is checked by itself and Check word sets the word', async ({ page }) => {
+      await withSettings(page, { autoCheck: false, checkPause: 'short' });
+      await open(page, 'course/m1-l4/listen');
+      const c = await penSession(page);
+      const first = await writeLineWord(page, c, 'أنا');
+      // Even the next word's pen-down sets nothing.
+      await writePadPaths(page, c, [
+        [
+          [first.left - 0.9 * first.geom.F, first.geom.baseline - 20],
+          [first.left - 1.1 * first.geom.F, first.geom.baseline],
+        ],
+      ]);
+      await page.waitForTimeout(3 * PAUSE.short);
+      await expect(page.locator('.flow-set')).toHaveCount(0);
+      expect((await rec(page)).waits).toEqual([]);
+      await page.getByRole('button', { name: 'Clear' }).click();
+      await writeLineWord(page, c, 'أنا');
+      await page.getByRole('button', { name: 'Check word' }).click();
+      await expect(typedWord(page, 'أنا')).toBeAttached();
+      await expect(page.locator('.aword').nth(0)).toHaveClass(/is-set/);
+      // The line types it in place and does not clear: the nuqta marks the next slot.
+      await expect(page.locator('.flow-here')).toBeAttached();
+    });
+
+    test('reduced motion: the print is drawn at once, with no sweep and no running animation', async ({ page }) => {
+      await withSettings(page, { checkPause: 'short', motion: 'reduced' });
+      await open(page, 'course/m1-l4/listen');
+      const c = await penSession(page);
+      await writeAndSet(page, c, ['أنا', 'من']);
+      const r = await rec(page);
+      expect(r.sets.map((s) => s.sweeping)).toEqual([false, false]);
+      expect(r.inkOut).toBe(0);
+      expect(r.anims.length).toBeGreaterThanOrEqual(2);
+      expect(r.anims.slice(0, 2)).toEqual([0, 0]);
+    });
+  });
+}
+
+const SEVEN = ['درست', 'التجارة', 'في', 'جامعة', 'القاهرة', 'السنة', 'الماضية'];
+
+test.describe('at 1368x912', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1368, height: 912 });
+  });
+
+  test('line full: the typed words lift when the next word would not fit, the line starts again at the margin', async ({ page }) => {
+    test.setTimeout(90_000);
+    await withSettings(page, { checkPause: 'short' });
+    // The 7-word sentence of mockup 04, heard and written (ak1-c8, All together).
+    await open(page, 'course/ak1-c8/together');
+    const c = await penSession(page);
+    const words = SEVEN;
+    const padBox = await page.locator('.pad').boundingBox();
+    const dueAt: string[] = [];
+    for (const [i, w] of words.entries()) {
+      const n = (await rec(page)).sets.length;
+      await writeLineWord(page, c, w);
+      const set = await nextSet(page, n);
+      expect(set.word).toBe(w);
+      const g = await flowGeom(page);
+      // needsLift, from the line as it was at the set: the typed words' left edge and the next word's print width.
+      const next = words[i + 1];
+      const due = !!next && Math.min(...set.lefts) - g.inset < 1.3 * (await printWidth(page, next, g.F)) + 0.3 * g.F;
+      await page.waitForTimeout(800);
+      const r = await rec(page);
+      const leave = r.leaves.find((x) => x.word === w);
+      if (due) {
+        dueAt.push(w);
+        expect(leave, `${w} lifts`).toBeTruthy();
+        expect(leave!.t - set.t).toBeGreaterThan(330);
+        expect(leave!.t - set.t).toBeLessThan(520);
+        await expect(page.locator('.flow-set')).toHaveCount(0);
+        await expect(page.locator('.flow-here')).toHaveCSS('left', `${g.firstRight}px`);
+        // The nuqta never marked the slot that was too small: from the set on, only the margin slot.
+        for (const h of r.heres.filter((x) => x.t > set.t)) expect(h.left).toBe(g.firstRight);
+      } else if (next) {
+        expect(leave, `${w} stays`).toBeUndefined();
+        await expect(typedWord(page, w)).toBeAttached();
+      }
+      expect(await page.locator('.pad').boundingBox()).toEqual(padBox);
+    }
+    // Mockup 04: at 1368 the line lifts first after word 4.
+    expect(dueAt[0]).toBe('جامعة');
+    await expect(bar(page)).toHaveAttribute('data-state', 'correct');
+    await expect(page.locator('.result-detail')).toContainText('Every word right on the first try.');
+  });
+
+  test('line full, narrow room (F-2): a word started during the sweep is not moved by the lift and is checked where it is', async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    await withSettings(page, { checkPause: 'short' });
+    // "إذا كان الجو جميلا نذهب إلى البحر" (ak1-c10, All together): word 5 decides a lift, and word 6
+    // fits in the room left of it, so a learner can start it there during the sweep.
+    await open(page, 'course/ak1-c10/together');
+    const c = await penSession(page);
+    const words = ['إذا', 'كان', 'الجو', 'جميلا', 'نذهب', 'إلى', 'البحر'];
+    await writeAndSet(page, c, words.slice(0, 4));
+    const n = (await rec(page)).sets.length;
+    await writeLineWord(page, c, words[4]);
+    const set = await nextSet(page, n);
+    const g = await flowGeom(page);
+    const room = Math.min(...set.lefts) - g.inset;
+    expect(room).toBeLessThan(1.3 * (await printWidth(page, words[5], g.F)) + 0.3 * g.F);
+    // 200 ms after that set, word 6's first stroke in the narrow room left of word 5.
+    const ink = await lineInk(page, words[5], g.F, Math.min(...set.lefts) - 0.3 * g.F, g.baseline, 1.05);
+    expect(Math.min(...[...ink.bodies, ...ink.dots].flat().map((p) => p[0]))).toBeGreaterThan(0);
+    const wait = 200 - ((await now(page)) - set.t);
+    if (wait > 0) await page.waitForTimeout(wait);
+    await writePadPaths(page, c, [ink.bodies[0]]);
+    const dry = () =>
+      page.evaluate(() => {
+        const cv = document.querySelectorAll<HTMLCanvasElement>('.pad > canvas')[1];
+        const d = cv.getContext('2d')!.getImageData(0, 0, cv.width, cv.height).data;
+        let h = 0;
+        for (let k = 0; k < d.length; k += 4) h = (h * 31 + d[k + 3]) | 0;
+        return h;
+      });
+    const before = await dry();
+    // The lift still runs at its time, and moves print only: the stroke is where it was.
+    await page.waitForFunction(() => (window as unknown as { __flow: Rec }).__flow.leaves.length > 0, null, {
+      polling: 'raf',
+      timeout: 2000,
+    });
+    const leave = (await rec(page)).leaves.find((x) => x.word === words[4])!;
+    expect(leave.t - set.t).toBeGreaterThan(330);
+    expect(leave.t - set.t).toBeLessThan(560);
+    await expect(page.locator('.flow-set')).toHaveCount(0);
+    expect(await dry()).toBe(before);
+    // The rest of word 6, then the pause: it is checked where it is, set, and lifts at its own sweep end.
+    const m = (await rec(page)).sets.length;
+    await writePadPaths(page, c, [...ink.bodies.slice(1), ...ink.dots]);
+    const set6 = await nextSet(page, m);
+    expect(set6.word).toBe(words[5]);
+    await expect(page.locator('.aword').nth(5)).toHaveClass(/is-set/);
+    await page.waitForFunction((w) => (window as unknown as { __flow: Rec }).__flow.leaves.some((x) => x.word === w), words[5], {
+      polling: 'raf',
+      timeout: 2000,
+    });
+    const leave6 = (await rec(page)).leaves.find((x) => x.word === words[5])!;
+    expect(leave6.t - set6.t).toBeGreaterThan(330);
+    expect(leave6.t - set6.t).toBeLessThan(560);
+  });
+
+  test('a pad width change keeps typed words at their distance from the margin; a new word size lifts them', async ({ page }) => {
+    await withSettings(page, { checkPause: 'short' });
+    await open(page, 'course/m1-l4/together');
+    const c = await penSession(page);
+    await writeAndSet(page, c, ['مرحبا', 'اسمي']);
+    await page.waitForTimeout(300);
+    const rights = () => page.locator('.flow-set').evaluateAll((els) => els.map((e) => (e as HTMLElement).style.right));
+    const at1368 = await rights();
+    expect(at1368).toHaveLength(2);
+    const wide = (await flowGeom(page)).pad.width;
+    await page.setViewportSize({ width: 1100, height: 912 });
+    await expect.poll(async () => (await flowGeom(page)).pad.width).toBeLessThan(wide - 50);
+    expect(await rights()).toEqual(at1368);
+    await page.setViewportSize({ width: 700, height: 912 });
+    await expect.poll(async () => (await flowGeom(page)).F).toBe(56);
+    await expect(page.locator('.flow-set')).toHaveCount(0);
+    await expect(page.locator('.flow-here')).toHaveCSS('left', `${(await flowGeom(page)).firstRight}px`);
+  });
+});

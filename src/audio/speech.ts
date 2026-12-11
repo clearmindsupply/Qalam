@@ -85,11 +85,11 @@ export function speechFor(text: string, vocalized?: string): Utterance | null {
   return { text: t, lang: 'en' };
 }
 
-/** Speak a choice or a written item, if spoken feedback is on. */
-export function sayChoice(text: string, vocalized?: string) {
-  if (!getSettings().speakTiles) return;
+/** Speak a choice or a written item, if spoken feedback is on. Returns whether it was spoken. */
+export function sayChoice(text: string, vocalized?: string): boolean {
+  if (!getSettings().speakTiles) return false;
   const u = speechFor(text, vocalized);
-  if (u) speak(u.text, u.lang);
+  return u ? speak(u.text, u.lang) : false;
 }
 
 /** Speak on request (speaker buttons), regardless of the setting. */

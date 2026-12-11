@@ -1,6 +1,6 @@
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef } from 'react';
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, type CSSProperties, type ReactNode } from 'react';
 import { getSettings, useSettings } from '../core/settings';
-import { drawStroke, INK_COLOR, type InkStyle } from './render';
+import { drawStroke, INK_COLOR, padInkStyle, type InkStyle } from './render';
 import type { InkPoint, PointerKind, Stroke } from './types';
 
 export interface InkPadHandle {
@@ -17,13 +17,39 @@ export interface InkPadHandle {
   overlay(): CanvasRenderingContext2D | null;
   clearOverlay(): void;
   redrawBackground(): void;
+  /**
+   * Take these strokes off the pad and return them, in pad order (a word that was decided, MER-02-flow
+   * 2.3). The undo and redo history is cleared, so Undo can never bring a decided word back.
+   */
+  takeStrokes(ids: number[]): Stroke[];
+  /** Draw these strokes at an alpha (1 is normal): held strokes are 0.35 */
+  setAlpha(ids: number[], alpha: number): void;
+  /** Whether a pointer (pen, mouse or touch) has a stroke or an erase in progress on the pad */
+  penDown(): boolean;
+}
+
+/** Where and when a stroke started, pad px and PointerEvent.timeStamp; `erase` for the eraser. */
+export interface StrokeStart {
+  x: number;
+  y: number;
+  t: number;
+  erase: boolean;
 }
 
 export interface InkPadProps {
   /** Guides and ghost text, drawn under the ink. Called again on every resize. */
   drawBackground?: (ctx: CanvasRenderingContext2D, w: number, h: number) => void;
   onChange?: (strokes: Stroke[]) => void;
-  onStrokeStart?: () => void;
+  /** A pointer went down on the pad to write or erase */
+  onStrokeStart?: (at: StrokeStart) => void;
+  /** A stroke was finished and added to the pad (not called for an erase) */
+  onStrokeEnd?: (stroke: Stroke) => void;
+  /** An erase was finished (the pointer is up) */
+  onEraseEnd?: () => void;
+  /** A pen in range over the pad with no button pressed and no stroke in progress (pen hover) */
+  onHover?: (at: { x: number; y: number; t: number }) => void;
+  /** Drawn above the guides and under the ink (flow writing's typed words and lines) */
+  underlay?: ReactNode;
   /** Called after the pad changes size, which clears the overlay, so feedback can be drawn again */
   onResize?: () => void;
   /** Raw pointer samples, for the pen check screen */
@@ -33,6 +59,8 @@ export interface InkPadProps {
   /** While locked, a pen (only a pen) may still start a stroke: the W1 retry on pen items (addendum 3.10) */
   unlockPen?: boolean;
   className?: string;
+  /** Inline style for the pad's box (flow writing sets its height) */
+  style?: CSSProperties;
   label?: string;
 }
 
@@ -88,14 +116,13 @@ export const InkPad = forwardRef<InkPadHandle, InkPadProps>(function InkPad(prop
   const redoStack = useRef<Action[]>([]);
   const active = useRef<Active | null>(null);
   const nextId = useRef(1);
+  /** Strokes drawn at another alpha than 1, by id */
+  const alphas = useRef(new Map<number, number>());
   // undefined = not requested yet, null = unavailable or pending
   const presenter = useRef<{ updateInkTrailStartPoint(e: PointerEvent, s: object): void } | null | undefined>(undefined);
 
   const ctxOf = (c: HTMLCanvasElement | null) => c?.getContext('2d') ?? null;
-  const style = (): InkStyle => {
-    const s = getSettings();
-    return { color: INK_COLOR, size: s.nibSize, style: s.penStyle, nibAngle: s.nibAngle };
-  };
+  const style = (): InkStyle => padInkStyle(getSettings());
   const notify = () => propsRef.current.onChange?.(strokes.current.slice());
 
   const redrawDry = useCallback(() => {
@@ -104,7 +131,7 @@ export const InkPad = forwardRef<InkPadHandle, InkPadProps>(function InkPad(prop
     const { w, h } = size.current;
     ctx.clearRect(0, 0, w, h);
     const st = style();
-    for (const s of strokes.current) drawStroke(ctx, s, st, true);
+    for (const s of strokes.current) drawStroke(ctx, s, st, true, alphas.current.get(s.id) ?? 1);
   }, []);
 
   const redrawBg = useCallback(() => {
@@ -232,9 +259,10 @@ export const InkPad = forwardRef<InkPadHandle, InkPadProps>(function InkPad(prop
       /* ignore */
     }
     const rect = boxRef.current!.getBoundingClientRect();
-    propsRef.current.onStrokeStart?.();
+    const erase = tool === 'erase' || isEraserEvent(ev);
+    propsRef.current.onStrokeStart?.({ x: ev.clientX - rect.left, y: ev.clientY - rect.top, t: ev.timeStamp, erase });
 
-    if (tool === 'erase' || isEraserEvent(ev)) {
+    if (erase) {
       const rec: { stroke: Stroke; index: number }[] = [];
       active.current = { pid: ev.pointerId, kind, rect, stroke: null, erase: rec };
       const pt = toPoint(ev, rect, kind);
@@ -254,6 +282,10 @@ export const InkPad = forwardRef<InkPadHandle, InkPadProps>(function InkPad(prop
     const co = typeof ev.getCoalescedEvents === 'function' ? ev.getCoalescedEvents() : [];
     propsRef.current.onSample?.(ev, 'move', co.length || 1);
     const a = active.current;
+    if (!a && ev.pointerType === 'pen' && ev.buttons === 0 && propsRef.current.onHover) {
+      const r = boxRef.current!.getBoundingClientRect();
+      propsRef.current.onHover({ x: ev.clientX - r.left, y: ev.clientY - r.top, t: ev.timeStamp });
+    }
     if (!a || a.pid !== ev.pointerId) return;
     const list = co.length ? co : [ev];
     if (a.erase) {
@@ -295,6 +327,7 @@ export const InkPad = forwardRef<InkPadHandle, InkPadProps>(function InkPad(prop
         undoStack.current.push({ type: 'erase', removed: a.erase });
         redoStack.current = [];
       }
+      propsRef.current.onEraseEnd?.();
       return;
     }
     const s = a.stroke!;
@@ -306,6 +339,7 @@ export const InkPad = forwardRef<InkPadHandle, InkPadProps>(function InkPad(prop
     const dctx = ctxOf(dryRef.current);
     if (dctx) drawStroke(dctx, s, style(), true);
     notify();
+    propsRef.current.onStrokeEnd?.(s);
   };
 
   useImperativeHandle(
@@ -324,6 +358,7 @@ export const InkPad = forwardRef<InkPadHandle, InkPadProps>(function InkPad(prop
         strokes.current = [];
         undoStack.current = [];
         redoStack.current = [];
+        alphas.current.clear();
         redrawDry();
         notify();
       },
@@ -363,6 +398,25 @@ export const InkPad = forwardRef<InkPadHandle, InkPadProps>(function InkPad(prop
         ctxOf(overRef.current)?.clearRect(0, 0, w, h);
       },
       redrawBackground: redrawBg,
+      takeStrokes: (ids: number[]) => {
+        const taken = strokes.current.filter((s) => ids.includes(s.id));
+        if (!taken.length) return [];
+        strokes.current = strokes.current.filter((s) => !ids.includes(s.id));
+        for (const s of taken) alphas.current.delete(s.id);
+        undoStack.current = [];
+        redoStack.current = [];
+        redrawDry();
+        notify();
+        return taken;
+      },
+      setAlpha: (ids: number[], alpha: number) => {
+        for (const id of ids) {
+          if (alpha === 1) alphas.current.delete(id);
+          else alphas.current.set(id, alpha);
+        }
+        redrawDry();
+      },
+      penDown: () => active.current !== null,
     }),
     [redrawDry, redrawBg],
   );
@@ -371,6 +425,7 @@ export const InkPad = forwardRef<InkPadHandle, InkPadProps>(function InkPad(prop
     <div
       ref={boxRef}
       className={`inkpad ${locked ? 'is-locked' : ''} ${tool === 'erase' ? 'is-erasing' : ''} ${className ?? ''}`}
+      style={props.style}
       role="img"
       aria-label={label ?? 'Writing pad'}
       onPointerDown={onPointerDown}
@@ -380,6 +435,7 @@ export const InkPad = forwardRef<InkPadHandle, InkPadProps>(function InkPad(prop
       onContextMenu={(e) => e.preventDefault()}
     >
       <canvas ref={bgRef} />
+      {props.underlay}
       <canvas ref={dryRef} />
       <canvas ref={wetRef} />
       <canvas ref={overRef} />

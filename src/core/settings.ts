@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import type { PauseSetting } from '../writing/boundary';
 import { isBool, isInt, isObj, isText, readStored } from './stored';
 
 export type PenStyle = 'pen' | 'qalam';
@@ -31,6 +32,10 @@ export interface Settings {
   dailyGoal: DailyGoal;
   /** Reduced turns off confetti and moving celebrations, as the OS setting does */
   motion: Motion;
+  /** In sentences, check each word when the pen rests or the next word starts (MER-02-flow 7.3) */
+  autoCheck: boolean;
+  /** How long the pen rests before a word is checked */
+  checkPause: PauseSetting;
 }
 
 const KEY = 'qalam.settings.v1';
@@ -47,6 +52,8 @@ export const DEFAULT_SETTINGS: Settings = {
   passScore: 60,
   dailyGoal: 60,
   motion: 'full',
+  autoCheck: true,
+  checkPause: 'normal',
 };
 
 /** What each setting accepts: the ranges and choices the Settings screen offers. */
@@ -62,6 +69,8 @@ const SETTING_RULES: { [K in keyof Settings]: (v: unknown) => boolean } = {
   passScore: (v) => isInt(v, 40, 90) && v % 5 === 0,
   dailyGoal: isDailyGoal,
   motion: (v) => v === 'full' || v === 'reduced',
+  autoCheck: isBool,
+  checkPause: (v) => v === 'short' || v === 'normal' || v === 'long',
 };
 
 /** Settings that pass their rule; anything else keeps its default. Used for storage and for a loaded file. */
