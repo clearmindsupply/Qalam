@@ -174,6 +174,8 @@ const names: CourseLesson = {
         yesStudentM,
         S('Yes.', 'نعم'),
         studentM,
+        S('A student.', 'طالب'),
+        S('Yes, a student.', 'نعم', 'طالب'),
       ]),
     ],
     together: [
@@ -379,8 +381,20 @@ const whatsThis: CourseLesson = {
       dictate(thisPen),
       dictate(isDoor),
       dictate(thisHouse),
-      respond({ voc: 'هَلْ هٰذَا كِتَاب؟', en: 'Is this a book?' }, 'Answer yes: this is a book.', [yesBook, S('Yes.', 'نعم'), thisBook]),
-      respond({ voc: 'هَلْ هٰذَا قَلَم؟', en: 'Is this a pen?' }, 'Answer no: this is a book.', [noBook, S('No.', 'لا'), thisBook]),
+      respond({ voc: 'هَلْ هٰذَا كِتَاب؟', en: 'Is this a book?' }, 'Answer yes: this is a book.', [
+        yesBook,
+        S('Yes.', 'نعم'),
+        thisBook,
+        S('A book.', 'كتاب'),
+        S('Yes, a book.', 'نعم', 'كتاب'),
+      ]),
+      // Not لا كتاب: لا straight before an indefinite word reads "there is no book".
+      respond({ voc: 'هَلْ هٰذَا قَلَم؟', en: 'Is this a pen?' }, 'Answer no: this is a book.', [
+        noBook,
+        S('No.', 'لا'),
+        thisBook,
+        S('A book.', 'كتاب'),
+      ]),
       respond({ voc: 'ما هٰذَا؟', en: 'What is this?' }, 'Answer that this is a door.', [thisDoor, S('A door.', 'باب')]),
     ],
     together: [

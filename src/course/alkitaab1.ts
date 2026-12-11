@@ -228,6 +228,7 @@ const ch1: CourseLesson = {
         imAmericanM,
         S("I'm from America.", 'أنا', 'من', 'أمريكا'),
         S('From America.', 'من', 'أمريكا'),
+        S('American. (a man speaking)', 'أمريكي'),
       ]),
       respond({ voc: 'أَيْنَ تَسْكُن؟', en: 'Where do you live? (to a man)' }, 'Answer that you live in Washington.', [
         liveWashington,
@@ -244,11 +245,12 @@ const ch1: CourseLesson = {
       dictate(studentLiveWashington),
       toArabic('The university is big.', ['الجامعة', 'كبيرة'], ['جامعة', 'كبير']),
       recall(whoAreYouM),
-      respond(
-        { voc: 'هَلْ أَنْتِ طالِبَة؟', en: 'Are you a student? (to a woman)' },
-        'Answer as Mona, yes, in a full sentence: you are a student.',
-        [yesStudentF, S("I'm a student. (a woman speaking)", 'أنا', 'طالبة')],
-      ),
+      respond({ voc: 'هَلْ أَنْتِ طالِبَة؟', en: 'Are you a student? (to a woman)' }, 'Answer as Mona, yes: you are a student.', [
+        yesStudentF,
+        S("I'm a student. (a woman speaking)", 'أنا', 'طالبة'),
+        S('A student. (a woman speaking)', 'طالبة'),
+        S('Yes, a student. (a woman speaking)', 'نعم', 'طالبة'),
+      ]),
       dictate(studyAmericanHistory),
       recall(herNameLayla),
       dictate(uniBig),
@@ -340,11 +342,13 @@ const ch2: CourseLesson = {
       dictate(brotherBank),
       dictate(theyWorkUni),
       // Not لا أسكن وحدي: written without the comma the pad cannot take, it reads "I don't live alone".
-      respond(
-        { voc: 'هَلْ تَسْكُنُ مَعَ عائِلَتِك؟', en: 'Do you live with your family? (to a man)' },
-        'Answer no, in a full sentence: you live alone.',
-        [liveAlone, S('I live alone.', 'أنا', 'أسكن', 'وحدي'), S('No, I live alone.', 'لا', 'أنا', 'أسكن', 'وحدي')],
-      ),
+      respond({ voc: 'هَلْ تَسْكُنُ مَعَ عائِلَتِك؟', en: 'Do you live with your family? (to a man)' }, 'Answer no: you live alone.', [
+        liveAlone,
+        S('I live alone.', 'أنا', 'أسكن', 'وحدي'),
+        S('No, I live alone.', 'لا', 'أنا', 'أسكن', 'وحدي'),
+        S('Alone.', 'وحدي'),
+        S('No, alone.', 'لا', 'وحدي'),
+      ]),
       respond({ voc: 'أَيْنَ تَعْمَل؟', en: 'Where do you work? (to a man)' }, 'Answer that you work at a bank.', [
         iWorkBank,
         S('I work at a bank.', 'أنا', 'أعمل', 'في', 'بنك'),
@@ -480,12 +484,14 @@ const ch3: CourseLesson = {
       ]),
       respond(
         { voc: 'هَلْ خالُكَ مُتَزَوِّج؟', en: "Is your mother's brother married? (to a man)" },
-        "Answer yes, in a full sentence: your mother's brother is married.",
+        "Answer yes: your mother's brother is married.",
         [
           uncleMarried,
           S('Yes, my uncle is married.', 'نعم', 'خالي', 'متزوج'),
           S('He is married.', 'هو', 'متزوج'),
           S('Yes, he is married.', 'نعم', 'هو', 'متزوج'),
+          S('Married.', 'متزوج'),
+          S('Yes, married.', 'نعم', 'متزوج'),
         ],
       ),
     ],
@@ -1120,16 +1126,14 @@ const ch7: CourseLesson = {
         'Answer yes, in a full sentence: you are the oldest of your brothers and sisters.',
         [oldestSiblings, S("Yes, I'm the oldest of my brothers and sisters.", 'نعم', 'أنا', 'أكبر', 'إخوتي')],
       ),
-      respond(
-        { voc: 'هَلْ تُذاكِرُ كُلَّ يَوْم؟', en: 'Do you study every day? (to a man)' },
-        'Answer yes, in a full sentence: you study every day.',
-        [
-          studyEveryDay,
-          S('Yes, I study every day.', 'نعم', 'أذاكر', 'كل', 'يوم'),
-          S('I study every day.', 'أنا', 'أذاكر', 'كل', 'يوم'),
-          S('Yes, I study every day.', 'نعم', 'أنا', 'أذاكر', 'كل', 'يوم'),
-        ],
-      ),
+      respond({ voc: 'هَلْ تُذاكِرُ كُلَّ يَوْم؟', en: 'Do you study every day? (to a man)' }, 'Answer yes: you study every day.', [
+        studyEveryDay,
+        S('Yes, I study every day.', 'نعم', 'أذاكر', 'كل', 'يوم'),
+        S('I study every day.', 'أنا', 'أذاكر', 'كل', 'يوم'),
+        S('Yes, I study every day.', 'نعم', 'أنا', 'أذاكر', 'كل', 'يوم'),
+        S('Every day.', 'كل', 'يوم'),
+        S('Yes, every day.', 'نعم', 'كل', 'يوم'),
+      ]),
     ],
     together: [
       dictate(cairoMostBeautiful),
@@ -1378,16 +1382,16 @@ const ch9: CourseLesson = {
       dictate(wakeSixWork),
       recall(wakeSevenThirty),
       toArabic('I studied business.', ['درست', 'التجارة'], ['ما|not', 'الأدب']),
-      respond(
-        { voc: 'هَلْ هٰذا هُوَ الدَّرْسُ الأَوَّل؟', en: 'Is this the first lesson?' },
-        'Answer no, in a full sentence: this is the second lesson.',
-        [
-          secondLesson,
-          S('No, this is the second lesson.', 'لا', 'هذا', 'هو', 'الدرس', 'الثاني'),
-          S("It's the second lesson.", 'هو', 'الدرس', 'الثاني'),
-          S("No, it's the second lesson.", 'لا', 'هو', 'الدرس', 'الثاني'),
-        ],
-      ),
+      respond({ voc: 'هَلْ هٰذا هُوَ الدَّرْسُ الأَوَّل؟', en: 'Is this the first lesson?' }, 'Answer no: this is the second lesson.', [
+        secondLesson,
+        S('No, this is the second lesson.', 'لا', 'هذا', 'هو', 'الدرس', 'الثاني'),
+        S("It's the second lesson.", 'هو', 'الدرس', 'الثاني'),
+        S("No, it's the second lesson.", 'لا', 'هو', 'الدرس', 'الثاني'),
+        S('The second lesson.', 'الدرس', 'الثاني'),
+        S('No, the second lesson.', 'لا', 'الدرس', 'الثاني'),
+        S('The second.', 'الثاني'),
+        S('No, the second.', 'لا', 'الثاني'),
+      ]),
       dictate(firstLesson),
       match(['أنام', 'أعود', 'عادة', 'دائما', 'العشاء']),
       recall(traveledFrance),
@@ -1512,9 +1516,11 @@ const ch10: CourseLesson = {
       dictate(ifNiceSea),
       recall(houseRoomier),
       toArabic('I wake up at six.', ['أستيقظ', 'الساعة', 'السادسة'], ['الثامنة', 'أذهب']),
-      respond({ voc: 'هَلْ هٰذا أَحْسَن؟', en: 'Is this better?' }, 'Answer yes, in a full sentence: this is better.', [
+      respond({ voc: 'هَلْ هٰذا أَحْسَن؟', en: 'Is this better?' }, 'Answer yes: this is better.', [
         S('Yes, this is better.', 'نعم', 'هذا', 'أحسن'),
         thisBetter,
+        S('Better.', 'أحسن'),
+        S('Yes, better.', 'نعم', 'أحسن'),
       ]),
       dictate(arabicEasier),
       match(['الشقة', 'غرف', 'كان', 'نذهب']),
@@ -1645,19 +1651,25 @@ const ch11: CourseLesson = {
         S("Yes, I'm a little shy.", 'نعم', 'أنا', 'خجول', 'قليلا'),
         S('A little.', 'قليلا'),
         S('Yes, a little.', 'نعم', 'قليلا'),
+        S('A little shy.', 'خجول', 'قليلا'),
+        S('Yes, a little shy.', 'نعم', 'خجول', 'قليلا'),
       ]),
     ],
     together: [
       dictate(friendCairoStudent),
       recall(studentWithMe),
       toArabic('I want to visit my family.', ['أريد', 'أن', 'أزور', 'عائلتي'], ['أسافر', 'الشقة']),
-      respond({ voc: 'كَيْفَ تَشْعُر؟', en: 'How do you feel? (to a man)' }, 'Answer in a full sentence: you feel happy sometimes.', [
+      respond({ voc: 'كَيْفَ تَشْعُر؟', en: 'How do you feel? (to a man)' }, 'Answer as a man: you feel happy sometimes.', [
         feelHappy,
         S('I feel happy sometimes.', 'أنا', 'أشعر', 'بالسعادة', 'أحيانا'),
         S('I feel happy sometimes.', 'أحيانا', 'أشعر', 'بالسعادة'),
         S('I feel happy sometimes.', 'أنا', 'أحيانا', 'أشعر', 'بالسعادة'),
         S('I feel happy.', 'أشعر', 'بالسعادة'),
         S('I feel happy.', 'أنا', 'أشعر', 'بالسعادة'),
+        S('Happy sometimes. (a man speaking)', 'سعيد', 'أحيانا'),
+        S("I'm happy sometimes. (a man speaking)", 'أنا', 'سعيد', 'أحيانا'),
+        S('Happy. (a man speaking)', 'سعيد'),
+        S("I'm happy. (a man speaking)", 'أنا', 'سعيد'),
       ]),
       dictate(friendSaidThanks),
       match(['أصدقاء', 'زميل', 'الناس', 'معي']),
@@ -1778,21 +1790,23 @@ const ch12: CourseLesson = {
           S("No, I won't travel in the summer.", 'لا', 'أنا', 'لن', 'أسافر', 'في', 'الصيف'),
         ],
       ),
-      respond(
-        { voc: 'حَصَلْتُ عَلى مِنْحَة!', en: 'I got a scholarship!' },
-        'Say congratulations, then say in a full sentence that this is a big opportunity.',
-        [congratsChance, bigChance],
-      ),
+      respond({ voc: 'حَصَلْتُ عَلى مِنْحَة!', en: 'I got a scholarship!' }, 'Say congratulations, and that this is a big opportunity.', [
+        congratsChance,
+        bigChance,
+        S('Congratulations!', 'مبروك'),
+      ]),
     ],
     together: [
       dictate(nextYearEgypt),
       recall(travelEgypt),
       toArabic('I know the student who studies Arabic.', ['أعرف', 'الطالب', 'الذي', 'يدرس', 'العربية'], ['التي', 'أدرس']),
-      respond({ voc: 'هَلِ القَرارُ سَهْل؟', en: 'Is the decision easy?' }, 'Answer no, in a full sentence: the decision is hard.', [
+      // Not لا صعب: لا straight before an indefinite word can read "there is nothing hard" (as in لا مستحيل).
+      respond({ voc: 'هَلِ القَرارُ سَهْل؟', en: 'Is the decision easy?' }, 'Answer no: the decision is hard.', [
         decisionHard,
         S('No, the decision is hard.', 'لا', 'القرار', 'صعب'),
         S("It's hard.", 'هو', 'صعب'),
         S("No, it's hard.", 'لا', 'هو', 'صعب'),
+        S('Hard.', 'صعب'),
       ]),
       dictate(thinkingDecision),
       match(['سوف', 'القرار', 'السنة القادمة', 'خائفة']),
@@ -1919,9 +1933,10 @@ const ch13: CourseLesson = {
       dictate(stayLifeBeautiful),
       recall(thinkLifeBeautifulShort),
       toArabic('I will travel to Egypt next year.', ['سأسافر', 'إلى', 'مصر', 'السنة القادمة'], ['لم', 'أسافر']),
-      respond({ voc: 'مَاذا قَرَّرْت؟', en: 'What did you decide? (to a man)' }, 'Answer in a full sentence: you decided to stay here.', [
+      respond({ voc: 'مَاذا قَرَّرْت؟', en: 'What did you decide? (to a man)' }, 'Answer that you decided to stay here.', [
         decidedStay,
         S('I decided to stay here.', 'أنا', 'قررت', 'أن', 'أبقى', 'هنا'),
+        S('To stay here.', 'أن', 'أبقى', 'هنا'),
       ]),
       dictate(stayedAfterUni),
       dictate(learnedALot),
