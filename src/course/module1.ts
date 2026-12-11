@@ -1,4 +1,4 @@
-import { buildWord, copy, dictate, joinArticle, match, recall, respond, S, toArabic, toEnglish, trace } from './build';
+import { buildWord, copy, dictate, joinArticle, match, recall, respond, S, toArabic, toEnglish, trace, type Sentence } from './build';
 import type { CourseLesson, CourseModule } from './types';
 
 /**
@@ -42,6 +42,8 @@ const noProblem = S('No problem.', 'لا', 'مشكلة');
 const yesLittle = S('Yes, a little.', 'نعم', 'قليلا');
 
 const whereFromM = S('Where are you from? (to a man)', 'من', 'أين', 'أنت');
+/** The same question as heard in Listen and answer: أَيْنَ keeps its fatha inside the sentence, and it ends as a question. */
+const whereFromQ = { voc: 'مِنْ أَيْنَ أَنْتَ؟', en: 'Where are you from? (to a man)' };
 const fromAmerica = S("I'm from America.", 'أنا', 'من', 'أمريكا');
 const fromEgypt = S("I'm from Egypt.", 'أنا', 'من', 'مصر');
 const fromCairo = joinArticle(S("I'm from Cairo.", 'أنا', 'من', 'القاهرة'));
@@ -59,6 +61,23 @@ const isDoor = S('Is this a door?', 'هل', 'هذا', 'باب');
 const yesBook = S('Yes, this is a book.', 'نعم', 'هذا', 'كتاب');
 const yesDoor = S('Yes, this is a door.', 'نعم', 'هذا', 'باب');
 const noBook = S('No, this is a book.', 'لا', 'هذا', 'كتاب');
+
+// Listen and answer (TO-29): every natural answer a learner could write from the words taught so far.
+// "How are you?": fine, with thank God or thanks, with or without أنا, or thank God alone.
+const FINE: Sentence[] = [
+  fineGod,
+  fineThanks,
+  S('Fine.', 'بخير'),
+  S("I'm fine.", 'أنا', 'بخير'),
+  S("I'm fine, thank God.", 'أنا', 'بخير', 'الحمد لله'),
+  S("I'm fine, thanks.", 'أنا', 'بخير', 'شكرا'),
+  S('Thank God.', 'الحمد لله'),
+  S('Fine, thank God.', 'الحمد لله', 'بخير'),
+];
+/** The answers to "How are you?" with this one as the model. */
+const fineWith = (model: Sentence) => [model, ...FINE.filter((s) => s !== model)];
+/** Every one of those answers after a greeting, for a question that greets first. */
+const greetFine = (greeting: string, en: string): Sentence[] => FINE.map((s) => S(`${en} ${s.en}`, greeting, ...s.keys));
 
 const greetings: CourseLesson = {
   id: 'm1-l1',
@@ -93,17 +112,18 @@ const greetings: CourseLesson = {
       dictate(hello),
       dictate(fineThanks),
       dictate(howM),
-      respond(howM, 'He asks how you are. Write your answer.', [fineGod, fineThanks]),
-      respond(hello, 'Someone greets you. Write the reply.', [helloBack]),
+      respond(howM, 'Answer that you are fine.', fineWith(fineGod)),
+      respond(hello, 'Reply to the greeting: and upon you peace.', [helloBack], { hint: 'And upon you peace. (the reply to hello)' }),
     ],
     together: [
       dictate(helloFine),
       toArabic('Hello. How are you? (to a man)', ['السلام', 'عليكم', 'كيف', 'حالك'], ['بخير', 'شكرا']),
       recall(fineGod),
-      respond({ voc: 'بِخَيْر، الحَمْدُ لِلّه. وَأَنْتَ؟', en: 'Fine, thank God. And you?' }, 'Layla asks about you. Write that you are fine.', [
-        fineThanks,
-        fineGod,
-      ]),
+      respond(
+        { voc: 'بِخَيْر، الحَمْدُ لِلّه. وَأَنْتَ؟', en: 'Fine, thank God. And you? (to a man)' },
+        'Layla is fine and asks about you. Answer that you are fine too.',
+        fineWith(fineThanks),
+      ),
       buildWord('بخير', ['ح', 'ت']),
       dictate(fineGod),
       match(['كيف', 'بخير', 'شكرا', ['وأنت', 'and you?']]),
@@ -145,13 +165,26 @@ const names: CourseLesson = {
       dictate(nameLayla),
       dictate(whatName),
       dictate(studentToo),
-      respond({ voc: 'ما اسْمُكِ؟', en: "What's your name? (to a woman)" }, 'Answer as Layla.', [nameLayla, imLayla]),
-      respond({ voc: 'هَلْ أَنْتَ طالِب؟', en: 'Are you a student? (to a man)' }, 'Answer yes.', [yesStudentM, S('Yes.', 'نعم')]),
+      respond({ voc: 'ما اسْمُكِ؟', en: "What's your name? (to a woman)" }, 'Answer as Layla: your name is Layla.', [
+        nameLayla,
+        imLayla,
+        S('Layla.', 'ليلى'),
+      ]),
+      respond({ voc: 'هَلْ أَنْتَ طالِب؟', en: 'Are you a student? (to a man)' }, 'Answer as a man, yes: you are a student.', [
+        yesStudentM,
+        S('Yes.', 'نعم'),
+        studentM,
+        S('A student.', 'طالب'),
+        S('Yes, a student.', 'نعم', 'طالب'),
+      ]),
     ],
     together: [
       dictate(hiSamiStudent),
       toArabic("Hi, I'm Layla.", ['مرحبا', 'أنا', 'ليلى'], ['سامي', 'اسمي']),
-      respond({ voc: 'مَرْحَبًا، كَيْفَ حالُك؟', en: 'Hi, how are you?' }, 'Write your answer.', [fineThanks, fineGod]),
+      respond({ voc: 'مَرْحَبًا، كَيْفَ حالُك؟', en: 'Hi, how are you? (to a man)' }, 'Answer that you are fine. You can say hi first.', [
+        ...fineWith(fineThanks),
+        ...greetFine('مرحبا', 'Hi.'),
+      ]),
       recall(hiLayla),
       dictate(studentF),
       match(['شكرا', 'بخير', 'اسمي', 'نعم', 'أيضا']),
@@ -210,13 +243,35 @@ const understanding: CourseLesson = {
       dictate(noProblem),
       dictate(understandLittle),
       dictate(speakArabicQ),
-      respond({ voc: 'هَلْ تَفْهَمُ العَرَبِيَّة؟', en: 'Do you understand Arabic?' }, 'Answer: a little.', [understandLittle, yesLittle]),
-      respond({ voc: 'هَلْ تَفْهَم؟', en: 'Do you understand?' }, "You don't. Write your answer.", [dontUnderstand, excuseDont]),
+      respond({ voc: 'هَلْ تَفْهَمُ العَرَبِيَّة؟', en: 'Do you understand Arabic? (to a man)' }, 'Answer that you understand a little.', [
+        understandLittle,
+        yesLittle,
+        S('A little.', 'قليلا'),
+        S('I understand a little.', 'أنا', 'أفهم', 'قليلا'),
+        S('Yes, I understand a little.', 'نعم', 'أفهم', 'قليلا'),
+        S('I understand Arabic a little.', 'أفهم', 'العربية', 'قليلا'),
+        S('Yes, I understand Arabic a little.', 'نعم', 'أفهم', 'العربية', 'قليلا'),
+        S('I understand Arabic a little.', 'أنا', 'أفهم', 'العربية', 'قليلا'),
+        S('Yes, I understand a little.', 'نعم', 'أنا', 'أفهم', 'قليلا'),
+        S('Yes, I understand Arabic a little.', 'نعم', 'أنا', 'أفهم', 'العربية', 'قليلا'),
+      ]),
+      respond({ voc: 'هَلْ تَفْهَم؟', en: 'Do you understand? (to a man)' }, "Answer in a full sentence: you don't understand.", [
+        dontUnderstand,
+        excuseDont,
+        S("I don't understand.", 'أنا', 'لا', 'أفهم'),
+        S("No, I don't understand.", 'لا', 'لا', 'أفهم'),
+        S("Excuse me, I don't understand.", 'عفوا', 'أنا', 'لا', 'أفهم'),
+        S("No, I don't understand.", 'لا', 'أنا', 'لا', 'أفهم'),
+      ]),
     ],
     together: [
       dictate(sorrySpeakEnglish),
       toArabic("Excuse me, I don't understand.", ['عفوا', 'لا', 'أفهم'], ['نعم', 'تفهم']),
-      respond({ voc: 'السَّلامُ عَلَيْكُم. كَيْفَ حالُك؟', en: 'Hello. How are you?' }, 'Write your answer.', [fineGod, fineThanks]),
+      respond(
+        { voc: 'السَّلامُ عَلَيْكُم. كَيْفَ حالُك؟', en: 'Hello. How are you? (to a man)' },
+        'Answer that you are fine. You can return the greeting first.',
+        [...fineWith(fineGod), ...greetFine('وعليكم السلام', 'Hello.')],
+      ),
       recall(speakArabicLittle),
       match(['أفهم', 'تفهم', 'أتكلم', 'تتكلم']),
       dictate(dontUnderstand),
@@ -260,19 +315,33 @@ const whereFrom: CourseLesson = {
       dictate(fromEgypt),
       dictate(whereFromM),
       dictate(fromAlex),
-      respond(whereFromM, 'Answer: from America.', [fromAmerica, S('From America.', 'من أمريكا')]),
-      respond({ voc: 'مِنْ أَيْنَ أَنْتِ يا لَيْلى؟', en: 'Where are you from, Layla?' }, 'Answer as Layla. She is from Alexandria.', [
+      respond(whereFromQ, 'Answer that you are from America.', [fromAmerica, S('From America.', 'من أمريكا')]),
+      respond({ voc: 'مِنْ أَيْنَ أَنْتِ يا لَيْلى؟', en: 'Where are you from, Layla?' }, 'Answer as Layla: you are from Alexandria.', [
         fromAlex,
         joinArticle(S('From Alexandria.', 'من', 'الإسكندرية')),
       ]),
-      respond({ voc: 'هَلْ أَنْتِ مِنَ القاهِرَة؟', en: 'Are you from Cairo?' }, 'Answer as Layla: no, from Alexandria.', [
+      respond({ voc: 'هَلْ أَنْتِ مِنَ القاهِرَة؟', en: 'Are you from Cairo? (to a woman)' }, 'Answer as Layla, no: you are from Alexandria.', [
         joinArticle(S('No, from Alexandria.', 'لا', 'من', 'الإسكندرية')),
+        joinArticle(S("No, I'm from Alexandria.", 'لا', 'أنا', 'من', 'الإسكندرية')),
+        fromAlex,
+        joinArticle(S('From Alexandria.', 'من', 'الإسكندرية')),
       ]),
     ],
     together: [
       dictate(adamFromAmerica),
       toArabic("Hi, my name is Adam. I'm from America.", ['مرحبا', 'اسمي', 'آدم', 'أنا', 'من', 'أمريكا'], ['مصر', 'أين']),
-      respond({ voc: 'هَلْ تَتَكَلَّمُ العَرَبِيَّة؟', en: 'Do you speak Arabic?' }, 'Answer: yes, a little.', [yesLittle, speakArabicLittle]),
+      respond({ voc: 'هَلْ تَتَكَلَّمُ العَرَبِيَّة؟', en: 'Do you speak Arabic? (to a man)' }, 'Answer yes: you speak Arabic a little.', [
+        yesLittle,
+        speakArabicLittle,
+        S('A little.', 'قليلا'),
+        S('Yes, I speak Arabic a little.', 'نعم', 'أتكلم', 'العربية', 'قليلا'),
+        S('I speak Arabic a little.', 'أنا', 'أتكلم', 'العربية', 'قليلا'),
+        S('I speak a little.', 'أتكلم', 'قليلا'),
+        S('Yes, I speak a little.', 'نعم', 'أتكلم', 'قليلا'),
+        S('I speak a little.', 'أنا', 'أتكلم', 'قليلا'),
+        S('Yes, I speak a little.', 'نعم', 'أنا', 'أتكلم', 'قليلا'),
+        S('Yes, I speak Arabic a little.', 'نعم', 'أنا', 'أتكلم', 'العربية', 'قليلا'),
+      ]),
       recall(nameAdam),
       dictate(fromCairo),
       match(['السلام عليكم', 'شكرا', 'نعم', 'من', 'أين']),
@@ -312,14 +381,26 @@ const whatsThis: CourseLesson = {
       dictate(thisPen),
       dictate(isDoor),
       dictate(thisHouse),
-      respond({ voc: 'هَلْ هٰذَا كِتَاب؟', en: 'Is this a book?' }, 'It is. Answer yes.', [yesBook, S('Yes.', 'نعم')]),
-      respond({ voc: 'هَلْ هٰذَا قَلَم؟', en: 'Is this a pen?' }, 'It is a book. Answer no.', [noBook, S('No.', 'لا')]),
-      respond({ voc: 'ما هٰذَا؟', en: 'What is this?' }, 'It is a door. Write the answer.', [thisDoor]),
+      respond({ voc: 'هَلْ هٰذَا كِتَاب؟', en: 'Is this a book?' }, 'Answer yes: this is a book.', [
+        yesBook,
+        S('Yes.', 'نعم'),
+        thisBook,
+        S('A book.', 'كتاب'),
+        S('Yes, a book.', 'نعم', 'كتاب'),
+      ]),
+      // Not لا كتاب: لا straight before an indefinite word reads "there is no book".
+      respond({ voc: 'هَلْ هٰذَا قَلَم؟', en: 'Is this a pen?' }, 'Answer no: this is a book.', [
+        noBook,
+        S('No.', 'لا'),
+        thisBook,
+        S('A book.', 'كتاب'),
+      ]),
+      respond({ voc: 'ما هٰذَا؟', en: 'What is this?' }, 'Answer that this is a door.', [thisDoor, S('A door.', 'باب')]),
     ],
     together: [
       dictate(whatThisBook),
       toArabic('Excuse me, what is this?', ['عفوا', 'ما', 'هذا'], ['هل', 'شكرا']),
-      respond(whereFromM, 'Answer: from America.', [fromAmerica, S('From America.', 'من أمريكا')]),
+      respond(whereFromQ, 'Answer that you are from America.', [fromAmerica, S('From America.', 'من أمريكا')]),
       recall(yesDoor),
       dictate(yesBook),
       match(['قلم', 'باب', 'مصر', 'عفوا', 'بخير']),

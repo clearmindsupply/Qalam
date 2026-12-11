@@ -18,8 +18,14 @@ export interface WriteExercise {
   title?: string;
   /** Listen-and-write: vowelled Arabic played when the exercise opens. The prompt then hides the written form. */
   audio?: string;
-  /** Other written answers that also count as correct, with vowelled forms for speech and their VOCAB keys */
-  answers?: { text: string; say?: string; keys?: string[] }[];
+  /**
+   * Other written answers that also count as correct, with vowelled forms for speech and their VOCAB
+   * keys. `en` is the English the answer says; a drill that asks the item from its English keeps only
+   * answers that say the same (R-70).
+   */
+  answers?: { text: string; say?: string; keys?: string[]; en?: string }[];
+  /** English of one accepted answer, shown by the Hint button (Listen and answer) */
+  hint?: string;
   /** VOCAB keys, one per word of `text` in order, for explanations (addendum 3.4) */
   keys?: string[];
   /** Shown after checking: what was said and what it means */

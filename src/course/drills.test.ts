@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { gradedCount } from '../exercises/run';
 import { findLesson, MODULES } from '.';
-import { defaultScope, DRILLS, drillPool, drillSet, isScope, scopeLessons, studiedLessons } from './drills';
+import { asMode, defaultScope, DRILLS, drillPool, drillSet, isScope, scopeLessons, studiedLessons } from './drills';
 import { PROGRESS_KEY } from './progress';
 import type { WriteExercise } from '../exercises/types';
 
@@ -44,7 +44,7 @@ describe('practice drills', () => {
                 ex.answers.map((a) => a.text),
               );
     expect(listed.size).toBeGreaterThan(10);
-    for (const id of ['trace', 'copy', 'recall', 'dictation'] as const) {
+    for (const id of ['trace', 'copy', 'recall'] as const) {
       const pool = drillPool(id, 'all').filter((ex): ex is WriteExercise => ex.kind === 'write');
       for (const [text, answers] of listed)
         expect(
@@ -52,6 +52,42 @@ describe('practice drills', () => {
           `${id} ${text}`,
         ).toEqual(answers);
     }
+    // Dictation accepts only what it plays (A3.4 AF-7).
+    for (const ex of drillPool('dictation', 'all'))
+      expect(ex.kind === 'write' && ex.answers, ex.kind === 'write' ? ex.text : '').toBeFalsy();
+  });
+
+  it('bread, tea and bed accept both their forms once both are taught (R-50)', () => {
+    const recall = drillPool('recall', 'all').filter((ex): ex is WriteExercise => ex.kind === 'write');
+    const accepted = (text: string) => [text, ...(recall.find((x) => x.text === text)?.answers ?? []).map((a) => a.text)].sort();
+    expect(accepted('خبز')).toEqual(['الخبز', 'خبز']);
+    expect(accepted('الخبز')).toEqual(['الخبز', 'خبز']);
+    expect(accepted('شاي')).toEqual(['الشاي', 'شاي']);
+    expect(accepted('الشاي')).toEqual(['الشاي', 'شاي']);
+    expect(accepted('سرير')).toEqual(['الفراش', 'سرير']);
+    expect(accepted('الفراش')).toEqual(['الفراش', 'سرير']);
+    // In Alif Baa alone, before the article's lām is taught, خبز is the only form (R-30).
+    const ab = drillPool('recall', 'ab').filter((ex): ex is WriteExercise => ex.kind === 'write');
+    expect(ab.find((x) => x.text === 'خبز')?.answers).toBeUndefined();
+  });
+
+  it('a Listen and answer item asked in another mode keeps no Hint, and only answers that say its English (R-70)', () => {
+    const respond = drillPool('respond', 'all').filter((ex): ex is WriteExercise => ex.kind === 'write');
+    const withMore = respond.filter((ex) => ex.answers?.length);
+    expect(withMore.length).toBeGreaterThan(40);
+    for (const ex of withMore)
+      for (const id of ['trace', 'copy', 'recall', 'dictation'] as const) {
+        const asked = asMode(ex, id);
+        expect(asked.hint, `${id} ${ex.text}`).toBeUndefined();
+        if (id === 'dictation') expect(asked.answers, `${id} ${ex.text}`).toBeUndefined();
+        else for (const a of asked.answers ?? []) expect(a.en, `${id} ${ex.text}: ${a.text}`).toBe(ex.en);
+      }
+    // "I live in Washington." from memory: أنا أسكن في واشنطن says it too, في واشنطن does not.
+    const live = respond.find((ex) => ex.text === 'أسكن في واشنطن')!;
+    expect(live.answers!.map((a) => a.text)).toEqual(['أنا أسكن في واشنطن', 'في واشنطن']);
+    expect(asMode(live, 'recall').answers?.map((a) => a.text)).toEqual(['أنا أسكن في واشنطن']);
+    expect(asMode(live, 'copy').answers?.map((a) => a.text)).toEqual(['أنا أسكن في واشنطن']);
+    expect(asMode(live, 'dictation').answers).toBeUndefined();
   });
 
   it('dictation plays the vowelled form and hides the text', () => {
