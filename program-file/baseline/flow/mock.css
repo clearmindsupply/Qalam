@@ -1,0 +1,25 @@
+/* Mockup only (not for the app): static SVG layers that stand in for the pad's canvases. */
+.mock-guides,
+.mock-ink,
+.mock-over {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.mock-held {
+  opacity: 0.35;
+}
+
+/* A measuring copy of the answer line (the reserve rule, section 7.2); never visible. */
+.answer-measure {
+  position: absolute;
+  visibility: hidden;
+  left: 0;
+  right: 0;
+  top: 0;
+  pointer-events: none;
+}

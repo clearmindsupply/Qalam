@@ -320,3 +320,43 @@
 2026-12-07 14:36 | PROGRAM | PM | BRIEF | Build Brief PDF written (program-file/BRIEF.md); context bundle refreshed and mirrored to the Project
 2026-12-08 00:58 | SURFACE | PM | SYNC | R-26: Surface connected; build 4 installers, Qalam.html and README in 'Qalam test build 4'; repo files at b5c5eb7 (192, no .github or program-file) synced to the project folder
 2026-12-10 22:00 | PROGRAM | PM | CHARTERED | Amendment A-3 phase FLOW; R-69
+2026-12-10 22:02 | TO-28 | ENGINEERING | DISPATCHED | model=opus | brief=task-orders/TO-28.md
+2026-12-10 22:02 | TO-29 | CONTENT | DISPATCHED | model=opus | brief=task-orders/TO-29.md
+2026-12-10 22:02 | TO-29B | CONTENT | DISPATCHED | model=opus | brief=task-orders/TO-29B.md
+2026-12-10 22:02 | TO-30D | DESIGN | DISPATCHED | model=opus | brief=task-orders/TO-30D.md
+2026-12-10 22:33 | TO-29B | CONTENT | REPORTED | DONE WITH CONCERNS | 3 commits 8ddff42 db47279 e42bf63; 87 prompts, answers 120 to 270
+2026-12-10 22:33 | PROGRAM | PM | RULING | R-70 asMode keeps same-meaning answers for recall, trace, copy; sent to TO-29
+2026-12-10 22:34 | TO-30D | DESIGN | REPORTED | DONE WITH CONCERNS | spec MER-02-flow-design.md, 12 mockups
+2026-12-10 22:34 | PROGRAM | PM | RULING | R-71 flow F-7 replacement, design departures accepted
+2026-12-10 22:34 | TO-29B | IVV | DISPATCHED | round 1 | model=opus
+2026-12-10 22:34 | TO-30D | IVV | DISPATCHED | round 1 | model=opus
+2026-12-10 22:50 | TO-30D | IVV | IVV-FAIL | round 1 | F-1 MAJOR (next-word pen-down starts retry on a fragment), 13 MINOR
+2026-12-10 22:50 | TO-30D | DESIGN | FIX-ROUND 1 | all findings
+2026-12-10 22:55 | TO-29 | CONTENT | REPORTED | DONE WITH CONCERNS | a160a75 ed33719; 73 items, audit 1,413 items, R-70 done
+2026-12-10 22:55 | TO-29 | IVV | DISPATCHED | round 1 | model=opus
+2026-12-10 22:59 | TO-29B | IVV | IVV-FAIL | round 1 | F MAJOR: 10 prompts lack 'in a full sentence'; 3 MINOR
+2026-12-10 22:59 | TO-29B | CONTENT | FIX-ROUND 1 | all findings plus TO-29 check 3 on its files
+2026-12-10 23:02 | TO-30D | DESIGN | REPORTED | DONE WITH CONCERNS | fix round 1, spec v1.1, 14 mockups
+2026-12-10 23:02 | PROGRAM | PM | RULING | R-72 Done extra-word miss scoring; synthetic ink at 208 px
+2026-12-10 23:02 | TO-30D | IVV | DISPATCHED | round 2 | scoped to findings
+2026-12-10 23:08 | TO-30D | IVV | IVV-PASS | round 2 PASS WITH FINDINGS (N-1, N-2 MINOR)
+2026-12-10 23:08 | TO-30D | PM | CLOSED | R-73
+2026-12-10 23:10 | TO-29B | CONTENT | REPORTED | fix round 1 done, 7496515
+2026-12-10 23:10 | TO-29B | IVV | DISPATCHED | round 2 | scoped
+2026-12-10 23:15 | TO-29 | IVV | IVV-FAIL | round 1 | F-1 MAJOR (14 natural answers rejected in 9 items; ak1-c11); 3 MINOR
+2026-12-10 23:15 | TO-29 | CONTENT | FIX-ROUND 1 | F-1, F-3, F-4; F-2 resolved by TO-30 Done (ship together, R-74)
+2026-12-10 23:19 | TO-29B | IVV | IVV-PASS | round 2 PASS WITH FINDINGS (F-5 MINOR: exemption list hides regressions; closed by R-74 removal in TO-29 fix round)
+2026-12-10 23:19 | TO-29B | PM | CLOSED | merges after TO-29 passes
+2026-12-10 23:23 | TO-29 | CONTENT | REPORTED | fix round 1 done, 297c982 cae7cec
+2026-12-10 23:23 | TO-29 | IVV | DISPATCHED | round 2 | scoped
+2026-12-10 23:40 | TO-29 | IVV | IVV-FAIL | round 2 | F-1r MAJOR: 8 natural answers still refused in ak1-c6, m1-l2, m1-l3 together
+2026-12-10 23:40 | TO-29 | CONTENT | FIX-ROUND 2 | F-1r
+2026-12-10 23:46 | TO-29 | CONTENT | REPORTED | fix round 2 done, a0c2110
+2026-12-10 23:46 | TO-29 | IVV | DISPATCHED | round 3 | scoped
+2026-12-10 23:53 | TO-29 | IVV | IVV-FAIL | round 3 | F-1r2 MAJOR: class C bare predicate answers refused (ak1-c1, ak1-c11); F-5 MINOR
+2026-12-10 23:53 | TO-29 | CONTENT | FIX-ROUND 3 | last round under the cap
+2026-12-11 00:08 | ENV | PM | RESTART | cloud environment restarted; TO-28 outputs complete on disk (report, findings, 1261a05 9c8798b)
+2026-12-11 00:08 | TO-28 | ENGINEERING | REPORTED | DONE WITH CONCERNS | Q1 no; kill criterion on time fired (name only, never accept); boundary values P 700/1200/2000
+2026-12-11 00:08 | TO-29 | CONTENT | REPORTED | fix round 3 done, a066db7 c0d63d8
+2026-12-11 00:08 | TO-28 | IVV | DISPATCHED | round 1 | model=opus
+2026-12-11 00:08 | TO-29 | IVV | DISPATCHED | round 4 | scoped to F-1r2, F-5
