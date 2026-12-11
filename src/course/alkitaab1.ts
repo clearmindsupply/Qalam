@@ -348,6 +348,8 @@ const ch2: CourseLesson = {
         S('No, I live alone.', 'لا', 'أنا', 'أسكن', 'وحدي'),
         S('Alone.', 'وحدي'),
         S('No, alone.', 'لا', 'وحدي'),
+        S("I'm on my own.", 'أنا', 'وحدي'),
+        S("No, I'm on my own.", 'لا', 'أنا', 'وحدي'),
       ]),
       respond({ voc: 'أَيْنَ تَعْمَل؟', en: 'Where do you work? (to a man)' }, 'Answer that you work at a bank.', [
         iWorkBank,
