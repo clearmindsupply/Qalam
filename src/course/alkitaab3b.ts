@@ -241,24 +241,45 @@ const l6: CourseLesson = {
       dictate(fushaWontDie),
       dictate(languageChanged),
       dictate(sciencesFrench),
-      respond({ voc: 'هَلْ سَتَمُوتُ الفُصْحى؟', en: 'Will standard Arabic die?' }, 'Answer: no, it will not die.', [
-        fushaWontDie,
-        S('No, standard Arabic will not die.', 'لا', 'لن', 'تموت', 'الفصحى'),
-      ]),
+      respond(
+        { voc: 'هَلْ سَتَمُوتُ الفُصْحى؟', en: 'Will standard Arabic die?' },
+        'Answer no, in a full sentence: standard Arabic will not die.',
+        [
+          fushaWontDie,
+          S('No, standard Arabic will not die.', 'لا', 'لن', 'تموت', 'الفصحى'),
+          S('Standard Arabic will not die.', 'الفصحى', 'لن', 'تموت'),
+          S('No, standard Arabic will not die.', 'لا', 'الفصحى', 'لن', 'تموت'),
+          S('It will not die.', 'لن', 'تموت'),
+          S('No, it will not die.', 'لا', 'لن', 'تموت'),
+        ],
+      ),
       respond(
         { voc: 'بِأَيِّ حُرُوفٍ يَكْتُبُ الشَّبابُ عَلى الإِنْتَرْنِت؟', en: 'What letters do young people write in online?' },
-        'Answer: in Latin letters.',
-        [youngLatin, S('In Latin letters.', 'بحروف', 'لاتينية')],
+        'Answer that young people write in Latin letters.',
+        [
+          youngLatin,
+          S('In Latin letters.', 'بحروف', 'لاتينية'),
+          S('Young people write in Latin letters.', 'الشباب', 'يكتبون', 'بحروف', 'لاتينية'),
+          S('They write in Latin letters.', 'يكتبون', 'بحروف', 'لاتينية'),
+        ],
       ),
       respond(
         { voc: 'لِمَاذا يَجِبُ أَنْ نُشَجِّعَ الأَطْفالَ عَلى القِراءَة؟', en: 'Why must we encourage children to read?' },
-        'Answer: so that they love standard Arabic.',
+        'Answer with the reason: so that they love standard Arabic.',
         [soTheyLove],
       ),
-      respond({ voc: 'هَلْ تَخْتَلِفُ اللَّهَجاتُ كَثِيرًا؟', en: 'Do the dialects differ much?' }, 'Answer: yes, a great deal.', [
-        dialectsDiffer,
-        S('Yes, the dialects differ a great deal.', 'نعم', 'تختلف', 'اللهجات', 'اختلافا', 'كبيرا'),
-      ]),
+      respond(
+        { voc: 'هَلْ تَخْتَلِفُ اللَّهَجاتُ كَثِيرًا؟', en: 'Do the dialects differ much?' },
+        'Answer yes, in a full sentence: the dialects differ a great deal.',
+        [
+          dialectsDiffer,
+          S('Yes, the dialects differ a great deal.', 'نعم', 'تختلف', 'اللهجات', 'اختلافا', 'كبيرا'),
+          S('The dialects differ a great deal.', 'اللهجات', 'تختلف', 'اختلافا', 'كبيرا'),
+          S('Yes, the dialects differ a great deal.', 'نعم', 'اللهجات', 'تختلف', 'اختلافا', 'كبيرا'),
+          S('They differ a great deal.', 'تختلف', 'اختلافا', 'كبيرا'),
+          S('Yes, they differ a great deal.', 'نعم', 'تختلف', 'اختلافا', 'كبيرا'),
+        ],
+      ),
     ],
     together: [
       dictate(encourageReading),
@@ -266,8 +287,12 @@ const l6: CourseLesson = {
       toArabic('The listeners split into two groups.', ['انقسم', 'المستمعون', 'إلى', 'قسمين'], ['تختلف', 'الأطفال']),
       respond(
         { voc: 'أَنَحْتاجُ إِلى الفُصْحى أَمْ إِلى العامِّيَّة؟', en: 'Do we need standard Arabic or the colloquial?' },
-        'Answer: we need both together.',
-        [needBoth],
+        'Answer that we need standard Arabic and the colloquial together.',
+        [
+          needBoth,
+          S('We need standard and colloquial Arabic together.', 'نحن', 'نحتاج', 'إلى', 'الفصحى', 'والعامية', 'معا'),
+          S('Standard and colloquial Arabic together.', 'إلى', 'الفصحى', 'والعامية', 'معا'),
+        ],
       ),
       dictate(childrenManySchools),
       match(['تغيرت', 'خطر', 'كي', 'نحتاج']),
@@ -396,29 +421,45 @@ const l7: CourseLesson = {
       dictate(electionsFourYears),
       dictate(pictureNotSimple),
       dictate(noDoubt),
-      respond({ voc: 'كَيْفَ يُخْتارُ النُّوّاب؟', en: 'How are members of parliament chosen?' }, 'Answer: by election.', [
-        mpsChosen,
-        S('By election.', 'بالانتخاب'),
-      ]),
+      respond(
+        { voc: 'كَيْفَ يُخْتارُ النُّوّاب؟', en: 'How are members of parliament chosen?' },
+        'Answer that members of parliament are chosen by election.',
+        [mpsChosen, S('By election.', 'بالانتخاب')],
+      ),
       respond(
         { voc: 'مَاذا يُقالُ عَنِ الشَّباب؟', en: 'What is said about young people?' },
-        'Answer: that they are not interested in politics.',
+        'Answer in a full sentence: it is said that young people are not interested in politics.',
         [saidYouthPolitics],
       ),
-      respond({ voc: 'هَلِ المَوْضُوعُ سَهْل؟', en: 'Is the topic easy?' }, 'Answer: no, it is not easy.', [
+      respond({ voc: 'هَلِ المَوْضُوعُ سَهْل؟', en: 'Is the topic easy?' }, 'Answer no, in a full sentence: the topic is not easy.', [
         topicNotEasy,
         S('No, the topic is not easy.', 'لا', 'ليس', 'الموضوع', 'سهلا'),
+        S('The topic is not easy.', 'الموضوع', 'ليس', 'سهلا'),
+        S('No, the topic is not easy.', 'لا', 'الموضوع', 'ليس', 'سهلا'),
+        S('It is not easy.', 'ليس', 'سهلا'),
+        S('No, it is not easy.', 'لا', 'ليس', 'سهلا'),
       ]),
-      respond({ voc: 'ما عَمَلُكِ في هٰذا البَحْث؟', en: 'What is your job in this study? (to a woman)' }, 'Answer: to describe the positions.', [
-        describePositions,
-      ]),
+      respond(
+        { voc: 'ما عَمَلُكِ في هٰذا البَحْث؟', en: 'What is your job in this study? (to a woman)' },
+        'Answer as Lina: your job is to describe the positions.',
+        [describePositions, S('To describe the positions.', 'أن', 'أصف', 'المواقف')],
+      ),
     ],
     together: [
       dictate(saidYouthPolitics),
       recall(differentViews),
       copy(separateReligion),
       copy(religionSource),
-      respond({ voc: 'هَلْ يُصَوِّتُ كُلُّ الشَّباب؟', en: 'Do all young people vote?' }, "Answer: some young people don't vote.", [someDontVote]),
+      respond(
+        { voc: 'هَلْ يُصَوِّتُ كُلُّ الشَّباب؟', en: 'Do all young people vote?' },
+        "Answer no, in a full sentence: some young people don't vote.",
+        [
+          someDontVote,
+          S("No, some young people don't vote.", 'لا', 'بعض', 'الشباب', 'لا', 'يصوتون'),
+          S("Some of them don't vote.", 'بعضهم', 'لا', 'يصوتون'),
+          S("No, some of them don't vote.", 'لا', 'بعضهم', 'لا', 'يصوتون'),
+        ],
+      ),
       dictate(turnoutHigh),
       match(['قيل', 'يقال', 'تقام', 'شك']),
       recall(languageChanged),
@@ -558,25 +599,43 @@ const l8: CourseLesson = {
       dictate(sameShops),
       respond(
         { voc: 'مَاذا يَعْمَلُ أَخُوكِ؟', en: 'What does your brother do? (to a woman)' },
-        'Answer: he works as a programmer at a foreign company.',
-        [brotherProgrammer, heProgrammer],
+        'Answer as Lina: your brother works as a programmer at a foreign company.',
+        [
+          brotherProgrammer,
+          heProgrammer,
+          S('My brother works as a programmer at a foreign company.', 'أخي', 'يعمل', 'مبرمجا', 'في', 'شركة', 'أجنبية'),
+          S('He works as a programmer at a foreign company.', 'يعمل', 'مبرمجا', 'في', 'شركة', 'أجنبية'),
+          S('A programmer.', 'مبرمج'),
+        ],
       ),
-      respond({ voc: 'مَنْ يُسَيْطِرُ عَلى السُّوق؟', en: 'Who controls the market?' }, 'Answer: big companies do.', [
+      respond({ voc: 'مَنْ يُسَيْطِرُ عَلى السُّوق؟', en: 'Who controls the market?' }, 'Answer that big companies control the market.', [
         companiesControl,
         S('Big companies.', 'الشركات', 'الكبرى'),
+        S('Big companies control the market.', 'الشركات', 'الكبرى', 'تسيطر', 'على', 'السوق'),
       ]),
       respond(
         { voc: 'مَاذا تَفْعَلِينَ في عَمَلِكِ؟', en: 'What do you do in your job? (to a woman)' },
-        'Answer: you translate articles from French into Arabic.',
-        [translateArticles],
+        'Answer as Lina, in a full sentence: you translate articles from French into Arabic.',
+        [
+          translateArticles,
+          joinArticle(S('I translate articles from French into Arabic.', 'أنا', 'أترجم', 'مقالات', 'من', 'الفرنسية', 'إلى', 'العربية')),
+        ],
       ),
-      respond({ voc: 'هَلْ لِلْعَوْلَمَةِ فَوائِد؟', en: 'Does globalization have benefits?' }, 'Answer: it has benefits and harms.', [benefitsHarms]),
+      respond(
+        { voc: 'هَلْ لِلْعَوْلَمَةِ فَوائِد؟', en: 'Does globalization have benefits?' },
+        'Answer yes, in a full sentence: globalization has benefits and harms.',
+        [benefitsHarms, S('Yes, globalization has benefits and harms.', 'نعم', 'للعولمة', 'فوائد', 'وأضرار')],
+      ),
     ],
     together: [
       dictate(brotherProgrammer),
       recall(smallVillage),
       toArabic('Some workers lost their jobs.', ['خسر', 'بعض', 'العمال', 'أعمالهم'], ['ترجم', 'الشركات']),
-      respond({ voc: 'هَلْ خَسِرَ العُمّالُ أَعْمالَهُم؟', en: 'Did the workers lose their jobs?' }, 'Answer: some workers did.', [workersLost]),
+      respond({ voc: 'هَلْ خَسِرَ العُمّالُ أَعْمالَهُم؟', en: 'Did the workers lose their jobs?' }, 'Answer that some workers lost their jobs.', [
+        workersLost,
+        S('Some workers lost their jobs.', 'بعض', 'العمال', 'خسروا', 'أعمالهم'),
+        S('Some workers.', 'بعض', 'العمال'),
+      ]),
       dictate(translateArticles),
       match(['المحلات', 'المصانع', 'روايات', 'الاستهلاك']),
       recall(electionsFourYears),
@@ -707,26 +766,37 @@ const l9: CourseLesson = {
       dictate(attendMeetings),
       respond(
         { voc: 'لِمَاذا شارَكْتِ في المُبادَرَة؟', en: 'Why did you take part in the initiative? (to a woman)' },
-        'Answer: to get to know people.',
-        [tookPartToKnow, S('Out of a wish to get to know people.', 'رغبة', 'في', 'التعارف')],
+        'Answer as Lina: you took part out of a wish to get to know people.',
+        [
+          tookPartToKnow,
+          S('Out of a wish to get to know people.', 'رغبة', 'في', 'التعارف'),
+          S('I took part in the initiative to get to know people.', 'أنا', 'شاركت', 'في', 'المبادرة', 'رغبة', 'في', 'التعارف'),
+        ],
       ),
-      respond({ voc: 'مَاذا بَدَأَ الجِيرانُ يَفْعَلُون؟', en: 'What did the neighbors begin to do?' }, 'Answer: they began meeting every month.', [
-        neighborsBegan,
-      ]),
+      respond(
+        { voc: 'مَاذا بَدَأَ الجِيرانُ يَفْعَلُون؟', en: 'What did the neighbors begin to do?' },
+        'Answer in a full sentence: the neighbors began meeting every month.',
+        [neighborsBegan],
+      ),
       respond(
         { voc: 'هَلْ هُناكَ فَرْقٌ بَيْنَ المُواطِنِينَ أَمامَ القانُون؟', en: 'Is there any difference between citizens before the law?' },
-        'Answer with لا: there is none.',
-        [noDifference],
+        'Answer with لا: there is no difference between citizens before the law.',
+        [noDifference, S('No difference.', 'لا', 'فرق')],
       ),
     ],
     together: [
       dictate(sharedIdentity),
       copy(eachGroupLanguage),
       toArabic('Citizens have rights and duties.', ['للمواطنين', 'حقوق', 'وواجبات'], ['المواطنة', 'القانون']),
-      respond({ voc: 'لِمَاذا تَدْفَعُونَ الضَّرائِب؟', en: 'Why do you pay taxes? (to a group)' }, 'Answer: out of respect for the law.', [
-        taxesRespect,
-        S('Out of respect for the law.', 'احتراما', 'للقانون'),
-      ]),
+      respond(
+        { voc: 'لِمَاذا تَدْفَعُونَ الضَّرائِب؟', en: 'Why do you pay taxes? (to a group)' },
+        'Answer for the group: we pay them out of respect for the law.',
+        [
+          taxesRespect,
+          S('Out of respect for the law.', 'احتراما', 'للقانون'),
+          S('We pay taxes out of respect for the law.', 'نحن', 'ندفع', 'الضرائب', 'احتراما', 'للقانون'),
+        ],
+      ),
       recall(noDifference),
       match(['المبادرة', 'جماعة', 'رغبة', 'احتراما']),
       recall(companiesControl),
@@ -872,21 +942,32 @@ const l10: CourseLesson = {
       dictate(futureGenerations),
       respond(
         { voc: 'مَاذا تَفْعَلِينَ في البَيْتِ مِنْ أَجْلِ البِيئَة؟', en: 'What do you do at home for the environment? (to a woman)' },
-        'Answer: you sort the waste at home.',
-        [sortWaste],
+        'Answer as Lina, in a full sentence: you sort the waste at home.',
+        [sortWaste, S('I sort the waste at home.', 'أنا', 'أفصل', 'النفايات', 'في', 'البيت')],
       ),
-      respond({ voc: 'كَيْفَ تَنْتَشِرُ الطّاقَةُ الشَّمْسِيَّة؟', en: 'How is solar energy spreading?' }, 'Answer: fast.', [
+      respond({ voc: 'كَيْفَ تَنْتَشِرُ الطّاقَةُ الشَّمْسِيَّة؟', en: 'How is solar energy spreading?' }, 'Answer that it is spreading fast.', [
         solarSpreading,
         S('Quickly.', 'بسرعة'),
-      ]),
-      respond({ voc: 'لِمَاذا تَزْرَعُونَ الأَشْجار؟', en: 'Why do you plant trees? (to a group)' }, 'Answer: out of care for the environment.', [
-        plantTrees,
-        S('Out of care for the environment.', 'حرصا', 'على', 'البيئة'),
+        S('Solar energy is spreading fast.', 'الطاقة', 'الشمسية', 'تنتشر', 'انتشارا', 'سريعا'),
+        S('It is spreading fast.', 'تنتشر', 'انتشارا', 'سريعا'),
+        S('Fast.', 'انتشارا', 'سريعا'),
+        S('Solar energy is spreading fast.', 'تنتشر', 'الطاقة', 'الشمسية', 'بسرعة'),
+        S('Solar energy is spreading fast.', 'الطاقة', 'الشمسية', 'تنتشر', 'بسرعة'),
+        S('It is spreading fast.', 'تنتشر', 'بسرعة'),
       ]),
       respond(
+        { voc: 'لِمَاذا تَزْرَعُونَ الأَشْجار؟', en: 'Why do you plant trees? (to a group)' },
+        'Answer for the group: we plant them out of care for the environment.',
+        [
+          plantTrees,
+          S('Out of care for the environment.', 'حرصا', 'على', 'البيئة'),
+          S('We plant trees out of care for the environment.', 'نحن', 'نزرع', 'الأشجار', 'حرصا', 'على', 'البيئة'),
+        ],
+      ),
+      respond(
         { voc: 'هَلِ المِياهُ كَثِيرَةٌ في المِنْطَقَة؟', en: 'Is there plenty of water in the region?' },
-        'Answer: no, water is scarce in the region.',
-        [waterScarce],
+        'Answer no, in a full sentence: water is scarce in the region.',
+        [waterScarce, S('No, water is scarce in the region.', 'لا', 'المياه', 'قليلة', 'في', 'المنطقة')],
       ),
     ],
     together: [
@@ -894,8 +975,8 @@ const l10: CourseLesson = {
       toArabic('We think of future generations.', ['نفكر', 'في', 'الأجيال', 'القادمة'], ['نزرع', 'المدن']),
       respond(
         { voc: 'مَاذا بَدَأْتُمْ تَفْعَلُونَ في الإِذاعَة؟', en: 'What did you start doing at the station? (to a group)' },
-        'Answer: you started putting solar panels on the roof.',
-        [beganPanels],
+        'Answer for the group, in a full sentence: we started putting solar panels on the roof.',
+        [beganPanels, S('We started putting solar panels on the roof.', 'نحن', 'بدأنا', 'نركب', 'ألواحا', 'شمسية', 'على', 'السطح')],
       ),
       dictate(plantTrees),
       match(['قطرة', 'السطح', 'الأشجار', 'الخبراء']),

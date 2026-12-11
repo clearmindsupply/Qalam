@@ -36,6 +36,7 @@ export const VOCAB_AK3B: Record<string, VocabEntry> = {
   نحتاج: { voc: 'نَحْتاج', tr: 'naḥtāj', en: 'we need' },
   اتكتب: { voc: 'اِتْكَتَب', tr: 'itkatab', en: 'it was written (Egyptian colloquial)' },
   انكتب: { voc: 'اِنْكَتَب', tr: 'inkatab', en: 'it was written (Syrian colloquial)' },
+  يكتبون: { voc: 'يَكْتُبُون', tr: 'yaktubūn', en: 'they write' },
 
   // Part Three, lesson 7: religion and public life
   الدين: { voc: 'الدِّين', tr: 'ad-dīn', en: 'religion' },
@@ -94,6 +95,7 @@ export const VOCAB_AK3B: Record<string, VocabEntry> = {
   مقالات: { voc: 'مَقالات', tr: 'maqālāt', en: 'articles' },
   العمال: { voc: 'العُمّال', tr: 'al-ʿummāl', en: 'the workers' },
   خسر: { voc: 'خَسِرَ', tr: 'khasira', en: 'he lost' },
+  خسروا: { voc: 'خَسِرُوا', tr: 'khasirū', en: 'they lost' },
   أعمالهم: { voc: 'أَعْمالَهُم', tr: 'aʿmālahum', en: 'their jobs' },
   المحلات: { voc: 'المَحَلّات', tr: 'al-maḥallāt', en: 'the shops' },
   نفسها: { voc: 'نَفْسَها', tr: 'nafsahā', en: 'the same (after a plural thing)' },

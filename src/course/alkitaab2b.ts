@@ -138,7 +138,7 @@ const examsEnded = joinArticle(S('The exams ended last week.', 'انتهت', 'ا
 const classesEndFour = S('Classes end at four.', 'تنتهي', 'المحاضرات', 'الساعة', 'الرابعة');
 const seeProfessor = S('I will see the professor tomorrow.', 'سأرى', 'الأستاذ', 'غدا');
 const sawCampus = S('I saw the lecture hall.', 'رأيت', 'القاعة');
-const programTaught = S('The program is taught in Arabic.', 'يدرس|pass', 'برنامج', 'الماجستير', 'بالعربية');
+const programTaught = S("The master's program is taught in Arabic.", 'يدرس|pass', 'برنامج', 'الماجستير', 'بالعربية');
 const acceptedCairoShort = S('I was accepted at Cairo University.', 'قبلت|pass', 'في', 'جامعة', 'القاهرة');
 
 const l6: CourseLesson = {
@@ -252,20 +252,26 @@ const l6: CourseLesson = {
       dictate(hundredsOfStudents),
       respond(
         { voc: 'لِماذا اخْتَرْتَ بُوسْطُن؟', en: 'Why did you choose Boston? (to a man)' },
-        'Answer: because the university there is excellent.',
-        [choseBecauseUni],
+        'Answer that you chose it because the university there is excellent.',
+        [
+          choseBecauseUni,
+          S('I chose Boston because the university there is excellent.', 'اخترت', 'بوسطن', 'لأن', 'الجامعة', 'هناك', 'ممتازة'),
+          S('I chose Boston because the university there is excellent.', 'أنا', 'اخترت', 'بوسطن', 'لأن', 'الجامعة', 'هناك', 'ممتازة'),
+        ],
       ),
-      respond({ voc: 'هَلْ عِنْدَكَ جَوازُ سَفَر؟', en: 'Do you have a passport? (to a man)' }, 'Answer: yes, you have a passport.', [
-        havePassport,
-        S('Yes, I have a passport.', 'نعم', 'عندي', 'جواز سفر'),
-      ]),
-      respond({ voc: 'هَلْ عِنْدَكَ تَأْشِيرَة؟', en: 'Do you have a visa? (to a man)' }, 'Answer: yes, you have a visa.', [
+      respond(
+        { voc: 'هَلْ عِنْدَكَ جَوازُ سَفَر؟', en: 'Do you have a passport? (to a man)' },
+        'Answer yes, in a full sentence: you have a passport.',
+        [havePassport, S('Yes, I have a passport.', 'نعم', 'عندي', 'جواز سفر')],
+      ),
+      respond({ voc: 'هَلْ عِنْدَكَ تَأْشِيرَة؟', en: 'Do you have a visa? (to a man)' }, 'Answer yes, in a full sentence: you have a visa.', [
         haveVisa,
         S('Yes, I have a visa.', 'نعم', 'عندي', 'تأشيرة'),
       ]),
-      respond({ voc: 'كَيْفَ الحَياةُ في الغُرْبَة؟', en: 'What is life away from home like?' }, 'Answer: it is hard.', [
+      respond({ voc: 'كَيْفَ الحَياةُ في الغُرْبَة؟', en: 'What is life away from home like?' }, 'Answer that life away from home is hard.', [
         lifeAwayHard,
         S('Life is hard.', 'الحياة', 'صعبة'),
+        S('Hard.', 'صعبة'),
       ]),
     ],
     together: [
@@ -274,8 +280,13 @@ const l6: CourseLesson = {
       toArabic('I kept on studying.', ['استمررت', 'في', 'الدراسة'], ['استمر', 'العمل']),
       respond(
         { voc: 'كَمْ عامًا عاشَ عَمُّكَ في كَنَدا؟', en: 'How many years did your uncle live in Canada? (to a man)' },
-        'Answer: twenty years.',
-        [uncleTwentyYears, S('Twenty years.', 'عشرين', 'عاما')],
+        'Answer that your uncle lived there for twenty years.',
+        [
+          uncleTwentyYears,
+          S('Twenty years.', 'عشرين', 'عاما'),
+          S('My uncle lived in Canada for twenty years.', 'عمي', 'عاش', 'في', 'كندا', 'عشرين', 'عاما'),
+          S('He lived in Canada for twenty years.', 'عاش', 'في', 'كندا', 'عشرين', 'عاما'),
+        ],
       ),
       dictate(grandfatherGaveHouse),
       match(['أعطى', 'اختار', 'ترك', 'أحببت']),
@@ -394,18 +405,32 @@ const l7: CourseLesson = {
       dictate(tripTenHours),
       dictate(readManyCountries),
       dictate(flewSixHours),
-      respond({ voc: 'أَيْنَ وُلِدْتَ؟', en: 'Where were you born? (to a man)' }, 'Answer: in Amman.', [bornAmman, S('In Amman.', 'في', 'عمان')]),
-      respond({ voc: 'كَمْ لُغَةً تَتَكَلَّم؟', en: 'How many languages do you speak? (to a man)' }, 'Answer: three languages.', [
+      respond({ voc: 'أَيْنَ وُلِدْتَ؟', en: 'Where were you born? (to a man)' }, 'Answer that you were born in Amman.', [
+        bornAmman,
+        S('In Amman.', 'في', 'عمان'),
+        S('I was born in Amman.', 'أنا', 'ولدت', 'في', 'عمان'),
+      ]),
+      respond({ voc: 'كَمْ لُغَةً تَتَكَلَّم؟', en: 'How many languages do you speak? (to a man)' }, 'Answer that you speak three languages.', [
         threeLanguages,
         S('Three languages.', 'ثلاث', 'لغات'),
+        S('I speak three languages.', 'أنا', 'أتكلم', 'ثلاث', 'لغات'),
       ]),
-      respond({ voc: 'أَيْنَ كُتِبَ الكِتاب؟', en: 'Where was the book written?' }, 'Answer: in Fez.', [writtenFez, S('In Fez.', 'في', 'فاس')]),
+      respond({ voc: 'أَيْنَ كُتِبَ الكِتاب؟', en: 'Where was the book written?' }, 'Answer that the book was written in Fez.', [
+        writtenFez,
+        S('In Fez.', 'في', 'فاس'),
+        S('The book was written in Fez.', 'الكتاب', 'كتب|pass', 'في', 'فاس'),
+        S('It was written in Fez.', 'كتب|pass', 'في', 'فاس'),
+      ]),
     ],
     together: [
       dictate(fourCitiesTenDays),
       recall(translatedMany),
       toArabic('Ibn Battuta was born in the city of Tangier.', ['ولد|pass', 'ابن', 'بطوطة', 'في', 'مدينة', 'طنجة'], ['ولدت', 'فاس']),
-      respond({ voc: 'كَمْ مَدِينَةً زُرْتُم؟', en: 'How many cities did you all visit?' }, 'Answer: four cities.', [visitedFourCities]),
+      respond({ voc: 'كَمْ مَدِينَةً زُرْتُم؟', en: 'How many cities did you all visit?' }, 'Answer for the group: we visited four cities.', [
+        visitedFourCities,
+        S('We visited four cities.', 'نحن', 'زرنا', 'أربع', 'مدن'),
+        S('Four cities.', 'أربع', 'مدن'),
+      ]),
       dictate(ticketAndBag),
       copy(planeBig),
       match(['المغرب', 'طنجة', 'خريطة', 'نسخة']),
@@ -536,21 +561,30 @@ const l8: CourseLesson = {
       dictate(cookiesKnownJordan),
       dictate(helpMotherKitchen),
       dictate(fastInRamadan),
-      respond({ voc: 'هَلْ أَنْتَ صائِم؟', en: 'Are you fasting? (to a man)' }, 'Answer: yes, you are fasting today.', [
-        fastingToday,
-        S("Yes, I'm fasting. (a man speaking)", 'نعم', 'أنا', 'صائم'),
-      ]),
-      respond({ voc: 'إِلى أَيْنَ أَنْتَ ذاهِب؟', en: 'Where are you going? (to a man)' }, 'Answer: to the university.', [
+      respond(
+        { voc: 'هَلْ أَنْتَ صائِم؟', en: 'Are you fasting? (to a man)' },
+        'Answer yes as a man, in a full sentence: you are fasting today.',
+        [
+          fastingToday,
+          S("Yes, I'm fasting. (a man speaking)", 'نعم', 'أنا', 'صائم'),
+          S("Yes, I'm fasting today. (a man speaking)", 'نعم', 'أنا', 'صائم', 'اليوم'),
+          S("I'm fasting. (a man speaking)", 'أنا', 'صائم'),
+        ],
+      ),
+      respond({ voc: 'إِلى أَيْنَ أَنْتَ ذاهِب؟', en: 'Where are you going? (to a man)' }, 'Answer as a man: you are going to the university.', [
         goingUniversity,
         S('To the university.', 'إلى', 'الجامعة'),
+        S('Going to the university. (a man speaking)', 'ذاهب', 'إلى', 'الجامعة'),
       ]),
-      respond({ voc: 'عِيدٌ سَعِيد!', en: 'Happy Eid! (said to a man)' }, 'Answer with the holiday wish.', [happyHolidays]),
+      respond({ voc: 'عِيدٌ سَعِيد!', en: 'Happy Eid! (said to a man)' }, 'Answer the greeting: wish him happy holidays back.', [
+        happyHolidays,
+      ]),
     ],
     together: [
       dictate(exchangeSweets),
       recall(celebrateThreeDays),
       toArabic('All the food was made at home.', ['كل', 'الطعام', 'كان', 'مصنوعا', 'في', 'البيت'], ['مصنوع', 'الحلويات']),
-      respond({ voc: 'مَتى رَأْسُ السَّنَةِ الأَمازِيغِيَّة؟', en: 'When is the Amazigh new year?' }, 'Answer: in January.', [
+      respond({ voc: 'مَتى رَأْسُ السَّنَةِ الأَمازِيغِيَّة؟', en: 'When is the Amazigh new year?' }, 'Answer that it is in January.', [
         amazighNewYear,
         S('In January.', 'في', 'يناير'),
       ]),
@@ -681,23 +715,42 @@ const l9: CourseLesson = {
       dictate(newsOnPhone),
       dictate(journalismHard),
       dictate(libraryMidnight),
-      respond({ voc: 'أَيْنَ تَقْرَأُ الأَخْبار؟', en: 'Where do you read the news? (to a man)' }, 'Answer: on your phone.', [newsOnPhoneShort]),
-      respond({ voc: 'هَلْ هٰذا خَبَرٌ سِياسِيّ؟', en: 'Is this political news?' }, 'Answer: no, it is not.', [
+      respond({ voc: 'أَيْنَ تَقْرَأُ الأَخْبار؟', en: 'Where do you read the news? (to a man)' }, 'Answer that you read the news on your phone.', [
+        newsOnPhoneShort,
+        S('I read the news on my phone.', 'أنا', 'أقرأ', 'الأخبار', 'على', 'هاتفي'),
+        S('On my phone.', 'على', 'هاتفي'),
+      ]),
+      respond({ voc: 'هَلْ هٰذا خَبَرٌ سِياسِيّ؟', en: 'Is this political news?' }, 'Answer no, in a full sentence: it is not political news.', [
         notPolitical,
         S('No, it is not political.', 'لا', 'ليس', 'سياسيا'),
+        S('No, this is not political news.', 'لا', 'هذا', 'ليس', 'خبرا', 'سياسيا'),
+        S('It is not political news.', 'ليس', 'خبرا', 'سياسيا'),
+        S('No, it is not political news.', 'لا', 'ليس', 'خبرا', 'سياسيا'),
+        S('It is not political.', 'ليس', 'سياسيا'),
       ]),
-      respond({ voc: 'هَلْ ما زالَ أَخُوكَ طالِبًا؟', en: 'Is your brother still a student? (to a man)' }, 'Answer: yes, he still is.', [
-        brotherStillStudent,
-        S('Yes, my brother is still a student.', 'نعم', 'ما زال', 'أخي', 'طالبا'),
-      ]),
+      respond(
+        { voc: 'هَلْ ما زالَ أَخُوكَ طالِبًا؟', en: 'Is your brother still a student? (to a man)' },
+        'Answer yes, in a full sentence: your brother is still a student.',
+        [
+          brotherStillStudent,
+          S('Yes, my brother is still a student.', 'نعم', 'ما زال', 'أخي', 'طالبا'),
+          S('My brother is still a student.', 'أخي', 'ما زال', 'طالبا'),
+          S('Yes, my brother is still a student.', 'نعم', 'أخي', 'ما زال', 'طالبا'),
+          S('He is still a student.', 'ما زال', 'طالبا'),
+          S('Yes, he is still a student.', 'نعم', 'ما زال', 'طالبا'),
+        ],
+      ),
     ],
     together: [
       dictate(newsReachesPeople),
       recall(sisterJournalist),
       toArabic("I don't watch television.", ['لا', 'أشاهد', 'التلفزيون'], ['لن', 'أقرأ']),
-      respond({ voc: 'ماذا تَدْرُسُ في الجامِعَة؟', en: 'What do you study at the university? (to a man)' }, 'Answer: media.', [
+      respond({ voc: 'مَاذا تَدْرُسُ في الجامِعَة؟', en: 'What do you study at the university? (to a man)' }, 'Answer that you study media.', [
         studyMedia,
         S('I study media.', 'أدرس', 'الإعلام'),
+        S('I study media at the university.', 'أنا', 'أدرس', 'الإعلام', 'في', 'الجامعة'),
+        S('I study media.', 'أنا', 'أدرس', 'الإعلام'),
+        S('Media.', 'الإعلام'),
       ]),
       dictate(editorBusy),
       copy(dontUnderstandWhat),
@@ -842,24 +895,44 @@ const l10: CourseLesson = {
       dictate(wantDoctorate),
       dictate(tuitionExpensive),
       dictate(sawCampus),
-      respond({ voc: 'أَيْنَ قُبِلْتَ؟', en: 'Where were you accepted? (to a man)' }, 'Answer: at Cairo University.', [
+      respond({ voc: 'أَيْنَ قُبِلْتَ؟', en: 'Where were you accepted? (to a man)' }, 'Answer that you were accepted at Cairo University.', [
         acceptedCairoShort,
         S('At Cairo University.', 'في', 'جامعة', 'القاهرة'),
+        S('I was accepted at Cairo University.', 'أنا', 'قبلت|pass', 'في', 'جامعة', 'القاهرة'),
       ]),
-      respond({ voc: 'مَتى تَنْتَهِي المُحاضَرات؟', en: 'When do classes end?' }, "Answer: at four o'clock.", [
+      respond({ voc: 'مَتى تَنْتَهِي المُحاضَرات؟', en: 'When do classes end?' }, "Answer that classes end at four o'clock.", [
         classesEndFour,
         S("At four o'clock.", 'الساعة', 'الرابعة'),
+        S('Classes end at four.', 'المحاضرات', 'تنتهي', 'الساعة', 'الرابعة'),
+        S("They end at four o'clock.", 'تنتهي', 'الساعة', 'الرابعة'),
+        S("At four o'clock.", 'في', 'الساعة', 'الرابعة'),
+        S('Classes end at four.', 'تنتهي', 'المحاضرات', 'في', 'الساعة', 'الرابعة'),
+        S('Classes end at four.', 'المحاضرات', 'تنتهي', 'في', 'الساعة', 'الرابعة'),
+        S("They end at four o'clock.", 'تنتهي', 'في', 'الساعة', 'الرابعة'),
       ]),
-      respond({ voc: 'بِأَيِّ لُغَةٍ يُدَرَّسُ البَرْنامَج؟', en: 'What language is the program taught in?' }, 'Answer: in Arabic.', [programTaught]),
+      respond(
+        { voc: 'بِأَيِّ لُغَةٍ يُدَرَّسُ البَرْنامَج؟', en: 'What language is the program taught in?' },
+        "Answer that the master's program is taught in Arabic.",
+        [
+          programTaught,
+          S("The master's program is taught in Arabic.", 'برنامج', 'الماجستير', 'يدرس|pass', 'بالعربية'),
+          S('It is taught in Arabic.', 'يدرس|pass', 'بالعربية'),
+          S('In Arabic.', 'بالعربية'),
+        ],
+      ),
     ],
     together: [
       dictate(wishAbroad),
       recall(fatherThinksEducation),
       toArabic('I think that studying online is easy.', ['أرى', 'أن|that', 'التعليم', 'عن بعد', 'سهل'], ['رأيت', 'صعب']),
       respond(
-        { voc: 'ماذا تُرِيدُ أَنْ تَدْرُسَ بَعْدَ الماجِسْتِير؟', en: "What do you want to study after the master's? (to a man)" },
-        'Answer: a doctorate in Boston.',
-        [wantDoctorate],
+        { voc: 'مَاذا تُرِيدُ أَنْ تَدْرُسَ بَعْدَ الماجِسْتِير؟', en: "What do you want to study after the master's? (to a man)" },
+        'Answer that you want to study for a doctorate in Boston.',
+        [
+          wantDoctorate,
+          S('I want to study for a doctorate in Boston.', 'أنا', 'أريد', 'أن', 'أدرس', 'الدكتوراه', 'في', 'بوسطن'),
+          S('A doctorate in Boston.', 'الدكتوراه', 'في', 'بوسطن'),
+        ],
       ),
       dictate(seeProfessor),
       copy(professorExperience),
