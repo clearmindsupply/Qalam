@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Stroke } from '../ink/types';
 import { normaliseOutline, RECOGNIZE, type RecognizeDeps, type WordModel } from './recognize';
-import { recognizeMiss, type MissInput, type Next } from './recognizeRun';
+import { arabic } from '../script/arabic';
+import { rankingScript, recognizeMiss, type MissInput, type Next } from './recognizeRun';
 
 const line = (x0: number, y0: number, x1: number, y1: number, n = 20): Stroke['points'] =>
   Array.from({ length: n }, (_, i) => ({ x: x0 + ((x1 - x0) * i) / (n - 1), y: y0 + ((y1 - y0) * i) / (n - 1), p: 0.5, t: i * 4 }));
@@ -70,6 +71,16 @@ const input = (over: Partial<MissInput> = {}): MissInput => ({
   passScore: 60,
   scope: { lesson: ['flat', 'tall', 'vee', 'wide'], module: [], course: [] },
   ...over,
+});
+
+describe('rankingScript', () => {
+  it('is the same script without the look-alike letter check, made once', () => {
+    const r = rankingScript(arabic);
+    expect(r.confusables).toEqual([]);
+    expect(arabic.confusables.length).toBeGreaterThan(0);
+    expect({ ...r, confusables: arabic.confusables }).toEqual(arabic);
+    expect(rankingScript(arabic)).toBe(r);
+  });
 });
 
 describe('recognizeMiss', () => {

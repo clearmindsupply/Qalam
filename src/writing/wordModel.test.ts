@@ -12,12 +12,12 @@ import { buildModelsIdle, buildWordModel, cachedModel, clearWordModels, layoutOf
 function fakeCanvas() {
   const drawn: { text: string; px: number; w: number; h: number }[] = [];
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
-    const canvas = this;
-    const buf = () => new Uint8ClampedArray(canvas.width * canvas.height * 4);
+    // Arrow functions below keep `this`: the canvas element.
+    const buf = () => new Uint8ClampedArray(this.width * this.height * 4);
     let pixels = buf();
     let px = 10;
     const ctx = {
-      canvas,
+      canvas: this,
       fillStyle: '#000',
       textAlign: 'center',
       textBaseline: 'alphabetic',
@@ -32,7 +32,8 @@ function fakeCanvas() {
       clearRect: () => {
         pixels = buf();
       },
-      fillText(t: string, x: number, y: number) {
+      fillText: (t: string, x: number, y: number) => {
+        const canvas = ctx.canvas;
         drawn.push({ text: t, px, w: canvas.width, h: canvas.height });
         const half = (0.5 * px * [...t].length) / 2;
         for (let yy = Math.max(0, Math.round(y - 0.2 * px)); yy < Math.min(canvas.height, Math.round(y)); yy++)

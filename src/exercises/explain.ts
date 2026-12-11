@@ -333,9 +333,14 @@ function itemWord(ex: WriteExercise, word: string): { say?: string; key?: string
 
 /**
  * The "You wrote" row (AF-9): the course word the recognizer named, shown and spoken from its
- * vowelled form, with its transliteration and meaning when VOCAB has them.
+ * vowelled form, with its transliteration and meaning when VOCAB has them. A letter is shown
+ * with its name, as the Why rows show letters, and spoken by name.
  */
 function wroteRow(ex: WriteExercise, word: string): ExplainRow {
+  if (isLetter(word)) {
+    const name = named(word);
+    return { mark: 'yours', label: 'You wrote', bits: [ar(word), name ? ` (${name}).` : '.'] };
+  }
   const own = itemWord(ex, word);
   const e = keyEntry(own?.key) ?? keyEntry(word);
   const say = own?.say ?? e?.voc;

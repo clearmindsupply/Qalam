@@ -73,9 +73,30 @@ const nextTask: Next = (fn) => {
   return () => clearTimeout(id);
 };
 
+const ranking = new WeakMap<ScriptConfig, ScriptConfig>();
+
+/**
+ * The script the recognizer scores candidates with: the same script, without its look-alike
+ * letter check. That check re-fits the ink to every sibling of a single letter (ب, ت, ث) to word
+ * a hint and cap a look-alike below the pass score; for ranking candidates it only repeats what
+ * the dot check already says (every look-alike group differs in its dots, and a word is named
+ * only at 95 or more), and it makes a letter candidate cost three to five fits instead of one.
+ * Measured on all 33 written letters of Alif Baa: the same naming with and without it, at a
+ * third of the time for the ب and ج groups (TO-31 report). Acceptance never uses this.
+ */
+export function rankingScript(script: ScriptConfig): ScriptConfig {
+  let s = ranking.get(script);
+  if (!s) {
+    s = { ...script, confusables: [] };
+    ranking.set(script, s);
+  }
+  return s;
+}
+
 /** The scorer and the model cache, for one miss. */
 export function missDeps(input: MissInput): RecognizeDeps {
   const script = input.script ?? arabic;
+  const scoring = rankingScript(script);
   return {
     has: (t) => !!cachedModel(t, script),
     model: (t) => wordModel(t, input.layout, script),
@@ -84,7 +105,7 @@ export function missDeps(input: MissInput): RecognizeDeps {
         strokes: strokes as Stroke[],
         text: t,
         layout: layoutOf(input.layout, t, script),
-        script,
+        script: scoring,
         mode: input.mode,
         passScore: input.passScore,
       });

@@ -255,6 +255,16 @@ group('You wrote (AF-9)', () => {
     expect(r.bits[0]).toMatchObject({ ar: 'مكتبتنا', speak: true });
   });
 
+  it('a letter is shown with its name and spoken by name', () => {
+    const ex: WriteExercise = { kind: 'write', mode: 'recall', text: 'ب', prompt: '', en: describe('ب') };
+    const rows = explain(ex, { kind: 'write', result: result(), target: { text: 'ب' }, wrote: 'ت' }, arabic);
+    expect(text(rows, 'yours')).toBe('ت (tāʾ).');
+    expect(rows.find((r) => r.mark === 'yours')!.bits[0]).toMatchObject({ ar: 'ت', speak: true });
+    expect(text(explain(ex, { kind: 'write', result: result(), target: { text: 'ب' }, wrote: 'ة' }, arabic), 'yours')).toBe(
+      'ة (tāʾ marbūṭa).',
+    );
+  });
+
   it('no row when nothing is named, and never the target the ink just missed', () => {
     for (const wrote of [undefined, null, '', 'كبير']) {
       const rows = miss(wrote);
