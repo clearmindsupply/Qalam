@@ -1,4 +1,4 @@
-import type { ExerciseSet } from '../exercises/types';
+import type { Exercise, ExerciseSet } from '../exercises/types';
 import { MODULE_AB } from './alifbaa';
 import { MODULE_AK1 } from './alkitaab1';
 import { MODULE_AK2 } from './alkitaab2';
@@ -74,6 +74,12 @@ export function partsOf(lesson: CourseLesson): LessonPart[] {
     ...words.map((id, i) => ({ id, label: wordsPartLabel(i + 1, words.length), note: WORDS_NOTE })),
     ...PARTS.filter((p) => lesson.parts[p.id]?.length),
   ];
+}
+
+/** A lesson's exercises for a part id held as a plain string, or undefined when the lesson has no such part. */
+export function lessonPart(lesson: CourseLesson, part: string): Exercise[] | undefined {
+  const parts: Partial<Record<string, Exercise[]>> = lesson.parts;
+  return parts[part];
 }
 
 /** Whether a route segment names a part: of this lesson when one is given, else of any lesson. */

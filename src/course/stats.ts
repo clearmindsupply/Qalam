@@ -203,7 +203,7 @@ export function cleanStats(v: unknown): Stats {
   if (isObj(v.days)) {
     const days = Object.keys(v.days).filter(isDayKey).sort().slice(-MAX_DAYS);
     for (const k of days) {
-      const d = (v.days as Record<string, unknown>)[k];
+      const d = v.days[k];
       if (!isObj(d) || !isInt(d.xp, 0, MAX_DAY_NUM) || !isInt(d.items, 0, MAX_DAY_NUM) || !isInt(d.pen, 0, MAX_DAY_NUM)) continue;
       out.days[k] = { xp: d.xp, items: d.items, pen: d.pen, goal: isDailyGoal(d.goal) ? d.goal : 60 };
     }
@@ -216,7 +216,7 @@ export function cleanStats(v: unknown): Stats {
       out.keep.seen = [...new Set(k.seen.filter((x): x is string => typeof x === 'string' && Object.hasOwn(VOCAB, x)))].slice(0, MAX_SEEN);
   }
   if (isInt(v.backfill, 0, 1_000_000)) out.backfill = v.backfill;
-  if (v.streakShown === '' || isDayKey(v.streakShown)) out.streakShown = v.streakShown as string;
+  if (v.streakShown === '' || isDayKey(v.streakShown)) out.streakShown = v.streakShown;
   if (isInt(v.levelShown, 1, 1000)) out.levelShown = v.levelShown;
   return out;
 }

@@ -76,6 +76,15 @@ export function resetProgress() {
   storage.reset();
 }
 
+/**
+ * A part's stored result, for a part id held as a plain string (a key built from ids, or a stored
+ * one). Any string is looked up as it is, so a part this build does not know reads as stored.
+ */
+export function partResult(p: Progress, lessonId: string, part: string): PartResult | undefined {
+  const parts: Partial<Record<string, PartResult>> | undefined = p[lessonId];
+  return parts?.[part];
+}
+
 /** Parts of a lesson finished at least once. Pass the lesson's part ids to ignore parts it no longer has. */
 export const partsDone = (p: Progress, lessonId: string, ids?: readonly string[]) =>
   Object.keys(p[lessonId] ?? {}).filter((k) => !ids || ids.includes(k)).length;

@@ -120,7 +120,7 @@ describe('practice scopes', () => {
 
   it('"What I have studied" is every lesson with a finished part, and the default once there is progress', () => {
     expect(studiedLessons(progress).map((l) => l.id)).toEqual(['m1-l2', 'ak1-c3']);
-    expect(studiedLessons({ 'm1-l2': { 'words-9': done } } as never)).toEqual([]);
+    expect(studiedLessons({ 'm1-l2': { 'words-9': done } })).toEqual([]);
     expect(defaultScope(progress)).toBe('studied');
     expect(defaultScope({})).toBe('all');
     expect(isScope('studied', progress)).toBe(true);

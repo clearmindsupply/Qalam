@@ -106,7 +106,7 @@ export function FanBurst() {
   return (
     <span className="fan-burst" aria-hidden="true">
       {FAN.map((a) => (
-        <i key={a} style={{ ['--a' as string]: `${a}deg` } as CSSProperties} />
+        <i key={a} style={{ ['--a' as string]: `${a}deg` }} />
       ))}
     </span>
   );
@@ -242,7 +242,7 @@ function GoalDrawer({ ev, nav }: { ev: DrawerEvent; nav: React.RefObject<HTMLEle
               <span
                 key={`${open.at}`}
                 className="goal-fill"
-                style={{ ['--from' as string]: pct(open.from), ['--to' as string]: pct(open.to) } as CSSProperties}
+                style={{ ['--from' as string]: pct(open.from), ['--to' as string]: pct(open.to) }}
               />
             </span>
           </span>

@@ -1,4 +1,4 @@
-import { callClaude, ClaudeError, getClaude, textOf } from './claude';
+import { callClaude, ClaudeError, getClaude, textOf, type ClaudeModel } from './claude';
 import type { InkImage } from './inkImage';
 
 export type IssueCategory =
@@ -141,7 +141,7 @@ const isStr = (x: unknown): x is string => typeof x === 'string';
 
 /** Validate and clean Claude's JSON. Exported for tests. */
 export function sanitizeAudit(raw: Record<string, unknown>, img: Pick<InkImage, 'width' | 'height'>): AuditResult {
-  const issues = arr(raw.issues, (x): x is Record<string, unknown> => !!x && typeof x === 'object').map((i) => {
+  const issues = arr(raw.issues, (x): x is Record<string, unknown> => !!x && typeof x === 'object').map((i): AuditIssue => {
     let box = arr(i.box, (n): n is number => typeof n === 'number' && Number.isFinite(n));
     if (box.length !== 4) box = [];
     else {
@@ -162,7 +162,7 @@ export function sanitizeAudit(raw: Record<string, unknown>, img: Pick<InkImage, 
       explanation: String(i.explanation ?? ''),
       letters: arr(i.letters, isStr).filter((l) => ARABIC_LETTER.test(l)),
       box,
-    } as AuditIssue;
+    };
   });
   const practice = (raw.practice ?? {}) as Record<string, unknown>;
   return {
@@ -206,7 +206,7 @@ export function sanitizeAudit(raw: Record<string, unknown>, img: Pick<InkImage, 
 export interface AuditOutcome {
   result: AuditResult;
   usage: { input: number; output: number };
-  model: string;
+  model: ClaudeModel;
 }
 
 export async function auditWriting(

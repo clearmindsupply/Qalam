@@ -1,7 +1,7 @@
 import { createStore, isDate, isInt, isObj, readStored } from '../core/stored';
-import { MODULES, partsOf, unitLabelOf } from '.';
+import { lessonPart, MODULES, partsOf, unitLabelOf } from '.';
 import { queueCelebration } from './celebrations';
-import { loadProgress, type Progress } from './progress';
+import { loadProgress, partResult, type Progress } from './progress';
 import { goalDays, loadStats, streakOf, wordCount, type Stats, type StreakState } from './stats';
 import { dayKey } from './today';
 import type { CourseLesson, CourseModule } from './types';
@@ -102,7 +102,8 @@ export function letterGroups(): LetterGroup[] {
     .filter((g) => g.letters.length > 0);
 }
 
-const isDonePart = (progress: Progress, l: CourseLesson, p: string) => !!progress[l.id]?.[p as never] && partsOf(l).some((x) => x.id === p);
+const isDonePart = (progress: Progress, l: CourseLesson, p: string) =>
+  !!partResult(progress, l.id, p) && partsOf(l).some((x) => x.id === p);
 
 const ALL = () => MODULES.flatMap((m) => m.lessons);
 
@@ -125,14 +126,14 @@ export function wordsLearned({ progress, stats }: Pick<BadgeCtx, 'progress' | 's
   const all = new Set(stats.keep.seen);
   for (const [k, keys] of wordsOfParts()) {
     const [lessonId, part] = k.split('|');
-    if (progress[lessonId]?.[part as never]) keys.forEach((w) => all.add(w));
+    if (partResult(progress, lessonId, part)) keys.forEach((w) => all.add(w));
   }
   return all.size;
 }
 
 /** A sentence item: something written of 2 or more words, outside New words parts (TO-20 F3). */
 const sentenceItems = (l: CourseLesson, part: string) =>
-  isWordsPartId(part) ? 0 : (l.parts[part as never] ?? []).filter((ex) => ex.kind === 'write' && wordCount(ex.text) >= 2).length;
+  isWordsPartId(part) ? 0 : (lessonPart(l, part) ?? []).filter((ex) => ex.kind === 'write' && wordCount(ex.text) >= 2).length;
 
 export function sentencesWritten({ progress, stats }: Pick<BadgeCtx, 'progress' | 'stats'>): number {
   let n = stats.keep.sentences;
@@ -415,12 +416,12 @@ export function cleanBadges(v: unknown): BadgeStore {
   if (!isObj(v)) return out;
   if (isObj(v.earned))
     for (const def of BADGES) {
-      const e = (v.earned as Record<string, unknown>)[def.id];
+      const e = v.earned[def.id];
       if (!isObj(e) || !isInt(e.tier, 1, def.tiers.length)) continue;
       const at = Array.isArray(e.at) ? e.at.filter(isDate).slice(0, e.tier) : [];
       out.earned[def.id] = { tier: e.tier, at };
     }
-  if (v.seen === '' || isDate(v.seen)) out.seen = v.seen as string;
+  if (v.seen === '' || isDate(v.seen)) out.seen = v.seen;
   return out;
 }
 

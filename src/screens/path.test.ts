@@ -107,7 +107,7 @@ describe('module labels', () => {
   it('gives each module short chip text', () => {
     const SHORT: Record<string, string> = { ab: 'Letters', m1: 'Conversations', ak1: 'Part One', ak2: 'Part Two', ak3: 'Part Three' };
     for (const m of MODULES) expect(shortOf(m), m.id).toBe(SHORT[m.id]);
-    for (const id of ['ak2', 'ak3']) expect(shortOf({ ...MODULES[0], id } as CourseModule), id).toBe(SHORT[id]);
+    for (const id of ['ak2', 'ak3']) expect(shortOf({ ...MODULES[0], id }), id).toBe(SHORT[id]);
   });
 });
 

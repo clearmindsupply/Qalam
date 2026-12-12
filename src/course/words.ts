@@ -37,7 +37,7 @@ export interface WordsPart {
   exercises: Exercise[];
 }
 
-export const wordsPartId = (i: number) => `words-${i}` as WordsPartId;
+export const wordsPartId = (i: number): WordsPartId => `words-${i}`;
 export const isWordsPartId = (p: string): p is WordsPartId => /^words-[1-9]\d*$/.test(p);
 export const wordsPartLabel = (i: number, count: number) => (count === 1 ? 'New words' : `New words ${i}`);
 

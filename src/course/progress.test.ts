@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { gradedCount } from '../exercises/run';
-import { findLesson } from '.';
-import { loadProgress, partsDone, PROGRESS_KEY, recordPart, resetProgress } from './progress';
+import { findLesson, lessonPart } from '.';
+import { loadProgress, partResult, partsDone, PROGRESS_KEY, recordPart, resetProgress } from './progress';
 import type { WordsPartId } from './types';
 
 /** A New words part's graded count as the course builds it now. */
@@ -77,6 +77,19 @@ describe('course progress', () => {
     expect(loadProgress()).toEqual({});
     localStorage.setItem(PROGRESS_KEY, '[1,2]');
     expect(loadProgress()).toEqual({});
+  });
+
+  it('reads a part by an id held as a plain string, exactly as stored (TO-33 Q-08)', () => {
+    const r = { best: 1, total: 2, at: '2026-12-01T10:00:00.000Z' };
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify({ 'm1-l1': { written: r, 'from-a-newer-copy': r } }));
+    const p = loadProgress();
+    expect(partResult(p, 'm1-l1', 'written')).toEqual(r);
+    expect(partResult(p, 'm1-l1', 'from-a-newer-copy')).toEqual(r);
+    expect(partResult(p, 'm1-l1', 'drag')).toBeUndefined();
+    expect(partResult(p, 'no-such-lesson', 'written')).toBeUndefined();
+    const lesson = findLesson('m1-l1')!.lesson;
+    expect(lessonPart(lesson, 'written')).toBe(lesson.parts.written);
+    expect(lessonPart(lesson, 'no-such-part')).toBeUndefined();
   });
 
   it('can be reset', () => {
