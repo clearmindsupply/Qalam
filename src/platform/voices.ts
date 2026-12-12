@@ -3,53 +3,84 @@ import type { PlatformVoice } from './types';
 /**
  * Who speaks with each Arabic voice, for engines that do not say. The text-to-speech plugin the
  * native apps will use returns a voice's name, language and id but no gender, so conversations
- * need this table to give the man's and the woman's lines different voices (TO-35 findings 04).
- * The native adapters use it later; src/audio/tts.ts keeps its own lists of Microsoft names.
+ * need this table to give the man's and the woman's lines different voices (TO-35 findings 04,
+ * 12.2 C3). The native adapters use it later; src/audio/tts.ts keeps its own Microsoft names.
+ *
+ * Matching (IV&V N-2 on the study):
+ * - Apple voices by the first word of the name, case ignored, because Apple adds quality words:
+ *   "Majed (Enhanced)" is Majed.
+ * - Google voices by id prefix, because the ids end in -network or -local: "ar-xa-x-arc-network"
+ *   and "ar-xa-x-arc-local" are both ar-xa-x-arc. Chrome shows the id at the end of a longer name
+ *   ("Android Speech Recognition and Synthesis from Google ar-xa-x-arc-network"), so each word of
+ *   the name is tried too.
+ * - Anything else is unknown (undefined), and the app falls back to its pitch shift.
+ *
+ * The plugin (@capacitor-community/text-to-speech 8.0.2) chooses a voice by its index in its own
+ * voice list, not by id, so the lookups return the matched table entry and, for a list, each
+ * match's index; the native adapter re-reads the list and finds the index on every speak.
  *
  * Source: the Arabic voice data of @readium/speech 0.27.0.
  */
 export type VoiceGender = NonNullable<PlatformVoice['gender']>;
 
-/** Apple's Arabic voices (language ar-001), by name. Majed is preloaded; the others are downloads. */
-export const APPLE_ARABIC: Readonly<Record<string, VoiceGender>> = {
-  majed: 'male',
-  tarik: 'male',
-  mariam: 'female',
-  laila: 'female',
-};
+/** One known Arabic voice. */
+export interface ArabicVoiceEntry {
+  vendor: 'apple' | 'google';
+  /** Apple: the voice's name. Google: its id without the -network or -local ending. */
+  key: string;
+  gender: VoiceGender;
+}
 
-/** Google's Arabic voices on Android, by voice id without the -network or -local ending. */
-export const GOOGLE_ARABIC: Readonly<Record<string, VoiceGender>> = {
-  'ar-xa-x-arc': 'female',
-  'ar-xa-x-arz': 'female',
-  'ar-xa-x-ard': 'male',
-  'ar-xa-x-are': 'male',
-};
+export const ARABIC_VOICES: readonly ArabicVoiceEntry[] = [
+  // Apple (language ar-001). Majed is preloaded; the others are downloads.
+  { vendor: 'apple', key: 'Majed', gender: 'male' },
+  { vendor: 'apple', key: 'Tarik', gender: 'male' },
+  { vendor: 'apple', key: 'Mariam', gender: 'female' },
+  { vendor: 'apple', key: 'Laila', gender: 'female' },
+  // Google, on Android.
+  { vendor: 'google', key: 'ar-xa-x-arc', gender: 'female' },
+  { vendor: 'google', key: 'ar-xa-x-arz', gender: 'female' },
+  { vendor: 'google', key: 'ar-xa-x-ard', gender: 'male' },
+  { vendor: 'google', key: 'ar-xa-x-are', gender: 'male' },
+];
 
-const APPLE_WORD = new RegExp(`\\b(${Object.keys(APPLE_ARABIC).join('|')})\\b`, 'i');
-const GOOGLE_ID = new RegExp(`\\b(${Object.keys(GOOGLE_ARABIC).join('|')})(?![a-z])`, 'i');
+/** What the lookup reads from a voice. */
+export interface VoiceLike {
+  id?: string;
+  name?: string;
+  lang?: string;
+}
+
+/** A Google id that is the key itself or the key followed by "-" and an ending. */
+const googleMatch = (text: string, key: string) => {
+  const t = text.toLowerCase();
+  return t === key || t.startsWith(`${key}-`);
+};
 
 /**
- * The gender of an Arabic voice found in the table by its name or id, or undefined. Google ids
- * match inside longer names too ("Android Speech Recognition and Synthesis from Google
- * ar-xa-x-arc-network"), and Apple names match as whole words ("Majed (Enhanced)"). A voice whose
+ * The table entry for a voice, or undefined when the table does not know it. A voice whose
  * language is given and is not Arabic is never looked up.
  */
-export function arabicVoiceGender(v: { id?: string; name?: string; lang?: string }): VoiceGender | undefined {
+export function findArabicVoice(v: VoiceLike): ArabicVoiceEntry | undefined {
   if (v.lang !== undefined && !v.lang.toLowerCase().startsWith('ar')) return undefined;
-  for (const text of [v.id, v.name]) {
-    if (!text) continue;
-    const g = GOOGLE_ID.exec(text);
-    if (g) return GOOGLE_ARABIC[g[1].toLowerCase()];
-    const a = APPLE_WORD.exec(text);
-    if (a) return APPLE_ARABIC[a[1].toLowerCase()];
-  }
-  return undefined;
+  const words = (v.name ?? '').trim().split(/[\s(]+/);
+  const first = words[0].toLowerCase();
+  return ARABIC_VOICES.find((e) =>
+    e.vendor === 'apple' ? first === e.key.toLowerCase() : [v.id ?? '', ...words].some((w) => googleMatch(w, e.key)),
+  );
+}
+
+/** Every voice in a list that the table knows, with its index in that list (the plugin speaks by index). */
+export function matchArabicVoices<T extends VoiceLike>(list: readonly T[]): { index: number; voice: T; entry: ArabicVoiceEntry }[] {
+  return list.flatMap((voice, index) => {
+    const entry = findArabicVoice(voice);
+    return entry ? [{ index, voice, entry }] : [];
+  });
 }
 
 /** The voice with its gender filled from the table when the engine gave none. An engine's own answer is kept. */
 export function withGender(v: PlatformVoice): PlatformVoice {
   if (v.gender) return v;
-  const gender = arabicVoiceGender(v);
-  return gender ? { ...v, gender } : v;
+  const entry = findArabicVoice(v);
+  return entry ? { ...v, gender: entry.gender } : v;
 }

@@ -52,6 +52,10 @@ export interface PlatformVoice {
  * iPad the Web Speech list can lose Arabic altogether (downloaded voices are never listed, and
  * installing the enhanced Majed can remove Arabic). web.ts is the speech implementation only in a
  * browser. No native implementation exists yet.
+ *
+ * The plugin speaks the voice at an index in its own voice list, not by id. So the native
+ * implementation re-reads that list and passes the index of `voiceId` on each speak(), and
+ * takes genders from the table in voices.ts, since the plugin reports none.
  */
 export interface PlatformSpeech {
   /** Voices whose language starts with `lang` (case does not matter), for example every "ar-*" voice for "ar". */
