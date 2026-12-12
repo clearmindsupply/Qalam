@@ -33,6 +33,18 @@ describe('findArabicVoice', () => {
     expect(gender({ name: '  Mariam  ' })).toBe('female');
   });
 
+  it('matches a localized quality word after the name', () => {
+    expect(gender({ name: 'Majed (محسن)', lang: 'ar-001' })).toBe('male');
+    expect(gender({ name: 'Laila (استثنائي)', lang: 'ar-001' })).toBe('female');
+  });
+
+  it('gives no gender to a name localized into Arabic script or spelled another way, the safe fallback', () => {
+    expect(findArabicVoice({ name: 'ماجد', lang: 'ar-001' })).toBeUndefined();
+    expect(findArabicVoice({ name: 'ليلى', lang: 'ar-001' })).toBeUndefined();
+    expect(findArabicVoice({ name: 'Maged', lang: 'ar-001' })).toBeUndefined();
+    expect(withGender({ id: 'x', name: 'ماجد', lang: 'ar-001' }).gender).toBeUndefined();
+  });
+
   it('does not match an Apple name that is not the first word, or only starts the same', () => {
     expect(gender({ name: 'Microsoft Laila' })).toBeUndefined();
     expect(gender({ name: 'Majedi' })).toBeUndefined();

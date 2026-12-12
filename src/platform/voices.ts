@@ -13,7 +13,11 @@ import type { PlatformVoice } from './types';
  *   and "ar-xa-x-arc-local" are both ar-xa-x-arc. Chrome shows the id at the end of a longer name
  *   ("Android Speech Recognition and Synthesis from Google ar-xa-x-arc-network"), so each word of
  *   the name is tried too.
- * - Anything else is unknown (undefined), and the app falls back to its pitch shift.
+ * - Anything else is unknown (undefined), and the app falls back to its pitch shift. That includes
+ *   an Apple name localized into Arabic script or spelled another way: it gets no gender, which is
+ *   the safe fallback. Readium's data has the Latin names with only the quality word localized
+ *   ("Majed (محسن)" still matches); the device check K5c (docs/platforms.md) records the names
+ *   each device shows, and any other form found there is added to the table.
  *
  * The plugin (@capacitor-community/text-to-speech 8.0.2) chooses a voice by its index in its own
  * voice list, not by id, so the lookups return the matched table entry and, for a list, each
