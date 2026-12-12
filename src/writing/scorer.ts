@@ -301,6 +301,18 @@ function dotClassifier(ref: RefInfo, T: Sim, strokes: Stroke[]) {
   };
 }
 
+/** The strokes taken as dots, in writing order, and one em in ink coordinates. */
+interface DotSplit {
+  E: number;
+  dots: Stroke[];
+}
+
+/** Classify every stroke once (TO-33 Q-13): the dot check and the stroke hints read the same split. */
+function splitDots(ref: RefInfo, T: Sim, strokes: Stroke[]): DotSplit {
+  const { E, isDot } = dotClassifier(ref, T, strokes);
+  return { E, dots: strokes.filter(isDot) };
+}
+
 /** How many dots one small stroke could stand for: a dash is often two dots, a caret three. */
 function dotRange(s: Stroke, E: number): [number, number] {
   const b = strokeBox(s);
@@ -336,9 +348,15 @@ const DOT_REACH = 0.45;
 const SIDE_WORD: Record<Side, string> = { above: 'above', below: 'below', inside: 'inside the curve' };
 const dotsWord = (n: number) => (n === 1 ? 'dot' : 'dots');
 
-function checkDots(strokes: Stroke[], ref: RefInfo, T: Sim, single: boolean, reachEm = DOT_REACH): DotCheck {
-  const { E, isDot } = dotClassifier(ref, T, strokes);
-  const dotStrokes = strokes.filter(isDot);
+function checkDots(
+  strokes: Stroke[],
+  ref: RefInfo,
+  T: Sim,
+  single: boolean,
+  reachEm = DOT_REACH,
+  split: DotSplit = splitDots(ref, T, strokes),
+): DotCheck {
+  const { E, dots: dotStrokes } = split;
   const expected = ref.dotCount;
   let lo = 0,
     hi = 0;
@@ -441,7 +459,8 @@ export function scoreWriting(inp: ScoreInput): ScoreResult | null {
   let score = shapeScore(fit.ev.F);
 
   const pass = inp.passScore ?? 60;
-  const dots = script.checkDots ? checkDots(strokes, fit.ref, fit.T, single, inp.dotReach) : null;
+  const split = splitDots(fit.ref, fit.T, strokes);
+  const dots = script.checkDots ? checkDots(strokes, fit.ref, fit.T, single, inp.dotReach, split) : null;
   // In Arabic, wrong dots make a different letter, so the attempt cannot pass.
   if (dots && !dots.ok) score = Math.min(Math.round(score * 0.85), pass - 1);
 
@@ -469,8 +488,8 @@ export function scoreWriting(inp: ScoreInput): ScoreResult | null {
   if (dots?.hint && !confusedWith) hints.push(dots.hint);
 
   // Stroke direction and order.
-  const { isDot } = dotClassifier(fit.ref, fit.T, strokes);
-  const mains = strokes.filter((s) => !isDot(s));
+  const dotSet = new Set(split.dots);
+  const mains = strokes.filter((s) => !dotSet.has(s));
   if (mains.length) {
     const longest = mains.reduce((a, b) => (strokeLength(b) > strokeLength(a) ? b : a));
     const b = strokeBox(longest);
@@ -479,8 +498,7 @@ export function scoreWriting(inp: ScoreInput): ScoreResult | null {
       if (script.flow === 'rtl' && dx > 0.4 * bw(b)) hints.push('Arabic is written right to left. Start this stroke on the right.');
       if (script.flow === 'ltr' && dx < -0.4 * bw(b)) hints.push('Start this stroke on the left.');
     }
-    if (script.checkDots && isDot(strokes[0]) && mains.length && strokes.indexOf(mains[0]) > 0)
-      hints.push('Write the body first, then add the dots.');
+    if (script.checkDots && dotSet.has(strokes[0]) && strokes.indexOf(mains[0]) > 0) hints.push('Write the body first, then add the dots.');
   }
   if (!hints.length && fit.ev.R < 0.7 && fit.ev.P >= 0.7) hints.push('Part of the shape is missing. The red marks show where.');
   if (!hints.length && fit.ev.P < 0.6 && fit.ev.R >= 0.7) hints.push('Some strokes wander off the letter. Keep the shape tighter.');
