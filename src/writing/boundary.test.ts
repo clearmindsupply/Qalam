@@ -40,12 +40,12 @@ function stroke(x: number, w: number, h: number, down: number, up: number | null
 const dot = (x: number, y: number, t: number) => stroke(x, 0.1, 0.1, t, t + 60, y);
 
 /** A target as the model draws it: width, dots, parts (0.5 em boxes, 0.1 em apart) and dot-sized parts such as hamza. */
-function target(widthEm: number, dotCount: number, parts: number, hamza = 0): TargetShape {
+function target(centreEm: number, dotCount: number, parts: number, hamza = 0): TargetShape {
   const mains = [
     ...Array.from({ length: parts }, (_, i) => ({ x0: i * 120, y0: 0, x1: i * 120 + 100, y1: 100 })),
     ...Array.from({ length: hamza }, (_, i) => ({ x0: i * 40, y0: -60, x1: i * 40 + 30, y1: -30 })),
   ];
-  return { widthEm, dotCount, mains, fontSize: EM };
+  return { centreEm, dotCount, mains, fontSize: EM };
 }
 const expectOf = (ts: TargetShape[], score?: (count: number) => number) => expectationFor(ts, boundaryPolicy(), score);
 
@@ -82,7 +82,7 @@ const BAYT = target(1.1, 5, 1);
 const DAR = target(1.0, 0, 3);
 const KITAB = target(1.3, 3, 2);
 const ASIF: TargetShape = {
-  widthEm: 1.66,
+  centreEm: 1.66,
   dotCount: 1,
   fontSize: EM,
   mains: [
@@ -515,4 +515,129 @@ describe('TO-30: the settings and the flow line', () => {
       expect(wordBoundary([body, at(stroke(1.1 + 0.2, 0.4, 0.4, 650, 800))], 800, line, boundaryPolicy(), exp).kind).toBe('wait');
     });
   }
+});
+
+describe('TO-30 fix round 1: the centreline floor and a pass (R-87, IV&V F-1)', () => {
+  // لا as the pad's model draws it: centreline (body skeleton) 0.245 em, print advance 0.518 em
+  // (IV&V probe A). The old floor, 0.6 of the advance, was 0.311 em: wider than لا written at print size.
+  const LA = target(0.245, 0, 1);
+  const la = (scale: number, down = 0, up = 600, x = 0) => stroke(x, 0.245 * scale, 0.75 * scale, down, up);
+  const yes = () => true;
+  const no = () => false;
+  const later = () => null;
+  const passing = (pass: (count: number) => boolean | null, ts: TargetShape[] = [LA], score?: (count: number) => number) =>
+    expectationFor(ts, boundaryPolicy(), score, pass);
+
+  it('takes the floor from the narrowest centreline: لا at print size and at 0.75x is big enough; at half size it is not', () => {
+    expect(expectOf([LA, AFHAM]).minWidthEm).toBe(0.245);
+    expect(judgeable([la(1)], LINE, boundaryPolicy(), expectOf([LA]))).toBe(true);
+    expect(judgeable([la(0.75)], LINE, boundaryPolicy(), expectOf([LA]))).toBe(true);
+    expect(judgeable([la(0.5)], LINE, boundaryPolicy(), expectOf([LA]))).toBe(false);
+  });
+
+  it('ink that passes a live target is judgeable whatever its width; a fail or an unknown leaves the size floor to decide', () => {
+    expect(judgeable([la(0.5)], LINE, boundaryPolicy(), passing(yes))).toBe(true);
+    expect(judgeable([la(0.5)], LINE, boundaryPolicy(), passing(no))).toBe(false);
+    expect(judgeable([la(0.5)], LINE, boundaryPolicy(), passing(later))).toBe(false);
+    expect(judgeable([la(1)], LINE, boundaryPolicy(), passing(no))).toBe(true);
+    // The pass test is asked about the strokes it is given: the first `count`.
+    const asked: number[] = [];
+    judgeable(
+      [la(0.5), dot(0.01, 0.9, 700)],
+      LINE,
+      boundaryPolicy(),
+      passing((n) => (asked.push(n), false)),
+    );
+    expect(asked).toEqual([2]);
+  });
+
+  it('the pause finishes small ink that passes, after the pause and the grace of the most demanding target', () => {
+    const small = [la(0.5)];
+    expect(firstFinish(small, ticks(0, 6000), 'normal', passing(no))).toBeNull();
+    expect(firstFinish(small, ticks(0, 6000), 'normal', passing(yes))).toMatchObject({ reason: 'pause', count: 1, at: 600 + 1200 });
+    // With أفهم also possible, its hamza and dot keep the grace on: P plus 0.75P.
+    expect(firstFinish(small, ticks(0, 6000), 'normal', passing(yes, [LA, AFHAM]))).toMatchObject({ count: 1, at: 600 + 2100 });
+  });
+
+  it('a pass known only after the pen-up: the boundary waits with no timer, then takes the pause from the pen-up', () => {
+    const small = [la(0.5)];
+    expect(wordBoundary(small, 650, LINE, boundaryPolicy(), passing(later))).toEqual<Boundary>({
+      kind: 'wait',
+      reason: 'small',
+      until: null,
+    });
+    expect(wordBoundary(small, 700, LINE, boundaryPolicy(), passing(yes))).toEqual<Boundary>({
+      kind: 'wait',
+      reason: 'pause',
+      until: 1800,
+    });
+  });
+
+  it('IV&V P2 and P3: لا under the floor, then the next word 0.39 em to its left at once: لا is ended at that stroke, alone', () => {
+    const ink = [la(0.5, 0, 500), stroke(0.12 + 0.39, 0.5, 0.6, 700, 1300)];
+    // The next word's first part raises no score over لا by the margin: it starts the next word.
+    const exp = passing((n) => n === 1, [LA, AFHAM], byCount(0, 92, 60));
+    expect(firstFinish(ink, ticks(0, 6000), 'normal', exp)).toMatchObject({ reason: 'next-word', count: 1, at: 1300 });
+    // Before R-87 (no pass test, the floor from the advance) both were held as one word for the pause.
+    const before = expectationFor([target(0.518, 0, 1), AFHAM], boundaryPolicy(), byCount(0, 92, 60));
+    expect(firstFinish(ink, ticks(0, 6000), 'normal', before)).toMatchObject({ reason: 'pause', count: 2 });
+  });
+
+  it('ink that does not pass and is under the floor is still never judged, so a word written in parts is not cut', () => {
+    // ا of أنا, then a 1.5 s look, then نا: the alif alone fails every target.
+    const alif = stroke(0, 0.1, 0.7, 0, 400);
+    const na = stroke(0.1 + 0.15, 0.5, 0.45, 1900, 2500);
+    const ANA = target(0.55, 1, 2, 1);
+    const exp = expectationFor([ANA, LA], boundaryPolicy(), flat, (n) => n === 2);
+    expect(firstFinish([alif, na], ticks(0, 8000), 'normal', exp)).toMatchObject({ reason: 'pause', count: 2 });
+  });
+
+  it('nothing is cut earlier: when only the whole word passes, the body-then-dots and slow-writer sequences finish as before', () => {
+    // A body without its dots, or the first letters of a word, fails the scorer, so the pass test
+    // answers no for them and only the size floor decides, as before.
+    const cases: [PenStroke[], TargetShape[], 'normal' | 'long', ((n: number) => number) | undefined][] = [
+      [[stroke(0, 1.1, 0.35, 0, 900), dot(0.75, -0.25, 1500), dot(0.45, -0.25, 1700), dot(0.5, -0.3, 1900)], [BAYT], 'normal', flat],
+      [
+        [stroke(0, 0.12, 0.8, 0, 300), stroke(0.27, 1.0, 0.5, 600, 1500), dot(0.5, 0.5, 3000), dot(0, 0.9, 3200)],
+        [AFHAM, NAAM],
+        'normal',
+        flat,
+      ],
+      [
+        [
+          stroke(0, 0.4, 0.3, 0, 500),
+          stroke(0.49, 0.12, 0.8, 600, 900),
+          stroke(0.7, 0.3, 0.75, 1000, 1200),
+          stroke(1.08, 0.35, 0.3, 2700, 3300),
+        ],
+        [SALAM],
+        'normal',
+        flat,
+      ],
+      [
+        [
+          stroke(0, 0.4, 0.3, 0, 500),
+          stroke(0.49, 0.12, 0.8, 600, 900),
+          stroke(0.7, 0.3, 0.75, 1000, 1200),
+          stroke(1.08, 0.35, 0.3, 2700, 3300),
+        ],
+        [SALAM],
+        'long',
+        flat,
+      ],
+      [[stroke(0, 0.9, 0.8, 0, 1200), stroke(0.9 + 0.6, 0.35, 0.3, 1400, 1900)], [SALAM], 'long', byCount(0, 78, 95)],
+      [[stroke(0, 0.6, 0.67, 0, 700), stroke(1.2, 0.8, 0.5, 1000, 1700)], [MA, NAAM], 'normal', byCount(0, 96, 70)],
+    ];
+    for (const [ink, ts, pause, score] of cases) {
+      const without = firstFinish(ink, ticks(0, 9000), pause, expectationFor(ts, boundaryPolicy(pause), score));
+      const whole = firstFinish(
+        ink,
+        ticks(0, 9000),
+        pause,
+        expectationFor(ts, boundaryPolicy(pause), score, (n) => n === ink.length),
+      );
+      expect(without).not.toBeNull();
+      expect(whole).toEqual(without);
+    }
+  });
 });

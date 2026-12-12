@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { arabic } from '../script/arabic';
 import {
+  bodyCentreline,
   evenCeil,
   FLOW_F,
   FLOW_ROOM,
@@ -118,5 +119,48 @@ describe('slots', () => {
   });
   it('the boundary module reads the line in F', () => {
     expect(padLine(L, arabic)).toEqual({ em: 104, ascender: 52, baseline: 147, descender: 192, dir: 'rtl' });
+  });
+});
+
+describe('bodyCentreline (R-87)', () => {
+  /** A rendered model: rectangles labelled as parts, on a 200 x 100 bitmap. */
+  function model(rects: [number, number, number, number][]) {
+    const w = 200,
+      labels = new Int32Array(w * 100);
+    const main = rects.map(([x0, y0, x1, y1], i) => {
+      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) labels[y * w + x] = i + 1;
+      return { id: i + 1, area: (x1 - x0) * (y1 - y0), box: { x0, y0, x1, y1 }, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
+    });
+    return { w, labels, main };
+  }
+
+  it('is the width of the body skeleton: about the ink box less one stroke width', () => {
+    const bar = bodyCentreline(model([[20, 40, 100, 52]]), 30);
+    expect(bar).toBeGreaterThanOrEqual(80 - 12 - 2);
+    expect(bar).toBeLessThan(80);
+  });
+
+  it('spans the body parts and leaves out dot-sized marks such as hamza', () => {
+    const two = bodyCentreline(
+      model([
+        [20, 40, 60, 50],
+        [80, 10, 90, 60],
+      ]),
+      30,
+    );
+    expect(two).toBeGreaterThanOrEqual(90 - 20 - 10 - 2);
+    expect(two).toBeLessThan(70);
+    // A 12 px mark far to the right is not body.
+    expect(
+      bodyCentreline(
+        model([
+          [20, 40, 60, 50],
+          [80, 10, 90, 60],
+          [170, 5, 182, 15],
+        ]),
+        30,
+      ),
+    ).toBe(two);
+    expect(bodyCentreline(model([[170, 5, 182, 15]]), 30)).toBe(0);
   });
 });

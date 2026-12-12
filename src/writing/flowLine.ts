@@ -1,6 +1,8 @@
 import type { ScriptConfig } from '../script/types';
 import type { PadLine } from './boundary';
 import { MARGIN, measureScript, textWidth, type LineLayout, type LineMetrics } from './layout';
+import { thin } from './raster';
+import type { RefInfo } from './scorer';
 
 /**
  * The flow line (MER-02-flow section 2): in sentence items the pad is one notebook line of a fixed
@@ -129,6 +131,38 @@ export function printRight(inkRight: number, L: FlowLine, prevPrintLeft?: number
 
 /** Where the next word's slot starts: the first slot, or 0.3F left of the typed words (2.4). */
 export const nextRight = (L: FlowLine, lineLeft?: number) => (lineLeft === undefined ? L.firstRight : lineLeft - FLOW_GAP * L.F);
+
+/**
+ * The centreline width of a model's body, px (ruling R-87): the x extent of the skeleton of its body
+ * as the scorer renders it (`getRefInfo`'s labels and main parts), dots and dot-sized marks such as
+ * hamza left out. A pen draws the centreline, so this is the width a print-sized hand covers, a stroke
+ * width and the side bearings narrower than the print's advance width.
+ */
+export function bodyCentreline(info: Pick<RefInfo, 'w' | 'labels' | 'main'>, markPx: number): number {
+  const body = info.main.filter((c) => Math.max(c.box.x1 - c.box.x0, c.box.y1 - c.box.y0) >= markPx);
+  if (!body.length) return 0;
+  const ids = new Set(body.map((c) => c.id));
+  const x0 = Math.min(...body.map((c) => c.box.x0)),
+    y0 = Math.min(...body.map((c) => c.box.y0));
+  const x1 = Math.max(...body.map((c) => c.box.x1)),
+    y1 = Math.max(...body.map((c) => c.box.y1));
+  // One clear pixel round the crop: thinning leaves the border rows alone.
+  const w = x1 - x0 + 2,
+    h = y1 - y0 + 2;
+  const data = new Uint8Array(w * h);
+  for (let y = y0; y < y1; y++)
+    for (let x = x0; x < x1; x++) if (ids.has(info.labels[y * info.w + x])) data[(y - y0 + 1) * w + (x - x0 + 1)] = 1;
+  const sk = thin({ w, h, data });
+  let lo = Infinity,
+    hi = -Infinity;
+  for (let i = 0; i < w * h; i++)
+    if (sk.data[i]) {
+      const x = i % w;
+      if (x < lo) lo = x;
+      if (x > hi) hi = x;
+    }
+  return hi >= lo ? hi - lo : 0;
+}
 
 /** The line as the word-boundary module reads it. */
 export function padLine(L: FlowLine, script: ScriptConfig): PadLine {

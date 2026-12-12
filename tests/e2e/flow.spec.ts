@@ -193,6 +193,45 @@ const boxOf = (paths: Pt[][]) => {
   return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
 };
 
+/**
+ * A word's pen paths in a hand's order: each body part right to left, a mark such as hamza right after
+ * the part it sits on, then the dots. (lineInk orders bodies by their right edge, which puts the hamza
+ * of أ before its alif.)
+ */
+function handOrder(ink: { bodies: Pt[][]; dots: Pt[][] }, F: number): Pt[][] {
+  const small = (q: Pt[]) => {
+    const b = boxOf([q]);
+    return Math.max(b.x1 - b.x0, b.y1 - b.y0) < 0.3 * F;
+  };
+  const marks = ink.bodies.filter(small);
+  const out: Pt[][] = [];
+  for (const m of ink.bodies.filter((q) => !small(q))) {
+    out.push(m);
+    const b = boxOf([m]);
+    for (const k of [...marks]) {
+      const kb = boxOf([k]);
+      const cx = (kb.x0 + kb.x1) / 2;
+      if (cx >= b.x0 - 0.05 * F && cx <= b.x1 + 0.05 * F) out.push(...marks.splice(marks.indexOf(k), 1));
+    }
+  }
+  return [...out, ...marks, ...ink.dots];
+}
+
+/** Open an item afresh: a new page load, so the recorder starts empty, with nothing stored but the settings. */
+async function openFresh(page: Page, route: string, skip = 0) {
+  if (page.url().startsWith('file:'))
+    await page.evaluate(() => {
+      const k = 'qalam.settings.v1';
+      const keep = localStorage.getItem(k);
+      localStorage.clear();
+      if (keep) localStorage.setItem(k, keep);
+    });
+  await page.goto('about:blank');
+  await open(page, route);
+  await skipTo(page, skip);
+  await expect(page.locator('.pad.is-flow')).toBeVisible();
+}
+
 /** Write a sentence word by word at the next slot, waiting for each to be set by the pause. */
 async function writeAndSet(page: Page, c: CDPSession, words: string[]) {
   for (const w of words) {
@@ -621,6 +660,127 @@ for (const [W, H] of SIZES) {
           // One check with every stroke: nothing is left on the line as unchecked ink.
           if (await page.locator('.flow-set').count()) await expect(page.getByRole('button', { name: 'Check word' })).toBeDisabled();
           else expect(await dryAlpha(page, boxOf(after))).toBeGreaterThan(200);
+        }
+      });
+
+    // R-87 (TO-30 IV&V F-1): the size floor is 0.6 of the narrowest live target's centreline, not of its
+    // print advance, and ink that passes a live target is always judged. The shortest course words at
+    // three hand sizes, set by the pause and at the next word's first stroke, on the default Normal pause.
+    // The second word is written as a hand writes it (handOrder), 0.39F to the left.
+    const SHORT = [
+      // IV&V P2: copy "لا أفهم". At 0.75x لا is under the floor at both sizes: only its pass judges it.
+      { w: 'لا', next: 'أفهم', route: 'course/m1-l3/written', skip: 3, underFloorAt: [0.75] },
+      // IV&V B2: "ما اسمك", from memory.
+      { w: 'ما', next: 'اسمك', route: 'course/m1-l2/written', skip: 5, underFloorAt: [] },
+      { w: 'لم', next: 'أسافر', route: 'course/ak1-c13/written', skip: 2, underFloorAt: [] },
+      { w: 'أنا', next: 'من', route: 'course/m1-l4/listen', skip: 0, underFloorAt: [] },
+      // The skeleton ink of لقد drops a piece of the ق, so at 0.75x it is under the floor too.
+      { w: 'لقد', next: 'فازت', route: 'course/ak3-l1/written', skip: 0, underFloorAt: [0.75] },
+      { w: 'في', next: 'وقت', route: 'course/ak1-c6/written', skip: 0, underFloorAt: [] },
+    ];
+    for (const s of SHORT)
+      test(`R-87, IV&V F-1: ${s.w} at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke`, async ({
+        page,
+      }) => {
+        test.setTimeout(150_000);
+        for (const scale of [0.75, 1, 1.3])
+          for (const how of ['pause', 'next'] as const) {
+            const at = `${s.w} ${scale}x by ${how}`;
+            await openFresh(page, s.route, s.skip);
+            const c = await penSession(page);
+            const g = await flowGeom(page);
+            const floor = Number(await page.locator('.flow-layer').getAttribute('data-floor'));
+            const one = handOrder(await lineInk(page, s.w, g.F, g.nextRight, g.baseline, scale), g.F);
+            const b1 = boxOf(one);
+            expect(b1.x1 - b1.x0 < floor, `${at}: ink ${((b1.x1 - b1.x0) / g.F).toFixed(3)}F, floor ${(floor / g.F).toFixed(3)}F`).toBe(
+              s.underFloorAt.includes(scale),
+            );
+            const two = handOrder(await lineInk(page, s.next, g.F, b1.x0 - 0.39 * g.F, g.baseline, 1.05), g.F);
+            if (how === 'pause') {
+              await writePadPaths(page, c, one);
+              const set = await nextSet(page, 0);
+              const up = (await rec(page)).ups.at(-1)!;
+              expect(set.word, at).toBe(s.w);
+              // Set by the pause: P after the pen-up, or P plus the grace while another target's marks are pending.
+              expect(set.t - up, at).toBeGreaterThan(PAUSE.normal - 5);
+              expect(set.t - up, at).toBeLessThan(PAUSE.normal * 1.75 + 600);
+              await page.waitForTimeout(450);
+              await writePadPaths(page, c, two);
+            } else {
+              await writePadPaths(page, c, [...one, ...two]);
+              const set = await nextSet(page, 0);
+              const r = await rec(page);
+              expect(set.word, at).toBe(s.w);
+              // At the pen-up of the next word's first stroke, long before a pause.
+              expect(set.t - r.ups[one.length], at).toBeLessThan(400);
+            }
+            expect((await nextSet(page, 1)).word, at).toBe(s.next);
+            await expect(page.locator('.aword').nth(0), at).toHaveClass(/is-set/);
+            await expect(page.locator('.aword').nth(1), at).toHaveClass(/is-set/);
+            // No miss: every try so far was a first try, right.
+            expect(
+              (await rec(page)).sets.map((x) => x.word),
+              at,
+            ).toEqual([s.w, s.next]);
+            await expect(bar(page), at).not.toHaveAttribute('data-state', 'wrong');
+            if ((await page.locator('.aword').count()) === 2) {
+              await expect(bar(page), at).toHaveAttribute('data-state', 'correct');
+              await expect(page.locator('.result-detail'), at).toContainText('Every word right on the first try.');
+            }
+          }
+      });
+
+    test('R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right', async ({ page }) => {
+      await open(page, 'course/m1-l5/listen');
+      await skipTo(page, 4);
+      await expect(page.locator('.ex-sub')).toContainText('Answer no');
+      const c = await penSession(page);
+      const g = await flowGeom(page);
+      const la = handOrder(await lineInk(page, 'لا', g.F, g.nextRight, g.baseline, 1), g.F);
+      const hadha = handOrder(await lineInk(page, 'هذا', g.F, boxOf(la).x0 - 0.39 * g.F, g.baseline, 1.05), g.F);
+      await writePadPaths(page, c, [...la, ...hadha]);
+      const a = await nextSet(page, 0);
+      expect(a.word).toBe('لا');
+      expect(a.t - (await rec(page)).ups[la.length]).toBeLessThan(400);
+      expect((await nextSet(page, 1)).word).toBe('هذا');
+      await page.waitForTimeout(450);
+      await writeLineWord(page, c, 'كتاب');
+      expect((await nextSet(page, 2)).word).toBe('كتاب');
+      await expect(bar(page)).toHaveAttribute('data-state', 'correct');
+      await expect(page.locator('.result-detail')).toContainText('Every word right on the first try.');
+      expect(await inkPixels(page)).toBe(0);
+    });
+
+    for (const [pause, cut] of [
+      ['normal', true],
+      ['long', false],
+    ] as const)
+      test(`R-87 (stated limit): لا in two strokes with a 1.5 s look before the second: ${cut ? 'checked at the pause on Normal, where the first stroke passes as لا' : 'kept on Long'}`, async ({
+        page,
+      }) => {
+        await withSettings(page, { checkPause: pause });
+        await open(page, 'course/m1-l3/written');
+        await skipTo(page, 3);
+        const c = await penSession(page);
+        const g = await flowGeom(page);
+        const ink = await lineInk(page, 'لا', g.F, g.nextRight, g.baseline, 1);
+        expect(ink.bodies.length).toBe(2);
+        const box = (await page.locator('.pad').boundingBox())!;
+        await writePadPaths(page, c, ink.bodies.slice(0, 1));
+        await page.waitForTimeout(1500);
+        const seen = (await rec(page)).sets.map((x) => x.word);
+        await penStroke(
+          c,
+          ink.bodies[1].map(([x, y]): Pt => [box.x + x, box.y + y]),
+        );
+        if (cut) {
+          // The look is longer than the pause and nothing is pending for لا, so the pause checks the first stroke.
+          expect(seen).toEqual(['لا']);
+          await expect(page.getByRole('button', { name: 'Check word' })).toBeEnabled();
+        } else {
+          expect(seen).toEqual([]);
+          expect((await nextSet(page, 0)).word).toBe('لا');
+          await expect(page.getByRole('button', { name: 'Check word' })).toBeDisabled();
         }
       });
 

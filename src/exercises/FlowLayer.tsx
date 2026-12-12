@@ -151,6 +151,7 @@ export function FlowLayer({
   fades,
   inkStyle,
   nextRightX,
+  floor,
 }: {
   L: FlowLine;
   script: ScriptConfig;
@@ -162,6 +163,8 @@ export function FlowLayer({
   inkStyle: InkStyle;
   /** Where the next word's slot starts, pad px (for tests and the nuqta) */
   nextRightX: number;
+  /** The size floor for the next word, pad px: 0.6 of the narrowest live target's centreline (R-87; for tests) */
+  floor?: number | null;
 }) {
   return (
     <div
@@ -174,6 +177,7 @@ export function FlowLayer({
       data-first-right={L.firstRight}
       data-inset={L.inset}
       data-next-right={Math.round(nextRightX * 10) / 10}
+      data-floor={floor == null ? undefined : Math.round(floor * 10) / 10}
     >
       {words.map((t) => {
         const boxLeft = L.w - t.box.right - t.box.width;

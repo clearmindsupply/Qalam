@@ -9,9 +9,10 @@ import { InkPad, type InkPadHandle, type StrokeStart } from '../ink/InkPad';
 import { padInkStyle } from '../ink/render';
 import { strokeBox, strokeLength, strokesBox, type Stroke } from '../ink/types';
 import { arabic, ARABIC_LETTER_NAMES } from '../script/arabic';
-import { boundaryPolicy, expectationFor, judgeable, wordBoundary, type Hover, type PenStroke, type TargetShape } from '../writing/boundary';
+import { boundaryPolicy, expectationFor, wordBoundary, type Hover, type PenStroke, type TargetShape } from '../writing/boundary';
 import { playDemo } from '../writing/demo';
 import {
+  bodyCentreline,
   FLOW_FADE,
   FLOW_LIFT,
   FLOW_NARROW,
@@ -513,15 +514,19 @@ export function WritingExercise({
     interrupt();
   };
 
-  /** The live targets as the model draws them at the line's size, for the boundary's expectation (TO-28 Q4). */
+  /**
+   * The live targets as the model draws them at the line's size, for the boundary's expectation
+   * (TO-28 Q4): the size floor from each body's centreline at F (R-87), the marks and parts from its parts.
+   */
   const shapesFor = (ts: Target[], FL: FlowLine): TargetShape[] => {
     const key = `${FL.F}|${FL.w}|${ts.map((x) => x.text).join(' ')}`;
     const hit = shapeCache.current.get(key);
     if (hit) return hit;
+    const markPx = boundaryPolicy().dotEm * FL.F;
     const shapes = ts.map((x): TargetShape => {
       const info = getRefInfo(x.text, inPadSlot(FL, FL.firstRight, x.text, script), script);
       return {
-        widthEm: textWidth(x.text, script, FL.F) / FL.F,
+        centreEm: bodyCentreline(info, markPx) / FL.F,
         dotCount: info.dotCount,
         mains: info.main.map((c) => c.box),
         fontSize: FL.F,
@@ -536,11 +541,15 @@ export function WritingExercise({
    * at the ink is as good as any; trace compares in place, at the ghost. Cached by the strokes, so the
    * boundary's score and the check that follows it score once.
    */
-  const scoreTarget = (strokes: Stroke[], tg: Target): Attempt | null => {
+  const scoreKey = (strokes: Stroke[], tg: Target) => {
     const FL = Lref.current;
-    const nr = nextRight(FL, lineLeftOf(FL, typedRef.current));
-    const right = ex.mode === 'trace' ? nr : strokesBox(strokes)!.x1;
-    const key = `${FL.F}|${FL.w}|${Math.round(right)}|${pass}|${tg.text}|${strokes.map((x) => x.id).join(',')}`;
+    const right = ex.mode === 'trace' ? nextRight(FL, lineLeftOf(FL, typedRef.current)) : strokesBox(strokes)!.x1;
+    return { FL, right, key: `${FL.F}|${FL.w}|${Math.round(right)}|${pass}|${tg.text}|${strokes.map((x) => x.id).join(',')}` };
+  };
+  /** A score already worked out, or undefined. */
+  const cachedScore = (strokes: Stroke[], tg: Target): Attempt | null | undefined => scoreCache.current.get(scoreKey(strokes, tg).key);
+  const scoreTarget = (strokes: Stroke[], tg: Target): Attempt | null => {
+    const { FL, right, key } = scoreKey(strokes, tg);
     if (scoreCache.current.has(key)) return scoreCache.current.get(key)!;
     if (scoreCache.current.size > 300) scoreCache.current.clear();
     const tl = inPadSlot(FL, right, tg.text, script);
@@ -575,28 +584,56 @@ export function WritingExercise({
     return best;
   };
 
+  /**
+   * The boundary's pass test (R-87): do the first `count` unchecked strokes pass a live target? The ink
+   * before a stroke started past the gap is scored at once, as its score is; the whole ink is scored
+   * in idle time after its pen-up (`precompute`), so until then the answer is null and the boundary is
+   * asked again when it is known.
+   */
+  const passesFor = (ink: Stroke[], count: number): boolean | null => {
+    const part = ink.slice(0, count);
+    if (count < ink.length) return !!bestFor(part)?.ok;
+    let known = true;
+    for (const tg of sentenceView(candidates, wordsRef.current).targets) {
+      const a = cachedScore(part, tg);
+      if (a === undefined) known = false;
+      else if (a?.ok) return true;
+    }
+    return known ? false : null;
+  };
+
   const cancelIdle = () => {
     idleJob.current?.();
     idleJob.current = null;
   };
   /**
-   * After a pen-up, score the unchecked ink in idle time, one target at a time, once it is big enough
-   * to be a word: when the next stroke starts far to the left, the boundary compares the score with
-   * and without it, and the score without it is then ready (TO-28 Q4).
+   * After a pen-up, score the unchecked ink in idle time, one target at a time: when the next stroke
+   * starts far to the left, the boundary compares the score with and without it, and the score
+   * without it is then ready (TO-28 Q4). Ink under the size floor is scored too, for the pass test
+   * (R-87): when its scores are in, the boundary is asked again, and a pass starts the pause.
    */
-  const precompute = (ink: Stroke[], pens: PenStroke[], FL: FlowLine) => {
+  const precompute = (ink: Stroke[]) => {
     cancelIdle();
     const v = sentenceView(candidates, wordsRef.current);
     if (!ink.length || !v.targets.length) return;
-    const policy = boundaryPolicy(getSettings().checkPause);
-    if (!judgeable(pens, padLine(FL, script), policy, expectationFor(shapesFor(v.targets, FL), policy))) return;
-    const queue = [...v.targets];
+    const queue = v.targets.filter((tg) => cachedScore(ink, tg) === undefined);
+    if (!queue.length) return;
+    const ids = ink.map((s) => s.id).join(',');
     const w = window as unknown as { requestIdleCallback?: (cb: () => void) => number; cancelIdleCallback?: (h: number) => void };
     const next = () => {
+      idleJob.current = null;
       const tg = queue.shift();
       if (!tg) return;
       scoreTarget(ink, tg);
       if (queue.length) schedule();
+      // All scored, on the same ink: ask again, unless the pen is down (its pen-up asks).
+      else if (
+        !active.current &&
+        uncheckedStrokes()
+          .map((s) => s.id)
+          .join(',') === ids
+      )
+        evaluateRef.current();
     };
     const schedule = () => {
       if (w.requestIdleCallback) {
@@ -652,7 +689,12 @@ export function WritingExercise({
     const now = performance.now();
     const policy = boundaryPolicy(getSettings().checkPause);
     // The score is the item's own scorer on the first `count` strokes against the live targets (R-76).
-    const exp = expectationFor(shapesFor(v.targets, FL), policy, (count) => shapeScoreFor(ink.slice(0, count)));
+    const exp = expectationFor(
+      shapesFor(v.targets, FL),
+      policy,
+      (count) => shapeScoreFor(ink.slice(0, count)),
+      (count) => passesFor(ink, count),
+    );
     const b = wordBoundary(pens, now, padLine(FL, script), policy, exp, hover.current);
     if (b.kind === 'finish') {
       cancelIdle();
@@ -662,7 +704,7 @@ export function WritingExercise({
       return;
     }
     if (b.kind !== 'wait') return;
-    if (!a) precompute(ink, pens, FL);
+    if (!a) precompute(ink);
     if (b.until !== null) timer.current = setTimeout(() => evaluateRef.current(), Math.max(0, b.until - now) + 2);
     if (b.reason === 'small' || b.until === null) hideWait();
     else scheduleWait(ink, b.until, now);
@@ -1451,6 +1493,11 @@ export function WritingExercise({
                 fades={fades}
                 inkStyle={inkStyle}
                 nextRightX={nextRightX}
+                floor={
+                  L.w && view.targets.length
+                    ? boundaryPolicy().minWidthShare * Math.min(...shapesFor(view.targets, L).map((x) => x.centreEm)) * L.F
+                    : null
+                }
               />
             ) : undefined
           }
