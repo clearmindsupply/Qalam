@@ -2,13 +2,14 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
+import type { CapacitorBridge } from './bridge';
 import { getPlatform, nativeShell } from './index';
 
-type CapWindow = Window & { Capacitor?: unknown };
-const setBridge = (bridge: unknown) => ((window as CapWindow).Capacitor = bridge);
+/** Puts a bridge on window, possibly an incomplete or broken one, as a native shell would. */
+const setBridge = (bridge: Partial<CapacitorBridge>) => (window.Capacitor = bridge as CapacitorBridge);
 
 afterEach(() => {
-  delete (window as CapWindow).Capacitor;
+  delete window.Capacitor;
 });
 
 describe('nativeShell', () => {
@@ -56,7 +57,7 @@ describe('the platform layer', () => {
   it('imports no package, so the web bundle gains no dependency (ruling R-80)', () => {
     const dir = dirname(fileURLToPath(import.meta.url));
     const sources = readdirSync(dir).filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'));
-    expect(sources.sort()).toEqual(['index.ts', 'types.ts', 'web.ts']);
+    expect(sources.sort()).toEqual(['bridge.ts', 'index.ts', 'mirror.ts', 'types.ts', 'voices.ts', 'web.ts']);
     for (const f of sources) {
       const imports = [...readFileSync(join(dir, f), 'utf8').matchAll(/from '([^']+)'/g)].map((m) => m[1]);
       for (const spec of imports) expect(spec, `${f} imports ${spec}`).toMatch(/^\.\//);

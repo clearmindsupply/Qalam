@@ -1,25 +1,18 @@
 import type { Platform } from './types';
 import { createWebPlatform } from './web';
 
+export type { CapacitorBridge } from './bridge';
 export type { Platform, PlatformFiles, PlatformLifecycle, PlatformSpeech, PlatformStore, PlatformVoice } from './types';
 
 /**
- * The part of the bridge Capacitor injects into its WebView as window.Capacitor that Qalam
- * reads. Typed here, not imported, so the web bundle gains no dependency (ruling R-80).
- */
-interface CapacitorBridge {
-  isNativePlatform?: () => boolean;
-  getPlatform?: () => string;
-}
-
-/**
- * The native shell the page runs in, or null in a browser. Reads window.Capacitor only; any
- * error reading it counts as a browser.
+ * The native shell the page runs in, or null in a browser. Reads window.Capacitor (typed in
+ * bridge.ts, not imported, so the web bundle gains no dependency, ruling R-80). A bridge that is
+ * missing a method or throws counts as a browser.
  */
 export function nativeShell(): 'ios' | 'android' | null {
   try {
     if (typeof window === 'undefined') return null;
-    const cap = (window as Window & { Capacitor?: CapacitorBridge }).Capacitor;
+    const cap = window.Capacitor;
     if (!cap?.isNativePlatform?.()) return null;
     const p = cap.getPlatform?.();
     return p === 'ios' || p === 'android' ? p : null;

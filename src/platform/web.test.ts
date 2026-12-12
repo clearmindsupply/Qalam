@@ -263,12 +263,31 @@ describe('speech', () => {
     expect(await done).toBe(false);
   });
 
-  it('canSpeak is true for a language with a voice, and for English always', async () => {
-    synth.list = [HAMED, DENISE];
-    expect(await web.speech.canSpeak('ar')).toBe(true);
-    expect(await web.speech.canSpeak('fr')).toBe(true);
-    expect(await web.speech.canSpeak('de')).toBe(false);
-    expect(await web.speech.canSpeak('en')).toBe(true);
+  describe('canSpeak', () => {
+    it('is true when a voice for the language is listed, by the same filter as voices()', async () => {
+      synth.list = [HAMED, DENISE];
+      expect(await web.speech.canSpeak('ar')).toBe(true);
+      expect(await web.speech.canSpeak('AR')).toBe(true);
+      expect(await web.speech.canSpeak('fr')).toBe(true);
+    });
+
+    it('is false when no voice for the language is listed, where Arabic speech goes silent today', async () => {
+      synth.list = [ARIA, DENISE];
+      expect(await web.speech.canSpeak('ar')).toBe(false);
+      synth.list = [HAMED];
+      expect(await web.speech.canSpeak('de')).toBe(false);
+      // English would still reach the browser's default voice, but no English voice is listed.
+      expect(await web.speech.canSpeak('en')).toBe(false);
+    });
+
+    it('is false when the browser lists no voices at all', async () => {
+      vi.useFakeTimers();
+      synth.list = [];
+      let ar: boolean | undefined;
+      void web.speech.canSpeak('ar').then((ok) => (ar = ok));
+      await vi.advanceTimersByTimeAsync(VOICE_WAIT_MS);
+      expect(ar).toBe(false);
+    });
   });
 });
 

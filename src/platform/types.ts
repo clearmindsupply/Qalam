@@ -6,6 +6,8 @@
  *
  * Speech still enters through src/audio/speech.ts, which decides what is said. This layer sits
  * under src/audio/tts.ts and only lists voices and speaks.
+ *
+ * Native calls go through the bridge Capacitor injects (bridge.ts), never a package import.
  */
 
 /**
@@ -34,11 +36,23 @@ export interface PlatformVoice {
   name: string;
   /** BCP 47 language tag, for example "ar-SA". */
   lang: string;
-  /** Set only where the platform reports it. The Web Speech API does not. */
+  /**
+   * Set where the engine reports it, or by the native adapters from the table in voices.ts. The
+   * Web Speech API reports none, and the web implementation leaves it unset (tts.ts keeps its own
+   * name lists).
+   */
   gender?: 'male' | 'female';
 }
 
-/** Text to speech. */
+/**
+ * Text to speech.
+ *
+ * The native apps (phases 2 and 3) implement this with the text-to-speech plugin on both iOS and
+ * Android, not with the WebView's speechSynthesis: Android's WebView has none, and on iPhone and
+ * iPad the Web Speech list can lose Arabic altogether (downloaded voices are never listed, and
+ * installing the enhanced Majed can remove Arabic). web.ts is the speech implementation only in a
+ * browser. No native implementation exists yet.
+ */
 export interface PlatformSpeech {
   /** Voices whose language starts with `lang` (case does not matter), for example every "ar-*" voice for "ar". */
   voices(lang: string): Promise<PlatformVoice[]>;
@@ -50,7 +64,10 @@ export interface PlatformSpeech {
   speak(text: string, o: { lang: string; voiceId?: string; rate?: number; pitch?: number }): Promise<boolean>;
   /** Stops speaking at once. */
   stop(): void;
-  /** Whether speak() can be heard in this language now. */
+  /**
+   * Whether a voice for `lang` is listed, by the same filter as voices(). False exactly when
+   * Arabic speech would be silent today, so the app can say so instead (it does not use this yet).
+   */
   canSpeak(lang: string): Promise<boolean>;
   /** Opens the system screen for installing voice data, where the platform has one (Android). */
   offerInstall?(): Promise<void>;

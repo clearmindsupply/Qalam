@@ -10,6 +10,9 @@ import type { Platform, PlatformFiles, PlatformLifecycle, PlatformSpeech, Platfo
  * - files: a Blob and a download link to save, as Settings does; a hidden file input to open
  * - lifecycle: visibilitychange and pagehide, with pageshow for a page restored from the back-forward cache
  *
+ * This is the implementation for a browser only. Inside the native apps speech will go through
+ * the text-to-speech plugin instead (see PlatformSpeech in types.ts).
+ *
  * Nothing imports this yet (ruling R-80): the screens and tts.ts keep their own code until each
  * area adopts the adapter.
  */
@@ -135,9 +138,10 @@ const speech: PlatformSpeech = {
     if (hasSpeech()) speechSynthesis.cancel();
   },
 
+  // A voice for the language is listed. English with none listed would still reach the browser's
+  // default voice through speak(), but canSpeak answers only whether a voice is listed.
   async canSpeak(lang) {
-    if (!hasSpeech()) return false;
-    return lang === 'en' || (await speech.voices(lang)).length > 0;
+    return (await speech.voices(lang)).length > 0;
   },
 };
 
