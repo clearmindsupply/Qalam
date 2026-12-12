@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { reducedMotion } from '../core/motion';
 import { findLesson, partsOf, unitLabelOf } from '../course';
-import { ALPHABET_28, BADGE_IDS, ctxNow, findBadge, lessonComplete, lookOf, tierNumber, unlockText } from '../course/badges';
+import { ALPHABET_28, BADGE_IDS, ctxNow, findBadge, lessonComplete, lookOf, STREAK_TIERS, tierNumber, unlockText } from '../course/badges';
 import { drainCelebrations, type Celebration } from '../course/celebrations';
 import { loadProgress } from '../course/progress';
-import { loadStats, prevDay, REST_MAX, streakOf, totalXp, xpForLevel } from '../course/stats';
+import { counted, loadStats, prevDay, REST_MAX, streakOf, totalXp, xpForLevel } from '../course/stats';
 import { dayKey } from '../course/today';
 import { Mixed } from '../exercises/ui';
 import { confettiLater, type Origin } from './confetti';
@@ -323,8 +323,6 @@ function LevelOverlay({ from, to }: { from: number; to: number }) {
   );
 }
 
-const STREAK_TIERS = [3, 7, 30, 100, 365];
-
 /** The last 7 local days ending today: counted, rest day used, or missed. */
 export function weekOf(now = new Date()) {
   const stats = loadStats();
@@ -335,7 +333,7 @@ export function weekOf(now = new Date()) {
   for (let i = 0; i < 7; i++) {
     const [y, m, dd] = d.split('-').map(Number);
     const letter = new Date(y, m - 1, dd).toLocaleDateString('en', { weekday: 'narrow' });
-    const state = (stats.days[d]?.xp ?? 0) >= 10 ? 'counted' : s.rest.includes(d) ? 'rest' : 'missed';
+    const state = counted(stats.days, d) ? 'counted' : s.rest.includes(d) ? 'rest' : 'missed';
     out.unshift({ day: d, state, letter, today: d === today });
     d = prevDay(d);
   }
@@ -346,6 +344,9 @@ export const weekName = (week: { state: string }[]) => {
   const n = (k: string) => week.filter((w) => w.state === k).length;
   return `Last 7 days: ${n('counted')} counted, ${plural(n('rest'), 'rest day', 'rest days')}, ${n('missed')} missed`;
 };
+
+/** A check mark, drawn in a 24 by 24 box. */
+const CHECK_PATH = 'M20 6 9 17l-5-5';
 
 export function WeekStrip({ week }: { week: ReturnType<typeof weekOf>['week'] }) {
   return (
@@ -358,7 +359,7 @@ export function WeekStrip({ week }: { week: ReturnType<typeof weekOf>['week'] })
           <span className="week-dot" aria-hidden="true">
             {w.state === 'counted' && (
               <svg viewBox="0 0 24 24" width="16" height="16">
-                <path d="M20 6 9 17l-5-5" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                <path d={CHECK_PATH} fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             )}
             {w.state === 'rest' && <i className="rest-bars" />}
@@ -450,8 +451,6 @@ function Wreath() {
     </span>
   );
 }
-
-const CHECK_PATH = 'M20 6 9 17l-5-5';
 
 /**
  * Unit complete (addendum 5.3): the lesson's Arabic title writes itself in, underlined in saffron,

@@ -182,6 +182,9 @@ export function courseCounts() {
 
 // ---------- the table ----------
 
+/** The streak badge's thresholds in days; the streak overlay throws confetti on the same days. */
+export const STREAK_TIERS = [3, 7, 30, 100, 365];
+
 /** A count as the unlock and rule lines write it: thousands grouped, as "Next level at 1,000." (IV&V F-4). */
 const num = (n: number) => n.toLocaleString('en-US');
 const plural = (n: number, one: string, many: string) => `${num(n)} ${n === 1 ? one : many}`;
@@ -337,7 +340,7 @@ function buildBadges(): BadgeDef[] {
       group: 'habits',
       name: 'Streak',
       glyph: { num: 'tier', drop: true },
-      tiers: [3, 7, 30, 100, 365],
+      tiers: STREAK_TIERS,
       unit: ['day', 'days'],
       rule: (n) => `Keep a ${n} day streak.`,
       unlock: (t, v) => `Level ${t} of 5. A ${v} day streak.`,

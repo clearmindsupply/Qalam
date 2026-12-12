@@ -125,7 +125,8 @@ export interface StreakState {
   earnedRestToday: boolean;
 }
 
-const counted = (days: Record<string, DayStat>, d: string) => (days[d]?.xp ?? 0) >= STREAK_MIN_XP;
+/** Whether a day counts toward the streak. */
+export const counted = (days: Record<string, DayStat>, d: string) => (days[d]?.xp ?? 0) >= STREAK_MIN_XP;
 
 /**
  * Pure: walk every local day from the first day with an entry up to yesterday, then today
