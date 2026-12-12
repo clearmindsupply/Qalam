@@ -1,7 +1,7 @@
 import type { WriteMode } from '../writing/scorer';
 
 /** Lang codes used by exercises: 'ar' renders RTL in the Naskh face, 'en' renders LTR. */
-export type Lang = 'ar' | 'en';
+type Lang = 'ar' | 'en';
 
 export interface WriteExercise {
   kind: 'write';

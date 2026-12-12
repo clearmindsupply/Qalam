@@ -60,7 +60,7 @@ export function currentLesson(progress: Progress): CourseLesson | null {
 }
 
 /** The lessons Today writes from: those with progress, else the current unit. */
-export function todayLessons(progress: Progress): CourseLesson[] {
+function todayLessons(progress: Progress): CourseLesson[] {
   const studied = studiedLessons(progress);
   if (studied.length) return studied;
   return [currentLesson(progress) ?? ALL_LESSONS[0]];

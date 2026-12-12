@@ -99,7 +99,7 @@ export function taughtLetters(lesson: CourseLesson, module: ModuleShape): Set<st
 const HARAKAT = /[\u064B-\u0652\u0670]/g;
 
 /** Whether every letter of the text is taught (vowel marks, punctuation, and spaces aside). Always true without a limit. */
-export const readable = (text: string, taught: Set<string> | null) =>
+const readable = (text: string, taught: Set<string> | null) =>
   !taught || [...text.replace(HARAKAT, '').replace(PUNCT, ' ')].every((c) => c === ' ' || taught.has(c));
 
 /** A vocabulary key a New words part may show under the limit: a real entry written only in taught letters. */

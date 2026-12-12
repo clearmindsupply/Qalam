@@ -10,7 +10,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
  *   elements marked with data-drop-zone.
  */
 
-export interface DragEvt {
+interface DragEvt {
   id: string;
   zone: string | null;
   x: number;
@@ -50,7 +50,7 @@ interface Session {
 
 const THRESHOLD = 7;
 
-export function zoneAt(x: number, y: number): string | null {
+function zoneAt(x: number, y: number): string | null {
   const el = document.elementFromPoint(x, y) as HTMLElement | null;
   const z = el?.closest<HTMLElement>('[data-drop-zone]');
   return z?.dataset.dropZone ?? null;

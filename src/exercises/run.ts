@@ -6,7 +6,7 @@ import type { Exercise } from './types';
  * the bar along but never count as right or wrong, never come back, and are never reported.
  */
 
-export interface QueueItem {
+interface QueueItem {
   ex: Exercise;
   key: string;
   retry: boolean;

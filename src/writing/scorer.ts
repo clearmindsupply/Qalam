@@ -17,7 +17,7 @@ import { components, distanceTransform, makeCanvas, readBitmap, thin, type Bitma
 export type WriteMode = 'trace' | 'copy' | 'recall';
 type Side = 'above' | 'below' | 'inside';
 
-export interface DotCheck {
+interface DotCheck {
   expected: number;
   got: number;
   ok: boolean;

@@ -118,7 +118,7 @@ const K: Record<string, BuildExercise> = {
 
 const set = (id: string, title: string, exercises: Exercise[]): ExerciseSet => ({ id, title, exercises });
 
-export const SAMPLE_SETS: ExerciseSet[] = [
+const SAMPLE_SETS: ExerciseSet[] = [
   set('trace', 'Trace letters', [W.traceBa, W.traceAlif, W.traceJim, W.traceSin, W.traceBab]),
   set('copy', 'Copy letters and words', [W.copyTha, W.copyNun, W.copyKha, W.copyBab, W.copyBayt]),
   set('recall', 'Write from memory', [W.recallBa, W.recallTa, W.recallTha, W.recallKha]),

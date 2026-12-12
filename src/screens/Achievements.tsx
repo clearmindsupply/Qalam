@@ -17,7 +17,7 @@ import { Drop, StatsBar, useProgressStats } from './StatsBar';
 const dateOf = (iso: string | undefined) =>
   iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 
-export const GOAL_CHOICES: { value: DailyGoal; label: string; note: string }[] = [
+const GOAL_CHOICES: { value: DailyGoal; label: string; note: string }[] = [
   { value: 30, label: '30 XP a day', note: 'About 5 minutes' },
   { value: 60, label: '60 XP a day', note: 'About 10 minutes' },
   { value: 90, label: '90 XP a day', note: 'About 15 minutes' },

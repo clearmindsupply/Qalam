@@ -68,7 +68,7 @@ export function loadReview(): ReviewState {
  * already has an entry, that one stays; of several old ones, the one due soonest moves. A key
  * whose word has no check now is kept as stored (review skips it).
  */
-export function mapStaleChecks(state: ReviewState): ReviewState {
+function mapStaleChecks(state: ReviewState): ReviewState {
   let out: ReviewState | null = null;
   const idx = exerciseIndex();
   for (const [key, entry] of Object.entries(state)) {

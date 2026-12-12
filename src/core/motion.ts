@@ -11,13 +11,13 @@ import { getSettings, subscribeSettings } from './settings';
 export const REDUCE_CLASS = 'reduce-motion';
 
 /** Whether the OS asks for reduced motion. */
-export const osReducedMotion = (): boolean => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const osReducedMotion = (): boolean => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /** Whether motion is reduced, by the OS or by the Motion setting. */
 export const reducedMotion = (): boolean => osReducedMotion() || getSettings().motion === 'reduced';
 
 /** Put the root class in step with the Motion setting. */
-export function syncMotionClass(root: HTMLElement = document.documentElement) {
+function syncMotionClass(root: HTMLElement = document.documentElement) {
   root.classList.toggle(REDUCE_CLASS, getSettings().motion === 'reduced');
 }
 

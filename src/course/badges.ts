@@ -62,7 +62,7 @@ export interface BadgeStore {
   seen: string;
 }
 
-export const LOOKS_ORDER: BadgeLook[] = ['green', 'slate', 'ink', 'saffron', 'illuminated'];
+const LOOKS_ORDER: BadgeLook[] = ['green', 'slate', 'ink', 'saffron', 'illuminated'];
 
 /** Tier t of n uses look LOOKS_ORDER[round((t - 1) / (n - 1) * 4)]; a one-off badge has its own look. */
 export function lookOf(def: BadgeDef, tier: number): BadgeLook {
@@ -148,7 +148,7 @@ export function completesUnit(before: Progress, after: Progress, lessonId: strin
   return !!l && !lessonComplete(before, l) && lessonComplete(after, l);
 }
 
-export const unitsComplete = (progress: Progress) => ALL().filter((l) => lessonComplete(progress, l)).length;
+const unitsComplete = (progress: Progress) => ALL().filter((l) => lessonComplete(progress, l)).length;
 
 /** Parts finished with every graded answer right the first time; never Write about it, which the learner marks (TO-20 F4). */
 export function perfectParts(progress: Progress): number {
@@ -161,9 +161,9 @@ export function perfectParts(progress: Progress): number {
   return n;
 }
 
-export const composeDone = (progress: Progress) => ALL().filter((l) => isDonePart(progress, l, 'compose')).length;
+const composeDone = (progress: Progress) => ALL().filter((l) => isDonePart(progress, l, 'compose')).length;
 
-export const moduleDone = (progress: Progress, m: CourseModule) => (m.lessons.every((l) => lessonComplete(progress, l)) ? 1 : 0);
+const moduleDone = (progress: Progress, m: CourseModule) => (m.lessons.every((l) => lessonComplete(progress, l)) ? 1 : 0);
 
 /** Course-wide counts the top tiers are checked against (open point 14.3). */
 export function courseCounts() {
@@ -429,7 +429,7 @@ export function ctxNow(now = new Date()): BadgeCtx {
   return { progress: loadProgress(), stats, streak: streakOf(stats.days, dayKey(now)) };
 }
 
-export function saveBadges(b: BadgeStore) {
+function saveBadges(b: BadgeStore) {
   storage.save(b);
 }
 

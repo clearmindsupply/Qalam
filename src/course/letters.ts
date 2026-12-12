@@ -43,7 +43,7 @@ export const LETTER_SOUNDS: Record<string, string> = {
 };
 
 /** Eastern Arabic numerals with their English values. */
-export const DIGITS: Record<string, string> = {
+const DIGITS: Record<string, string> = {
   '١': '1',
   '٢': '2',
   '٣': '3',

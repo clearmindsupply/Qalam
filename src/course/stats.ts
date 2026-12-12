@@ -21,7 +21,7 @@ const storage = createStore({ key: STATS_KEY, event: 'qalam:stats', load: loadSt
 /** A day counts toward the streak at this much XP (about one short part). */
 export const STREAK_MIN_XP = 10;
 /** One rest day is earned for every this many counted days. */
-export const REST_EVERY = 7;
+const REST_EVERY = 7;
 /** At most this many rest days are held at once. */
 export const REST_MAX = 2;
 
@@ -61,7 +61,7 @@ export interface Stats {
   levelShown: number;
 }
 
-export const emptyKeep = (): KeepStats => ({ items: 0, right: 0, words: 0, sentences: 0, sessions: 0, bestCombo: 0, seen: [] });
+const emptyKeep = (): KeepStats => ({ items: 0, right: 0, words: 0, sentences: 0, sessions: 0, bestCombo: 0, seen: [] });
 export const emptyStats = (): Stats => ({ v: 1, days: {}, keep: emptyKeep(), backfill: 0, streakShown: '', levelShown: 1 });
 
 // ---------- XP and level ----------
@@ -180,8 +180,8 @@ export const bestDay = (s: Stats) => Object.values(s.days).reduce((n, d) => Math
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 /** The years a day key may name: anything else is hostile or broken data (a three-digit year would stop the streak walk). */
-export const MIN_YEAR = 2000;
-export const MAX_YEAR = 2100;
+const MIN_YEAR = 2000;
+const MAX_YEAR = 2100;
 /** A local day key that names a real date ("2026-02-30" does not) in the years 2000 to 2100. */
 export const isDayKey = (v: unknown): v is string => {
   if (typeof v !== 'string' || !DAY_RE.test(v)) return false;
@@ -191,8 +191,8 @@ export const isDayKey = (v: unknown): v is string => {
   return t.getFullYear() === y && t.getMonth() === m - 1 && t.getDate() === d;
 };
 
-export const MAX_DAYS = 4000;
-export const MAX_SEEN = 3000;
+const MAX_DAYS = 4000;
+const MAX_SEEN = 3000;
 const MAX_DAY_NUM = 100_000;
 const MAX_KEEP = 10_000_000;
 

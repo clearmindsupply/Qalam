@@ -38,7 +38,7 @@ function wordsTotal(lessonId: string, part: string): number | undefined {
  * for other words (test build 1 held 8 words a part, this build 6), so it is dropped on load.
  * Records of other parts, and of lessons or parts this build does not have, are kept as stored.
  */
-export function dropStaleWords(p: Progress): Progress {
+function dropStaleWords(p: Progress): Progress {
   let out: Progress | null = null;
   for (const [lessonId, parts] of Object.entries(p)) {
     for (const [part, r] of Object.entries(parts ?? {})) {

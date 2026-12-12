@@ -32,7 +32,7 @@ export function Drop({ counted, size = 22 }: { counted: boolean; size?: number }
 const RING = 2 * Math.PI * 9;
 
 /** The daily goal ring: fills with today's XP; a saffron disc with a check sits in it once met. */
-export function GoalRing({ xp, goal, size = 22 }: { xp: number; goal: number; size?: number }) {
+function GoalRing({ xp, goal, size = 22 }: { xp: number; goal: number; size?: number }) {
   const met = xp >= goal;
   return (
     <svg className="goal-ring" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -101,7 +101,7 @@ export interface DrawerEvent {
 }
 
 /** The fan of 8 nuqta round a goal check (addendum 4.4, 5.5): up and down, never far to the right. */
-export const FAN = [-60, -30, 0, 30, 150, 180, 210, 240];
+const FAN = [-60, -30, 0, 30, 150, 180, 210, 240];
 export function FanBurst() {
   return (
     <span className="fan-burst" aria-hidden="true">

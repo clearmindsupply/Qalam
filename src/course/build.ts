@@ -39,7 +39,7 @@ function joined(vocs: string[]): string[] {
   });
 }
 
-export const textOf = (s: Sentence) => s.keys.map(written).join(' ');
+const textOf = (s: Sentence) => s.keys.map(written).join(' ');
 export const vocOf = (s: Sentence) => {
   const vocs = s.keys.map((k) => entry(k).voc);
   return (s.join ? joined(vocs) : vocs).join(' ');

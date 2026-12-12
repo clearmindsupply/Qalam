@@ -17,15 +17,15 @@ export const isInt = (v: unknown, min: number, max: number): v is number =>
   Number.isInteger(v) && (v as number) >= min && (v as number) <= max;
 export const isBool = (v: unknown): v is boolean => typeof v === 'boolean';
 /** Control characters (CR, LF, NUL, ...) never belong in a stored value. */
-export const hasControl = (s: string) => [...s].some((c) => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127);
+const hasControl = (s: string) => [...s].some((c) => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127);
 export const isDate = (v: unknown): v is string => typeof v === 'string' && v.length <= 40 && !Number.isNaN(Date.parse(v));
 /** A short plain string: at most `max` characters, no control characters. */
 export const isText = (v: unknown, max: number): v is string => typeof v === 'string' && v.length <= max && !hasControl(v);
 /** The latest time a Date can hold, in ms. */
-export const MAX_TIME = 8.64e15;
+const MAX_TIME = 8.64e15;
 
 /** Object keys that could reach a prototype when copied, or that no Qalam id uses. */
-export const isSafeKey = (k: string, max = 200) =>
+const isSafeKey = (k: string, max = 200) =>
   k.length > 0 && k.length <= max && !hasControl(k) && k !== '__proto__' && k !== 'constructor' && k !== 'prototype';
 
 /** The parsed JSON at a storage key, or undefined when it is missing, unreadable, or storage is blocked. */
