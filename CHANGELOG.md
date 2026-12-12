@@ -4,33 +4,71 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+Version 0.2.0: the full course on a path, New words in every lesson, and a Windows installer.
+
 ### Added
 
-- Review: items missed on the first try come back for review, right away and then after 1, 3, 7, 14, and 30 days as you keep getting them right. A Review card on the Practice tab shows what is due and when the next review is, and the Course tab shows it when something is due.
-- Full sentences: every conversation lesson now has a sentence of five to eight words to copy and to write from dictation.
-
-- Al-Kitaab Part One chapters 6 to 13: free time with verbal nouns and the dual, the superlative, the past tense with ما, the daily routine with ordinals, the comparative with أن and إذا, relative clauses with قال and يقول, the future with لن, and لم with أنّ and إنّ. The module now follows the whole of Part One.
-
-- Letters and sounds module: nine units in the letter order of Alif Baa (third edition), units 2 to 10, from the long vowels to alif maqṣūra and tanwīn, with the Eastern Arabic numerals. Each unit writes only letters taught so far, and has its own short conversation.
-- Al-Kitaab Part One module: chapters 1 to 5 with the textbook's topics and grammar in its order (nisba adjectives, pronouns and plurals, idafa, the present tense and لا, weather, هذا and هذه, the tens). Conversations, characters, and exercises are original.
-- Home screen with Course and Practice tabs. Course has a card that picks up at the first unfinished part. Practice has a button for each method (trace, copy, write from memory, listen and write, listen and answer, build a sentence, match pairs, build a word, free write with Claude), each drawing a random round from the whole course or one module, with a New round button.
-- Numerals are read aloud by name.
-
-- Module 1, First conversations: five lessons built around short conversations (greetings, names, speaking and understanding Arabic, where you are from, naming things), each practiced in four parts: Write, Drag and drop, Listen and write, and All together.
+- A course of five modules that follows the Alif Baa and Al-Kitaab textbooks in their order. The conversations, characters, sentences, and exercises are written for Qalam; nothing is copied from the books.
+- Module 1, Letters and sounds: ten units in the letter order of Alif Baa (third edition), units 1 to 10, from the sounds of Arabic and the long vowels to alif maqṣūra and tanwīn, with the Eastern Arabic numerals. Each unit writes only letters taught so far, and has its own short conversation.
+- Module 2, First conversations: five lessons built around short conversations (greetings, names, speaking and understanding Arabic, where you are from, naming things).
+- Module 3, Al-Kitaab Part One: all 13 chapters with the textbook's topics and grammar in its order, from nisba adjectives, pronouns and plurals, and idafa through the present tense with لا, هذا and هذه, verbal nouns and the dual, the superlative, the past tense with ما, ordinals, the comparative with أن and إذا, relative clauses with قال and يقول, the future with لن, and لم with أنّ and إنّ. Every chapter teaches at least 18 words.
+- Module 4, Al-Kitaab Part Two: all 10 lessons with the textbook's topics and grammar in its order, from finding a home, identity, and the market to holidays, the news, and university today, with كان and أصبح, the dual and active participles, large numbers, the passive, verb forms III and VI, ما زال, and إنّ and its sisters. Every lesson teaches at least 18 words.
+- Module 5, Al-Kitaab Part Three: all 10 lessons with the textbook's topics and grammar in its order, from writers and their books, women and the law, and old tales to the Arabic language, religion and public life, globalization, citizenship, and the environment, with قد and لقد, hollow verbs, verb forms I to X, the subjunctive, the passive of hollow verbs, and four-letter verbs. Every lesson teaches at least 18 words.
+- The Course tab is a path. Each module has a banner you can open and close, each unit or chapter has a row with one circle per part, and finished parts turn green. The next part is marked "Up next", and the card at the top can show it on the path or open it. Chips jump to a module. Nothing is locked, and after a part, Course puts you back on the circle you opened. Works with the keyboard: Tab moves between rows, and the arrow keys, Home, and End move along a row.
+- New words: every lesson starts with New words parts built from its word list, at most six words each, and they are pen-first. Each word is introduced on a card with the vowelled form, transliteration, meaning, audio, and an example sentence from the lesson, and copied with the pen right away. Then each word is checked once (pick the meaning, pick the Arabic, or pick the word you heard), a match follows, and the part ends with every word written from memory from its English and its sound. Cards are not scored; wrong answers go to review. In Letters and sounds, New words use only words written in letters already taught, so a unit with none (unit 1) starts at Write.
+- After New words, every lesson is practiced in four parts: Write, Drag and drop, Listen and write, and All together. Finishing a part marks it done on the lesson and on the path, and the button after a part leads to the next part, then the next lesson.
 - Lesson page with the conversation played line by line in a man's and a woman's voice, transliteration and English you can hide, and the new words with audio.
+- Sentence writing: every writing item in the conversation modules is a full sentence, and every conversation lesson has a sentence of five to eight words to copy and to write from dictation. A sentence is written one word at a time: each word is checked on its own, spoken, and set in print in an answer line above the pad, which then clears for the next word. A wrong word can be tried again or filled in.
 - Listen and write exercises: the Arabic plays when the item opens, with Play and Slow buttons, and what was said and what it means are shown after checking. Some items accept more than one correct answer.
-- Course progress saved in the browser, shown on each lesson and on the home screen, and a button to move on to the next part or lesson.
-- Sentence writing: every writing item in the conversation modules is a full sentence.
+- Review: items missed on the first try come back for review, right away and then after 1, 3, 7, 14, and 30 days as you keep getting them right. A Review card on the Practice tab shows what is due and when the next review is, and the Course tab shows it when something is due.
+- Practice tab with a button for each method (trace, copy, write from memory, listen and write, listen and answer, Word quiz, build a sentence, match pairs, build a word, free write with Claude), each drawing a random round from the whole course or one module, with a New round button. Word quiz asks New words checks.
+- Numerals are read aloud by name.
+- Course progress is saved in the browser. Save my progress and Load progress in Settings back up course progress, the review queue, and settings to a file and load them back, for example before updating Qalam. The Claude API key is never saved in the file.
+- Settings shows the version and a source fingerprint, such as "Version 0.2.0, source abc1234".
+- Windows installer: `npm run build:windows` builds `Qalam-Setup-x64.exe` and `Qalam-Setup-arm64.exe`, which install or update Qalam in your user folder with Start menu and Desktop shortcuts, offline and without admin rights. See Install on Windows in the README.
+- Write about it: every conversation lesson now ends with a connected-writing part, a circle on the path after All together. It asks for 3 or 4 sentences of your own on the lesson's topic, with the lesson's goal as the instruction and cues from its own sentences ("Say you live in Chicago."). Write on the ruled Free write page; with a Claude API key, Claude reads and corrects it. Then compare with the lesson's sentences and mark each "I wrote this" or "Not yet". Letters units do not have it, and nothing from it goes to review.
+- Today: a button at the top of both home tabs starts one daily session of about 12 items: what is due in Review, then writing from memory and from dictation from the lessons you have studied, then 2 New words checks from the unit you are on. At least half the items are pen work, and the session stays the same all day.
+- Practice can draw from What I have studied, every lesson with a finished part, which is the default once you have progress. After picking a module, a lesson picker narrows a drill to one lesson.
+- If a screen fails while it is shown, Qalam shows "Something went wrong. Your progress is saved." with a Back to home button, instead of a blank window.
+- XP, a daily goal and a streak. Right first-try answers earn XP, pen work most, and finishing earns a bonus. Pick a daily goal of 30, 60, 90 or 120 XP. A day with 10 XP counts toward the streak, and every 7 counted days earn a rest day that keeps the streak through a missed day. A bar on every screen shows streak, goal, level and badges.
+- 24 badges: one for each letter group and all 28 letters, words learned, sentences written, Write about it, units, perfect parts, each module, streak, daily goal, Keep writing and runs of right answers. The Achievements page shows them all, with your level, streak, the last 7 days and personal records.
+- A complete page after every part, round and session: the praise word writes itself in, with XP, first-try and time tiles and the daily goal bar. New badges, a new level and the day's streak each get a page of their own. Celebrations are silent.
+- Keep writing: an endless pen session from the Practice tab, the end of a part, and the end of the path, with a new word every 8 items, missed items coming back, and a summary of what to practice again.
+- Settings, Goals and motion: the daily goal, and Motion, Full or Reduced. Reduced turns off confetti and moving celebrations, as the Windows reduced motion setting does.
+- A wrong answer explains itself: a slip under the answer says what the answer is, what your answer is (a word you picked or built gets its own meaning), and why, from the course's own words and letters. Pen items name the dots each letter has and what the pen check found. You get one retry at once, which earns no XP; if the retry is wrong too, Show answer puts the answer in place (on the pad, the model is drawn in). Each word of a sentence has its own retry. Matching goes on after a mistake, says what both cards are, and offers Show answer from the second mistake.
+- A right first answer shows "+N XP" where you answered, with your run from 3 in a row, and the daily goal pill opens into a bar that fills and tucks back. Crossing the goal adds a check and a small burst. XP is added at Check, in lessons and in Keep writing.
+- More celebrations, all silent: Unit complete when you finish every part of a unit, lesson or chapter, with its Arabic title written in and its row of parts filling; streak milestones at 3, 7, 14, 30, 100 and 365 days, and every year after, with a ring of saffron dots round the drop; rays and confetti for the module badges; the alphabet set round the all-letters badge; a burst from the goal check on the complete page; and a teacher's mark, ١٠٠٪ circled in saffron, beside ممتاز on a perfect course part.
 
 ### Changed
 
-- Sentences are written one word at a time. Each word is checked on its own, spoken, and set in print in an answer line above the pad, which then clears for the next word. A wrong word can be tried again or filled in. This replaces the word chips, Check word on a full line, and checking the whole sentence at once.
-- An item counts as right on the first try only if the first check passed. Passing after Try again no longer counts, so the summary and review see the miss.
+- A refreshed look: bold rounded type for headings, numbers and buttons, buttons and answers that press down, brighter right and wrong colours, and a darker focus ring.
+- A match with a mistake along the way, and a word built right only after Try again, now count as missed, as other items do: they come back once at the end of the part and go to Review.
+- Progress files are version 2 and also hold XP, streak days and badges. Older copies of Qalam refuse them, so update every copy before moving progress; version 1 files still load, and leave your XP, badges, daily goal and Motion setting as they are.
 
+- The home screen has one heading, the app name, and no longer scrolls sideways on a phone-width window: the header wraps.
+- Trace, Copy, Write from memory (recall), and Listen and write in Practice now include the New words words, so each draws from 1483 items across the course instead of 657. Where an English cue names two words, such as فطور and الفطور for "breakfast", the item lists both and either counts. Word quiz asks one check per word.
+- Two words with the same English, such as أصبح and صار ("he became"), are never in the same New words part, so a cue to write from memory names one word. Part Two lesson 9 now has five New words parts.
+- The path keeps each unit on one line, now up to 10 circles. The circles are larger for the pen, and in a narrow window the line scrolls sideways on its own instead of wrapping.
+- Test builds arrive by message with their files attached; the README says so and no longer says Al-Kitaab Part Two is unwritten.
+- The home screen has Course and Practice tabs and leads with the course. The sample sets are no longer on the home screen; Practice draws from the course instead.
+- An item counts as right on the first try only if the first check passed. Passing after Try again no longer counts, so the summary and review see the miss.
+- A sentence with words filled in for you no longer offers Try again for the whole sentence: each word has had its own retry, and the sentence comes back at the end of the part and in Review.
 - In a word, each dot must sit near one of the model's dots, so a different word with the same number of dots no longer passes.
+- The Claude API key is kept in memory for the open Qalam window only. Qalam does not save it in Edge's storage or in a progress file, so you paste it again each time you open or reload Qalam. The key is sent only to api.anthropic.com, when you tap Check with Claude, Try again after a check that did not go through, or Test connection. The Remember the key setting is gone, and Qalam deletes any key an earlier version saved each time it opens. If you pasted a real key into an earlier version, delete it in the Console and create a new one. Other HTML files opened in the same Edge profile could read a saved key.
+- A Claude API key pasted into the Workspace ID field by mistake is not saved, and Settings says to paste it in the API key field. Each time it opens, Qalam drops a key that was saved there before.
+- Free write no longer keeps the text of your checked pages on the device, apart from the letters and words you last chose to practice. It keeps the recurring mistakes, how many pages you checked, and when you checked each of the last 30 and how many mistakes each had.
+
+### Fixed
+
 - The top guide line now leaves room for the hamza on أ, which was being cut off in the model.
-- The home screen leads with the course. The sample sets are no longer on the home screen; Practice draws from the course instead.
-- First conversations is now module 2, after Letters and sounds.
+- A part's best first-try count starts over when an update changes how many items the part has, so it never shows a best earned on other content.
+- New words progress saved by test build 1, when a part held up to 8 words, no longer shows those parts as done, since they now hold other words: redo them. A word you missed keeps its review date, moved to the word's check in this build.
+- Write about it quotes reported speech and sentences with we, us, or our ("Say “I said that the museum is old.”") instead of rewording them, and no longer gives two cues that differ only by yes or no.
+- Every sentence is now vowelled with the joining vowel before the article, such as مِنَ القاهِرَة, عَنِ الوَقْف, تَغَيَّرَتِ اللُّغَة, and أَوِ الفَقْر. 31 sentences showed a sukun there; they are spoken the new way too.
+- يقلق and تقلق now say whose action they are: "(he, it) worries (someone)" and "(she, it) worries (someone)".
+- A word or sentence said after a check no longer plays over the next item's own word when you move on quickly.
+- A damaged or unexpected saved value no longer leaves Home, Practice, Settings, or Free write blank. Qalam drops that one value and keeps the rest.
+- The writing pad stays in view after a second wrong try, as it already did after the first and after Show answer. In a window 760 px wide or less, the instruction above the pad keeps to two lines while a result shows, so a wider font no longer pushes the pad under the bar.
 
 ## [0.1.0] - 2026-11-23
 

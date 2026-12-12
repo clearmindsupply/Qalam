@@ -18,8 +18,10 @@ export interface WriteExercise {
   title?: string;
   /** Listen-and-write: vowelled Arabic played when the exercise opens. The prompt then hides the written form. */
   audio?: string;
-  /** Other written answers that also count as correct, with vowelled forms for speech */
-  answers?: { text: string; say?: string }[];
+  /** Other written answers that also count as correct, with vowelled forms for speech and their VOCAB keys */
+  answers?: { text: string; say?: string; keys?: string[] }[];
+  /** VOCAB keys, one per word of `text` in order, for explanations (addendum 3.4) */
+  keys?: string[];
   /** Shown after checking: what was said and what it means */
   reveal?: { ar: string; en: string };
 }
@@ -30,7 +32,7 @@ export interface WordBankExercise {
   promptLang: Lang;
   answerLang: Lang;
   /** Correct tiles plus distractors, in any order (shuffled on screen). `say` is vowelled text for speech. */
-  tiles: (string | { text: string; say?: string })[];
+  tiles: (string | { text: string; say?: string; key?: string })[];
   /** Accepted answers as tile sequences */
   answers: string[][];
   /** Vowelled form of an Arabic prompt, for speech */
@@ -42,7 +44,8 @@ export interface WordBankExercise {
 export interface MatchExercise {
   kind: 'match';
   prompt: string;
-  pairs: { a: string; b: string }[];
+  /** `say` is the vowelled form of `a`, spoken when its card is picked; without it, speech looks `a` up. */
+  pairs: { a: string; b: string; say?: string }[];
   aLang: Lang;
   bLang: Lang;
 }
@@ -51,12 +54,69 @@ export interface BuildExercise {
   kind: 'build';
   /** Word to assemble from letter tiles */
   word: string;
+  /** Vowelled form of the word, for speech; without it, speech looks the word up. */
+  say?: string;
   gloss: string;
   /** Extra letters that do not belong */
   extra: string[];
+  /** The word's VOCAB key and transliteration, for explanations */
+  key?: string;
+  tr?: string;
 }
 
-export type Exercise = WriteExercise | WordBankExercise | MatchExercise | BuildExercise;
+/**
+ * A new word, introduced before it is checked: written form, vowelled form, transliteration,
+ * meaning, and an example sentence when the lesson has one. Not graded: Next moves on, and
+ * the Runner leaves it out of first-try counts, totals, retries, and review.
+ */
+export interface IntroExercise {
+  kind: 'intro';
+  /** The word as written (no vowel marks) */
+  word: string;
+  /** Vowelled form, shown under the word and spoken */
+  say?: string;
+  tr: string;
+  en: string;
+  /** A sentence from the same lesson that uses the word */
+  example?: { ar: string; say?: string; en: string };
+}
+
+/** meaning: see the Arabic, pick the English. arabic: see the English, pick the Arabic. heard: hear it, pick the Arabic. */
+export type ChooseVariant = 'meaning' | 'arabic' | 'heard';
+
+/** Pick the one right option out of four. Graded through the CheckBar and recorded to review. */
+export interface ChooseExercise {
+  kind: 'choose';
+  variant: ChooseVariant;
+  /** The question, shown as the heading */
+  prompt: string;
+  /** What is asked about: the vowelled Arabic word (meaning), its English meaning (arabic), or the vowelled text played (heard) */
+  ask: string;
+  /** Four options, one of them right, in the order shown. Arabic options are vowelled, with `say` for speech, and each names its VOCAB key. */
+  options: { text: string; say?: string; key?: string }[];
+  /** The text of the right option */
+  answer: string;
+  /** VOCAB key of the word being checked: names the item in review, so two words with one meaning stay apart */
+  key: string;
+  /** The meaning of the word being checked, for the feedback line and for hearing items when no Arabic voice is installed */
+  en?: string;
+}
+
+/**
+ * Connected writing: 3 or 4 sentences of the learner's own on the lesson's topic, written on the
+ * ruled free-write page (Write about it). The pad does not score it: Claude reads it when a key is
+ * set, and the learner compares it with the lesson's model sentences and marks each one. It runs
+ * on its own screen, never in the Runner, and is never graded or sent to review.
+ */
+export interface ComposeExercise {
+  kind: 'compose';
+  /** The instruction, from the lesson's goal: "Write 3 or 4 sentences in Arabic: ..." */
+  prompt: string;
+  /** What to write about. `cue` is the instruction ("Say you live in Chicago."); the rest is the lesson's own sentence, the model. */
+  cues: { cue: string; ar: string; say?: string; en: string }[];
+}
+
+export type Exercise = WriteExercise | WordBankExercise | MatchExercise | BuildExercise | IntroExercise | ChooseExercise | ComposeExercise;
 
 export interface ExerciseSet {
   id: string;

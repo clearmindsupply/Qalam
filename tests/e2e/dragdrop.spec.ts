@@ -79,7 +79,42 @@ test('match pairs: wrong pair counts a mistake, drag and tap complete it', async
     await right.getByRole('button', { name: b, exact: true }).click();
   }
   await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'correct');
-  await expect(page.locator('.result-detail')).toHaveText('1 mistake along the way.');
+  await expect(page.locator('.result-detail')).toHaveText('1 mistake along the way. Retries earn no XP.');
+  // A match with a mistake is a miss (R-52): it comes back once at the end of the set.
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: 'Skip' }).click();
+  await expect(page.locator('.retry-note')).toHaveText('Another try at one you missed.');
+  // Neither match counted as done: the first had a mistake, the second was skipped.
+  await expect(page.locator('.runner-count')).toHaveText('0/2');
+});
+
+test('build a word: right only after Try again counts as a miss (R-52)', async ({ page }) => {
+  await open(page, 'run/build');
+  const c = await penSession(page);
+  const bank = page.locator('.bank');
+  for (const ch of ['ث', 'ت', 'ا', 'ب']) await bank.getByRole('button', { name: ch, exact: true }).click();
+  await expect(page.locator('.build-line')).toHaveText('ثتاب');
+  await page.getByRole('button', { name: 'Check' }).click();
+  await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'wrong');
+  // The slip: what the word is, what was built, and which letter is off.
+  await expect(page.locator('.slip-row.is-yours')).toContainText('ثتاب');
+  await expect(page.locator('.slip-row.is-why')).toHaveText('Whyث (thāʾ) is not in this word.');
+  // The retry starts fresh: slots emptied, letters reshuffled, focus on the first letter.
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.locator('.build-line')).toHaveText('◌◌◌◌');
+  await expect(page.locator('.retry-now')).toBeVisible();
+  await expect(bank.locator('button.tile').first()).toBeFocused();
+  // The retry screen still animates; read the tile's centre once it stands still (TO-21 r2 N-4).
+  await settle(page);
+  await penDrag(c, await center(bank.getByRole('button', { name: 'ك', exact: true })), await center(page.locator('.slot').nth(0)));
+  for (const ch of ['ت', 'ا', 'ب']) await bank.getByRole('button', { name: ch, exact: true }).click();
+  await expect(page.locator('.build-line')).toHaveText('كتاب');
+  await page.getByRole('button', { name: 'Check' }).click();
+  await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'correct');
+  await expect(page.locator('.result-title')).toHaveText('Right on the retry');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  // Not counted as done: the bar stays at 0 of 4, and the word comes back at the end.
+  await expect(page.locator('.runner-count')).toHaveText('0/4');
 });
 
 test('build a word: letters join as they are placed', async ({ page }) => {

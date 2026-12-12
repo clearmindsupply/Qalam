@@ -2,9 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { speechFor } from '../audio/speech';
 import { splitWords } from '../writing/sentence';
 import type { Exercise } from '../exercises/types';
-import { ALL_LESSONS, findLesson, MODULES, nextAfter, partSet } from '.';
+import { ALL_LESSONS, findLesson, MODULES, nextAfter, partSet, partsOf } from '.';
+import { MODULE_AK1 } from './alkitaab1';
+import { MODULE_AK2 } from './alkitaab2';
+import { MODULE_AK3 } from './alkitaab3';
 import type { CourseLesson } from './types';
-import { PARTS } from './types';
+import { PARTS as ALL_PARTS } from './types';
+
+/** The parts lesson authors write; Write about it is generated (compose.test.ts covers it). */
+const PARTS = ALL_PARTS.filter((p) => p.id !== 'compose') as { id: 'written' | 'drag' | 'listen' | 'together' }[];
 import { VOCAB, written } from './vocab';
 
 const HARAKAT = /[ً-ْٰ]/g;
@@ -30,9 +36,18 @@ function arabicStrings(ex: Exercise): { text: string; say?: string }[] {
         .filter((t) => ARABIC.test(t.text))
         .concat(ex.promptLang === 'ar' ? [{ text: ex.prompt, say: ex.promptSay }] : []);
     case 'match':
-      return ex.pairs.map((p) => ({ text: p.a }));
+      return ex.pairs.map((p) => ({ text: p.a, say: p.say }));
     case 'build':
-      return [{ text: ex.word }];
+      return [{ text: ex.word, say: ex.say }];
+    case 'intro':
+      return [{ text: ex.word, say: ex.say }, ...(ex.example ? [{ text: ex.example.ar, say: ex.example.say }] : [])];
+    case 'choose':
+      return [
+        ...(ex.variant === 'arabic' ? [] : [{ text: ex.ask, say: ex.ask }]),
+        ...(ex.variant === 'meaning' ? [] : ex.options.map((o) => ({ text: o.text, say: o.say }))),
+      ];
+    case 'compose':
+      return ex.cues.map((c) => ({ text: c.ar, say: c.say }));
   }
 }
 
@@ -49,6 +64,26 @@ describe('course vocabulary', () => {
     for (const [key, e] of Object.entries(VOCAB)) {
       expect(e.tr.trim(), key).not.toBe('');
       expect(e.en.trim(), key).not.toBe('');
+    }
+  });
+});
+
+describe('Al-Kitaab Parts One to Three (AC-3, AC-4; R-66, FINAL audit F-2)', () => {
+  it('every lesson in Parts One, Two and Three lists at least 18 words', () => {
+    for (const l of [MODULE_AK1, MODULE_AK2, MODULE_AK3].flatMap((m) => m.lessons)) expect(l.words.length, l.id).toBeGreaterThanOrEqual(18);
+  });
+
+  it('every lesson in Parts Two and Three has at least 6 dialogue lines', () => {
+    for (const l of [MODULE_AK2, MODULE_AK3].flatMap((m) => m.lessons)) expect(l.dialogue.length, l.id).toBeGreaterThanOrEqual(6);
+  });
+
+  it('Parts Two and Three each have exactly 10 lessons, numbered 1 to 10 in order, one per map chapter', () => {
+    for (const m of [MODULE_AK2, MODULE_AK3]) {
+      expect(m.lessons, m.id).toHaveLength(10);
+      expect(
+        m.lessons.map((l) => l.number),
+        m.id,
+      ).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     }
   });
 });
@@ -78,10 +113,27 @@ describe('course lessons', () => {
     }
   });
 
-  it('every Arabic item can be spoken from a vowelled form', () => {
+  it('no vowelled sentence has a sukun directly before a word starting with ال: it takes the joining vowel (R-45 O-1, R-50)', () => {
+    const SUKUN_BEFORE_ARTICLE = /\u0652\s+ال/;
+    const vowelled: [string, string][] = Object.entries(VOCAB).map(([k, e]) => [`VOCAB ${k}`, e.voc]);
     for (const l of ALL_LESSONS) {
-      for (const p of PARTS) {
-        for (const ex of l.parts[p.id]) {
+      for (const d of l.dialogue) vowelled.push([`${l.id} dialogue`, d.voc]);
+      for (const p of partsOf(l))
+        for (const ex of l.parts[p.id] ?? []) {
+          const where = `${l.id} ${p.id}`;
+          for (const { text, say } of arabicStrings(ex)) vowelled.push([where, speechFor(text, say)?.text ?? '']);
+          if (ex.kind === 'write') vowelled.push([where, ex.audio ?? ''], [where, ex.reveal?.ar ?? '']);
+          if (ex.kind === 'wordbank') vowelled.push([where, ex.answerSay ?? '']);
+        }
+    }
+    expect(vowelled.length).toBeGreaterThan(5000);
+    for (const [where, voc] of vowelled) expect(voc, where).not.toMatch(SUKUN_BEFORE_ARTICLE);
+  });
+
+  it('every Arabic item can be spoken from a vowelled form, New words parts and Write about it included', () => {
+    for (const l of ALL_LESSONS) {
+      for (const p of partsOf(l)) {
+        for (const ex of l.parts[p.id] ?? []) {
           for (const { text, say } of arabicStrings(ex)) {
             const u = speechFor(text, say);
             expect(u?.lang, `${l.id} ${p.id} ${text}`).toBe('ar');
@@ -180,11 +232,52 @@ describe('course lessons', () => {
     expect(findLesson('m1-l1')?.lesson.title).toBe('Greetings');
     expect(findLesson('nope')).toBeUndefined();
     expect(nextAfter('m1-l1', 'written')).toEqual({ lessonId: 'm1-l1', part: 'drag' });
-    expect(nextAfter('m1-l1', 'together')).toEqual({ lessonId: 'm1-l2', part: 'written' });
-    expect(nextAfter('ab-u10', 'together')).toEqual({ lessonId: 'm1-l1', part: 'written' });
-    expect(nextAfter('m1-l5', 'together')).toEqual({ lessonId: 'ak1-c1', part: 'written' });
-    expect(nextAfter(ALL_LESSONS.at(-1)!.id, 'together')).toBeNull();
+    // A conversation lesson ends with Write about it; a letters unit ends with All together.
+    expect(nextAfter('m1-l1', 'together')).toEqual({ lessonId: 'm1-l1', part: 'compose' });
+    expect(nextAfter('m1-l1', 'compose')).toEqual({ lessonId: 'm1-l2', part: 'words-1' });
+    expect(nextAfter('ab-u10', 'together')).toEqual({ lessonId: 'm1-l1', part: 'words-1' });
+    expect(nextAfter('m1-l5', 'compose')).toEqual({ lessonId: 'ak1-c1', part: 'words-1' });
+    // New words parts come first, then Write, however many New words parts the lesson has.
+    const c1 = partsOf(findLesson('ak1-c1')!.lesson).map((p) => p.id);
+    const k = c1.filter((id) => id.startsWith('words-')).length;
+    expect(k, 'ak1-c1 has several New words parts').toBeGreaterThan(1);
+    expect(c1.slice(0, k + 1)).toEqual([...Array.from({ length: k }, (_, i) => `words-${i + 1}`), 'written']);
+    c1.slice(0, -1).forEach((id, i) => expect(nextAfter('ak1-c1', id), id).toEqual({ lessonId: 'ak1-c1', part: c1[i + 1] }));
+    expect(nextAfter(ALL_LESSONS.at(-1)!.id, 'compose')).toBeNull();
     expect(partSet(findLesson('m1-l1')!.lesson, 'listen').title).toBe('Greetings: Listen and write');
+    expect(partSet(findLesson('m1-l1')!.lesson, 'words-1').title).toBe('Greetings: New words 1');
+    expect(partSet(findLesson('m1-l5')!.lesson, 'words-1').title).toBe("What's this?: New words");
+  });
+
+  it('a lesson number is the number in its Arabic title (Alif Baa and Al-Kitaab Part One only)', () => {
+    // Only these two modules print an ordinal in titleAr (الوحدة الثالثة, الدرس الثالث عشر). The
+    // other modules are exempt: First conversations titles name the topic (التحية), and Part Two
+    // and Part Three are checked by their own content tests.
+    const ONES = ['اول', 'ثاني', 'ثالث', 'رابع', 'خامس', 'سادس', 'سابع', 'ثامن', 'تاسع', 'عاشر'];
+    const ordinal = (title: string): number => {
+      const words = bare(title)
+        .replace(/[أإآ]/g, 'ا')
+        .split(/\s+/)
+        .slice(1)
+        .map((w) =>
+          w
+            .replace(/^ال/, '')
+            .replace(/[ةى]$/, '')
+            .replace(/^حادي$/, 'اول'),
+        );
+      const unit = ONES.indexOf(words[0]) + 1;
+      return words[1]?.startsWith('عشر') ? 10 + unit : unit;
+    };
+    expect(ordinal('الوحدة الأولى')).toBe(1);
+    expect(ordinal('الدرس الحادي عشر')).toBe(11);
+    expect(ordinal('الدرس الثالث عشر')).toBe(13);
+    const ak1 = MODULES.find((m) => m.id === 'ak1')!;
+    for (const l of ak1.lessons) expect(l.number, `${l.id} ${l.titleAr}`).toBe(ordinal(l.titleAr));
+    // Alif Baa numbers its lessons from 1 but starts at unit 2 until unit 1 is added (TO-09), so
+    // its check turns on by itself once the first lesson is unit 1.
+    const ab = MODULES.find((m) => m.id === 'ab')!;
+    if (ordinal(ab.lessons[0].titleAr) === 1) for (const l of ab.lessons) expect(l.number, `${l.id} ${l.titleAr}`).toBe(ordinal(l.titleAr));
+    else expect(ab.lessons.map((l) => ordinal(l.titleAr))).toEqual(ab.lessons.map((l) => l.number + 1));
   });
 
   it('modules are numbered in study order', () => {

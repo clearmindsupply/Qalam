@@ -1,3 +1,9 @@
+import { VOCAB_AK1A } from './vocab-ak1a';
+import { VOCAB_AK2A } from './vocab-ak2a';
+import { VOCAB_AK2B } from './vocab-ak2b';
+import { VOCAB_AK3A } from './vocab-ak3a';
+import { VOCAB_AK3B } from './vocab-ak3b';
+
 /**
  * Course vocabulary. Keys are the word or phrase as it is written (no vowel marks, no
  * punctuation). A key ending in "|f" is the form used when speaking to a woman; it is
@@ -7,12 +13,21 @@
  * tr:  transliteration
  * en:  meaning
  */
+import { VOCAB_AK1B } from './vocab-ak1b';
+
 export interface VocabEntry {
   voc: string;
   tr: string;
   en: string;
 }
 
+/**
+ * Every word the course uses. Content seats add words in their own file, src/course/vocab-<seat>.ts,
+ * exporting `VOCAB_<SEAT>: Record<string, VocabEntry>` (import only the type from here), and spread
+ * it in at the end of this object with one import line and one `...VOCAB_<SEAT>,` line. A key is
+ * defined once across vocab.ts and every vocab-*.ts file: reuse an existing key, never redefine
+ * it (vocab.test.ts scans the files and fails on a repeat).
+ */
 export const VOCAB: Record<string, VocabEntry> = {
   // Lesson 1: greetings
   'السلام عليكم': { voc: 'السَّلامُ عَلَيْكُم', tr: 'as-salāmu ʿalaykum', en: 'hello (peace be upon you)' },
@@ -401,6 +416,14 @@ export const VOCAB: Record<string, VocabEntry> = {
   لأن: { voc: 'لِأَنَّ', tr: 'li-anna', en: 'because' },
   والسباحة: { voc: 'وَالسِّباحَة', tr: 'was-sibāḥa', en: 'and swimming' },
   وأذهب: { voc: 'وَأَذْهَب', tr: 'wa-adhhab', en: 'and I go' },
+
+  // Vocabulary files (vocab-*.ts) are spread in here, one line each.
+  ...VOCAB_AK1B,
+  ...VOCAB_AK1A,
+  ...VOCAB_AK2A,
+  ...VOCAB_AK2B,
+  ...VOCAB_AK3A,
+  ...VOCAB_AK3B,
 };
 
 /** The written form of a key (drops the "|f" marker). */

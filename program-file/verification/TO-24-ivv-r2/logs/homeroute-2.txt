@@ -1,0 +1,6 @@
+  app keys: qalam.claude.v1 ; probe keys: qalam.claude.v1 ; probe v1: {"workspaceId":"","model":"claude-opus-5-5","effort":"high"}
+PASS  opened at #/: qalam.claude.v1 {"workspaceId":"","model":"claude-opus-5-5","effort":"high"}; the probe's localStorage holds a key false
+  app keys: qalam.claude.v1 ; probe keys: qalam.claude.v1 ; probe v1: {"workspaceId":"","model":"claude-opus-5-5","effort":"high"}
+PASS  opened at #/free: qalam.claude.v1 {"workspaceId":"","model":"claude-opus-5-5","effort":"high"}; the probe's localStorage holds a key false
+  app keys: qalam.claude.v1 ; probe keys: qalam.claude.v1 ; probe v1: {"workspaceId":"","model":"claude-opus-5-5","effort":"high"}
+PASS  opened at #/path: qalam.claude.v1 {"workspaceId":"","model":"claude-opus-5-5","effort":"high"}; the probe's localStorage holds a key false

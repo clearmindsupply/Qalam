@@ -1,0 +1,362 @@
+2026-12-06 18:20 | PROGRAM | PM | CHARTERED | CHARTER.md v1 | class=HARDEN profile=PERSONAL burn=SURGE
+2026-12-06 18:20 | PROGRAM | PM | RULING | R-01..R-07 in DECISIONS.md
+2026-12-06 18:12 | PR-12 | PM | DISPATCHED | push+PR #12 (word-by-word, review); merge after CI per R-05
+2026-12-06 18:30 | TO-01 | INTEL | DISPATCHED | model=sonnet | brief=task-orders/TO-01.md
+2026-12-06 18:30 | TO-02 | USER | DISPATCHED | model=sonnet | brief=task-orders/TO-02.md
+2026-12-06 18:30 | TO-03 | SECURITY | DISPATCHED | model=opus | brief=task-orders/TO-03.md
+2026-12-06 18:30 | TO-04 | DESIGN | DISPATCHED | model=sonnet | brief=task-orders/TO-04.md
+2026-12-06 18:40 | PR-12 | PM | FIX-ROUND 1 | CI failed only on artifact quota (upload step); upload made best effort, pushed 7cb5e6a
+2026-12-06 18:42 | PROGRAM | PM | RULING | R-08 New words split into nodes of at most 8 words; R-09 version stamp uses package version plus a source fingerprint (commit and build date cannot be reproduced in the committed dist)
+2026-12-06 18:47 | TO-04 | DESIGN | REPORTED | DONE | reports/TO-04-report.md
+2026-12-06 18:49 | TO-04 | IVV | DISPATCHED | model=opus | record=verification/TO-04-ivv.md
+2026-12-06 19:02 | PR-12 | PM | RELEASED | squash-merged b2bc183 after CI green
+2026-12-06 19:02 | TO-01 | INTEL | REPORTED | DONE WITH CONCERNS | reports/TO-01-report.md
+2026-12-06 19:02 | TO-02 | USER | REPORTED | DONE WITH CONCERNS | reports/TO-02-report.md
+2026-12-06 19:02 | TO-03 | SECURITY | REPORTED | DONE | reports/TO-03-report.md
+2026-12-06 19:10 | PROGRAM | PM | RULING | R-10..R-14
+2026-12-06 19:08 | TO-01 | IVV | DISPATCHED | model=opus
+2026-12-06 19:08 | TO-02 | IVV | DISPATCHED | model=opus
+2026-12-06 19:08 | TO-03 | IVV | DISPATCHED | model=opus
+2026-12-06 19:10 | SCAFFOLD | PM | CLOSED | partsOf() in src/course/index.ts, commit ee120e1
+2026-12-06 19:20 | TO-04 | IVV | IVV-FAIL | round 1 | 6 MAJOR 10 MINOR | verification/TO-04-ivv.md
+2026-12-06 19:21 | PROGRAM | PM | RULING | Agent worktree isolation denied; PM created git worktrees by hand at /home/claude/wt/TO-NN (branches wt/TO-NN), node_modules linked
+2026-12-06 19:22 | TO-06 | INFRA | DISPATCHED | model=sonnet | wt=/home/claude/wt/TO-06
+2026-12-06 19:22 | TO-08 | CONTENT | DISPATCHED | model=opus | wt=/home/claude/wt/TO-08
+2026-12-06 19:22 | TO-10 | CONTENT | DISPATCHED | model=opus | wt=/home/claude/wt/TO-10
+2026-12-06 19:22 | TO-11 | CONTENT | DISPATCHED | model=opus | wt=/home/claude/wt/TO-11
+2026-12-06 19:25 | TO-04 | DESIGN | FIX-ROUND 1 | TO-04 v2 amendment (R-08, unit labels, no Back, intro not graded); findings verification/TO-04-ivv.md
+2026-12-06 19:38 | TO-01 | IVV | IVV-FAIL | round 1 | 4 MAJOR 6 MINOR | verification/TO-01-ivv.md
+2026-12-06 19:39 | TO-01 | INTEL | FIX-ROUND 1 | resumed seat with findings
+2026-12-06 19:39 | TO-08 | PM | RULING | R-12 revised; correction message sent to TO-08 mid-run
+2026-12-06 19:39 | TO-04 | DESIGN | REPORTED | fix round 1 done (spec v1.1)
+2026-12-06 19:40 | TO-04 | IVV | DISPATCHED | round 2 (resumed IV&V agent)
+2026-12-06 19:40 | TO-06 | INFRA | REPORTED | DONE WITH LIMITS (Wine crashes in sandbox)
+2026-12-06 19:40 | TO-06 | PM | RULING | R-15 installer output
+2026-12-06 19:42 | TO-05 | ENGINEERING | DISPATCHED | model=opus | wt=/home/claude/wt/TO-05 | brief v2
+2026-12-06 19:42 | TO-07 | DESIGN-ENG | DISPATCHED | model=opus | wt=/home/claude/wt/TO-07
+2026-12-06 19:42 | TO-06 | IVV | DISPATCHED | model=opus | high-stakes
+2026-12-06 19:50 | TO-03 | IVV | IVV-FAIL | round 1 | 3 MAJOR 10 MINOR
+2026-12-06 19:50 | TO-02 | IVV | IVV-FAIL | round 1 | 1 MAJOR 9 MINOR
+2026-12-06 19:50 | TO-01 | INTEL | REPORTED | fix round 1 done (intel v2)
+2026-12-06 19:50 | PROGRAM | PM | RULING | R-16 Edge profile pinned to Default
+2026-12-06 19:58 | TO-04 | IVV | IVV-PASS | round 2 | PASS WITH FINDINGS (5 MINOR) | verification/TO-04-ivv-r2.md
+2026-12-06 19:58 | TO-04 | DESIGN | CLOSED |
+2026-12-06 19:58 | TO-01 | IVV | IVV-PASS | round 2 | PASS WITH FINDINGS (5 MINOR) | verification/TO-01-ivv-r2.md
+2026-12-06 19:58 | TO-01 | INTEL | CLOSED |
+2026-12-06 19:58 | TO-02 | USER | REPORTED | fix round 1 done
+2026-12-06 20:00 | TO-02 | IVV | DISPATCHED | round 2 (resumed)
+2026-12-06 20:08 | TO-03 | SECURITY | REPORTED | fix round 1 done (MER-02-security v2, P4 names)
+2026-12-06 20:08 | TO-02 | IVV | IVV-FAIL | round 2 | 1 MAJOR 1 MINOR
+2026-12-06 20:10 | PROGRAM | PM | RULING | R-16 revised (installer pins Edge last_used profile), R-17 character names
+2026-12-06 20:12 | TO-10 TO-11 | PM | RULING | R-17 sent mid-run
+2026-12-06 20:12 | TO-02 | USER | FIX-ROUND 2 |
+2026-12-06 20:12 | TO-03 | IVV | DISPATCHED | round 2 (resumed)
+2026-12-06 20:20 | TO-10 | CONTENT | REPORTED | DONE | reports/TO-10-report.md
+2026-12-06 20:20 | TO-10 | IVV | DISPATCHED | model=opus | content + language + IP
+2026-12-06 20:20 | TO-02 | IVV | DISPATCHED | round 3 (resumed)
+2026-12-06 20:21 | TO-09 | CONTENT | DISPATCHED | model=opus | wt=/home/claude/wt/TO-09
+2026-12-06 20:24 | TO-03 | IVV | IVV-FAIL | round 2 | 1 MAJOR (G1, R-16 revision) 5 MINOR
+2026-12-06 20:24 | TO-03 | SECURITY | FIX-ROUND 2 |
+2026-12-06 20:24 | TO-02 | USER | REPORTED | fix round 2 done
+2026-12-06 20:32 | TO-06 | IVV | IVV-FAIL | round 1 | 3 MAJOR 7 MINOR (Wine now runs)
+2026-12-06 20:32 | TO-02 | IVV | IVV-FAIL | round 3 | 1 MAJOR 2 MINOR
+2026-12-06 20:32 | TO-02 | PM | PARKED | R-18: accepted with limits, items carried to TO-06 and release docs
+2026-12-06 20:32 | TO-03 | SECURITY | REPORTED | fix round 2 done (v3)
+2026-12-06 20:35 | TO-06 | INFRA | FIX-ROUND 1 | F1-F3, R-16 revised, R-18 quoting, MER-02-security v3
+2026-12-06 20:35 | TO-03 | IVV | DISPATCHED | round 3 (resumed)
+2026-12-06 20:41 | TO-03 | IVV | IVV-PASS | round 3 | PASS WITH FINDINGS (4 MINOR)
+2026-12-06 20:41 | TO-03 | SECURITY | CLOSED | second check via TO-06 double IV&V (R-19)
+2026-12-06 20:52 | TO-06 | INFRA | REPORTED | fix round 1 done (338b49c)
+2026-12-06 20:52 | TO-06 | PM | RULING | R-20 kernel32 load, no old-version display
+2026-12-06 20:52 | TO-10 | IVV | IVV-FAIL | round 1 | 2 MAJOR (grammar coverage) 8 MINOR; language clean
+2026-12-06 20:55 | TO-06 | IVV | DISPATCHED | round 2 (resumed)
+2026-12-06 20:55 | TO-10 | CONTENT | FIX-ROUND 1 |
+2026-12-06 21:02 | TO-08 | CONTENT | REPORTED | DONE (criterion 5 timing under load, R-22)
+2026-12-06 21:02 | TO-11 | CONTENT | REPORTED | DONE
+2026-12-06 21:02 | PROGRAM | PM | RULING | R-21 two casts in Part Two; R-22 load-related timeouts
+2026-12-06 21:05 | TO-12 | CONTENT | DISPATCHED | model=opus | wt=/home/claude/wt/TO-12
+2026-12-06 21:05 | TO-13 | CONTENT | DISPATCHED | model=opus | wt=/home/claude/wt/TO-13
+2026-12-06 21:05 | TO-08 | IVV | DISPATCHED | model=opus
+2026-12-06 21:05 | TO-11 | IVV | DISPATCHED | model=opus
+2026-12-06 21:12 | TO-10 | CONTENT | REPORTED | fix round 1 done
+2026-12-06 21:12 | TO-10 | IVV | DISPATCHED | round 2 (resumed)
+2026-12-06 21:20 | TO-14 | DOCS | DISPATCHED | model=opus | wt=/home/claude/wt/TO-14 | Cal request: context folder
+2026-12-06 21:40 | TO-10 | IVV | IVV-PASS | round 2 | PASS WITH FINDINGS (1 MINOR: duplicate keys, PM at merge; keep طويلة 'tall, long (feminine)')
+2026-12-06 21:40 | TO-10 | CONTENT | CLOSED |
+2026-12-06 21:40 | TO-06 | IVV | IVV-FAIL | round 2 | 2 MAJOR (stray exe committed; IN-07 reparse) 8 MINOR
+2026-12-06 21:40 | TO-11 | IVV | IVV-FAIL | round 1 | 1 MAJOR 10 MINOR
+2026-12-06 21:42 | TO-11 | CONTENT | FIX-ROUND 1 |
+2026-12-06 21:42 | TO-06 | INFRA | FIX-ROUND 2 |
+2026-12-06 21:42 | PROGRAM | PM | RULING | R-23 Part Three early start recorded
+2026-12-06 21:45 | TO-14 | DOCS | REPORTED | DONE (5beae66)
+2026-12-06 21:52 | TO-14 | DOCS | REPORTED | addition 0b2f359 (Surface rule, R-23)
+2026-12-06 21:52 | TO-14 | IVV | DISPATCHED | model=opus
+2026-12-06 21:52 | TO-08 | IVV | IVV-FAIL | round 1 | 2 MAJOR (هذا + definite noun) 9 MINOR; AC-5 timing (R-22)
+2026-12-06 21:52 | TO-08 | CONTENT | FIX-ROUND 1 |
+2026-12-06 21:52 | TO-09 | CONTENT | REPORTED | DONE (Part One spec timing, R-22)
+2026-12-06 21:52 | TO-09 | IVV | DISPATCHED | model=opus
+2026-12-06 22:00 | TO-06 | INFRA | REPORTED | fix round 2 done (28e8ebf; history amended, stray exe gone)
+2026-12-06 22:00 | TO-08 | CONTENT | REPORTED | fix round 1 done (e09ba7f)
+2026-12-06 22:00 | PROGRAM | PM | RULING | R-24 genrsrc, R-25 titleAr labels
+2026-12-06 22:00 | TO-14 | PM | DELIVERED | context bundle sent to Cal on request (pre-IV&V copy)
+2026-12-06 22:02 | TO-06 | IVV | DISPATCHED | round 3 (resumed)
+2026-12-06 22:02 | TO-08 | IVV | DISPATCHED | round 2 (resumed)
+2026-12-06 22:02 | TO-15 | QA | DISPATCHED | model=sonnet | wt=/home/claude/wt/TO-15
+2026-12-06 22:10 | TO-14 | IVV | IVV-FAIL | round 1 | 2 MAJOR (stale status, release not yet published) 9 MINOR
+2026-12-06 22:10 | TO-14 | DOCS | FIX-ROUND 1 |
+2026-12-06 22:20 | TO-11 | CONTENT | REPORTED | fix round 1 done (a9e2903)
+2026-12-06 22:20 | TO-14 | DOCS | REPORTED | fix round 1 done (3295488)
+2026-12-06 22:20 | PROGRAM | PM | RULING | R-26 Surface sync working rule
+2026-12-06 22:20 | TO-11 | IVV | DISPATCHED | round 2 (resumed)
+2026-12-06 22:20 | TO-14 | IVV | DISPATCHED | round 2 (resumed)
+2026-12-06 22:32 | TO-14 | IVV | IVV-PASS | round 2 | PASS WITH FINDINGS (2 MINOR: cite R-26; program-file branch unpushed) | carried to release refresh
+2026-12-06 22:32 | TO-14 | DOCS | CLOSED | refresh at release
+2026-12-06 22:32 | TO-07 | DESIGN-ENG | REPORTED | DONE WITH CONCERNS (pen-test timeouts under load, R-22)
+2026-12-06 22:32 | TO-07 | IVV | DISPATCHED | model=opus
+2026-12-06 22:32 | TO-05 | ENGINEERING | REPORTED | DONE WITH LIMITS (R-22)
+2026-12-06 22:32 | TO-05 | IVV | DISPATCHED | model=opus
+2026-12-06 22:32 | PROGRAM | PM | RULING | R-27 no started state
+2026-12-06 22:34 | TO-09 | IVV | IVV-PASS | round 1 | PASS WITH FINDINGS (9 MINOR)
+2026-12-06 22:34 | TO-09 | CONTENT | CLOSED |
+2026-12-06 22:40 | TO-08 | IVV | IVV-PASS | round 2 | PASS
+2026-12-06 22:40 | TO-08 | CONTENT | CLOSED |
+2026-12-06 23:05 | TO-06 | IVV | IVV-PASS | round 3 | PASS WITH FINDINGS (2 MINOR)
+2026-12-06 23:05 | TO-06 | IVV-2 | DISPATCHED | fresh second IV&V (high stakes; also TO-03 second check per R-19)
+2026-12-06 23:05 | TO-11 | IVV | IVV-PASS | round 2 | PASS WITH FINDINGS (1 MINOR dup keys, cleared at merge)
+2026-12-06 23:05 | TO-11 | CONTENT | CLOSED |
+2026-12-06 23:05 | TO-12 | CONTENT | REPORTED | DONE (R-22 timing)
+2026-12-06 23:05 | TO-13 | CONTENT | REPORTED | DONE (R-22 timing)
+2026-12-06 23:05 | INTEGRATION | PM | MERGED | TO-08, TO-09, TO-10, TO-11 content; 32 duplicate keys cleared; TO-05 merged (3 unit tests fail on data growth); TO-07 merge aborted for an integration seat
+2026-12-06 23:10 | TO-16 | INTEGRATION | DISPATCHED | model=opus | wt=/home/claude/wt/INT
+2026-12-06 23:10 | TO-12 | IVV | DISPATCHED | model=opus
+2026-12-06 23:10 | TO-13 | IVV | DISPATCHED | model=opus
+2026-12-06 23:20 | TO-15 | QA | REPORTED | DONE (b9cf42e); PM asked for first-lesson dedupe
+2026-12-06 23:32 | TO-15 | QA | REPORTED | dedupe done (1ebffa8)
+2026-12-06 23:32 | TO-15 | IVV | DISPATCHED | model=opus
+2026-12-06 23:45 | TO-12 | IVV | IVV-PASS | round 1 | PASS WITH FINDINGS (12 MINOR)
+2026-12-06 23:45 | TO-13 | IVV | IVV-PASS | round 1 | PASS WITH FINDINGS (5 MINOR)
+2026-12-06 23:45 | PROGRAM | PM | RULING | R-28 unit 1 letters, R-29 polish round for TO-09, TO-12, TO-13
+2026-12-06 23:47 | TO-09 TO-12 TO-13 | CONTENT | FIX-ROUND polish | R-29
+2026-12-06 23:58 | TO-07 | IVV | IVV-FAIL | round 1 | 1 MAJOR (focus contrast) 3 MINOR
+2026-12-06 23:58 | TO-07 | DESIGN-ENG | FIX-ROUND 1 |
+2026-12-06 23:58 | TO-13 | CONTENT | REPORTED | polish done
+2026-12-06 23:58 | TO-13 | IVV | DISPATCHED | polish re-check
+2026-12-07 00:08 | TO-05 | IVV | IVV-PASS | round 1 | PASS WITH FINDINGS (10 MINOR)
+2026-12-07 00:08 | TO-05 | ENGINEERING | FIX-ROUND polish | R-29 extended
+2026-12-07 00:08 | TO-13 | IVV | IVV-PASS | polish re-check | PASS
+2026-12-07 00:08 | TO-13 | CONTENT | CLOSED |
+2026-12-07 00:08 | TO-12 | IVV | DISPATCHED | polish re-check
+2026-12-07 00:08 | TO-09 | IVV | DISPATCHED | polish re-check
+2026-12-07 00:15 | TO-07 | DESIGN-ENG | REPORTED | fix round 1 done (9c9bbd8)
+2026-12-07 00:15 | TO-07 | IVV | DISPATCHED | round 2 (resumed)
+2026-12-07 00:22 | TO-06 | IVV-2 | IVV-PASS | second IV&V PASS WITH FINDINGS (7 MINOR)
+2026-12-07 00:22 | TO-06 | INFRA | CLOSED | both keys
+2026-12-07 00:22 | TO-03 | SECURITY | CLOSED | second check satisfied by TO-06 IVV-2 (R-19)
+2026-12-07 00:24 | TO-06 | INFRA | FIX-ROUND polish | second IV&V minors before release
+2026-12-07 00:30 | TO-15 | IVV | IVV-PASS | round 1 | PASS WITH FINDINGS (3 MINOR)
+2026-12-07 00:30 | TO-15 | QA | CLOSED |
+2026-12-07 00:30 | TO-16 | PM | DISPATCHED | merge queue: TO-15, TO-13 now; TO-07, TO-05, TO-09, TO-12, TO-06 on clearance
+2026-12-07 00:45 | TO-12 | IVV | IVV-PASS | polish re-check | PASS
+2026-12-07 00:45 | TO-12 | CONTENT | CLOSED |
+2026-12-07 00:45 | TO-09 | IVV | IVV-PASS | polish re-check | PASS WITH FINDINGS (N1 -> R-30)
+2026-12-07 00:45 | TO-09 | CONTENT | CLOSED |
+2026-12-07 00:45 | TO-06 | INFRA | REPORTED | polish done (ee64de8)
+2026-12-07 00:45 | TO-06 | IVV-2 | DISPATCHED | polish re-check
+2026-12-07 00:45 | TO-05 | ENGINEERING | REPORTED | polish done (3680c3c)
+2026-12-07 00:45 | TO-05 | IVV | DISPATCHED | polish re-check
+2026-12-07 00:45 | PROGRAM | PM | RULING | R-30 letters-module New words filter
+2026-12-07 01:00 | TO-07 | IVV | IVV-PASS | round 2 | PASS WITH FINDINGS (1 MINOR)
+2026-12-07 01:00 | TO-07 | DESIGN-ENG | CLOSED |
+2026-12-07 01:00 | TO-05 | IVV | IVV-PASS | polish re-check | PASS WITH FINDINGS (3 MINOR -> later build)
+2026-12-07 01:00 | TO-05 | ENGINEERING | CLOSED | R2-1..R2-3 carried to next build
+2026-12-07 01:00 | PROGRAM | PM | RULING | R-31 incremental test builds, UI first (Cal)
+2026-12-07 01:15 | TO-06 | IVV-2 | IVV-PASS | polish re-check | PASS WITH FINDINGS (2 MINOR)
+2026-12-07 01:15 | TO-06 | INFRA | CLOSED | ee64de8 cleared for build
+2026-12-07 01:15 | TO-05 | ENGINEERING | REPORTED | polish 2 (8323ad3)
+2026-12-07 01:15 | TO-05 | IVV | DISPATCHED | polish 2 re-check
+2026-12-07 01:25 | PROGRAM | PM | RULING | R-32 writing step in New words (test build 2), Cal
+2026-12-07 01:40 | TO-05 | IVV | IVV-PASS | polish 2 re-check | PASS WITH FINDINGS (R3-1 recordPart clamp -> TO-17)
+2026-12-07 01:40 | TO-16 | PM | MESSAGE | merge 8323ad3, then report for test build 1
+2026-12-07 01:55 | TO-16 | INTEGRATION | REPORTED | green at 3922a20 (vitest 126/126, e2e 68/68 quiet host, dist reproducible)
+2026-12-07 02:05 | RELEASE | PM | RELEASED | test build 1 = d20027d; GitHub release creation blocked for this session, files sent to Cal in chat; draft PR #14 for CI
+2026-12-07 02:06 | TO-17 | ENGINEERING | DISPATCHED | model=opus | wt=/home/claude/wt/TO-17 | R-32 writing step
+2026-12-07 02:10 | MER-05 | PM | DISPATCHED | red team, cold run, blind council x2 on /home/claude/wt/REVIEW (d20027d, detached)
+2026-12-07 02:22 | MER-05 | COUNCIL-2 | REPORTED | A accept with fixes, B accept with fixes; 7 HIGH (writing share 22%) | cross-review/council-2.md
+2026-12-07 02:22 | PROGRAM | PM | RULING | R-33 pen-first New words, 6 words a node
+2026-12-07 02:35 | MER-05 | COLD-RUN | REPORTED | 2 high 6 medium 10 low; test README corrected and re-sent
+2026-12-07 02:35 | MER-05 | COUNCIL-1 | REPORTED | A accept with fixes; B accept with fixes gated on B1 (pen work in New words, TO-17)
+2026-12-07 02:36 | TO-18 | ENGINEERING | DISPATCHED | model=opus | compose part, Today, scope (test build 3)
+2026-12-07 02:45 | CI | PR-14 | PASS | both jobs green at d20027d (AC-1 in CI)
+2026-12-07 02:45 | TO-16 | INTEGRATION | CLOSED | course-writing 50/50 per module on quiet host
+2026-12-07 03:05 | MER-05 | RED-TEAM | REPORTED | 1 MAJOR (RT-01 key exposure) 7 MINOR | cross-review/red-team.md
+2026-12-07 03:05 | PROGRAM | PM | RULING | R-34 key out of persistent storage
+2026-12-07 03:05 | SESSION | PM | NOTE | server restart; TO-17 and TO-18 resumed automatically
+2026-12-07 03:06 | TO-19 | SECURITY-ENG | DISPATCHED | model=opus
+2026-12-07 03:20 | PROGRAM | PM | RULING | R-35 gamification and endless writing (Cal)
+2026-12-07 03:22 | TO-20 | DESIGN | DISPATCHED | model=opus
+2026-12-07 04:12 | TO-17 | ENGINEERING | REPORTED | DONE (ba56d49); pen share 51 to 57 percent per lesson
+2026-12-07 04:12 | TO-17 | IVV | DISPATCHED | model=opus
+2026-12-07 04:12 | TO-20 | DESIGN | REPORTED | DONE (MER-02-gamify.md, prototype)
+2026-12-07 04:12 | TO-20 | IVV | DISPATCHED | model=opus
+2026-12-07 04:12 | PROGRAM | PM | RULING | R-36 font and backup v2, R-37 test build 2 contents
+2026-12-07 04:40 | TO-19 | SECURITY | REPORTED | DONE WITH LIMITS (5e6da8e..ed26315)
+2026-12-07 04:40 | TO-18 | ENGINEERING | REPORTED | DONE (500fab1)
+2026-12-07 04:40 | PROGRAM | PM | RULING | R-38 dev advisories, R-39 path fit, R-40 error boundary, R-41 security wording, R-42 no reinstall of builds 1 and 2
+2026-12-07 04:44 | PROGRAM | PM | AMEND | MER-02-security IN-04, IN-10, IN-21 per R-41
+2026-12-07 04:47 | TO-19 | IVV | DISPATCHED | model=opus
+2026-12-07 04:47 | TO-18 | IVV | DISPATCHED | model=opus
+2026-12-07 05:02 | TO-20 | IVV | IVV-PASS | PASS WITH FINDINGS, 13 MINOR, round 1
+2026-12-07 05:02 | TO-20 | PM | CLOSED | findings carried into TO-21 by R-43
+2026-12-07 05:02 | PROGRAM | PM | RULING | R-43 gamify scope and findings
+2026-12-07 05:20 | TO-17 | IVV | IVV-PASS | PASS WITH FINDINGS, 6 MINOR, round 1
+2026-12-07 05:20 | TO-17 | PM | CLOSED | findings carried into TO-22 by R-44
+2026-12-07 05:20 | PROGRAM | PM | RULING | R-44 TO-17 findings, build 1 progress
+2026-12-07 05:45 | BUILD-2 | PM | RELEASED | test build 2 at e06c975, sent in chat (x64 51cb85be, arm64 1847bea2, html 5747f3a8), source 0f9bfe3
+2026-12-07 06:05 | TO-18 | IVV | IVV-PASS | PASS WITH FINDINGS, 3 MINOR, 6 observations, round 1
+2026-12-07 06:05 | TO-18 | PM | CLOSED | findings carried into TO-22 by R-45
+2026-12-07 06:05 | PROGRAM | PM | RULING | R-45 TO-18 findings
+2026-12-07 06:20 | TO-19 | IVV | IVV-FAIL | round 1, 1 MAJOR (README key claim), 3 MINOR
+2026-12-07 06:20 | TO-19 | SECURITY | FIX-ROUND 1 | resumed seat with verification/TO-19-ivv.md
+2026-12-07 06:20 | PROGRAM | PM | RULING | R-46 key-on-disk wording
+2026-12-07 06:24 | TO-22 | INTEGRATION | DISPATCHED | model=opus | brief=task-orders/TO-22.md (TO-19 merge held for fix round)
+2026-12-07 06:45 | TO-19 | SECURITY | REPORTED | fix round 1 DONE (cb02991, 3fe6fcb, b91b6ba)
+2026-12-07 06:45 | TO-19 | IVV | DISPATCHED | round 2, scoped to F-1..F-4
+2026-12-07 06:45 | BUILD-2 | CI | FAIL | Browser tests: words.spec.ts:67 recall audio poll, first run and retry; 117 passed
+2026-12-07 06:45 | TO-22 | PM | AMEND | AC 11 added: explain and fix the CI words.spec failure
+2026-12-07 07:20 | TO-19 | IVV | IVV-FAIL | round 2, N-1 MAJOR (key claims under Continue where you left off), N-2 MINOR
+2026-12-07 07:20 | PROGRAM | PM | RULING | R-47 replaces R-46: reload-only key, exact docs
+2026-12-07 07:20 | TO-19 | SECURITY | FIX-ROUND 2 | resumed seat with verification/TO-19-ivv-r2.md and R-47
+2026-12-07 07:45 | TO-19 | SECURITY | REPORTED | fix round 2 DONE (d257220, 2184756)
+2026-12-07 07:45 | TO-19 | IVV | DISPATCHED | round 3, scoped to N-1, N-2 and R-47
+2026-12-07 07:45 | PROGRAM | PM | RULING | R-48 scope of R-47 docs rule
+2026-12-07 08:35 | TO-19 | IVV | IVV-FAIL | round 3, N3-1 and N3-2 MAJOR (prescribed key wording), N3-3 MINOR; code verified
+2026-12-07 08:35 | PROGRAM | PM | RULING | R-49 amends R-47 with measured wording
+2026-12-07 08:35 | TO-19 | SECURITY | FIX-ROUND 3 | final round, docs only
+2026-12-07 08:55 | TO-19 | SECURITY | REPORTED | fix round 3 DONE (c7cdcdb, 11ce0a3)
+2026-12-07 08:55 | TO-19 | IVV | DISPATCHED | round 4, docs-only re-check
+2026-12-07 09:05 | TO-22 | INTEGRATION | REPORTED | NEEDS CONTEXT: all done except TO-19 merge (head 714a3d7)
+2026-12-07 09:05 | PROGRAM | PM | RULING | R-50 TO-22 concerns
+2026-12-07 09:20 | TO-19 | IVV | IVV-PASS | round 4 PASS WITH FINDINGS (N4-1 MINOR, to TO-22); first lineage closed
+2026-12-07 09:20 | TO-19 | IVV | DISPATCHED | second independent IV&V (security control), model=opus
+2026-12-07 09:20 | TO-22 | PM | CLEARED | merge wt/TO-19 at 11ce0a3, apply N4-1
+2026-12-07 09:40 | TO-22 | INTEGRATION | REPORTED | DONE (29bbfb6), 191 unit, 81 e2e plus course-writing 50
+2026-12-07 09:40 | USER | CAL | REQUEST | wrong-answer explain and retry without points; XP pop and progress bar; more VFX
+2026-12-07 09:40 | PROGRAM | PM | RULING | R-51 Cal's request into build 4 via TO-23 and TO-21
+2026-12-07 09:50 | TO-22 | IVV | DISPATCHED | model=opus
+2026-12-07 09:50 | TO-21 | ENGINEERING | DISPATCHED | model=opus | base 29bbfb6
+2026-12-07 09:50 | TO-23 | DESIGN | DISPATCHED | model=opus | addendum for R-51
+2026-12-07 11:10 | TO-23 | DESIGN | REPORTED | DONE (MER-02-gamify-addendum.md, 32 screenshots)
+2026-12-07 11:10 | PROGRAM | PM | RULING | R-52 TO-23 behaviour changes
+2026-12-07 11:10 | TO-23 | IVV | DISPATCHED | model=opus
+2026-12-07 11:45 | PROGRAM | PM | NOTE | server restart stopped TO-21, TO-22 IVV, TO-23 IVV (auto-resumed) and TO-19 second IVV (resumed by PM)
+2026-12-07 12:00 | TO-22 | IVV | IVV-PASS | PASS WITH FINDINGS, 3 MINOR, round 1
+2026-12-07 12:00 | TO-22 | PM | CLOSED | F-1 to TO-21, F-2 and F-3 done by PM (R-53)
+2026-12-07 12:40 | TO-19 | IVV | IVV-FAIL | second independent IV&V: F-1 MAJOR (disk copy after OS end-session or crash), F-2 to F-6 MINOR
+2026-12-07 12:40 | TO-19 | PM | CLOSED | code verified twice; key storage re-scoped by R-54 to TO-24
+2026-12-07 12:40 | PROGRAM | PM | RULING | R-54 memory-only key
+2026-12-07 12:45 | TO-24 | SECURITY | DISPATCHED | model=opus | brief=task-orders/TO-24.md
+2026-12-07 13:05 | TO-23 | IVV | IVV-FAIL | round 1, 4 MAJOR (sentence retry rule, recall template, 390 px burst overflow, match retries), 8 MINOR
+2026-12-07 13:05 | PROGRAM | PM | RULING | R-55 match exception, sentence-level XP, letter names map
+2026-12-07 13:05 | TO-23 | DESIGN | FIX-ROUND 1 | resumed seat
+2026-12-07 13:45 | TO-23 | DESIGN | REPORTED | fix round 1 DONE (addendum v2, 38 screenshots)
+2026-12-07 13:45 | PROGRAM | PM | RULING | R-56 F-3 burst and narrow complete row
+2026-12-07 13:45 | TO-23 | IVV | DISPATCHED | round 2, scoped
+2026-12-07 14:30 | TO-21 | ENGINEERING | REPORTED | PARTIAL: base spec built (14cee51..e4a14ca), addendum waiting on TO-23 IV&V
+2026-12-07 14:30 | TO-24 | SECURITY | REPORTED | DONE (fb049bc, 7f1b83f)
+2026-12-07 14:30 | PROGRAM | PM | RULING | R-57 TO-21 departures
+2026-12-07 14:30 | TO-24 | IVV | DISPATCHED | first and second independent, in parallel
+2026-12-07 15:20 | TO-23 | IVV | IVV-PASS | round 2 PASS WITH FINDINGS, 3 MINOR
+2026-12-07 15:20 | TO-23 | PM | CLOSED | N-1 to N-3 into TO-21 by R-58
+2026-12-07 15:20 | PROGRAM | PM | RULING | R-58 TO-23 close, TO-24 concerns
+2026-12-07 15:20 | TO-21 | ENGINEERING | RESUMED | build the TO-23 addendum v2
+2026-12-07 16:30 | TO-24 | IVV | IVV-PASS | B: PASS WITH FINDINGS, 2 MINOR
+2026-12-07 16:30 | TO-24 | IVV | IVV-FAIL | A: 2 MAJOR wording, 2 MINOR
+2026-12-07 16:30 | PROGRAM | PM | RULING | R-59 old-key commit window, fix text
+2026-12-07 16:30 | TO-24 | SECURITY | FIX-ROUND 1 | resumed seat
+2026-12-07 17:00 | TO-24 | SECURITY | REPORTED | fix round 1 DONE (728fa22, 9ba334a)
+2026-12-07 17:00 | TO-24 | IVV | DISPATCHED | round 2, scoped
+2026-12-07 17:00 | TO-21 | PM | AMEND | key seeding constraint per R-54
+2026-12-07 18:00 | TO-24 | IVV | IVV-FAIL | round 2, N-1 MAJOR (workspace guard only checks the start)
+2026-12-07 18:00 | PROGRAM | PM | RULING | R-60 includes guard
+2026-12-07 18:00 | TO-24 | SECURITY | FIX-ROUND 2 | resumed seat
+2026-12-07 18:40 | TO-24 | SECURITY | REPORTED | fix round 2 DONE (083ce0e)
+2026-12-07 18:40 | TO-24 | IVV | DISPATCHED | round 3, scoped to N-1
+2026-12-07 19:10 | TO-24 | IVV | IVV-PASS | round 3 PASS (A lineage); B passed with findings, both fixed and re-verified
+2026-12-07 19:10 | TO-24 | PM | CLOSED | memory-only key verified by two independent checks
+2026-12-07 19:25 | BUILD-3 | PM | RELEASED | test build 3 at aa8eeda, sent in chat (x64 bfe75852, arm64 68be8ccc, html f4bbddc5), source 084a1a6
+2026-12-07 20:20 | BUILD-3 | CI | PASS | aa8eeda: lint, unit, build, installer and browser tests green
+2026-12-07 20:20 | TO-21 | ENGINEERING | REPORTED | DONE WITH LIMITS (head f4bd959), vitest 280, e2e 114, course-writing 50
+2026-12-07 20:20 | PROGRAM | PM | RULING | R-61 TO-21 limits
+2026-12-07 20:20 | TO-21 | IVV | DISPATCHED | two seats in parallel: logic and data, UI and motion
+2026-12-07 21:40 | TO-21 | IVV | IVV-PASS | logic seat: PASS WITH FINDINGS, 5 MINOR
+2026-12-07 22:20 | TO-21 | IVV | IVV-PASS | UI seat: PASS WITH FINDINGS, 10 MINOR
+2026-12-07 22:20 | PROGRAM | PM | RULING | R-62 fix all 15 minors before build 4
+2026-12-07 22:20 | TO-21 | ENGINEERING | FIX-ROUND 1 | resumed seat
+2026-12-07 23:55 | TO-21 | ENGINEERING | REPORTED | fix round 1 DONE (80c169c), vitest 281, e2e 119, course-writing 50
+2026-12-07 23:55 | PROGRAM | PM | RULING | R-63 polish concerns
+2026-12-07 23:55 | TO-21 | IVV | DISPATCHED | round 2, scoped to both records
+2026-12-08 01:10 | TO-21 | IVV | IVV-PASS | round 2 PASS WITH FINDINGS, 4 MINOR
+2026-12-08 01:10 | TO-21 | PM | CLOSED | ships as build 4; minors to TO-25 (R-64)
+2026-12-08 01:10 | PROGRAM | PM | RULING | R-64 close TO-21, TO-25 backlog
+2026-12-08 01:40 | BUILD-4 | PM | RELEASED | test build 4 at 83b1301, sent in chat (x64 664a2a5c, arm64 7a09ce2e, html ab1b9003), source 46a7823
+2026-12-08 01:50 | TO-26 | DOCS | DISPATCHED | model=opus | context refresh
+2026-12-07 12:16 | PROGRAM | PM | NOTE | R-65: earlier PM ledger times were estimates; times now from date -u (UTC)
+2026-12-07 12:16 | TO-26 | DOCS | REPORTED | DONE (b41a621), bundle at /home/claude/out/qalam-context.md
+2026-12-07 12:16 | PROGRAM | PM | RULING | R-65 ledger time, TO-07 focus ring to TO-25
+2026-12-07 12:17 | TO-26 | PM | CLOSED | context bundle sent to Cal and mirrored to the Project (claude/qalam-context.md); checked by PM read-through, final audit covers it
+2026-12-07 12:17 | FINAL | IVV | DISPATCHED | whole-program audit, model=opus
+2026-12-07 12:42 | BUILD-4 | CI | FAIL | 646cc99 browser tests: retry.spec F-7 at 390x844 221 px (CI Chromium fonts), dragdrop.spec:91 flaky; 167 passed
+2026-12-07 12:42 | TO-27 | ENGINEERING | DISPATCHED | model=opus | CI green on build 4
+2026-12-07 12:50 | FINAL | IVV | IVV-FAIL | round 1: AC-1 (tests), AC-3/4 (missing unit tests), AC-11 (no pre-release); 6 MINOR
+2026-12-07 12:50 | PROGRAM | PM | RULING | R-66 final audit findings, AC-11 amended (override)
+2026-12-07 12:50 | TO-27 | PM | AMEND | adds xp.spec:168 and AC-3/4 unit tests
+2026-12-07 13:41 | TO-27 | ENGINEERING | REPORTED | DONE WITH CONCERNS (18ced1d)
+2026-12-07 13:41 | PROGRAM | PM | RULING | R-67 TO-27 departures
+2026-12-07 14:07 | BUILD-4 | CI | PASS | e01774b (build 4 plus TO-27): lint, unit, build, installer and browser tests green
+2026-12-07 14:34 | TO-27 | IVV | IVV-PASS | with FINAL round 2: PASS WITH FINDINGS, 2 MINOR (order text, R-67 wording)
+2026-12-07 14:34 | TO-27 | PM | CLOSED | TO-27 v2 records acceptance 6 and 7
+2026-12-07 14:34 | FINAL | IVV | IVV-PASS | round 2 PASS WITH FINDINGS; npm run check exit 0 on a quiet host; CI run 47833545991 green, 169 of 169
+2026-12-07 14:34 | PROGRAM | PM | RULING | R-68 R-67 wording; program closes pending Cal's test
+2026-12-07 14:36 | PROGRAM | PM | BRIEF | Build Brief PDF written (program-file/BRIEF.md); context bundle refreshed and mirrored to the Project
+2026-12-08 00:58 | SURFACE | PM | SYNC | R-26: Surface connected; build 4 installers, Qalam.html and README in 'Qalam test build 4'; repo files at b5c5eb7 (192, no .github or program-file) synced to the project folder
+2026-12-10 22:00 | PROGRAM | PM | CHARTERED | Amendment A-3 phase FLOW; R-69
+2026-12-10 22:02 | TO-28 | ENGINEERING | DISPATCHED | model=opus | brief=task-orders/TO-28.md
+2026-12-10 22:02 | TO-29 | CONTENT | DISPATCHED | model=opus | brief=task-orders/TO-29.md
+2026-12-10 22:02 | TO-29B | CONTENT | DISPATCHED | model=opus | brief=task-orders/TO-29B.md
+2026-12-10 22:02 | TO-30D | DESIGN | DISPATCHED | model=opus | brief=task-orders/TO-30D.md
+2026-12-10 22:33 | TO-29B | CONTENT | REPORTED | DONE WITH CONCERNS | 3 commits 8ddff42 db47279 e42bf63; 87 prompts, answers 120 to 270
+2026-12-10 22:33 | PROGRAM | PM | RULING | R-70 asMode keeps same-meaning answers for recall, trace, copy; sent to TO-29
+2026-12-10 22:34 | TO-30D | DESIGN | REPORTED | DONE WITH CONCERNS | spec MER-02-flow-design.md, 12 mockups
+2026-12-10 22:34 | PROGRAM | PM | RULING | R-71 flow F-7 replacement, design departures accepted
+2026-12-10 22:34 | TO-29B | IVV | DISPATCHED | round 1 | model=opus
+2026-12-10 22:34 | TO-30D | IVV | DISPATCHED | round 1 | model=opus
+2026-12-10 22:50 | TO-30D | IVV | IVV-FAIL | round 1 | F-1 MAJOR (next-word pen-down starts retry on a fragment), 13 MINOR
+2026-12-10 22:50 | TO-30D | DESIGN | FIX-ROUND 1 | all findings
+2026-12-10 22:55 | TO-29 | CONTENT | REPORTED | DONE WITH CONCERNS | a160a75 ed33719; 73 items, audit 1,413 items, R-70 done
+2026-12-10 22:55 | TO-29 | IVV | DISPATCHED | round 1 | model=opus
+2026-12-10 22:59 | TO-29B | IVV | IVV-FAIL | round 1 | F MAJOR: 10 prompts lack 'in a full sentence'; 3 MINOR
+2026-12-10 22:59 | TO-29B | CONTENT | FIX-ROUND 1 | all findings plus TO-29 check 3 on its files
+2026-12-10 23:02 | TO-30D | DESIGN | REPORTED | DONE WITH CONCERNS | fix round 1, spec v1.1, 14 mockups
+2026-12-10 23:02 | PROGRAM | PM | RULING | R-72 Done extra-word miss scoring; synthetic ink at 208 px
+2026-12-10 23:02 | TO-30D | IVV | DISPATCHED | round 2 | scoped to findings
+2026-12-10 23:08 | TO-30D | IVV | IVV-PASS | round 2 PASS WITH FINDINGS (N-1, N-2 MINOR)
+2026-12-10 23:08 | TO-30D | PM | CLOSED | R-73
+2026-12-10 23:10 | TO-29B | CONTENT | REPORTED | fix round 1 done, 7496515
+2026-12-10 23:10 | TO-29B | IVV | DISPATCHED | round 2 | scoped
+2026-12-10 23:15 | TO-29 | IVV | IVV-FAIL | round 1 | F-1 MAJOR (14 natural answers rejected in 9 items; ak1-c11); 3 MINOR
+2026-12-10 23:15 | TO-29 | CONTENT | FIX-ROUND 1 | F-1, F-3, F-4; F-2 resolved by TO-30 Done (ship together, R-74)
+2026-12-10 23:19 | TO-29B | IVV | IVV-PASS | round 2 PASS WITH FINDINGS (F-5 MINOR: exemption list hides regressions; closed by R-74 removal in TO-29 fix round)
+2026-12-10 23:19 | TO-29B | PM | CLOSED | merges after TO-29 passes
+2026-12-10 23:23 | TO-29 | CONTENT | REPORTED | fix round 1 done, 297c982 cae7cec
+2026-12-10 23:23 | TO-29 | IVV | DISPATCHED | round 2 | scoped
+2026-12-10 23:40 | TO-29 | IVV | IVV-FAIL | round 2 | F-1r MAJOR: 8 natural answers still refused in ak1-c6, m1-l2, m1-l3 together
+2026-12-10 23:40 | TO-29 | CONTENT | FIX-ROUND 2 | F-1r
+2026-12-10 23:46 | TO-29 | CONTENT | REPORTED | fix round 2 done, a0c2110
+2026-12-10 23:46 | TO-29 | IVV | DISPATCHED | round 3 | scoped
+2026-12-10 23:53 | TO-29 | IVV | IVV-FAIL | round 3 | F-1r2 MAJOR: class C bare predicate answers refused (ak1-c1, ak1-c11); F-5 MINOR
+2026-12-10 23:53 | TO-29 | CONTENT | FIX-ROUND 3 | last round under the cap
+2026-12-11 00:08 | ENV | PM | RESTART | cloud environment restarted; TO-28 outputs complete on disk (report, findings, 1261a05 9c8798b)
+2026-12-11 00:08 | TO-28 | ENGINEERING | REPORTED | DONE WITH CONCERNS | Q1 no; kill criterion on time fired (name only, never accept); boundary values P 700/1200/2000
+2026-12-11 00:08 | TO-29 | CONTENT | REPORTED | fix round 3 done, a066db7 c0d63d8
+2026-12-11 00:08 | TO-28 | IVV | DISPATCHED | round 1 | model=opus
+2026-12-11 00:08 | TO-29 | IVV | DISPATCHED | round 4 | scoped to F-1r2, F-5

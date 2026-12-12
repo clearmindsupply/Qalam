@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react';
+import { reducedMotion } from '../core/motion';
 
 /**
  * FLIP animation for anything marked data-flip="key" inside root. When a keyed element
@@ -13,7 +14,7 @@ export function useFlip(root: RefObject<HTMLElement>) {
   useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const reduce = reducedMotion();
     const next = new Map<string, DOMRect>();
     el.querySelectorAll<HTMLElement>('[data-flip]').forEach((node) => {
       const key = node.dataset.flip!;

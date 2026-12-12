@@ -1,11 +1,18 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { sfx } from '../audio/sfx';
 import { sayChoice } from '../audio/speech';
 import { shuffle } from '../core/geom';
+import { reducedMotion } from '../core/motion';
 import { useDragEngine } from '../dnd/useDragEngine';
 import { useFlip } from '../dnd/useFlip';
+import { arabic as script } from '../script/arabic';
+import { explain, explainText } from './explain';
+import { ExplainSlip } from './ExplainSlip';
+import { useLater } from './later';
+import { answer as answerTry, canRetry, reported, retry, showAnswer, showsAnswerRow, startTries, type Reward, type Tries } from './tries';
 import type { WordBankExercise } from './types';
-import { CheckBar, SpeakButton, type CheckState } from './ui';
+import { CheckBar, SpeakButton, type BarAction } from './ui';
+import { RetryBanner, rewardWords, XpPop } from './XpPop';
 
 const norm = (s: string) =>
   s
@@ -16,16 +23,36 @@ const norm = (s: string) =>
 /**
  * Sentence builder. Tap a tile to move it between the bank and the answer line, or drag it
  * with the pen to place it at an exact position. The answer line runs right to left for Arabic.
+ * A wrong first answer explains itself and offers one retry that earns nothing (gamify addendum 3);
+ * the retry empties the line and reshuffles the bank.
  */
-export function WordBank({ ex, onDone }: { ex: WordBankExercise; onDone: (ok: boolean) => void }) {
-  const tiles = useMemo(
-    () => shuffle(ex.tiles.map((t, i) => ({ id: `w${i}`, ...(typeof t === 'string' ? { text: t, say: undefined } : t) }))),
-    [ex],
-  );
-  const byId = useMemo(() => new Map(tiles.map((t) => [t.id, t])), [tiles]);
+export function WordBank({
+  ex,
+  onDone,
+  onAnswer,
+}: {
+  ex: WordBankExercise;
+  onDone: (ok: boolean) => void;
+  /** Called once, at the first answer: returns what it earned */
+  onAnswer?: (ok: boolean) => Reward | null;
+}) {
+  const all = useMemo(() => ex.tiles.map((t, i) => ({ id: `w${i}`, ...(typeof t === 'string' ? { text: t, say: undefined } : t) })), [ex]);
+  const [tiles, setTiles] = useState(() => shuffle(all));
+  const byId = useMemo(() => new Map(all.map((t) => [t.id, t])), [all]);
   const [answer, setAnswer] = useState<string[]>([]);
   const [preview, setPreview] = useState<number | null>(null);
-  const [state, setState] = useState<CheckState>('idle');
+  const [tries, setTries] = useState<Tries>(startTries);
+  /** The tiles checked, as texts, for the explanation */
+  const [given, setGiven] = useState<string[]>([]);
+  const [reward, setReward] = useState<Reward | null>(null);
+  const [pop, setPop] = useState(false);
+  const [retried, setRetried] = useState(false);
+  const later = useLater();
+  const phase = tries.phase;
+  const idle = phase === 'answering';
+  const w1 = phase === 'wrong' && canRetry(tries);
+  const shownAnswer = phase === 'wrong' && tries.shown;
+  const w2 = phase === 'wrong' && !w1 && !shownAnswer;
   const root = useRef<HTMLDivElement>(null);
   const line = useRef<HTMLDivElement>(null);
   const flip = useFlip(root);
@@ -58,7 +85,7 @@ export function WordBank({ ex, onDone }: { ex: WordBankExercise; onDone: (ok: bo
   const say = (id: string) => sayChoice(byId.get(id)!.text, byId.get(id)!.say);
 
   const dnd = useDragEngine({
-    disabled: state !== 'idle',
+    disabled: !idle,
     onTap: (id) => {
       if (answer.includes(id)) setAnswer((a) => a.filter((x) => x !== id));
       else {
@@ -96,15 +123,69 @@ export function WordBank({ ex, onDone }: { ex: WordBankExercise; onDone: (ok: bo
     },
   });
 
+  // The Arabic sentence of this exercise, spoken after a check and on Show answer.
+  const [sentence, vowelled] = ex.answerLang === 'ar' ? [ex.answers[0].join(' '), ex.answerSay] : [ex.prompt, ex.promptSay];
+
   const check = () => {
-    const got = answer.map((id) => norm(byId.get(id)!.text)).join(' ');
+    if (!idle) return;
+    const texts = answer.map((id) => byId.get(id)!.text);
+    const got = texts.map(norm).join(' ');
     const ok = ex.answers.some((a) => a.map(norm).join(' ') === got);
-    setState(ok ? 'correct' : 'wrong');
+    setGiven(texts);
+    setTries(answerTry(tries, ok));
     sfx(ok ? 'good' : 'bad');
+    if (tries.n === 0) {
+      const r = onAnswer?.(ok) ?? null;
+      setReward(r);
+      if (ok && r && r.xp > 0 && r.pop !== false) setPop(true);
+    }
     // Then say the Arabic sentence of this exercise, so the learner hears the right answer.
-    const [sentence, vowelled] = ex.answerLang === 'ar' ? [ex.answers[0].join(' '), ex.answerSay] : [ex.prompt, ex.promptSay];
-    setTimeout(() => sayChoice(sentence, vowelled), 450);
+    later(() => sayChoice(sentence, vowelled), 450);
   };
+
+  const finish = () => onDone(reported(tries));
+  const tryAgain = () => {
+    setTries((t) => retry(t));
+    setAnswer([]);
+    setTiles((t) => shuffle(t));
+    setRetried(true);
+    setTimeout(() => root.current?.querySelector<HTMLElement>('.bank button.tile')?.focus(), 0);
+  };
+  /** Show answer: the right tiles move into the line in order, yours go back to the bank. */
+  const show = () => {
+    const used = new Set<string>();
+    const ids: string[] = [];
+    for (const w of ex.answers[0]) {
+      const t = all.find((x) => !used.has(x.id) && norm(x.text) === norm(w));
+      if (t) {
+        used.add(t.id);
+        ids.push(t.id);
+      }
+    }
+    setAnswer(ids);
+    setTries((t) => showAnswer(t));
+    later(() => sayChoice(sentence, vowelled), 300);
+  };
+
+  const actions: BarAction[] = w1
+    ? [
+        { label: 'Continue', run: finish, kind: 'secondary' },
+        { label: 'Try again', run: tryAgain, kind: 'primary' },
+      ]
+    : w2
+      ? [
+          { label: 'Show answer', run: show, kind: 'secondary' },
+          { label: 'Continue', run: finish, kind: 'primary' },
+        ]
+      : [{ label: 'Continue', run: finish, kind: 'primary' }];
+
+  // At the first miss and after Show answer the line is brought into view above the bar.
+  useEffect(() => {
+    if (w1 || shownAnswer) line.current?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'instant' : 'auto' });
+  }, [w1, shownAnswer]);
+
+  const rows = useMemo(() => (phase === 'wrong' ? explain(ex, { kind: 'wordbank', tiles: given }, script) : []), [ex, phase, given]);
+  const shownRows = rows.filter((r) => r.mark !== 'answer' || showsAnswerRow(tries));
 
   const dragging = dnd.dragging;
   const shown = answer.filter((id) => id !== dragging);
@@ -112,10 +193,11 @@ export function WordBank({ ex, onDone }: { ex: WordBankExercise; onDone: (ok: bo
     <button
       key={id}
       type="button"
-      className={`tile ${rtl ? 'tile-ar' : ''}`}
+      className={`tile ${rtl ? 'tile-ar' : ''} ${shownAnswer ? 'is-shown' : ''}`}
       lang={ex.answerLang}
       data-flip={id}
       data-answer-tile={id}
+      aria-disabled={!idle || undefined}
       aria-label={`${byId.get(id)!.text}, in answer. Activate to remove.`}
       {...dnd.bind(id)}
     >
@@ -133,7 +215,8 @@ export function WordBank({ ex, onDone }: { ex: WordBankExercise; onDone: (ok: bo
   const promptRtl = ex.promptLang === 'ar';
   return (
     <div className="ex ex-bank" ref={root}>
-      <div className="ex-body">
+      <div className={`ex-body ${idle ? '' : 'is-result'}`}>
+        {retried && <RetryBanner />}
         <h2 className="ex-title">{ex.answerLang === 'ar' ? 'Write this in Arabic' : 'Write this in English'}</h2>
         <div className="prompt-bubble">
           {promptRtl && <SpeakButton text={ex.prompt} vocalized={ex.promptSay} />}
@@ -151,6 +234,7 @@ export function WordBank({ ex, onDone }: { ex: WordBankExercise; onDone: (ok: bo
         >
           {answerNodes}
         </div>
+        {pop && reward && <XpPop reward={reward} at={{ kind: 'corner', el: line.current }} onGone={() => setPop(false)} />}
 
         <div className="bank" dir={rtl ? 'rtl' : 'ltr'} aria-label="Word bank">
           {tiles.map((t) =>
@@ -175,14 +259,21 @@ export function WordBank({ ex, onDone }: { ex: WordBankExercise; onDone: (ok: bo
       </div>
 
       <CheckBar
-        state={state}
+        state={idle ? 'idle' : phase === 'right' ? 'correct' : 'wrong'}
         canCheck={answer.length > 0}
         onCheck={check}
         onSkip={() => onDone(false)}
-        onContinue={() => onDone(state === 'correct')}
-        title={state === 'correct' ? 'Correct' : 'Not quite'}
+        onContinue={finish}
+        actions={actions}
+        title={phase === 'right' ? (tries.n === 1 ? 'Correct' : 'Right on the retry') : 'Not quite'}
         detail={
-          state === 'wrong' ? (
+          phase === 'right' ? (
+            tries.n === 1 ? (
+              <span className="sr-only">{rewardWords(reward)}</span>
+            ) : (
+              'Retries earn no XP.'
+            )
+          ) : phase === 'wrong' && !shownRows.length ? (
             <>
               Correct answer:{' '}
               <span lang={ex.answerLang} className={rtl ? 'ar' : ''}>
@@ -190,6 +281,13 @@ export function WordBank({ ex, onDone }: { ex: WordBankExercise; onDone: (ok: bo
               </span>
             </>
           ) : undefined
+        }
+        explain={phase === 'wrong' ? <ExplainSlip rows={shownRows} note={w1} /> : undefined}
+        actionsNote={w1 ? 'Retries earn no XP.' : undefined}
+        liveText={
+          phase === 'wrong'
+            ? `Not quite. ${explainText(shownRows)}${w1 ? ' Retries earn no XP. Try again, or continue.' : w2 ? ' Show answer, or continue.' : ''}`
+            : undefined
         }
       />
     </div>

@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { sayNow } from '../audio/speech';
 import { speakAsync, stopSpeaking, useVoices } from '../audio/tts';
-import { findLesson } from '../course';
+import { findLesson, partsOf } from '../course';
 import { useProgress } from '../course/progress';
-import { PARTS } from '../course/types';
 import { entry, written } from '../course/vocab';
+import { gradedCount } from '../exercises/run';
+import { StatsBar } from './StatsBar';
 import { Icon, Mixed } from '../exercises/ui';
 
 /**
- * A lesson's start page: the conversation it teaches, the new words, and its four parts.
+ * A lesson's start page: the conversation it teaches, the new words, and its parts (New words
+ * first, then Write, Drag and drop, Listen and write, All together, and Write about it).
  */
 export function LessonOverview({ lessonId, go }: { lessonId: string; go: (route: string) => void }) {
   const found = findLesson(lessonId);
@@ -77,6 +79,7 @@ export function LessonOverview({ lessonId, go }: { lessonId: string; go: (route:
         <span className="lesson-where">
           Module {module.number}, lesson {lesson.number} of {module.lessons.length}
         </span>
+        <StatsBar mode="auto" />
       </header>
 
       <div className="lesson-head">
@@ -171,9 +174,17 @@ export function LessonOverview({ lessonId, go }: { lessonId: string; go: (route:
           <h2 id="parts-h">Practice</h2>
         </div>
         <ol className="parts">
-          {PARTS.map((p) => {
+          {partsOf(lesson).map((p) => {
             const r = done[p.id];
-            const n = lesson.parts[p.id].length;
+            // Write about it is marked by the learner, sentence by sentence; every other part counts graded items.
+            const compose = p.id === 'compose';
+            // Graded items only, the same count as "Best: N of M" (intro cards are not answers).
+            const n = gradedCount(lesson.parts[p.id] ?? []);
+            const status = !r
+              ? 'Not started'
+              : compose
+                ? `Wrote ${r.best} of ${r.total} sentences`
+                : `Best: ${r.best} of ${r.total} first try`;
             return (
               <li key={p.id}>
                 <button type="button" className={`part-row ${r ? 'is-done' : ''}`} onClick={() => go(`course/${lesson.id}/${p.id}`)}>
@@ -182,11 +193,9 @@ export function LessonOverview({ lessonId, go }: { lessonId: string; go: (route:
                   </span>
                   <span className="set-text">
                     <span className="set-title">{p.label}</span>
-                    <span className="set-note">
-                      {p.note} {n} items.
-                    </span>
+                    <span className="set-note">{compose ? p.note : `${p.note} ${n} items.`}</span>
                   </span>
-                  <span className="part-status">{r ? `Best: ${r.best} of ${r.total} first try` : 'Not started'}</span>
+                  <span className="part-status">{status}</span>
                 </button>
               </li>
             );

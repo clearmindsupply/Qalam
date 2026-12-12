@@ -1,0 +1,53 @@
+
+## disk-r3.cjs kill restore tab (profile /tmp/ivvr3/prof/d1)
+app file:///tmp/ivvr3/app/index.html | mode tab | close kill | startup restore | tag IVVRTHREEKILLTAB
+  Workspace ID paste empty: alert "That looks like an API key. Paste it in the API key field."; field ""; Web Storage holds a key false
+  Workspace ID paste after valid ID: alert "That looks like an API key. Paste it in the API key field."; field "wrkspc_01IVVR3diskValid9"; Web Storage holds a key false
+  Workspace ID paste after ws1: alert "That looks like an API key. Paste it in the API key field."; field "ws1"; Web Storage holds a key false
+  Workspace ID paste env line after valid ID: alert "That looks like an API key. Paste it in the API key field."; field "wrkspc_01IVVR3diskValid9"; Web Storage holds a key false
+  qalam.claude.v1: {"workspaceId":"wrkspc_01IVVR3diskValid9","model":"claude-sonnet-5-5","effort":"medium"}
+  after Test connection, a free write Check and 5 route changes: field holds key true; Web Storage holds key false
+[scan open, 45 s after typing] files 180, hits: (none)
+  after reload: nav reload; field empty true; Web Storage holds key false
+[scan after reload] files 180, hits: (none)
+[scan key typed again, 8 s] files 180, hits: (none)
+  chrome ended (kill): exit null signal SIGKILL
+[scan after kill close] files 180, hits: (none)
+  start 2 pages: ["chrome://new-tab-page/"]
+[scan start 2, running] files 203, hits: (none)
+  chrome ended (normal): exit 0 signal null
+[scan start 2, after normal close] files 197, hits: (none)
+  start 3 pages: ["chrome://new-tab-page/"]
+[scan start 3, running] files 204, hits: (none)
+  chrome ended (normal): exit 0 signal null
+[scan start 3, after normal close] files 199, hits: (none)
+  Login Data rows: 0
+  requests: 3, to the API: 3, key only in header 'authorization': true; other requests carrying the key: 0
+exit 0
+
+## disk-r3.cjs normal default app (profile /tmp/ivvr3/prof/d2)
+app file:///tmp/ivvr3/app/index.html | mode app | close normal | startup default | tag IVVRTHREENORMALAPP
+  Workspace ID paste empty: alert "That looks like an API key. Paste it in the API key field."; field ""; Web Storage holds a key false
+  Workspace ID paste after valid ID: alert "That looks like an API key. Paste it in the API key field."; field "wrkspc_01IVVR3diskValid9"; Web Storage holds a key false
+  Workspace ID paste after ws1: alert "That looks like an API key. Paste it in the API key field."; field "ws1"; Web Storage holds a key false
+  Workspace ID paste env line after valid ID: alert "That looks like an API key. Paste it in the API key field."; field "wrkspc_01IVVR3diskValid9"; Web Storage holds a key false
+  qalam.claude.v1: {"workspaceId":"wrkspc_01IVVR3diskValid9","model":"claude-sonnet-5-5","effort":"medium"}
+  after Test connection, a free write Check and 5 route changes: field holds key true; Web Storage holds key false
+[scan open, 45 s after typing] files 179, hits: (none)
+  after reload: nav reload; field empty true; Web Storage holds key false
+[scan after reload] files 179, hits: (none)
+[scan key typed again, 8 s] files 179, hits: (none)
+  chrome ended (normal): exit 0 signal null
+[scan after normal close] files 173, hits: (none)
+  start 2 pages: ["chrome://new-tab-page/"]
+[scan start 2, running] files 203, hits: (none)
+  chrome ended (normal): exit 0 signal null
+[scan start 2, after normal close] files 197, hits: (none)
+  start 3 pages: ["chrome://new-tab-page/"]
+[scan start 3, running] files 205, hits: (none)
+  chrome ended (normal): exit 0 signal null
+[scan start 3, after normal close] files 199, hits: (none)
+  Login Data rows: 0
+  requests: 3, to the API: 3, key only in header 'authorization': true; other requests carrying the key: 0
+exit 0
+done

@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { speechFor } from '../audio/speech';
 import { speak, useVoices } from '../audio/tts';
 
@@ -154,6 +154,13 @@ export function ScoreRing({ score, pass }: { score: number; pass: number }) {
 
 export type CheckState = 'idle' | 'correct' | 'wrong';
 
+/** A button in a result state: the primary one is lipped and runs on Enter. */
+export interface BarAction {
+  label: string;
+  run: () => void;
+  kind: 'primary' | 'secondary' | 'quiet';
+}
+
 interface CheckBarProps {
   state: CheckState;
   canCheck?: boolean;
@@ -169,26 +176,43 @@ interface CheckBarProps {
   title?: ReactNode;
   detail?: ReactNode;
   badge?: ReactNode;
+  /** Result-state buttons, left to right (addendum 3.7); they replace the default ones */
+  actions?: BarAction[];
+  /** The correction slip, under the title (addendum 3.9) */
+  explain?: ReactNode;
+  /** The live region's text in a result state; without it the result itself is announced */
+  liveText?: string;
+  /** A note set on the actions row at 760 px and under (the W1 note, R-58 N-2) */
+  actionsNote?: string;
+  /** More in the idle bar's left area, after Skip (the match note and its Show answer) */
+  aside?: ReactNode;
 }
 
-/** Bottom bar: Check, then a green or red result panel with Continue. Enter triggers the main button. */
+/**
+ * Bottom bar: Check, then a green or red result panel with its actions. Enter triggers the main
+ * button; Enter on any other focused button is that button's own (the browser clicks it).
+ */
 export function CheckBar(p: CheckBarProps) {
+  const custom = p.state !== 'idle' ? p.actions : undefined;
   const primary =
     p.state === 'idle'
       ? p.canCheck
         ? p.onCheck
         : undefined
-      : p.state === 'correct'
-        ? p.onContinue
-        : p.wrongPrimary === 'retry' && p.onRetry
-          ? p.onRetry
-          : p.onContinue;
+      : custom
+        ? custom.find((a) => a.kind === 'primary')?.run
+        : p.state === 'correct'
+          ? p.onContinue
+          : p.wrongPrimary === 'retry' && p.onRetry
+            ? p.onRetry
+            : p.onContinue;
+  const primaryRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Enter' || e.repeat) return;
       const a = document.activeElement as HTMLElement | null;
-      if (a?.closest('.tile, input, select, textarea, .icon-btn, .tool')) return;
+      if (a?.closest('button, .tile, input, select, textarea, .icon-btn, .tool, .choose-opt')) return;
       if (primary) {
         e.preventDefault();
         primary();
@@ -198,17 +222,27 @@ export function CheckBar(p: CheckBarProps) {
     return () => window.removeEventListener('keydown', onKey);
   }, [primary]);
 
+  // A result moves focus to its primary button, so the keyboard and a screen reader land on what comes next.
+  const label = custom?.map((a) => a.label).join('|');
+  useEffect(() => {
+    if (p.state !== 'idle' && custom) primaryRef.current?.focus({ preventScroll: true });
+    // Once per result: the state and the set of actions.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [p.state, label]);
+
+  const live = p.liveText !== undefined;
   return (
-    <footer className="checkbar" data-state={p.state}>
+    <footer className={`checkbar ${p.explain ? 'is-explain' : ''}`} data-state={p.state}>
       <div className="checkbar-inner">
         {p.state === 'idle' ? (
           <>
-            <div className="checkbar-text">
+            <div className={`checkbar-text ${p.aside ? 'has-aside' : ''}`}>
               {p.onSkip && (
                 <button type="button" className="btn btn-quiet" onClick={p.onSkip}>
                   Skip
                 </button>
               )}
+              {p.aside}
             </div>
             <button type="button" className="btn btn-primary" disabled={!p.canCheck} onClick={p.onCheck}>
               {p.checkLabel ?? 'Check'}
@@ -216,15 +250,29 @@ export function CheckBar(p: CheckBarProps) {
           </>
         ) : (
           <>
-            <div className="checkbar-result" role="status" aria-live="polite">
+            <div className="checkbar-result" {...(live ? {} : { role: 'status', 'aria-live': 'polite' as const })}>
               {p.badge ?? <span className="result-icon">{p.state === 'correct' ? Icon.check() : Icon.cross()}</span>}
               <div className="checkbar-text">
                 <strong className="result-title">{p.title ?? (p.state === 'correct' ? 'Correct' : 'Not quite')}</strong>
                 {p.detail && <div className="result-detail">{p.detail}</div>}
+                {p.explain}
               </div>
             </div>
             <div className="checkbar-actions">
-              {p.state === 'wrong' && p.onRetry && p.wrongPrimary === 'retry' ? (
+              {p.actionsNote && <p className="actions-note">{p.actionsNote}</p>}
+              {custom ? (
+                custom.map((a) => (
+                  <button
+                    key={a.label}
+                    ref={a.kind === 'primary' ? primaryRef : undefined}
+                    type="button"
+                    className={`btn btn-${a.kind}`}
+                    onClick={a.run}
+                  >
+                    {a.label}
+                  </button>
+                ))
+              ) : p.state === 'wrong' && p.onRetry && p.wrongPrimary === 'retry' ? (
                 <>
                   <button type="button" className="btn btn-quiet" onClick={p.onContinue}>
                     {p.skipLabel ?? 'Skip'}
@@ -246,6 +294,11 @@ export function CheckBar(p: CheckBarProps) {
                 </>
               )}
             </div>
+            {live && (
+              <p className="sr-only" role="status" aria-live="polite">
+                {p.liveText}
+              </p>
+            )}
           </>
         )}
       </div>

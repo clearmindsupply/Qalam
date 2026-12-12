@@ -1,21 +1,47 @@
 import { useEffect, useRef, useState } from 'react';
+import { getSettings } from '../core/settings';
+import { loadStats, type GrantResult } from '../course/stats';
+import { dayKey } from '../course/today';
+import { CompleteScreen, formatTime, type StatTile } from './CompleteScreen';
 import type { Exercise, ExerciseSet } from './types';
+import { ChooseExercise } from './ChooseExercise';
+import { IntroCard, type IntroNext } from './IntroCard';
 import { LetterBuilder } from './LetterBuilder';
 import { MatchPairs } from './MatchPairs';
+import { advance, gradedCount, isGraded, startRun } from './run';
+import { nextCombo, type Reward } from './tries';
 import { WordBank } from './WordBank';
 import { WritingExercise } from './WritingExercise';
-import { Icon, Mixed } from './ui';
+import { StatsBar, type DrawerEvent } from '../screens/StatsBar';
+import { Icon } from './ui';
 
-function render(ex: Exercise, onDone: (ok: boolean) => void) {
+/** Where an intro card sits among the set's intro cards, and what comes next. */
+interface IntroPlace {
+  index: number;
+  count: number;
+  next: IntroNext;
+}
+
+/** What follows an intro card: another card, writing the word, or a check. */
+const nextOf = (ex: Exercise | undefined): IntroNext => (ex?.kind === 'intro' ? 'card' : ex?.kind === 'write' ? 'write' : 'check');
+
+function render(ex: Exercise, onDone: (ok: boolean) => void, onAnswer: (ok: boolean) => Reward | null, intro: IntroPlace) {
   switch (ex.kind) {
+    case 'intro':
+      return <IntroCard ex={ex} index={intro.index} count={intro.count} next={intro.next} onDone={onDone} />;
+    case 'choose':
+      return <ChooseExercise ex={ex} onDone={onDone} onAnswer={onAnswer} />;
     case 'write':
-      return <WritingExercise ex={ex} onDone={onDone} />;
+      return <WritingExercise ex={ex} onDone={onDone} onAnswer={onAnswer} />;
     case 'wordbank':
-      return <WordBank ex={ex} onDone={onDone} />;
+      return <WordBank ex={ex} onDone={onDone} onAnswer={onAnswer} />;
     case 'match':
-      return <MatchPairs ex={ex} onDone={onDone} />;
+      return <MatchPairs ex={ex} onDone={onDone} onAnswer={onAnswer} />;
     case 'build':
-      return <LetterBuilder ex={ex} onDone={onDone} />;
+      return <LetterBuilder ex={ex} onDone={onDone} onAnswer={onAnswer} />;
+    case 'compose':
+      // Write about it has its own screen (screens/Compose.tsx); no set the Runner plays holds one.
+      return null;
   }
 }
 
@@ -26,35 +52,69 @@ function render(ex: Exercise, onDone: (ok: boolean) => void) {
 export interface RunnerProps {
   set: ExerciseSet;
   onExit: () => void;
-  /** Called with each first-try answer (retries are not reported) */
+  /**
+   * Called once per first appearance of a graded item, at its first answer's check (addendum 4.1),
+   * or with false when the item ends without one. Grants the XP; returns it with the grant.
+   */
+  onAnswer?: (ex: Exercise, ok: boolean) => { xp: number; grant: GrantResult } | null;
+  /** Called with each first-try answer when the item is finished (retries and intro cards are not reported): review. */
   onResult?: (ex: Exercise, ok: boolean) => void;
-  /** Called once each time the set is finished */
-  onFinish?: (firstTry: number, total: number) => void;
+  /** Called once each time the set is finished, with graded items only (intro cards are not answers). Returns the XP it earned. */
+  onFinish?: (firstTry: number, total: number) => number | void;
   /** Label for the button that leaves after finishing */
   exitLabel?: string;
   /** Optional button to move on after finishing */
   next?: { label: string; go: () => void };
+  /** Course parts and Today offer Keep writing when they are finished */
+  keep?: () => void;
+  /** A course part: a perfect one gets the teacher's mark (addendum 5.6) */
+  part?: boolean;
 }
 
-export function Runner({ set, onExit, onResult, onFinish, exitLabel = 'Back to start', next }: RunnerProps) {
-  const [queue, setQueue] = useState(() => set.exercises.map((ex, i) => ({ ex, key: `${i}`, retry: false })));
-  const [pos, setPos] = useState(0);
-  const [firstTry, setFirstTry] = useState(0);
-  const [doneCount, setDoneCount] = useState(0);
+/** Today's XP so far. */
+const dayXp = () => loadStats().days[dayKey()]?.xp ?? 0;
+
+export function Runner({ set, onExit, onAnswer, onResult, onFinish, exitLabel = 'Back to start', next, keep, part }: RunnerProps) {
+  const [run, setRun] = useState(() => startRun(set.exercises));
+  /** When this run started, the XP it has earned, today's XP when it started, and when it finished. */
+  const [session, setSession] = useState(() => ({ start: Date.now(), xp: 0, dayStart: dayXp(), end: 0 }));
+  const [hasKeys, setHasKeys] = useState(false);
+  /** Right first answers in a row (addendum 4.1): first appearances only; visual, no XP. */
+  const combo = useRef(0);
+  /** The appearance whose first answer has been taken (its queue key) */
+  const answeredKey = useRef<string | null>(null);
+  const [drawer, setDrawer] = useState<DrawerEvent | null>(null);
+  const { queue, pos, firstTry, done: doneCount } = run;
+  // The bar and the counter move with every card; the score counts answers only.
   const total = set.exercises.length;
+  const graded = gradedCount(set.exercises);
+  const intros: Exercise[] = set.exercises.filter((ex) => ex.kind === 'intro');
+
+  /**
+   * The first answer of an appearance (RT-6): only a first appearance of a graded item is granted,
+   * once; a retry or a re-queued item earns nothing and leaves the run of right answers alone.
+   */
+  const answer = (ok: boolean): Reward | null => {
+    const cur = queue[pos];
+    if (!cur || cur.retry || !isGraded(cur.ex) || answeredKey.current === cur.key) return null;
+    answeredKey.current = cur.key;
+    const got = onAnswer?.(cur.ex, ok) ?? null;
+    combo.current = nextCombo(combo.current, ok);
+    const xp = got?.xp ?? 0;
+    // The complete screen's XP earned is what was granted (F-9).
+    if (xp) setSession((s) => ({ ...s, xp: s.xp + xp }));
+    const g = got?.grant;
+    if (g && g.dayAfter > g.dayBefore) setDrawer({ before: g.dayBefore, after: g.dayAfter, goal: g.goal, at: Date.now() });
+    return { xp, combo: combo.current, goalMet: g?.goalMet };
+  };
 
   const onDone = (ok: boolean) => {
     const cur = queue[pos];
-    if (!cur.retry) onResult?.(cur.ex, ok);
-    if (ok) {
-      setDoneCount((n) => n + 1);
-      if (!cur.retry) setFirstTry((n) => n + 1);
-    } else if (!cur.retry) {
-      setQueue((q) => [...q, { ...cur, key: `${cur.key}r`, retry: true }]);
-    } else {
-      setDoneCount((n) => n + 1);
-    }
-    setPos((p) => p + 1);
+    // An item ended without an answer (Skip) still has its first answer: a miss.
+    if (cur && !cur.retry && isGraded(cur.ex) && answeredKey.current !== cur.key) answer(false);
+    const { state, report } = advance(run, ok);
+    setRun(state);
+    if (report) onResult?.(cur.ex, ok);
   };
 
   const finished = pos >= queue.length;
@@ -68,11 +128,23 @@ export function Runner({ set, onExit, onResult, onFinish, exitLabel = 'Back to s
     }
     if (reported.current) return;
     reported.current = true;
-    onFinish?.(firstTry, total);
-  }, [finished, firstTry, total, onFinish]);
+    const xp = onFinish?.(firstTry, graded);
+    setSession((s) => ({ ...s, xp: s.xp + (xp || 0), end: Date.now() }));
+  }, [finished, firstTry, graded, onFinish]);
+
+  const again = () => {
+    combo.current = 0;
+    setRun(startRun(set.exercises, '-again'));
+    setSession({ start: Date.now(), xp: 0, dayStart: dayXp(), end: 0 });
+  };
 
   return (
-    <div className="runner">
+    <div
+      className={`runner ${hasKeys ? 'has-keys' : ''}`}
+      onKeyDownCapture={() => {
+        if (!hasKeys) setHasKeys(true);
+      }}
+    >
       <header className="runner-top">
         <button type="button" className="icon-btn" onClick={onExit} aria-label="Close lesson">
           {Icon.close()}
@@ -85,51 +157,47 @@ export function Runner({ set, onExit, onResult, onFinish, exitLabel = 'Back to s
           aria-valuenow={doneCount}
           aria-label={set.title}
         >
-          <div className="progress-fill" style={{ transform: `scaleX(${progress})` }} />
+          <div className="progress-fill" style={{ width: `${progress * 100}%` }} />
         </div>
         <span className="runner-count">
           {Math.min(doneCount, total)}/{total}
         </span>
+        <StatsBar mode="compact" drawer={drawer} />
       </header>
 
       {finished ? (
-        <div className="summary">
-          <p className="summary-glyph" lang="ar" aria-hidden="true">
-            أحسنت
-          </p>
-          <h2>
-            <Mixed text={set.title} /> complete
-          </h2>
-          <p className="ex-sub">
-            {firstTry} of {total} right on the first try.
-          </p>
-          <div className="summary-actions">
-            <button type="button" className="btn btn-secondary" onClick={onExit}>
-              {exitLabel}
-            </button>
-            <button
-              type="button"
-              className={next ? 'btn btn-secondary' : 'btn btn-primary'}
-              onClick={() => {
-                setQueue(set.exercises.map((ex, i) => ({ ex, key: `${i}-again`, retry: false })));
-                setPos(0);
-                setFirstTry(0);
-                setDoneCount(0);
-              }}
-            >
-              Practice again
-            </button>
-            {next && (
-              <button type="button" className="btn btn-primary" onClick={next.go}>
-                {next.label}
-              </button>
-            )}
-          </div>
-        </div>
+        <CompleteScreen
+          title={`${set.title} complete`}
+          perfect={graded > 0 && firstTry === graded}
+          mark={part}
+          tiles={[
+            { kind: 'xp', label: 'XP earned', value: session.xp, format: (n) => `+${n}` },
+            ...(graded > 0
+              ? [
+                  {
+                    kind: 'first',
+                    label: firstTry === graded ? 'Perfect' : 'First try',
+                    value: Math.round((100 * firstTry) / graded),
+                    format: (n: number) => `${n}%`,
+                  } satisfies StatTile,
+                ]
+              : []),
+            { kind: 'time', label: 'Time', value: Math.max(0, (session.end || Date.now()) - session.start), format: formatTime },
+          ]}
+          goal={{ before: session.dayStart, after: dayXp(), goal: getSettings().dailyGoal }}
+          back={{ label: exitLabel, run: onExit }}
+          again={{ label: 'Practice again', run: again }}
+          secondary={keep ? { label: 'Keep writing', run: keep } : undefined}
+          primary={next ? { label: next.label, run: next.go } : { label: 'Continue', run: onExit }}
+        />
       ) : (
         <main className="runner-main" key={queue[pos].key}>
           {queue[pos].retry && <p className="retry-note">Another try at one you missed.</p>}
-          {render(queue[pos].ex, onDone)}
+          {render(queue[pos].ex, onDone, answer, {
+            index: intros.indexOf(queue[pos].ex) + 1,
+            count: intros.length,
+            next: nextOf(queue[pos + 1]?.ex),
+          })}
         </main>
       )}
     </div>

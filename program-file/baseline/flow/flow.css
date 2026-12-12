@@ -1,0 +1,301 @@
+/*
+ * Flow writing: the CSS that TO-30 adds to src/styles.css, verbatim (MER-02-flow-design.md section 9).
+ * The mockups in this folder load it after the app's own stylesheet (app.css), so what they show is
+ * the house CSS plus exactly these rules. Values in px are CSS pixels. Geometry inside the pad
+ * (left, top, width, height of each layer) is set inline by the flow line, in pad pixels (section 2).
+ */
+
+/* ---------- the line: the pad is one writing line of a fixed word size ---------- */
+
+.write-body.has-flow {
+  grid-template-rows: auto auto auto auto;
+  align-content: start;
+}
+
+.pad.is-flow {
+  height: var(--flow-h, 250px);
+  min-height: 0;
+}
+
+/*
+ * The sentence answer line is not the word bank's ruled line: drop the 70 px rule it inherits from
+ * .answer-line (styles.css:839), which shows as a stray green line once the line wraps to two rows.
+ */
+.write-body.has-words .answer-line {
+  background-image: none;
+}
+
+/* Everything the flow line draws above the guides and under the learner's ink (InkPad's underlay). */
+.flow-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* A set word: the union box of its ink and its print. Its print and, during the sweep, its ink. */
+.flow-set {
+  position: absolute;
+}
+
+.flow-word,
+.flow-ink-out {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Print on the line is the typed copy: one step lighter than the ink being written. */
+.flow-word {
+  color: var(--ink-2);
+}
+
+/* The teacher's red pen, as in the answer line: a filled-in word is red. */
+.flow-set.is-skipped .flow-word {
+  color: var(--red);
+}
+
+/* ---------- the one motion: the line types the word, right to left ---------- */
+
+.flow-caret {
+  position: absolute;
+  top: 6%;
+  bottom: 6%;
+  right: 0;
+  width: 2px;
+  margin-right: -1px;
+  border-radius: 1px;
+  background: var(--saffron);
+  opacity: 0;
+}
+
+.flow-set.is-sweeping .flow-word {
+  animation: flow-type 380ms cubic-bezier(0.45, 0.05, 0.35, 1) both;
+}
+
+.flow-set.is-sweeping .flow-ink-out {
+  animation: flow-unink 380ms cubic-bezier(0.45, 0.05, 0.35, 1) both;
+}
+
+.flow-set.is-sweeping .flow-caret {
+  animation: flow-caret 380ms cubic-bezier(0.45, 0.05, 0.35, 1) both;
+}
+
+@keyframes flow-type {
+  from {
+    clip-path: inset(-30% 0 -30% 100%);
+  }
+  to {
+    clip-path: inset(-30% 0 -30% 0);
+  }
+}
+
+@keyframes flow-unink {
+  from {
+    clip-path: inset(-30% 0 -30% 0);
+  }
+  to {
+    clip-path: inset(-30% 100% -30% 0);
+  }
+}
+
+@keyframes flow-caret {
+  0% {
+    right: 0;
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    right: 100%;
+    opacity: 0;
+  }
+}
+
+/* The answer line takes the word once the line has typed it. A filled-in word has no sweep, so no wait. */
+.has-flow .aword.is-new {
+  animation: set-word 260ms ease-out 380ms both;
+}
+
+.has-flow .aword.is-skipped.is-new {
+  animation-delay: 0ms;
+}
+
+/* Line full: the typed words lift toward the answer line and the line is clear again. */
+.flow-set.is-leaving {
+  animation: flow-feed 240ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+@keyframes flow-feed {
+  to {
+    transform: translateY(var(--lift, -28px));
+    opacity: 0;
+  }
+}
+
+/* ---------- the cue under the word: waiting, then the verdict ---------- */
+
+.flow-cue {
+  position: absolute;
+  height: 3px;
+  margin-top: -1.5px;
+  border-radius: 2px;
+  background: var(--saffron);
+  transform-origin: 100% 50%;
+}
+
+/* Fills right to left over the rest of the pause; shown only from the delay on (section 4). */
+.flow-cue.is-waiting {
+  animation: flow-wait var(--fill, 600ms) linear both;
+}
+
+@keyframes flow-wait {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* A right word: the cue goes with the ink. */
+.flow-cue.is-gone {
+  opacity: 0;
+  transition: opacity 160ms ease-out;
+}
+
+/* A miss: the cue becomes the teacher's red line under the word, and stays through W1, W2 and S. */
+.flow-cue.is-miss {
+  background: var(--red);
+}
+
+/* A word right on its retry keeps a thinner red line, as .aword.is-fixed does in the answer line. */
+.flow-cue.is-fixed {
+  height: 2px;
+  margin-top: -1px;
+  background: var(--red);
+}
+
+/* Where the next word starts: a saffron nuqta on the baseline, only while the line has no unchecked ink. */
+.flow-here {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  background: var(--saffron);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+  transform: rotate(45deg);
+}
+
+/* ---------- Hint (Listen and answer) ---------- */
+
+.hint-line {
+  display: table;
+  margin: 8px 0 0;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--saffron-bg);
+  color: var(--ink);
+  font-size: 15px;
+  animation: fade-up 200ms ease-out both;
+}
+
+.hint-label {
+  margin-right: 6px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.hint-btn[aria-expanded='true'] {
+  color: var(--ink);
+}
+
+/* ---------- the idle bar in flow: the retry banner, the full-answer note, Done ---------- */
+
+.flow-note {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--ink-2);
+}
+
+/* The retry banner on the idle bar keeps its pill; .retry-note's auto margin would centre it. */
+.checkbar .retry-note {
+  margin: 0;
+}
+
+.checkbar-actions.is-idle {
+  align-items: center;
+}
+
+/* ---------- 760 px and under ---------- */
+
+@media (max-width: 760px) {
+  .pad.is-flow {
+    height: var(--flow-h, 136px);
+  }
+  /* The answer line keeps one size in every state, so nothing above the pad changes height. */
+  .has-flow .answer,
+  .has-flow.is-result .answer {
+    padding: 4px 12px 6px;
+  }
+  .has-flow .answer-line,
+  .has-flow.is-result .answer-line {
+    min-height: 48px;
+  }
+  .has-flow .aword-btn,
+  .has-flow.is-result .aword-btn {
+    font-size: 30px;
+  }
+  .has-flow .aword-blank,
+  .has-flow.is-result .aword-blank {
+    width: 56px;
+    height: 40px;
+  }
+  /* The head keeps its idle layout while a result shows (it is not repacked as for one-word pads). */
+  .write-body.has-flow.is-result .write-head {
+    flex-wrap: wrap;
+    align-items: flex-end;
+  }
+  .write-body.has-flow.is-result .write-head .ex-sub {
+    display: block;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+  }
+  .flow-set.is-leaving {
+    --lift: -18px;
+  }
+  .checkbar-inner:has(.flow-note) .checkbar-text,
+  .checkbar-inner:has(.retry-note) .checkbar-text {
+    flex: 1 1 100%;
+  }
+  .checkbar-actions.is-idle {
+    flex: 1;
+    justify-content: flex-end;
+  }
+  .checkbar-actions.is-idle .btn-primary {
+    flex: 1;
+  }
+}
+
+/* ---------- reduced motion (OS setting, and Settings, Motion, Reduced) ---------- */
+
+/* TO-30 makes no ink snapshot, caret or sweep class under reduced motion; these rules are the backstop. */
+@media (prefers-reduced-motion: reduce) {
+  .flow-cue.is-waiting {
+    transform: none;
+  }
+  .flow-set.is-leaving,
+  .flow-ink-out,
+  .flow-caret {
+    display: none;
+  }
+}
+
+.reduce-motion .flow-cue.is-waiting {
+  transform: none;
+}
+
+.reduce-motion .flow-set.is-leaving,
+.reduce-motion .flow-ink-out,
+.reduce-motion .flow-caret {
+  display: none;
+}

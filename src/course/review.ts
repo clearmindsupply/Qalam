@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { cleanReview, readStored } from '../core/stored';
+import { isGraded } from '../exercises/run';
 import type { Exercise, ExerciseSet } from '../exercises/types';
 import { MODULES } from '.';
 import { DRILLS, drillPool } from './drills';
@@ -39,20 +41,63 @@ export function itemKey(ex: Exercise): string {
       return `match|${ex.pairs.map((p) => `${p.a}=${p.b}`).join(',')}`;
     case 'build':
       return `build|${ex.word}`;
+    case 'choose':
+      // By vocabulary key, not by the answer's text: two words can share one English meaning.
+      return `choose|${ex.variant}|${ex.key}`;
+    case 'intro':
+      // Never recorded (intro cards are not answers); named only so every kind has a key.
+      return `intro|${ex.word}`;
+    case 'compose':
+      // Never recorded either: Write about it is marked by the learner, not graded.
+      return `compose|${ex.prompt}`;
   }
 }
 
+/**
+ * The stored queue, checked entry by entry (RT-02): an unsound entry is dropped, never thrown on.
+ * Then checks an earlier build asked move to the word's current check (R-44 F6).
+ */
 export function loadReview(): ReviewState {
-  try {
-    const raw = localStorage.getItem(REVIEW_KEY);
-    const v = raw ? (JSON.parse(raw) as unknown) : {};
-    return v && typeof v === 'object' && !Array.isArray(v) ? (v as ReviewState) : {};
-  } catch {
-    return {};
-  }
+  return mapStaleChecks(cleanReview(readStored(REVIEW_KEY), STEPS.length + 1));
 }
 
-function saveReview(state: ReviewState) {
+/**
+ * R-44 F6: a New words check is named `choose|<kind>|<word>`, and each word now has one check, so
+ * a check an earlier build asked (`choose|meaning|بيت` where the word is now checked as
+ * `choose|heard|بيت`) moves to the word's current check with its schedule. If the current check
+ * already has an entry, that one stays; of several old ones, the one due soonest moves. A key
+ * whose word has no check now is kept as stored (review skips it).
+ */
+export function mapStaleChecks(state: ReviewState): ReviewState {
+  let out: ReviewState | null = null;
+  const idx = exerciseIndex();
+  for (const [key, entry] of Object.entries(state)) {
+    const m = /^choose\|[^|]*\|(.*)$/.exec(key);
+    if (!m || idx.has(key)) continue;
+    const now = currentCheck(m[1]);
+    if (!now) continue;
+    out ??= { ...state };
+    delete out[key];
+    const there = out[now];
+    if (!there || (!(now in state) && entry.due < there.due)) out[now] = entry;
+  }
+  return out ?? state;
+}
+
+let checks: Map<string, string> | null = null;
+/** The key of a word's New words check in this build, by its vocabulary key (the first in course order). */
+function currentCheck(word: string): string | undefined {
+  if (!checks) {
+    checks = new Map();
+    for (const k of exerciseIndex().keys()) {
+      const m = /^choose\|[^|]*\|(.*)$/.exec(k);
+      if (m && !checks.has(m[1])) checks.set(m[1], k);
+    }
+  }
+  return checks.get(word);
+}
+
+export function saveReview(state: ReviewState) {
   try {
     localStorage.setItem(REVIEW_KEY, JSON.stringify(state));
   } catch {
@@ -74,8 +119,9 @@ export function nextEntry(prev: ReviewEntry | undefined, ok: boolean, now: numbe
   return { step: prev.step + 1, due: now + STEPS[prev.step - 1] * DAY, misses: prev.misses };
 }
 
-/** Record a first-try answer. */
+/** Record a first-try answer. Intro cards and Write about it are never recorded. */
 export function recordResult(ex: Exercise, ok: boolean, now = Date.now()) {
+  if (!isGraded(ex)) return;
   const state = loadReview();
   const key = itemKey(ex);
   const next = nextEntry(state[key], ok, now);
@@ -100,10 +146,19 @@ let index: Map<string, Exercise> | null = null;
 function exerciseIndex(): Map<string, Exercise> {
   if (index) return index;
   index = new Map();
-  for (const m of MODULES) for (const l of m.lessons) for (const ex of Object.values(l.parts).flat()) index.set(itemKey(ex), ex);
-  for (const d of DRILLS) for (const ex of drillPool(d.id, 'all')) if (!index.has(itemKey(ex))) index.set(itemKey(ex), ex);
+  const add = (ex: Exercise) => {
+    if (isGraded(ex) && !index!.has(itemKey(ex))) index!.set(itemKey(ex), ex);
+  };
+  for (const m of MODULES) for (const l of m.lessons) for (const ex of Object.values(l.parts).flat()) add(ex);
+  for (const d of DRILLS) for (const ex of drillPool(d.id, 'all')) add(ex);
   return index;
 }
+
+/** The exercise a review key names, if the course or the drills can still produce it (Keep writing's due pool, TO-20 F6). */
+export const exerciseFor = (key: string): Exercise | undefined => exerciseIndex().get(key);
+
+/** Whether a review key names an item the course or the drills can still produce. */
+export const isKnownItem = (key: string) => exerciseIndex().has(key);
 
 /** Keys due now that still exist in the course, soonest first. */
 export function dueKeys(state: ReviewState, now = Date.now()): string[] {

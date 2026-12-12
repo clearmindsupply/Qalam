@@ -1,5 +1,5 @@
 import type { BuildExercise, MatchExercise, WordBankExercise, WriteExercise } from '../exercises/types';
-import { entry, written } from './vocab';
+import { entry, VOCAB, written } from './vocab';
 
 /**
  * Small helpers that turn vocabulary keys into exercises, so lesson files read like a
@@ -13,27 +13,60 @@ import { entry, written } from './vocab';
 export interface Sentence {
   keys: string[];
   en: string;
+  /** Spoken with the joining vowel before the article (see joinArticle) */
+  join?: boolean;
 }
 
 export const S = (en: string, ...keys: string[]): Sentence => ({ en, keys });
 
+/**
+ * The sentence with the joining vowel where a word ending in sukun meets the article, as full
+ * vowelling has it: مِنْ ال becomes مِنَ ال, عَنْ ال becomes عَنِ ال, and a verb's -تْ ال becomes
+ * -تِ ال. Only the vowel at the junction changes, word for word, so each word can still be spoken
+ * on its own. Used where a content order has approved it (R-45 O-1).
+ */
+export const joinArticle = (s: Sentence): Sentence => ({ ...s, join: true });
+
+const SUKUN = '\u0652';
+const MARKS = /[\u064B-\u0652\u0670]/g;
+
+function joined(vocs: string[]): string[] {
+  return vocs.map((w, i) => {
+    const next = vocs[i + 1]?.replace(MARKS, '');
+    if (!next?.startsWith('ال') || !w.endsWith(SUKUN)) return w;
+    const stem = w.slice(0, -1);
+    return stem + (stem.replace(MARKS, '') === 'من' ? '\u064E' : '\u0650');
+  });
+}
+
 export const textOf = (s: Sentence) => s.keys.map(written).join(' ');
-export const vocOf = (s: Sentence) => s.keys.map((k) => entry(k).voc).join(' ');
+export const vocOf = (s: Sentence) => {
+  const vocs = s.keys.map((k) => entry(k).voc);
+  return (s.join ? joined(vocs) : vocs).join(' ');
+};
 const trOf = (s: Sentence) => s.keys.map((k) => entry(k).tr).join(' ');
 
 type Heard = Sentence | { voc: string; en: string };
 const heardOf = (h: Heard) => ('keys' in h ? { voc: vocOf(h), en: h.en } : h);
 
 export function trace(s: Sentence): WriteExercise {
-  return { kind: 'write', mode: 'trace', text: textOf(s), prompt: `Trace “${s.en}” (${trOf(s)}).`, say: vocOf(s), en: s.en };
+  return { kind: 'write', mode: 'trace', text: textOf(s), prompt: `Trace “${s.en}” (${trOf(s)}).`, say: vocOf(s), en: s.en, keys: s.keys };
 }
 
 export function copy(s: Sentence): WriteExercise {
-  return { kind: 'write', mode: 'copy', text: textOf(s), prompt: `Copy “${s.en}” (${trOf(s)}).`, say: vocOf(s), en: s.en };
+  return { kind: 'write', mode: 'copy', text: textOf(s), prompt: `Copy “${s.en}” (${trOf(s)}).`, say: vocOf(s), en: s.en, keys: s.keys };
 }
 
 export function recall(s: Sentence, prompt?: string): WriteExercise {
-  return { kind: 'write', mode: 'recall', text: textOf(s), prompt: prompt ?? `Write in Arabic: “${s.en}”`, say: vocOf(s), en: s.en };
+  return {
+    kind: 'write',
+    mode: 'recall',
+    text: textOf(s),
+    prompt: prompt ?? `Write in Arabic: “${s.en}”`,
+    say: vocOf(s),
+    en: s.en,
+    keys: s.keys,
+  };
 }
 
 /** Hear a sentence, write it down. */
@@ -49,6 +82,7 @@ export function dictate(s: Sentence): WriteExercise {
     say: voc,
     en: s.en,
     reveal: { ar: voc, en: s.en },
+    keys: s.keys,
   };
 }
 
@@ -61,12 +95,13 @@ export function respond(heard: Heard, prompt: string, answers: Sentence[]): Writ
     mode: 'recall',
     title: 'Listen and answer',
     text: textOf(model),
-    answers: others.map((a) => ({ text: textOf(a), say: vocOf(a) })),
+    answers: others.map((a) => ({ text: textOf(a), say: vocOf(a), keys: a.keys })),
     prompt,
     audio: h.voc,
     say: vocOf(model),
     en: model.en,
     reveal: { ar: h.voc, en: h.en },
+    keys: model.keys,
   };
 }
 
@@ -79,23 +114,26 @@ export function match(items: (string | [string, string])[], prompt = 'Match the 
     bLang: 'en',
     pairs: items.map((it) => {
       const [key, en] = typeof it === 'string' ? [it, entry(it).en] : it;
-      return { a: written(key), b: en };
+      // Speak a vocabulary word from its own entry: a marked key ("كتب|pass") is not in VOCALIZED.
+      const say = VOCAB[key]?.voc;
+      return say ? { a: written(key), b: en, say } : { a: written(key), b: en };
     }),
   };
 }
 
-const tile = (key: string) => ({ text: written(key), say: entry(key).voc });
+const tile = (key: string) => ({ text: written(key), say: entry(key).voc, key });
 
-/** English prompt, build the Arabic from word tiles. */
-export function toArabic(english: string, answer: string[], distractors: string[]): WordBankExercise {
+/** English prompt, build the Arabic from word tiles. The answer is a list of keys, or a sentence. */
+export function toArabic(english: string, answer: string[] | Sentence, distractors: string[]): WordBankExercise {
+  const sentence = Array.isArray(answer) ? { en: english, keys: answer } : answer;
   return {
     kind: 'wordbank',
     prompt: english,
     promptLang: 'en',
     answerLang: 'ar',
-    tiles: [...answer, ...distractors].map(tile),
-    answers: [answer.map(written)],
-    answerSay: answer.map((k) => entry(k).voc).join(' '),
+    tiles: [...sentence.keys, ...distractors].map(tile),
+    answers: [sentence.keys.map(written)],
+    answerSay: vocOf(sentence),
   };
 }
 
@@ -113,5 +151,5 @@ export function toEnglish(arabicVoc: string, answer: string[], distractors: stri
 }
 
 export function buildWord(key: string, extra: string[]): BuildExercise {
-  return { kind: 'build', word: written(key), gloss: entry(key).en, extra };
+  return { kind: 'build', word: written(key), say: entry(key).voc, gloss: entry(key).en, extra, key, tr: entry(key).tr };
 }

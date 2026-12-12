@@ -1,0 +1,65 @@
+
+## disk.cjs app-new quit restore tab (profile /tmp/ivva/prof/d11)
+app file:///tmp/ivva/app-new/index.html | mode tab | close quit | startup restore | tag IVVATABQUITRESTORE
+  after Test connection, a free write Check and 5 route changes: field holds key true; Web Storage holds key false
+[scan open, 45 s after typing] files 180, hits: (none)
+  after reload: nav reload; field empty true; Web Storage holds key false
+[scan after reload] files 180, hits: (none)
+[scan key typed again, 8 s] files 180, hits: (none)
+  chrome ended (quit): exit 0 signal null
+[scan after quit close] files 176, hits: (none)
+  start 2 pages: ["file:///tmp/ivva/app-new/index.html#/settings"]
+  restored Qalam: nav back_forward; field ""; Web Storage holds key false
+[scan start 2, running] files 207, hits: (none)
+  chrome ended (normal): exit 0 signal null
+[scan start 2, after normal close] files 201, hits: (none)
+  start 3 pages: ["chrome://new-tab-page/"]
+[scan start 3, running] files 207, hits: (none)
+  chrome ended (normal): exit 0 signal null
+[scan start 3, after normal close] files 201, hits: (none)
+  Login Data rows: 0
+  requests: 3, to the API: 3, key only in header 'authorization': true; other requests carrying the key: 0
+exit 0
+
+## disk.cjs app-new quit default tab (profile /tmp/ivva/prof/d12)
+app file:///tmp/ivva/app-new/index.html | mode tab | close quit | startup default | tag IVVATABQUITDEFAULT
+  after Test connection, a free write Check and 5 route changes: field holds key true; Web Storage holds key false
+[scan open, 45 s after typing] files 180, hits: (none)
+  after reload: nav reload; field empty true; Web Storage holds key false
+[scan after reload] files 180, hits: (none)
+[scan key typed again, 8 s] files 180, hits: (none)
+  chrome ended (quit): exit 0 signal null
+[scan after quit close] files 176, hits: (none)
+  start 2 pages: ["file:///tmp/ivva/app-new/index.html#/settings"]
+  restored Qalam: nav back_forward; field ""; Web Storage holds key false
+[scan start 2, running] files 207, hits: (none)
+  chrome ended (normal): exit 0 signal null
+[scan start 2, after normal close] files 201, hits: (none)
+  start 3 pages: ["chrome://new-tab-page/"]
+[scan start 3, running] files 207, hits: (none)
+  chrome ended (normal): exit 0 signal null
+[scan start 3, after normal close] files 201, hits: (none)
+  Login Data rows: 0
+  requests: 3, to the API: 3, key only in header 'authorization': true; other requests carrying the key: 0
+exit 0
+
+## disk.cjs app-new quit restore app (profile /tmp/ivva/prof/d13)
+app file:///tmp/ivva/app-new/index.html | mode app | close quit | startup restore | tag IVVAAPPQUITRESTORE
+  after Test connection, a free write Check and 5 route changes: field holds key true; Web Storage holds key false
+[scan open, 45 s after typing] files 179, hits: (none)
+  after reload: nav reload; field empty true; Web Storage holds key false
+[scan after reload] files 179, hits: (none)
+[scan key typed again, 8 s] files 179, hits: (none)
+  chrome ended (quit): exit 0 signal null
+[scan after quit close] files 175, hits: (none)
+  start 2 pages: ["chrome://new-tab-page/"]
+[scan start 2, running] files 207, hits: (none)
+  chrome ended (normal): exit 0 signal null
+[scan start 2, after normal close] files 201, hits: (none)
+  start 3 pages: ["chrome://new-tab-page/"]
+[scan start 3, running] files 209, hits: (none)
+  chrome ended (normal): exit 0 signal null
+[scan start 3, after normal close] files 203, hits: (none)
+  Login Data rows: 0
+  requests: 3, to the API: 3, key only in header 'authorization': true; other requests carrying the key: 0
+exit 0

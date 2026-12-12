@@ -1,4 +1,4 @@
-import { buildWord, copy, dictate, match, recall, respond, S, toArabic, toEnglish, trace } from './build';
+import { buildWord, copy, dictate, joinArticle, match, recall, respond, S, toArabic, toEnglish, trace } from './build';
 import type { CourseLesson, CourseModule } from './types';
 
 /**
@@ -44,8 +44,8 @@ const yesLittle = S('Yes, a little.', 'نعم', 'قليلا');
 const whereFromM = S('Where are you from? (to a man)', 'من', 'أين', 'أنت');
 const fromAmerica = S("I'm from America.", 'أنا', 'من', 'أمريكا');
 const fromEgypt = S("I'm from Egypt.", 'أنا', 'من', 'مصر');
-const fromCairo = S("I'm from Cairo.", 'أنا', 'من', 'القاهرة');
-const fromAlex = S("I'm from Alexandria.", 'أنا', 'من', 'الإسكندرية');
+const fromCairo = joinArticle(S("I'm from Cairo.", 'أنا', 'من', 'القاهرة'));
+const fromAlex = joinArticle(S("I'm from Alexandria.", 'أنا', 'من', 'الإسكندرية'));
 const nameAdam = S('Hi, my name is Adam.', 'مرحبا', 'اسمي', 'آدم');
 
 const whatThis = S('What is this?', 'ما', 'هذا');
@@ -263,10 +263,10 @@ const whereFrom: CourseLesson = {
       respond(whereFromM, 'Answer: from America.', [fromAmerica, S('From America.', 'من أمريكا')]),
       respond({ voc: 'مِنْ أَيْنَ أَنْتِ يا لَيْلى؟', en: 'Where are you from, Layla?' }, 'Answer as Layla. She is from Alexandria.', [
         fromAlex,
-        S('From Alexandria.', 'من', 'الإسكندرية'),
+        joinArticle(S('From Alexandria.', 'من', 'الإسكندرية')),
       ]),
       respond({ voc: 'هَلْ أَنْتِ مِنَ القاهِرَة؟', en: 'Are you from Cairo?' }, 'Answer as Layla: no, from Alexandria.', [
-        S('No, from Alexandria.', 'لا', 'من', 'الإسكندرية'),
+        joinArticle(S('No, from Alexandria.', 'لا', 'من', 'الإسكندرية')),
       ]),
     ],
     together: [

@@ -1,5 +1,21 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { API_URL, API_VERSION, callClaude, ClaudeError, estimateCost, textOf, updateClaude } from './claude';
+import {
+  API_URL,
+  API_VERSION,
+  callClaude,
+  CFG_KEY,
+  ClaudeError,
+  estimateCost,
+  getClaude,
+  loadClaudeConfig,
+  looksLikeKey,
+  OLD_KEY,
+  readClaudeOptions,
+  testConnection,
+  textOf,
+  updateClaude,
+  type ClaudeConfig,
+} from './claude';
 
 const ok = (body: unknown, status = 200) =>
   Promise.resolve(new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } }));
@@ -9,7 +25,7 @@ describe('callClaude', () => {
   beforeEach(() => {
     fetchMock = vi.fn(() => ok({ content: [{ type: 'text', text: 'hi' }], stop_reason: 'end_turn' }));
     vi.stubGlobal('fetch', fetchMock);
-    updateClaude({ apiKey: 'sk-ant-test', workspaceId: '', model: 'claude-sonnet-5-5', effort: 'medium', remember: true });
+    updateClaude({ apiKey: 'sk-ant-test', workspaceId: '', model: 'claude-sonnet-5-5', effort: 'medium' });
   });
   afterEach(() => vi.unstubAllGlobals());
 
@@ -90,5 +106,183 @@ describe('estimateCost', () => {
     expect(estimateCost('claude-sonnet-5-5', 1_000_000, 0)).toBe(2);
     expect(estimateCost('claude-opus-5-5', 0, 1_000_000)).toBe(20);
     expect(estimateCost('claude-haiku-5-5', 1000, 1000)).toBeNull();
+  });
+});
+
+describe('where the key is kept (ruling R-54, red team RT-01)', () => {
+  const KEY = 'sk-ant-api03-unit-test-key-0123456789';
+  /** Every value in both Web Storage areas, joined, to search for the key. */
+  const everythingStored = () =>
+    [localStorage, sessionStorage].flatMap((s) => Object.keys(s).map((k) => `${k}=${s.getItem(k)}`)).join('\n');
+  /** Every Web Storage call, recorded as store, method, and arguments. */
+  let calls: string[];
+  const watchStorage = () => {
+    calls = [];
+    for (const m of ['getItem', 'setItem', 'removeItem', 'key', 'clear'] as const) {
+      const real = Storage.prototype[m] as (...a: unknown[]) => unknown;
+      vi.spyOn(Storage.prototype, m).mockImplementation(function (this: Storage, ...a: unknown[]) {
+        calls.push(`${this === localStorage ? 'local' : 'session'}.${m}(${a.map((x) => JSON.stringify(x)).join(', ')})`);
+        return real.apply(this, a);
+      } as never);
+    }
+  };
+
+  beforeEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+    updateClaude({ apiKey: '', workspaceId: '', model: 'claude-sonnet-5-5', effort: 'medium' });
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it('typing the key and using it touches no Web Storage at all', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => ok({ content: [{ type: 'text', text: 'جاهز' }], stop_reason: 'end_turn' })),
+    );
+    watchStorage();
+    // As Settings does, one keystroke at a time.
+    for (let i = 1; i <= KEY.length; i++) updateClaude({ apiKey: KEY.slice(0, i) });
+    expect(getClaude().apiKey).toBe(KEY);
+    expect(await testConnection()).toBe('جاهز');
+    expect(calls).toEqual([]);
+    expect(everythingStored()).not.toContain(KEY);
+  });
+
+  it('no call reads the key from Web Storage or writes it there, whatever is changed', () => {
+    watchStorage();
+    updateClaude({ apiKey: KEY });
+    updateClaude({ workspaceId: 'wrkspc_1' });
+    updateClaude({ model: 'claude-opus-5-5' });
+    updateClaude({ effort: 'high' });
+    // Extra fields, as an older caller might pass, are not kept.
+    updateClaude({ remember: true } as Partial<ClaudeConfig>);
+    expect(getClaude()).toEqual({ apiKey: KEY, workspaceId: 'wrkspc_1', model: 'claude-opus-5-5', effort: 'high' });
+    loadClaudeConfig();
+    // Options are saved; the only use of the old key name is to delete it.
+    expect(calls.filter((c) => c.includes('setItem')).length).toBe(3);
+    for (const c of calls) {
+      expect(c).not.toContain(KEY);
+      expect(c).not.toContain('remember');
+      if (c.includes(JSON.stringify(OLD_KEY))) expect(c).toMatch(/^(local|session)\.removeItem\(/);
+    }
+    expect(calls).not.toContainEqual(expect.stringMatching(/^session\.(getItem|setItem)/));
+    expect(everythingStored()).not.toContain(KEY);
+    expect(JSON.parse(localStorage.getItem(CFG_KEY)!)).toEqual({ workspaceId: 'wrkspc_1', model: 'claude-opus-5-5', effort: 'high' });
+  });
+
+  it('the key is gone when the page loads again, as after a reload', async () => {
+    updateClaude({ apiKey: KEY, model: 'claude-opus-5-5' });
+    expect(getClaude().apiKey).toBe(KEY);
+    vi.resetModules();
+    const fresh = await import('./claude');
+    expect(fresh.getClaude()).toEqual({ apiKey: '', workspaceId: '', model: 'claude-opus-5-5', effort: 'medium' });
+  });
+
+  it('a page that plants a key or turns "remember" back on gets nothing, and the key is not read', () => {
+    // What the red team's probe page did (RT-01, step 2), plus planted copies under the old name.
+    localStorage.setItem(
+      CFG_KEY,
+      JSON.stringify({ apiKey: '', workspaceId: '', model: 'claude-sonnet-5-5', effort: 'medium', remember: true }),
+    );
+    localStorage.setItem(OLD_KEY, 'sk-ant-api03-planted');
+    sessionStorage.setItem(OLD_KEY, 'sk-ant-api03-planted');
+    expect(loadClaudeConfig().apiKey).toBe('');
+    updateClaude({ apiKey: KEY });
+    expect(everythingStored()).not.toContain(KEY);
+    expect(everythingStored()).not.toContain('planted');
+    expect(everythingStored()).not.toContain('remember');
+  });
+
+  /** Old shapes, each as one version left Edge's storage: [local, session]. */
+  const SHAPES: [string, Record<string, string>, Record<string, string>][] = [
+    [
+      '0.1.0 and test builds 1 and 2, "remember" on (the default): the key in localStorage',
+      { [CFG_KEY]: JSON.stringify({ apiKey: KEY, workspaceId: 'wrkspc_9', model: 'claude-opus-5-5', effort: 'high', remember: true }) },
+      {},
+    ],
+    [
+      '0.1.0 and test builds 1 and 2, "remember" off: the key in sessionStorage',
+      { [CFG_KEY]: JSON.stringify({ apiKey: '', workspaceId: 'wrkspc_9', model: 'claude-opus-5-5', effort: 'high', remember: false }) },
+      { [OLD_KEY]: KEY },
+    ],
+    [
+      'test build 3: the key in sessionStorage, the options in localStorage',
+      { [CFG_KEY]: JSON.stringify({ workspaceId: 'wrkspc_9', model: 'claude-opus-5-5', effort: 'high' }) },
+      { [OLD_KEY]: KEY },
+    ],
+    [
+      '"remember" on, then off: an old key left in localStorage and another in sessionStorage',
+      { [CFG_KEY]: JSON.stringify({ apiKey: KEY, workspaceId: 'wrkspc_9', model: 'claude-opus-5-5', effort: 'high', remember: false }) },
+      { [OLD_KEY]: KEY },
+    ],
+  ];
+
+  it.each(SHAPES)('deletes the key on load: %s', (_name, local, session) => {
+    for (const [k, v] of Object.entries(local)) localStorage.setItem(k, v);
+    for (const [k, v] of Object.entries(session)) sessionStorage.setItem(k, v);
+    const c = loadClaudeConfig();
+    expect(c).toEqual({ apiKey: '', workspaceId: 'wrkspc_9', model: 'claude-opus-5-5', effort: 'high' });
+    expect(everythingStored()).not.toContain(KEY);
+    expect(everythingStored()).not.toContain('remember');
+    expect(sessionStorage.getItem(OLD_KEY)).toBeNull();
+    expect(localStorage.getItem(OLD_KEY)).toBeNull();
+    expect(JSON.parse(localStorage.getItem(CFG_KEY)!)).toEqual({ workspaceId: 'wrkspc_9', model: 'claude-opus-5-5', effort: 'high' });
+  });
+
+  it('also cleans unreadable or hostile config values, and a planted key under the old name in either store', () => {
+    for (const raw of [
+      `{"apiKey":"${KEY}","remember":tr`, // cut off: not JSON, still holds the key
+      JSON.stringify({ apiKey: 5, remember: 'yes', model: 'gpt', effort: 'max', workspaceId: 'w\r\nX-Evil: 1' }),
+      JSON.stringify([KEY]),
+      'null',
+    ]) {
+      localStorage.setItem(CFG_KEY, raw);
+      localStorage.setItem(OLD_KEY, KEY);
+      sessionStorage.setItem(OLD_KEY, KEY);
+      const c = loadClaudeConfig();
+      expect(c, raw).toEqual({ apiKey: '', workspaceId: '', model: 'claude-sonnet-5-5', effort: 'medium' });
+      expect(everythingStored(), raw).not.toContain(KEY);
+      expect(JSON.parse(localStorage.getItem(CFG_KEY)!), raw).toEqual({ workspaceId: '', model: 'claude-sonnet-5-5', effort: 'medium' });
+    }
+  });
+
+  it('runs the migration when the app starts, and does not take a key left in this window', async () => {
+    localStorage.setItem(
+      CFG_KEY,
+      JSON.stringify({ apiKey: KEY, workspaceId: '', model: 'claude-haiku-5-5', effort: 'low', remember: true }),
+    );
+    // Test build 3 kept this through a reload; this version does not.
+    sessionStorage.setItem(OLD_KEY, 'sk-ant-api03-this-window');
+    vi.resetModules();
+    const fresh = await import('./claude');
+    expect(fresh.getClaude()).toEqual({ apiKey: '', workspaceId: '', model: 'claude-haiku-5-5', effort: 'low' });
+    expect(everythingStored()).not.toContain(KEY);
+    expect(everythingStored()).not.toContain('this-window');
+  });
+
+  it('drops a key that was saved as the Workspace ID, on load and from a loaded file (IV&V B, F-2)', () => {
+    localStorage.setItem(CFG_KEY, JSON.stringify({ workspaceId: KEY, model: 'claude-opus-5-5', effort: 'high' }));
+    expect(loadClaudeConfig()).toEqual({ apiKey: '', workspaceId: '', model: 'claude-opus-5-5', effort: 'high' });
+    expect(everythingStored()).not.toContain(KEY);
+    expect(JSON.parse(localStorage.getItem(CFG_KEY)!)).toEqual({ workspaceId: '', model: 'claude-opus-5-5', effort: 'high' });
+    expect(readClaudeOptions({ workspaceId: ` ${KEY}` })).toEqual({});
+    // A key pasted after a workspace ID (TO-24 round 2, N-1).
+    expect(readClaudeOptions({ workspaceId: `ws1${KEY}` })).toEqual({});
+    expect(readClaudeOptions({ workspaceId: 'wrkspc_01abc' })).toEqual({ workspaceId: 'wrkspc_01abc' });
+    expect(looksLikeKey(' sk-ant-api03-x')).toBe(true);
+    expect(looksLikeKey('wrkspc_sk-ant-')).toBe(true);
+  });
+
+  it('keeps the key in memory when storage is blocked', () => {
+    for (const m of ['getItem', 'setItem', 'removeItem'] as const)
+      vi.spyOn(Storage.prototype, m).mockImplementation(() => {
+        throw new DOMException('blocked', 'SecurityError');
+      });
+    expect(loadClaudeConfig()).toEqual({ apiKey: '', workspaceId: '', model: 'claude-sonnet-5-5', effort: 'medium' });
+    updateClaude({ apiKey: KEY, model: 'claude-opus-5-5' });
+    expect(getClaude()).toMatchObject({ apiKey: KEY, model: 'claude-opus-5-5' });
   });
 });
