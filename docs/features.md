@@ -48,11 +48,21 @@ Two tabs, Course and Practice, styled as tabs on a notebook sheet. Arrow keys mo
 ### A lesson
 
 - Each lesson opens with its conversation between a man and a woman. Play it all, or one line at a time, in a man's and a woman's voice. Transliteration and English can be shown or hidden. The new words are listed with their vowelled spelling, and tapping one plays it.
-- Every lesson starts with **New words** (see [New words](#new-words)), then four parts: **Write** (trace, copy, then write from memory), **Drag and drop** (build sentences in both directions, match meanings, build words from letters), **Listen and write** (hear a word and write it, or hear a question and write your answer, with Play and Slow buttons and what was said shown after checking), and **All together** (a mixed round that brings back earlier lessons). Conversation lessons then close with **Write about it** (see [Write about it](#write-about-it)).
+- Every lesson starts with **New words** (see [New words](#new-words)), then four parts: **Write** (trace, copy, then write from memory), **Drag and drop** (build sentences in both directions, match meanings, build words from letters), **Listen and write** (hear a word and write it, or hear a question and write your answer; see [Listening items](#listening-items)), and **All together** (a mixed round that brings back earlier lessons). Conversation lessons then close with **Write about it** (see [Write about it](#write-about-it)).
 - Every writing item is a full sentence from the lesson's conversation, such as بخير شكرا or أنا من أمريكا.
 - Every conversation lesson has at least one full sentence of five to eight words to copy and then write from dictation, such as أشرب القهوة كل يوم لكن لا أشرب الشاي.
 - Answers can have more than one correct form: asked how you are, both بخير and الحمد لله count.
 - Finishing a part checks it off on the lesson and on the path, with your best first-try count. The summary leads to the next part, then the next lesson.
+
+### Listening items
+
+`src/course/build.ts` (`dictate`, `respond`), `src/course/drills.ts`
+
+- Listen and write plays the Arabic when the item opens, with Play and Slow buttons, and shows what was said and what it means after checking. Wherever it appears (lessons, drills, Today, Keep writing) it accepts only the sentence it plays.
+- In Listen and answer you hear a question and write your answer. Each prompt says in plain English what to answer and as whom, such as "Answer that you live in Washington." or "Answer as Mona: you study Arabic." Every natural answer counts: with or without أنا, with or without نعم or لا, and the short answer, such as في واشنطن or الشاي, unless the prompt asks for a full sentence.
+- A Hint button sits beside Play and Slow on Listen and answer items. It shows the English of one right answer under the prompt, for example One answer: "Yes, I'm a student." It costs nothing, and Hide hint closes it.
+- An item that accepts a short answer, such as نعم for "Are you a student?", does not end as soon as the short answer is written. It offers Done, so you can stop there or write the longer answer (see [Sentence writing](#sentence-writing)).
+- Write from memory, Trace and Copy made from a Listen and answer item accept only answers that say the same English, so "I live in Washington." accepts أنا أسكن في واشنطن but not في واشنطن.
 
 ### New words
 
@@ -61,10 +71,10 @@ Two tabs, Course and Practice, styled as tabs on a notebook sheet. Arrow keys mo
 - Every lesson begins with New words parts, built from the lesson's `words` list, so lesson authors only list the words. A lesson's words are split in order into parts of at most six (New words 1, New words 2, ...), as even as possible, so a 24-word chapter gets four short parts before Write. Two words with the same English never share a part: the later one moves to the next part. In Letters and sounds a New words part shows only words written in letters taught by that unit, wrong options included, so unit 1 has none and starts at Write.
 - New words are pen-first. Each word comes on a card: the word, its vowelled form, the transliteration, and the meaning, spoken as the card opens. When the lesson writes or builds a sentence with the word, the shortest one is shown as an example, with its own speaker button. Cards are not graded and are never sent to review. Write it on the card leads straight to copying the word from the model on the pad.
 - After every word has been met and copied comes one check on each word in a shuffled order, then a match of up to four pairs. Each check is one of three kinds, in turn: pick the meaning of an Arabic word, pick the Arabic for a meaning, or pick the word you heard. With no Arabic voice installed, a hearing check asks by meaning instead.
-- The part ends with every word written from memory: the English is on screen and the word plays as the item opens, with Play and Slow buttons. A phrase is written one word at a time. When another course word has the same meaning (فطور and الفطور are both breakfast), writing either one counts. In Letters and sounds only words in letters already taught are copied and written.
+- The part ends with every word written from memory: the English is on screen and the word plays as the item opens, with Play and Slow buttons. A phrase is written on the sentence line, word by word (see [Sentence writing](#sentence-writing)). When another course word has the same meaning (فطور and الفطور are both breakfast), writing either one counts. In Letters and sounds only words in letters already taught are copied and written.
 - Four options, one right. Wrong options come from the same lesson first, then earlier lessons of the module, and are never a look-alike of the answer (same consonants) or a second option with the same meaning. Everything is built the same way every time, so review keys stay stable.
-- Choose with the mouse, the pen, or the keyboard: arrows or 1 to 4 pick, Enter checks, Enter again moves on. A wrong answer shows and speaks the right one, goes to review, and comes back once at the end of the part.
-- The score at the end counts checks and writing, not cards. The Word quiz drill on the Practice tab runs a round of these checks from the whole course or one module.
+- Choose with the mouse, the pen, or the keyboard: arrows or 1 to 4 pick, Enter checks, Enter again moves on. A wrong answer speaks the right word and explains itself, with one retry (the options come back in a new order) and then Show answer, as in [Wrong answers](#wrong-answers). It goes to review and comes back once at the end of the part.
+- The score at the end counts checks and writing, not cards. The Word quiz drill on the Practice tab runs a round of these checks from any of its scopes: what you have studied, the whole course, one module or one lesson (see [Drills](#drills)).
 
 ### Write about it
 
@@ -114,7 +124,9 @@ Two tabs, Course and Practice, styled as tabs on a notebook sheet. Arrow keys mo
 
 - **Save my progress** and **Load progress** back up and restore your progress. What the file holds, its version, and when to use it are in [Back up and restore](data-and-privacy.md#back-up-and-restore).
 - The bottom of Settings shows the version and a source fingerprint, for example "Version 0.2.0, source abc1234". The fingerprint is the first seven hex digits of a SHA-256 over `src/` and `package.json`, so the same source always builds the same file.
-- Settings also holds the daily goal, Motion, the voice, Edge's low-latency ink, the pass score (see [Known limits](../README.md#known-limits)), and your Claude key ([Set up Claude](#set-up-claude)).
+- **Grading** holds the pass score (see [Known limits](../README.md#known-limits)) and the two settings for sentences: Check words as I write and Pause before checking (see [Sentence writing](#sentence-writing)).
+- **Goals and motion** holds the daily goal and Motion, Full or Reduced. Reduced turns off confetti and moving celebrations, as the reduced motion setting in Windows does.
+- Settings also holds the voice, Edge's low-latency ink, and your Claude key ([Set up Claude](#set-up-claude)).
 
 ## Free write with Claude
 
@@ -144,7 +156,7 @@ What is sent to Claude, and how the key is kept: [Your data and privacy](data-an
 - A right first-try answer earns XP, more for pen work (1 for a tap, 1 plus the words written, up to 6, for a pen item), and finishing a part, round or session earns 5 more (5 again when every answer was right). Levels go up as XP adds up.
 - The daily goal is 30, 60, 90 or 120 XP (Settings or Achievements). A day with 10 XP or more counts toward the streak; every 7 counted days earn a rest day (2 at most), which keeps the streak through a missed day.
 - 24 badges, one for each letter group, all 28 letters, words learned, sentences written, Write about it, units, perfect parts, each module, streak, daily goal, Keep writing and runs of right answers. Many have levels. Each is a teacher's stamp drawn in code with Arabic on its face. Achievements shows them all with personal records.
-- **Celebrations**: a part ends on a notebook page where the praise word writes itself in, with XP, first-try and time tiles and the daily goal bar. A new badge, a level and the day's streak each get their own page after you press a button there. All silent; Settings, Motion, Reduced (or reduced motion in Windows) shows everything at rest.
+- **Celebrations**: a part ends on a notebook page where the praise word writes itself in, with XP, first-try and time tiles and the daily goal bar. A new badge, a level and the day's streak each get their own page after you press a button there. All silent. With Motion set to Reduced (Settings, Goals and motion), or reduced motion on in Windows, there is no confetti and everything shows at rest.
 
 ### Writing pad
 
@@ -164,11 +176,21 @@ What is sent to Claude, and how the key is kept: [Your data and privacy](data-an
 
 ### Sentence writing
 
-- A sentence is written one word at a time. The answer line above the pad shows the sentence; the next word is highlighted. Write that word large on the pad and tap Check word.
-- A right word is spoken, set in print in the answer line, and the pad clears for the next word. A wrong word shows the green model over your ink and names the word, which is also spoken. Try again clears the pad for another go; Skip word fills the word in for you.
-- In the answer line, a word that took another try is underlined in red, and a word that was filled in is red. Tap any word to hear it. In copy and trace items the rest of the sentence shows in grey as the model; in write-from-memory and listening items it stays hidden.
-- When the last word is set, the whole sentence is spoken, with how many words were right on the first try. The sentence counts as right on the first try only if every word was.
-- Each word is scored alone at the full size of the pad, so sentences can be as long as the lesson needs. The course keeps them to eight words.
+`src/exercises/WritingExercise.tsx`, `src/exercises/FlowLayer.tsx`, `src/writing/flowLine.ts`, `src/writing/boundary.ts`
+
+Any item with more than one word, a New words phrase included, is written on one notebook line that types itself as you go. Letters and single words keep their own pad and the Check button.
+
+- Write right to left from the red margin. A small saffron diamond on the line marks where the next word goes. The answer line above shows the sentence, with the word you are on highlighted. In copy and trace items the rest of the sentence shows in grey as the model, and trace items also draw the remaining words faintly on the line. In write-from-memory and listening items the sentence stays hidden.
+- Each word is checked when you rest the pen, or when you start the next word to its left. There is nothing to press. While a check is coming, a thin saffron line fills under the word. It never runs while the pen is down, and touching the pen to the pad again starts the wait over, so a dot or a hamza added after the body is still part of the word. Short words such as لا are checked the same way.
+- A right word turns from your ink into print where you wrote it, is said aloud from its vowelled form, and joins the answer line. You write the next word beside it on the same line. If Speak what you choose and write is off, or Edge has no Arabic voice, a short chime confirms the word instead. When the line is full, the printed words lift away and the next word starts at the margin again. With reduced motion the print appears at once.
+- Check word, or Enter, checks the word at once. Show me this word plays the next word's model where it goes on the line.
+- Two settings under Settings, Grading change this. Check words as I write is on by default. Turned off, only Check word checks, and the line still types each word in place. Pause before checking is Short (0.7 s), Normal (1.2 s, the default) or Long (2 s): how long the pen rests before a word is checked. The wait runs longer while the ink still has fewer dots or pieces than the word could need. Both settings are saved in the progress file; a file from an earlier version leaves them as they are on this device.
+- A wrong word is marked where you wrote it, with the green model and red marks over your ink and a red line under it, and the slip in the bar explains it (see [Wrong answers](#wrong-answers)). To try once more, start writing on the pad or press Try again. When the miss was found as you started the next word, your strokes are kept faint and not taken as the retry until the pen has rested for 0.6 s. Skip word fills the word in, in red, where you wrote it, and any faint strokes become the start of the next word.
+- When the words you have written already make a full answer and a longer one is still possible, the bar says "That is a full answer. Keep writing, or press Done." Done finishes the item with what you have. If you keep writing, the next word is checked against the longer answers, and if it misses its first check, the item counts as missed even though a full answer was there.
+- In the answer line, a word that took a retry is underlined in red, and a word that was filled in is red. Tap any word to hear it.
+- When the last word is set, the whole sentence is spoken, with how many words were right on the first try. The sentence counts as right on the first try, and earns its XP, only if every word passed its first check.
+- Each word is scored alone at the line's size, so sentences can be as long as the lesson needs. The course keeps them to eight words.
+- In a phone-width window (390 px) the line holds only one or two words, so it lifts often.
 
 ### Handwriting scoring
 
@@ -197,6 +219,23 @@ What is sent to Claude, and how the key is kept: [Your data and privacy](data-an
 - Every tile, card, and letter you choose is spoken in its own language. Transliteration such as "th" is not spoken. After you check an answer, the correct word or sentence is spoken.
 - The app prefers Edge's Saudi Arabic natural voice for MSA. Pick another in Settings. Course conversations use a man's and a woman's Arabic voice when Edge has both, and shift the pitch when it has only one.
 
+### Wrong answers
+
+`src/exercises/tries.ts`, `src/exercises/explain.ts`, `src/exercises/ExplainSlip.tsx`
+
+- A wrong first answer explains itself. A slip in the bar says what the answer is, what you answered (a word you picked or built gets its own meaning), and why. It is built from the course's own words and letters, never from Claude. On pen items it names the dots each letter has and what the pen check found.
+- You get one retry at once, and it earns no XP. If the retry misses too, Show answer puts the answer in place (on the pad, the model is drawn in), and Continue moves on. In a sentence each word has its own retry.
+- The item counts as missed even after a right retry: it comes back once at the end of the part and goes to Review.
+- Matching goes on after a mistake and says what both cards are. The first mistake makes the match a miss, and Show answer is offered from the second.
+
+#### You wrote
+
+`src/writing/recognize.ts`, `src/writing/recognizeRun.ts`, `src/writing/wordModel.ts`
+
+- When a written word or letter misses, the slip can add a "You wrote" row that names the course word you actually wrote, with its vowelled form, transliteration and meaning and a button to hear it, such as You wrote: جِدًّا (jiddan), “very”. A letter is given by its name, such as ح (ḥāʾ).
+- The row appears only when Qalam is confident. It chooses only among the words of the lessons that teach this item's words, and never names the word you were asked for. When it is not sure, it says nothing.
+- It runs on the device and needs no connection.
+
 ### Lesson runner
 
-- Progress bar, Check bar with Enter as the main key, missed items come back once at the end, and a summary.
+- Progress bar, Check bar with Enter as the main key, missed items come back once at the end, and a summary. A miss explains itself first (see [Wrong answers](#wrong-answers)).

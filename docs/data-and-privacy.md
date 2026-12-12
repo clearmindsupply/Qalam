@@ -23,7 +23,7 @@ In Settings, **Save my progress** downloads `qalam-progress-YYYY-MM-DD.json` wit
 
 Use it before updating Qalam, switching Edge profiles, clearing browsing data, or moving to another device. If your progress does not show after an update, choose Load progress and pick the file you saved.
 
-This file is version 2. An older copy of Qalam refuses it ("saved by a newer version"), so update every copy of Qalam before you move progress between them. A version 1 file from an older copy still loads; it leaves your XP, badges, daily goal, and Motion setting on this device as they are.
+This file is version 2. An older copy of Qalam refuses it ("saved by a newer version"), so update every copy of Qalam before you move progress between them. A version 1 file from an older copy still loads; it leaves your XP, badges, daily goal, and Motion setting on this device as they are. A file saved before Check words as I write existed leaves that setting and its pause as they are on this device.
 
 The Claude API key is never written to the file.
 
@@ -45,7 +45,7 @@ Qalam checks each saved value before it uses it, so a bad one is dropped instead
 
 ## Your Claude key
 
-Your Claude key is not in that saved data. Qalam keeps it in memory for the open Qalam window only. It does not save it in Edge's storage or in a progress file, so you paste it again each time you open or reload Qalam. Each time Qalam opens, it deletes any key an earlier version saved there.
+Your Claude key is not in that saved data. Qalam keeps it in memory for the open Qalam window only. It does not save it in Edge's storage or in a progress file, so you paste it again each time you open or reload Qalam. Each time Qalam opens, it deletes any key an earlier version saved in Edge's storage.
 
 If you pasted a real key into an earlier version, delete that key in the Console and create a new one. Give the key a low spend limit and an expiry.
 
@@ -58,6 +58,8 @@ Qalam sends your key and a request to api.anthropic.com only when you tap Check 
 - For Check with Claude and Try again in Free write, the request holds a picture of your ink, your optional "meant to write" text, and the short list of recurring patterns.
 - In Write about it, the task and its cues take the place of that text.
 - For Test connection, it holds a one-line test message.
+
+The pen checks on the writing pad and the sentence line, You wrote included, run on the device and send nothing.
 
 ## What Qalam keeps from your pages
 

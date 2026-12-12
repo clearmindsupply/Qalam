@@ -4,7 +4,7 @@ Qalam is a pen-first language learning app, starting with Arabic, with lessons b
 
 ## Open it now
 
-Double-click `Open Qalam.cmd`. It opens `dist/index.html` in its own Edge window, with no install and no internet needed. That file is the whole app, so you can also open it in Edge yourself. To keep the launcher handy, right-click it, choose Show more options, then Send to, then Desktop (create shortcut).
+From the repository folder, double-click `Open Qalam.cmd`. It opens `dist/index.html` in its own Edge window, with no install and no internet needed. That file is the whole app, so you can also open it in Edge yourself. To keep the launcher handy, right-click it, choose Show more options, then Send to, then Desktop (create shortcut). If you only have the files from a build message, use Install on Windows below.
 
 Start with **Pen check** to confirm the pen is coming through. Settings and course progress are saved in Edge on this device.
 
@@ -12,11 +12,11 @@ Start with **Pen check** to confirm the pen is coming through. Settings and cour
 
 The installer puts Qalam in your user folder and adds Start menu and Desktop shortcuts, with no admin rights and no internet. It is unsigned, so Windows and Edge warn before running it. That is expected for a personal build.
 
-1. Get the file for your PC: `Qalam-Setup-arm64.exe` for an ARM64 PC such as a Surface Pro with a Snapdragon chip, or `Qalam-Setup-x64.exe` for a standard 64-bit PC. A test build comes attached to the message that announces it. A tested, merged release is on the repository's Releases page.
+1. Get the file for your PC: `Qalam-Setup-arm64.exe` for an ARM64 PC such as a Surface Pro with a Snapdragon chip, or `Qalam-Setup-x64.exe` for a standard 64-bit PC. Each test build comes attached to the message that announces it, with a read-me that lists each file's SHA-256. Nothing is on the repository's Releases page yet.
 2. If Edge says the file is not commonly downloaded, open the downloads list and choose the three dots, Keep, then Show more, then Keep anyway.
 3. Run it. If SmartScreen shows "Windows protected your PC", choose More info, then Run anyway. Qalam installs and opens in its own Edge window.
 
-If Smart App Control blocks it, there is no Run anyway button. Save the `Qalam.html` that came with the installer as `%LOCALAPPDATA%\Qalam\Qalam.html` and open it in Edge.
+If Smart App Control blocks it, there is no Run anyway button. Take the `Qalam.html` that came with the installer, [check its hash](docs/install-windows.md#check-the-file), save it as `%LOCALAPPDATA%\Qalam\Qalam.html` and open it in Edge.
 
 To update, first open Settings and choose Save my progress. Then close Qalam and run the newer installer.
 
@@ -36,6 +36,7 @@ The home screen has two tabs, Course and Practice, with Today at the top of both
 - Each lesson opens with a conversation between a man and a woman. Play it whole or a line at a time.
 - New words come first: a card for each word, a check on each one, then each word written from memory.
 - Then four parts: Write, Drag and drop, Listen and write, and All together.
+- Listen and answer prompts say in English what to answer. Every natural answer counts, short ones too, and Hint shows one answer in English.
 - Conversation lessons close with Write about it: 3 or 4 sentences of your own on the topic.
 - Tap a unit's title to see its lesson page with your best score on each part.
 
@@ -52,7 +53,7 @@ The home screen has two tabs, Course and Practice, with Today at the top of both
 ### Settings
 
 - Save my progress downloads a backup file, and Load progress restores it.
-- Your daily goal, Motion, the Arabic voice, Edge's low-latency ink, the pass score and your Claude key.
+- Your daily goal and Motion, the Arabic voice, Edge's low-latency ink, the pass score, Check words as I write with its pause, and your Claude key.
 - The version and source fingerprint, at the bottom.
 
 ### Free write and Claude
@@ -65,7 +66,9 @@ The home screen has two tabs, Course and Practice, with Today at the top of both
 
 - A bar on every screen shows your streak, daily goal, level and badges, and opens Achievements.
 - The pen pad has pressure ink, palm rejection, the eraser end, undo, and notebook guide lines.
-- Sentences are written one word at a time, and each word is scored on its shape and its dots.
+- Sentences are written on one line with no button to press: each word is checked when you rest the pen or start the next word. A right word turns from ink into print where you wrote it and is spoken, and you keep writing beside it. Check word still checks at once, and Settings can turn the automatic check off.
+- Every letter and word is scored on its shape and its dots.
+- A wrong answer explains itself and gives you one retry, which earns no XP; if that misses too, Show answer puts the answer in. In a sentence the missed word is marked where you wrote it. When Qalam can tell which course word you wrote instead, the slip names it under "You wrote".
 - Drag and drop works with the pen, a finger, a mouse, or the keyboard.
 - Arabic is spoken from vowelled text, and a single letter is read by its name.
 
@@ -74,20 +77,20 @@ The home screen has two tabs, Course and Practice, with Today at the top of both
 - Progress, settings and the review queue are saved in Edge, in one Edge profile, not in the install folder. They survive updates. Clearing Edge's site data erases them.
 - Save my progress in Settings downloads a backup file, and Load progress reads it back. Save before you update, switch Edge profiles, clear browsing data or move to another device.
 - Every HTML file you open from disk in the same Edge profile can read and change Qalam's saved data. Do not open HTML files you do not trust in that profile.
-- Qalam keeps your Claude key in memory for the open window only, so you paste it again each time you open or reload Qalam. It talks to Claude only when you tap Check with Claude, Try again or Test connection.
+- Qalam keeps your Claude key in memory for the open window only, so you paste it again each time you open or reload Qalam. It talks to Claude only when you tap Check with Claude, Try again after a check that did not go through, or Test connection.
 - The app calls the Claude API straight from the browser with your own key, which is fine for a personal tool. A public release needs a small back end that holds the key and forwards requests, so users never see it.
 
 What is saved, what other files can see, and exactly what goes to Claude: [Your data and privacy](docs/data-and-privacy.md).
 
 ## Develop
 
-You need Node 20 or newer (`.nvmrc` pins 22). On the Surface, install the Windows ARM64 build from nodejs.org, or work on the Pop!_OS machine.
+You need Node 20 or newer (`.nvmrc` pins 22). On the Surface, install the Windows ARM64 build from nodejs.org, or work on the Pop!_OS machine. Until the toolchain upgrade, do not run `npm run dev` on Windows; build and open `dist/index.html` there instead ([why](CONTRIBUTING.md#do-not-run-the-dev-server-on-windows-yet)).
 
 ```
 git clone https://github.com/clearmindsupply/Qalam.git
 cd Qalam
 npm ci
-npm run dev      # http://localhost:5173 with live reload
+npm run dev      # Linux or macOS only for now: http://localhost:5173 with live reload
 npm run build    # type-checks, then writes the single file dist/index.html
 npm run check    # everything CI runs: types, lint, format, unit tests, build, browser tests
 ```
@@ -98,24 +101,30 @@ For iPhone, iPad and Android, see [Qalam on iPhone, iPad and Android](docs/platf
 
 Tests: unit tests live next to the code (`src/**/*.test.ts`, run with `npm test`); browser tests live in `tests/e2e` (run with `npm run test:e2e` after a build) and drive the built app with real pen, touch, mouse, and keyboard events. See [CONTRIBUTING.md](CONTRIBUTING.md) for branches, commits, pull requests, and releases.
 
-In the Edge dev console (F12), `window.__qalam` exposes `scoreWriting`, `layoutLine`, `getRefInfo`, and `skeletonStrokes` for tuning the scorer.
+In the Edge dev console (F12), `window.__qalam` exposes `scoreWriting`, `layoutLine`, `getRefInfo`, and `skeletonStrokes` for tuning the scorer, and `recognize`, `scopeFor` and `recognizeMiss` among the hooks for the recognizer behind "You wrote".
 
 ### Layout
 
 ```
 src/
-  core/        settings (saved in the browser), bundled font, geometry helpers
+  main.tsx     startup: fonts, the motion setting, debug hooks; App.tsx is the hash router
+  debug.ts     window.__qalam, the hooks for tests and the console
+  version.ts   the version and source fingerprint shown in Settings
+  core/        settings (saved in the browser), stored-value checks, Save and Load progress, motion, bundled font, geometry helpers
   script/      ScriptConfig per writing system; arabic.ts is the only one so far
   ink/         InkPad (pen input, palm rejection, eraser, undo) and stroke rendering
-  writing/     line layout and guides, the scorer, raster helpers, the Show me animation
+  writing/     line layout and guides, the scorer, raster helpers, the Show me animation, the sentence line (flowLine.ts), when a written word is finished (boundary.ts), the recognizer behind "You wrote" (recognize.ts, recognizeRun.ts, wordModel.ts)
   dnd/         drag engine and FLIP animation hook
-  exercises/   WritingExercise, WordBank, MatchPairs, LetterBuilder, Runner, shared UI
-  course/      course types, vocabulary, exercise and letter builders, New words, Write about it, the modules, practice drills and scopes, Today, saved progress
+  exercises/   WritingExercise and its sentence line (FlowLayer), WordBank, MatchPairs, LetterBuilder, ChooseExercise, IntroCard, Runner, KeepRunner, the complete page, retries and explanations (tries.ts, explain.ts), XP pop, shared UI
+  course/      course types, vocabulary, exercise and letter builders, New words, Write about it, the modules, practice drills and scopes, Today, Keep writing, review, saved progress, XP and streak, badges, rewards, celebrations
+  platform/    the platform adapter for native apps: interface, web implementation, Capacitor bridge types, Arabic voice genders, the storage mirror rule
   content/     sample.ts: sample sets for each exercise type; vocalized.ts: vowelled forms for speech
-  screens/     Home, the Course path, Lesson overview, Write about it, Free write and its shared ruled page, Pen check, Settings
+  screens/     Home, the Course path, Lesson overview, Write about it, Free write and its shared ruled page, Pen check, Settings, Achievements, the stats bar, celebrations and badge seals, the error boundary
   ai/          Claude API client, page image export, audit prompt and schema, writing profile, practice sets
   audio/       speech rules (letter names, vowelled text), browser voices, sound effects
-tests/e2e/     Playwright browser tests (scorer calibration, pen pad, drag and drop, speech, free write, course, path, New words, Write about it, Today and Practice scopes)
+tests/e2e/     Playwright browser tests (scorer calibration, pen pad, sentence line, recognizer, retries, drag and drop, speech, free write, course, path, New words, Write about it, Today and Practice scopes, XP, streak, badges, Keep writing, celebrations, where the Claude key is kept)
+native/        Capacitor project for iPhone, iPad and Android, with its own package.json (see docs/platforms.md)
+docs/          install-windows.md, features.md, data-and-privacy.md, platforms.md
 tools/         build-windows.mjs and windows/, the Go installer for x64 and ARM64 (see tools/windows/README.md)
 context/       notes for new Claude sessions: overview, architecture, course, workflow, decisions, status
 .github/       CI workflow, Dependabot, PR and issue templates
@@ -132,13 +141,14 @@ Qalam bundles two typefaces in the single HTML file, both under the SIL Open Fon
 
 ## Known limits
 
-- The scorer is calibrated on synthetic strokes. It needs real handwriting from the Surface pen to tune. The pass score can be changed in Settings meanwhile.
+- The scorer, and the rules that decide when a word in a sentence is finished, are calibrated on synthetic strokes. They need real handwriting from the Surface pen to tune. Meanwhile the pass score and the pause before checking can be changed in Settings.
+- "You wrote" was tuned on synthetic strokes too, so on real handwriting it will name a word less often. Now and then it can name a shorter course word inside the one you wrote, such as جيب for حبيب.
+- In a sentence, a word started very close to the one before it is checked together with that word, as one word, and that counts as a miss. Leave a clear gap between words.
 - Show me animates parts of the letter, not true stroke paths. Authored stroke-order data per letter would replace it.
 - Speech uses Edge's voices. The Arabic natural voices need an internet connection; offline speech needs an Arabic voice installed in Windows.
-- Free write needs an internet connection and a Claude API key. Everything else works offline.
-- The review queue lives in one browser. Clearing site data or moving to another browser starts it empty.
+- Free write, and Check with Claude in Write about it, need an internet connection and a Claude API key. Everything else works offline, apart from the natural voices above.
+- Progress, the review queue, XP, streak and badges live in one Edge profile. Clearing site data or moving to another browser starts them empty, unless you load a file saved with Save my progress.
 - A dot written far enough off its spot to rest on a neighboring letter can be read as part of that letter, and the dot count then comes up short. The reverse also happens: a short piece of a letter written with a separate pen stroke, away from the body, can be counted as a dot.
-- Writing a sentence word by word does not practice spacing between words on a line.
 - The course teaches Modern Standard Arabic. Spoken dialects are not covered yet.
 
 ## Al-Kitaab

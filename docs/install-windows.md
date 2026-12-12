@@ -17,9 +17,11 @@ The installer is a small program that puts Qalam in your user folder and adds sh
 
 ## Get it
 
-Test builds arrive by message: the installers and `Qalam.html` come attached to the message that announces the build, and are not on the Releases page.
+Every build so far is a test build: the installers and `Qalam.html` come attached to the message that announces it, with a read-me that lists each file's SHA-256.
 
-A release that has been tested and merged is on the repository's Releases page. Open it in Edge while signed in to GitHub (the repository is private) and download one of the files under Assets:
+No release has been published on the repository's Releases page yet. Once a tested, merged version is, open that page in Edge while signed in to GitHub (the repository is private) and download a file under Assets.
+
+Pick the installer for your PC:
 
 - `Qalam-Setup-x64.exe` for a standard 64-bit Windows PC.
 - `Qalam-Setup-arm64.exe` for an ARM64 PC, such as a Surface Pro with a Snapdragon chip.
@@ -30,13 +32,13 @@ Edge may say the file is not commonly downloaded: open the downloads list, choos
 
 ## Check the file
 
-The release notes list a SHA-256 for each file. In PowerShell, run this, with the name of the file you downloaded:
+The read-me sent with a test build lists a SHA-256 for each file, and so will the notes of a release. In PowerShell, run this, with the name of the file you downloaded:
 
 ```
 Get-FileHash "$HOME\Downloads\Qalam-Setup-x64.exe" -Algorithm SHA256
 ```
 
-Compare the result with the release notes. If it differs, delete the file and do not run it. A match shows only that the file is the one built for that release.
+Compare the result with that list. If it differs, delete the file and do not run it. A match shows only that the file is the one listed for that build.
 
 ## Run it
 
@@ -48,7 +50,7 @@ Each new installer is a new file, so the same warnings appear again when you upd
 
 Smart App Control blocks unsigned programs and has no Run anyway button. Use the fallback:
 
-1. Download `Qalam.html` from the same release and check its hash with `Get-FileHash`.
+1. Take `Qalam.html` from the same build message or release, and check its hash with `Get-FileHash`.
 2. Save it as `%LOCALAPPDATA%\Qalam\Qalam.html` and open it in Edge.
 
 To make a shortcut by hand:
@@ -84,7 +86,7 @@ To check:
 ## Update
 
 1. Before you update, open Settings and choose Save my progress.
-2. Get the newer installer: attached to the message for a test build, or from the release page.
+2. Get the newer installer: attached to the message for a test build, or, once releases are published, from the Releases page.
 3. Close the Qalam window and run it.
 4. If your progress does not show after the update, open Settings, choose Load progress, and pick the file you saved.
 
