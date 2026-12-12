@@ -1,0 +1,24 @@
+# Packages and build output. android/ and ios/ also carry the .gitignore files Capacitor
+# generated, which leave out Gradle and Xcode output, the copied web assets and the
+# generated config; `npm run sync` recreates those.
+node_modules/
+android/.gradle/
+android/build/
+android/app/build/
+ios/App/build/
+ios/DerivedData/
+*.apk
+*.aab
+*.ipa
+*.xcarchive
+*.dSYM.zip
+
+# Signing material never goes in the repository: keystores, certificates and profiles, App Store
+# Connect and push keys (AuthKey_*.p8), and the keystore.properties file that holds Android
+# keystore passwords.
+*.jks
+*.keystore
+*.p12
+*.p8
+*.mobileprovision
+keystore.properties

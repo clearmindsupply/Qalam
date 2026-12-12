@@ -1,0 +1,18 @@
+{
+  "name": "qalam-native",
+  "private": true,
+  "description": "Capacitor shell for Qalam on iPhone, iPad and Android (scaffold, ruling R-80). Kept apart from the web app's dependencies.",
+  "scripts": {
+    "sync": "node scripts/sync.mjs"
+  },
+  "devDependencies": {
+    "@capacitor/android": "8.7.1",
+    "@capacitor/cli": "8.7.1",
+    "@capacitor/core": "8.7.1",
+    "@capacitor/ios": "8.7.1",
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

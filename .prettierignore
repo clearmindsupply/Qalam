@@ -6,3 +6,7 @@ test-results/
 package-lock.json
 *.cmd
 program-file/
+# Capacitor's generated Android and iOS projects stay as the generator writes them. Their build
+# output, the copied web app and the generated config are inside them too.
+native/android/
+native/ios/

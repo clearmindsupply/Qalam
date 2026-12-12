@@ -94,6 +94,8 @@ npm run check    # everything CI runs: types, lint, format, unit tests, build, b
 
 `Open Qalam.cmd` always opens whatever is in `dist/`, so run the build after changes. To build the Windows installers, see [Build it yourself](docs/install-windows.md#build-it-yourself).
 
+For iPhone, iPad and Android, see [Qalam on iPhone, iPad and Android](docs/platforms.md): the Capacitor scaffold in `native/`, the sync check, and what is left to do.
+
 Tests: unit tests live next to the code (`src/**/*.test.ts`, run with `npm test`); browser tests live in `tests/e2e` (run with `npm run test:e2e` after a build) and drive the built app with real pen, touch, mouse, and keyboard events. See [CONTRIBUTING.md](CONTRIBUTING.md) for branches, commits, pull requests, and releases.
 
 In the Edge dev console (F12), `window.__qalam` exposes `scoreWriting`, `layoutLine`, `getRefInfo`, and `skeletonStrokes` for tuning the scorer.
