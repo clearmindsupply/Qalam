@@ -8,7 +8,9 @@ import type { CapacitorConfig } from '@capacitor/cli';
  *
  * Progress lives in the WebView's localStorage, which belongs to the page's origin: scheme plus
  * hostname. The three server values below set that origin. They are written out even where they
- * equal Capacitor's defaults so a later upgrade or edit cannot move them by accident.
+ * equal Capacitor's defaults so a later upgrade or edit cannot move them by accident. That a new
+ * origin leaves saved progress behind follows from how origins work (TO-35 findings 05); Capacitor's
+ * documents do not say it, so it is checked on a device (docs/platforms.md, K6).
  */
 const config: CapacitorConfig = {
   appId: 'com.clearmindsupply.qalam',
@@ -17,11 +19,11 @@ const config: CapacitorConfig = {
   // Pinch zoom would fight the writing pad. Capacitor's default, set here on purpose.
   zoomEnabled: false,
   server: {
-    // Changing this after a release moves the app to a new origin: saved progress is lost.
+    // Changing this changes the WebView origin on both platforms, so saved progress is left behind.
     hostname: 'localhost',
-    // Changing this after a release moves the Android app to a new origin: saved progress is lost.
+    // Changing this changes the Android WebView origin (https://localhost), so saved progress is left behind.
     androidScheme: 'https',
-    // Changing this after a release moves the iPhone and iPad app to a new origin: saved progress is lost.
+    // Changing this changes the iPhone and iPad WebView origin (capacitor://localhost), so saved progress is left behind.
     iosScheme: 'capacitor',
   },
 };
