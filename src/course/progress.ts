@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import { cleanProgress, readStored } from '../core/stored';
+import { cleanProgress, createStore, readStored } from '../core/stored';
 import { gradedCount } from '../exercises/run';
 import { findLesson } from '.';
 import type { PartId } from './types';
@@ -18,7 +17,7 @@ export interface PartResult {
 export type Progress = Record<string, Partial<Record<PartId, PartResult>>>;
 
 export const PROGRESS_KEY = 'qalam.course.v1';
-const EVENT = 'qalam:progress';
+const storage = createStore({ key: PROGRESS_KEY, event: 'qalam:progress', load: loadProgress });
 
 /**
  * Stored progress, checked entry by entry (RT-02): an unsound entry is dropped, never thrown on.
@@ -58,12 +57,7 @@ export function dropStaleWords(p: Progress): Progress {
 
 /** Replace all progress (loading a backup). */
 export function saveProgress(p: Progress) {
-  try {
-    localStorage.setItem(PROGRESS_KEY, JSON.stringify(p));
-  } catch {
-    // storage full or blocked: progress just is not kept
-  }
-  window.dispatchEvent(new Event(EVENT));
+  storage.save(p);
 }
 
 /**
@@ -79,12 +73,7 @@ export function recordPart(lessonId: string, part: PartId, firstTry: number, tot
 }
 
 export function resetProgress() {
-  try {
-    localStorage.removeItem(PROGRESS_KEY);
-  } catch {
-    // nothing to clear
-  }
-  window.dispatchEvent(new Event(EVENT));
+  storage.reset();
 }
 
 /** Parts of a lesson finished at least once. Pass the lesson's part ids to ignore parts it no longer has. */
@@ -92,15 +81,5 @@ export const partsDone = (p: Progress, lessonId: string, ids?: readonly string[]
   Object.keys(p[lessonId] ?? {}).filter((k) => !ids || ids.includes(k)).length;
 
 export function useProgress(): Progress {
-  const [p, setP] = useState(loadProgress);
-  useEffect(() => {
-    const on = () => setP(loadProgress());
-    window.addEventListener(EVENT, on);
-    window.addEventListener('storage', on);
-    return () => {
-      window.removeEventListener(EVENT, on);
-      window.removeEventListener('storage', on);
-    };
-  }, []);
-  return p;
+  return storage.useStore();
 }

@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react';
 import { getSettings, isDailyGoal, type DailyGoal } from '../core/settings';
-import { isInt, isObj, readStored } from '../core/stored';
+import { createStore, isInt, isObj, readStored } from '../core/stored';
 import { isGraded } from '../exercises/run';
 import type { Exercise } from '../exercises/types';
 import { findLesson, partsOf } from '.';
@@ -16,7 +15,8 @@ import { VOCAB } from './vocab';
  */
 
 export const STATS_KEY = 'qalam.stats.v1';
-const EVENT = 'qalam:stats';
+// A new day can start while the app is open, so open screens look again every minute.
+const storage = createStore({ key: STATS_KEY, event: 'qalam:stats', load: loadStats, refreshMs: 60_000 });
 
 /** A day counts toward the streak at this much XP (about one short part). */
 export const STREAK_MIN_XP = 10;
@@ -242,14 +242,6 @@ export function backfillOf(progress: Progress): number {
   return xp;
 }
 
-function write(s: Stats) {
-  try {
-    localStorage.setItem(STATS_KEY, JSON.stringify(s));
-  } catch {
-    // storage full or blocked: stats just are not kept
-  }
-}
-
 /**
  * Stored stats, checked. The first run of the build that ships this (nothing stored yet) credits
  * parts already finished as backfill and starts the level there, so no level-up plays for old progress.
@@ -260,22 +252,16 @@ export function loadStats(): Stats {
   const s = emptyStats();
   s.backfill = backfillOf(loadProgress());
   s.levelShown = levelOf(s.backfill);
-  write(s);
+  storage.write(s);
   return s;
 }
 
 export function saveStats(s: Stats) {
-  write(s);
-  window.dispatchEvent(new Event(EVENT));
+  storage.save(s);
 }
 
 export function resetStats() {
-  try {
-    localStorage.removeItem(STATS_KEY);
-  } catch {
-    // nothing to clear
-  }
-  window.dispatchEvent(new Event(EVENT));
+  storage.reset();
 }
 
 export interface GrantResult {
@@ -334,18 +320,5 @@ export function replaceStats(s: Stats) {
 }
 
 export function useStats(): Stats {
-  const [s, setS] = useState(loadStats);
-  useEffect(() => {
-    const on = () => setS(loadStats());
-    window.addEventListener(EVENT, on);
-    window.addEventListener('storage', on);
-    // A new day can start while the app is open.
-    const t = setInterval(on, 60_000);
-    return () => {
-      window.removeEventListener(EVENT, on);
-      window.removeEventListener('storage', on);
-      clearInterval(t);
-    };
-  }, []);
-  return s;
+  return storage.useStore();
 }

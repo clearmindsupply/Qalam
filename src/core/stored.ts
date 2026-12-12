@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import type { PartResult, Progress } from '../course/progress';
 import type { ReviewEntry, ReviewState } from '../course/review';
 
@@ -8,7 +9,7 @@ import type { ReviewEntry, ReviewState } from '../course/review';
  * loader keeps the entries that pass and drops or defaults the rest, one key at a time, so one
  * bad value cannot blank a screen.
  *
- * This module imports types only, so any loader can use it without an import cycle.
+ * Apart from React, this module imports types only, so any loader can use it without an import cycle.
  */
 
 export const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -35,6 +36,72 @@ export function readStored(key: string): unknown {
   } catch {
     return undefined;
   }
+}
+
+export interface StoreOptions<T> {
+  key: string;
+  /** The window event sent on every save and reset, so open screens read the value again */
+  event: string;
+  /** Reads and checks the stored value; each module keeps its own rules and fallbacks */
+  load: () => T;
+  /** While a hook is mounted, read again this often in ms, for values that change as time passes */
+  refreshMs?: number;
+}
+
+export interface Store<T> {
+  /** Store the value without telling the app (a first-run value) */
+  write: (v: T) => void;
+  /** Store the value and tell the app */
+  save: (v: T) => void;
+  /** Remove the value and tell the app */
+  reset: () => void;
+  /** The value, read again on the store's event, on a storage event from another tab, and every `refreshMs` */
+  useStore: () => T;
+}
+
+/**
+ * One value kept as JSON at a storage key (TO-33 Q-03). Writes never throw: with storage full or
+ * blocked the value just is not kept, and the app is still told, so screens read what is there.
+ */
+export function createStore<T>({ key, event, load, refreshMs }: StoreOptions<T>): Store<T> {
+  const notify = () => window.dispatchEvent(new Event(event));
+  const write = (v: T) => {
+    try {
+      localStorage.setItem(key, JSON.stringify(v));
+    } catch {
+      // storage full or blocked: the value just is not kept
+    }
+  };
+  return {
+    write,
+    save(v) {
+      write(v);
+      notify();
+    },
+    reset() {
+      try {
+        localStorage.removeItem(key);
+      } catch {
+        // nothing to clear
+      }
+      notify();
+    },
+    useStore() {
+      const [v, setV] = useState(load);
+      useEffect(() => {
+        const on = () => setV(load());
+        window.addEventListener(event, on);
+        window.addEventListener('storage', on);
+        const t = refreshMs ? setInterval(on, refreshMs) : undefined;
+        return () => {
+          window.removeEventListener(event, on);
+          window.removeEventListener('storage', on);
+          clearInterval(t);
+        };
+      }, []);
+      return v;
+    },
+  };
 }
 
 /** A part result with sound numbers, or null. A best above the total is clamped, as a loaded file is. */

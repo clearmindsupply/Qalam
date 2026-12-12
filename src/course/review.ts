@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import { cleanReview, readStored } from '../core/stored';
+import { cleanReview, createStore, readStored } from '../core/stored';
 import { isGraded } from '../exercises/run';
 import type { Exercise, ExerciseSet } from '../exercises/types';
 import { MODULES } from '.';
@@ -13,7 +12,8 @@ import { DRILLS, drillPool } from './drills';
  */
 
 export const REVIEW_KEY = 'qalam.review.v1';
-const EVENT = 'qalam:review';
+// Items come due as time passes, so open screens look again every minute.
+const storage = createStore({ key: REVIEW_KEY, event: 'qalam:review', load: loadReview, refreshMs: 60_000 });
 const DAY = 24 * 60 * 60 * 1000;
 
 /** Days to wait after each correct answer in review */
@@ -98,12 +98,7 @@ function currentCheck(word: string): string | undefined {
 }
 
 export function saveReview(state: ReviewState) {
-  try {
-    localStorage.setItem(REVIEW_KEY, JSON.stringify(state));
-  } catch {
-    // storage full or blocked: the queue just is not kept
-  }
-  window.dispatchEvent(new Event(EVENT));
+  storage.save(state);
 }
 
 /**
@@ -133,12 +128,7 @@ export function recordResult(ex: Exercise, ok: boolean, now = Date.now()) {
 }
 
 export function resetReview() {
-  try {
-    localStorage.removeItem(REVIEW_KEY);
-  } catch {
-    // nothing to clear
-  }
-  window.dispatchEvent(new Event(EVENT));
+  storage.reset();
 }
 
 let index: Map<string, Exercise> | null = null;
@@ -196,18 +186,5 @@ export function reviewSet(state: ReviewState, now = Date.now()): ExerciseSet | n
 }
 
 export function useReview(): ReviewState {
-  const [s, setS] = useState(loadReview);
-  useEffect(() => {
-    const on = () => setS(loadReview());
-    window.addEventListener(EVENT, on);
-    window.addEventListener('storage', on);
-    // Items come due as time passes; look again every minute.
-    const t = setInterval(on, 60_000);
-    return () => {
-      window.removeEventListener(EVENT, on);
-      window.removeEventListener('storage', on);
-      clearInterval(t);
-    };
-  }, []);
-  return s;
+  return storage.useStore();
 }

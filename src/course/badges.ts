@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import { isDate, isInt, isObj, readStored } from '../core/stored';
+import { createStore, isDate, isInt, isObj, readStored } from '../core/stored';
 import { MODULES, partsOf, unitLabelOf } from '.';
 import { queueCelebration } from './celebrations';
 import { loadProgress, type Progress } from './progress';
@@ -15,7 +14,8 @@ import { isWordsPartId } from './words';
  */
 
 export const BADGES_KEY = 'qalam.badges.v1';
-const EVENT = 'qalam:badges';
+// With storage blocked, badges are worked out again next time.
+const storage = createStore({ key: BADGES_KEY, event: 'qalam:badges', load: () => loadBadges() });
 
 export type BadgeLook = 'green' | 'slate' | 'ink' | 'saffron' | 'illuminated';
 export type BadgeGroup = 'letters' | 'words' | 'path' | 'habits';
@@ -426,17 +426,8 @@ export function ctxNow(now = new Date()): BadgeCtx {
   return { progress: loadProgress(), stats, streak: streakOf(stats.days, dayKey(now)) };
 }
 
-function write(b: BadgeStore) {
-  try {
-    localStorage.setItem(BADGES_KEY, JSON.stringify(b));
-  } catch {
-    // storage blocked: badges are worked out again next time
-  }
-}
-
 export function saveBadges(b: BadgeStore) {
-  write(b);
-  window.dispatchEvent(new Event(EVENT));
+  storage.save(b);
 }
 
 /**
@@ -450,7 +441,7 @@ export function loadBadges(now = new Date()): BadgeStore {
   const store = emptyBadges();
   const iso = now.toISOString();
   for (const s of badgeStates(ctxNow(now), store)) if (s.tier > 0) store.earned[s.def.id] = { tier: s.tier, at: Array(s.tier).fill(iso) };
-  write(store);
+  storage.write(store);
   return store;
 }
 
@@ -497,24 +488,9 @@ export function replaceBadges(b: BadgeStore) {
 }
 
 export function resetBadges() {
-  try {
-    localStorage.removeItem(BADGES_KEY);
-  } catch {
-    // nothing to clear
-  }
-  window.dispatchEvent(new Event(EVENT));
+  storage.reset();
 }
 
 export function useBadges(): BadgeStore {
-  const [b, setB] = useState(() => loadBadges());
-  useEffect(() => {
-    const on = () => setB(loadBadges());
-    window.addEventListener(EVENT, on);
-    window.addEventListener('storage', on);
-    return () => {
-      window.removeEventListener(EVENT, on);
-      window.removeEventListener('storage', on);
-    };
-  }, []);
-  return b;
+  return storage.useStore();
 }
