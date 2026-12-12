@@ -6,7 +6,6 @@ import { ALL_LESSONS, findLesson, MODULES, nextAfter, partSet, partsOf } from '.
 import { MODULE_AK1 } from './alkitaab1';
 import { MODULE_AK2 } from './alkitaab2';
 import { MODULE_AK3 } from './alkitaab3';
-import type { CourseLesson } from './types';
 import { PARTS as ALL_PARTS } from './types';
 
 /** The parts lesson authors write; Write about it is generated (compose.test.ts covers it). */
@@ -286,7 +285,7 @@ describe('course lessons', () => {
 
   it('the letters module only asks for letters already taught', () => {
     const allowed = new Set<string>([' ']);
-    for (const l of MODULES.find((m) => m.focus === 'letters')!.lessons as CourseLesson[]) {
+    for (const l of MODULES.find((m) => m.focus === 'letters')!.lessons) {
       for (const ch of l.letters ?? []) allowed.add(ch);
       for (const p of PARTS)
         for (const ex of l.parts[p.id]) {

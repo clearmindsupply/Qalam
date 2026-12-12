@@ -25,7 +25,7 @@ export const RECALL_GAP = 4;
 /** Due review items asked per session, at most. */
 export const MAX_DUE = 10;
 
-export type KeepSlotKind = 'retry' | 'recall' | 'new' | 'due' | 'studied';
+type KeepSlotKind = 'retry' | 'recall' | 'new' | 'due' | 'studied';
 
 export interface KeepSlot {
   kind: KeepSlotKind;
@@ -101,7 +101,7 @@ function scope(progress: Progress, focus?: string): CourseLesson[] {
 }
 
 /** Everything these lessons ask to be written, once per text, each with the first lesson that has it. */
-export function studiedPool(lessons: CourseLesson[]): Studied[] {
+function studiedPool(lessons: CourseLesson[]): Studied[] {
   const first = new Map<string, string>();
   for (const l of lessons) for (const ex of writablesOf([l])) if (!first.has(ex.text)) first.set(ex.text, l.id);
   return writablesOf(lessons).map((ex) => ({ ex, lessonId: first.get(ex.text) ?? lessons[0].id }));

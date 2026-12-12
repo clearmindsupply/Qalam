@@ -5,9 +5,6 @@ import nunito900 from '@fontsource/nunito/files/nunito-latin-900-normal.woff2';
 
 import { AR_FONT } from './fontFamily';
 
-/** Bundled Naskh face used for display text and as the handwriting reference. */
-export { AR_FONT };
-
 /** The rounded face for headings, numbers and buttons (gamify spec 7.1): Nunito 800 and 900, Latin only. */
 export const ROUND_FONT = 'Qalam Rounded';
 

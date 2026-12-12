@@ -85,7 +85,7 @@ export const anyDone = (progress: Progress) => ALL_LESSONS.some((l) => doneIn(pr
 
 export type NodeState = 'done' | 'next' | 'not started';
 
-export const STATE_WORDS: Record<NodeState, string> = { done: 'done', next: 'up next', 'not started': 'not started' };
+const STATE_WORDS: Record<NodeState, string> = { done: 'done', next: 'up next', 'not started': 'not started' };
 
 /** "Part One, Chapter 4, New words 2 of 3, up next". The module comes first so names never repeat across modules. */
 export const nodeAriaLabel = (m: CourseModule, l: CourseLesson, n: PathNode, state: NodeState) =>
@@ -139,7 +139,7 @@ export function takeFocus(): { lessonId: string; part: string } | null {
 }
 
 /** Written when a course part finishes; the path animates that node once when it next opens (gamify spec 5.5). */
-export const JUST_DONE_KEY = 'qalam.path.justDone';
+const JUST_DONE_KEY = 'qalam.path.justDone';
 
 export function markJustDone(lessonId: string, part: string) {
   try {

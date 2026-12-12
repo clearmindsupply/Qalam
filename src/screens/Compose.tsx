@@ -119,7 +119,8 @@ function ComposePage({
 
   // Claude is told the task, so it can tell what the learner meant from a slip of the pen.
   const intended = `My answer to this task. ${task.prompt} Cues: ${task.cues.map((c) => c.cue).join(' ')}`;
-  const check = () => review.check(intended);
+  // Not awaited: useClaudeCheck shows its own errors.
+  const check = () => void review.check(intended);
   const showCompare = compared || (hasKey && phase === 'done' && !!out);
 
   const compare = (

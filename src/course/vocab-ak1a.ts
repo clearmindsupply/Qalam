@@ -2,7 +2,7 @@ import type { VocabEntry } from './vocab';
 
 /**
  * Vocabulary for Alif Baa unit 1 (src/course/alifbaa.ts) and Al-Kitaab Part One chapters 1 to 5
- * (src/course/alkitaab1.ts). Same rules as vocab.ts: the key is the written form, `voc` the
+ * (src/course/alkitaab1a.ts). Same rules as vocab.ts: the key is the written form, `voc` the
  * vowelled citation form. Words and glosses were chosen for Qalam's own lessons, not taken from
  * the book.
  */

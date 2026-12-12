@@ -1,4 +1,5 @@
-import { callClaude, ClaudeError, getClaude, textOf } from './claude';
+import { isObj } from '../core/stored';
+import { callClaude, ClaudeError, getClaude, textOf, type ClaudeModel } from './claude';
 import type { InkImage } from './inkImage';
 
 export type IssueCategory =
@@ -141,7 +142,7 @@ const isStr = (x: unknown): x is string => typeof x === 'string';
 
 /** Validate and clean Claude's JSON. Exported for tests. */
 export function sanitizeAudit(raw: Record<string, unknown>, img: Pick<InkImage, 'width' | 'height'>): AuditResult {
-  const issues = arr(raw.issues, (x): x is Record<string, unknown> => !!x && typeof x === 'object').map((i) => {
+  const issues = arr(raw.issues, (x): x is Record<string, unknown> => !!x && typeof x === 'object').map((i): AuditIssue => {
     let box = arr(i.box, (n): n is number => typeof n === 'number' && Number.isFinite(n));
     if (box.length !== 4) box = [];
     else {
@@ -162,7 +163,7 @@ export function sanitizeAudit(raw: Record<string, unknown>, img: Pick<InkImage, 
       explanation: String(i.explanation ?? ''),
       letters: arr(i.letters, isStr).filter((l) => ARABIC_LETTER.test(l)),
       box,
-    } as AuditIssue;
+    };
   });
   const practice = (raw.practice ?? {}) as Record<string, unknown>;
   return {
@@ -206,7 +207,7 @@ export function sanitizeAudit(raw: Record<string, unknown>, img: Pick<InkImage, 
 export interface AuditOutcome {
   result: AuditResult;
   usage: { input: number; output: number };
-  model: string;
+  model: ClaudeModel;
 }
 
 export async function auditWriting(
@@ -241,12 +242,15 @@ export async function auditWriting(
     signal,
   );
   const text = textOf(resp);
-  let raw: Record<string, unknown>;
+  let raw: unknown;
   try {
     raw = JSON.parse(text);
   } catch {
-    throw new ClaudeError("Claude's reply could not be read. Try again.", 'parse');
+    raw = undefined;
   }
+  // The request asks for one JSON object. Anything else (null, a list, a bare value) is checked
+  // here like every other parse in the app, instead of failing inside sanitizeAudit (TO-33 V-5).
+  if (!isObj(raw)) throw new ClaudeError("Claude's reply could not be read. Try again.", 'parse');
   return {
     result: sanitizeAudit(raw, img),
     usage: { input: resp.usage?.input_tokens ?? 0, output: resp.usage?.output_tokens ?? 0 },

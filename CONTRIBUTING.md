@@ -38,6 +38,10 @@ Or individually: `npm run typecheck`, `npm run lint`, `npm run format:check` (fi
 
 Browser tests need a Chromium. `npx playwright install chromium` downloads one; or point `CHROME_PATH` at an installed Chrome or Edge.
 
+### Do not run the dev server on Windows yet
+
+`npm run dev` on the Surface, or on any Windows machine, is exposed to a command injection flaw in the open-in-editor endpoint that vite 5.4 serves from launch-editor ([GHSA-587h-7wmj-h5pm](https://github.com/advisories/GHSA-587h-7wmj-h5pm), high). Until the toolchain upgrade that ruling R-81 schedules after FLOW merges, run the dev server only on Linux or macOS. On Windows, use `npm run build` and open `dist/index.html`; builds, tests and the built app are not affected. The upgrade target is vitest 4.1.12 with vite 7.3.7 or later.
+
 ## Tests
 
 - **Unit tests** (`src/**/*.test.ts`, Vitest, jsdom): pure logic such as speech rules, the API client, the audit parser, the writing profile, image sizing, raster helpers.

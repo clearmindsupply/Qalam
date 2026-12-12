@@ -66,7 +66,7 @@ export function XpPop({ reward, at, onGone }: { reward: Reward; at: PopAt; onGon
     const maxX = body.clientWidth - (parseFloat(cs.paddingRight) || 0) - w;
     const left = Math.max(minX, Math.min(maxX, cx - w / 2));
     const top = Math.max(0, bottom - h);
-    setPos((p) => (p && p.left === left && p.top === top ? p : { left, top }));
+    setPos((p) => (p?.left === left && p.top === top ? p : { left, top }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [at.kind, at.el]);
 

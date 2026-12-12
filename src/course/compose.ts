@@ -53,7 +53,7 @@ export function topicOf(goal: string): string {
   return text.charAt(0).toLowerCase() + text.slice(1);
 }
 
-export const composePrompt = (lesson: Pick<CourseLesson, 'goal'>) => `Write 3 or 4 sentences in Arabic: ${topicOf(lesson.goal)}.`;
+const composePrompt = (lesson: Pick<CourseLesson, 'goal'>) => `Write 3 or 4 sentences in Arabic: ${topicOf(lesson.goal)}.`;
 
 /** A trailing note such as "(to a man)" or "(a woman speaking)", kept apart so it stays at the end. */
 function splitHint(en: string): [string, string] {

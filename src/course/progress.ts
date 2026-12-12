@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import { cleanProgress, readStored } from '../core/stored';
+import { cleanProgress, createStore, readStored } from '../core/stored';
 import { gradedCount } from '../exercises/run';
 import { findLesson } from '.';
 import type { PartId } from './types';
@@ -18,7 +17,7 @@ export interface PartResult {
 export type Progress = Record<string, Partial<Record<PartId, PartResult>>>;
 
 export const PROGRESS_KEY = 'qalam.course.v1';
-const EVENT = 'qalam:progress';
+const storage = createStore({ key: PROGRESS_KEY, event: 'qalam:progress', load: loadProgress });
 
 /**
  * Stored progress, checked entry by entry (RT-02): an unsound entry is dropped, never thrown on.
@@ -39,7 +38,7 @@ function wordsTotal(lessonId: string, part: string): number | undefined {
  * for other words (test build 1 held 8 words a part, this build 6), so it is dropped on load.
  * Records of other parts, and of lessons or parts this build does not have, are kept as stored.
  */
-export function dropStaleWords(p: Progress): Progress {
+function dropStaleWords(p: Progress): Progress {
   let out: Progress | null = null;
   for (const [lessonId, parts] of Object.entries(p)) {
     for (const [part, r] of Object.entries(parts ?? {})) {
@@ -58,12 +57,7 @@ export function dropStaleWords(p: Progress): Progress {
 
 /** Replace all progress (loading a backup). */
 export function saveProgress(p: Progress) {
-  try {
-    localStorage.setItem(PROGRESS_KEY, JSON.stringify(p));
-  } catch {
-    // storage full or blocked: progress just is not kept
-  }
-  window.dispatchEvent(new Event(EVENT));
+  storage.save(p);
 }
 
 /**
@@ -73,18 +67,22 @@ export function saveProgress(p: Progress) {
 export function recordPart(lessonId: string, part: PartId, firstTry: number, total: number, now = new Date()) {
   const p = loadProgress();
   const prev = p[lessonId]?.[part];
-  const best = prev && prev.total === total ? Math.max(firstTry, prev.best) : firstTry;
+  const best = prev?.total === total ? Math.max(firstTry, prev.best) : firstTry;
   p[lessonId] = { ...p[lessonId], [part]: { best, total, at: now.toISOString() } };
   saveProgress(p);
 }
 
 export function resetProgress() {
-  try {
-    localStorage.removeItem(PROGRESS_KEY);
-  } catch {
-    // nothing to clear
-  }
-  window.dispatchEvent(new Event(EVENT));
+  storage.reset();
+}
+
+/**
+ * A part's stored result, for a part id held as a plain string (a key built from ids, or a stored
+ * one). Any string is looked up as it is, so a part this build does not know reads as stored.
+ */
+export function partResult(p: Progress, lessonId: string, part: string): PartResult | undefined {
+  const parts: Partial<Record<string, PartResult>> | undefined = p[lessonId];
+  return parts?.[part];
 }
 
 /** Parts of a lesson finished at least once. Pass the lesson's part ids to ignore parts it no longer has. */
@@ -92,15 +90,5 @@ export const partsDone = (p: Progress, lessonId: string, ids?: readonly string[]
   Object.keys(p[lessonId] ?? {}).filter((k) => !ids || ids.includes(k)).length;
 
 export function useProgress(): Progress {
-  const [p, setP] = useState(loadProgress);
-  useEffect(() => {
-    const on = () => setP(loadProgress());
-    window.addEventListener(EVENT, on);
-    window.addEventListener('storage', on);
-    return () => {
-      window.removeEventListener(EVENT, on);
-      window.removeEventListener('storage', on);
-    };
-  }, []);
-  return p;
+  return storage.useStore();
 }

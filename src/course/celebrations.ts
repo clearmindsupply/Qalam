@@ -13,7 +13,7 @@ export type Celebration =
   | { kind: 'moment'; id: string };
 
 /** At most this many badge overlays play in one flush; the rest wait on the Achievements page. */
-export const MAX_BADGES_PER_FLUSH = 3;
+const MAX_BADGES_PER_FLUSH = 3;
 
 let queue: Celebration[] = [];
 const listeners = new Set<() => void>();

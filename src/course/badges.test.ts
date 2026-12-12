@@ -29,7 +29,6 @@ import {
 import { clearCelebrations, pendingCelebrations } from './celebrations';
 import { recordPart, resetProgress, type Progress } from './progress';
 import { emptyStats, resetStats, saveStats, streakOf, type Stats } from './stats';
-import type { PartId } from './types';
 
 const AT = '2026-12-01T10:00:00.000Z';
 const whole = (id: string, perfect = true) => {
@@ -173,7 +172,7 @@ describe('badge values (spec 4.2)', () => {
   it('counts perfect parts only among parts the lesson has, never Write about it (TO-20 F4)', () => {
     const p: Progress = {
       'm1-l1': { ...whole('m1-l1'), compose: { best: 3, total: 3, at: AT } },
-      'm1-l2': { 'words-99': { best: 4, total: 4, at: AT } as never },
+      'm1-l2': { 'words-99': { best: 4, total: 4, at: AT } },
       nope: { written: { best: 4, total: 4, at: AT } },
     };
     const parts = partsOf(findLesson('m1-l1')!.lesson).filter((x) => x.id !== 'compose').length;
@@ -290,6 +289,6 @@ describe('badge store and unlocking (spec 3.6, 4.6)', () => {
 
   it('every lesson id the badges read exists', () => {
     for (const g of letterGroups()) expect(ALL_LESSONS).toContain(g.lesson);
-    expect(partsOf(findLesson('ab-u1')!.lesson).map((p) => p.id as PartId)).toContain('written');
+    expect(partsOf(findLesson('ab-u1')!.lesson).map((p) => p.id)).toContain('written');
   });
 });

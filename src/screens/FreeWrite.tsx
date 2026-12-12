@@ -24,7 +24,8 @@ export function FreeWrite({ onExit, go }: { onExit: () => void; go: (route: stri
   const hasKey = !!claude.apiKey.trim();
   const modelLabel = MODELS.find((m) => m.id === claude.model)?.label ?? claude.model;
   const { phase, out } = review;
-  const check = () => review.check(intended);
+  // Not awaited: useClaudeCheck shows its own errors.
+  const check = () => void review.check(intended);
 
   const practice = (letters: string[], words: { text: string; vocalized?: string }[]) => {
     if (!letters.length && !words.length) return;

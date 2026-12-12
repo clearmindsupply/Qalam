@@ -37,7 +37,7 @@ export interface WordsPart {
   exercises: Exercise[];
 }
 
-export const wordsPartId = (i: number) => `words-${i}` as WordsPartId;
+export const wordsPartId = (i: number): WordsPartId => `words-${i}`;
 export const isWordsPartId = (p: string): p is WordsPartId => /^words-[1-9]\d*$/.test(p);
 export const wordsPartLabel = (i: number, count: number) => (count === 1 ? 'New words' : `New words ${i}`);
 
@@ -99,27 +99,36 @@ export function taughtLetters(lesson: CourseLesson, module: ModuleShape): Set<st
 const HARAKAT = /[\u064B-\u0652\u0670]/g;
 
 /** Whether every letter of the text is taught (vowel marks, punctuation, and spaces aside). Always true without a limit. */
-export const readable = (text: string, taught: Set<string> | null) =>
+const readable = (text: string, taught: Set<string> | null) =>
   !taught || [...text.replace(HARAKAT, '').replace(PUNCT, ' ')].every((c) => c === ' ' || taught.has(c));
 
 /** A vocabulary key a New words part may show under the limit: a real entry written only in taught letters. */
 const usable = (k: string, taught: Set<string> | null) => k in VOCAB && readable(written(k), taught);
 
-/** Whether three wrong options can be found for the word in the pool, by the rules `distractors` applies. */
-function checkable(key: string, pool: string[]): boolean {
+/**
+ * Up to `n` wrong options for a word, taken in the order given: never the word itself or a key
+ * outside VOCAB, and never a word with the same consonant skeleton as the word or an option
+ * already taken, or a meaning already on offer, so no question has two right answers.
+ * `checkable` and `distractors` both pick through this one rule.
+ */
+function pickDistinct(key: string, candidates: Iterable<string>, n: number): string[] {
+  const picked: string[] = [];
   const skeletons = new Set([skeleton(key)]);
   const meanings = new Set([entry(key).en]);
-  let n = 0;
-  for (const c of pool) {
-    if (c === key) continue;
+  for (const c of candidates) {
+    if (c === key || !(c in VOCAB)) continue;
     const sk = skeleton(c);
     if (!sk || skeletons.has(sk) || meanings.has(VOCAB[c].en)) continue;
+    picked.push(c);
     skeletons.add(sk);
     meanings.add(VOCAB[c].en);
-    if (++n === 3) return true;
+    if (picked.length === n) break;
   }
-  return false;
+  return picked;
 }
+
+/** Whether three wrong options can be found for the word in the pool, by the rule `distractors` applies. */
+const checkable = (key: string, pool: string[]) => pickDistinct(key, pool, 3).length === 3;
 
 /**
  * The lesson's words that get New words parts, in order, once each. Letters modules keep only
@@ -271,22 +280,11 @@ export function introOf(key: string, example?: IntroExercise['example']): IntroE
  */
 export function distractors(key: string, tiers: string[][], seed: string): string[] {
   const rand = seeded(seed);
-  const picked: string[] = [];
-  const skeletons = new Set([skeleton(key)]);
-  const meanings = new Set([entry(key).en]);
-  for (const tier of tiers) {
-    for (const c of shuffle(tier, rand)) {
-      if (picked.length === 3) return picked;
-      if (c === key || picked.includes(c) || !(c in VOCAB)) continue;
-      const sk = skeleton(c);
-      if (!sk || skeletons.has(sk)) continue;
-      if (meanings.has(VOCAB[c].en)) continue;
-      picked.push(c);
-      skeletons.add(sk);
-      meanings.add(VOCAB[c].en);
-    }
-    if (picked.length === 3) return picked;
+  // Each tier is shuffled only when the one before it runs out, as the seed has always been drawn.
+  function* shuffled() {
+    for (const tier of tiers) yield* shuffle(tier, rand);
   }
+  const picked = pickDistinct(key, shuffled(), 3);
   if (picked.length < 3) throw new Error(`Not enough distractors for ${key}`);
   return picked;
 }

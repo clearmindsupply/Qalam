@@ -219,7 +219,7 @@ describe('listening audit (TO-29)', () => {
 
 const write = (where: string, pick: (ex: WriteExercise) => boolean): WriteExercise => {
   const found = LESSON_ITEMS.find((i) => i.where.startsWith(where) && i.ex.kind === 'write' && pick(i.ex))?.ex;
-  if (!found || found.kind !== 'write') throw new Error(`no item in ${where}`);
+  if (found?.kind !== 'write') throw new Error(`no item in ${where}`);
   return found;
 };
 

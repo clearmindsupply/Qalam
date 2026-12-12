@@ -44,7 +44,7 @@ test('Today sits on top of both tabs and runs about 12 items, at least half with
   // Two missed Word quiz checks are due, so the session opens with them.
   const due = drillPool('words', 'm1-l2').slice(0, 2);
   const review = Object.fromEntries(due.map((ex) => [itemKey(ex), { step: 1, due: Date.now() - 60_000, misses: 1 }]));
-  const expected = todaySet(progress as never, review as never, new Date())!;
+  const expected = todaySet(progress, review, new Date())!;
   const pen = expected.exercises.filter(isPen).length;
   expect(expected.exercises.length).toBe(12);
   expect(pen * 2).toBeGreaterThanOrEqual(expected.exercises.length);
@@ -97,7 +97,7 @@ test('Practice opens on what the learner has studied, and a lesson can be picked
   await expect(studied).toHaveAttribute('aria-checked', 'true');
   await expect(page.getByRole('radio', { name: 'Whole course' })).toHaveAttribute('aria-checked', 'false');
   const copy = page.locator('.drill', { hasText: 'Copy' }).first();
-  await expect(copy.locator('.drill-count')).toHaveText(`${drillPool('copy', 'studied', progress as never).length} to draw from`);
+  await expect(copy.locator('.drill-count')).toHaveText(`${drillPool('copy', 'studied', progress).length} to draw from`);
   await copy.click();
   await expect(page).toHaveURL(/#\/drill\/copy\/studied$/);
   await page.getByRole('button', { name: 'Close lesson' }).click();

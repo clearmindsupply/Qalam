@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { reducedMotion } from '../core/motion';
 import { confettiLater } from '../screens/confetti';
 import { flushThen, isCelebrating, useCountUp } from '../screens/Celebrate';
@@ -158,7 +158,7 @@ export function CompleteScreen(p: CompleteProps) {
           <div className="done-goal">
             <span className="done-goal-label">Daily goal</span>
             <div className="goal-bar" role="img" aria-label={goalLabel}>
-              <div className="goal-fill" style={{ ['--from' as string]: pct(before), ['--to' as string]: pct(after) } as CSSProperties} />
+              <div className="goal-fill" style={{ ['--from' as string]: pct(before), ['--to' as string]: pct(after) }} />
             </div>
             <span className="done-goal-num">
               {crossed ? `Goal met: ${after} of ${goal} XP` : `${after} of ${goal} XP`}

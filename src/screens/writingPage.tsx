@@ -285,7 +285,7 @@ export function ReviewPanel({
   onPractice?: (letters: string[], words: { text: string; vocalized?: string }[]) => void;
 }) {
   const r = out.audit.result;
-  const cost = estimateCost(out.audit.model as never, out.audit.usage.input, out.audit.usage.output);
+  const cost = estimateCost(out.audit.model, out.audit.usage.input, out.audit.usage.output);
   return (
     <>
       {stale && <p className="fw-stale">You changed the page. Check again for fresh feedback.</p>}

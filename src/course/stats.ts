@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react';
 import { getSettings, isDailyGoal, type DailyGoal } from '../core/settings';
-import { isInt, isObj, readStored } from '../core/stored';
+import { createStore, isInt, isObj, readStored } from '../core/stored';
 import { isGraded } from '../exercises/run';
 import type { Exercise } from '../exercises/types';
 import { findLesson, partsOf } from '.';
@@ -16,12 +15,13 @@ import { VOCAB } from './vocab';
  */
 
 export const STATS_KEY = 'qalam.stats.v1';
-const EVENT = 'qalam:stats';
+// A new day can start while the app is open, so open screens look again every minute.
+const storage = createStore({ key: STATS_KEY, event: 'qalam:stats', load: loadStats, refreshMs: 60_000 });
 
 /** A day counts toward the streak at this much XP (about one short part). */
 export const STREAK_MIN_XP = 10;
 /** One rest day is earned for every this many counted days. */
-export const REST_EVERY = 7;
+const REST_EVERY = 7;
 /** At most this many rest days are held at once. */
 export const REST_MAX = 2;
 
@@ -61,7 +61,7 @@ export interface Stats {
   levelShown: number;
 }
 
-export const emptyKeep = (): KeepStats => ({ items: 0, right: 0, words: 0, sentences: 0, sessions: 0, bestCombo: 0, seen: [] });
+const emptyKeep = (): KeepStats => ({ items: 0, right: 0, words: 0, sentences: 0, sessions: 0, bestCombo: 0, seen: [] });
 export const emptyStats = (): Stats => ({ v: 1, days: {}, keep: emptyKeep(), backfill: 0, streakShown: '', levelShown: 1 });
 
 // ---------- XP and level ----------
@@ -125,7 +125,8 @@ export interface StreakState {
   earnedRestToday: boolean;
 }
 
-const counted = (days: Record<string, DayStat>, d: string) => (days[d]?.xp ?? 0) >= STREAK_MIN_XP;
+/** Whether a day counts toward the streak. */
+export const counted = (days: Record<string, DayStat>, d: string) => (days[d]?.xp ?? 0) >= STREAK_MIN_XP;
 
 /**
  * Pure: walk every local day from the first day with an entry up to yesterday, then today
@@ -179,8 +180,8 @@ export const bestDay = (s: Stats) => Object.values(s.days).reduce((n, d) => Math
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 /** The years a day key may name: anything else is hostile or broken data (a three-digit year would stop the streak walk). */
-export const MIN_YEAR = 2000;
-export const MAX_YEAR = 2100;
+const MIN_YEAR = 2000;
+const MAX_YEAR = 2100;
 /** A local day key that names a real date ("2026-02-30" does not) in the years 2000 to 2100. */
 export const isDayKey = (v: unknown): v is string => {
   if (typeof v !== 'string' || !DAY_RE.test(v)) return false;
@@ -190,8 +191,8 @@ export const isDayKey = (v: unknown): v is string => {
   return t.getFullYear() === y && t.getMonth() === m - 1 && t.getDate() === d;
 };
 
-export const MAX_DAYS = 4000;
-export const MAX_SEEN = 3000;
+const MAX_DAYS = 4000;
+const MAX_SEEN = 3000;
 const MAX_DAY_NUM = 100_000;
 const MAX_KEEP = 10_000_000;
 
@@ -202,7 +203,7 @@ export function cleanStats(v: unknown): Stats {
   if (isObj(v.days)) {
     const days = Object.keys(v.days).filter(isDayKey).sort().slice(-MAX_DAYS);
     for (const k of days) {
-      const d = (v.days as Record<string, unknown>)[k];
+      const d = v.days[k];
       if (!isObj(d) || !isInt(d.xp, 0, MAX_DAY_NUM) || !isInt(d.items, 0, MAX_DAY_NUM) || !isInt(d.pen, 0, MAX_DAY_NUM)) continue;
       out.days[k] = { xp: d.xp, items: d.items, pen: d.pen, goal: isDailyGoal(d.goal) ? d.goal : 60 };
     }
@@ -215,7 +216,7 @@ export function cleanStats(v: unknown): Stats {
       out.keep.seen = [...new Set(k.seen.filter((x): x is string => typeof x === 'string' && Object.hasOwn(VOCAB, x)))].slice(0, MAX_SEEN);
   }
   if (isInt(v.backfill, 0, 1_000_000)) out.backfill = v.backfill;
-  if (v.streakShown === '' || isDayKey(v.streakShown)) out.streakShown = v.streakShown as string;
+  if (v.streakShown === '' || isDayKey(v.streakShown)) out.streakShown = v.streakShown;
   if (isInt(v.levelShown, 1, 1000)) out.levelShown = v.levelShown;
   return out;
 }
@@ -242,14 +243,6 @@ export function backfillOf(progress: Progress): number {
   return xp;
 }
 
-function write(s: Stats) {
-  try {
-    localStorage.setItem(STATS_KEY, JSON.stringify(s));
-  } catch {
-    // storage full or blocked: stats just are not kept
-  }
-}
-
 /**
  * Stored stats, checked. The first run of the build that ships this (nothing stored yet) credits
  * parts already finished as backfill and starts the level there, so no level-up plays for old progress.
@@ -260,22 +253,16 @@ export function loadStats(): Stats {
   const s = emptyStats();
   s.backfill = backfillOf(loadProgress());
   s.levelShown = levelOf(s.backfill);
-  write(s);
+  storage.write(s);
   return s;
 }
 
 export function saveStats(s: Stats) {
-  write(s);
-  window.dispatchEvent(new Event(EVENT));
+  storage.save(s);
 }
 
 export function resetStats() {
-  try {
-    localStorage.removeItem(STATS_KEY);
-  } catch {
-    // nothing to clear
-  }
-  window.dispatchEvent(new Event(EVENT));
+  storage.reset();
 }
 
 export interface GrantResult {
@@ -334,18 +321,5 @@ export function replaceStats(s: Stats) {
 }
 
 export function useStats(): Stats {
-  const [s, setS] = useState(loadStats);
-  useEffect(() => {
-    const on = () => setS(loadStats());
-    window.addEventListener(EVENT, on);
-    window.addEventListener('storage', on);
-    // A new day can start while the app is open.
-    const t = setInterval(on, 60_000);
-    return () => {
-      window.removeEventListener(EVENT, on);
-      window.removeEventListener('storage', on);
-      clearInterval(t);
-    };
-  }, []);
-  return s;
+  return storage.useStore();
 }

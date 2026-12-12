@@ -228,7 +228,7 @@ export function KeepRunner({ focus, onExit }: { focus?: string; onExit: () => vo
     );
   }
 
-  const s = state.current!;
+  const s = state.current;
   const filled = meterOf(s);
   const left = NEW_EVERY - 1 - filled;
   const meterText = left <= 0 ? 'New word next' : `New word in ${left}`;

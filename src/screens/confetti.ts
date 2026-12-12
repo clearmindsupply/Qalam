@@ -77,7 +77,7 @@ function draw(ctx: CanvasRenderingContext2D, p: Piece, age: number) {
 }
 
 /** Throw confetti from these points, in viewport px. Returns a stop function. Does nothing when motion is reduced. */
-export function confetti(origins: Origin[]): () => void {
+function confetti(origins: Origin[]): () => void {
   if (reducedMotion() || !origins.length || typeof document === 'undefined') return () => {};
   const canvas = document.createElement('canvas');
   canvas.className = 'confetti';

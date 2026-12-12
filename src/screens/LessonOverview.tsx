@@ -105,7 +105,7 @@ export function LessonOverview({ lessonId, go }: { lessonId: string; go: (route:
               English
             </button>
             {playing === null ? (
-              <button type="button" className="btn btn-secondary play-all" onClick={playAll} disabled={noVoice}>
+              <button type="button" className="btn btn-secondary play-all" onClick={() => void playAll()} disabled={noVoice}>
                 {Icon.play()} Play conversation
               </button>
             ) : (

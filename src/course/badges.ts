@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'react';
-import { isDate, isInt, isObj, readStored } from '../core/stored';
-import { MODULES, partsOf, unitLabelOf } from '.';
+import { createStore, isDate, isInt, isObj, readStored } from '../core/stored';
+import { lessonPart, MODULES, partsOf, unitLabelOf } from '.';
 import { queueCelebration } from './celebrations';
-import { loadProgress, type Progress } from './progress';
+import { loadProgress, partResult, type Progress } from './progress';
 import { goalDays, loadStats, streakOf, wordCount, type Stats, type StreakState } from './stats';
 import { dayKey } from './today';
 import type { CourseLesson, CourseModule } from './types';
@@ -15,7 +14,8 @@ import { isWordsPartId } from './words';
  */
 
 export const BADGES_KEY = 'qalam.badges.v1';
-const EVENT = 'qalam:badges';
+// With storage blocked, badges are worked out again next time.
+const storage = createStore({ key: BADGES_KEY, event: 'qalam:badges', load: () => loadBadges() });
 
 export type BadgeLook = 'green' | 'slate' | 'ink' | 'saffron' | 'illuminated';
 export type BadgeGroup = 'letters' | 'words' | 'path' | 'habits';
@@ -62,7 +62,7 @@ export interface BadgeStore {
   seen: string;
 }
 
-export const LOOKS_ORDER: BadgeLook[] = ['green', 'slate', 'ink', 'saffron', 'illuminated'];
+const LOOKS_ORDER: BadgeLook[] = ['green', 'slate', 'ink', 'saffron', 'illuminated'];
 
 /** Tier t of n uses look LOOKS_ORDER[round((t - 1) / (n - 1) * 4)]; a one-off badge has its own look. */
 export function lookOf(def: BadgeDef, tier: number): BadgeLook {
@@ -102,7 +102,8 @@ export function letterGroups(): LetterGroup[] {
     .filter((g) => g.letters.length > 0);
 }
 
-const isDonePart = (progress: Progress, l: CourseLesson, p: string) => !!progress[l.id]?.[p as never] && partsOf(l).some((x) => x.id === p);
+const isDonePart = (progress: Progress, l: CourseLesson, p: string) =>
+  !!partResult(progress, l.id, p) && partsOf(l).some((x) => x.id === p);
 
 const ALL = () => MODULES.flatMap((m) => m.lessons);
 
@@ -125,14 +126,14 @@ export function wordsLearned({ progress, stats }: Pick<BadgeCtx, 'progress' | 's
   const all = new Set(stats.keep.seen);
   for (const [k, keys] of wordsOfParts()) {
     const [lessonId, part] = k.split('|');
-    if (progress[lessonId]?.[part as never]) keys.forEach((w) => all.add(w));
+    if (partResult(progress, lessonId, part)) keys.forEach((w) => all.add(w));
   }
   return all.size;
 }
 
 /** A sentence item: something written of 2 or more words, outside New words parts (TO-20 F3). */
 const sentenceItems = (l: CourseLesson, part: string) =>
-  isWordsPartId(part) ? 0 : (l.parts[part as never] ?? []).filter((ex) => ex.kind === 'write' && wordCount(ex.text) >= 2).length;
+  isWordsPartId(part) ? 0 : (lessonPart(l, part) ?? []).filter((ex) => ex.kind === 'write' && wordCount(ex.text) >= 2).length;
 
 export function sentencesWritten({ progress, stats }: Pick<BadgeCtx, 'progress' | 'stats'>): number {
   let n = stats.keep.sentences;
@@ -148,7 +149,7 @@ export function completesUnit(before: Progress, after: Progress, lessonId: strin
   return !!l && !lessonComplete(before, l) && lessonComplete(after, l);
 }
 
-export const unitsComplete = (progress: Progress) => ALL().filter((l) => lessonComplete(progress, l)).length;
+const unitsComplete = (progress: Progress) => ALL().filter((l) => lessonComplete(progress, l)).length;
 
 /** Parts finished with every graded answer right the first time; never Write about it, which the learner marks (TO-20 F4). */
 export function perfectParts(progress: Progress): number {
@@ -161,9 +162,9 @@ export function perfectParts(progress: Progress): number {
   return n;
 }
 
-export const composeDone = (progress: Progress) => ALL().filter((l) => isDonePart(progress, l, 'compose')).length;
+const composeDone = (progress: Progress) => ALL().filter((l) => isDonePart(progress, l, 'compose')).length;
 
-export const moduleDone = (progress: Progress, m: CourseModule) => (m.lessons.every((l) => lessonComplete(progress, l)) ? 1 : 0);
+const moduleDone = (progress: Progress, m: CourseModule) => (m.lessons.every((l) => lessonComplete(progress, l)) ? 1 : 0);
 
 /** Course-wide counts the top tiers are checked against (open point 14.3). */
 export function courseCounts() {
@@ -181,6 +182,9 @@ export function courseCounts() {
 }
 
 // ---------- the table ----------
+
+/** The streak badge's thresholds in days; the streak overlay throws confetti on the same days. */
+export const STREAK_TIERS = [3, 7, 30, 100, 365];
 
 /** A count as the unlock and rule lines write it: thousands grouped, as "Next level at 1,000." (IV&V F-4). */
 const num = (n: number) => n.toLocaleString('en-US');
@@ -337,7 +341,7 @@ function buildBadges(): BadgeDef[] {
       group: 'habits',
       name: 'Streak',
       glyph: { num: 'tier', drop: true },
-      tiers: [3, 7, 30, 100, 365],
+      tiers: STREAK_TIERS,
       unit: ['day', 'days'],
       rule: (n) => `Keep a ${n} day streak.`,
       unlock: (t, v) => `Level ${t} of 5. A ${v} day streak.`,
@@ -412,12 +416,12 @@ export function cleanBadges(v: unknown): BadgeStore {
   if (!isObj(v)) return out;
   if (isObj(v.earned))
     for (const def of BADGES) {
-      const e = (v.earned as Record<string, unknown>)[def.id];
+      const e = v.earned[def.id];
       if (!isObj(e) || !isInt(e.tier, 1, def.tiers.length)) continue;
       const at = Array.isArray(e.at) ? e.at.filter(isDate).slice(0, e.tier) : [];
       out.earned[def.id] = { tier: e.tier, at };
     }
-  if (v.seen === '' || isDate(v.seen)) out.seen = v.seen as string;
+  if (v.seen === '' || isDate(v.seen)) out.seen = v.seen;
   return out;
 }
 
@@ -426,17 +430,8 @@ export function ctxNow(now = new Date()): BadgeCtx {
   return { progress: loadProgress(), stats, streak: streakOf(stats.days, dayKey(now)) };
 }
 
-function write(b: BadgeStore) {
-  try {
-    localStorage.setItem(BADGES_KEY, JSON.stringify(b));
-  } catch {
-    // storage blocked: badges are worked out again next time
-  }
-}
-
-export function saveBadges(b: BadgeStore) {
-  write(b);
-  window.dispatchEvent(new Event(EVENT));
+function saveBadges(b: BadgeStore) {
+  storage.save(b);
 }
 
 /**
@@ -450,7 +445,7 @@ export function loadBadges(now = new Date()): BadgeStore {
   const store = emptyBadges();
   const iso = now.toISOString();
   for (const s of badgeStates(ctxNow(now), store)) if (s.tier > 0) store.earned[s.def.id] = { tier: s.tier, at: Array(s.tier).fill(iso) };
-  write(store);
+  storage.write(store);
   return store;
 }
 
@@ -497,24 +492,9 @@ export function replaceBadges(b: BadgeStore) {
 }
 
 export function resetBadges() {
-  try {
-    localStorage.removeItem(BADGES_KEY);
-  } catch {
-    // nothing to clear
-  }
-  window.dispatchEvent(new Event(EVENT));
+  storage.reset();
 }
 
 export function useBadges(): BadgeStore {
-  const [b, setB] = useState(() => loadBadges());
-  useEffect(() => {
-    const on = () => setB(loadBadges());
-    window.addEventListener(EVENT, on);
-    window.addEventListener('storage', on);
-    return () => {
-      window.removeEventListener(EVENT, on);
-      window.removeEventListener('storage', on);
-    };
-  }, []);
-  return b;
+  return storage.useStore();
 }
