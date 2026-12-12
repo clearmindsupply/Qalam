@@ -181,7 +181,10 @@ function GoalDrawer({ ev, nav }: { ev: DrawerEvent; nav: React.RefObject<HTMLEle
     };
     tick();
     return () => cancelAnimationFrame(raf);
-  }, [open?.at, open?.from, open?.to]); // eslint-disable-line react-hooks/exhaustive-deps
+    // Only a new grant restarts the count: `open` itself also changes when the drawer starts
+    // closing, and that must not start the count again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open?.at, open?.from, open?.to]);
 
   // Geometry, from the top bar, the goal pill and the lesson bar; again on resize while open.
   const isOpen = !!open;
