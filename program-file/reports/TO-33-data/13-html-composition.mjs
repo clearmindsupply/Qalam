@@ -1,0 +1,21 @@
+// TO-33: what makes up dist/index.html. Usage: node 13-html-composition.mjs <path to index.html>
+import { readFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
+const html = readFileSync(process.argv[2], 'utf8');
+const bytes = (s) => Buffer.byteLength(s, 'utf8');
+const total = bytes(html);
+const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]);
+const dataUris = [...html.matchAll(/data:([a-z0-9.+/-]+)[;,][^"')\s]*/gi)].map((m) => ({ type: m[1], len: m[0].length }));
+const byType = {};
+for (const d of dataUris) byType[d.type] = (byType[d.type] ?? { n: 0, len: 0 }), byType[d.type].n++, (byType[d.type].len += d.len);
+const js = scripts.reduce((a, s) => a + bytes(s), 0);
+const css = styles.reduce((a, s) => a + bytes(s), 0);
+const dataLen = dataUris.reduce((a, d) => a + d.len, 0);
+const pct = (n) => ((100 * n) / total).toFixed(1) + '%';
+console.log(`file ${total} bytes, gzip ${gzipSync(html).length} bytes`);
+console.log(`inline scripts: ${scripts.length}, ${js} bytes (${pct(js)})`);
+console.log(`inline styles: ${styles.length}, ${css} bytes (${pct(css)})`);
+console.log(`data: URIs: ${dataUris.length}, ${dataLen} bytes (${pct(dataLen)}), counted inside the script and style totals above`);
+for (const [t, v] of Object.entries(byType)) console.log(`  ${t}: ${v.n} uri(s), ${v.len} bytes (${pct(v.len)})`);
+console.log(`JS excluding data: URIs ~${js - dataUris.filter((d) => html.indexOf('data:' + d.type) >= 0).reduce((a, d) => a + d.len, 0) + (css ? 0 : 0)} bytes (approximate; assumes fonts sit inside the script)`);

@@ -360,3 +360,38 @@
 2026-12-11 00:08 | TO-29 | CONTENT | REPORTED | fix round 3 done, a066db7 c0d63d8
 2026-12-11 00:08 | TO-28 | IVV | DISPATCHED | round 1 | model=opus
 2026-12-11 00:08 | TO-29 | IVV | DISPATCHED | round 4 | scoped to F-1r2, F-5
+2026-12-11 00:10 | FLOW | PM | MERGE | wt/FLOW 0ec53a1: TO-29 (c0d63d8, pending round 4) and TO-29B merged, vitest 299/299, dist rebuilt
+2026-12-11 00:10 | TO-30 | ENGINEERING | DISPATCHED | model=opus | brief=task-orders/TO-30.md
+2026-12-11 00:10 | TO-31 | ENGINEERING | DISPATCHED | model=opus | brief=task-orders/TO-31.md
+2026-12-11 00:14 | TO-29 | IVV | IVV-PASS | round 4 PASS WITH FINDINGS (F-6 MINOR: audit header count 6/9 should read 5/10; record governs)
+2026-12-11 00:14 | TO-29 | PM | CLOSED | content in wt/FLOW at 0ec53a1 is the passed commit c0d63d8
+2026-12-11 00:27 | TO-28 | IVV | IVV-FAIL | round 1 | F-1 MAJOR: boundary rules can cut a slow writer early 4 ways (stroke-counted part grace, weakest-target floor, intra-word gap > 0.5F, hamza not in dotCount); 6 MINOR
+2026-12-11 00:27 | TO-28 | ENGINEERING | FIX-ROUND 1 | boundary rules and prototype; TO-30 told to build against the interface and take the revised rules
+2026-12-11 01:00 | TO-28 | ENGINEERING | REPORTED | fix round 1 f64a6ea; speculative next-word rule with injected pass test and whole-target marks/parts; async recognizer pinned
+2026-12-11 01:00 | TO-28 | IVV | DISPATCHED | round 2 | scoped
+2026-12-11 01:18 | TO-28 | IVV | IVV-FAIL | round 2 | F-8 MAJOR (correct short-counting word merges with next word, marked wrong); F-9, F-10 MINOR
+2026-12-11 01:18 | PROGRAM | PM | RULING | R-75 split by score comparison (A vs A+S); count-whole gate withdrawn
+2026-12-11 01:18 | TO-28 | ENGINEERING | FIX-ROUND 2 | R-75 prototype and measurement, F-9, F-10
+2026-12-12 19:22 | ENV | PM | RESTART | server stopped about 2026-12-11 01:40 UTC; TO-28, TO-30, TO-31 seats stopped mid-task and resumed now (TO-28 at 58f71f7, TO-30 at 3f5065f plus uncommitted work, TO-31 at 112baac)
+2026-12-12 19:34 | TO-28 | ENGINEERING | REPORTED | fix round 2 done, 58f71f7; join margin 8, gap 0.25F, shape score
+2026-12-12 19:34 | PROGRAM | PM | RULING | R-76 shape score from precision and recall accepted
+2026-12-12 19:34 | TO-28 | IVV | DISPATCHED | round 3 | scoped
+2026-12-12 19:34 | FLOW | PM | PUSHED | feat/flow-writing = wt/FLOW 0ec53a1 at Cal's request (listening fixes, records); feat/full-course docs commits 6dfe6df 64743e3; npm run check: typecheck, lint, format, unit 299/299, build green; e2e still running at push
+2026-12-12 19:43 | TO-28 | IVV | IVV-PASS | round 3 PASS WITH FINDINGS (F-11, F-12, F-13 MINOR)
+2026-12-12 19:43 | TO-28 | PM | CLOSED | R-77; prototype 58f71f7 is TO-30's boundary source
+2026-12-12 19:48 | PROGRAM | PM | CHARTERED | Amendment A-4 phases TIDY and REACH; R-78
+2026-12-12 19:49 | TO-33 | QA | DISPATCHED | model=opus | brief=task-orders/TO-33.md
+2026-12-12 19:49 | TO-34 | DOCS | DISPATCHED | model=opus | brief=task-orders/TO-34.md
+2026-12-12 19:49 | TO-35 | INTEL | DISPATCHED | model=opus | brief=task-orders/TO-35.md
+2026-12-12 20:03 | TO-34 | DOCS | REPORTED | DONE WITH CONCERNS | e31bc34; README 238 to 144 lines, 3 docs, 297/297 facts, 43 links; harness refused the seat's report write, PM recorded the returned text
+2026-12-12 20:03 | TO-34 | IVV | DISPATCHED | round 1 | model=opus
+2026-12-12 20:06 | FLOW | PM | CHECK | npm run check on wt/FLOW stopped at the 30 min limit: static, unit 299/299, build green; e2e 168 passed, 3 failed, 5 specs not reached (storage, today, words, writing, xp). course.spec:179 and speech.spec:54 pass alone (load timeouts). course.spec:160 fails by content: بخير alone is now a complete answer (R-74), fixed by TO-30 Done
+2026-12-12 20:11 | TO-34 | IVV | IVV-PASS | round 1 PASS WITH FINDINGS (4 MINOR; 7 out-of-date facts confirmed)
+2026-12-12 20:11 | TO-34 | PM | CLOSED | R-79; merged into wt/FLOW
+2026-12-12 20:13 | TO-35 | INTEL | REPORTED | DONE WITH CONCERNS | Capacitor 8.7.1 for iOS, iPadOS, Android; PWA as no-Mac iPad fallback; Tauri not chosen; K1-K9
+2026-12-12 20:13 | PROGRAM | PM | RULING | R-80 Capacitor 8 on Node 22, native/, bridge without runtime dependency
+2026-12-12 20:13 | TO-35 | IVV | DISPATCHED | round 1 | model=opus
+2026-12-12 20:13 | TO-37 | INFRA | DISPATCHED | model=opus | brief=task-orders/TO-37.md (study in IV&V; R-80)
+2026-12-12 20:14 | TO-33 | QA | REPORTED | DONE | 0 CRITICAL, 1 MAJOR (dev toolchain advisories), 14 MINOR, 10 probe-only
+2026-12-12 20:14 | PROGRAM | PM | RULING | R-81 toolchain after build 5; Q-06 allowed; no font bump
+2026-12-12 20:14 | TO-33 | IVV | DISPATCHED | round 1 | model=opus

@@ -1,0 +1,2 @@
+$ npx tsc --noEmit -p tsconfig.json --noUnusedLocals true --pretty false
+exit 0

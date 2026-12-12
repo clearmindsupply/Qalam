@@ -1,0 +1,2 @@
+$ npx tsc --noEmit -p tsconfig.json --noImplicitReturns true --pretty false
+exit 0

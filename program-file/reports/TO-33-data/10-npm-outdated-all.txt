@@ -1,0 +1,19 @@
+$ npm outdated --long (all; Package Type column separates dependencies and devDependencies)
+Package                        Current   Wanted   Latest  Location                                    Depended by  Package Type     Homepage
+@fontsource/noto-naskh-arabic    5.3.0    5.3.1    5.3.1  node_modules/@fontsource/noto-naskh-arabic  TO-33        dependencies     https://fontsource.org/fonts/noto-naskh-arabic
+@playwright/test                1.65.1   1.66.0   1.66.0  node_modules/@playwright/test               TO-33        devDependencies  https://playwright.dev
+@types/node                    22.20.5  22.20.8  26.6.12  node_modules/@types/node                    TO-33        devDependencies  https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/node
+@types/react                   18.3.31  18.3.32   19.3.3  node_modules/@types/react                   TO-33        devDependencies  https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react
+@types/react-dom                18.3.7   18.3.7   19.3.0  node_modules/@types/react-dom               TO-33        devDependencies  https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react-dom
+@vitejs/plugin-react             4.7.0    4.7.0    6.3.1  node_modules/@vitejs/plugin-react           TO-33        devDependencies  https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#readme
+eslint                         10.15.0  10.17.0  10.17.0  node_modules/eslint                         TO-33        devDependencies  https://eslint.org
+globals                        17.14.0  17.15.0  17.15.0  node_modules/globals                        TO-33        devDependencies  https://github.com/sindresorhus/globals#readme
+jsdom                           26.1.0   26.1.0   31.2.0  node_modules/jsdom                          TO-33        devDependencies  https://github.com/jsdom/jsdom#readme
+prettier                        3.10.1   3.10.2   3.10.2  node_modules/prettier                       TO-33        devDependencies  https://prettier.io
+react                           18.3.1   18.3.1   19.3.1  node_modules/react                          TO-33        dependencies     https://react.dev/
+react-dom                       18.3.1   18.3.1   19.3.1  node_modules/react-dom                      TO-33        dependencies     https://react.dev/
+typescript                       5.9.3    5.9.3    7.0.2  node_modules/typescript                     TO-33        devDependencies  https://www.typescriptlang.org/
+typescript-eslint               8.73.0   8.75.0   8.75.0  node_modules/typescript-eslint              TO-33        devDependencies  https://typescript-eslint.io/packages/typescript-eslint/
+vite                            5.4.21   5.4.21    8.4.2  node_modules/vite                           TO-33        devDependencies  https://vite.dev
+vitest                           3.2.7    3.2.7    5.1.2  node_modules/vitest                         TO-33        devDependencies  https://vitest.dev
+exit 1

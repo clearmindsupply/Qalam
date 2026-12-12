@@ -1,0 +1,27 @@
+$ npx vitest run
+ ✓ src/exercises/tries.test.ts (15 tests) 148ms
+ ✓ src/course/badges.test.ts (17 tests) 145ms
+ ✓ src/screens/ErrorBoundary.test.ts (2 tests) 72ms
+ ✓ src/ai/claude.test.ts (26 tests) 100ms
+ ✓ src/course/stats.test.ts (15 tests) 128ms
+ ✓ src/course/celebrations.test.ts (7 tests) 64ms
+ ✓ src/ai/profile.test.ts (10 tests) 31ms
+ ✓ src/screens/path.test.ts (13 tests) 35ms
+ ✓ src/exercises/explain.test.ts (13 tests) 41ms
+ ✓ src/ai/audit.test.ts (6 tests) 24ms
+ ✓ src/course/progress.test.ts (7 tests) 23ms
+ ✓ src/course/vocab.test.ts (3 tests) 7ms
+ ✓ src/screens/seal.test.ts (4 tests) 20ms
+ ✓ src/core/motion.test.ts (2 tests) 14ms
+ ✓ src/writing/raster.test.ts (5 tests) 3ms
+ ✓ src/screens/milestone.test.ts (2 tests) 15ms
+ ✓ src/audio/speech.test.ts (9 tests) 13ms
+ ✓ src/ai/practice.test.ts (3 tests) 17ms
+ ✓ src/ai/resize.test.ts (6 tests) 9ms
+
+ Test Files  30 passed (30)
+      Tests  299 passed (299)
+   Start at  15:00:34
+   Duration  71.36s (transform 3.70s, setup 0ms, collect 19.65s, tests 10.49s, environment 23.47s, prepare 5.86s)
+
+exit 0

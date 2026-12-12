@@ -137,3 +137,34 @@ Wave 1: TO-28 SPIKE (ENGINEERING with the INTEL lane, opus) and TO-29 CONTENT (o
 ## A3.7 / MER-00 gate
 
 No personal data, no third-party platforms, no network use, no dual use. Unchanged from section 10.
+
+---
+
+# Amendment A-4 / Phases TIDY and REACH                              v1
+
+Opened 2026-12-12 from Cal's request of 14:46 ET: "do generic code quality checks and reorganize the distro description to be more readable and understandable. Begin working on compatibility with other scopes too (think Apple and android applications) just the scaffolding for now." Same program, repo and rules. Profile PERSONAL, burn SURGE. Task Orders TO-33 on; rulings R-78 on. Phase FLOW continues in parallel; nothing here edits a file TO-30 or TO-31 owns while they run.
+
+## A4.1 / Objectives
+
+- TIDY (HARDEN): find and fix generic code-quality problems across the codebase, and make the README (the description that ships with every build) short, ordered and easy to follow.
+- REACH (SPIKE, then BUILD scaffold): choose how Qalam reaches iPhone, iPad, Mac and Android, and lay the scaffolding for it without changing how the Windows build works.
+
+## A4.2 / Scope
+
+In: an audit of the whole codebase (types, lint beyond the current rules, dead code, duplication, complexity, dependency health and advisories, test gaps, bundle size, accessibility basics); fixes for what the audit finds, in files FLOW is not editing now and, after FLOW merges, in the rest; README.md and the docs it links to; a platform options study; a scaffold for the chosen approach (project config, a platform adapter layer with a web implementation, build scripts, docs, CI notes). Out: shipping to any app store, signing, accounts or paid developer programs, building an iOS app (needs macOS and Xcode), changing how any feature behaves, new runtime dependencies in the web app without a ruling, editing the GitHub repository settings.
+
+## A4.3 / Acceptance criteria
+
+- AT-1 An audit report ranks findings by severity, each with file and line, the tool or check that found it, and a fix; every CRITICAL and MAJOR finding is fixed or ruled on; tools and commands reproducible. Check: IV&V re-runs the tools.
+- AT-2 Fixes change no behaviour: every existing unit and browser test stays green, and dist is rebuilt and reproducible. Check: `npm run check`.
+- AT-3 README: a reader learns what Qalam is, how to open or install it on Windows, and where to find more, from the first screen; long detail moves to linked docs without losing any fact; plain, sentence case, no em dashes. Check: IV&V diff of facts before and after, and a cold read.
+- AR-1 A platform study answers, with graded sources: PWA, Capacitor, Tauri 2 and a native rewrite for iPhone, iPad, Mac and Android; Apple Pencil and Android stylus through Pointer Events in each WebView; Arabic speech; storage and backup; fonts offline; what builds on Linux and what needs macOS; store rules that matter; and a recommendation. Check: IV&V source audit.
+- AR-2 The scaffold for the recommended approach builds what can be built on Linux, adds a platform adapter interface with a web implementation the app can adopt later, keeps `npm run build`, `build:windows` and `dist/index.html` unchanged in behaviour, and documents the remaining steps per platform. Check: IV&V runs the build scripts and `npm run check`.
+
+## A4.4 / Waves
+
+Wave 1, parallel: TO-33 QA audit (read-only), TO-34 DOCS README, TO-35 INTEL platform study. Wave 2: TO-36 QA fixes in files FLOW does not own; TO-37 INFRA scaffold after a ruling on TO-35. Wave 3 (after FLOW merges): fixes in FLOW's files, then the FLOW and TIDY/REACH final audits.
+
+## A4.5 / MER-00 gate
+
+No personal data, no third-party platform automation, no dual use. App store accounts and signing are out of scope.

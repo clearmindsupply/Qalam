@@ -1,0 +1,58 @@
+  21 @typescript-eslint/no-unnecessary-type-assertion autofixable=21
+      src/ai/audit.ts:157 (autofix)
+      src/course/badges.test.ts:176 (autofix)
+      src/course/badges.test.ts:293 (autofix)
+      src/course/badges.ts:415 (autofix)
+      src/course/badges.ts:420 (autofix)
+      src/course/course.test.ts:289 (autofix)
+      src/course/drills.test.ts:123 (autofix)
+      src/course/stats.ts:205 (autofix)
+      src/course/stats.ts:218 (autofix)
+      src/course/words.ts:40 (autofix)
+      src/exercises/CompleteScreen.tsx:161 (autofix)
+      src/exercises/KeepRunner.tsx:231 (autofix)
+      src/exercises/WritingExercise.tsx:186 (autofix)
+      src/exercises/WritingExercise.tsx:251 (autofix)
+      src/exercises/explain.test.ts:48 (autofix)
+      src/screens/StatsBar.tsx:109 (autofix)
+      src/screens/StatsBar.tsx:245 (autofix)
+      src/screens/path.test.ts:110 (autofix)
+      tests/e2e/today.spec.ts:47 (autofix)
+      tests/e2e/today.spec.ts:47 (autofix)
+      tests/e2e/today.spec.ts:100 (autofix)
+   9 @typescript-eslint/prefer-optional-chain autofixable=0
+      src/course/listening.test.ts:222
+      src/course/progress.ts:76
+      src/dnd/useDragEngine.ts:94
+      src/dnd/useDragEngine.ts:107
+      src/dnd/useDragEngine.ts:123
+      src/exercises/WritingExercise.tsx:482
+      src/exercises/XpPop.tsx:69
+      src/ink/InkPad.tsx:257
+      src/ink/InkPad.tsx:286
+   8 @typescript-eslint/no-base-to-string autofixable=0
+      src/ai/audit.ts:160
+      src/ai/audit.ts:161
+      src/ai/audit.ts:162
+      src/ai/audit.ts:170
+      src/ai/audit.ts:171
+      src/ai/audit.ts:172
+      src/ai/audit.ts:173
+      src/ai/audit.ts:174
+   7 @typescript-eslint/no-misused-promises autofixable=0
+      src/screens/Compose.tsx:177
+      src/screens/Compose.tsx:249
+      src/screens/FreeWrite.tsx:79
+      src/screens/FreeWrite.tsx:138
+      src/screens/LessonOverview.tsx:108
+      src/screens/Settings.tsx:88
+      src/screens/Settings.tsx:238
+   2 no-duplicate-imports autofixable=0
+      src/course/course.test.ts:10
+      src/debug.ts:5
+   1 @typescript-eslint/no-floating-promises autofixable=0
+      src/main.tsx:11
+   1 @typescript-eslint/restrict-template-expressions autofixable=0
+      tests/e2e/course-writing.spec.ts:137
+   1 no-console autofixable=0
+      tests/e2e/retry.spec.ts:356

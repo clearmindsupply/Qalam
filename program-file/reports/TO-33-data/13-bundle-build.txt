@@ -1,0 +1,14 @@
+$ npx vite build --outDir /tmp/to33-plain --emptyOutDir   (scratch copy; reproducibility check)
+
+[plugin vite:singlefile] Inlining: index-DC0eSsd3.js
+[plugin vite:singlefile] Inlining: style-CBa7RGCN.css
+computing gzip size...
+../to33-plain/index.html  931.26 kB │ gzip: 395.07 kB
+✓ built in 6.39s
+$ npx vite build -c vite.stats.config.ts
+
+[plugin vite:singlefile] Inlining: index-DC0eSsd3.js
+[plugin vite:singlefile] Inlining: style-CBa7RGCN.css
+computing gzip size...
+../to33-stats/dist/index.html  931.26 kB │ gzip: 395.07 kB
+✓ built in 6.98s
