@@ -271,6 +271,14 @@ export function WritingExercise({
     typedRef.current = f(typedRef.current);
     setTypedState(typedRef.current);
   };
+  /** Every typed word leaves the line at once, with no lift (reduced motion, or a pad width change, 2.7) */
+  const dropTyped = () => {
+    setTyped(() => []);
+    timelines.current.clear();
+    leaving.current.clear();
+    liftBy.current.clear();
+    setLifts(0);
+  };
   const [cue, setCue] = useState<Cue | null>(null);
   const [fades, setFades] = useState<Fade[]>([]);
   /** Strokes held at 35 percent while a miss shows (5.1, 5.2): never checked */
@@ -285,6 +293,9 @@ export function WritingExercise({
   const keySeq = useRef(1);
   /** Typed words whose sweep and lift timers start once they are on the line: key to whether a lift is due */
   const timelines = useRef(new Map<number, boolean>());
+  /** Typed words whose lift has started, and the words that decided a lift (the nuqta waits for them) */
+  const leaving = useRef(new Set<number>());
+  const liftBy = useRef(new Set<number>());
   /** When each stroke ended (performance.now) */
   const ups = useRef(new Map<number, number>());
   /** The ink stroke in progress: where and when it started */
@@ -315,10 +326,7 @@ export function WritingExercise({
   useEffect(() => {
     Lref.current = L;
     // A new word size (the viewport crossed 760 px): the typed words lift at once and the line redraws (2.7).
-    if (L.w && typedRef.current.some((x) => x.F !== L.F)) {
-      typedRef.current = typedRef.current.filter((x) => x.F === L.F);
-      setTypedState(typedRef.current);
-    }
+    if (L.w && typedRef.current.some((x) => x.F !== L.F)) dropTyped();
   }, [L]);
 
   // The line's word size follows the viewport (761 px and up, or 760 and under).
@@ -774,7 +782,7 @@ export function WritingExercise({
       );
     }
     if (reduced) {
-      if (lift) setTyped(() => []);
+      if (lift) dropTyped();
     } else {
       // The sweep's end and the lift are timed from the frame the typed word appears (below).
       if (lift) setLifts((n) => n + 1);
@@ -784,11 +792,13 @@ export function WritingExercise({
   };
 
   // Each typed word's timeline (3.2) starts in the commit that puts it on the line, so the sweep in
-  // CSS and the timers here share one start: the sweep ends at 380 ms, a lift runs from 380 to 620.
+  // CSS and the timers here share one start: the sweep ends at 380 ms, then a lift runs for 240 ms
+  // from the commit that starts it, so its animation always plays whole, however busy the page is.
   useLayoutEffect(() => {
     for (const [key, lift] of [...timelines.current]) {
       if (!typed.some((x) => x.key === key)) continue;
       timelines.current.delete(key);
+      if (lift) liftBy.current.add(key);
       later(() => {
         setTyped((ts) =>
           ts.map((x) =>
@@ -796,11 +806,15 @@ export function WritingExercise({
           ),
         );
       }, FLOW_SWEEP);
-      if (lift)
-        later(() => {
-          setTyped((ts) => ts.filter((x) => x.key > key));
-          setLifts((n) => n - 1);
-        }, FLOW_SWEEP + FLOW_LIFT);
+    }
+    for (const x of typed) {
+      if (x.phase !== 'leaving' || leaving.current.has(x.key)) continue;
+      leaving.current.add(x.key);
+      later(() => {
+        leaving.current.delete(x.key);
+        setTyped((ts) => ts.filter((y) => y.key !== x.key));
+        if (liftBy.current.delete(x.key)) setLifts((n) => n - 1);
+      }, FLOW_LIFT);
     }
     // setTyped is a plain function over a ref; later is stable.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -955,7 +969,7 @@ export function WritingExercise({
     Lref.current = FL;
     setPadW(s.w);
     setNarrow(nw);
-    if (typedRef.current.some((x) => x.F !== FL.F || s.w - x.printFR - x.printW < FL.inset)) setTyped(() => []);
+    if (typedRef.current.some((x) => x.F !== FL.F || s.w - x.printFR - x.printW < FL.inset)) dropTyped();
   };
 
   // ---------- the single item, and the actions both share ----------
