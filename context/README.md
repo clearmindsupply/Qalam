@@ -2,7 +2,7 @@
 
 Short notes that give a new Claude session (Claude Code in this repo, or a chat in Cal's claude.ai Project "Language writing application") the working context of Qalam without re-reading the codebase or earlier conversations.
 
-As of test build 4: `feat/full-course` at 83b1301 (committed 2026-12-07; ledger entry BUILD-4 RELEASED, ledger time 2026-12-08 01:40). `origin/main` is still at b2bc183 (PR #12). Draft PR #14 carries `feat/full-course` to `main` once Cal has tested.
+As of test build 4: `feat/full-course` at 83b1301 (committed 2026-12-07; ledger entry BUILD-4 RELEASED, ledger time 2026-12-08 01:40). `origin/main` is still at b2bc183 (PR #12). Draft PR #14 carries `feat/full-course` to `main` once Cal has tested. Phases FLOW, TIDY and REACH, for test build 5, are under way on the local integration branch `wt/FLOW`: `06-status.md` gives their state, and the README and `docs/` citations in these notes follow the reorganized README there (TO-34, TO-39).
 
 ## Use it in another chat
 
@@ -23,10 +23,10 @@ For a quick start read 01 and 06. Read 03 before touching lesson content, and 04
 
 These files summarize. They do not replace:
 
-- `CLAUDE.md` (rules for Claude in this repo), `README.md` (features and known limits), `CONTRIBUTING.md` (workflow), `CHANGELOG.md` (everything since 0.1.0 is under Unreleased).
-- The PATH program file, `program-file/` on `feat/full-course`: `CHARTER.md`, `DECISIONS.md` (rulings R-01 to R-64), `LEDGER.md` (every dispatch, report, verdict, ruling and build), `CONTENT-STANDARD.md`, `IVV-PROTOCOL.md`, `baseline/` (MER-02 intel, user, security, design, gamify and its addendum), `cross-review/` (red team, cold run, two blind councils), `task-orders/`, `reports/`, `verification/`.
+- `CLAUDE.md` (rules for Claude in this repo), `README.md` (what Qalam is, opening and installing it, known limits) with `docs/` (every feature, the Windows install in full, data and privacy, iPhone, iPad and Android), `CONTRIBUTING.md` (workflow), `CHANGELOG.md` (everything since 0.1.0 is under Unreleased).
+- The PATH program file, `program-file/` on `feat/full-course`: `CHARTER.md`, `DECISIONS.md` (the rulings, from R-01), `LEDGER.md` (every dispatch, report, verdict, ruling and build), `CONTENT-STANDARD.md`, `IVV-PROTOCOL.md`, `baseline/` (MER-02 intel, user, security, design, gamify and its addendum), `cross-review/` (red team, cold run, two blind councils), `task-orders/`, `reports/`, `verification/`.
 
-Paths under `/home/claude/` exist only in the cloud workspace where program PATH runs; the live program file is `/home/claude/qalam/program-file/`. The committed copy at 83b1301 has rulings through R-64 and the ledger through the TO-21 close (ledger 2026-12-08 01:10). The BUILD-4 RELEASED line and the TO-26 dispatch are in the live ledger only until the PM commits them.
+Paths under `/home/claude/` exist only in the cloud workspace where program PATH runs; the live program file is `/home/claude/qalam/program-file/`. The committed copy at 83b1301 has rulings through R-64 and the ledger through the TO-21 close (ledger 2026-12-08 01:10); the copy on `wt/FLOW` has rulings through R-74 and the ledger through 2026-12-11 00:08. Later rulings and ledger lines are in the live program file only until the PM commits them.
 
 If a note here disagrees with the code or with those files, the code and those files win. Fix the note.
 

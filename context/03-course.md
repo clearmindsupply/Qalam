@@ -1,6 +1,6 @@
 # 03 Course
 
-As of test build 4, `feat/full-course` at 83b1301. Every count here is recomputed from `MODULES` in src/course/index.ts with `npx vite-node` (commands and output in program-file/reports/TO-26-report.md).
+As of test build 4, `feat/full-course` at 83b1301. Every count here is recomputed from `MODULES` in src/course/index.ts with `npx vite-node` (commands and output in program-file/reports/TO-26-report.md). Part One's file names are as of `wt/FLOW`, where TO-36 split alkitaab1.ts by chapter with the course data unchanged (program-file/reports/TO-36-report.md, Q-14).
 
 ## Modules
 
@@ -10,7 +10,7 @@ As of test build 4, `feat/full-course` at 83b1301. Every count here is recompute
 | --- | ----- | -------------------- | ---------- | ----- | --------------------- | -------------- | --------------- | -------------- | ----- | ------------ | ------------------------------------------ |
 | 1   | `ab`  | Letters and sounds   | Unit       | 10    | `ab-u1` to `ab-u10`   | 7 to 15        | 18 (0 to 3)     | 0              | 58    | 508          | alifbaa.ts                                 |
 | 2   | `m1`  | First conversations  | Lesson     | 5     | `m1-l1` to `m1-l5`    | 6 to 11        | 9 (1 to 2)      | 5              | 34    | 269          | module1.ts                                 |
-| 3   | `ak1` | Al-Kitaab Part One   | Chapter    | 13    | `ak1-c1` to `ak1-c13` | 19 to 24       | 52 (4 each)     | 13             | 117   | 1304         | alkitaab1.ts                               |
+| 3   | `ak1` | Al-Kitaab Part One   | Chapter    | 13    | `ak1-c1` to `ak1-c13` | 19 to 24       | 52 (4 each)     | 13             | 117   | 1304         | alkitaab1.ts, alkitaab1a.ts, alkitaab1b.ts |
 | 4   | `ak2` | Al-Kitaab Part Two   | Lesson     | 10    | `ak2-l1` to `ak2-l10` | 22 to 28       | 48 (4 to 5)     | 10             | 98    | 1105         | alkitaab2.ts, alkitaab2a.ts, alkitaab2b.ts |
 | 5   | `ak3` | Al-Kitaab Part Three | Lesson     | 10    | `ak3-l1` to `ak3-l10` | 22 to 27       | 46 (4 to 5)     | 10             | 96    | 1087         | alkitaab3.ts, alkitaab3a.ts, alkitaab3b.ts |
 
@@ -38,14 +38,14 @@ Nine drills (src/course/drills.ts, `DRILLS`). Drawing from the whole course: Tra
 
 ## How a lesson is authored
 
-A lesson is one `CourseLesson` (src/course/types.ts): `id`, `number`, `title`, `titleAr`, `goal`, `dialogue`, `words`, optional `letters`, and the four written `parts`. Authors never write New words or Write about it; code builds both. Model new lessons on src/course/alkitaab1.ts (program-file/CONTENT-STANDARD.md, section 1).
+A lesson is one `CourseLesson` (src/course/types.ts): `id`, `number`, `title`, `titleAr`, `goal`, `dialogue`, `words`, optional `letters`, and the four written `parts`. Authors never write New words or Write about it; code builds both. Model new lessons on Part One: src/course/alkitaab1a.ts (chapters 1 to 5) and alkitaab1b.ts (chapters 6 to 13), which alkitaab1.ts joins into the module (program-file/CONTENT-STANDARD.md, section 1).
 
 - **Ids are permanent.** Progress is keyed by lesson id and part. Review is keyed by `itemKey`, so changing an item's text drops it from review; a New words check is keyed `choose|<variant>|<vocab key>` (src/course/review.ts).
 - **VOCAB keys.** A key is the word as written, without vowel marks or punctuation. A key ending in `|f` is the form said to a woman; another tag such as `من|who` separates words written alike. Each entry has `voc` (vowelled citation form), `tr`, and `en` (a short lowercase meaning) (src/course/vocab.ts).
 - **Sentences.** `S(en, ...keys)` builds a sentence from VOCAB keys so written and vowelled forms match word for word. Before the article, a sentence takes the joining vowel (مِنَ القاهِرَة), never a sukun (R-45 O-1, R-50; course.test.ts).
 - **Builders** (src/course/build.ts): `trace`, `copy`, `recall`, `dictate`, `respond`, `match`, `toArabic`, `toEnglish`, `buildWord`; letter items in letters.ts.
 - **Dialogue.** Two speakers of different gender, every line fully vowelled, with `tr` and `en`; case endings inside a sentence, pausal form at the end (CONTENT-STANDARD.md, sections 1 and 2).
-- **Writing items.** One sentence of at most 8 words, written one word at a time, each word a VOCAB key; every conversation lesson has a sentence of 5 or more words; the letters module asks only for taught letters (course.test.ts).
+- **Writing items.** One sentence of at most 8 words, each word checked on its own and each a VOCAB key; every conversation lesson has a sentence of 5 or more words; the letters module asks only for taught letters (course.test.ts).
 - **Scorer fit.** Every word a learner writes must pass the per-word scorer test. If a word fails, change the sentence, never the scorer (CONTENT-STANDARD.md, section 5).
 - **Sizes.** Part One chapters at least 18 words (CHARTER.md, scope 2 and AC-3), on the published chapter themes (R-12 revised); Part Two and Three 20 to 28 words, dialogues of 8 to 12 lines (CONTENT-STANDARD.md, section 1).
 - **New vocabulary.** A content seat adds entries in its own `vocab-<seat>.ts`, never redefining a key (CONTENT-STANDARD.md, section 4).

@@ -1,6 +1,6 @@
 # 06 Status
 
-As of test build 4: `feat/full-course` at 83b1301, plus TO-27 and the final records at 1e9cf59. For the live state of anything open, read program-file/LEDGER.md and program-file/verification/.
+As of test build 4: `feat/full-course` at 83b1301, plus TO-27 and the final records at 1e9cf59. For the live state of anything open, read program-file/LEDGER.md and program-file/verification/. The FLOW, TIDY and REACH section is as of the ledger at 2026-12-12 22:40.
 
 ## Test builds
 
@@ -25,12 +25,20 @@ TO-27 (after build 4) made CI green and added the AC-3 and AC-4 size tests; its 
 
 ## Task Orders
 
-All closed except TO-25, the backlog held for Cal's notes (LEDGER.md). TO-02 was parked with limits (R-18); TO-19's key storage was re-scoped to TO-24 (R-54).
+Up to TO-27, all closed except TO-25, the backlog held for Cal's notes (LEDGER.md). TO-28 on belong to the phases below. TO-02 was parked with limits (R-18); TO-19's key storage was re-scoped to TO-24 (R-54).
 
 - Baseline: TO-01 INTEL (series map), TO-02 USER (Surface install), TO-03 SECURITY (threat model, IP rule), TO-04 DESIGN (path, New words card, choose exercise).
 - Build and content: TO-05 New words, version stamp, backup; TO-06 installer; TO-07 path; TO-08 and TO-09 Part One and Alif Baa unit 1; TO-10 and TO-11 Part Two; TO-12 and TO-13 Part Three; TO-15 per-lesson scorer spec.
 - Later builds: TO-16 and TO-22 integration; TO-17 pen-first New words; TO-18 Write about it, Today, scopes; TO-19 stored-value checks and hardening; TO-20 gamify design (baseline/MER-02-gamify.md); TO-21 gamify build; TO-23 wrong-answer and XP addendum (baseline/MER-02-gamify-addendum.md); TO-24 memory-only key.
 - Docs: TO-14 wrote this folder before build 1; TO-26 is this refresh to build 4, covered by the final audit (R-66). TO-27 made CI green after build 4.
+
+## Phases FLOW, TIDY and REACH
+
+Work for test build 5, merged as it closes into the local integration branch `wt/FLOW`. None of its code is on `feat/full-course` or in a test build yet; `feat/flow-writing` on GitHub holds `wt/FLOW` at 0ec53a1 (the listening fixes), pushed at Cal's request (LEDGER.md, 2026-12-10 22:00 to 2026-12-12 22:40).
+
+- **FLOW** (CHARTER.md, A-3): sentences written on one line that types itself, clearer listening items, and "You wrote". Done and merged: the listening audit and fixes (TO-29, TO-29B), the word-boundary spike (TO-28, whose rules TO-30 builds on), the design (TO-30D) and the recognizer (TO-31). Open: flow writing itself (TO-30) is in a fix round so that short words such as لا are checked automatically; then integration with the recognizer wired into the writing screen, the cold run, the final audit and test build 5.
+- **TIDY** (A-4): the code-quality audit (TO-33: no CRITICAL, one MAJOR for dev-only toolchain advisories), its first fixes (TO-36) and the README reorganized into README.md and docs/ (TO-34) are done and merged; TO-39 is this docs follow-up. Open: fixes in FLOW's own files after FLOW merges, and the vite and vitest upgrade, which waits until test build 5 ships. Until then nobody runs the dev server on Windows (CONTRIBUTING.md).
+- **REACH** (A-4): the platform study chose Capacitor 8.7.1 (TO-35), and the scaffold for iPhone, iPad and Android is merged (TO-37: native/, src/platform/, docs/platforms.md). No screen uses it yet. Open: Android builds and signing (phase 2) and the Apple apps (phase 3, which need a Mac or the paid program) wait for Cal; Pen check additions and the Android signing step are parked for phase 2, and keeping a cancelled stroke as ink waits for a ruling.
 
 ## Open
 
@@ -42,17 +50,18 @@ All closed except TO-25, the backlog held for Cal's notes (LEDGER.md). TO-02 was
 
 ## Known limits
 
-From README.md, Known limits, unless noted:
+From README.md, Known limits, unless noted. The sentence-line items describe test build 5.
 
-- The scorer is calibrated on synthetic strokes and needs real Surface handwriting to tune; the pass score can be changed in Settings. It is lenient on short look-alike words (CHARTER.md, section 9).
+- The scorer, and the rules that decide when a word in a sentence is finished, are calibrated on synthetic strokes and need real Surface handwriting to tune; the pass score and the pause can be changed in Settings. The scorer is lenient on short look-alike words (CHARTER.md, section 9).
+- "You wrote" was tuned on synthetic strokes too: it will name words less often on real handwriting, and can name a shorter course word nested in the one written, such as جيب for حبيب (program-file/reports/TO-31-report.md, concern 3).
 - A dot written far off its spot can be read as part of a neighboring letter, and a short separate piece of a letter can be counted as a dot.
-- Writing a sentence word by word does not practice spacing between words. Show me animates parts of a letter, not true stroke paths.
+- In a sentence, a word started very close to the one before it is checked with it as one word, which counts as a miss (program-file/reports/TO-30-report.md, LIMITS, R-77 F-11). Show me animates parts of a letter, not true stroke paths.
 - Speech uses Edge's voices: the natural Arabic voices need a connection, and offline speech needs an Arabic voice installed in Windows.
-- Free write needs a connection and a Claude API key; everything else works offline.
-- Progress, review, XP and badges live in one Edge profile. Clearing site data or changing browser starts them empty; Save my progress is the backstop (R-10). Other HTML files opened from disk in the same profile can read and change that saved data (R-34; README.md, Other files you open in Edge).
-- That file:// pages share one storage area was measured in Chrome, not yet in Edge on Windows (README.md, Settings); S-1 settles it.
+- Free write, and Check with Claude in Write about it, need a connection and a Claude API key; everything else works offline, apart from the natural voices.
+- Progress, review, XP and badges live in one Edge profile. Clearing site data or changing browser starts them empty unless a progress file is loaded; Save my progress is the backstop (R-10). Other HTML files opened from disk in the same profile can read and change that saved data (R-34; docs/data-and-privacy.md, Other files you open in Edge).
+- That file:// pages share one storage area was measured in Chrome, not yet in Edge on Windows (docs/data-and-privacy.md, Where your progress is saved); S-1 settles it.
 - R-59's recorded limit: Chromium commits Web Storage changes about 30 to 45 s after they are made, so if Edge stops unexpectedly or Windows ends the session inside that window, an old key that Qalam deleted can come back on disk until Qalam next opens and deletes it again.
-- Phone-width windows are a stated limit: long sentence words get less pad, and at 760 px and under the Keep writing toast covers the top of the pad (R-61, R-64).
+- Phone-width windows are a stated limit: at 390 px the sentence line holds one or two words and lifts often, and at 760 px and under the Keep writing toast covers the top of the pad (R-61, R-64; TO-30 report, LIMITS).
 - A version 2 progress file cannot be loaded by an older copy of Qalam (R-36).
 - The installers are unsigned, so Edge and SmartScreen warn, and Smart App Control blocks them outright, with `Qalam.html` as the fallback. Only x64 can be smoke-tested under Wine (R-11).
 - Modern Standard Arabic only; no dialects.

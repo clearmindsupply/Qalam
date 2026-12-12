@@ -1,6 +1,6 @@
 # 05 Decisions
 
-As of test build 4. Program rulings R-01 to R-64 are in program-file/DECISIONS.md. This is a digest of the rulings that still bind, grouped by topic, each with its R number; where a ruling was revised, amended or replaced, the later one is what counts. The last section lists the rulings that are spent or superseded. When in doubt, read the ruling itself.
+As of test build 4. Program rulings R-01 to R-64 are in program-file/DECISIONS.md. This is a digest of the rulings that still bind, grouped by topic, each with its R number; where a ruling was revised, amended or replaced, the later one is what counts. The last section lists the rulings that are spent or superseded. When in doubt, read the ruling itself. Rulings from R-65 on (after build 4, and phases FLOW, TIDY and REACH) are not digested here yet; read them in DECISIONS.md, and `06-status.md` for where those phases stand.
 
 ## Program and scope
 
@@ -79,4 +79,4 @@ R-07 (Part Three after Part Two; both done, the early start recorded as R-23), R
 
 ## Before PATH (still true)
 
-One self-contained HTML file so it opens from disk with no install; hash routes for `file://`; `dist/index.html` committed and checked by CI; writing-system details in a `ScriptConfig`; the scorer compares ink with the bundled font's rendering, with a separate dot check where each dot must sit near a model dot; drag and drop on pointer events; letters spoken by name and Arabic from vowelled text; sentences built from VOCAB keys with `S()`; an item counts as right only if its first check passed; Free write calls the API from the browser with the learner's own key, fine for a personal tool (README.md; CHANGELOG.md; src/).
+One self-contained HTML file so it opens from disk with no install; hash routes for `file://`; `dist/index.html` committed and checked by CI; writing-system details in a `ScriptConfig`; the scorer compares ink with the bundled font's rendering, with a separate dot check where each dot must sit near a model dot; drag and drop on pointer events; letters spoken by name and Arabic from vowelled text; sentences built from VOCAB keys with `S()`; an item counts as right only if its first check passed; Free write calls the API from the browser with the learner's own key, fine for a personal tool (README.md; docs/features.md; CHANGELOG.md; src/).

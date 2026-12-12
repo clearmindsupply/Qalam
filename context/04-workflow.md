@@ -1,6 +1,6 @@
 # 04 Workflow
 
-As of test build 4, `feat/full-course` at 83b1301.
+As of test build 4, `feat/full-course` at 83b1301. The README and `docs/` citations, and the dev server note, are as of `wt/FLOW` (TO-39).
 
 ## Branches and pull requests
 
@@ -53,15 +53,15 @@ Cal's rule (R-31): each time a cleared chunk lands on `feat/full-course`, the PM
 ## The Windows installer
 
 - Built in Go with the HTML embedded. Unsigned, so Edge and SmartScreen warn; if Smart App Control blocks it, `Qalam.html` is the fallback (R-11). Both x64 and ARM64 ship because the Surface may be ARM64; only x64 can be smoke-tested under Wine (R-11).
-- Writes `%LOCALAPPDATA%\Qalam\Qalam.html` and `Qalam.lnk` in the Start menu and on the Desktop, opening Edge in app mode. No admin rights, no network, no registry writes. A re-run replaces only `Qalam.html` (README.md, Install on Windows).
+- Writes `%LOCALAPPDATA%\Qalam\Qalam.html` and `Qalam.lnk` in the Start menu and on the Desktop, opening Edge in app mode. No admin rights, no network, no registry writes. A re-run replaces only `Qalam.html` (docs/install-windows.md, What the installer does and Update).
 - Pins the Edge profile Edge used last, read from `Local State`, else `Default`, as one quoted argument (R-16 revised, R-18). Edge is looked up in HKLM App Paths, then HKCU, then the default install folders (R-41).
 - One short success message; `--quiet` and `--no-ui` suppress it. Without Edge it writes the file, opens it in the default browser, makes no shortcuts, and exits 3 (R-15).
-- Progress lives in Edge, not in the install folder. Before an update, Save my progress in Settings (R-10; README.md, Update).
+- Progress lives in Edge, not in the install folder. Before an update, Save my progress in Settings (R-10; README.md, Install on Windows; docs/install-windows.md, Update).
 
 ## The Surface
 
 - **R-26.** When the Surface is connected through the Claude desktop app, copy `dist/index.html` and other changed files to Cal's Qalam project folder as changes land, never `.github/`. When it is not connected, he installs from the GitHub release once one exists (R-26; CLAUDE.md). Until then, he installs the test build files sent in chat.
-- **From the repo folder.** `Open Qalam.cmd` opens `dist/index.html` in its own Edge window, with no install and no internet, and always opens whatever is in `dist/` (README.md, Open it on the Surface; Open Qalam.cmd).
-- **Pen check** shows pointer type, pressure, tilt, eraser end and sample rate (README.md).
+- **From the repo folder.** `Open Qalam.cmd` opens `dist/index.html` in its own Edge window, with no install and no internet, and always opens whatever is in `dist/` (README.md, Open it now; Open Qalam.cmd).
+- **Pen check** shows pointer type, pressure, tilt, eraser end and sample rate (docs/features.md, Writing pad).
 - **S-1**, the one-time Surface check, has not been run: confirm progress carries over from `Open Qalam.cmd` to the installed app, and probe whether Edge keys file:// storage by path (program-file/baseline/MER-02-security.md, section 03, Surface check).
-- To develop on the Surface: Node 20 or newer, the Windows ARM64 build from nodejs.org (README.md, Develop). `window.__qalam` in the Edge console (F12) exposes scorer hooks.
+- To develop on the Surface: Node 20 or newer, the Windows ARM64 build from nodejs.org (README.md, Develop). Until the toolchain upgrade that R-81 schedules after test build 5, do not run `npm run dev` on Windows; build and open `dist/index.html` instead (CONTRIBUTING.md, Do not run the dev server on Windows yet; R-86). `window.__qalam` in the Edge console (F12) exposes scorer and recognizer hooks.

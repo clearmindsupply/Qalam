@@ -1,12 +1,12 @@
 # 01 Overview
 
-As of test build 4, `feat/full-course` at 83b1301. `origin/main` at b2bc183.
+As of test build 4, `feat/full-course` at 83b1301. `origin/main` at b2bc183. Sentence writing and the README and `docs/` citations are as of test build 5 on `wt/FLOW` (TO-39).
 
 ## What Qalam is
 
 Qalam is a pen-first language learning app, starting with Arabic (README.md). Lessons are built around short conversations. Every lesson starts with its new words, then is practiced four ways: writing by hand on a scored pad, arranging words with drag and drop, hearing Arabic and writing what was said or an answer to it, and a mixed round with earlier lessons. Conversation lessons end with Write about it, and a Today session each day mixes review with writing (README.md, opening paragraph).
 
-It is a React, TypeScript and Vite app built into one self-contained file, `dist/index.html`, that opens from disk in Edge with no install and no internet (CLAUDE.md; vite.config.ts). Test builds also ship as Windows installers that put that file in `%LOCALAPPDATA%\Qalam` with Edge app-mode shortcuts (README.md, Install on Windows).
+It is a React, TypeScript and Vite app built into one self-contained file, `dist/index.html`, that opens from disk in Edge with no install and no internet (CLAUDE.md; vite.config.ts). Test builds also ship as Windows installers that put that file in `%LOCALAPPDATA%\Qalam` with Edge app-mode shortcuts (README.md, Install on Windows; docs/install-windows.md, What the installer does).
 
 ## Who it is for
 
@@ -23,8 +23,8 @@ It is a React, TypeScript and Vite app built into one self-contained file, `dist
 
 ## Principles
 
-- Pen first. Pressure ink, palm rejection, the eraser end, Edge low-latency ink. Drag and drop runs on pointer events so pen, finger, mouse and keyboard all work (README.md, Writing pad and Drag and drop).
-- Sentences are written one word at a time; each word is checked alone, spoken, and set in print in an answer line (README.md, Sentence writing).
+- Pen first. Pressure ink, palm rejection, the eraser end, Edge low-latency ink. Drag and drop runs on pointer events so pen, finger, mouse and keyboard all work (docs/features.md, Writing pad and Drag and drop).
+- Sentences are written on one line that types itself (from test build 5): each word is checked alone when the pen rests or the next word starts, turns from ink into print in place, is spoken, and joins the answer line, and the learner keeps writing on the same line. Check word stays as a fallback (docs/features.md, Sentence writing; program-file/baseline/MER-02-flow-design.md; CHARTER.md, A-3).
 - Original content. Al-Kitaab sets topic, sequence, grammar focus and level only (R-03, R-13).
 - Spoken correctly. Single letters are read by name; Arabic is read from vowelled text (CLAUDE.md, Conventions; src/audio/speech.ts).
 - Local data. Progress, review, XP and badges stay in Edge on the device; Save my progress writes a file (R-10; src/core/backup.ts).
