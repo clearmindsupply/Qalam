@@ -1,5 +1,6 @@
 import { expect, test, type CDPSession, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { todaySet } from '../../src/course/today';
 import {
   FAKE_SPEECH,
   flowGeom,
@@ -707,12 +708,14 @@ for (const [W, H] of SIZES) {
               await page.waitForTimeout(450);
               await writePadPaths(page, c, two);
             } else {
+              // Skip's clicks are pen-ups too: count from here.
+              const n0 = (await rec(page)).ups.length;
               await writePadPaths(page, c, [...one, ...two]);
               const set = await nextSet(page, 0);
               const r = await rec(page);
               expect(set.word, at).toBe(s.w);
               // At the pen-up of the next word's first stroke, long before a pause.
-              expect(set.t - r.ups[one.length], at).toBeLessThan(400);
+              expect(set.t - r.ups[n0 + one.length], at).toBeLessThan(400);
             }
             expect((await nextSet(page, 1)).word, at).toBe(s.next);
             await expect(page.locator('.aword').nth(0), at).toHaveClass(/is-set/);
@@ -737,11 +740,21 @@ for (const [W, H] of SIZES) {
       const c = await penSession(page);
       const g = await flowGeom(page);
       const la = handOrder(await lineInk(page, 'لا', g.F, g.nextRight, g.baseline, 1), g.F);
-      const hadha = handOrder(await lineInk(page, 'هذا', g.F, boxOf(la).x0 - 0.39 * g.F, g.baseline, 1.05), g.F);
+      const ink = await lineInk(page, 'هذا', g.F, boxOf(la).x0 - 0.39 * g.F, g.baseline, 1.05);
+      // The skeleton drops the tail of ذ, which leaves its alif 0.4F away where print has 0.09F, past the
+      // 0.25F gap (TO-28 F-1 c). A hand that writes the tail ends near the alif: write the alif 0.12F from ذ.
+      const alif = ink.bodies.reduce((a, q) => (boxOf([q]).x1 < boxOf([a]).x1 ? q : a));
+      const rest = boxOf(ink.bodies.filter((q) => q !== alif));
+      const dx = rest.x0 - boxOf([alif]).x1 - 0.12 * g.F;
+      const hadha = handOrder(
+        { bodies: ink.bodies.map((q) => (q === alif ? q.map(([x, y]): Pt => [x + dx, y]) : q)), dots: ink.dots },
+        g.F,
+      );
+      const n0 = (await rec(page)).ups.length;
       await writePadPaths(page, c, [...la, ...hadha]);
       const a = await nextSet(page, 0);
       expect(a.word).toBe('لا');
-      expect(a.t - (await rec(page)).ups[la.length]).toBeLessThan(400);
+      expect(a.t - (await rec(page)).ups[n0 + la.length]).toBeLessThan(400);
       expect((await nextSet(page, 1)).word).toBe('هذا');
       await page.waitForTimeout(450);
       await writeLineWord(page, c, 'كتاب');
@@ -1333,5 +1346,115 @@ test.describe('at 1368x912', () => {
     await expect.poll(async () => (await flowGeom(page)).F).toBe(56);
     await expect(page.locator('.flow-set')).toHaveCount(0);
     await expect(page.locator('.flow-here')).toHaveCSS('left', `${(await flowGeom(page)).firstRight}px`);
+  });
+});
+
+// IV&V F-2: flow writing outside a lesson, with the default settings (checks as I write, Normal pause):
+// Keep writing, Today and a drill. The component and the sentence decision are the lesson's; these
+// show the screens drive it the same way.
+test.describe('outside a lesson, with the default settings (IV&V F-2)', () => {
+  test.describe.configure({ timeout: 150_000 });
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1368, height: 912 });
+  });
+
+  const AT = '2026-12-01T00:00:00.000Z';
+  const done = { best: 1, total: 1, at: AT };
+  /** Lessons m1-l3 and m1-l4 studied, so their sentences are in the pools. */
+  const STUDIED = { 'm1-l3': { written: done, listen: done }, 'm1-l4': { written: done, listen: done, together: done } };
+  /** Open with that progress and nothing else stored: the default settings. */
+  async function openStudied(page: Page, route: string) {
+    await open(page, '');
+    await page.evaluate((p) => {
+      localStorage.clear();
+      localStorage.setItem('qalam.course.v1', JSON.stringify(p));
+    }, STUDIED);
+    await page.goto(page.url().replace(/#.*$/, `#/${route}`));
+    await page.reload();
+    await page.waitForFunction(() => '__qalam' in window && document.fonts.status === 'loaded');
+  }
+  /**
+   * Go on until a sentence is on the flow line whose words are known: Keep writing's item text, or a
+   * copy item's answer line. Other items are skipped.
+   */
+  async function toSentence(page: Page, known: () => Promise<string[] | null>) {
+    for (let guard = 0; guard < 40; guard++) {
+      if (await page.locator('.pad.is-flow').count()) {
+        const words = await known();
+        if (words && words.length > 1 && words.every(Boolean)) return words;
+      }
+      if (await page.locator('.ex-intro').count()) await bar(page).locator('.btn-primary').click();
+      else if (await bar(page).getByRole('button', { name: 'Skip', exact: true }).count())
+        await bar(page).getByRole('button', { name: 'Skip', exact: true }).click();
+      else await bar(page).locator('.btn-primary').click();
+      await page.waitForTimeout(150);
+    }
+    throw new Error('no sentence on the flow line');
+  }
+  const copyWords = async (page: Page) => {
+    const w = await page.locator('.aword').allTextContents();
+    return w.length && w.every((x) => x.trim()) ? w.map((x) => x.trim()) : null;
+  };
+  /** Write the words in turn with no Check press; each is typed in place by the pause or the next word. */
+  async function writeSentence(page: Page, words: string[]) {
+    const c = await penSession(page);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('qalam.settings.v1') ?? '{}'))).not.toHaveProperty('autoCheck', false);
+    for (const [i, w] of words.entries()) {
+      await writeLineWord(page, c, w);
+      await expect(page.locator('.aword').nth(i)).toHaveClass(/is-set/, { timeout: 8000 });
+      await page.waitForTimeout(450);
+    }
+    await expect(bar(page)).toHaveAttribute('data-state', 'correct');
+    await expect(page.locator('.result-detail')).toContainText('Every word right on the first try.');
+    expect((await rec(page)).sets.map((x) => x.word)).toEqual(words);
+  }
+
+  test('Keep writing: a sentence is written with no Check press, and its XP is added before Continue', async ({ page }) => {
+    await openStudied(page, 'keep');
+    const words = await toSentence(page, async () => {
+      const t = await page.locator('.runner-main').getAttribute('data-text');
+      return t ? t.split(' ') : null;
+    });
+    const x0 = (await today(page)).xp;
+    await writeSentence(page, words);
+    await expect.poll(async () => (await today(page)).xp).toBeGreaterThan(x0);
+    await expect(page.locator('.keep-xp')).not.toHaveText(/^\+0/);
+    await expect(page.locator('.result-detail')).toContainText(/\+\d+ XP/);
+    const x1 = (await today(page)).xp;
+    await bar(page).getByRole('button', { name: 'Continue' }).click();
+    expect((await today(page)).xp).toBe(x1);
+  });
+
+  test('Today: a sentence is written with no Check press and earns its XP', async ({ page }) => {
+    await openStudied(page, '');
+    // Today's items are drawn in an order seeded by the date: its first sentence, written from memory.
+    const items = todaySet(STUDIED as never, {} as never, new Date())!.exercises;
+    const at = items.findIndex((ex) => ex.kind === 'write' && ex.text.includes(' '));
+    expect(at).toBeGreaterThanOrEqual(0);
+    const item = items[at];
+    const words = item.kind === 'write' ? item.text.split(' ') : [];
+    await page.getByRole('button', { name: 'Start today' }).click();
+    await expect(page).toHaveURL(/#\/today$/);
+    for (let i = 0; i < at; i++) {
+      await expect(page.locator('.runner-count')).toHaveText(`${i}/${items.length}`);
+      await page.getByRole('button', { name: 'Skip' }).first().click();
+    }
+    await expect(page.locator('.pad.is-flow')).toBeVisible();
+    await expect(page.locator('.aword')).toHaveCount(words.length);
+    const x0 = (await today(page)).xp;
+    await writeSentence(page, words);
+    const earned = Number((await page.locator('.result-detail').textContent())!.match(/\+(\d+) XP/)![1]);
+    expect(earned).toBeGreaterThan(0);
+    expect((await today(page)).xp).toBe(x0 + earned);
+  });
+
+  test('a Copy drill: a sentence is written with no Check press and earns its XP', async ({ page }) => {
+    await openStudied(page, 'drill/copy/m1-l4');
+    const words = await toSentence(page, () => copyWords(page));
+    const x0 = (await today(page)).xp;
+    await writeSentence(page, words);
+    const earned = Number((await page.locator('.result-detail').textContent())!.match(/\+(\d+) XP/)![1]);
+    expect(earned).toBeGreaterThan(0);
+    expect((await today(page)).xp).toBe(x0 + earned);
   });
 });
