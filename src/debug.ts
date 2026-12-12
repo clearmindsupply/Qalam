@@ -1,5 +1,10 @@
+import { MODULES } from './course';
+import { bitsText, explain, explainText } from './exercises/explain';
 import { arabic, ARABIC_LETTER_NAMES } from './script/arabic';
 import { layoutLine } from './writing/layout';
+import { inkShape, RECOGNIZE, rankScope, recognize, scopeFor } from './writing/recognize';
+import { missDeps, recognizeMiss } from './writing/recognizeRun';
+import { buildModelsIdle, buildWordModel, cachedModel, clearWordModels, wordModels } from './writing/wordModel';
 import { dotsIn, getRefInfo, scoreWriting, singleDotArea } from './writing/scorer';
 import { components, makeCanvas, readBitmap, thin } from './writing/raster';
 import { drawText } from './writing/layout';
@@ -15,6 +20,22 @@ export function installDebug() {
     layoutLine,
     getRefInfo,
     scoreWriting,
+    // The recognizer behind "You wrote X" (TO-31): its policy, scope, word models and miss runner.
+    RECOGNIZE,
+    scopeFor: (targets: string[]) => scopeFor(targets, MODULES),
+    inkShape,
+    rankScope,
+    recognize,
+    buildWordModel,
+    wordModels,
+    cachedModel,
+    clearWordModels,
+    buildModelsIdle,
+    recognizeMiss,
+    missDeps,
+    explain,
+    explainText,
+    bitsText,
     /** Ordered skeleton paths of the model text at pad scale, one array per connected part. */
     skeletonStrokes(text: string, w: number, h: number) {
       const L = layoutLine(w, h, text, arabic);
