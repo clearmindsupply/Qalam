@@ -9,16 +9,7 @@ import { InkPad, type InkPadHandle, type StrokeStart } from '../ink/InkPad';
 import { padInkStyle } from '../ink/render';
 import { strokeBox, strokeLength, strokesBox, type Stroke } from '../ink/types';
 import { arabic, ARABIC_LETTER_NAMES } from '../script/arabic';
-import {
-  boundaryPolicy,
-  expectationFor,
-  inkCounts,
-  judgeable,
-  wordBoundary,
-  type Hover,
-  type PenStroke,
-  type TargetShape,
-} from '../writing/boundary';
+import { boundaryPolicy, expectationFor, judgeable, wordBoundary, type Hover, type PenStroke, type TargetShape } from '../writing/boundary';
 import { playDemo } from '../writing/demo';
 import {
   FLOW_FADE,
@@ -292,6 +283,8 @@ export function WritingExercise({
   const [holdDone, setHoldDone] = useState(false);
   const [retryBy, setRetryBy] = useState<'button' | 'pen'>('button');
   const keySeq = useRef(1);
+  /** Typed words whose sweep and lift timers start once they are on the line: key to whether a lift is due */
+  const timelines = useRef(new Map<number, boolean>());
   /** When each stroke ended (performance.now) */
   const ups = useRef(new Map<number, number>());
   /** The ink stroke in progress: where and when it started */
@@ -303,6 +296,8 @@ export function WritingExercise({
   /** A W1 found on the next word's pen-down: the settle clock's start (5.2); null when there is no settle */
   const settleFrom = useRef<number | null>(null);
   const hover = useRef<Hover | null>(null);
+  /** The time of the last pen-up (PointerEvent.timeStamp) */
+  const lastUp = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cueTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   /** The pen-up the wait line is shown or scheduled for */
@@ -529,7 +524,7 @@ export function WritingExercise({
   /**
    * Score unchecked strokes against one target at its slot: the scorer fits the ink freely, so a slot
    * at the ink is as good as any; trace compares in place, at the ghost. Cached by the strokes, so the
-   * boundary's pass test and the check that follows it score once.
+   * boundary's score and the check that follows it score once.
    */
   const scoreTarget = (strokes: Stroke[], tg: Target): Attempt | null => {
     const FL = Lref.current;
@@ -543,6 +538,21 @@ export function WritingExercise({
     const a = r ? { target: tg, result: r, layout: tl, ok: r.score >= pass } : null;
     scoreCache.current.set(key, a);
     return a;
+  };
+
+  /**
+   * The boundary's score (TO-28 Q4, R-76): the best shape score of these strokes over the live
+   * targets, 100 x F^0.75 with F = 2PR / (P + R) from the scorer's precision and recall, so a part
+   * whose dots are not written yet is not held at the pass score minus one.
+   */
+  const shapeScoreFor = (strokes: Stroke[]): number => {
+    let best = 0;
+    for (const tg of sentenceView(candidates, wordsRef.current).targets) {
+      const r = scoreTarget(strokes, tg)?.result;
+      if (!r || r.precision + r.recall <= 0) continue;
+      best = Math.max(best, 100 * Math.pow((2 * r.precision * r.recall) / (r.precision + r.recall), 0.75));
+    }
+    return best;
   };
 
   /** The best of the live targets for these strokes: a pass first, then the higher score (as build 4's Check). */
@@ -560,19 +570,16 @@ export function WritingExercise({
     idleJob.current = null;
   };
   /**
-   * After a pen-up, score the unchecked ink in idle time, one target at a time, when the boundary may
-   * ask whether it passes (it is big enough and has every mark and part): the next stroke far to the
-   * left then finds the answer ready (TO-28 Q4).
+   * After a pen-up, score the unchecked ink in idle time, one target at a time, once it is big enough
+   * to be a word: when the next stroke starts far to the left, the boundary compares the score with
+   * and without it, and the score without it is then ready (TO-28 Q4).
    */
   const precompute = (ink: Stroke[], pens: PenStroke[], FL: FlowLine) => {
     cancelIdle();
     const v = sentenceView(candidates, wordsRef.current);
     if (!ink.length || !v.targets.length) return;
     const policy = boundaryPolicy(getSettings().checkPause);
-    const line = padLine(FL, script);
-    const exp = expectationFor(shapesFor(v.targets, FL), policy);
-    const counts = inkCounts(pens, line, policy);
-    if (!judgeable(pens, line, policy, exp) || counts.marks < exp.marks || counts.parts < exp.parts) return;
+    if (!judgeable(pens, padLine(FL, script), policy, expectationFor(shapesFor(v.targets, FL), policy))) return;
     const queue = [...v.targets];
     const w = window as unknown as { requestIdleCallback?: (cb: () => void) => number; cancelIdleCallback?: (h: number) => void };
     const next = () => {
@@ -634,13 +641,13 @@ export function WritingExercise({
     if (a) pens.push({ down: a.t, up: null, start: { x: a.x, y: a.y }, box: { x0: a.x, y0: a.y, x1: a.x, y1: a.y }, length: 0 });
     const now = performance.now();
     const policy = boundaryPolicy(getSettings().checkPause);
-    // The pass test is the item's own check of the first `count` strokes against the live targets.
-    const exp = expectationFor(shapesFor(v.targets, FL), policy, (count) => !!bestFor(ink.slice(0, count))?.ok);
+    // The score is the item's own scorer on the first `count` strokes against the live targets (R-76).
+    const exp = expectationFor(shapesFor(v.targets, FL), policy, (count) => shapeScoreFor(ink.slice(0, count)));
     const b = wordBoundary(pens, now, padLine(FL, script), policy, exp, hover.current);
     if (b.kind === 'finish') {
       cancelIdle();
       flowCheck(ink.slice(0, b.count), b.reason);
-      // A split: the strokes after the word are the start of the next one, judged in their turn.
+      // The next word started: its strokes are unchecked ink, judged in their turn.
       if (b.count < ink.length && !attemptRef.current && !sentRef.current.done) timer.current = setTimeout(() => evaluateRef.current(), 0);
       return;
     }
@@ -769,7 +776,19 @@ export function WritingExercise({
     if (reduced) {
       if (lift) setTyped(() => []);
     } else {
+      // The sweep's end and the lift are timed from the frame the typed word appears (below).
       if (lift) setLifts((n) => n + 1);
+      timelines.current.set(key, lift);
+    }
+    if (next.done) decideSentence(next, kk, o.skipped ? 0 : FLOW_SWEEP);
+  };
+
+  // Each typed word's timeline (3.2) starts in the commit that puts it on the line, so the sweep in
+  // CSS and the timers here share one start: the sweep ends at 380 ms, a lift runs from 380 to 620.
+  useLayoutEffect(() => {
+    for (const [key, lift] of [...timelines.current]) {
+      if (!typed.some((x) => x.key === key)) continue;
+      timelines.current.delete(key);
       later(() => {
         setTyped((ts) =>
           ts.map((x) =>
@@ -783,8 +802,9 @@ export function WritingExercise({
           setLifts((n) => n - 1);
         }, FLOW_SWEEP + FLOW_LIFT);
     }
-    if (next.done) decideSentence(next, kk, o.skipped ? 0 : FLOW_SWEEP);
-  };
+    // setTyped is a plain function over a ref; later is stable.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [typed]);
 
   /** A right word on the line. */
   const flowRight = (s1: SentenceTries, best: Attempt, strokes: Stroke[]) => {
@@ -849,7 +869,7 @@ export function WritingExercise({
         top: Math.min(FL.h - 8, Math.max(FL.cue, b.y1 + 6)),
       });
       hold(heldIds);
-      settleFrom.current = settle ? performance.now() : null;
+      settleFrom.current = settle ? lastUp.current : null;
     };
     if (active.current) atPenUp.current = (stroke) => show([...rest, stroke.id], true);
     else show(rest, how === 'next-word');
@@ -891,7 +911,7 @@ export function WritingExercise({
       const tw = currentWord(sentRef.current);
       if (tw.phase === 'wrong' && canRetry(tw)) {
         // A stroke of the next word that lands while W1 is still new is held, not taken as Try again (5.2, R-73 N-1).
-        if (settleFrom.current !== null && performance.now() - settleFrom.current < FLOW_SETTLE) holdNext.current = true;
+        if (settleFrom.current !== null && at.t - settleFrom.current < FLOW_SETTLE) holdNext.current = true;
         else tryAgain('pen');
       }
       return;
@@ -902,9 +922,11 @@ export function WritingExercise({
     evaluate();
   };
 
-  const onFlowStrokeEnd = (stroke: Stroke) => {
-    const now = performance.now();
+  const onFlowStrokeEnd = (stroke: Stroke, at: { t: number }) => {
+    // Pen times are the events' own times, so a busy moment on the page never stretches a rest.
+    const now = at.t;
     ups.current.set(stroke.id, now);
+    lastUp.current = now;
     active.current = null;
     setPenIsDown(false);
     if (holdNext.current) {

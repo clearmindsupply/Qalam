@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { findLesson, MODULES, partsOf, partSet } from '../../src/course';
 import { VOCAB } from '../../src/course/vocab';
 import { gradedCount } from '../../src/exercises/run';
-import { FAKE_SPEECH, open, penSession, spoken, writeOnPad } from './helpers';
+import { FAKE_SPEECH, open, penSession, spoken, writeOnPad, checkWordsByHand } from './helpers';
 
 /**
  * More celebrations (MER-02 gamify addendum v2, section 5): the unit overlay, the streak milestone
@@ -192,6 +192,8 @@ test('at 360x780, the complete screen crossing the goal bursts from its check wi
 });
 
 test('a perfect course part gets the teacher’s mark beside ممتاز', async ({ page }) => {
+  // Sentence words checked by Check word, as this test writes them (flow.spec covers the automatic checks).
+  await checkWordsByHand(page);
   await openWith(page, 'course/ab-u1/written', { 'qalam.badges.v1': ALL_BADGES, 'qalam.stats.v1': statsWith(0, 30, daysAgo(0)) });
   const c = await penSession(page);
   const set = partSet(findLesson('ab-u1')!.lesson, 'written');

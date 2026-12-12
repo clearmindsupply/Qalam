@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { VOCAB } from '../../src/course/vocab';
-import { FAKE_SPEECH, inkPixels, open, openWithKey, penDrag, penSession, spoken, writeOnPad } from './helpers';
+import { FAKE_SPEECH, inkPixels, open, openWithKey, penDrag, penSession, spoken, writeOnPad, checkWordsByHand } from './helpers';
 
 /**
  * Wrong answers (MER-02 gamify addendum v2, section 8): the explanation slip, one retry that earns
@@ -247,6 +247,8 @@ const today = (page: Page) =>
   });
 
 test('RT-14: a sentence with a word fixed on its retry earns nothing, once, and comes back', async ({ page }) => {
+  // Sentence words checked by Check word, as this test writes them (flow.spec covers the automatic checks).
+  await checkWordsByHand(page);
   // "أنا من مصر", heard and written word by word.
   await open(page, 'course/m1-l4/listen');
   const c = await penSession(page);
@@ -319,6 +321,8 @@ for (const [w, h, strict] of [
   [360, 780, false],
 ] as const) {
   test(`F-7 (R-71): a sentence word keeps the whole writing line in place in W1, W2 and S at ${w}x${h}`, async ({ page }) => {
+    // Sentence words checked by Check word, as this test writes them (flow.spec covers the automatic checks).
+    await checkWordsByHand(page);
     await page.setViewportSize({ width: w, height: h });
     await open(page, 'course/ak3-l9/together');
     const c = await penSession(page);

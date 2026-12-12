@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { findLesson, partsOf } from '../../src/course';
 import { VOCAB } from '../../src/course/vocab';
 import type { WriteExercise } from '../../src/exercises/types';
-import { FAKE_SPEECH, open, penSession, spoken, writeOnPad, finishWith } from './helpers';
+import { FAKE_SPEECH, open, penSession, spoken, writeOnPad, finishWith, checkWordsByHand } from './helpers';
 
 // A New words part is up to about 30 items, a dozen of them written with the pen; leave room on a busy machine.
 test.describe.configure({ timeout: 90_000 });
@@ -67,6 +67,8 @@ async function toCheck(page: Page, n: number) {
 test('New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done', async ({
   page,
 }) => {
+  // Phrases are checked by Check word, as this test writes them (flow.spec covers the automatic checks).
+  await checkWordsByHand(page);
   // Ten words written with the simulated pen, one CDP event at a time: about 80 s on a quiet
   // 2-core machine, so leave room for a loaded one.
   test.setTimeout(300_000);

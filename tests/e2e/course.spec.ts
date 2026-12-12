@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { ALL_LESSONS, findLesson, MODULES, partsOf } from '../../src/course';
 import { pathNodes } from '../../src/screens/path';
-import { FAKE_SPEECH, inkPixels, open, penSession, spoken, utterances, writeOnPad, finishWith } from './helpers';
+import { FAKE_SPEECH, inkPixels, open, penSession, spoken, utterances, writeOnPad, finishWith, checkWordsByHand } from './helpers';
 
 // Writing a sentence with the simulated pen takes a while, more so with tests running in parallel.
 test.describe.configure({ timeout: 90_000 });
@@ -127,6 +127,8 @@ test('a new word plays from its vowelled form', async ({ page }) => {
 });
 
 test('listen and write: the audio plays, the words stay hidden, and each word is set as it passes', async ({ page }) => {
+  // Sentence words checked by Check word, as this test writes them (flow.spec covers the automatic checks).
+  await checkWordsByHand(page);
   await open(page, 'course/m1-l1/listen');
   await expect(page.getByRole('heading', { name: 'Listen and write' })).toBeVisible();
   await expect.poll(async () => (await spoken(page)).map((s) => s.text)).toEqual(['السَّلامُ عَلَيْكُم']);
@@ -158,6 +160,8 @@ test('listen and write: the audio plays, the words stay hidden, and each word is
 });
 
 test('listen and answer accepts any of the listed answers, word by word', async ({ page }) => {
+  // Sentence words checked by Check word, as this test writes them (flow.spec covers the automatic checks).
+  await checkWordsByHand(page);
   await open(page, 'course/m1-l1/listen');
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Skip' }).click();
   await expect(page.getByRole('heading', { name: 'Listen and answer' })).toBeVisible();
@@ -169,6 +173,10 @@ test('listen and answer accepts any of the listed answers, word by word', async 
   await writeOnPad(page, c, 'بخير');
   await checkWord.click();
   await expect(page.locator('.aword').nth(0)).toHaveClass(/is-set/);
+  // بخير alone is a full answer too (TO-29, R-74): the item waits, with Done, for a longer one.
+  await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'idle');
+  await expect(page.locator('.flow-note')).toHaveText('That is a full answer. Keep writing, or press Done.');
+  await expect(page.getByRole('button', { name: 'Done' })).toBeVisible();
   await writeOnPad(page, c, 'شكرا');
   await checkWord.click();
   await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'correct');
@@ -177,6 +185,8 @@ test('listen and answer accepts any of the listed answers, word by word', async 
 });
 
 test('a full sentence is written one word at a time: a wrong word is shown, retried, or filled in', async ({ page }) => {
+  // Sentence words checked by Check word, as this test writes them (flow.spec covers the automatic checks).
+  await checkWordsByHand(page);
   // About 60 s alone and 84 s in a full run on the 2-core build host: 150 s is headroom for a
   // loaded host, not a weaker check (R-45 O-3).
   test.setTimeout(150_000);

@@ -42,8 +42,8 @@ async function withSettings(page: Page, patch: Record<string, unknown>) {
 /** Notes pen-ups, typed words, lifts and wait lines with their times, and the animations 50 ms after each set. */
 const RECORDER = `
   window.__flow = { ups: [], downs: [], sets: [], leaves: [], waits: [], heres: [], inkOut: 0, anims: [] };
-  document.addEventListener('pointerup', () => window.__flow.ups.push(performance.now()), true);
-  document.addEventListener('pointerdown', () => window.__flow.downs.push(performance.now()), true);
+  document.addEventListener('pointerup', (e) => window.__flow.ups.push(e.timeStamp), true);
+  document.addEventListener('pointerdown', (e) => window.__flow.downs.push(e.timeStamp), true);
   new MutationObserver((list) => {
     const f = window.__flow, t = performance.now();
     for (const m of list) {
@@ -278,22 +278,26 @@ for (const [W, H] of SIZES) {
       await withSettings(page, { checkPause: 'long' });
       await open(page, 'course/m1-l4/listen');
       const c = await penSession(page);
-      const first = await writeLineWord(page, c, 'أنا');
-      const g = first.geom;
-      // Word 2's first stroke 0.8F to the left: nothing is checked while it is down (TO-28 Q3 rule 2, fix round 1).
-      const ink = await lineInk(page, 'من', g.F, first.left - 0.8 * g.F, g.baseline, 1.05);
+      const g = await flowGeom(page);
+      // Both words' ink first, so word 2's first stroke comes down well inside the 2 s pause.
+      const one = await lineInk(page, 'أنا', g.F, g.nextRight, g.baseline, 1.05);
+      const left = Math.min(...[...one.bodies, ...one.dots].flat().map((p) => p[0]));
+      const ink = await lineInk(page, 'من', g.F, left - 0.8 * g.F, g.baseline, 1.05);
+      await writePadPaths(page, c, [...one.bodies, ...one.dots]);
+      // Word 2's first stroke 0.8F to the left: nothing is checked while it is down (R-75: decided at its pen-up).
       const [p0, ...rest] = ink.bodies[0];
       await pen(c, 'mousePressed', [g.pad.x + p0[0], g.pad.y + p0[1]]);
       for (const p of rest) await pen(c, 'mouseMoved', [g.pad.x + p[0], g.pad.y + p[1]]);
       await page.waitForTimeout(100);
       await expect(page.locator('.flow-set')).toHaveCount(0);
       await pen(c, 'mouseReleased', [g.pad.x + rest.at(-1)![0], g.pad.y + rest.at(-1)![1]]);
-      // At its pen-up the word before it passes and is whole: it is set at once, long before the 2 s pause.
+      // At its pen-up the word before it is set at once. The pen came down before the pause could run
+      // out, and a pause needs the pen up for 2 s, so only the next-word rule can have set it.
       const set = await nextSet(page, 0);
       const r = await rec(page);
       expect(set.word).toBe('أنا');
-      expect(set.t - r.ups.at(-1)!).toBeLessThan(300);
-      expect(set.t - r.ups.at(-2)!).toBeLessThan(PAUSE.long);
+      expect(r.downs.at(-1)! - r.ups.at(-2)!).toBeLessThan(PAUSE.long);
+      expect(set.t - r.ups.at(-1)!).toBeLessThan(400);
       await expect(page.locator('.aword').nth(0)).toHaveClass(/is-set/);
       // The stroke is the start of word 2, which goes on as unchecked ink and is set in its turn.
       await expect(page.getByRole('button', { name: 'Check word' })).toBeEnabled();
@@ -302,25 +306,46 @@ for (const [W, H] of SIZES) {
       await expect(page.locator('.aword').nth(1)).toHaveClass(/is-set/);
     });
 
-    test('F-2 e: two words spaced like print, written without a pause, are told apart at the pause', async ({ page }) => {
+    /** Two words' ink computed first, so nothing slows the pen between them; the second `gapF` to the left of the first. */
+    async function twoWords(page: Page, first: string, second: string, gapF: number) {
+      const g = await flowGeom(page);
+      const one = await lineInk(page, first, g.F, g.nextRight, g.baseline, 1.05);
+      const left = Math.min(...[...one.bodies, ...one.dots].flat().map((p) => p[0]));
+      const two = await lineInk(page, second, g.F, left - gapF * g.F, g.baseline, 1.05);
+      return { g, one, two };
+    }
+
+    test('F-2 e: two words spaced like print (0.39F), written without a pause, are told apart at once', async ({ page }) => {
+      await withSettings(page, { checkPause: 'long' });
+      await open(page, 'course/m1-l4/listen');
+      const c = await penSession(page);
+      const { one, two } = await twoWords(page, 'أنا', 'من', 0.39);
+      await writePadPaths(page, c, [...one.bodies, ...one.dots, two.bodies[0]]);
+      // At the pen-up of the next word's first stroke: set, long before the 2 s pause.
+      const a = await nextSet(page, 0);
+      expect(a.word).toBe('أنا');
+      expect(a.t - (await rec(page)).ups.at(-1)!).toBeLessThan(400);
+      await writePadPaths(page, c, [...two.bodies.slice(1), ...two.dots]);
+      const b = await nextSet(page, 1);
+      expect(b.word).toBe('من');
+      await expect(page.locator('.aword').nth(0)).toHaveClass(/is-set/);
+      await expect(page.locator('.aword').nth(1)).toHaveClass(/is-set/);
+    });
+
+    test('R-77 F-11 (stated limit): a next word started less than 0.25F away joins the word and is checked with it at the pause', async ({
+      page,
+    }) => {
       await withSettings(page, { checkPause: 'short' });
       await open(page, 'course/m1-l4/listen');
       const c = await penSession(page);
-      const g = await flowGeom(page);
-      // Both words' ink first, so nothing slows the pen between them: 0.39F apart, the line's print gap
-      // times FLOW_ROOM, under the 0.5F next-word gap.
-      const one = await lineInk(page, 'أنا', g.F, g.nextRight, g.baseline, 1.05);
-      const left = Math.min(...[...one.bodies, ...one.dots].flat().map((p) => p[0]));
-      const two = await lineInk(page, 'من', g.F, left - 0.39 * g.F, g.baseline, 1.05);
+      const { one, two } = await twoWords(page, 'أنا', 'من', 0.15);
       await writePadPaths(page, c, [...one.bodies, ...one.dots, ...two.bodies, ...two.dots]);
-      const a = await nextSet(page, 0);
-      const b = await nextSet(page, 1);
-      expect([a.word, b.word]).toEqual(['أنا', 'من']);
-      const r = await rec(page);
-      // Both at the pause after the last stroke: the first by the split, the second in its turn.
-      expect(a.t - r.ups.at(-1)!).toBeGreaterThanOrEqual(PAUSE.short - 5);
-      await expect(page.locator('.aword').nth(0)).toHaveClass(/is-set/);
-      await expect(page.locator('.aword').nth(1)).toHaveClass(/is-set/);
+      await expect(bar(page)).toHaveAttribute('data-state', 'wrong', { timeout: 6000 });
+      // One check, after the pause, of both words as the first: a miss, and every stroke is the missed word.
+      expect((await rec(page)).sets.length).toBe(0);
+      expect(await dryAlpha(page, boxOf(two.bodies))).toBeGreaterThan(200);
+      expect(await dryAlpha(page, boxOf(one.bodies))).toBeGreaterThan(200);
+      await expect(page.locator('.slip-row.is-answer')).toContainText('Word 1 is ');
     });
 
     for (const setting of ['short', 'normal', 'long'] as const)
@@ -400,6 +425,13 @@ for (const [W, H] of SIZES) {
       await expect(page.locator('.aword').nth(0)).toHaveClass(/is-set/);
       expect(await inkPixels(page)).toBe(0);
     }
+    /** Write the paths and return the one typed word that follows, checking nothing was set before the last stroke. */
+    async function lookThenFinishOnce(page: Page, c: CDPSession, paths: Pt[][]) {
+      await writePadPaths(page, c, paths);
+      const set = await nextSet(page, 0);
+      expect(set.t).toBeGreaterThan((await rec(page)).ups.at(-1)! + PAUSE.normal - 5);
+      return set;
+    }
     /** Split a pen path into `n` strokes along its length, as a learner writing letter by letter lifts the pen. */
     const pieces = (path: Pt[], n: number) =>
       Array.from({ length: n }, (_, k) =>
@@ -465,7 +497,7 @@ for (const [W, H] of SIZES) {
       await lookThenFinish(page, c, 'أنا', [...ink.bodies.filter((p) => !hamza.includes(p)), ...ink.dots], hamza, 1500);
     });
 
-    test('AF-4, TO-28 F-1 c: a wide gap inside one word does not cut it', async ({ page }) => {
+    test('AF-4, TO-28 F-1 c: a wide gap inside one word: the last part joins because it raises the score', async ({ page }) => {
       await withSettings(page, { checkPause: 'normal' });
       await open(page, 'course/m1-l1/listen');
       const c = await penSession(page);
@@ -478,15 +510,119 @@ for (const [W, H] of SIZES) {
       await page.waitForTimeout(300);
       expect((await rec(page)).sets.length).toBe(0);
       await expect(bar(page)).toHaveAttribute('data-state', 'idle');
-      // At the pause it is judged as one word: every stroke goes, as a set word or as the missed word.
-      await expect(page.locator('.flow-set').or(page.locator('.checkbar[data-state="wrong"]')).first()).toBeAttached({ timeout: 5000 });
-      if (await page.locator('.flow-set').count()) expect(await inkPixels(page)).toBe(0);
-      else {
-        expect(await dryAlpha(page, boxOf([shifted]))).toBeGreaterThan(200);
-        expect(await dryAlpha(page, boxOf(ink.bodies.slice(0, -1)))).toBeGreaterThan(200);
-        await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
-      }
+      // At the pause it is one word, set whole.
+      const set = await nextSet(page, 0);
+      expect(set.word).toBe('السلام');
+      expect(await inkPixels(page)).toBe(0);
     });
+
+    test('AF-4, R-77 F-13: a last letter drawn from its far end stays in the word', async ({ page }) => {
+      await withSettings(page, { checkPause: 'normal' });
+      await open(page, 'course/m1-l1/listen');
+      const c = await penSession(page);
+      const g = await flowGeom(page);
+      const ink = await lineInk(page, 'السلام', g.F, g.nextRight, g.baseline, 1.05);
+      const parts = groups(ink.bodies, 0.05 * g.F);
+      // م drawn from its far (left) end: the pen goes down well left of the word, the stroke comes back to it.
+      const mim = parts
+        .at(-1)!
+        .flat()
+        .sort((p, q) => p[0] - q[0]);
+      const rest = await lookThenFinishOnce(page, c, [...parts.slice(0, -1).flat(), mim, ...ink.dots]);
+      expect(rest.word).toBe('السلام');
+    });
+
+    test('AF-4, IV&V Probe M: ما written right, then the next word 0.6F to its left at once, with نعم possible: ما is set right at once', async ({
+      page,
+    }) => {
+      await withSettings(page, { checkPause: 'long' });
+      // ak2-l9, "ما زال أخي طالبا": the first word can be ما, نعم or أخي; ما has no dot, نعم one.
+      await open(page, 'course/ak2-l9/listen');
+      await skipTo(page, 5);
+      await expect(page.locator('.ex-sub')).toContainText('still');
+      const c = await penSession(page);
+      const { one, two } = await twoWords(page, 'ما', 'زال', 0.6);
+      await writePadPaths(page, c, [...one.bodies, ...one.dots]);
+      await page.waitForTimeout(300);
+      await writePadPaths(page, c, [two.bodies[0]]);
+      const a = await nextSet(page, 0);
+      expect(a.word).toBe('ما');
+      expect(a.t - (await rec(page)).ups.at(-1)!).toBeLessThan(400);
+      await expect(page.locator('.aword').nth(0)).toHaveClass(/is-set/);
+      await expect(bar(page)).toHaveAttribute('data-state', 'idle');
+      expect(await tries(page)).toBe('0 answering');
+    });
+
+    test('AF-4, IV&V Probe H2: آلاف with the alif apart and a flat madda, a 1.5 s look before the ف dot, is not cut', async ({ page }) => {
+      await withSettings(page, { checkPause: 'normal' });
+      // ak2-l6, copy "يهاجر آلاف الناس كل عام": word 2 is آلاف (madda, لا, ف with its dot).
+      await open(page, 'course/ak2-l6/written');
+      await skipTo(page, 2);
+      await expect(page.locator('.aword')).toHaveText(['يهاجر', 'آلاف', 'الناس', 'كل', 'عام']);
+      const c = await penSession(page);
+      await writeAndSet(page, c, ['يهاجر']);
+      const g = await flowGeom(page);
+      const ink = await lineInk(page, 'آلاف', g.F, g.nextRight, g.baseline, 1.05);
+      // The skeleton drops the thin madda, so it is drawn as a learner draws it: a flat stroke over the alif.
+      const alif = groups(ink.bodies, 0.05 * g.F)[0].flat();
+      const ax = (Math.min(...alif.map((p) => p[0])) + Math.max(...alif.map((p) => p[0]))) / 2;
+      const top = Math.min(...alif.map((p) => p[1])) - 0.08 * g.F;
+      const madda: Pt[] = Array.from({ length: 8 }, (_, k): Pt => [ax + 0.13 * g.F - k * 0.037 * g.F, top + (k % 2 ? 1 : -1)]);
+      expect(isMark(madda, g.F)).toBe(true);
+      const box = (await page.locator('.pad').boundingBox())!;
+      await writePadPaths(page, c, [...ink.bodies, madda]);
+      await page.waitForTimeout(1500);
+      const before = (await rec(page)).sets.length;
+      for (const d of ink.dots)
+        await penStroke(
+          c,
+          d.map(([x, y]): Pt => [box.x + x, box.y + y]),
+        );
+      expect(before, 'not cut before the ف dot').toBe(1);
+      const set = await nextSet(page, 1);
+      expect(set.word).toBe('آلاف');
+      await expect(page.locator('.aword').nth(1)).toHaveClass(/is-set/);
+    });
+
+    for (const [pause, cut] of [
+      ['normal', true],
+      ['long', false],
+    ] as const)
+      test(`AF-4, IV&V Probe B3: لسلا letter by letter with 0.09F joins, a 1.5 s look before م: ${cut ? "cut on Normal (TO-28's stated residual)" : 'kept on Long'}`, async ({
+        page,
+      }) => {
+        await withSettings(page, { checkPause: pause });
+        await open(page, 'course/m1-l1/listen');
+        const c = await penSession(page);
+        const g = await flowGeom(page);
+        const ink = await lineInk(page, 'السلام', g.F, g.nextRight, g.baseline, 1.05);
+        const [alif, middle, mim] = groups(ink.bodies, 0.05 * g.F);
+        // Three letters, each moved left so that 0.09F of paper lies between it and the one before.
+        const letters = pieces(middle.flat(), 3);
+        let shift = 0;
+        const apart = letters.map((p, k) => {
+          if (k) shift += Math.max(...p.map((q) => q[0])) - Math.min(...letters[k - 1].map((q) => q[0])) + 0.09 * g.F;
+          return p.map(([x, y]): Pt => [x - shift, y]);
+        });
+        const after = [...mim, ...ink.dots].map((p) => p.map(([x, y]): Pt => [x - shift, y]));
+        const box = (await page.locator('.pad').boundingBox())!;
+        await writePadPaths(page, c, [...alif, ...apart]);
+        await page.waitForTimeout(1500);
+        const seen = (await rec(page)).sets.length + ((await bar(page).getAttribute('data-state')) === 'wrong' ? 1 : 0);
+        for (const p of after)
+          await penStroke(
+            c,
+            p.map(([x, y]): Pt => [box.x + x, box.y + y]),
+          );
+        if (cut) expect(seen, 'cut before م').toBe(1);
+        else {
+          expect(seen, 'kept until م').toBe(0);
+          await expect(page.locator('.flow-set').or(page.locator('.checkbar[data-state="wrong"]')).first()).toBeAttached({ timeout: 6000 });
+          // One check with every stroke: nothing is left on the line as unchecked ink.
+          if (await page.locator('.flow-set').count()) await expect(page.getByRole('button', { name: 'Check word' })).toBeDisabled();
+          else expect(await dryAlpha(page, boxOf(after))).toBeGreaterThan(200);
+        }
+      });
 
     test('AF-3, RT-14: a miss in place, the retry by pen right with no XP, decided once at the end, and back in review', async ({
       page,
@@ -572,33 +708,30 @@ for (const [W, H] of SIZES) {
       await expect(bar(page)).toHaveAttribute('data-state', 'idle');
     });
 
-    /**
-     * Under TO-28's revised rules a check never fires while the pen is down by itself (a next-word
-     * finish waits for the far stroke's pen-up and is always a pass). The one way left is Check word
-     * pressed while a stroke is in progress: here, Enter on the keyboard mid-stroke.
-     */
-    async function missMidStroke(page: Page, c: CDPSession) {
+    /** Word 2 written without its dot, then word 3's first stroke started 0.8F to its left: the check at that stroke's pen-up misses. */
+    async function missAtNextWord(page: Page, c: CDPSession) {
       await writeAndSet(page, c, ['أنا']);
       const missed = await writeLineWord(page, c, 'من', { dots: false });
       const g = missed.geom;
       const next = await lineInk(page, 'مصر', g.F, missed.left - 0.8 * g.F, g.baseline, 1.05);
-      const s1 = next.bodies[0];
+      return { missed, g, s1: next.bodies[0] };
+    }
+
+    /** Check word pressed while the pen is down (Enter here): the other way a check can fire mid-stroke. */
+    async function missMidStroke(page: Page, c: CDPSession) {
+      const m = await missAtNextWord(page, c);
+      const { g, s1 } = m;
       const half = Math.floor(s1.length / 2);
       await pen(c, 'mousePressed', [g.pad.x + s1[0][0], g.pad.y + s1[0][1]]);
       for (const p of s1.slice(1, half)) await pen(c, 'mouseMoved', [g.pad.x + p[0], g.pad.y + p[1]]);
       await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
       await page.keyboard.press('Enter');
-      return { missed, g, s1, half };
+      return { ...m, half };
     }
 
-    test('FLOW_SETTLE and R-73 N-1: a miss found with the pen down shows at its pen-up; strokes inside the settle are held', async ({
-      page,
-    }) => {
-      await withSettings(page, { checkPause: 'long' });
-      await open(page, 'course/m1-l4/listen');
-      const c = await penSession(page);
-      // Sample the pad's, the head's and the answer line's boxes, and the bar, every frame while the pen is down.
-      await page.evaluate(() => {
+    /** Sample the pad's, the head's and the answer line's boxes, and the bar, every frame while a pointer is down. */
+    const startSampler = (page: Page) =>
+      page.evaluate(() => {
         const w = window as unknown as { __samples: string[]; __sampling: boolean };
         w.__samples = [];
         w.__sampling = false;
@@ -611,29 +744,27 @@ for (const [W, H] of SIZES) {
           requestAnimationFrame(tick);
         };
         tick();
-        document.addEventListener('pointerdown', () => (w.__sampling = true), true);
+        document.addEventListener('pointerdown', () => ((w.__samples = []), (w.__sampling = true)), true);
         document.addEventListener('pointerup', () => (w.__sampling = false), true);
       });
-      const { missed, g, s1, half } = await missMidStroke(page, c);
-      for (const p of s1.slice(half)) {
-        await pen(c, 'mouseMoved', [g.pad.x + p[0], g.pad.y + p[1]]);
-        await page.waitForTimeout(16);
-      }
-      // 200 ms after the pen-up that shows W1, a second stroke, well left of the first so the two do not overlap.
+    const samples = (page: Page) => page.evaluate(() => (window as unknown as { __samples: string[] }).__samples.slice());
+
+    /** After W1 with one held stroke `s1`: a second stroke 200 ms later is held too, and resting FLOW_SETTLE makes a pen-down Try again. */
+    async function settleThenRetry(
+      page: Page,
+      c: CDPSession,
+      m: { missed: { paths: Pt[][] }; g: Awaited<ReturnType<typeof flowGeom>>; s1: Pt[] },
+    ) {
+      const { missed, g, s1 } = m;
       const x2 = Math.min(...s1.map((p) => p[0])) - 0.6 * g.F;
       const s2: Pt[] = Array.from({ length: 8 }, (_, k): Pt => [x2 - k * 0.06 * g.F, g.baseline - 0.2 * g.F]);
-      const s2page = s2.map(([x, y]): Pt => [g.pad.x + x, g.pad.y + y]);
-      const samples = await page.evaluate(() => (window as unknown as { __samples: string[] }).__samples.slice());
-      await pen(c, 'mouseReleased', [g.pad.x + s1.at(-1)![0], g.pad.y + s1.at(-1)![1]]);
-      await page.waitForTimeout(200);
-      await penStroke(c, s2page);
+      const onPage = s2.map(([x, y]): Pt => [g.pad.x + x, g.pad.y + y]);
+      // 200 ms after the pen-up that showed W1.
+      const gap = await page.evaluate(() => 200 - (performance.now() - (window as unknown as { __flow: Rec }).__flow.ups.at(-1)!));
+      if (gap > 0) await page.waitForTimeout(gap);
+      await penStroke(c, onPage);
       const r1 = await rec(page);
-      const up = r1.ups.at(-2)!;
-      expect(r1.downs.at(-1)! - up).toBeLessThan(FLOW_SETTLE);
-      // Nothing moved or changed while the pen was down, though the check fired: W1 came at the pen-up.
-      expect(samples.length).toBeGreaterThan(5);
-      expect(new Set(samples.slice(-Math.min(samples.length, 20))).size, 'nothing moves while the pen is down').toBe(1);
-      expect(samples.at(-1)!.endsWith('|idle')).toBe(true);
+      expect(r1.downs.at(-1)! - r1.ups.at(-2)!).toBeLessThan(FLOW_SETTLE);
       await page.waitForTimeout(50);
       // Still W1 with the same slip; both strokes held at 35 percent; the marks kept (N-1); the retry not spent.
       await expect(bar(page)).toHaveAttribute('data-state', 'wrong');
@@ -660,23 +791,65 @@ for (const [W, H] of SIZES) {
       expect(await dryAlpha(page, boxOf([s2]))).toBe(0);
       expect(await inkPixels(page, '.pad', 3)).toBe(0);
       expect(await inkPixels(page)).toBeGreaterThan(0);
-    });
+    }
 
-    test('FLOW_SETTLE: Try again by the button works at once; a W1 from the pause takes the first pen-down as Try again', async ({
+    test("FLOW_SETTLE and R-73 N-1: a miss found as the next word starts shows at that stroke's pen-up, held; strokes inside the settle are held too", async ({
       page,
     }) => {
       await withSettings(page, { checkPause: 'long' });
       await open(page, 'course/m1-l4/listen');
       const c = await penSession(page);
-      const { g, s1, half } = await missMidStroke(page, c);
-      for (const p of s1.slice(half)) await pen(c, 'mouseMoved', [g.pad.x + p[0], g.pad.y + p[1]]);
+      await startSampler(page);
+      const m = await missAtNextWord(page, c);
+      const { g, s1 } = m;
+      // Nothing moves under the pen: the stroke that will find the miss, sampled every frame from pen-down to pen-up.
+      await pen(c, 'mousePressed', [g.pad.x + s1[0][0], g.pad.y + s1[0][1]]);
+      for (const p of s1.slice(1)) {
+        await pen(c, 'mouseMoved', [g.pad.x + p[0], g.pad.y + p[1]]);
+        await page.waitForTimeout(16);
+      }
+      const during = await samples(page);
       await pen(c, 'mouseReleased', [g.pad.x + s1.at(-1)![0], g.pad.y + s1.at(-1)![1]]);
+      expect(during.length).toBeGreaterThan(5);
+      expect(new Set(during).size, 'nothing moves while the pen is down').toBe(1);
+      expect(during[0].endsWith('|idle')).toBe(true);
+      // W1 at its pen-up (the stroke is held at 35 percent: settleThenRetry reads it).
+      await settleThenRetry(page, c, m);
+    });
+
+    test('FLOW_SETTLE: Check word pressed while the pen is down shows the miss at the pen-up, and the settle holds the next stroke', async ({
+      page,
+    }) => {
+      await withSettings(page, { checkPause: 'long' });
+      await open(page, 'course/m1-l4/listen');
+      const c = await penSession(page);
+      await startSampler(page);
+      const m = await missMidStroke(page, c);
+      const { g, s1, half } = m;
+      for (const p of s1.slice(half)) {
+        await pen(c, 'mouseMoved', [g.pad.x + p[0], g.pad.y + p[1]]);
+        await page.waitForTimeout(16);
+      }
+      const during = await samples(page);
+      await pen(c, 'mouseReleased', [g.pad.x + s1.at(-1)![0], g.pad.y + s1.at(-1)![1]]);
+      expect(new Set(during.slice(-Math.min(during.length, 20))).size, 'nothing moves while the pen is down').toBe(1);
+      expect(during.at(-1)!.endsWith('|idle')).toBe(true);
+      await settleThenRetry(page, c, m);
+    });
+
+    test('FLOW_SETTLE: Try again by the button works at once; a retry missed by the pause gives W2 and Continue fills it in', async ({
+      page,
+    }) => {
+      await withSettings(page, { checkPause: 'long' });
+      await open(page, 'course/m1-l4/listen');
+      const c = await penSession(page);
+      const { s1 } = await missAtNextWord(page, c);
+      await writePadPaths(page, c, [s1]);
       await expect(bar(page)).toHaveAttribute('data-state', 'wrong');
       await page.waitForTimeout(100);
       await bar(page).getByRole('button', { name: 'Try again' }).click();
       await expect(bar(page)).toHaveAttribute('data-state', 'idle');
       expect(await inkPixels(page)).toBe(0);
-      // The retry missed again, through the pause this time: Show answer, then Continue fills it in.
       await writeLineWord(page, c, 'من', { dots: false });
       await expect(bar(page).locator('.checkbar-actions .btn')).toHaveText(['Show answer', 'Continue'], { timeout: 6000 });
       await bar(page).getByRole('button', { name: 'Continue' }).click();
@@ -684,13 +857,12 @@ for (const [W, H] of SIZES) {
       await expect(bar(page)).toHaveAttribute('data-state', 'idle');
     });
 
-    test('Skip word keeps the strokes held in W1 as the start of the next word, at full ink', async ({ page }) => {
+    test('Skip word keeps the stroke held in W1 as the start of the next word, at full ink', async ({ page }) => {
       await withSettings(page, { checkPause: 'long' });
       await open(page, 'course/m1-l4/listen');
       const c = await penSession(page);
-      const { g, s1, half } = await missMidStroke(page, c);
-      for (const p of s1.slice(half)) await pen(c, 'mouseMoved', [g.pad.x + p[0], g.pad.y + p[1]]);
-      await pen(c, 'mouseReleased', [g.pad.x + s1.at(-1)![0], g.pad.y + s1.at(-1)![1]]);
+      const { s1 } = await missAtNextWord(page, c);
+      await writePadPaths(page, c, [s1]);
       await expect(bar(page)).toHaveAttribute('data-state', 'wrong');
       expect(await dryAlpha(page, boxOf([s1]))).toBeLessThan(110);
       await bar(page).getByRole('button', { name: 'Skip word' }).click();

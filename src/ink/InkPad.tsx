@@ -42,8 +42,8 @@ export interface InkPadProps {
   onChange?: (strokes: Stroke[]) => void;
   /** A pointer went down on the pad to write or erase */
   onStrokeStart?: (at: StrokeStart) => void;
-  /** A stroke was finished and added to the pad (not called for an erase) */
-  onStrokeEnd?: (stroke: Stroke) => void;
+  /** A stroke was finished and added to the pad (not called for an erase); `t` is the pen-up's PointerEvent.timeStamp */
+  onStrokeEnd?: (stroke: Stroke, at: { t: number }) => void;
   /** An erase was finished (the pointer is up) */
   onEraseEnd?: () => void;
   /** A pen in range over the pad with no button pressed and no stroke in progress (pen hover) */
@@ -339,7 +339,7 @@ export const InkPad = forwardRef<InkPadHandle, InkPadProps>(function InkPad(prop
     const dctx = ctxOf(dryRef.current);
     if (dctx) drawStroke(dctx, s, style(), true);
     notify();
-    propsRef.current.onStrokeEnd?.(s);
+    propsRef.current.onStrokeEnd?.(s, { t: ev.timeStamp });
   };
 
   useImperativeHandle(

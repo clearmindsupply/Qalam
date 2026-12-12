@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { findLesson, partSet } from '../../src/course';
 import type { MatchExercise } from '../../src/exercises/types';
-import { FAKE_SPEECH, open, penSession, writeOnPad } from './helpers';
+import { FAKE_SPEECH, open, penSession, writeOnPad, checkWordsByHand } from './helpers';
 
 /**
  * Scoring feedback in a lesson (MER-02 gamify addendum v2, sections 4 and 8): the XP pop and the
@@ -242,6 +242,8 @@ test('F-9: the complete screen XP earned equals the XP added to the stats', asyn
 });
 
 test('F-10: in Keep writing a right first try adds its XP before Continue is pressed', async ({ page }) => {
+  // Sentence words checked by Check word, as this test writes them (flow.spec covers the automatic checks).
+  await checkWordsByHand(page);
   // The Surface's size (R-64): the float is checked where Cal sees it.
   await page.setViewportSize({ width: 1368, height: 912 });
   await openAt(page, 'keep', 10, {

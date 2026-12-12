@@ -271,3 +271,21 @@ export async function writeLineWord(
   const xs = paths.flat().map((p) => p[0]);
   return { paths, left: Math.min(...xs), right: Math.max(...xs), geom: g };
 }
+
+/**
+ * Sentence words are checked only when Check word is pressed (Settings, Check words as I write, off).
+ * For specs that write sentences with writeOnPad, whose strokes come in the font's scan order rather
+ * than a hand's, and that test the Check word path as build 4 had it. Flow writing's own checks are
+ * in flow.spec.ts. Call before the page opens.
+ */
+export const checkWordsByHand = (page: Page) =>
+  page.addInitScript(() => {
+    const k = 'qalam.settings.v1';
+    let cur: Record<string, unknown> = {};
+    try {
+      cur = JSON.parse(localStorage.getItem(k) ?? '{}');
+    } catch {
+      /* keep the defaults */
+    }
+    localStorage.setItem(k, JSON.stringify({ ...cur, autoCheck: false }));
+  });
