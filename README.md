@@ -36,7 +36,7 @@ The home screen has two tabs, Course and Practice, with Today at the top of both
 - Each lesson opens with a conversation between a man and a woman. Play it whole or a line at a time.
 - New words come first: a card for each word, a check on each one, then each word written from memory.
 - Then four parts: Write, Drag and drop, Listen and write, and All together.
-- Listen and answer prompts say in English what to answer. Every natural answer counts, short ones too, and Hint shows one answer in English.
+- Listen and answer prompts say in English what to answer. Every natural answer counts, short ones too unless the prompt asks for a full sentence, and Hint shows one answer in English.
 - Conversation lessons close with Write about it: 3 or 4 sentences of your own on the topic.
 - Tap a unit's title to see its lesson page with your best score on each part.
 
@@ -66,9 +66,9 @@ The home screen has two tabs, Course and Practice, with Today at the top of both
 
 - A bar on every screen shows your streak, daily goal, level and badges, and opens Achievements.
 - The pen pad has pressure ink, palm rejection, the eraser end, undo, and notebook guide lines.
-- Sentences are written on one line with no button to press: each word is checked when you rest the pen or start the next word. A right word turns from ink into print where you wrote it and is spoken, and you keep writing beside it. Check word still checks at once, and Settings can turn the automatic check off.
+- Sentences are written on one line with no button to press: each word is checked when you rest the pen or start the next word. A right word turns from ink into print where you wrote it and is spoken, and you keep writing beside it. Check word still checks at once, and Settings can turn the automatic check off. When what you have written is already a full answer and a longer one is possible, Done finishes the item.
 - Every letter and word is scored on its shape and its dots.
-- A wrong answer explains itself and gives you one retry, which earns no XP; if that misses too, Show answer puts the answer in. In a sentence the missed word is marked where you wrote it. When Qalam can tell which course word you wrote instead, the slip names it under "You wrote".
+- A wrong answer explains itself and gives you one retry, which earns no XP; if that misses too, Show answer puts the answer in. Matching has no retry: it goes on after a mistake, and Show answer is offered from the second. In a sentence the missed word is marked where you wrote it. When Qalam can tell which course word you wrote instead, the slip names it under "You wrote".
 - Drag and drop works with the pen, a finger, a mouse, or the keyboard.
 - Arabic is spoken from vowelled text, and a single letter is read by its name.
 
