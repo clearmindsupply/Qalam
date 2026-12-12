@@ -327,6 +327,8 @@ export function WritingExercise({
     Lref.current = L;
     // A new word size (the viewport crossed 760 px): the typed words lift at once and the line redraws (2.7).
     if (L.w && typedRef.current.some((x) => x.F !== L.F)) dropTyped();
+    // dropTyped works on refs and state setters only; the line is what changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [L]);
 
   // The line's word size follows the viewport (761 px and up, or 760 and under).
