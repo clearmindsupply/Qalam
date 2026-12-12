@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import { sanitizeAudit } from './audit';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { auditWriting, sanitizeAudit } from './audit';
+import { ClaudeError, updateClaude } from './claude';
 
 const img = { width: 1000, height: 400 };
 
@@ -95,5 +96,42 @@ describe('sanitizeAudit', () => {
     expect(r.issues).toEqual([]);
     expect(r.practice).toEqual({ letters: [], words: [] });
     expect(r.legible).toBe(true);
+  });
+});
+
+describe('auditWriting reads only a JSON object from the reply (TO-33 V-5)', () => {
+  const page = { base64: 'iVBORw0KGgo=', width: 1000, height: 400, scale: 1, ox: 0, oy: 0 };
+  /** The Messages API, mocked: one reply whose text is `text`. */
+  const reply = (text: string) =>
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(
+          new Response(
+            JSON.stringify({ content: [{ type: 'text', text }], stop_reason: 'end_turn', usage: { input_tokens: 10, output_tokens: 20 } }),
+            {
+              status: 200,
+              headers: { 'content-type': 'application/json' },
+            },
+          ),
+        ),
+      ),
+    );
+  beforeEach(() => updateClaude({ apiKey: 'sk-ant-test', workspaceId: '', model: 'claude-sonnet-5-5', effort: 'medium' }));
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('cleans a reply that is an object, as before', async () => {
+    reply(JSON.stringify(base));
+    const out = await auditWriting(page, { intended: '', recurring: [] });
+    expect(out.result.transcription).toBe('باب بيث');
+    expect(out.usage).toEqual({ input: 10, output: 20 });
+    expect(out.model).toBe('claude-sonnet-5-5');
+  });
+
+  it.each(['null', '[]', '"باب"', '7', '{"cut off'])('says the reply could not be read when it is %s', async (text) => {
+    reply(text);
+    const err = await auditWriting(page, { intended: '', recurring: [] }).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ClaudeError);
+    expect(err).toMatchObject({ kind: 'parse', message: "Claude's reply could not be read. Try again." });
   });
 });

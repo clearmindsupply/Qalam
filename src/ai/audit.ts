@@ -1,3 +1,4 @@
+import { isObj } from '../core/stored';
 import { callClaude, ClaudeError, getClaude, textOf, type ClaudeModel } from './claude';
 import type { InkImage } from './inkImage';
 
@@ -241,12 +242,15 @@ export async function auditWriting(
     signal,
   );
   const text = textOf(resp);
-  let raw: Record<string, unknown>;
+  let raw: unknown;
   try {
     raw = JSON.parse(text);
   } catch {
-    throw new ClaudeError("Claude's reply could not be read. Try again.", 'parse');
+    raw = undefined;
   }
+  // The request asks for one JSON object. Anything else (null, a list, a bare value) is checked
+  // here like every other parse in the app, instead of failing inside sanitizeAudit (TO-33 V-5).
+  if (!isObj(raw)) throw new ClaudeError("Claude's reply could not be read. Try again.", 'parse');
   return {
     result: sanitizeAudit(raw, img),
     usage: { input: resp.usage?.input_tokens ?? 0, output: resp.usage?.output_tokens ?? 0 },
