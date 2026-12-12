@@ -276,7 +276,7 @@ describe.each(CASES)('the $name store', (c) => {
 
     // Written behind the app's back: nothing changes until something says so.
     localStorage.setItem(c.key, bJson);
-    act(() => vi.advanceTimersByTime(59_000));
+    act(() => void vi.advanceTimersByTime(59_000));
     shows(a);
     act(() => void window.dispatchEvent(new Event(c.event)));
     shows(b);
@@ -286,7 +286,7 @@ describe.each(CASES)('the $name store', (c) => {
     shows(d);
 
     localStorage.setItem(c.key, aJson);
-    act(() => vi.advanceTimersByTime(60_000));
+    act(() => void vi.advanceTimersByTime(60_000));
     shows(c.polls ? a : d);
 
     act(() => root.unmount());

@@ -67,7 +67,7 @@ export function saveProgress(p: Progress) {
 export function recordPart(lessonId: string, part: PartId, firstTry: number, total: number, now = new Date()) {
   const p = loadProgress();
   const prev = p[lessonId]?.[part];
-  const best = prev && prev.total === total ? Math.max(firstTry, prev.best) : firstTry;
+  const best = prev?.total === total ? Math.max(firstTry, prev.best) : firstTry;
   p[lessonId] = { ...p[lessonId], [part]: { best, total, at: now.toISOString() } };
   saveProgress(p);
 }

@@ -134,7 +134,7 @@ test('dots a little off their spot are not called misplaced', async ({ page }) =
   );
   // A dot nudged onto a neighbouring letter can still read as part of that letter, which the
   // dot count handles; the placement check itself must allow this much drift.
-  for (const r of res) expect(r.dotHints, `${r.target} dots moved ${r.dotShift}`).not.toMatch(/not where the model/);
+  for (const r of res) expect(r.dotHints, `${r.target} dots moved ${String(r.dotShift)}`).not.toMatch(/not where the model/);
 });
 
 test('a different word does not pass', async ({ page }) => {
