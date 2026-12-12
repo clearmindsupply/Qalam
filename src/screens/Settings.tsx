@@ -339,6 +339,32 @@ export function Settings({ onExit }: { onExit: () => void }) {
               onChange={(e) => updateSettings({ passScore: Number(e.target.value) })}
             />
           </label>
+          <Toggle
+            label="Check words as I write"
+            note="In sentences, each word is checked when you pause or start the next word. Check word still works."
+            checked={s.autoCheck}
+            onChange={(v) => updateSettings({ autoCheck: v })}
+          />
+          {s.autoCheck && (
+            <div className="field">
+              <span>Pause before checking</span>
+              <div className="seg" role="radiogroup" aria-label="Pause before checking">
+                {(['short', 'normal', 'long'] as const).map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    role="radio"
+                    aria-checked={s.checkPause === p}
+                    className={s.checkPause === p ? 'is-on' : ''}
+                    onClick={() => updateSettings({ checkPause: p })}
+                  >
+                    {p === 'short' ? 'Short' : p === 'normal' ? 'Normal' : 'Long'}
+                  </button>
+                ))}
+              </div>
+              <small>How long the pen rests before a word is checked.</small>
+            </div>
+          )}
         </section>
 
         <section>

@@ -1,4 +1,5 @@
 import { expect, test, type CDPSession, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import {
   FAKE_SPEECH,
   flowGeom,
@@ -813,6 +814,69 @@ for (const [W, H] of SIZES) {
     });
   });
 }
+
+test('AF-5: the two settings sit under Grading, persist, travel in the progress file, and come back with it', async ({ page }) => {
+  const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('qalam.settings.v1') ?? '{}'));
+  await open(page, 'settings');
+  const grading = page.locator('section', { has: page.getByRole('heading', { name: 'Grading' }) });
+  const toggle = grading.getByRole('switch', { name: /Check words as I write/ });
+  const pause = grading.getByRole('radiogroup', { name: 'Pause before checking' });
+  await expect(toggle).toBeChecked();
+  await expect(grading).toContainText('In sentences, each word is checked when you pause or start the next word. Check word still works.');
+  await expect(pause.getByRole('radio')).toHaveText(['Short', 'Normal', 'Long']);
+  await expect(pause.getByRole('radio', { name: 'Normal' })).toHaveAttribute('aria-checked', 'true');
+  await expect(grading).toContainText('How long the pen rests before a word is checked.');
+  await pause.getByRole('radio', { name: 'Long' }).click();
+  expect(await stored()).toMatchObject({ autoCheck: true, checkPause: 'long' });
+  await page.reload();
+  await page.waitForFunction(() => '__qalam' in window);
+  await expect(pause.getByRole('radio', { name: 'Long' })).toHaveAttribute('aria-checked', 'true');
+
+  // Saved in the progress file.
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save my progress' }).click()]);
+  const text = readFileSync(await download.path(), 'utf8');
+  expect(JSON.parse(text).settings).toMatchObject({ autoCheck: true, checkPause: 'long' });
+
+  // Off: the pause row goes, as Nib angle does for the round pen.
+  await toggle.click();
+  await expect(toggle).not.toBeChecked();
+  await expect(pause).toHaveCount(0);
+  expect(await stored()).toMatchObject({ autoCheck: false, checkPause: 'long' });
+  // Restore defaults turns it back on at Normal.
+  await page.getByRole('button', { name: 'Restore defaults' }).click();
+  await expect(toggle).toBeChecked();
+  await expect(pause.getByRole('radio', { name: 'Normal' })).toHaveAttribute('aria-checked', 'true');
+  await toggle.click();
+
+  // Loading the file brings them back.
+  await page.locator('input[type=file]').setInputFiles({ name: 'flow.json', mimeType: 'application/json', buffer: Buffer.from(text) });
+  await page.getByRole('group', { name: 'Load flow.json?' }).getByRole('button', { name: 'Replace my progress' }).click();
+  await expect(toggle).toBeChecked();
+  await expect(pause.getByRole('radio', { name: 'Long' })).toHaveAttribute('aria-checked', 'true');
+  expect(await stored()).toMatchObject({ autoCheck: true, checkPause: 'long' });
+  // A file from before these settings leaves this device's values as they are.
+  await pause.getByRole('radio', { name: 'Short' }).click();
+  const old = JSON.parse(text);
+  delete old.settings.autoCheck;
+  delete old.settings.checkPause;
+  await page
+    .locator('input[type=file]')
+    .setInputFiles({ name: 'old.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(old)) });
+  await page.getByRole('group', { name: 'Load old.json?' }).getByRole('button', { name: 'Replace my progress' }).click();
+  await expect(pause.getByRole('radio', { name: 'Short' })).toHaveAttribute('aria-checked', 'true');
+  expect(await stored()).toMatchObject({ autoCheck: true, checkPause: 'short' });
+});
+
+test('R-71 (5): the sentence answer line has no stray ruled line when it wraps at 390 px', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  // "مرحبا اسمي آدم أنا من أمريكا", copied (m1-l4): six words wrap to two rows at 390 px.
+  await open(page, 'course/m1-l4/written');
+  const line = page.locator('.answer-line');
+  await expect(page.locator('.aword')).toHaveCount(6);
+  const rows = await page.locator('.aword').evaluateAll((els) => new Set(els.map((e) => Math.round(e.getBoundingClientRect().top))).size);
+  expect(rows).toBeGreaterThan(1);
+  expect(await line.evaluate((e) => getComputedStyle(e).backgroundImage)).toBe('none');
+});
 
 const SEVEN = ['درست', 'التجارة', 'في', 'جامعة', 'القاهرة', 'السنة', 'الماضية'];
 

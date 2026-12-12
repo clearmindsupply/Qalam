@@ -1143,6 +1143,25 @@ export function WritingExercise({
   }, [attempt, ex, multi, k, t, pass, script]);
   const shownRows = rows.filter((r) => r.mark !== 'answer' || showsAnswerRow(t));
 
+  // R-71 (1): in a sentence the writing line stays whole and in place in W1, W2 and S. Where a long
+  // slip would bring the bar over the line (phone widths, with the re-queue note and a two-row answer
+  // line), the slip scrolls inside the bar instead of the line moving.
+  useLayoutEffect(() => {
+    const el = root.current;
+    if (!multi || !el || !(w1 || w2 || sState)) return;
+    const padEl = el.querySelector<HTMLElement>('.pad'),
+      barEl = el.querySelector<HTMLElement>('.checkbar'),
+      slip = barEl?.querySelector<HTMLElement>('.slip');
+    if (!padEl || !barEl || !slip) return;
+    slip.style.maxHeight = '';
+    slip.style.overflowY = '';
+    const over = Math.ceil(padEl.getBoundingClientRect().bottom - barEl.getBoundingClientRect().top);
+    if (over > 0) {
+      slip.style.maxHeight = `${Math.max(72, slip.offsetHeight - over)}px`;
+      slip.style.overflowY = 'auto';
+    }
+  }, [multi, w1, w2, sState, shownRows.length]);
+
   // What the bottom bar shows.
   const firstTry = setWords.filter((w) => w.firstTry).length;
   const skipped = setWords.filter((w) => w.skipped).length;

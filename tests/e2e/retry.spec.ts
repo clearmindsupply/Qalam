@@ -301,15 +301,24 @@ const visiblePad = (page: Page) =>
 /** How far the write body is scrolled (the pad is brought into view in W1 and S). */
 const bodyScroll = (page: Page) => page.evaluate(() => Math.round(document.querySelector('.write-body')!.scrollTop));
 
+/** The pad's top and full height, page px. */
+const padBox = (page: Page) =>
+  page.evaluate(() => {
+    const p = document.querySelector('.pad')!.getBoundingClientRect();
+    return { top: Math.round(p.top), height: Math.round(p.height) };
+  });
+
 /**
- * F-7 and R-58 N-2: a sentence word in W1, W2 and S keeps 240 px of pad at 390x844, with a long
- * word (المواطنين, word 4 of "لا فرق بين المواطنين أمام القانون") and the re-queue note shown.
+ * F-7 and R-58 N-2, as R-71 (1) replaces it for sentence items in flow writing: the pad is the
+ * writing line, and in W1, W2 and S at 390x844 the whole line stays visible and its top does not
+ * move from idle. A long word (المواطنين, word 4 of "لا فرق بين المواطنين أمام القانون", a Listen and
+ * write item with no Hint) and the re-queue note shown. 360x780 is a stated limit (R-61): measured only.
  */
 for (const [w, h, strict] of [
   [390, 844, true],
   [360, 780, false],
 ] as const) {
-  test(`F-7: a sentence word keeps its pad in W1, W2 and S at ${w}x${h}`, async ({ page }) => {
+  test(`F-7 (R-71): a sentence word keeps the whole writing line in place in W1, W2 and S at ${w}x${h}`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
     await open(page, 'course/ak3-l9/together');
     const c = await penSession(page);
@@ -329,38 +338,77 @@ for (const [w, h, strict] of [
       else await bar.getByRole('button', { name: 'Skip', exact: true }).click();
     }
     await expect(page.locator('.runner-main > .retry-note')).toBeVisible();
+    await expect(page.locator('.hint-btn')).toHaveCount(0);
     for (const word of ['لا', 'فرق', 'بين']) {
       await writeOnPad(page, c, word);
       await page.getByRole('button', { name: 'Check word' }).click();
     }
     await expect(page.locator('.aword.is-current')).toHaveCount(1);
-    const heights: Record<string, number> = {};
+    const idle = await padBox(page);
+    const seen: Record<string, { visible: number; top: number; height: number }> = {};
+    const look = async (k: string) => {
+      await page.waitForTimeout(400);
+      seen[k] = { visible: await visiblePad(page), ...(await padBox(page)) };
+      seen[`${k}scroll`] = { visible: await bodyScroll(page), top: 0, height: 0 };
+    };
     await scribble(page, c);
     await page.getByRole('button', { name: 'Check word' }).click();
     await expect(bar.locator('.checkbar-actions .btn')).toHaveText(['Skip word', 'Try again']);
-    await page.waitForTimeout(400);
-    heights.W1 = await visiblePad(page);
-    heights.W1scroll = await bodyScroll(page);
+    await look('W1');
     await bar.getByRole('button', { name: 'Try again' }).click();
     await scribble(page, c);
     await page.getByRole('button', { name: 'Check word' }).click();
     await expect(bar.locator('.checkbar-actions .btn')).toHaveText(['Show answer', 'Continue']);
-    await page.waitForTimeout(400);
-    heights.W2 = await visiblePad(page);
-    heights.W2scroll = await bodyScroll(page);
+    await look('W2');
     await bar.getByRole('button', { name: 'Show answer' }).click();
     await expect(page.locator('.slip-row.is-answer')).toContainText('Word 4 is ');
-    await page.waitForTimeout(400);
-    heights.S = await visiblePad(page);
-    heights.Sscroll = await bodyScroll(page);
-    console.log(`visible pad at ${w}x${h}`, JSON.stringify(heights));
+    await look('S');
+    console.log(`writing line at ${w}x${h}`, JSON.stringify({ idle, ...seen }));
     expect(await page.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth)).toBe(true);
-    if (strict) for (const k of ['W1', 'W2', 'S']) expect(heights[k]).toBeGreaterThanOrEqual(240);
+    if (strict)
+      for (const k of ['W1', 'W2', 'S']) {
+        expect(seen[k].visible, `${k}: the whole line is visible`).toBe(idle.height);
+        expect(seen[k].height).toBe(idle.height);
+        expect(seen[k].top, `${k}: the line does not move`).toBe(idle.top);
+      }
     // Continue fills the word in; the sentence goes on.
     await bar.getByRole('button', { name: 'Continue' }).click();
     await expect(page.locator('.aword').nth(3)).toHaveClass(/is-skipped/);
   });
 }
+
+/** F-7 for single words, unchanged by R-71: a long single word keeps 240 px of pad in W1, W2 and S at 390x844. */
+test('F-7: a single long word keeps 240 px of pad in W1, W2 and S at 390x844', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, 'course/m1-l4/words-2');
+  const c = await penSession(page);
+  const bar = page.locator('.checkbar');
+  for (let guard = 0; guard < 40; guard++) {
+    const sub = (await page.locator('.ex-write .ex-sub').count()) ? await page.locator('.ex-write .ex-sub').textContent() : '';
+    if (sub === 'Write the word for: Alexandria') break;
+    if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click();
+    else await bar.getByRole('button', { name: 'Skip', exact: true }).click();
+  }
+  await expect(page.locator('.ex-write .ex-sub')).toHaveText('Write the word for: Alexandria');
+  await expect(page.locator('.pad.is-flow')).toHaveCount(0);
+  const heights: Record<string, number> = {};
+  await scribble(page, c);
+  await page.getByRole('button', { name: 'Check', exact: true }).click();
+  await expect(bar.locator('.checkbar-actions .btn')).toHaveText(['Continue', 'Try again']);
+  await page.waitForTimeout(400);
+  heights.W1 = await visiblePad(page);
+  await bar.getByRole('button', { name: 'Try again' }).click();
+  await scribble(page, c);
+  await page.getByRole('button', { name: 'Check', exact: true }).click();
+  await expect(bar.locator('.checkbar-actions .btn')).toHaveText(['Show answer', 'Continue']);
+  await page.waitForTimeout(400);
+  heights.W2 = await visiblePad(page);
+  await bar.getByRole('button', { name: 'Show answer' }).click();
+  await page.waitForTimeout(400);
+  heights.S = await visiblePad(page);
+  console.log('visible single-word pad at 390x844', JSON.stringify(heights));
+  for (const k of ['W1', 'W2', 'S']) expect(heights[k]).toBeGreaterThanOrEqual(240);
+});
 
 test('RT-6: an item skipped before any answer counts one answer, a miss, and earns nothing', async ({ page }) => {
   await open(page, 'course/m1-l1/words-1');
