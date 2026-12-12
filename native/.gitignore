@@ -13,8 +13,12 @@ ios/DerivedData/
 *.xcarchive
 *.dSYM.zip
 
-# Signing material never goes in the repository.
+# Signing material never goes in the repository: keystores, certificates and profiles, App Store
+# Connect and push keys (AuthKey_*.p8), and the keystore.properties file that holds Android
+# keystore passwords.
 *.jks
 *.keystore
 *.p12
+*.p8
 *.mobileprovision
+keystore.properties

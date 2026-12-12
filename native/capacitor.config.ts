@@ -18,6 +18,10 @@ const config: CapacitorConfig = {
   webDir: '../dist',
   // Pinch zoom would fight the writing pad. Capacitor's default, set here on purpose.
   zoomEnabled: false,
+  // Signing passwords never go in this file, which is committed: leave out
+  // android.buildOptions.keystorePassword and keystoreAliasPassword. Pass them to
+  // `npx cap build android` with --keystorepass and --keystorealiaspass from environment
+  // variables, or keep them in a keystore.properties file, which native/.gitignore leaves out.
   server: {
     // Changing this changes the WebView origin on both platforms, so saved progress is left behind.
     hostname: 'localhost',
