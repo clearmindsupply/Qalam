@@ -585,22 +585,11 @@ export function WritingExercise({
   };
 
   /**
-   * The boundary's pass test (R-87): do the first `count` unchecked strokes pass a live target? The ink
-   * before a stroke started past the gap is scored at once, as its score is; the whole ink is scored
-   * in idle time after its pen-up (`precompute`), so until then the answer is null and the boundary is
-   * asked again when it is known.
+   * The boundary's pass test (R-87 part 2, narrowed by R-90): do the first `count` unchecked strokes
+   * pass a live target? Asked only at the next-word split, for the ink before a stroke started past
+   * the gap; scored at once if idle time has not reached it, as its score is.
    */
-  const passesFor = (ink: Stroke[], count: number): boolean | null => {
-    const part = ink.slice(0, count);
-    if (count < ink.length) return !!bestFor(part)?.ok;
-    let known = true;
-    for (const tg of sentenceView(candidates, wordsRef.current).targets) {
-      const a = cachedScore(part, tg);
-      if (a === undefined) known = false;
-      else if (a?.ok) return true;
-    }
-    return known ? false : null;
-  };
+  const passesFor = (ink: Stroke[], count: number): boolean => !!bestFor(ink.slice(0, count))?.ok;
 
   const cancelIdle = () => {
     idleJob.current?.();
@@ -608,9 +597,9 @@ export function WritingExercise({
   };
   /**
    * After a pen-up, score the unchecked ink in idle time, one target at a time: when the next stroke
-   * starts far to the left, the boundary compares the score with and without it, and the score
-   * without it is then ready (TO-28 Q4). Ink under the size floor is scored too, for the pass test
-   * (R-87): when its scores are in, the boundary is asked again, and a pass starts the pause.
+   * starts far to the left, the boundary compares the score with and without it, and asks whether
+   * the ink without it passes, and both are then ready (TO-28 Q4, R-87 part 2). Ink under the size
+   * floor is scored too, since the split may end it on a pass.
    */
   const precompute = (ink: Stroke[]) => {
     cancelIdle();
@@ -618,7 +607,6 @@ export function WritingExercise({
     if (!ink.length || !v.targets.length) return;
     const queue = v.targets.filter((tg) => cachedScore(ink, tg) === undefined);
     if (!queue.length) return;
-    const ids = ink.map((s) => s.id).join(',');
     const w = window as unknown as { requestIdleCallback?: (cb: () => void) => number; cancelIdleCallback?: (h: number) => void };
     const next = () => {
       idleJob.current = null;
@@ -626,14 +614,6 @@ export function WritingExercise({
       if (!tg) return;
       scoreTarget(ink, tg);
       if (queue.length) schedule();
-      // All scored, on the same ink: ask again, unless the pen is down (its pen-up asks).
-      else if (
-        !active.current &&
-        uncheckedStrokes()
-          .map((s) => s.id)
-          .join(',') === ids
-      )
-        evaluateRef.current();
     };
     const schedule = () => {
       if (w.requestIdleCallback) {

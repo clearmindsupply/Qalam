@@ -6,8 +6,9 @@ import { bh, bw, unionAll as union0, type Box } from '../core/geom';
  * (tests/spike/proto/boundary.ts on wt/TO-28 at 58f71f7) with its values and rules unchanged, but
  * for three things: the box helpers come from core/geom; (R-77, IV&V F-13) the next-word gap is
  * measured from the edge of the far stroke's box nearest the unchecked ink, not from its start
- * point, since the decision is taken at its pen up; and (R-87, TO-30 IV&V F-1) the size floor is
- * taken from each target's centreline width, and ink that passes a live target is always judgeable.
+ * point, since the decision is taken at its pen up; and (R-87 as narrowed by R-90, TO-30 IV&V F-1)
+ * the size floor is taken from each target's centreline width, and at the next-word split ink that
+ * passes a live target counts as a word whatever its width.
  * Pure: it reads pen events and the pad's line, never the clock, the DOM or the scorer (the caller
  * passes in the score and the pass test). The caller (the writing pad) calls it at every pen down, at every pen up, and
  * when the timer it asked for runs out, and acts on the answer.
@@ -24,11 +25,13 @@ import { bh, bw, unionAll as union0, type Box } from '../core/geom';
  *   under 0.3 em (a flat one, such as a dash or a madda, stands for two), hamza included; parts on
  *   the ink are body strokes grouped along the line, so a part written letter by letter is one part.
  *   Marks and parts lengthen the wait; they never decide a split.
- * Ink too small to be the whole word is never judged automatically: a word written in parts at
+ * Ink too small to be the whole word is never judged by the pause: a word written in parts at
  * non-joining letters (ا د ذ ر ز و) leaves the pen up between parts. The size floor is 0.6 of the
  * narrowest possible word's centreline width, the width a pen covers writing it at print size, not
- * its print advance; and ink that passes a possible word with the item's scorer is always big
- * enough, whatever its width (ruling R-87, TO-30 IV&V F-1: لا written at print size was never judged).
+ * its print advance (R-87 part 1; TO-30 IV&V F-1: لا written at print size was never judged). At the
+ * next-word split, ink under the floor that passes a possible word with the item's scorer counts as
+ * a word, and the score comparison decides (R-87 part 2 as narrowed by R-90): a part of a short word
+ * can pass as the word, so a pass never ends a word at the pause.
  */
 
 /** One pen stroke as the pad sees it. Times in ms on one clock (PointerEvent.timeStamp). */
@@ -76,11 +79,11 @@ export interface WordExpectation {
   score?: (count: number) => number;
   /**
    * Does the ink made of the first `count` unchecked strokes pass a live target with the item's
-   * scorer? Ink that passes is always judgeable, whatever its width (R-87): the pause finishes it and
-   * the next-word rule may end it. Null while not known yet: the boundary treats it as not passing,
-   * and the caller asks again once it is known. Without it only the size floor decides.
+   * scorer? Asked only at the next-word split, for the ink before a stroke started past the gap: ink
+   * that passes may be ended there whatever its width, and the score comparison decides (R-87 part 2,
+   * narrowed by R-90). The pause never asks it. Without it only the size floor decides.
    */
-  passes?: (count: number) => boolean | null;
+  passes?: (count: number) => boolean;
 }
 
 /** One possible target as the pad's model draws it at the line's size. */
@@ -189,7 +192,7 @@ export function expectationFor(
   targets: readonly TargetShape[],
   policy: BoundaryPolicy,
   score?: (count: number) => number,
-  passes?: (count: number) => boolean | null,
+  passes?: (count: number) => boolean,
 ): WordExpectation {
   return {
     minWidthEm: Math.min(...targets.map((t) => t.centreEm)),
@@ -226,8 +229,8 @@ export function inkCounts(strokes: readonly PenStroke[], line: PadLine, p: Bound
   return { marks, parts };
 }
 
-/** Is this ink big enough by its size alone: a body stroke, and 0.6 of the narrowest possible word's centreline? */
-export function bigEnough(strokes: readonly PenStroke[], line: PadLine, p: BoundaryPolicy, expect?: WordExpectation) {
+/** Is this ink big enough to be the whole word: a body stroke, and 0.6 of the narrowest possible word's centreline (R-87 part 1)? */
+export function judgeable(strokes: readonly PenStroke[], line: PadLine, p: BoundaryPolicy, expect?: WordExpectation) {
   if (!strokes.length) return false;
   const longest = Math.max(...strokes.map((s) => Math.max(bw(s.box), bh(s.box))));
   if (longest < p.minBodyEm * line.em) return false;
@@ -236,13 +239,12 @@ export function bigEnough(strokes: readonly PenStroke[], line: PadLine, p: Bound
 }
 
 /**
- * Can this ink, the first `strokes.length` unchecked strokes, be judged as a whole word? It is big
- * enough, or it passes a live target (R-87): a pass is never premature, since the scorer has
- * accepted it as that word.
+ * Can this ink, the first `strokes.length` unchecked strokes, be ended by the next word? It is big
+ * enough, or it passes a live target (R-87 part 2 as narrowed by R-90: the next-word split only).
  */
-export function judgeable(strokes: readonly PenStroke[], line: PadLine, p: BoundaryPolicy, expect?: WordExpectation) {
+export function splittable(strokes: readonly PenStroke[], line: PadLine, p: BoundaryPolicy, expect?: WordExpectation) {
   if (!strokes.length) return false;
-  return bigEnough(strokes, line, p, expect) || expect?.passes?.(strokes.length) === true;
+  return judgeable(strokes, line, p, expect) || expect?.passes?.(strokes.length) === true;
 }
 
 /**
@@ -275,13 +277,14 @@ export function wordBoundary(
       if (s.up === null || isDotMark(s, line, policy)) continue;
       if (s.start.y < top || s.start.y > bottom) continue;
       if (beyond(s.box, unionAll(before.map((b) => b.box)), line.dir) <= policy.gapEm * line.em) continue;
-      if (!judgeable(before, line, policy, expect)) continue;
+      if (!splittable(before, line, policy, expect)) continue;
       if (score(j + 1) - score(j) < policy.joinMargin) return { kind: 'finish', reason: 'next-word', count: j };
     }
   }
 
   const last = strokes[strokes.length - 1];
   if (last.up === null) return { kind: 'writing' };
+  // The pause judges ink by its size alone (R-90): a pass does not count here.
   if (!judgeable(strokes, line, policy, expect)) return { kind: 'wait', reason: 'small', until: null };
 
   const lastUp = Math.max(...strokes.map((s) => s.up ?? -Infinity));

@@ -8,6 +8,7 @@ import {
   JOIN_MARGIN,
   judgeable,
   PAUSE_MS,
+  splittable,
   wordBoundary,
   type Boundary,
   type PadLine,
@@ -517,15 +518,14 @@ describe('TO-30: the settings and the flow line', () => {
   }
 });
 
-describe('TO-30 fix round 1: the centreline floor and a pass (R-87, IV&V F-1)', () => {
+describe('TO-30 fix rounds 1 and 2: the centreline floor, and a pass at the next-word split (R-87, R-90, IV&V F-1)', () => {
   // لا as the pad's model draws it: centreline (body skeleton) 0.245 em, print advance 0.518 em
   // (IV&V probe A). The old floor, 0.6 of the advance, was 0.311 em: wider than لا written at print size.
   const LA = target(0.245, 0, 1);
   const la = (scale: number, down = 0, up = 600, x = 0) => stroke(x, 0.245 * scale, 0.75 * scale, down, up);
   const yes = () => true;
   const no = () => false;
-  const later = () => null;
-  const passing = (pass: (count: number) => boolean | null, ts: TargetShape[] = [LA], score?: (count: number) => number) =>
+  const passing = (pass: (count: number) => boolean, ts: TargetShape[] = [LA], score?: (count: number) => number) =>
     expectationFor(ts, boundaryPolicy(), score, pass);
 
   it('takes the floor from the narrowest centreline: لا at print size and at 0.75x is big enough; at half size it is not', () => {
@@ -535,14 +535,14 @@ describe('TO-30 fix round 1: the centreline floor and a pass (R-87, IV&V F-1)', 
     expect(judgeable([la(0.5)], LINE, boundaryPolicy(), expectOf([LA]))).toBe(false);
   });
 
-  it('ink that passes a live target is judgeable whatever its width; a fail or an unknown leaves the size floor to decide', () => {
-    expect(judgeable([la(0.5)], LINE, boundaryPolicy(), passing(yes))).toBe(true);
-    expect(judgeable([la(0.5)], LINE, boundaryPolicy(), passing(no))).toBe(false);
-    expect(judgeable([la(0.5)], LINE, boundaryPolicy(), passing(later))).toBe(false);
-    expect(judgeable([la(1)], LINE, boundaryPolicy(), passing(no))).toBe(true);
+  it('a pass makes ink under the floor splittable, never judgeable; a fail leaves the floor to decide', () => {
+    expect(splittable([la(0.5)], LINE, boundaryPolicy(), passing(yes))).toBe(true);
+    expect(judgeable([la(0.5)], LINE, boundaryPolicy(), passing(yes))).toBe(false);
+    expect(splittable([la(0.5)], LINE, boundaryPolicy(), passing(no))).toBe(false);
+    expect(splittable([la(1)], LINE, boundaryPolicy(), passing(no))).toBe(true);
     // The pass test is asked about the strokes it is given: the first `count`.
     const asked: number[] = [];
-    judgeable(
+    splittable(
       [la(0.5), dot(0.01, 0.9, 700)],
       LINE,
       boundaryPolicy(),
@@ -551,26 +551,22 @@ describe('TO-30 fix round 1: the centreline floor and a pass (R-87, IV&V F-1)', 
     expect(asked).toEqual([2]);
   });
 
-  it('the pause finishes small ink that passes, after the pause and the grace of the most demanding target', () => {
-    const small = [la(0.5)];
-    expect(firstFinish(small, ticks(0, 6000), 'normal', passing(no))).toBeNull();
-    expect(firstFinish(small, ticks(0, 6000), 'normal', passing(yes))).toMatchObject({ reason: 'pause', count: 1, at: 600 + 1200 });
-    // With أفهم also possible, its hamza and dot keep the grace on: P plus 0.75P.
-    expect(firstFinish(small, ticks(0, 6000), 'normal', passing(yes, [LA, AFHAM]))).toMatchObject({ count: 1, at: 600 + 2100 });
+  it('R-90: the pause never asks the pass test; ink under the floor waits however long, as before', () => {
+    const asked: number[] = [];
+    const exp = passing((n) => (asked.push(n), true));
+    expect(firstFinish([la(0.5)], ticks(0, 8000), 'normal', exp)).toBeNull();
+    expect(wordBoundary([la(0.5)], 5000, LINE, boundaryPolicy(), exp)).toEqual<Boundary>({ kind: 'wait', reason: 'small', until: null });
+    expect(asked).toEqual([]);
+    // Over the floor, the pause finishes it as any word: P, or P and the grace while another target's marks are pending.
+    expect(firstFinish([la(1)], ticks(0, 6000), 'normal', passing(no))).toMatchObject({ reason: 'pause', count: 1, at: 600 + 1200 });
+    expect(firstFinish([la(1)], ticks(0, 6000), 'normal', passing(no, [LA, AFHAM]))).toMatchObject({ count: 1, at: 600 + 2100 });
   });
 
-  it('a pass known only after the pen-up: the boundary waits with no timer, then takes the pause from the pen-up', () => {
-    const small = [la(0.5)];
-    expect(wordBoundary(small, 650, LINE, boundaryPolicy(), passing(later))).toEqual<Boundary>({
-      kind: 'wait',
-      reason: 'small',
-      until: null,
-    });
-    expect(wordBoundary(small, 700, LINE, boundaryPolicy(), passing(yes))).toEqual<Boundary>({
-      kind: 'wait',
-      reason: 'pause',
-      until: 1800,
-    });
+  it('R-90: لا in two strokes with a look longer than the pause: a first stroke under the floor is not checked, though it passes', () => {
+    const first = stroke(0, 0.12, 0.6, 0, 400);
+    const second = stroke(0.05, 0.15, 0.7, 2400, 2700);
+    const exp = passing(yes, [LA], flat);
+    expect(firstFinish([first, second], ticks(0, 8000), 'normal', exp)).toMatchObject({ reason: 'pause', count: 2, at: 2700 + 1200 });
   });
 
   it('IV&V P2 and P3: لا under the floor, then the next word 0.39 em to its left at once: لا is ended at that stroke, alone', () => {
@@ -583,7 +579,7 @@ describe('TO-30 fix round 1: the centreline floor and a pass (R-87, IV&V F-1)', 
     expect(firstFinish(ink, ticks(0, 6000), 'normal', before)).toMatchObject({ reason: 'pause', count: 2 });
   });
 
-  it('ink that does not pass and is under the floor is still never judged, so a word written in parts is not cut', () => {
+  it('ink that does not pass and is under the floor is still never ended, so a word written in parts is not cut', () => {
     // ا of أنا, then a 1.5 s look, then نا: the alif alone fails every target.
     const alif = stroke(0, 0.1, 0.7, 0, 400);
     const na = stroke(0.1 + 0.15, 0.5, 0.45, 1900, 2500);
@@ -592,9 +588,7 @@ describe('TO-30 fix round 1: the centreline floor and a pass (R-87, IV&V F-1)', 
     expect(firstFinish([alif, na], ticks(0, 8000), 'normal', exp)).toMatchObject({ reason: 'pause', count: 2 });
   });
 
-  it('nothing is cut earlier: when only the whole word passes, the body-then-dots and slow-writer sequences finish as before', () => {
-    // A body without its dots, or the first letters of a word, fails the scorer, so the pass test
-    // answers no for them and only the size floor decides, as before.
+  it('nothing is cut earlier by the pass test: the body-then-dots and slow-writer sequences finish as without it', () => {
     const cases: [PenStroke[], TargetShape[], 'normal' | 'long', ((n: number) => number) | undefined][] = [
       [[stroke(0, 1.1, 0.35, 0, 900), dot(0.75, -0.25, 1500), dot(0.45, -0.25, 1700), dot(0.5, -0.3, 1900)], [BAYT], 'normal', flat],
       [
@@ -630,14 +624,10 @@ describe('TO-30 fix round 1: the centreline floor and a pass (R-87, IV&V F-1)', 
     ];
     for (const [ink, ts, pause, score] of cases) {
       const without = firstFinish(ink, ticks(0, 9000), pause, expectationFor(ts, boundaryPolicy(pause), score));
-      const whole = firstFinish(
-        ink,
-        ticks(0, 9000),
-        pause,
-        expectationFor(ts, boundaryPolicy(pause), score, (n) => n === ink.length),
-      );
+      // Even a pass test that passes every part: no stroke of these lies past the gap from ink under the floor.
+      const withPass = firstFinish(ink, ticks(0, 9000), pause, expectationFor(ts, boundaryPolicy(pause), score, yes));
       expect(without).not.toBeNull();
-      expect(whole).toEqual(without);
+      expect(withPass).toEqual(without);
     }
   });
 });
