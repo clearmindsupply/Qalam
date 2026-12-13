@@ -319,6 +319,8 @@ export function WritingExercise({
   /** Each target's score for a run of unchecked strokes: the boundary's pass test, reused as the check */
   const scoreCache = useRef(new Map<string, Attempt | null>());
   const idleJob = useRef<(() => void) | null>(null);
+  /** The pen rested on a small word that passes: Check word is cued instead of a check (R-91) */
+  const [checkCued, setCheckCued] = useState(false);
   const inkStyle = useMemo(
     () => padInkStyle({ nibSize: settings.nibSize, penStyle: settings.penStyle, nibAngle: settings.nibAngle }),
     [settings.nibSize, settings.penStyle, settings.nibAngle],
@@ -491,9 +493,11 @@ export function WritingExercise({
 
   // ---------- flow: the word-boundary decision and the pen-up wait line (sections 4 and 13) ----------
 
+  /** Stop the boundary's timer; any cue to Check word goes with it until the boundary is asked again. */
   const clearAuto = () => {
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
+    setCheckCued(false);
   };
   const hideWait = () => {
     if (cueTimer.current) clearTimeout(cueTimer.current);
@@ -681,6 +685,12 @@ export function WritingExercise({
       flowCheck(ink.slice(0, b.count), b.reason);
       // The next word started: its strokes are unchecked ink, judged in their turn.
       if (b.count < ink.length && !attemptRef.current && !sentRef.current.done) timer.current = setTimeout(() => evaluateRef.current(), 0);
+      return;
+    }
+    if (b.kind === 'cue') {
+      // A small word that passes, rested on: judge nothing, point to Check word (R-91).
+      hideWait();
+      setCheckCued(true);
       return;
     }
     if (b.kind !== 'wait') return;
@@ -1319,6 +1329,9 @@ export function WritingExercise({
       canCheck: unchecked.length > 0 && !finished,
       checkLabel: 'Check word',
       onCheck: checkWordNow,
+      // R-91: a small word that passes, rested on, is never checked by itself; Check word pulses instead.
+      checkClass: checkCued && unchecked.length > 0 ? 'is-cued' : undefined,
+      idleLive: checkCued && unchecked.length > 0 ? 'Tap Check word to check this word.' : '',
       onSkip: () => onDone(false),
       onContinue: () => onDone(false),
       idleActions: offers ? [{ label: 'Done', run: done, kind: 'secondary', className: 'flow-done' }] : [],

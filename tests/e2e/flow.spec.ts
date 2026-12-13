@@ -42,7 +42,7 @@ async function withSettings(page: Page, patch: Record<string, unknown>) {
 
 /** Notes pen-ups, typed words, lifts and wait lines with their times, and the animations 50 ms after each set. */
 const RECORDER = `
-  window.__flow = { ups: [], downs: [], sets: [], leaves: [], waits: [], heres: [], inkOut: 0, anims: [] };
+  window.__flow = { ups: [], downs: [], sets: [], leaves: [], waits: [], heres: [], inkOut: 0, anims: [], cues: [] };
   document.addEventListener('pointerup', (e) => window.__flow.ups.push(e.timeStamp), true);
   document.addEventListener('pointerdown', (e) => window.__flow.downs.push(e.timeStamp), true);
   new MutationObserver((list) => {
@@ -67,6 +67,7 @@ const RECORDER = `
           f.leaves.push({ word: e.dataset.word, t });
         if (e.classList.contains('flow-here') && m.attributeName === 'style') f.heres.push({ t, left: parseFloat(e.style.left) });
         if (e.classList.contains('flow-cue') && e.classList.contains('is-waiting') && !(m.oldValue || '').includes('is-waiting')) f.waits.push(t);
+        if (e.classList.contains('is-cued') && !(m.oldValue || '').includes('is-cued')) f.cues.push(t);
       }
     }
   }).observe(document, { subtree: true, childList: true, attributes: true, attributeOldValue: true, attributeFilter: ['class', 'style'] });
@@ -82,6 +83,8 @@ interface Rec {
   heres: { t: number; left: number }[];
   inkOut: number;
   anims: number[];
+  /** When Check word was cued (R-91) */
+  cues: number[];
 }
 const rec = (page: Page) => page.evaluate(() => (window as unknown as { __flow: Rec }).__flow);
 const now = (page: Page) => page.evaluate(() => performance.now());
@@ -664,12 +667,13 @@ for (const [W, H] of SIZES) {
         }
       });
 
-    // R-87 (TO-30 IV&V F-1): the size floor is 0.6 of the narrowest live target's centreline, not of its
-    // print advance, and ink that passes a live target is always judged. The shortest course words at
-    // three hand sizes, set by the pause and at the next word's first stroke, on the default Normal pause.
-    // The second word is written as a hand writes it (handOrder), 0.39F to the left.
+    // R-87 part 1 (TO-30 IV&V F-1): the size floor is 0.6 of the narrowest live target's centreline, not
+    // of its print advance. R-90: a pass ends a word under the floor only at the next-word split. R-91:
+    // the pause never checks a word under the floor; if it passes, Check word is cued instead. The
+    // shortest course words at three hand sizes, by the pause and at the next word's first stroke, on the
+    // default Normal pause. The second word is written as a hand writes it (handOrder), 0.39F to the left.
     const SHORT = [
-      // IV&V P2: copy "لا أفهم". At 0.75x لا is under the floor at both sizes: only its pass judges it.
+      // IV&V P2: copy "لا أفهم". At 0.75x the skeleton ink of لا is under the floor at both sizes.
       { w: 'لا', next: 'أفهم', route: 'course/m1-l3/written', skip: 3, underFloorAt: [0.75] },
       // IV&V B2: "ما اسمك", from memory.
       { w: 'ما', next: 'اسمك', route: 'course/m1-l2/written', skip: 5, underFloorAt: [] },
@@ -680,13 +684,14 @@ for (const [W, H] of SIZES) {
       { w: 'في', next: 'وقت', route: 'course/ak1-c6/written', skip: 0, underFloorAt: [] },
     ];
     for (const s of SHORT)
-      test(`R-87, IV&V F-1: ${s.w} at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke`, async ({
+      test(`R-87, R-90, R-91, IV&V F-1: ${s.w} at 0.75x, 1x and 1.3x is set right by the pause${s.underFloorAt.length ? ' (under the floor: by the cued Check word)' : ''} and by the next word's first stroke`, async ({
         page,
       }) => {
         test.setTimeout(150_000);
         for (const scale of [0.75, 1, 1.3])
           for (const how of ['pause', 'next'] as const) {
             const at = `${s.w} ${scale}x by ${how}`;
+            const under = s.underFloorAt.includes(scale);
             await openFresh(page, s.route, s.skip);
             const c = await penSession(page);
             const g = await flowGeom(page);
@@ -694,10 +699,29 @@ for (const [W, H] of SIZES) {
             const one = handOrder(await lineInk(page, s.w, g.F, g.nextRight, g.baseline, scale), g.F);
             const b1 = boxOf(one);
             expect(b1.x1 - b1.x0 < floor, `${at}: ink ${((b1.x1 - b1.x0) / g.F).toFixed(3)}F, floor ${(floor / g.F).toFixed(3)}F`).toBe(
-              s.underFloorAt.includes(scale),
+              under,
             );
             const two = handOrder(await lineInk(page, s.next, g.F, b1.x0 - 0.39 * g.F, g.baseline, 1.05), g.F);
-            if (how === 'pause') {
+            if (how === 'pause' && under) {
+              // Under the floor it passes, so after the pause Check word is cued: nothing is checked, no wait line.
+              await writePadPaths(page, c, one);
+              const check = page.getByRole('button', { name: 'Check word' });
+              await expect(check, at).toHaveClass(/is-cued/, { timeout: 6000 });
+              const r = await rec(page);
+              expect(r.cues[0] - r.ups.at(-1)!, at).toBeGreaterThan(PAUSE.normal - 5);
+              expect(r.cues[0] - r.ups.at(-1)!, at).toBeLessThan(PAUSE.normal * 1.75 + 600);
+              expect(r.sets, at).toEqual([]);
+              expect(r.waits, at).toEqual([]);
+              expect(await tries(page), at).toBe('0 answering');
+              await expect(page.locator('.checkbar-live'), at).toHaveText('Tap Check word to check this word.');
+              // The pulse runs (no reduced motion here).
+              expect(await check.evaluate((b) => b.getAnimations().length), at).toBeGreaterThan(0);
+              await check.click();
+              expect((await nextSet(page, 0)).word, at).toBe(s.w);
+              await expect(page.locator('.checkbar-live'), at).toHaveText('');
+              await page.waitForTimeout(450);
+              await writePadPaths(page, c, two);
+            } else if (how === 'pause') {
               await writePadPaths(page, c, one);
               const set = await nextSet(page, 0);
               const up = (await rec(page)).ups.at(-1)!;
@@ -705,6 +729,7 @@ for (const [W, H] of SIZES) {
               // Set by the pause: P after the pen-up, or P plus the grace while another target's marks are pending.
               expect(set.t - up, at).toBeGreaterThan(PAUSE.normal - 5);
               expect(set.t - up, at).toBeLessThan(PAUSE.normal * 1.75 + 600);
+              expect((await rec(page)).cues, at).toEqual([]);
               await page.waitForTimeout(450);
               await writePadPaths(page, c, two);
             } else {
@@ -714,7 +739,7 @@ for (const [W, H] of SIZES) {
               const set = await nextSet(page, 0);
               const r = await rec(page);
               expect(set.word, at).toBe(s.w);
-              // At the pen-up of the next word's first stroke, long before a pause.
+              // At the pen-up of the next word's first stroke, long before a pause, under the floor or not (R-90).
               expect(set.t - r.ups[n0 + one.length], at).toBeLessThan(400);
             }
             expect((await nextSet(page, 1)).word, at).toBe(s.next);
@@ -732,6 +757,23 @@ for (const [W, H] of SIZES) {
             }
           }
       });
+
+    test('R-91: with reduced motion the cue is a still ring on Check word, with no pulse', async ({ page }) => {
+      await withSettings(page, { motion: 'reduced' });
+      await open(page, 'course/m1-l3/written');
+      await skipTo(page, 3);
+      const c = await penSession(page);
+      const g = await flowGeom(page);
+      await writePadPaths(page, c, handOrder(await lineInk(page, 'لا', g.F, g.nextRight, g.baseline, 0.75), g.F));
+      const check = page.getByRole('button', { name: 'Check word' });
+      await expect(check).toHaveClass(/is-cued/, { timeout: 6000 });
+      expect(await check.evaluate((b) => b.getAnimations().length)).toBe(0);
+      expect(await check.evaluate((b) => getComputedStyle(b).outlineStyle)).toBe('solid');
+      await expect(page.locator('.checkbar-live')).toHaveText('Tap Check word to check this word.');
+      // More ink takes the cue away until the boundary is asked again.
+      await writePadPaths(page, c, [[[g.nextRight - 0.05 * g.F, g.baseline - 0.9 * g.F]]]);
+      await expect(check).not.toHaveClass(/is-cued/);
+    });
 
     test('R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right', async ({ page }) => {
       await open(page, 'course/m1-l5/listen');
@@ -764,38 +806,95 @@ for (const [W, H] of SIZES) {
       expect(await inkPixels(page)).toBe(0);
     });
 
-    for (const [pause, cut] of [
-      ['normal', true],
-      ['long', false],
-    ] as const)
-      test(`R-87 (stated limit): لا in two strokes with a 1.5 s look before the second: ${cut ? 'checked at the pause on Normal, where the first stroke passes as لا' : 'kept on Long'}`, async ({
-        page,
-      }) => {
-        await withSettings(page, { checkPause: pause });
-        await open(page, 'course/m1-l3/written');
-        await skipTo(page, 3);
-        const c = await penSession(page);
-        const g = await flowGeom(page);
-        const ink = await lineInk(page, 'لا', g.F, g.nextRight, g.baseline, 1);
-        expect(ink.bodies.length).toBe(2);
-        const box = (await page.locator('.pad').boundingBox())!;
-        await writePadPaths(page, c, ink.bodies.slice(0, 1));
-        await page.waitForTimeout(1500);
-        const seen = (await rec(page)).sets.map((x) => x.word);
+    // The stated residual (R-90, R-91; fix round 2's slow-writer probe): a word written stroke by stroke
+    // with a look longer than the wait the rules promise (P, or P + 0.75P while marks or parts are
+    // pending) is checked at the pause once the part already written is over the floor. In 18 of these
+    // 20 runs (10 here at each size) the part passes as the word and is set, the rest left as unchecked
+    // ink; in 2 (لقد) it is a miss. The Long pause covers a look up to its pause (2 s), and up to 3.5 s
+    // while marks or parts are pending.
+    const RESIDUAL = {
+      la: { w: 'لا', route: 'course/m1-l3/written', skip: 3, split: (k: Pt[][]) => [k.slice(0, 1), k.slice(1)] },
+      ma: { w: 'ما', route: 'course/m1-l2/written', skip: 5, split: (k: Pt[][]) => [k.slice(0, 1), k.slice(1)] },
+      lam: { w: 'لم', route: 'course/ak1-c13/written', skip: 2, split: (k: Pt[][]) => [k.slice(0, -1), k.slice(-1)] },
+      ana: { w: 'أنا', route: 'course/m1-l4/listen', skip: 0, split: null },
+      laqad: { w: 'لقد', route: 'course/ak3-l1/written', skip: 0, split: (k: Pt[][]) => [k.slice(0, -1), k.slice(-1)] },
+    } as const;
+    const RESIDUAL_RUNS: [keyof typeof RESIDUAL, number, number, 'set' | 'miss'][] = [
+      ['la', 1, 1500, 'set'],
+      ['la', 1, 2500, 'set'],
+      ['la', 1.3, 1500, 'set'],
+      ['la', 1.3, 2500, 'set'],
+      ['ma', 1.3, 1500, 'set'],
+      ['ma', 1.3, 2500, 'set'],
+      ['lam', 0.75, 1500, 'set'],
+      ['lam', 0.75, 2500, 'set'],
+      ['ana', 0.75, 2500, 'set'],
+      ['laqad', 1.3, 2500, 'miss'],
+    ];
+    /** The strokes before the look and after it, in pad px: a body part, or for أنا everything but the hamza. */
+    async function lookSplit(page: Page, key: keyof typeof RESIDUAL, scale: number) {
+      const r = RESIDUAL[key];
+      const g = await flowGeom(page);
+      const ink = await lineInk(page, r.w, g.F, g.nextRight, g.baseline, scale);
+      if (!r.split) {
+        const hamza = ink.bodies.filter((q) => isMark(q, g.F));
+        expect(hamza.length).toBe(1);
+        return { before: [...ink.bodies.filter((q) => !hamza.includes(q)), ...ink.dots], after: hamza };
+      }
+      const [before, after] = r.split(ink.bodies);
+      return { before, after: [...after, ...ink.dots] };
+    }
+    async function lookAndRest(page: Page, key: keyof typeof RESIDUAL, scale: number, look: number) {
+      const r = RESIDUAL[key];
+      await openFresh(page, r.route, r.skip);
+      const c = await penSession(page);
+      const { before, after } = await lookSplit(page, key, scale);
+      const box = (await page.locator('.pad').boundingBox())!;
+      await writePadPaths(page, c, before);
+      await page.waitForTimeout(look);
+      const seen = (await rec(page)).sets.map((x) => x.word);
+      const missed = (await bar(page).getAttribute('data-state')) === 'wrong';
+      for (const q of after)
         await penStroke(
           c,
-          ink.bodies[1].map(([x, y]): Pt => [box.x + x, box.y + y]),
+          q.map(([x, y]): Pt => [box.x + x, box.y + y]),
         );
-        if (cut) {
-          // The look is longer than the pause and nothing is pending for لا, so the pause checks the first stroke.
-          expect(seen).toEqual(['لا']);
-          await expect(page.getByRole('button', { name: 'Check word' })).toBeEnabled();
+      return { seen, missed };
+    }
+    test('R-90 (stated residual): a look longer than the promised wait checks the part already written, on Normal', async ({ page }) => {
+      test.setTimeout(180_000);
+      for (const [key, scale, look, then] of RESIDUAL_RUNS) {
+        const at = `${RESIDUAL[key].w} ${scale}x, ${look} ms look`;
+        const { seen, missed } = await lookAndRest(page, key, scale, look);
+        if (then === 'set') {
+          // The part passes as the word: set before the rest was written, which stays as unchecked ink.
+          expect(seen, at).toEqual([RESIDUAL[key].w]);
+          expect(missed, at).toBe(false);
+          await expect(page.getByRole('button', { name: 'Check word' }), at).toBeEnabled();
         } else {
-          expect(seen).toEqual([]);
-          expect((await nextSet(page, 0)).word).toBe('لا');
-          await expect(page.getByRole('button', { name: 'Check word' })).toBeDisabled();
+          expect(seen, at).toEqual([]);
+          expect(missed, at).toBe(true);
         }
-      });
+      }
+    });
+    test('R-90 (stated residual): the Long pause keeps the same words whole', async ({ page }) => {
+      test.setTimeout(120_000);
+      await withSettings(page, { checkPause: 'long' });
+      for (const [key, scale, look] of [
+        ['la', 1, 1500],
+        ['ma', 1.3, 1500],
+        ['lam', 0.75, 1500],
+        ['ana', 0.75, 2500],
+        ['laqad', 1.3, 2500],
+      ] as const) {
+        const at = `${RESIDUAL[key].w} ${scale}x, ${look} ms look, Long`;
+        const { seen, missed } = await lookAndRest(page, key, scale, look);
+        expect(seen, at).toEqual([]);
+        expect(missed, at).toBe(false);
+        expect((await nextSet(page, 0)).word, at).toBe(RESIDUAL[key].w);
+        await expect(page.getByRole('button', { name: 'Check word' }), at).toBeDisabled();
+      }
+    });
 
     test('AF-3, RT-14: a miss in place, the retry by pen right with no XP, decided once at the end, and back in review', async ({
       page,

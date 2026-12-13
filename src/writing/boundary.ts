@@ -31,7 +31,9 @@ import { bh, bw, unionAll as union0, type Box } from '../core/geom';
  * its print advance (R-87 part 1; TO-30 IV&V F-1: لا written at print size was never judged). At the
  * next-word split, ink under the floor that passes a possible word with the item's scorer counts as
  * a word, and the score comparison decides (R-87 part 2 as narrowed by R-90): a part of a short word
- * can pass as the word, so a pass never ends a word at the pause.
+ * can pass as the word, so a pass never ends a word at the pause. There, after the rest a check would
+ * take, ink under the floor that passes cues Check word instead, so a small short word is never a
+ * silent dead end (R-91).
  */
 
 /** One pen stroke as the pad sees it. Times in ms on one clock (PointerEvent.timeStamp). */
@@ -79,9 +81,10 @@ export interface WordExpectation {
   score?: (count: number) => number;
   /**
    * Does the ink made of the first `count` unchecked strokes pass a live target with the item's
-   * scorer? Asked only at the next-word split, for the ink before a stroke started past the gap: ink
-   * that passes may be ended there whatever its width, and the score comparison decides (R-87 part 2,
-   * narrowed by R-90). The pause never asks it. Without it only the size floor decides.
+   * scorer? At the next-word split, for the ink before a stroke started past the gap: ink that passes
+   * may be ended there whatever its width, and the score comparison decides (R-87 part 2, narrowed by
+   * R-90). At the pause, only for ink under the floor once the rest is over: a pass cues Check word
+   * and judges nothing (R-91). Without it only the size floor decides.
    */
   passes?: (count: number) => boolean;
 }
@@ -168,7 +171,12 @@ export type Boundary =
   /** Pen up, word not finished. Call again at `until` (null: no timer, only Check word or more ink can finish it) */
   | { kind: 'wait'; reason: 'pause' | 'dots' | 'parts' | 'small'; until: number | null }
   /** The first `count` strokes are a finished word */
-  | { kind: 'finish'; reason: 'pause' | 'next-word'; count: number };
+  | { kind: 'finish'; reason: 'pause' | 'next-word'; count: number }
+  /**
+   * The pen has rested for the pause on ink under the size floor that passes a live target: nothing
+   * is judged, and the caller points to Check word (R-91). More ink, or the next word, goes on as usual.
+   */
+  | { kind: 'cue' };
 
 /** The box around some boxes (never called with none). */
 const unionAll = (bs: Box[]): Box => union0(bs)!;
@@ -284,8 +292,9 @@ export function wordBoundary(
 
   const last = strokes[strokes.length - 1];
   if (last.up === null) return { kind: 'writing' };
-  // The pause judges ink by its size alone (R-90): a pass does not count here.
-  if (!judgeable(strokes, line, policy, expect)) return { kind: 'wait', reason: 'small', until: null };
+  // The pause judges ink by its size alone (R-90): a pass never finishes a word here.
+  const big = judgeable(strokes, line, policy, expect);
+  if (!big && !expect?.passes) return { kind: 'wait', reason: 'small', until: null };
 
   const lastUp = Math.max(...strokes.map((s) => s.up ?? -Infinity));
   const ink = inkCounts(strokes, line, policy);
@@ -299,6 +308,12 @@ export function wordBoundary(
     const r = policy.hoverEm * line.em;
     const near = hover.x >= box.x0 - r && hover.x <= box.x1 + r && hover.y >= box.y0 - r && hover.y <= box.y1 + r;
     if (near) need = Math.min(Math.max(need, now - lastUp + 150), need + policy.holdMaxMs);
+  }
+  if (!big) {
+    // Under the floor (R-91): after the same rest a check would take, a pass cues Check word; a fail
+    // waits on with no timer, as before. The pass test is asked once the rest is over, never before.
+    if (now - lastUp < need) return { kind: 'wait', reason: 'small', until: lastUp + need };
+    return expect?.passes?.(strokes.length) ? { kind: 'cue' } : { kind: 'wait', reason: 'small', until: null };
   }
   if (now - lastUp < need) return { kind: 'wait', reason: dotsPending ? 'dots' : partsPending ? 'parts' : 'pause', until: lastUp + need };
   return { kind: 'finish', reason: 'pause', count: strokes.length };

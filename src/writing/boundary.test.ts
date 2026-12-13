@@ -551,21 +551,51 @@ describe('TO-30 fix rounds 1 and 2: the centreline floor, and a pass at the next
     expect(asked).toEqual([2]);
   });
 
-  it('R-90: the pause never asks the pass test; ink under the floor waits however long, as before', () => {
+  it('R-90, R-91: a pass never finishes a word at the pause; after the rest a check would take, it cues Check word', () => {
+    expect(firstFinish([la(0.5)], ticks(0, 8000), 'normal', passing(yes))).toBeNull();
     const asked: number[] = [];
     const exp = passing((n) => (asked.push(n), true));
-    expect(firstFinish([la(0.5)], ticks(0, 8000), 'normal', exp)).toBeNull();
-    expect(wordBoundary([la(0.5)], 5000, LINE, boundaryPolicy(), exp)).toEqual<Boundary>({ kind: 'wait', reason: 'small', until: null });
+    // Not asked before the rest is over: the caller gets a timer for it.
+    expect(wordBoundary([la(0.5)], 1799, LINE, boundaryPolicy(), exp)).toEqual<Boundary>({ kind: 'wait', reason: 'small', until: 1800 });
     expect(asked).toEqual([]);
-    // Over the floor, the pause finishes it as any word: P, or P and the grace while another target's marks are pending.
-    expect(firstFinish([la(1)], ticks(0, 6000), 'normal', passing(no))).toMatchObject({ reason: 'pause', count: 1, at: 600 + 1200 });
-    expect(firstFinish([la(1)], ticks(0, 6000), 'normal', passing(no, [LA, AFHAM]))).toMatchObject({ count: 1, at: 600 + 2100 });
+    expect(wordBoundary([la(0.5)], 1800, LINE, boundaryPolicy(), exp)).toEqual<Boundary>({ kind: 'cue' });
+    expect(asked).toEqual([1]);
+    // The rest is the one a check would take: P, or P and the grace while another target's marks are pending.
+    expect(wordBoundary([la(0.5)], 1800, LINE, boundaryPolicy(), passing(yes, [LA, AFHAM]))).toMatchObject({ kind: 'wait', until: 2700 });
+    expect(wordBoundary([la(0.5)], 2700, LINE, boundaryPolicy(), passing(yes, [LA, AFHAM]))).toEqual<Boundary>({ kind: 'cue' });
+    // Ink that fails waits on with no timer, as before; without a pass test there is no timer at all.
+    expect(wordBoundary([la(0.5)], 5000, LINE, boundaryPolicy(), passing(no))).toEqual<Boundary>({
+      kind: 'wait',
+      reason: 'small',
+      until: null,
+    });
+    expect(wordBoundary([la(0.5)], 700, LINE, boundaryPolicy(), expectOf([LA]))).toEqual<Boundary>({
+      kind: 'wait',
+      reason: 'small',
+      until: null,
+    });
+    // Over the floor, the pause finishes it as any word, and never asks the pass test.
+    const big: number[] = [];
+    expect(
+      firstFinish(
+        [la(1)],
+        ticks(0, 6000),
+        'normal',
+        passing((n) => (big.push(n), false)),
+      ),
+    ).toMatchObject({
+      reason: 'pause',
+      count: 1,
+      at: 600 + 1200,
+    });
+    expect(big).toEqual([]);
   });
 
-  it('R-90: لا in two strokes with a look longer than the pause: a first stroke under the floor is not checked, though it passes', () => {
+  it('R-90, R-91: لا in two strokes with a look longer than the pause: a first stroke under the floor is cued, not checked', () => {
     const first = stroke(0, 0.12, 0.6, 0, 400);
     const second = stroke(0.05, 0.15, 0.7, 2400, 2700);
     const exp = passing(yes, [LA], flat);
+    expect(wordBoundary([first], 1600, LINE, boundaryPolicy(), exp)).toEqual<Boundary>({ kind: 'cue' });
     expect(firstFinish([first, second], ticks(0, 8000), 'normal', exp)).toMatchObject({ reason: 'pause', count: 2, at: 2700 + 1200 });
   });
 

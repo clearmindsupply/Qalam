@@ -196,6 +196,10 @@ interface CheckBarProps {
    * Done shows or not. Enter runs Check when it can, else the first of these.
    */
   idleActions?: BarAction[];
+  /** An extra class for the idle Check button (flow writing's cue, `is-cued`) */
+  checkClass?: string;
+  /** A polite live region in the idle bar, kept mounted while given so its changes are read (flow's cue) */
+  idleLive?: string;
 }
 
 /**
@@ -261,7 +265,12 @@ export function CheckBar(p: CheckBarProps) {
                     {a.label}
                   </button>
                 ))}
-                <button type="button" className="btn btn-primary" disabled={!p.canCheck} onClick={p.onCheck}>
+                <button
+                  type="button"
+                  className={['btn btn-primary', p.checkClass].filter(Boolean).join(' ')}
+                  disabled={!p.canCheck}
+                  onClick={p.onCheck}
+                >
                   {p.checkLabel ?? 'Check'}
                 </button>
               </div>
@@ -269,6 +278,11 @@ export function CheckBar(p: CheckBarProps) {
               <button type="button" className="btn btn-primary" disabled={!p.canCheck} onClick={p.onCheck}>
                 {p.checkLabel ?? 'Check'}
               </button>
+            )}
+            {p.idleLive !== undefined && (
+              <p className="sr-only checkbar-live" role="status" aria-live="polite">
+                {p.idleLive}
+              </p>
             )}
           </>
         ) : (

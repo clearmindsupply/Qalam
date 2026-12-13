@@ -6457,3 +6457,25 @@ input[role='switch']:checked::before {
   visibility: hidden;
   pointer-events: none;
 }
+
+/*
+ * TO-30, ruling R-91: the pen rested on a small word that passes, which the pause never checks, so
+ * Check word is cued. A saffron ring that stays while the cue does, with three pulses out from it in
+ * the house's ease-out; reduced motion keeps the ring and drops the pulses.
+ */
+.btn.is-cued {
+  outline: 3px solid var(--saffron);
+  outline-offset: 2px;
+  animation: check-cue 900ms ease-out 3;
+}
+
+@keyframes check-cue {
+  from {
+    outline-offset: 2px;
+    outline-color: var(--saffron);
+  }
+  to {
+    outline-offset: 12px;
+    outline-color: rgb(224 165 38 / 0%);
+  }
+}
