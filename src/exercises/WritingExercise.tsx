@@ -614,6 +614,13 @@ export function WritingExercise({
     const w = window as unknown as { requestIdleCallback?: (cb: () => void) => number; cancelIdleCallback?: (h: number) => void };
     const next = () => {
       idleJob.current = null;
+      // Not while a word sweeps into print or the line lifts: a score holds the page for tens of ms,
+      // and those run on timers. The next-word split scores at once anyway if this has not run.
+      if (typedRef.current.some((t) => t.phase !== 'set')) {
+        const h = setTimeout(schedule, 100);
+        idleJob.current = () => clearTimeout(h);
+        return;
+      }
       const tg = queue.shift();
       if (!tg) return;
       scoreTarget(ink, tg);
