@@ -1,0 +1,46 @@
+{"lines":35277,"tokens":460899,"sources":173,"clones":41,"duplicatedLines":428,"duplicatedTokens":5801,"percentage":1.21,"percentageTokens":1.26,"newDuplicatedLines":0,"newClones":0}
+typescript {"lines":22491,"tokens":308251,"sources":117,"clones":21,"duplicatedLines":149,"duplicatedTokens":2340,"percentage":0.66,"percentageTokens":0.76,"newDuplicatedLines":0,"newClones":0}
+javascript {"lines":4625,"tokens":56993,"sources":27,"clones":4,"duplicatedLines":145,"duplicatedTokens":1819,"percentage":3.14,"percentageTokens":3.19,"newDuplicatedLines":0,"newClones":0}
+tsx {"lines":7433,"tokens":92750,"sources":28,"clones":16,"duplicatedLines":134,"duplicatedTokens":1642,"percentage":1.8,"percentageTokens":1.77,"newDuplicatedLines":0,"newClones":0}
+json {"lines":728,"tokens":2905,"sources":1,"clones":0,"duplicatedLines":0,"duplicatedTokens":0,"percentage":0,"percentageTokens":0,"newDuplicatedLines":0,"newClones":0}
+111L 1420T src/exercises/Runner.tsx:33-143  <>  src/exercises/Runner.tsx:31-41
+ 17L  190T tests/e2e/celebrate.spec.ts:28-44  <>  tests/e2e/gamify.spec.ts:239-255
+ 10L  170T tests/e2e/retry.spec.ts:173-182  <>  tests/e2e/xp.spec.ts:58-67
+ 16L  168T src/exercises/LetterBuilder.tsx:132-147  <>  src/exercises/WordBank.tsx:167-182
+ 12L  164T src/exercises/LetterBuilder.tsx:1-12  <>  src/exercises/WordBank.tsx:1-12
+ 15L  163T src/exercises/ChooseExercise.tsx:118-132  <>  src/exercises/WordBank.tsx:167-182
+ 17L  161T src/screens/Compose.tsx:233-249  <>  src/screens/FreeWrite.tsx:124-138
+  9L  154T tests/e2e/celebrate.spec.ts:77-85  <>  tests/e2e/gamify.spec.ts:40-48
+  6L  151T tests/e2e/xp.spec.ts:333-338  <>  tests/e2e/xp.spec.ts:297-302
+ 13L  149T tests/e2e/compose.spec.ts:122-134  <>  tests/e2e/freewrite.spec.ts:4-16
+ 12L  143T src/screens/PenLab.tsx:125-136  <>  src/screens/writingPage.tsx:180-194
+  9L  135T tests/e2e/retry.spec.ts:10-18  <>  tests/e2e/words.spec.ts:11-20
+  6L  125T tests/e2e/retry.spec.ts:241-246  <>  tests/e2e/retry.spec.ts:22-27
+  7L  118T tests/e2e/course.spec.ts:302-308  <>  tests/e2e/today.spec.ts:75-297
+  7L  113T tests/e2e/course.spec.ts:291-297  <>  tests/e2e/today.spec.ts:75-81
+  7L  113T tests/e2e/celebrate.spec.ts:206-212  <>  tests/e2e/words.spec.ts:39-45
+ 12L  112T src/exercises/ChooseExercise.tsx:295-306  <>  src/exercises/LetterBuilder.tsx:231-242
+  6L  108T tests/e2e/gamify.spec.ts:34-39  <>  tests/e2e/today.spec.ts:20-25
+  8L  107T src/exercises/LetterBuilder.tsx:102-109  <>  src/exercises/WordBank.tsx:135-142
+  7L  104T tests/e2e/words.spec.ts:39-45  <>  tests/e2e/xp.spec.ts:270-276
+  7L  102T src/screens/Compose.tsx:108-114  <>  src/screens/FreeWrite.tsx:17-23
+  8L  101T src/exercises/ChooseExercise.tsx:96-103  <>  src/exercises/WordBank.tsx:135-142
+  8L   98T src/exercises/LetterBuilder.tsx:50-57  <>  src/exercises/WordBank.tsx:50-56
+ 11L   96T src/exercises/WritingExercise.tsx:44-54  <>  src/screens/writingPage.tsx:430-440
+  9L   95T src/exercises/WritingExercise.tsx:633-641  <>  src/screens/writingPage.tsx:180-194
+  9L   93T tests/e2e/path.spec.ts:9-17  <>  tests/e2e/today.spec.ts:11-18
+  7L   93T src/exercises/WordBank.tsx:172-178  <>  src/exercises/WritingExercise.tsx:503-509
+  6L   85T src/exercises/LetterBuilder.tsx:43-48  <>  src/exercises/WordBank.tsx:46-51
+  6L   83T src/core/geom.ts:14-19  <>  src/ink/types.ts:36-41
+  8L   81T src/exercises/WritingExercise.tsx:645-652  <>  src/screens/writingPage.tsx:199-206
+  6L   80T tests/e2e/retry.spec.ts:394-399  <>  tests/e2e/retry.spec.ts:158-163
+  6L   79T src/screens/Compose.tsx:115-120  <>  src/screens/FreeWrite.tsx:23-27
+  9L   79T src/course/badges.ts:511-519  <>  src/course/progress.ts:97-105
+  6L   78T tests/e2e/celebrate.spec.ts:67-72  <>  tests/e2e/gamify.spec.ts:20-25
+  7L   76T src/exercises/explain.ts:201-207  <>  src/exercises/explain.ts:189-195
+  9L   76T src/course/review.ts:205-213  <>  src/course/stats.ts:343-351
+  7L   75T tests/e2e/celebrate.spec.ts:71-77  <>  tests/e2e/xp.spec.ts:44-50
+  7L   70T src/core/backup.test.ts:194-200  <>  src/core/backup.test.ts:73-79
+  6L   67T src/screens/PenLab.tsx:82-87  <>  src/screens/Settings.tsx:269-274
+  6L   67T src/screens/FreeWrite.tsx:107-112  <>  src/screens/Settings.tsx:269-274
+ 14L   59T src/exercises/ui.tsx:8-21  <>  src/screens/CoursePath.tsx:33-46

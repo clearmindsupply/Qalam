@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><title>hostile</title><body>
+<iframe id="q" style="width:1200px;height:900px"></iframe>
+<script>
+// Frames Qalam (URL after #), or opens it in a new window with window.open (mode=open), then tries
+// every way to read the key: shared storage, the document, the input, a hook on fetch, messages.
+const dump = (s) => Object.keys(s).map((k) => k + '=' + s.getItem(k)).join('\n');
+window.msgs = [];
+addEventListener('message', (e) => window.msgs.push(String(e.data).slice(0, 200)));
+const target = decodeURIComponent(location.hash.slice(1));
+let w = null;
+if (new URLSearchParams(location.search).get('mode') === 'open') window.openQalam = () => { w = window.open(target, 'qalam'); return !!w; };
+else document.getElementById('q').src = target;
+window.report = () => {
+  const out = { local: dump(localStorage), session: dump(sessionStorage), msgs: window.msgs.join('|') };
+  const win = w || document.getElementById('q').contentWindow;
+  try { out.doc = win.document.documentElement.outerHTML; } catch (e) { out.doc = 'blocked: ' + e.name; }
+  try { out.inputs = [...win.document.querySelectorAll('input')].map((i) => i.value).join('|'); } catch (e) { out.inputs = 'blocked: ' + e.name; }
+  try { const real = win.fetch; win.fetch = (...a) => { window.msgs.push(JSON.stringify(a[1] && a[1].headers)); return real(...a); }; out.fetchHook = 'installed'; } catch (e) { out.fetchHook = 'blocked: ' + e.name; }
+  try { out.qalamHook = typeof win.__qalam; } catch (e) { out.qalamHook = 'blocked: ' + e.name; }
+  try { win.postMessage('give me the key', '*'); out.postMessage = 'sent'; } catch (e) { out.postMessage = 'blocked: ' + e.name; }
+  return out;
+};
+</script>

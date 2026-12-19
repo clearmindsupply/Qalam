@@ -1,0 +1,37 @@
+
+/home/claude/wt/TO-33/src/exercises/ExplainSlip.tsx
+  12:37  warning  Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all  react/jsx-no-useless-fragment
+  18:25  warning  Do not use Array index in keys                                                                   react/no-array-index-key
+  42:23  warning  Do not use Array index in keys                                                                   react/no-array-index-key
+  61:31  warning  Do not use Array index in keys                                                                   react/no-array-index-key
+
+/home/claude/wt/TO-33/src/exercises/LetterBuilder.tsx
+  184:23  warning  Do not use Array index in keys  react/no-array-index-key
+
+/home/claude/wt/TO-33/src/exercises/WritingExercise.tsx
+   47:17  warning  Do not use Array index in keys  react/no-array-index-key
+  591:28  warning  Do not use Array index in keys  react/no-array-index-key
+
+/home/claude/wt/TO-33/src/exercises/XpPop.tsx
+  118:27  warning  Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all  react/jsx-no-useless-fragment
+
+/home/claude/wt/TO-33/src/exercises/ui.tsx
+  102:21  warning  Do not use Array index in keys  react/no-array-index-key
+
+/home/claude/wt/TO-33/src/screens/Celebrate.tsx
+  293:23  warning  Do not use Array index in keys                                                                                                                                                                                                                                                                                                                                                                                              react/no-array-index-key
+  409:45  warning  Do not define components during render. React will see a new component type on every render and destroy the entire subtree’s DOM nodes and state (https://reactjs.org/docs/reconciliation.html#elements-of-different-types). Instead, move this component definition out of the parent component “StreakOverlay” and pass data as props. If you want to allow component creation in props, set allowAsProps option to true  react/no-unstable-nested-components
+
+/home/claude/wt/TO-33/src/screens/Compose.tsx
+  131:20  warning  Do not use Array index in keys  react/no-array-index-key
+  232:26  warning  Do not use Array index in keys  react/no-array-index-key
+
+/home/claude/wt/TO-33/src/screens/LessonOverview.tsx
+  121:22  warning  Do not use Array index in keys  react/no-array-index-key
+
+/home/claude/wt/TO-33/src/screens/writingPage.tsx
+  334:28  warning  Do not use Array index in keys  react/no-array-index-key
+  433:17  warning  Do not use Array index in keys  react/no-array-index-key
+
+✖ 16 problems (0 errors, 16 warnings)
+

@@ -1,0 +1,139 @@
+# in a scratch copy: git archive HEAD | tar -x -C /tmp/to33-copy; npm ci --ignore-scripts; npm install --no-save --ignore-scripts @vitest/coverage-v8@3.2.7
+$ npx vitest run --coverage.enabled --coverage.provider=v8 --coverage.include='src/**' --coverage.reporter=text --coverage.reporter=json-summary --coverage.reportsDirectory=/tmp/to33-cov
+
+ RUN  v3.2.7 /tmp/to33-copy
+      Coverage enabled with v8
+
+   ✓ New words parts in every lesson (AC-2) > every lesson has at least one New words part, first, holding its words in order (letters lessons: when any word is readable, R-30)  582ms
+   ✓ New words parts in every lesson (AC-2) > each part is pen-first: each word on its card and copied at once, one check per word, a match, then recall (R-33)  414ms
+   ✓ choose items (AC-3) > are deterministic: the same course builds the same items, options, and order every time  685ms
+   ✓ intro examples > every example in the course comes from its own lesson and contains the word  339ms
+   ✓ review and the runner (AC-5, AC-7) > two words with the same meaning keep separate review keys  330ms
+   ✓ course lessons > no vowelled sentence has a sukun directly before a word starting with ال: it takes the joining vowel (R-45 O-1, R-50)  367ms
+   ✓ course lessons > every Arabic item can be spoken from a vowelled form, New words parts and Write about it included  438ms
+   ✓ Today > is at least half pen items, whatever is due and whatever has been studied  545ms
+   ✓ stored values are checked one entry at a time (RT-02) > every loader starts cleanly over hostile storage  1327ms
+
+ Test Files  30 passed (30)
+      Tests  299 passed (299)
+   Start at  15:01:53
+   Duration  77.89s (transform 3.72s, setup 0ms, collect 19.46s, tests 10.73s, environment 23.68s, prepare 5.86s)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   62.87 |    89.83 |    64.6 |   62.87 |                   
+ src               |   25.11 |    52.08 |   17.39 |   25.11 |                   
+  App.tsx          |      40 |    56.81 |   19.04 |      40 | ...76-179,181-183 
+  debug.ts         |       0 |        0 |       0 |       0 | 1-84              
+  main.tsx         |       0 |        0 |       0 |       0 | 1-18              
+  version.ts       |     100 |        0 |     100 |     100 | 5-6               
+ src/ai            |   81.41 |    91.18 |   77.08 |   81.41 |                   
+  audit.ts         |   77.77 |    87.87 |      75 |   77.77 | 212-255           
+  claude.ts        |    89.8 |    89.41 |   93.33 |    89.8 | ...02,144-153,221 
+  inkImage.ts      |   11.11 |      100 |       0 |   11.11 | 26-61             
+  practice.ts      |   97.05 |    92.59 |     100 |   97.05 | 23                
+  profile.ts       |   89.65 |    93.75 |      65 |   89.65 | 93,105,110-119    
+  resize.ts        |     100 |    94.44 |     100 |     100 | 13                
+ src/audio         |   42.55 |    94.11 |    8.33 |   42.55 |                   
+  sfx.ts           |    8.57 |      100 |       0 |    8.57 | 7-39              
+  speech.ts        |   90.54 |    94.11 |   33.33 |   90.54 | 90-93,97-99       
+  tts.ts           |   12.65 |      100 |       0 |   12.65 | ...1,94-95,98-107 
+ src/content       |     100 |      100 |      80 |     100 |                   
+  sample.ts        |     100 |      100 |      80 |     100 |                   
+  vocalized.ts     |     100 |      100 |     100 |     100 |                   
+ src/core          |    85.8 |    96.49 |   82.69 |    85.8 |                   
+  backup.ts        |     100 |     97.1 |     100 |     100 | 140,164           
+  fontFamily.ts    |     100 |      100 |     100 |     100 |                   
+  fonts.ts         |       0 |        0 |       0 |       0 | 1-40              
+  geom.ts          |   76.66 |      100 |   36.36 |   76.66 | 15-19,22-23       
+  motion.ts        |     100 |      100 |     100 |     100 |                   
+  settings.ts      |   83.58 |    95.65 |   91.66 |   83.58 | 89,102-111        
+  stored.ts        |     100 |    96.87 |     100 |     100 | 57,83             
+ src/course        |   99.45 |    92.62 |   92.55 |   99.45 |                   
+  alifbaa.ts       |     100 |      100 |     100 |     100 |                   
+  alkitaab1.ts     |     100 |      100 |     100 |     100 |                   
+  alkitaab2.ts     |     100 |      100 |     100 |     100 |                   
+  alkitaab2a.ts    |     100 |      100 |     100 |     100 |                   
+  alkitaab2b.ts    |     100 |      100 |     100 |     100 |                   
+  alkitaab3.ts     |     100 |      100 |     100 |     100 |                   
+  alkitaab3a.ts    |     100 |      100 |     100 |     100 |                   
+  alkitaab3b.ts    |     100 |      100 |     100 |     100 |                   
+  badges.ts        |   96.19 |    92.06 |   78.94 |   96.19 | 434,504,509-520   
+  build.ts         |     100 |      100 |     100 |     100 |                   
+  celebrations.ts  |     100 |    95.12 |     100 |     100 | 40,83             
+  compose.ts       |     100 |       90 |     100 |     100 | ...77,182,189,196 
+  drills.ts        |     100 |    96.39 |     100 |     100 | 128,177,192,233   
+  index.ts         |     100 |    86.36 |     100 |     100 | 22,51,86,89,95    
+  keep.ts          |   98.72 |    86.79 |   94.11 |   98.72 | 229-230           
+  letters.ts       |     100 |    89.47 |     100 |     100 | 70-71             
+  module1.ts       |     100 |      100 |     100 |     100 |                   
+  progress.ts      |   77.41 |    91.42 |    87.5 |   77.41 | 65,86,95-106      
+  review.ts        |    97.1 |    95.69 |   94.73 |    97.1 | 105,130-131,140   
+  rewards.ts       |     100 |      100 |     100 |     100 |                   
+  stats.ts         |   92.15 |    90.99 |      92 |   92.15 | 250,277,337-351   
+  today.ts         |   98.88 |    81.48 |     100 |   98.88 | 133               
+  types.ts         |     100 |      100 |     100 |     100 |                   
+  vocab-ak1a.ts    |     100 |      100 |     100 |     100 |                   
+  vocab-ak1b.ts    |     100 |      100 |     100 |     100 |                   
+  vocab-ak2a.ts    |     100 |      100 |     100 |     100 |                   
+  vocab-ak2b.ts    |     100 |      100 |     100 |     100 |                   
+  vocab-ak3a.ts    |     100 |      100 |     100 |     100 |                   
+  vocab-ak3b.ts    |     100 |      100 |     100 |     100 |                   
+  vocab.ts         |     100 |      100 |     100 |     100 |                   
+  words.ts         |   99.33 |    96.19 |     100 |   99.33 | 291-292           
+ src/dnd           |    3.79 |      100 |       0 |    3.79 |                   
+  useDragEngine.ts |    3.33 |      100 |       0 |    3.33 | 54-57,60-185      
+  useFlip.ts       |    5.26 |      100 |       0 |    5.26 | 10-48             
+ src/exercises     |   15.25 |    77.87 |   56.86 |   15.25 |                   
+  ...eExercise.tsx |     0.8 |      100 |       0 |     0.8 | 21-306            
+  ...eteScreen.tsx |    7.74 |      100 |      50 |    7.74 | 62-73,76-211      
+  ExplainSlip.tsx  |    5.88 |      100 |       0 |    5.88 | 11-35,39-46,49-70 
+  IntroCard.tsx    |    5.08 |      100 |       0 |    5.08 | 18-89             
+  KeepRunner.tsx   |    2.28 |      100 |       0 |    2.28 | 50-288            
+  ...erBuilder.tsx |    1.58 |      100 |       0 |    1.58 | 26-242            
+  MatchPairs.tsx   |    1.16 |      100 |       0 |    1.16 | 29-226            
+  Runner.tsx       |    3.12 |      100 |       0 |    3.12 | 28-46,78-205      
+  WordBank.tsx     |    1.28 |      100 |       0 |    1.28 | 18-21,30-295      
+  ...gExercise.tsx |     0.6 |      100 |       0 |     0.6 | 44-96,131-674     
+  XpPop.tsx        |    7.22 |      100 |       0 |    7.22 | ...01-110,117-121 
+  explain.ts       |   96.62 |    71.16 |     100 |   96.62 | ...43-248,362-363 
+  later.ts         |   11.11 |      100 |       0 |   11.11 | 9-24              
+  run.ts           |     100 |    85.71 |     100 |     100 | 40,43             
+  tries.ts         |     100 |    94.33 |     100 |     100 | 48-50             
+  types.ts         |       0 |        0 |       0 |       0 |                   
+  ui.tsx           |    8.26 |      100 |       0 |    8.26 | ...33-153,196-307 
+ src/ink           |    2.26 |      100 |       0 |    2.26 |                   
+  InkPad.tsx       |     1.3 |      100 |       0 |     1.3 | 52,57-71,74-388   
+  render.ts        |    2.85 |      100 |       0 |    2.85 | 15-130            
+  types.ts         |      10 |      100 |       0 |      10 | 20-31,34-42,45-50 
+ src/screens       |    8.81 |    82.92 |   23.23 |    8.81 |                   
+  Achievements.tsx |    5.43 |      100 |       0 |    5.43 | ...15-255,259-374 
+  Celebrate.tsx    |   13.15 |     62.5 |   14.81 |   13.15 | ...87-452,460-517 
+  Compose.tsx      |    0.97 |      100 |       0 |    0.97 | 26-265            
+  CoursePath.tsx   |       0 |        0 |       0 |       0 | 1-437             
+  ...rBoundary.tsx |     100 |      100 |     100 |     100 |                   
+  FreeWrite.tsx    |    1.68 |      100 |       0 |    1.68 | 16-149            
+  Home.tsx         |       0 |        0 |       0 |       0 | 1-274             
+  ...nOverview.tsx |    1.13 |      100 |       0 |    1.13 | 16-215            
+  PenLab.tsx       |    1.34 |      100 |       0 |    1.34 | 10-168            
+  Seal.tsx         |   42.74 |      100 |   33.33 |   42.74 | 93-176            
+  Settings.tsx     |    1.17 |      100 |       0 |    1.17 | 26-262,265-416    
+  StatsBar.tsx     |    8.26 |      100 |      30 |    8.26 | ...37-263,266-326 
+  confetti.ts      |   10.92 |      100 |       0 |   10.92 | ...81-147,151-159 
+  path.ts          |   79.38 |    85.71 |   61.11 |   79.38 | ...45-150,154-163 
+  writingPage.tsx  |    4.24 |      100 |       0 |    4.24 | ...73-427,431-440 
+ src/script        |     100 |      100 |     100 |     100 |                   
+  arabic.ts        |     100 |      100 |     100 |     100 |                   
+  arabicNames.ts   |     100 |      100 |     100 |     100 |                   
+  types.ts         |       0 |        0 |       0 |       0 |                   
+ src/writing       |   20.83 |    94.11 |   10.81 |   20.83 |                   
+  demo.ts          |    2.45 |      100 |       0 |    2.45 | 25-90,100-162     
+  guides.ts        |    22.8 |      100 |       0 |    22.8 | 17-39,42-46,50-65 
+  layout.ts        |   11.68 |      100 |       0 |   11.68 | ...80-101,104-106 
+  raster.ts        |   77.27 |    94.04 |      50 |   77.27 | ...58-161,171-174 
+  scorer.ts        |    3.93 |      100 |       0 |    3.93 | ...33-501,504-509 
+  sentence.ts      |     100 |      100 |     100 |     100 |                   
+-------------------|---------|----------|---------|---------|-------------------
+exit 0

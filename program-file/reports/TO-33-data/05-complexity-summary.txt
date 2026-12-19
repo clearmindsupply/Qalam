@@ -1,0 +1,145 @@
+functions measured: 2966
+== top 25 complexity (production code)
+ 76 src/exercises/WritingExercise.tsx:130 Function 'WritingExercise'
+ 42 src/writing/scorer.ts:432 Function 'scoreWriting'
+ 41 src/exercises/ChooseExercise.tsx:20 Function 'ChooseExercise'
+ 36 src/App.tsx:64 Function 'Screen'
+ 35 src/exercises/WordBank.tsx:29 Function 'WordBank'
+ 33 src/exercises/explain.ts:164 Function 'chooseRows'
+ 31 src/writing/raster.ts:100 Function 'thin'
+ 29 src/exercises/ui.tsx:195 Function 'CheckBar'
+ 25 src/course/drills.ts:118 Function 'writablesOf'
+ 25 src/exercises/ChooseExercise.tsx:221 Arrow function
+ 25 src/writing/demo.ts:25 Function 'makeSprite'
+ 23 src/exercises/LetterBuilder.tsx:25 Function 'LetterBuilder'
+ 23 src/writing/scorer.ts:339 Function 'checkDots'
+ 22 src/exercises/explain.ts:219 Function 'wordbankRows'
+ 22 src/ink/InkPad.tsx:212 Arrow function
+ 21 src/exercises/explain.ts:317 Function 'writeRows'
+ 20 src/core/backup.ts:121 Function 'parseBackup'
+ 20 src/exercises/KeepRunner.tsx:129 Arrow function
+ 20 src/screens/StatsBar.tsx:137 Function 'GoalDrawer'
+ 19 src/exercises/WritingExercise.tsx:317 Arrow function
+ 19 src/writing/raster.ts:52 Function 'components'
+ 18 src/exercises/KeepRunner.tsx:49 Function 'KeepRunner'
+ 18 src/screens/Compose.tsx:97 Function 'ComposePage'
+ 18 src/writing/raster.ts:146 Function 'distanceTransform'
+ 17 src/course/stats.ts:199 Function 'cleanStats'
+== complexity buckets (prod)
+ >10: 57
+ >15: 29
+ >20: 16
+ >30: 7
+== max-lines-per-function (40)
+  src/App.tsx:64 Function 'Screen' has too many lines (117). Maximum allowed is 80
+  src/ai/claude.test.ts:112 Arrow function has too many lines (157). Maximum allowed is 80
+  src/core/backup.test.ts:33 Arrow function has too many lines (209). Maximum allowed is 80
+  src/core/stored.test.ts:15 Arrow function has too many lines (94). Maximum allowed is 80
+  src/course/badges.ts:222 Function 'buildBadges' has too many lines (158). Maximum allowed is 80
+  src/course/compose.test.ts:14 Arrow function has too many lines (107). Maximum allowed is 80
+  src/course/course.test.ts:91 Arrow function has too many lines (187). Maximum allowed is 80
+  src/course/drills.test.ts:8 Arrow function has too many lines (97). Maximum allowed is 80
+  src/course/keep.test.ts:57 Arrow function has too many lines (131). Maximum allowed is 80
+  src/course/review.test.ts:28 Arrow function has too many lines (86). Maximum allowed is 80
+  src/course/stats.test.ts:154 Arrow function has too many lines (105). Maximum allowed is 80
+  src/course/words.test.ts:80 Arrow function has too many lines (164). Maximum allowed is 80
+  src/course/words.test.ts:271 Arrow function has too many lines (107). Maximum allowed is 80
+  src/dnd/useDragEngine.ts:59 Function 'useDragEngine' has too many lines (113). Maximum allowed is 80
+  src/dnd/useDragEngine.ts:65 Arrow function has too many lines (94). Maximum allowed is 80
+  src/exercises/ChooseExercise.tsx:20 Function 'ChooseExercise' has too many lines (261). Maximum allowed is 80
+  src/exercises/CompleteScreen.tsx:75 Function 'CompleteScreen' has too many lines (128). Maximum allowed is 80
+  src/exercises/KeepRunner.tsx:49 Function 'KeepRunner' has too many lines (222). Maximum allowed is 80
+  src/exercises/LetterBuilder.tsx:25 Function 'LetterBuilder' has too many lines (201). Maximum allowed is 80
+  src/exercises/MatchPairs.tsx:28 Function 'MatchPairs' has too many lines (186). Maximum allowed is 80
+  src/exercises/Runner.tsx:77 Function 'Runner' has too many lines (112). Maximum allowed is 80
+  src/exercises/WordBank.tsx:29 Function 'WordBank' has too many lines (241). Maximum allowed is 80
+  src/exercises/WritingExercise.tsx:130 Function 'WritingExercise' has too many lines (480). Maximum allowed is 80
+  src/exercises/ui.tsx:195 Function 'CheckBar' has too many lines (107). Maximum allowed is 80
+  src/ink/InkPad.tsx:73 Function 'InkPad' has too many lines (290). Maximum allowed is 80
+  src/screens/Achievements.tsx:42 Function 'Achievements' has too many lines (112). Maximum allowed is 80
+  src/screens/Compose.tsx:97 Function 'ComposePage' has too many lines (164). Maximum allowed is 80
+  src/screens/CoursePath.tsx:93 Function 'CoursePath' has too many lines (92). Maximum allowed is 80
+  src/screens/CoursePath.tsx:333 Function 'PathUnit' has too many lines (102). Maximum allowed is 80
+  src/screens/FreeWrite.tsx:15 Function 'FreeWrite' has too many lines (130). Maximum allowed is 80
+  src/screens/Home.tsx:176 Function 'PracticeTab' has too many lines (97). Maximum allowed is 80
+  src/screens/LessonOverview.tsx:15 Function 'LessonOverview' has too many lines (188). Maximum allowed is 80
+  src/screens/PenLab.tsx:9 Function 'PenLab' has too many lines (154). Maximum allowed is 80
+  src/screens/Settings.tsx:29 Function 'ProgressSection' has too many lines (86). Maximum allowed is 80
+  src/screens/Settings.tsx:132 Function 'ClaudeSection' has too many lines (130). Maximum allowed is 80
+  src/screens/Settings.tsx:264 Function 'Settings' has too many lines (146). Maximum allowed is 80
+  src/screens/StatsBar.tsx:137 Function 'GoalDrawer' has too many lines (113). Maximum allowed is 80
+  src/screens/writingPage.tsx:69 Function 'useClaudeCheck' has too many lines (83). Maximum allowed is 80
+  src/screens/writingPage.tsx:272 Function 'ReviewPanel' has too many lines (156). Maximum allowed is 80
+  tests/e2e/words.spec.ts:69 Async arrow function has too many lines (110). Maximum allowed is 80
+== max-lines (24)
+  src/course/alifbaa.ts:325 File has too many lines (434). Maximum allowed is 300
+  src/course/alkitaab1.ts:323 File has too many lines (1914). Maximum allowed is 300
+  src/course/alkitaab2a.ts:321 File has too many lines (903). Maximum allowed is 300
+  src/course/alkitaab2b.ts:326 File has too many lines (916). Maximum allowed is 300
+  src/course/alkitaab3a.ts:321 File has too many lines (941). Maximum allowed is 300
+  src/course/alkitaab3b.ts:326 File has too many lines (965). Maximum allowed is 300
+  src/course/badges.ts:371 File has too many lines (413). Maximum allowed is 300
+  src/course/module1.ts:325 File has too many lines (392). Maximum allowed is 300
+  src/course/vocab.ts:367 File has too many lines (357). Maximum allowed is 300
+  src/course/words.test.ts:350 File has too many lines (554). Maximum allowed is 300
+  src/course/words.ts:450 File has too many lines (319). Maximum allowed is 300
+  src/exercises/WritingExercise.tsx:362 File has too many lines (586). Maximum allowed is 300
+  src/exercises/explain.ts:354 File has too many lines (324). Maximum allowed is 300
+  src/ink/InkPad.tsx:344 File has too many lines (344). Maximum allowed is 300
+  src/screens/Achievements.tsx:330 File has too many lines (342). Maximum allowed is 300
+  src/screens/Celebrate.tsx:357 File has too many lines (447). Maximum allowed is 300
+  src/screens/CoursePath.tsx:330 File has too many lines (404). Maximum allowed is 300
+  src/screens/Settings.tsx:312 File has too many lines (398). Maximum allowed is 300
+  src/screens/writingPage.tsx:334 File has too many lines (405). Maximum allowed is 300
+  src/writing/scorer.ts:370 File has too many lines (419). Maximum allowed is 300
+  tests/e2e/celebrate.spec.ts:348 File has too many lines (357). Maximum allowed is 300
+  tests/e2e/retry.spec.ts:358 File has too many lines (356). Maximum allowed is 300
+  tests/e2e/words.spec.ts:368 File has too many lines (314). Maximum allowed is 300
+  tests/e2e/xp.spec.ts:347 File has too many lines (315). Maximum allowed is 300
+== max-depth (26)
+  src/course/course.test.ts:166 Blocks are nested too deeply (5). Maximum allowed is 4
+  src/course/course.test.ts:176 Blocks are nested too deeply (5). Maximum allowed is 4
+  src/course/course.test.ts:207 Blocks are nested too deeply (5). Maximum allowed is 4
+  src/course/course.test.ts:295 Blocks are nested too deeply (5). Maximum allowed is 4
+  src/course/drills.test.ts:41 Blocks are nested too deeply (5). Maximum allowed is 4
+  src/course/drills.ts:131 Blocks are nested too deeply (5). Maximum allowed is 4
+  src/course/keep.ts:148 Blocks are nested too deeply (5). Maximum allowed is 4
+  src/course/words.test.ts:120 Blocks are nested too deeply (5). Maximum allowed is 4
+  src/course/words.test.ts:257 Blocks are nested too deeply (5). Maximum allowed is 4
+  src/course/words.test.ts:258 Blocks are nested too deeply (5). Maximum allowed is 4
+  src/course/words.test.ts:258 Blocks are nested too deeply (6). Maximum allowed is 4
+  src/course/words.test.ts:260 Blocks are nested too deeply (5). Maximum allowed is 4
+  src/course/words.test.ts:373 Blocks are nested too deeply (5). Maximum allowed is 4
+  src/course/words.test.ts:509 Blocks are nested too deeply (5). Maximum allowed is 4
+  src/course/words.test.ts:630 Blocks are nested too deeply (5). Maximum allowed is 4
+  src/writing/demo.ts:44 Blocks are nested too deeply (5). Maximum allowed is 4
+  src/writing/demo.ts:45 Blocks are nested too deeply (5). Maximum allowed is 4
+  src/writing/raster.ts:83 Blocks are nested too deeply (5). Maximum allowed is 4
+  src/writing/raster.ts:86 Blocks are nested too deeply (5). Maximum allowed is 4
+  src/writing/raster.ts:88 Blocks are nested too deeply (5). Maximum allowed is 4
+  src/writing/raster.ts:112 Blocks are nested too deeply (5). Maximum allowed is 4
+  src/writing/raster.ts:122 Blocks are nested too deeply (5). Maximum allowed is 4
+  src/writing/raster.ts:132 Blocks are nested too deeply (5). Maximum allowed is 4
+  src/writing/raster.ts:133 Blocks are nested too deeply (5). Maximum allowed is 4
+  tests/e2e/course-writing.spec.ts:19 Blocks are nested too deeply (5). Maximum allowed is 4
+  tests/e2e/course-writing.spec.ts:19 Blocks are nested too deeply (6). Maximum allowed is 4
+== max-params (9)
+  src/course/progress.ts:73 Function 'recordPart' has too many parameters (5). Maximum allowed is 4
+  src/exercises/WritingExercise.tsx:297 Arrow function has too many parameters (5). Maximum allowed is 4
+  src/screens/Seal.tsx:10 Function 'sealPath' has too many parameters (6). Maximum allowed is 4
+  src/writing/demo.ts:25 Function 'makeSprite' has too many parameters (7). Maximum allowed is 4
+  src/writing/demo.ts:99 Function 'playDemo' has too many parameters (5). Maximum allowed is 4
+  src/writing/guides.ts:49 Function 'drawFeedback' has too many parameters (5). Maximum allowed is 4
+  src/writing/scorer.ts:211 Function 'fitFree' has too many parameters (5). Maximum allowed is 4
+  src/writing/scorer.ts:339 Function 'checkDots' has too many parameters (5). Maximum allowed is 4
+  src/writing/scorer.ts:417 Function 'fitTarget' has too many parameters (6). Maximum allowed is 4
+== max-nested-callbacks (2)
+  src/course/words.test.ts:544 Too many nested callbacks (5). Maximum allowed is 4
+  src/course/words.test.ts:613 Too many nested callbacks (5). Maximum allowed is 4
+== null (6)
+  src/exercises/XpPop.tsx:70 '// eslint-disable-next-line react-hooks/exhaustive-deps' has no effect because you have 'noInlineConfig' setting in your config
+  src/exercises/ui.tsx:230 '// eslint-disable-next-line react-hooks/exhaustive-deps' has no effect because you have 'noInlineConfig' setting in your config
+  src/screens/StatsBar.tsx:167 '// eslint-disable-next-line react-hooks/exhaustive-deps' has no effect because you have 'noInlineConfig' setting in your config
+  src/screens/StatsBar.tsx:184 '// eslint-disable-line react-hooks/exhaustive-deps' has no effect because you have 'noInlineConfig' setting in your config
+  tests/e2e/course-writing.spec.ts:36 '// eslint-disable-next-line @typescript-eslint/no-explicit-any' has no effect because you have 'noInlineConfig' setting in your config
+  tests/e2e/scorer.spec.ts:37 '// eslint-disable-next-line @typescript-eslint/no-explicit-any' has no effect because you have 'noInlineConfig' setting in your config

@@ -1,5 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
-import { FAKE_SPEECH, open, penSession, spoken, writeOnPad } from './helpers';
+import { FAKE_SPEECH, open, openWithKey, penSession, spoken, writeOnPad } from './helpers';
 
 const API = 'https://api.anthropic.com/v1/messages';
 
@@ -72,16 +72,6 @@ async function mockClaude(page: Page, captured: Captured[], status = 200) {
   });
 }
 
-async function withKey(page: Page) {
-  await page.addInitScript(() => {
-    if (!localStorage.getItem('qalam.claude.v1'))
-      localStorage.setItem(
-        'qalam.claude.v1',
-        JSON.stringify({ apiKey: 'sk-ant-test', workspaceId: '', model: 'claude-sonnet-5-5', effort: 'medium', remember: true }),
-      );
-  });
-}
-
 test('without a key, free write asks for one', async ({ page }) => {
   await open(page, 'free');
   await expect(page.locator('.free-side')).toContainText('Connect Claude');
@@ -91,9 +81,8 @@ test('without a key, free write asks for one', async ({ page }) => {
 test('a check sends a well-formed request and shows the review on the page', async ({ page }) => {
   const captured: Captured[] = [];
   await page.addInitScript(FAKE_SPEECH);
-  await withKey(page);
   await mockClaude(page, captured);
-  await open(page, 'free');
+  await openWithKey(page, 'free');
   await page.locator('.free-intent input').fill('A door, a house');
   await writeFirstLine(page);
   await page.getByRole('button', { name: 'Check with Claude' }).click();
@@ -147,9 +136,8 @@ test('a check sends a well-formed request and shows the review on the page', asy
 });
 
 test('a rejected key and a busy API show plain messages', async ({ page }) => {
-  await withKey(page);
   await mockClaude(page, [], 401);
-  await open(page, 'free');
+  await openWithKey(page, 'free');
   await writeFirstLine(page);
   await page.getByRole('button', { name: 'Check with Claude' }).click();
   await expect(page.locator('.free-side')).toContainText('Claude did not accept the API key');

@@ -1,0 +1,111 @@
+
+## disk.cjs app normal restore tab (profile /tmp/ivvr2/prof/d1)
+app file:///tmp/ivvr2/app/index.html | mode tab | close normal | startup restore | tag IVVRTWONORMALTAB
+  Workspace ID paste: alert "That looks like an API key. Paste it in the API key field."; field ""; Web Storage holds a key false
+  after Test connection, a free write Check and 5 route changes: field holds key true; Web Storage holds key false
+[scan open, 45 s after typing] files 180, hits: (none)
+  after reload: nav reload; field empty true; Web Storage holds key false
+[scan after reload] files 180, hits: (none)
+[scan key typed again, 8 s] files 180, hits: (none)
+  chrome ended (normal): exit 0 signal null
+[scan after normal close] files 176, hits: (none)
+  start 2 pages: ["chrome://new-tab-page/"]
+[scan start 2, running] files 207, hits: (none)
+  chrome ended (normal): exit 0 signal null
+[scan start 2, after normal close] files 201, hits: (none)
+  start 3 pages: ["chrome://new-tab-page/"]
+[scan start 3, running] files 207, hits: (none)
+  chrome ended (normal): exit 0 signal null
+[scan start 3, after normal close] files 201, hits: (none)
+  Login Data rows: 0
+  requests: 3, to the API: 3, key only in header 'authorization': true; other requests carrying the key: 0
+exit 0
+
+## disk.cjs app kill restore tab (profile /tmp/ivvr2/prof/d2)
+app file:///tmp/ivvr2/app/index.html | mode tab | close kill | startup restore | tag IVVRTWOKILLTAB
+  Workspace ID paste: alert "That looks like an API key. Paste it in the API key field."; field ""; Web Storage holds a key false
+  after Test connection, a free write Check and 5 route changes: field holds key true; Web Storage holds key false
+[scan open, 45 s after typing] files 180, hits: (none)
+  after reload: nav reload; field empty true; Web Storage holds key false
+[scan after reload] files 180, hits: (none)
+[scan key typed again, 8 s] files 180, hits: (none)
+  chrome ended (kill): exit null signal SIGKILL
+[scan after kill close] files 180, hits: (none)
+  start 2 pages: ["chrome://new-tab-page/"]
+[scan start 2, running] files 203, hits: (none)
+  chrome ended (normal): exit 0 signal null
+[scan start 2, after normal close] files 197, hits: (none)
+  start 3 pages: ["chrome://new-tab-page/"]
+[scan start 3, running] files 204, hits: (none)
+  chrome ended (normal): exit 0 signal null
+[scan start 3, after normal close] files 199, hits: (none)
+  Login Data rows: 0
+  requests: 3, to the API: 3, key only in header 'authorization': true; other requests carrying the key: 0
+exit 0
+
+## disk.cjs app normal default app (profile /tmp/ivvr2/prof/d3)
+app file:///tmp/ivvr2/app/index.html | mode app | close normal | startup default | tag IVVRTWONORMALAPP
+  Workspace ID paste: alert "That looks like an API key. Paste it in the API key field."; field ""; Web Storage holds a key false
+  after Test connection, a free write Check and 5 route changes: field holds key true; Web Storage holds key false
+[scan open, 45 s after typing] files 179, hits: (none)
+  after reload: nav reload; field empty true; Web Storage holds key false
+[scan after reload] files 179, hits: (none)
+[scan key typed again, 8 s] files 179, hits: (none)
+  chrome ended (normal): exit 0 signal null
+[scan after normal close] files 173, hits: (none)
+  start 2 pages: ["chrome://new-tab-page/"]
+[scan start 2, running] files 203, hits: (none)
+  chrome ended (normal): exit 0 signal null
+[scan start 2, after normal close] files 197, hits: (none)
+  start 3 pages: ["chrome://new-tab-page/"]
+[scan start 3, running] files 205, hits: (none)
+  chrome ended (normal): exit 0 signal null
+[scan start 3, after normal close] files 199, hits: (none)
+  Login Data rows: 0
+  requests: 3, to the API: 3, key only in header 'authorization': true; other requests carrying the key: 0
+exit 0
+
+## disk.cjs app kill restore app (profile /tmp/ivvr2/prof/d4)
+app file:///tmp/ivvr2/app/index.html | mode app | close kill | startup restore | tag IVVRTWOKILLAPP
+  Workspace ID paste: alert "That looks like an API key. Paste it in the API key field."; field ""; Web Storage holds a key false
+  after Test connection, a free write Check and 5 route changes: field holds key true; Web Storage holds key false
+[scan open, 45 s after typing] files 179, hits: (none)
+  after reload: nav reload; field empty true; Web Storage holds key false
+[scan after reload] files 179, hits: (none)
+[scan key typed again, 8 s] files 179, hits: (none)
+  chrome ended (kill): exit null signal SIGKILL
+[scan after kill close] files 179, hits: (none)
+  start 2 pages: ["chrome://new-tab-page/"]
+[scan start 2, running] files 201, hits: (none)
+  chrome ended (normal): exit 0 signal null
+[scan start 2, after normal close] files 195, hits: (none)
+  start 3 pages: ["chrome://new-tab-page/"]
+[scan start 3, running] files 200, hits: (none)
+  chrome ended (normal): exit 0 signal null
+[scan start 3, after normal close] files 195, hits: (none)
+  Login Data rows: 0
+  requests: 3, to the API: 3, key only in header 'authorization': true; other requests carrying the key: 0
+exit 0
+
+## disk.cjs app-old kill restore tab (profile /tmp/ivvr2/prof/d5)
+app file:///tmp/ivvr2/app-old/index.html | mode tab | close kill | startup restore | tag IVVRTWOCTLKILL
+  after Test connection, a free write Check and 5 route changes: field holds key true; Web Storage holds key true
+  first on disk after ~3 s: utf16:Default/SessionStorage-wal
+[scan open, 45 s after typing] files 180, hits: utf16:Default/SessionStorage-wal
+  after reload: nav reload; field empty false; Web Storage holds key true
+[scan after reload] files 180, hits: utf16:Default/SessionStorage-wal
+[scan key typed again, 8 s] files 180, hits: utf16:Default/SessionStorage-wal
+  chrome ended (kill): exit null signal SIGKILL
+[scan after kill close] files 181, hits: utf16:Default/SessionStorage-wal
+  start 2 pages: ["chrome://new-tab-page/"]
+[scan start 2, running] files 204, hits: utf16:Default/SessionStorage-wal
+  chrome ended (normal): exit 0 signal null
+[scan start 2, after normal close] files 198, hits: utf16:Default/SessionStorage
+  start 3 pages: ["chrome://new-tab-page/"]
+[scan start 3, running] files 205, hits: utf16:Default/SessionStorage
+  chrome ended (normal): exit 0 signal null
+[scan start 3, after normal close] files 200, hits: utf16:Default/SessionStorage
+  Login Data rows: 0
+  requests: 3, to the API: 3, key only in header 'authorization': true; other requests carrying the key: 0
+exit 0
+done

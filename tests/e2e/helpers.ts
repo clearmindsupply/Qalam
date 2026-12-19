@@ -12,6 +12,22 @@ export async function open(page: Page, route = '') {
   await page.waitForFunction(() => '__qalam' in window && document.fonts.status === 'loaded');
 }
 
+/** The fake key the specs type in Settings. Every request that carries it is mocked. */
+export const FAKE_KEY = 'sk-ant-test';
+
+/**
+ * Open Settings, type the key, then move to a route inside the app. The key lives in the page's
+ * memory only (ruling R-54): it stays through the app's own hash routes and is gone after a reload.
+ */
+export async function openWithKey(page: Page, route: string, key = FAKE_KEY) {
+  await open(page, 'settings');
+  await page.getByPlaceholder('sk-ant-api…').fill(key);
+  await page.evaluate((r) => {
+    window.location.hash = `/${r}`;
+  }, route);
+  await page.waitForFunction((r) => window.location.hash === `#/${r}`, route);
+}
+
 export const penSession = (page: Page) => page.context().newCDPSession(page);
 
 /** Wait until tiles have finished gliding into place, so measured positions are final. */
@@ -130,3 +146,25 @@ export const inkPixels = (page: Page, pad = '.pad', layer = 1) =>
     },
     [pad, layer] as const,
   );
+
+/**
+ * Celebrations play when a complete-screen button is pressed (gamify spec 5.0): press Continue on
+ * each overlay until none is left. Returns how many played.
+ */
+export async function pastCelebrations(page: Page): Promise<number> {
+  let n = 0;
+  for (let i = 0; i < 12; i++) {
+    await page.waitForTimeout(120);
+    const dialog = page.locator('.celebrate');
+    if (!(await dialog.count())) return n;
+    await dialog.getByRole('button', { name: 'Continue' }).click();
+    n++;
+  }
+  return n;
+}
+
+/** Press a complete-screen button, then go past any celebrations it plays first. */
+export async function finishWith(page: Page, name: string) {
+  await page.locator('.done-foot').getByRole('button', { name, exact: true }).click();
+  await pastCelebrations(page);
+}

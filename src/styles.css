@@ -16,9 +16,27 @@
   --tile-edge: #cbd8d1;
   --slot: #e1e9e4;
 
+  /* Gamify refresh (MER-02-gamify 7.1): a darker lip under everything pressable, brighter right and wrong. */
+  --tile-lip: #7a8f86; /* 3.07:1 on paper, 3.34:1 on sheet, 3.44:1 on white */
+  --ink-lip: #0c1228;
+  --green-lip: #1c5737;
+  --red-lip: #8a2a1f;
+  --saffron-lip: #9a6b12; /* 4.17:1 on paper, 4.55:1 on sheet */
+  --slate: #4a5578;
+  --slate-lip: #333b57;
+  --track: #d9e4de;
+  --right-bg: #cdeed8;
+  --right-ink: #1c5737; /* 6.81:1 on right-bg */
+  --right-edge: #9fd8b3;
+  --wrong-bg: #fbd9d2;
+  --wrong-ink: #8a2a1f; /* 6.56:1 on wrong-bg */
+  --wrong-edge: #f2b2a6;
+
   --ui: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --display: 'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --ar: 'Qalam Naskh', 'Noto Naskh Arabic', 'Traditional Arabic', serif;
+  /* Bundled Nunito 800 and 900, Latin only: headings, numbers and buttons. Arabic never uses it. */
+  --round: 'Qalam Rounded', 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
 
   color-scheme: light;
 }
@@ -29,7 +47,8 @@
 
 html,
 body,
-#root {
+#root,
+#app-screen {
   height: 100%;
   margin: 0;
 }
@@ -48,8 +67,14 @@ button {
 }
 
 :focus-visible {
-  outline: 3px solid var(--saffron);
+  outline: 3px solid var(--ink);
   outline-offset: 2px;
+}
+
+/* Headings that take focus from a script (after a screen change) show no ring. */
+h1[tabindex='-1']:focus,
+h2[tabindex='-1']:focus {
+  outline: none;
 }
 
 [lang='ar'],
@@ -59,7 +84,8 @@ button {
 
 h1,
 h2 {
-  font-family: var(--display);
+  font-family: var(--round);
+  font-weight: 800;
   margin: 0;
 }
 
@@ -71,31 +97,38 @@ h2 {
   justify-content: center;
   gap: 8px;
   border: 0;
-  border-radius: 14px;
-  padding: 13px 26px;
-  font-weight: 600;
-  font-size: 16px;
+  border-radius: 16px;
+  padding: 14px 28px;
+  font: 800 17px/1.2 var(--round);
+  letter-spacing: 0.01em;
   cursor: pointer;
   transition:
-    transform 0.06s,
-    box-shadow 0.06s,
+    transform 80ms ease-out,
+    box-shadow 80ms ease-out,
+    filter 120ms,
     background-color 0.15s;
-  min-height: 48px;
+  min-height: 52px;
+}
+
+/* If it has a dark lip, you can press it: pressing moves it down by the lip. */
+.btn:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 transparent;
 }
 
 .btn-primary {
   background: var(--ink);
   color: #fff;
-  box-shadow: 0 4px 0 #0c1228;
+  box-shadow: 0 4px 0 var(--ink-lip);
 }
 
-.btn-primary:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow: 0 2px 0 #0c1228;
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(1.18);
 }
 
 .btn-primary:disabled {
   background: #c5cfca;
+  color: #fff;
   box-shadow: 0 4px 0 #adb9b3;
   cursor: default;
 }
@@ -104,19 +137,39 @@ h2 {
   background: #fff;
   color: var(--ink);
   border: 2px solid var(--tile-edge);
-  box-shadow: 0 3px 0 var(--tile-edge);
+  box-shadow: 0 4px 0 var(--tile-lip);
 }
 
-.btn-secondary:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--tile-edge);
+.btn-secondary:hover:not(:disabled) {
+  background: #f6faf8;
 }
 
+.btn-secondary:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.btn-saffron {
+  background: var(--saffron);
+  color: var(--ink);
+  box-shadow: 0 4px 0 var(--saffron-lip);
+}
+
+.btn-saffron:hover {
+  filter: brightness(1.06);
+}
+
+/* Quiet buttons keep their plain look: no lip, the body face. */
 .btn-quiet {
   background: transparent;
   color: var(--ink-2);
   padding: 10px 14px;
   min-height: 44px;
+  font: 700 16px/1.2 var(--ui);
+}
+
+.btn-quiet:active:not(:disabled) {
+  transform: none;
 }
 
 .btn-quiet:hover {
@@ -171,6 +224,8 @@ h2 {
   display: flex;
   align-items: baseline;
   gap: 14px;
+  font-size: inherit;
+  font-weight: 400;
 }
 
 .brand-ar {
@@ -238,9 +293,7 @@ h2 {
 }
 
 .set-title {
-  font-family: var(--display);
-  font-size: 20px;
-  font-weight: 600;
+  font: 800 20px/1.3 var(--round);
 }
 
 .set-note {
@@ -277,25 +330,40 @@ h2 {
 
 .progress {
   flex: 1;
-  height: 14px;
+  height: 16px;
   border-radius: 999px;
-  background: #d9e4de;
+  background: var(--track);
   overflow: hidden;
 }
 
+/* Width, not scaleX, so the rounded end and the shine do not stretch. Green on the track is 3.87:1. */
 .progress-fill {
+  position: relative;
   height: 100%;
   background: var(--green);
-  transform-origin: left;
-  transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.25, 1);
+  transition: width 400ms cubic-bezier(0.2, 0.9, 0.25, 1);
   box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.12);
   border-radius: 999px;
 }
 
+.progress-fill::after,
+.path-bar-fill::after,
+.goal-fill::after,
+.ach-bar-fill::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 3px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.32);
+}
+
 .runner-count {
+  font: 800 15px/1 var(--round);
   font-variant-numeric: tabular-nums;
-  color: var(--ink-3);
-  font-size: 14px;
+  color: var(--ink-2);
   min-width: 3ch;
 }
 
@@ -345,9 +413,7 @@ h2 {
 }
 
 .ex-title {
-  font-size: 26px;
-  font-weight: 700;
-  line-height: 1.25;
+  font: 800 26px/1.25 var(--round);
 }
 
 .ex-sub {
@@ -514,13 +580,13 @@ h2 {
 }
 
 .checkbar[data-state='correct'] {
-  background: var(--green-bg);
-  border-top-color: #bfe0cb;
+  background: var(--right-bg);
+  border-top-color: var(--right-edge);
 }
 
 .checkbar[data-state='wrong'] {
-  background: var(--red-bg);
-  border-top-color: #efc6bf;
+  background: var(--wrong-bg);
+  border-top-color: var(--wrong-edge);
 }
 
 .checkbar-inner {
@@ -538,6 +604,18 @@ h2 {
   align-items: center;
   gap: 16px;
   min-width: 0;
+  animation: result-in 200ms ease-out both;
+}
+
+@keyframes result-in {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
 }
 
 .checkbar-actions {
@@ -552,34 +630,54 @@ h2 {
   width: 52px;
   height: 52px;
   border-radius: 50%;
+  border: 3px solid currentColor;
   background: #fff;
   flex: none;
+  animation: pop-in 280ms cubic-bezier(0.2, 0.9, 0.25, 1.4) both;
 }
 
-[data-state='correct'] .result-icon,
-[data-state='correct'] .result-title {
+/* The icons stay green (5.05:1 on white) and red (5.44:1); the titles take the deeper inks. */
+[data-state='correct'] .result-icon {
   color: var(--green);
 }
 
-[data-state='wrong'] .result-icon,
-[data-state='wrong'] .result-title {
+[data-state='wrong'] .result-icon {
   color: var(--red);
+}
+
+[data-state='correct'] .result-title {
+  color: var(--right-ink);
+}
+
+[data-state='wrong'] .result-title {
+  color: var(--wrong-ink);
 }
 
 [data-state='correct'] .btn-primary {
   background: var(--green);
-  box-shadow: 0 4px 0 #1c5737;
+  box-shadow: 0 4px 0 var(--green-lip);
 }
 
 [data-state='wrong'] .btn-primary {
   background: var(--red);
-  box-shadow: 0 4px 0 #8a2a1f;
+  box-shadow: 0 4px 0 var(--red-lip);
 }
 
 .result-title {
-  font-family: var(--display);
-  font-size: 22px;
+  font: 800 24px/1.2 var(--round);
   display: block;
+}
+
+@keyframes pop-in {
+  0% {
+    transform: scale(0);
+  }
+  70% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 .result-detail {
@@ -652,7 +750,7 @@ h2 {
   background: #fff;
   color: var(--ink);
   border: 2px solid var(--tile-edge);
-  border-bottom-width: 4px;
+  box-shadow: 0 4px 0 var(--tile-lip);
   border-radius: 12px;
   cursor: grab;
   touch-action: none;
@@ -662,11 +760,24 @@ h2 {
   transition:
     background-color 0.15s,
     border-color 0.15s,
-    opacity 0.2s;
+    opacity 0.2s,
+    transform 80ms ease-out,
+    box-shadow 80ms ease-out;
 }
 
 .tile:hover:not(:disabled) {
   background: #f6faf8;
+}
+
+.tile:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--tile-lip);
+}
+
+/* Slots and gaps are places, not buttons: no lip. */
+.tile-slot,
+.drag-float {
+  box-shadow: none;
 }
 
 .tile-ar {
@@ -786,16 +897,31 @@ h2 {
   cursor: default;
 }
 
+.match-card.is-matched {
+  box-shadow: none;
+}
+
 .match-card.flash-good {
-  background: var(--green-bg);
+  background: var(--right-bg);
   border-color: var(--green);
+  color: var(--right-ink);
+  box-shadow: 0 4px 0 var(--green-lip);
   opacity: 1;
+  animation: pop 260ms ease-out;
 }
 
 .match-card.flash-bad {
-  background: var(--red-bg);
+  background: var(--wrong-bg);
   border-color: var(--red);
+  color: var(--wrong-ink);
+  box-shadow: 0 4px 0 var(--red-lip);
   animation: shake 0.32s;
+}
+
+@keyframes pop {
+  40% {
+    transform: scale(1.06);
+  }
 }
 
 @keyframes shake {
@@ -999,7 +1125,7 @@ h2 {
 .settings-body h2 {
   font-size: 15px;
   font-weight: 600;
-  color: var(--ink-3);
+  color: var(--ink-2); /* 6.54:1 on paper (IV&V UI F-9) */
   margin-bottom: 4px;
 }
 
@@ -1115,6 +1241,10 @@ input[role='switch']:checked::before {
   }
 }
 
+/*
+ * Reduced motion (MER-02-gamify 5.7): the OS setting and Settings, Motion, Reduced (the root class)
+ * apply the same rules. Everything shows its final state at once; pressables change colour only.
+ */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1122,6 +1252,59 @@ input[role='switch']:checked::before {
     animation: none !important;
     transition: none !important;
   }
+  .done-underline path {
+    stroke-dashoffset: 0;
+  }
+  .goal-fill {
+    width: var(--to) !important;
+  }
+  .cel-rays {
+    opacity: 1;
+  }
+  .btn:active,
+  .stat-pill:active,
+  .path-node:active,
+  .choose-opt:active,
+  .tile:active,
+  .chip:active,
+  .badge-card:active,
+  .drill:active,
+  .match-card:active,
+  .keep-card .btn:active,
+  .tab:active,
+  .seal-btn:active {
+    transform: none !important;
+  }
+}
+
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.reduce-motion .done-underline path {
+  stroke-dashoffset: 0;
+}
+.reduce-motion .goal-fill {
+  width: var(--to) !important;
+}
+.reduce-motion .cel-rays {
+  opacity: 1;
+}
+.reduce-motion .btn:active,
+.reduce-motion .stat-pill:active,
+.reduce-motion .path-node:active,
+.reduce-motion .choose-opt:active,
+.reduce-motion .tile:active,
+.reduce-motion .chip:active,
+.reduce-motion .badge-card:active,
+.reduce-motion .drill:active,
+.reduce-motion .match-card:active,
+.reduce-motion .keep-card .btn:active,
+.reduce-motion .tab:active,
+.reduce-motion .seal-btn:active {
+  transform: none !important;
 }
 
 .slot:has(.tile) {
@@ -1510,41 +1693,6 @@ input[role='switch']:checked::before {
   color: var(--ink);
 }
 
-.lesson-row {
-  justify-content: flex-start;
-}
-
-.lesson-row .set-text {
-  flex: 1;
-}
-
-.lesson-num {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: 2px solid var(--rule-strong);
-  font-family: var(--display);
-  font-weight: 700;
-  color: var(--ink-2);
-}
-
-.lesson-progress {
-  color: var(--ink-3);
-}
-
-.lesson-progress.is-done {
-  color: var(--green);
-  font-weight: 600;
-}
-
-.lesson-row .set-glyph {
-  font-size: 30px;
-  min-width: 150px;
-}
-
 .lesson {
   max-width: 860px;
   margin: 0 auto;
@@ -1617,20 +1765,30 @@ input[role='switch']:checked::before {
 }
 
 .chip {
-  min-height: 40px;
-  padding: 6px 14px;
-  border-radius: 20px;
-  border: 1px solid var(--tile-edge);
+  min-height: 44px;
+  padding: 6px 16px;
+  border-radius: 22px;
+  border: 2px solid var(--tile-edge);
   background: #fff;
-  color: var(--ink-2);
-  font-size: 14px;
+  color: var(--ink);
+  font: 800 15px/1.2 var(--round);
   cursor: pointer;
+  box-shadow: 0 3px 0 var(--tile-lip);
+  transition:
+    transform 80ms ease-out,
+    box-shadow 80ms ease-out;
+}
+
+.chip:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--tile-lip);
 }
 
 .chip.is-on {
+  background: var(--ink);
+  color: #fff;
   border-color: var(--ink);
-  color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--ink);
+  box-shadow: 0 3px 0 var(--ink-lip);
 }
 
 .play-all {
@@ -1880,9 +2038,6 @@ input[role='switch']:checked::before {
   .line-ar {
     font-size: 26px;
   }
-  .lesson-row .set-glyph {
-    display: none;
-  }
   .part-status {
     display: none;
   }
@@ -2031,15 +2186,18 @@ input[role='switch']:checked::before {
 }
 
 .tab-en {
-  font-size: 14px;
-  font-weight: 600;
+  font: 800 15px/1.2 var(--round);
+}
+
+.tab:active {
+  transform: translateY(1px);
 }
 
 .tab.is-on {
   background: var(--sheet);
   border-color: var(--rule-strong);
   color: var(--ink);
-  box-shadow: inset 0 3px 0 var(--saffron);
+  box-shadow: inset 0 4px 0 var(--saffron);
 }
 
 .sheet {
@@ -2050,13 +2208,14 @@ input[role='switch']:checked::before {
   box-shadow: 0 1px 3px rgba(28, 37, 65, 0.06);
 }
 
-.continue {
+.continue,
+.path-next {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
   padding: 16px 20px;
-  border-radius: 14px;
+  border-radius: 18px;
   background: var(--saffron-bg);
   border: 1px solid #ecd59a;
 }
@@ -2074,9 +2233,7 @@ input[role='switch']:checked::before {
 }
 
 .continue-what {
-  font-family: var(--display);
-  font-size: 20px;
-  font-weight: 600;
+  font: 800 20px/1.3 var(--round);
 }
 
 .module {
@@ -2090,22 +2247,11 @@ input[role='switch']:checked::before {
 .module-follows {
   margin: 2px 0 0;
   font-size: 14px;
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 
 .module-head .module-summary {
   margin: 4px 0 10px;
-}
-
-.lesson-num.is-done {
-  background: var(--green);
-  border-color: var(--green);
-  color: #fff;
-}
-
-.lesson-num svg {
-  width: 20px;
-  height: 20px;
 }
 
 .practice-head {
@@ -2156,11 +2302,14 @@ input[role='switch']:checked::before {
   min-height: 170px;
   padding: 12px 16px 14px;
   border: 2px solid var(--tile-edge);
-  border-radius: 14px;
+  border-radius: 18px;
   background: #fff;
-  box-shadow: 0 3px 0 var(--tile-edge);
+  box-shadow: 0 4px 0 var(--tile-lip);
   text-align: left;
   cursor: pointer;
+  transition:
+    transform 80ms ease-out,
+    box-shadow 80ms ease-out;
 }
 
 .drill:hover:not(:disabled) {
@@ -2168,8 +2317,8 @@ input[role='switch']:checked::before {
 }
 
 .drill:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--tile-edge);
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--tile-lip);
 }
 
 .drill:disabled {
@@ -2184,9 +2333,7 @@ input[role='switch']:checked::before {
 }
 
 .drill-label {
-  font-family: var(--display);
-  font-size: 18px;
-  font-weight: 600;
+  font: 800 18px/1.3 var(--round);
 }
 
 .drill-note {
@@ -2197,8 +2344,9 @@ input[role='switch']:checked::before {
 
 .drill-count {
   margin-top: 6px;
-  font-size: 13px;
-  color: var(--ink-3);
+  font: 800 13px/1.3 var(--round);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
 }
 
 @media (max-width: 760px) {
@@ -2210,7 +2358,8 @@ input[role='switch']:checked::before {
   .sheet {
     padding: 18px 16px 24px;
   }
-  .continue {
+  .continue,
+  .path-next {
     flex-wrap: wrap;
   }
 }
@@ -2263,5 +2412,3718 @@ input[role='switch']:checked::before {
 @media (max-width: 640px) {
   .review-card {
     flex-wrap: wrap;
+  }
+}
+
+/* ---------- New words: intro card (design spec MER-02 section 2) ---------- */
+
+.ex-intro .ex-body {
+  max-width: 620px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.ex-intro .ex-title:focus {
+  outline: none;
+}
+
+.intro-card {
+  background: #fff;
+  border: 2px solid var(--tile-edge);
+  border-bottom-width: 4px;
+  border-radius: 18px;
+  padding: 28px 32px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.intro-card p {
+  margin: 0;
+}
+
+.intro-ar {
+  font: 700 88px/1.35 var(--ar);
+  color: var(--ink);
+}
+
+.intro-voc {
+  font: 400 40px/1.5 var(--ar);
+  color: var(--ink-2);
+}
+
+.intro-say {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.intro-tr {
+  font: italic 20px/1.4 var(--ui);
+  color: var(--ink-2);
+}
+
+.intro-card .intro-en {
+  font: 600 28px/1.3 var(--display);
+  color: var(--ink);
+  margin-top: 6px;
+}
+
+.intro-eg {
+  border-left: 4px solid var(--saffron);
+  background: var(--saffron-bg);
+  border-radius: 0 12px 12px 0;
+  padding: 14px 18px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+}
+
+.intro-eg p {
+  margin: 0;
+}
+
+.intro-eg-label {
+  grid-column: 1;
+  font: 600 14px/1.4 var(--ui);
+  color: var(--ink-2);
+}
+
+.intro-eg-ar {
+  grid-column: 1;
+  font: 32px/1.5 var(--ar);
+  color: var(--ink);
+}
+
+.intro-eg-play {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  align-self: center;
+}
+
+.intro-eg-en {
+  grid-column: 1;
+  font: 16px/1.5 var(--ui);
+  color: var(--ink-2);
+}
+
+/* ---------- New words: choose exercise (design spec MER-02 section 3) ---------- */
+
+.ex-choose .ex-body {
+  max-width: 620px;
+}
+
+.choose-prompt {
+  background: #fff;
+  border: 2px solid var(--tile-edge);
+  border-bottom-width: 4px;
+  border-radius: 16px;
+  padding: 20px 32px;
+  margin: 8px auto 24px;
+  min-width: 260px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.choose-prompt p {
+  margin: 0;
+}
+
+.choose-prompt-ar {
+  font: 700 56px/1.4 var(--ar);
+}
+
+.choose-prompt-en {
+  font: 600 30px/1.3 var(--display);
+  text-align: center;
+}
+
+.icon-btn.speak.is-big {
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+}
+
+.icon-btn.speak.is-big svg {
+  width: 32px;
+  height: 32px;
+}
+
+.choose-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.choose-opt {
+  min-height: 76px;
+  padding: 12px 18px;
+  background: #fff;
+  border: 2px solid var(--tile-edge);
+  box-shadow: 0 4px 0 var(--tile-lip);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font: 18px/1.4 var(--ui);
+  color: var(--ink);
+  cursor: pointer;
+  text-align: center;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    transform 80ms ease-out,
+    box-shadow 80ms ease-out;
+}
+
+.choose-opt.is-ar {
+  font: 32px/1.4 var(--ar);
+}
+
+.choose-opt:hover {
+  background: #f6faf8;
+}
+
+.choose-opt.is-selected {
+  border-color: var(--ink);
+  box-shadow:
+    inset 0 0 0 2px var(--ink),
+    0 4px 0 var(--ink-lip);
+}
+
+.choose-opt.is-correct {
+  background: var(--right-bg);
+  border-color: var(--green);
+  color: var(--right-ink);
+  box-shadow: 0 4px 0 var(--green-lip);
+  animation: pop 260ms ease-out;
+}
+
+.choose-opt.is-wrong {
+  background: var(--wrong-bg);
+  border-color: var(--red);
+  color: var(--wrong-ink);
+  box-shadow: 0 4px 0 var(--red-lip);
+  animation: shake 320ms;
+}
+
+.choose-opt.is-dim {
+  opacity: 0.55;
+}
+
+.choose-opt[aria-disabled='true'] {
+  pointer-events: none;
+}
+
+.choose-opt svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.choose-opt:active {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--tile-lip);
+}
+
+.choose-key {
+  display: none;
+  font: 14px/1 var(--ui);
+  color: var(--ink-2);
+  border: 1px solid var(--tile-edge);
+  border-radius: 6px;
+  padding: 3px 6px;
+}
+
+.runner.has-keys .choose-key {
+  display: inline-block;
+}
+
+.choose-feedback .icon-btn.speak {
+  width: 36px;
+  height: 36px;
+  vertical-align: middle;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .choose-opt:active {
+    transform: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .intro-card {
+    padding: 20px 16px;
+  }
+  .intro-ar {
+    font-size: 64px;
+  }
+  .intro-voc {
+    font-size: 32px;
+  }
+  .intro-card .intro-en {
+    font-size: 24px;
+  }
+  .intro-eg {
+    grid-template-columns: auto 1fr;
+  }
+  .intro-eg-label {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+  }
+  .intro-eg-play {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: start;
+  }
+  .intro-eg-ar,
+  .intro-eg-en {
+    grid-column: 1 / -1;
+  }
+  .choose-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .choose-opt {
+    min-height: 64px;
+  }
+  .choose-prompt-ar {
+    font-size: 44px;
+  }
+  .icon-btn.speak.is-big {
+    width: 64px;
+    height: 64px;
+  }
+  .runner.has-keys .choose-key {
+    display: none;
+  }
+}
+
+/* ---------- Settings: progress backup and version ---------- */
+
+.load-confirm {
+  background: var(--saffron-bg);
+  border: 1px solid #ecd59a;
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+
+.version-line {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+/* ---------- course path: one row per unit, one node per part ---------- */
+
+.path-next-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.path-jump {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 16px 0 4px;
+}
+
+.path-jump .chip {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+.path-chip-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--saffron);
+  border: 1px solid var(--ink);
+}
+
+.path-module {
+  margin-top: 10px;
+}
+
+.path-module + .path-module {
+  margin-top: 0;
+  border-top: 1px solid var(--rule-strong);
+}
+
+.path-module-title {
+  margin: 0;
+  font: 800 22px/1.3 var(--round);
+}
+
+.path-module-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 14px 4px;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.path-chevron {
+  display: inline-grid;
+  flex: none;
+  color: var(--ink-2);
+  transition: transform 0.15s;
+}
+
+.path-chevron svg {
+  width: 20px;
+  height: 20px;
+}
+
+.path-module-toggle[aria-expanded='true'] .path-chevron {
+  transform: rotate(90deg);
+}
+
+.path-module-toggle > svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: var(--green);
+}
+
+.path-module-name {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.path-module-count {
+  flex: none;
+  margin-left: auto;
+  padding-left: 12px;
+  font: 800 14px/1.4 var(--round);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+
+.path-module-count.is-done {
+  color: var(--green);
+  font-weight: 600;
+}
+
+.path-module .module-head {
+  padding: 0 4px;
+}
+
+.path-bar {
+  height: 10px;
+  margin: 8px 0 4px;
+  border-radius: 5px;
+  background: var(--track);
+  overflow: hidden;
+}
+
+.path-bar-fill {
+  position: relative;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--green);
+}
+
+.path-bar-fill::after {
+  top: 2px;
+  height: 3px;
+}
+
+.path-units {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.path-units:not([hidden]) {
+  margin-top: 12px;
+}
+
+.path-unit {
+  border-top: 1px solid var(--rule);
+  padding: 16px 4px;
+}
+
+.path-unit-head {
+  display: grid;
+  grid-template-columns: 1fr 180px;
+  grid-template-areas:
+    'title ar'
+    'meta ar';
+  column-gap: 16px;
+  align-items: center;
+  min-height: 56px;
+}
+
+.path-unit-title {
+  grid-area: title;
+  min-width: 0;
+  margin: 0;
+  font: 800 20px/1.4 var(--round);
+}
+
+.path-unit-title-btn {
+  all: unset;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  cursor: pointer;
+}
+
+.path-unit-title-btn:hover .path-unit-name {
+  text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
+  text-underline-offset: 4px;
+}
+
+/* Ink, not the app's saffron ring: 3:1 or better against the sheet, saffron-bg and white chips (WCAG 1.4.11). */
+.path-unit-title-btn:focus-visible,
+.path-module-toggle:focus-visible,
+.path-jump .chip:focus-visible,
+.path-next .btn:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.path-unit-label {
+  font: 600 14px/1.4 var(--ui);
+  color: var(--ink-2);
+}
+
+.path-unit-ar {
+  grid-area: ar;
+  font: 26px/1.35 var(--ar);
+  text-align: right;
+}
+
+.path-unit-meta {
+  grid-area: meta;
+  margin: 0;
+  font: 14px/1.4 var(--ui);
+  color: var(--ink-2);
+}
+
+.path-unit.is-done .path-unit-meta {
+  color: var(--green);
+  font-weight: 600;
+}
+
+/*
+ * One row per unit, never wrapped (R-39). A slot is a tenth of the track, between 64px and 80px,
+ * so 10 nodes fit the home column from about 930px up and node i sits at the same x in every row.
+ * In a narrower window the row scrolls sideways inside the track, never the page. The padding
+ * keeps the next node's ring and focus outline inside the scroll box.
+ */
+.path-track {
+  display: flex;
+  list-style: none;
+  margin: 0 -8px;
+  padding: 12px 8px 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.path-node-item {
+  flex: none;
+  width: clamp(64px, 10%, 80px);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.path-node-item + .path-node-item::before {
+  content: '';
+  position: absolute;
+  top: 29px;
+  right: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--rule-strong);
+}
+
+.path-node-item.is-done + .path-node-item.is-done::before {
+  background: var(--green);
+}
+
+/* 56px across: the whole circle is the hit area, at least 56 by 56 for the pen (R-39). */
+/* The spec's 52px node is kept at R-39's 56px hit area; the lip and states are the spec's (7.5). */
+.path-node {
+  position: relative;
+  z-index: 1;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--ink-3);
+  background: #fff;
+  color: var(--ink-2);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 5px 0 var(--tile-lip);
+  transition:
+    transform 80ms,
+    box-shadow 80ms;
+}
+
+.path-node svg {
+  width: 24px;
+  height: 24px;
+}
+
+.path-node-item:not(.is-done, .is-next) .path-node:hover {
+  background: #f6faf8;
+}
+
+.path-node:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.path-node:active {
+  transform: translateY(5px);
+  box-shadow: 0 0 0 var(--tile-lip);
+}
+
+.path-node-item.is-done .path-node {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+  box-shadow: 0 5px 0 var(--green-lip);
+}
+
+.path-node-item.is-next .path-node {
+  background: var(--saffron);
+  border-color: var(--ink);
+  color: var(--ink);
+  box-shadow:
+    0 5px 0 var(--ink),
+    0 0 0 3px var(--sheet),
+    0 0 0 5px var(--saffron);
+}
+
+.path-node-item.is-next .path-node:active {
+  box-shadow:
+    0 0 0 var(--ink),
+    0 0 0 3px var(--sheet),
+    0 0 0 5px var(--saffron);
+}
+
+.path-node-item.is-next .path-node:focus-visible {
+  outline-offset: 8px;
+}
+
+.path-node-label {
+  margin-top: 14px;
+  padding: 0 4px;
+  min-height: calc(2 * 1.3em);
+  font: 14px/1.3 var(--ui);
+  color: var(--ink-2);
+  text-align: center;
+}
+
+.path-node-item.is-done .path-node-label {
+  color: var(--green);
+  font-weight: 600;
+}
+
+.path-node-item.is-next .path-node-label {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.path-next-tag {
+  position: relative;
+  margin-top: 10px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #fff;
+  font: 800 13px/1.3 var(--round);
+  white-space: nowrap;
+}
+
+.path-next-tag::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  margin-left: -8px;
+  border: 8px solid transparent;
+  border-top: 0;
+  border-bottom-color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .path-node:active,
+  .choose-opt:active {
+    transform: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .path-next {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .path-next-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .path-jump {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 12px -4px 0;
+    padding: 4px;
+  }
+  .path-module-toggle {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .path-module-count {
+    flex-basis: 100%;
+    margin-left: 30px;
+    padding-left: 0;
+  }
+  .path-unit-head {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'title ar'
+      'meta meta';
+  }
+  .path-unit-ar {
+    font-size: 22px;
+  }
+}
+
+/* ---------- Home on a phone: the header wraps instead of scrolling sideways ---------- */
+
+@media (max-width: 760px) {
+  .home-head {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .brand-ar {
+    font-size: 48px;
+  }
+  .home-nav {
+    flex-wrap: wrap;
+  }
+}
+
+/* ---------- Today: the daily session, on top of both home tabs ---------- */
+
+.today-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding: 14px 20px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid var(--rule);
+  border-inline-start: 4px solid var(--ink);
+}
+
+.today-glyph {
+  font-family: var(--ar);
+  font-size: 26px;
+  line-height: 1.2;
+  color: var(--ink-2);
+}
+
+.today-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.today-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.today-what {
+  color: var(--ink);
+}
+
+.today-card .btn {
+  flex: none;
+}
+
+@media (max-width: 640px) {
+  .today-card {
+    flex-wrap: wrap;
+  }
+  .today-card .btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* ---------- Practice: the lesson picker under the scope chips ---------- */
+
+.scope-lesson {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.scope-lesson select {
+  min-height: 44px;
+  max-width: 100%;
+  min-width: 0;
+  flex: 0 1 420px;
+  border-radius: 12px;
+  border: 1px solid var(--tile-edge);
+  padding: 0 12px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  background: #fff;
+}
+
+/* ---------- Write about it: the task over the page, and the lesson's sentences to compare ---------- */
+
+.compose-task {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.compose-prompt {
+  margin: 0;
+  font-weight: 600;
+}
+
+.compose-cues {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 28px;
+  color: var(--ink-2);
+}
+
+.compose-models {
+  list-style: none;
+  margin: 8px 0 14px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.compose-model {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.compose-model-cue {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.compose-model-ar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.compose-model-ar .fw-ar {
+  flex: 1;
+  font-size: 26px;
+  margin: 0;
+}
+
+.compose-model-en {
+  margin: 0 0 6px !important;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.compose-model .seg {
+  align-self: flex-start;
+}
+
+/* Narrow or portrait: the task, the page, and the panel stack, and the page keeps a writing height. */
+@media (max-width: 1000px), (orientation: portrait) {
+  .compose {
+    height: auto;
+    min-height: 100%;
+  }
+  .compose .free-body {
+    grid-template-rows: auto auto;
+  }
+  .compose .free-main {
+    grid-template-rows: auto minmax(320px, 60vh) auto;
+  }
+  .compose .free-side {
+    max-height: none;
+  }
+}
+
+/* ---------- Something went wrong: the top-level error boundary (R-40) ---------- */
+
+.crash {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 96px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.crash-text {
+  font: 600 24px/1.4 var(--display);
+  color: var(--ink);
+}
+
+/* ---------- the notebook page: where celebrations happen (MER-02-gamify 5.1, TO-20 F2) ---------- */
+
+/*
+ * Ruled lines every 40px and a red-pen margin on the right, as in an Arabic exercise book. The page
+ * is the main area only, never the top bar or the footer, and the margin line sits under the
+ * content and never takes a tap.
+ */
+.page {
+  position: relative;
+  isolation: isolate;
+  background: repeating-linear-gradient(to bottom, transparent 0 39px, rgba(143, 185, 170, 0.32) 39px 40px), var(--sheet);
+}
+
+.page::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 72px;
+  width: 2px;
+  background: rgba(192, 57, 43, 0.32);
+  pointer-events: none;
+  z-index: -1;
+}
+
+@media (max-width: 760px) {
+  .page {
+    padding-right: 28px;
+  }
+  .page::after {
+    right: 20px;
+  }
+}
+
+/* ---------- stats bar: streak, daily goal, level, badges on every screen (MER-02-gamify 3.7) ---------- */
+
+.stats-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.stat-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 12px 0 8px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid var(--tile-edge);
+  box-shadow: 0 3px 0 var(--tile-lip);
+  font: 800 16px/1 var(--round);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform 80ms,
+    box-shadow 80ms;
+}
+
+.stat-pill:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--tile-lip);
+}
+
+.stat-pill svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+
+.stat-pill .seal {
+  height: auto;
+}
+
+.stat-pill .new-dot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--saffron);
+  border: 2px solid var(--ink);
+}
+
+.stats-bar.is-compact .stat-pill {
+  height: 36px;
+  font-size: 15px;
+}
+
+.pill-narrow {
+  display: none;
+}
+
+/* Home: in the tab row on wide screens, its own row above the tabs on narrow ones. */
+.tabs-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.tabs-row .tabs {
+  margin-top: 0;
+}
+
+.tabs-row .stats-bar {
+  margin-left: auto;
+  align-self: center;
+  padding-bottom: 6px;
+}
+
+.home-stats-narrow {
+  display: none;
+}
+
+.runner-top .stats-bar,
+.lesson-top .stats-bar {
+  margin-left: auto;
+}
+
+@media (max-width: 760px) {
+  /* TO-20 F1: the goal pill is the ring alone, the level pill is short; names keep the numbers. */
+  .pill-goal .pill-text {
+    display: none;
+  }
+  .pill-goal {
+    padding: 0 7px;
+  }
+  .pill-wide {
+    display: none;
+  }
+  .pill-narrow {
+    display: inline;
+  }
+  .stats-bar.is-auto .pill-level,
+  .stats-bar.is-auto .pill-badges {
+    display: none;
+  }
+  .stats-bar.is-auto .stat-pill {
+    height: 36px;
+    font-size: 15px;
+  }
+  .home-stats-wide {
+    display: none;
+  }
+  .home-stats-narrow {
+    display: flex;
+    justify-content: space-between;
+    margin: 14px 0 0;
+  }
+  .runner-top {
+    gap: 10px;
+    padding: 12px 16px;
+  }
+}
+
+/* ---------- lesson complete (MER-02-gamify 5.1) ---------- */
+
+@keyframes fade-up {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.done {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.done-main {
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+}
+
+.done-inner {
+  margin: auto;
+  width: 100%;
+  max-width: 780px;
+  padding: 24px 24px 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.done-word-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+/* The praise word writes itself in, right to left, as a pen would. Green on sheet is 4.90:1. */
+.done-word {
+  margin: 0;
+  padding: 0 0.1em;
+  font: 700 104px/1.35 var(--ar);
+  color: var(--green);
+  animation: write-in 900ms cubic-bezier(0.45, 0.05, 0.35, 1) 100ms both;
+}
+
+@keyframes write-in {
+  from {
+    clip-path: inset(-20% -2% -20% 100%);
+  }
+  to {
+    clip-path: inset(-20% -2% -20% -2%);
+  }
+}
+
+.done-underline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6px;
+  width: 100%;
+  height: 22px;
+  overflow: visible;
+}
+
+.done-underline path {
+  fill: none;
+  stroke: var(--saffron);
+  stroke-width: 10;
+  stroke-linecap: round;
+  opacity: 0.85;
+  stroke-dasharray: 340;
+  stroke-dashoffset: 0;
+  animation: underline 480ms cubic-bezier(0.3, 0.7, 0.3, 1) 860ms both;
+}
+
+@keyframes underline {
+  from {
+    stroke-dashoffset: 340;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.done-title {
+  margin: 6px 0 0;
+  max-width: 40ch;
+  font: 800 28px/1.25 var(--round);
+  animation: fade-up 260ms ease-out 900ms both;
+}
+
+.done-note {
+  margin: 6px 0 0;
+  color: var(--ink-2);
+  animation: fade-up 260ms ease-out 940ms both;
+}
+
+.done-tiles {
+  --tile-w: 168px;
+  display: grid;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  margin-top: 28px;
+}
+
+.tile-stat {
+  --c: var(--green);
+  --l: var(--green-lip);
+  display: flex;
+  flex-direction: column;
+  border: 2px solid var(--c);
+  background: var(--c);
+  border-radius: 16px;
+  box-shadow: 0 4px 0 var(--l);
+  overflow: hidden;
+  color: #fff;
+  animation: tile-in 340ms cubic-bezier(0.2, 0.9, 0.25, 1.25) both;
+}
+
+.tile-stat.is-xp {
+  --c: var(--saffron);
+  --l: var(--saffron-lip);
+  color: var(--ink);
+}
+
+.tile-stat.is-time,
+.tile-stat.is-run {
+  --c: var(--ink);
+  --l: var(--ink-lip);
+}
+
+@keyframes tile-in {
+  from {
+    transform: translateY(18px) scale(0.94);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.tile-stat-label {
+  padding: 5px 10px 4px;
+  font: 800 14px/1.3 var(--round);
+}
+
+.tile-stat-value {
+  margin: 0 2px 2px;
+  padding: 10px 8px 12px;
+  border-radius: 12px;
+  background: #fff;
+  font: 900 34px/1 var(--round);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.done-goal {
+  width: min(520px, 100%);
+  margin-top: 28px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  animation: fade-up 260ms ease-out 1350ms both;
+}
+
+.done-goal-label {
+  font: 800 16px/1.2 var(--round);
+}
+
+.goal-bar {
+  height: 16px;
+  border-radius: 999px;
+  background: var(--track);
+  overflow: hidden;
+}
+
+.goal-fill {
+  position: relative;
+  height: 100%;
+  width: var(--to);
+  border-radius: 999px;
+  background: var(--green);
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.12);
+  animation: goal-fill 600ms cubic-bezier(0.2, 0.9, 0.25, 1) 1500ms both;
+}
+
+@keyframes goal-fill {
+  from {
+    width: var(--from);
+  }
+  to {
+    width: var(--to);
+  }
+}
+
+.done-goal-num {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 800 16px/1.2 var(--round);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.goal-check {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--saffron);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  animation: pop-in 320ms cubic-bezier(0.2, 0.9, 0.25, 1.4) 2100ms both;
+}
+
+.done-foot {
+  background: var(--paper);
+  border-top: 2px solid #dbe5e0;
+  padding: 14px 24px 18px;
+}
+
+.done-foot-inner {
+  max-width: 980px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.done-quiet {
+  display: flex;
+  gap: 4px;
+  margin-right: auto;
+}
+
+@media (max-width: 760px) {
+  .done-inner {
+    padding: 16px 0 28px 16px;
+  }
+  .done-word {
+    font-size: 80px;
+  }
+  .done-title {
+    font-size: 22px;
+  }
+  .done-tiles {
+    --tile-w: 1fr;
+    gap: 10px;
+  }
+  .tile-stat-label {
+    font-size: 13px;
+  }
+  .tile-stat-value {
+    font-size: 26px;
+  }
+  .done-goal {
+    grid-template-columns: auto 1fr;
+    row-gap: 8px;
+  }
+  .done-goal-num {
+    justify-self: end;
+  }
+  .goal-bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .done-foot {
+    padding: 12px 16px 16px;
+  }
+  .done-foot-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .done-primary {
+    order: -2;
+  }
+  .done-keep {
+    order: -1;
+  }
+  .done-quiet {
+    margin: 0;
+    justify-content: center;
+  }
+}
+
+/* ---------- celebrations: badge, level, streak (MER-02-gamify 5.2 to 5.4) ---------- */
+
+.celebrate {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: flex;
+  animation: cel-page 200ms ease-out both;
+}
+
+@keyframes cel-page {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.cel-body {
+  margin: auto;
+  width: 100%;
+  max-width: 640px;
+  padding: 28px 24px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.cel-stage {
+  position: relative;
+  width: 300px;
+  height: 300px;
+  display: grid;
+  place-items: center;
+}
+
+.cel-seal {
+  position: relative;
+  display: block;
+  width: 200px;
+  transform-origin: 50% 47%;
+  animation: seal-stamp 620ms cubic-bezier(0.3, 0.7, 0.4, 1) 120ms both;
+}
+
+.cel-seal .seal {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@keyframes seal-stamp {
+  0% {
+    transform: translateY(-48px) scale(1.7) rotate(-16deg);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  58% {
+    transform: translateY(0) scale(0.9) rotate(3deg);
+  }
+  74% {
+    transform: scale(1.05) rotate(-1.5deg);
+  }
+  88% {
+    transform: scale(0.99) rotate(0.5deg);
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* A bright band across the seal once it lands, clipped to the face. */
+.cel-shine {
+  position: absolute;
+  left: 0;
+  top: -3px;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cel-shine::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 130%;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: skewX(-12deg);
+  animation: shine 700ms ease-in-out 900ms both;
+}
+
+@keyframes shine {
+  from {
+    left: -60%;
+  }
+  to {
+    left: 130%;
+  }
+}
+
+.cel-splat {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  width: 216px;
+  height: 216px;
+  margin: -108px 0 0 -108px;
+  border-radius: 50%;
+  border: 6px solid;
+  opacity: 0;
+  animation: splat 480ms cubic-bezier(0.1, 0.7, 0.3, 1) 480ms forwards;
+}
+
+@keyframes splat {
+  from {
+    transform: scale(0.6);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+.cel-dots {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+}
+
+.cel-dots i {
+  position: absolute;
+  left: -5px;
+  top: -5px;
+  width: 10px;
+  height: 10px;
+  opacity: 0;
+  transform: rotate(var(--a)) translateY(-142px) rotate(45deg) scale(0.6);
+  animation: ink-dots 520ms cubic-bezier(0.15, 0.8, 0.3, 1) 480ms forwards;
+}
+
+@keyframes ink-dots {
+  0% {
+    transform: rotate(var(--a)) translateY(-70px) rotate(45deg);
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--a)) translateY(-142px) rotate(45deg) scale(0.6);
+    opacity: 0;
+  }
+}
+
+/* Illuminated badges only: still saffron rays, one finite quarter turn (TO-20 F9). */
+.cel-rays {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  width: 420px;
+  height: 420px;
+  margin: -210px 0 0 -210px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(rgba(224, 165, 38, 0.3) 0 7.5deg, transparent 7.5deg 15deg);
+  -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%);
+  mask: radial-gradient(circle, #000 30%, transparent 70%);
+  opacity: 1;
+  transform: rotate(90deg);
+  animation:
+    rays-in 400ms ease-out 400ms both,
+    rays-turn 6s ease-out 400ms both;
+}
+
+@keyframes rays-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rays-turn {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(90deg);
+  }
+}
+
+.cel-h {
+  margin-top: 8px;
+  font: 800 34px/1.2 var(--round);
+  animation: fade-up 280ms ease-out 620ms both;
+}
+
+.cel-h .ar-inline {
+  font-size: 1.15em;
+}
+
+.cel-p {
+  margin: 8px 0 0;
+  max-width: 40ch;
+  font-size: 18px;
+  color: var(--ink-2);
+  animation: fade-up 280ms ease-out 700ms both;
+}
+
+.cel-tier {
+  display: flex;
+  gap: 6px;
+  margin-top: 16px;
+  animation: fade-up 280ms ease-out 740ms both;
+}
+
+.cel-tier i {
+  width: 14px;
+  height: 14px;
+  transform: rotate(45deg);
+  background: var(--track);
+  box-shadow: inset 0 0 0 2px var(--tile-lip);
+}
+
+.cel-tier i.is-on {
+  background: var(--saffron);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.cel-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 26px;
+  animation: fade-up 280ms ease-out 780ms both;
+}
+
+/* Level up: a saffron plate stamped down, the number rolling over. */
+.level-plate {
+  display: grid;
+  place-items: center;
+  width: 160px;
+  height: 160px;
+  border-radius: 36px;
+  background: var(--saffron);
+  box-shadow: 0 8px 0 var(--saffron-lip);
+  overflow: hidden;
+  font: 900 88px/1 var(--round);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  animation: seal-stamp 620ms cubic-bezier(0.3, 0.7, 0.4, 1) 120ms both;
+}
+
+.odo {
+  position: relative;
+  display: inline-block;
+  height: 1.1em;
+  line-height: 1.1;
+  overflow: hidden;
+}
+
+.odo-old,
+.odo-new {
+  display: block;
+}
+
+.odo-old {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  transform: translateY(-110%);
+  animation: odo-out 300ms cubic-bezier(0.2, 0.9, 0.25, 1.3) 560ms both;
+}
+
+.odo-new {
+  animation: odo-in 300ms cubic-bezier(0.2, 0.9, 0.25, 1.3) 560ms both;
+}
+
+@keyframes odo-out {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-110%);
+  }
+}
+
+@keyframes odo-in {
+  from {
+    transform: translateY(110%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* Streak: the drop fills with saffron from the bottom, the count rolls on, today pops in the week. */
+.cel-streak .cel-stage {
+  height: auto;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.cel-drop {
+  width: 120px;
+  height: 120px;
+}
+
+.drop-fill-rect {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: drop-fill 700ms ease-out 150ms both;
+}
+
+@keyframes drop-fill {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.cel-streak-n {
+  margin-top: 4px;
+  font: 900 64px/1 var(--round);
+  font-variant-numeric: tabular-nums;
+}
+
+.cel-streak .odo-old,
+.cel-streak .odo-new {
+  animation-delay: 850ms;
+}
+
+.week-strip {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 18px;
+  animation: fade-up 280ms ease-out 740ms both;
+}
+
+.week-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.week-letter {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.week-dot {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.week-day.is-counted .week-dot {
+  background: var(--green);
+}
+
+.week-day.is-rest .week-dot {
+  background: var(--saffron-bg);
+  border: 2px solid var(--saffron-lip);
+}
+
+.week-day.is-missed .week-dot {
+  background: var(--slot);
+  border: 2px solid var(--tile-lip);
+}
+
+.week-day.is-today.is-counted .week-dot {
+  animation: pop-in 320ms cubic-bezier(0.2, 0.9, 0.25, 1.4) 900ms both;
+}
+
+.rest-bars {
+  width: 9px;
+  height: 12px;
+  border-left: 3px solid var(--ink);
+  border-right: 3px solid var(--ink);
+}
+
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+}
+
+@media (max-width: 760px) {
+  .cel-stage {
+    width: 260px;
+    height: 250px;
+  }
+  .cel-seal {
+    width: 168px;
+  }
+  .cel-h {
+    font-size: 28px;
+  }
+  .cel-actions {
+    flex-direction: column-reverse;
+    width: 100%;
+    max-width: 360px;
+  }
+  .level-plate {
+    width: 132px;
+    height: 132px;
+    border-radius: 30px;
+    font-size: 72px;
+  }
+  .cel-drop {
+    width: 96px;
+    height: 96px;
+  }
+  .cel-streak-n {
+    font-size: 52px;
+  }
+  .week-strip {
+    gap: 6px;
+  }
+  .week-dot {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+/* ---------- path node done: the part just finished, once (MER-02-gamify 5.5) ---------- */
+
+.path-node-item.is-just-done .path-node {
+  animation: node-done 420ms cubic-bezier(0.2, 0.9, 0.25, 1.3) 150ms both;
+}
+
+@keyframes node-done {
+  0% {
+    transform: scale(1);
+    background: #fff;
+    border-color: var(--ink-3);
+  }
+  40% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+    background: var(--green);
+    border-color: var(--green);
+  }
+}
+
+.path-node-item.is-just-done .path-node svg path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+  animation: check-draw 300ms ease-out 400ms both;
+}
+
+@keyframes check-draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.node-dots {
+  position: absolute;
+  left: 50%;
+  top: 28px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.node-dots i {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  background: var(--green);
+  opacity: 0;
+  transform: rotate(var(--a)) translateY(-40px) rotate(45deg) scale(0.6);
+  animation: node-dots 420ms cubic-bezier(0.15, 0.8, 0.3, 1) 300ms forwards;
+}
+
+@keyframes node-dots {
+  0% {
+    transform: rotate(var(--a)) translateY(-26px) rotate(45deg);
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--a)) translateY(-40px) rotate(45deg) scale(0.6);
+    opacity: 0;
+  }
+}
+
+.path-node-item.is-just-done + .path-node-item.is-done::before {
+  transform-origin: left;
+  animation: connector 360ms ease-out 500ms both;
+}
+
+@keyframes connector {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.path-node-item.is-just-next .path-next-tag {
+  animation: tag-in 240ms ease-out 700ms both;
+}
+
+@keyframes tag-in {
+  from {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* ---------- Keep writing (MER-02-gamify 6) ---------- */
+
+.keep-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding: 16px 20px;
+  border-radius: 18px;
+  background: #fff;
+  border: 2px solid var(--tile-edge);
+}
+
+.keep-glyph {
+  font: 700 40px/1.2 var(--ar);
+  color: var(--ink);
+}
+
+.keep-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.keep-label {
+  font: 800 20px/1.3 var(--round);
+}
+
+.keep-what {
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.keep-card .btn {
+  flex: none;
+}
+
+.keep-top {
+  position: relative;
+}
+
+.keep-finish {
+  flex: none;
+}
+
+.keep-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+.keep-meter-marks {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.keep-meter-marks i {
+  width: 12px;
+  height: 12px;
+  transform: rotate(45deg);
+  background: var(--track);
+  box-shadow: inset 0 0 0 2px var(--tile-lip);
+}
+
+.keep-meter-marks i.is-on {
+  background: var(--saffron);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.keep-meter-text {
+  font: 700 14px/1.2 var(--ui);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.combo {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid var(--tile-edge);
+  color: var(--ink);
+  font: 800 15px/1 var(--round);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  animation: bump 220ms ease-out;
+}
+
+.combo.is-hot {
+  background: var(--saffron);
+  border-color: var(--saffron);
+  box-shadow: 0 3px 0 var(--saffron-lip);
+}
+
+.combo.is-out {
+  opacity: 0;
+  animation: combo-out 200ms ease-out;
+}
+
+@keyframes bump {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes combo-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.keep-xp {
+  position: relative;
+  flex: none;
+  font: 900 20px/1 var(--round);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The XP float: right-ink on right-bg, 6.81:1. */
+/* It starts just under the counter and rises to its line, so it stays in the window (IV&V UI F-4). */
+.xp-float {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--right-bg);
+  color: var(--right-ink);
+  font: 800 14px/1.3 var(--round);
+  opacity: 0;
+  pointer-events: none;
+  animation: xp-float 700ms ease-out both;
+}
+
+@keyframes xp-float {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-18px);
+    opacity: 0;
+  }
+}
+
+.toast {
+  position: absolute;
+  top: 72px;
+  left: 50%;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid var(--tile-edge);
+  box-shadow: 0 3px 0 var(--tile-lip);
+  font: 800 15px/1.2 var(--round);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  animation:
+    toast-in 200ms ease-out both,
+    toast-out 200ms ease-in 2800ms both;
+}
+
+.toast svg {
+  width: 20px;
+  height: 20px;
+}
+
+@keyframes toast-in {
+  from {
+    transform: translate(-50%, -8px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(-50%);
+    opacity: 1;
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+  }
+}
+
+.runner.keep {
+  position: relative;
+}
+
+.keep-missed {
+  width: min(560px, 100%);
+  margin-top: 28px;
+  text-align: left;
+}
+
+.keep-missed h3 {
+  margin: 0 0 8px;
+  font: 800 18px/1.3 var(--round);
+}
+
+.keep-missed ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.keep-missed li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.keep-missed-ar {
+  font: 28px/1.4 var(--ar);
+}
+
+.keep-missed-en {
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+/* The path's closing row: the path ends, writing goes on. */
+.path-keep {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 8px;
+  padding: 18px 4px 4px;
+  border-top: 1px solid var(--rule-strong);
+}
+
+.path-keep-node {
+  flex: none;
+  background: var(--saffron);
+  border-color: var(--ink);
+  color: var(--ink);
+  box-shadow: 0 5px 0 var(--ink);
+}
+
+.path-keep-node:active {
+  box-shadow: 0 0 0 var(--ink);
+}
+
+.path-keep-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.path-keep-label {
+  font: 800 18px/1.3 var(--round);
+}
+
+.path-keep-note {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+@media (max-width: 760px) {
+  .keep-card {
+    flex-wrap: wrap;
+  }
+  .keep-card .btn {
+    flex: 1 1 100%;
+  }
+  .keep-top {
+    gap: 10px;
+  }
+  .keep-meter-marks {
+    gap: 4px;
+  }
+  .keep-meter-marks i {
+    width: 10px;
+    height: 10px;
+  }
+  .keep-meter-text,
+  .keep-xp-unit {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .keep-stats {
+    display: none;
+  }
+}
+
+/* ---------- Achievements (MER-02-gamify 8) ---------- */
+
+.ach-screen {
+  min-height: 100%;
+}
+
+.ach-top {
+  max-width: 940px;
+}
+
+.ach-title {
+  font: 800 26px/1.2 var(--round);
+  white-space: nowrap;
+}
+
+.ach {
+  max-width: 940px;
+  margin: 0 auto;
+  padding: 8px 32px 64px;
+}
+
+.ach h2 {
+  font: 800 22px/1.3 var(--round);
+}
+
+.ach-sum {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ach-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: #fff;
+  border: 2px solid var(--tile-edge);
+}
+
+.ach-card > svg {
+  flex: none;
+}
+
+.ach-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.ach-card h3 {
+  margin: 0;
+  font: 800 20px/1.25 var(--round);
+}
+
+.ach-note {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.level-plate.is-small {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  box-shadow: 0 4px 0 var(--saffron-lip);
+  font-size: 32px;
+  animation: none;
+}
+
+.ach-bar {
+  display: block;
+  height: 10px;
+  margin: 6px 0 2px;
+  border-radius: 5px;
+  background: var(--track);
+  overflow: hidden;
+}
+
+.ach-bar-fill {
+  position: relative;
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--green);
+}
+
+.ach-bar-fill::after {
+  top: 2px;
+  height: 3px;
+  left: 4px;
+  right: 4px;
+}
+
+.ach-rest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 10px;
+  margin-top: 4px;
+}
+
+.rest-marks {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.rest-marks i {
+  width: 12px;
+  height: 12px;
+  transform: rotate(45deg);
+  background: var(--track);
+  box-shadow: inset 0 0 0 2px var(--tile-lip);
+}
+
+.rest-marks i.is-on {
+  background: var(--saffron);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.ach-goal {
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ach-goal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.goal-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* The last 7 days: bars 18px wide, 12px apart, up to twice the goal at 64px; green met the day's goal. */
+.week-chart {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  padding-right: 30px;
+  height: 104px;
+}
+
+.week-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  width: 18px;
+  height: 100%;
+}
+
+.week-bar-xp {
+  position: relative;
+  z-index: 1;
+  padding: 0 2px;
+  background: #fff; /* the goal line runs behind the numbers (IV&V UI F-8) */
+  font: 12px/1.2 var(--ui);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.week-bar-fill {
+  width: 18px;
+  min-height: 2px;
+  margin-top: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--ink-3);
+}
+
+.week-bar.is-met .week-bar-fill {
+  background: var(--green);
+}
+
+.week-bar-day {
+  height: 22px;
+  padding-top: 4px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.week-bar.is-today .week-bar-day {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.week-goal-line {
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed var(--ink-3);
+}
+
+.ach-goal-head .nowrap {
+  white-space: nowrap;
+}
+
+.week-goal-line span {
+  position: absolute;
+  right: 0;
+  top: -9px;
+  font-size: 12px;
+  color: var(--ink-2);
+  background: #fff;
+  padding-left: 4px;
+}
+
+.ach-sec {
+  margin-top: 30px;
+}
+
+.ach-sec-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.ach-count {
+  font-size: 14px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.letters-row {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(9, 80px);
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.letters-row li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.seal-btn {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.seal-btn .seal {
+  display: block;
+}
+
+.letters-ar {
+  font: 700 18px/1.3 var(--ar);
+  white-space: nowrap;
+}
+
+.letters-all {
+  font-size: 13px;
+  color: var(--ink-2);
+  text-align: center;
+}
+
+.badge-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.badge-card {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 16px;
+  background: #fff;
+  border: 2px solid var(--tile-edge);
+  border-radius: 18px;
+  box-shadow: 0 4px 0 var(--tile-lip);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 80ms ease-out,
+    box-shadow 80ms ease-out;
+}
+
+.badge-card:hover {
+  background: #f6faf8;
+}
+
+.badge-card:active {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--tile-lip);
+}
+
+.badge-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.badge-name {
+  font: 800 18px/1.25 var(--round);
+}
+
+.badge-state,
+.badge-progress,
+.badge-rule {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.records {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+}
+
+.record {
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: #fff;
+  border: 2px solid var(--tile-edge);
+}
+
+.record dt {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.record dd {
+  margin: 2px 0 0;
+  font: 900 26px/1.2 var(--round);
+  font-variant-numeric: tabular-nums;
+}
+
+.badge-dialog-back {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(28, 37, 65, 0.35);
+  overflow: auto;
+}
+
+.badge-dialog {
+  width: min(420px, 100%);
+  padding: 24px 24px 20px;
+  border-radius: 20px;
+  background: var(--sheet);
+  border: 2px solid var(--tile-edge);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.badge-dialog h2 {
+  font: 800 24px/1.25 var(--round);
+}
+
+.badge-dialog-rule {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.badge-tiers {
+  list-style: none;
+  width: 100%;
+  margin: 6px 0 10px;
+  padding: 0;
+  text-align: left;
+}
+
+.badge-tiers li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 14px;
+}
+
+.badge-tier-state {
+  flex: none;
+  color: var(--ink-2);
+}
+
+.badge-tiers li.is-on .badge-tier-state {
+  color: var(--green);
+  font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  /* TO-20 F1: the title shrinks so the back button, title and compact pills fit 390px. */
+  .ach-title {
+    font-size: 22px;
+  }
+  .ach {
+    padding: 8px 16px 48px;
+  }
+  .ach-sum {
+    grid-template-columns: 1fr;
+  }
+  .letters-row {
+    grid-template-columns: repeat(3, 88px);
+    justify-content: space-around;
+    row-gap: 16px;
+  }
+  .letters-row .seal {
+    width: 88px;
+    height: auto;
+  }
+  .badge-grid {
+    grid-template-columns: 1fr;
+  }
+  .records {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ---------- Settings: goals and motion (MER-02-gamify 9) ---------- */
+
+.goal-seg {
+  align-self: stretch;
+}
+
+.goal-seg button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 10px;
+}
+
+.goal-seg .seg-label {
+  font: 800 15px/1.2 var(--round);
+}
+
+.goal-seg small {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.goal-seg button.is-on small {
+  color: #fff;
+}
+
+@media (max-width: 760px) {
+  .goal-seg {
+    flex-wrap: wrap;
+  }
+  .goal-seg button {
+    flex: 1 1 45%;
+  }
+  .goal-seg button + button {
+    border-left: 0;
+  }
+}
+
+/* ---------- wrong answer: the correction slip, retry and Show answer (MER-02 gamify addendum 3.9) ---------- */
+
+.ex-body {
+  position: relative;
+}
+
+.retry-now {
+  align-self: center;
+}
+
+.retry-now:focus {
+  outline: none;
+}
+
+/* On a pen item the banner sits above the title, inside the head (the body is a grid). */
+.write-head .retry-now {
+  display: table;
+  margin: 0 0 6px;
+}
+
+.checkbar.is-explain .checkbar-inner {
+  align-items: flex-end;
+}
+
+.checkbar.is-explain .checkbar-result {
+  align-items: flex-start;
+  flex: 1;
+}
+
+.checkbar-text {
+  min-width: 0;
+  flex: 1;
+}
+
+/* A corner of the exercise book, with its red margin on the right (as .page::after). */
+.slip {
+  position: relative;
+  margin-top: 10px;
+  background: #fff;
+  border: 2px solid var(--wrong-edge);
+  border-radius: 14px;
+  padding: 10px 40px 10px 14px;
+  display: grid;
+  grid-template-columns: 10px 86px minmax(0, 1fr);
+  column-gap: 10px;
+  row-gap: 6px;
+  align-items: baseline;
+}
+
+.slip::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 18px;
+  width: 2px;
+  background: rgba(192, 57, 43, 0.32);
+  pointer-events: none;
+}
+
+.slip-row {
+  display: contents;
+}
+
+.slip-mark {
+  width: 10px;
+  height: 10px;
+  transform: translateY(-2px) rotate(45deg);
+  background: var(--green);
+  /* Beside the row's first line (the addendum centres it; a three-line Why row left it adrift). */
+  align-self: baseline;
+}
+
+.slip-row.is-yours .slip-mark {
+  background: var(--red);
+}
+
+.slip-row.is-why .slip-mark {
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--ink-2);
+}
+
+.slip-label {
+  font: 800 14px/1.3 var(--round);
+  color: var(--ink-2);
+}
+
+.slip-body {
+  font: 15px/1.55 var(--ui);
+  color: var(--ink);
+  animation: fade-up 240ms ease-out both;
+}
+
+.slip-row:nth-child(2) .slip-body {
+  animation-delay: 60ms;
+}
+
+.slip-row:nth-child(3) .slip-body {
+  animation-delay: 120ms;
+}
+
+.slip-body bdi[lang='ar'] {
+  font: 700 24px/1.2 var(--ar);
+}
+
+.slip-row.is-answer .slip-body bdi[lang='ar'] {
+  font-size: 28px;
+}
+
+/* The answer is written in, right to left (MER-02 5.1 write-in). */
+.slip-row.is-answer .slip-body bdi[lang='ar']:first-of-type {
+  display: inline-block;
+  animation: write-in 520ms cubic-bezier(0.45, 0.05, 0.35, 1) 120ms both;
+}
+
+.slip-body .dot-map bdi[lang='ar'] {
+  font-size: 22px;
+}
+
+.slip .tr {
+  font-style: italic;
+  color: var(--ink-2);
+}
+
+.slip .icon-btn.speak {
+  width: 36px;
+  height: 36px;
+  vertical-align: middle;
+  margin: 0 4px;
+}
+
+.slip .slip-slow {
+  min-height: 36px;
+  padding: 4px 10px;
+  vertical-align: middle;
+}
+
+.slip-slow svg {
+  width: 18px;
+  height: 18px;
+}
+
+.slip-note {
+  grid-column: 2 / -1;
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+/* The W1 note sits on the actions row at 760 px and under (R-58 N-2); the slip carries it above that. */
+.actions-note {
+  display: none;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+
+/* Show answer: the answer put in place, dashed. */
+.choose-opt.is-shown,
+.tile.is-shown,
+.match-card.is-shown {
+  background: var(--right-bg);
+  border: 2px dashed var(--green);
+  color: var(--right-ink);
+  box-shadow: 0 4px 0 var(--green-lip);
+}
+
+/* Match: the note on a mistake and Show answer sit in the bar's left area. */
+.checkbar-text.has-aside {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.match-note {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.match-note::before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 8px;
+  background: var(--red);
+  transform: rotate(45deg);
+}
+
+.match-note bdi[lang='ar'] {
+  font: 700 22px/1.2 var(--ar);
+}
+
+/* ---------- XP pop at the right answer, and the combo chip's burst (addendum 4.2, 4.3) ---------- */
+
+.xp-pop {
+  position: absolute;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  white-space: nowrap;
+  animation: xp-pop 1300ms cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+
+@keyframes xp-pop {
+  0% {
+    transform: translateY(6px) scale(0.6);
+    opacity: 0;
+  }
+  14% {
+    transform: translateY(0) scale(1.08);
+    opacity: 1;
+  }
+  22% {
+    transform: none;
+    opacity: 1;
+  }
+  70% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-18px);
+    opacity: 0;
+  }
+}
+
+/* The Keep writing float (MER-02 6.3) at 16 px, standing still inside the pop. */
+.xp-pop .xp-float {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 12px;
+  border: 2px solid var(--right-edge);
+  font: 800 16px/1 var(--round);
+  font-variant-numeric: tabular-nums;
+  opacity: 1;
+  animation: none;
+}
+
+.xp-pop .combo {
+  height: 30px;
+  animation: none;
+}
+
+.combo {
+  position: relative;
+}
+
+.combo-burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.chip-ring {
+  position: absolute;
+  inset: -2px;
+  border-radius: 999px;
+  border: 2px solid var(--saffron-lip);
+  opacity: 0;
+  animation: chip-ring 420ms cubic-bezier(0.1, 0.7, 0.3, 1) 120ms forwards;
+}
+
+.chip-ring.is-second {
+  animation-delay: 260ms;
+}
+
+/* The ring widens only: grown upward and downward it reached into the pad under the pop (IV&V UI F-3). */
+@keyframes chip-ring {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.25, 1);
+    opacity: 0;
+  }
+}
+
+.chip-dot {
+  position: absolute;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  background: var(--ink);
+  opacity: 0;
+  animation: chip-dot 420ms cubic-bezier(0.15, 0.8, 0.3, 1) 120ms forwards;
+}
+
+.chip-dot.l {
+  left: -3.5px;
+}
+
+.chip-dot.r {
+  right: -3.5px;
+}
+
+@keyframes chip-dot {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--a)) translateX(6px) rotate(calc(45deg - var(--a)));
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateX(26px) rotate(calc(45deg - var(--a))) scale(0.6);
+  }
+}
+
+/* ---------- goal drawer: the goal pill grows, fills, and tucks back (addendum 4.4) ---------- */
+
+/* A backstop: nothing in the top bar can widen the page; vertical overflow stays visible. */
+.runner-top {
+  position: relative;
+  overflow-x: clip;
+}
+
+.goal-drawer {
+  position: absolute;
+  z-index: 6;
+  height: 39px;
+  border-radius: 999px;
+  background: var(--tile-lip);
+  pointer-events: none;
+  clip-path: inset(0 0 0 calc(100% - var(--pill-w)) round 999px);
+  /* Hidden until it opens, so the pill does not blank under an empty face for 180 ms (IV&V UI F-10). */
+  visibility: hidden;
+  animation:
+    drawer-show 1ms linear 180ms forwards,
+    drawer-open 280ms cubic-bezier(0.2, 0.9, 0.25, 1.2) 180ms both;
+}
+
+@keyframes drawer-show {
+  to {
+    visibility: visible;
+  }
+}
+
+.goal-drawer.is-closing {
+  visibility: visible;
+  animation: drawer-close 240ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+@keyframes drawer-open {
+  from {
+    clip-path: inset(0 0 0 calc(100% - var(--pill-w)) round 999px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 999px);
+  }
+}
+
+@keyframes drawer-close {
+  from {
+    clip-path: inset(0 0 0 0 round 999px);
+    opacity: 1;
+  }
+  to {
+    clip-path: inset(0 0 0 calc(100% - var(--pill-w)) round 999px);
+    opacity: 0;
+  }
+}
+
+.goal-drawer-face {
+  height: 36px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid var(--tile-edge);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  font: 800 15px/1 var(--round);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.goal-drawer-face > * {
+  animation: fade 160ms ease-out 300ms both;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.goal-drawer .goal-bar {
+  flex: 1;
+  min-width: 60px;
+  height: 12px;
+  position: relative;
+  overflow: visible;
+  background: none;
+}
+
+.goal-drawer .goal-bar-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--track);
+  overflow: hidden;
+}
+
+.goal-drawer .goal-fill {
+  display: block;
+  width: var(--from);
+  animation: goal-fill 600ms cubic-bezier(0.2, 0.9, 0.25, 1) 420ms forwards;
+}
+
+.goal-drawer .goal-fill::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 2px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.32);
+}
+
+.goal-drawer.is-tight .drawer-label,
+.goal-drawer.is-tight .drawer-unit {
+  display: none;
+}
+
+.drawer-check {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--saffron);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  color: var(--ink);
+  animation: pop-in 320ms cubic-bezier(0.2, 0.9, 0.25, 1.4) 1020ms both;
+}
+
+/* The 8 nuqta of a goal crossing: a fan up and a fan down, never far to the right (F-3). R-58 N-1:
+   hidden until their start (base opacity 0, fill forwards), then out from 12 to 28 px and gone. */
+.fan-burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.fan-burst i {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  background: var(--saffron);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+  opacity: 0;
+  --r0: 12px;
+  --r1: 28px;
+  animation: burst-out 420ms cubic-bezier(0.15, 0.8, 0.3, 1) var(--burst-at, 0ms) forwards;
+}
+
+@keyframes burst-out {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--a)) translateY(calc(-1 * var(--r0))) rotate(calc(45deg - var(--a)));
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(calc(-1 * var(--r1))) rotate(calc(45deg - var(--a))) scale(0.6);
+  }
+}
+
+.drawer-burst {
+  position: absolute;
+  z-index: 7;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  --burst-at: 1100ms;
+}
+
+/* Reduced motion: the drawer at its final values, no clip; no bursts. */
+@media (prefers-reduced-motion: reduce) {
+  .goal-drawer,
+  .goal-drawer.is-closing {
+    clip-path: none;
+    visibility: visible;
+  }
+  .goal-drawer .goal-fill {
+    width: var(--to) !important;
+  }
+  .combo-burst,
+  .fan-burst {
+    display: none;
+  }
+}
+
+.reduce-motion .goal-drawer,
+.reduce-motion .goal-drawer.is-closing {
+  clip-path: none;
+  visibility: visible;
+}
+.reduce-motion .goal-drawer .goal-fill {
+  width: var(--to) !important;
+}
+.reduce-motion .combo-burst,
+.reduce-motion .fan-burst {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .checkbar {
+    padding: 10px 16px 12px;
+  }
+  .checkbar-inner {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .checkbar-result,
+  .checkbar.is-explain .checkbar-result {
+    flex: 1 1 100%;
+  }
+  .checkbar-actions {
+    flex: 1;
+  }
+  .checkbar-actions .btn {
+    flex: 1;
+  }
+  .result-icon {
+    width: 44px;
+    height: 44px;
+  }
+  .result-title {
+    font-size: 21px;
+  }
+  .slip {
+    grid-template-columns: 10px minmax(0, 1fr);
+    margin-top: 6px;
+    padding: 6px 30px 8px 12px;
+    row-gap: 2px;
+  }
+  .slip::after {
+    right: 12px;
+  }
+  .slip-label,
+  .slip-body,
+  .slip-note {
+    grid-column: 2;
+  }
+  .slip-body {
+    margin-bottom: 6px;
+  }
+  .slip-row.is-answer .slip-body bdi[lang='ar'] {
+    font-size: 26px;
+  }
+  /* The dot map runs on after the hint instead of taking its own line. */
+  .slip-body br {
+    display: none;
+  }
+  /* R-58 N-2: the W1 note moves from the slip to the actions row, beside the buttons. */
+  .slip-note {
+    display: none;
+  }
+  .actions-note {
+    display: block;
+    flex: 1 1 0;
+    min-width: 0;
+    align-self: center;
+  }
+  .checkbar-actions:has(.actions-note) .btn {
+    flex: none;
+  }
+  /* Every tool is disabled while a result shows: the pad takes the room. */
+  .is-result .pad-tools {
+    display: none;
+  }
+  /* F-7: while a result shows, pack the rest so a sentence word keeps 240 px of visible pad. */
+  .ex-body.is-result .retry-note {
+    display: none;
+  }
+  .is-result .answer {
+    padding: 4px 12px 6px;
+  }
+  .is-result .answer-line {
+    min-height: 48px;
+  }
+  .is-result .aword-btn {
+    font-size: 30px;
+  }
+  .is-result .aword-blank {
+    width: 56px;
+    height: 40px;
+  }
+  .score-ring,
+  .score-ring svg {
+    width: 44px;
+    height: 44px;
+  }
+  /* The number fits inside the smaller ring (IV&V UI F-7). */
+  .score-ring span {
+    font-size: 13px;
+  }
+  /* The speak or play buttons stay beside the title instead of taking a row of their own. */
+  .is-result .write-head {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+  /*
+   * F-7 (TO-27): the prompt keeps two lines while a result shows, so the head is the same height
+   * whatever the body font. A wider face (DejaVu Sans on Linux) wrapped it to three and pushed the
+   * pad 24 px under the bar.
+   */
+  .is-result .write-head .ex-sub {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  .goal-drawer-face .drawer-label,
+  .goal-drawer-face .drawer-unit {
+    display: none;
+  }
+}
+
+/* ---------- more celebrations (MER-02 gamify addendum 5) ---------- */
+
+/* Complete screen: the goal check's burst (5.5), and a backstop against sideways scroll. */
+.done {
+  overflow-x: clip;
+}
+
+.goal-check {
+  position: relative;
+}
+
+.goal-check .fan-burst {
+  --burst-at: 2180ms;
+}
+
+/* A shared stroke draw: from --dash to 0, final when nothing moves. */
+@keyframes draw-line {
+  from {
+    stroke-dashoffset: var(--dash, 300);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Perfect part: a saffron ring round ١٠٠٪ in the margin, as a teacher grades a perfect page (5.6). */
+.perfect-mark {
+  position: absolute;
+  right: -112px;
+  top: 4px;
+  width: 112px;
+  height: 84px;
+  transform: rotate(-8deg);
+  pointer-events: none;
+}
+
+.perfect-mark svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.perfect-mark path {
+  fill: none;
+  stroke: var(--saffron);
+  stroke-width: 6;
+  stroke-linecap: round;
+  opacity: 0.9;
+  stroke-dasharray: 300;
+  stroke-dashoffset: 0;
+  --dash: 300;
+  animation: draw-line 420ms cubic-bezier(0.3, 0.7, 0.3, 1) 1400ms both;
+}
+
+.perfect-mark b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 700 30px/1 var(--ar);
+  color: var(--ink);
+  animation: pop-in 320ms cubic-bezier(0.2, 0.9, 0.25, 1.4) 1560ms both;
+}
+
+.perfect-mark .fan-burst {
+  --burst-at: 1700ms;
+}
+
+.perfect-mark .fan-burst i {
+  --r0: 50px;
+  --r1: 72px;
+}
+
+/* Streak milestones (5.2): a ring of saffron nuqta stamps round the drop, with splat, dots and confetti. */
+.cel-streak.is-milestone .cel-stage {
+  display: block;
+  width: 300px;
+  height: 300px;
+  min-height: 0;
+}
+
+.is-milestone .cel-drop {
+  position: absolute;
+  left: 90px;
+  top: 52px;
+  z-index: 2;
+  width: 120px;
+  height: 120px;
+}
+
+.is-milestone .cel-streak-n {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 214px;
+  height: 72px;
+  margin: 0;
+  font: 900 64px/72px var(--round);
+  text-align: center;
+}
+
+.is-milestone .cel-splat,
+.is-milestone .cel-dots,
+.is-milestone .cel-rays,
+.ms-ring {
+  left: 150px;
+  top: 112px;
+}
+
+.is-milestone .cel-splat,
+.is-milestone .cel-dots i {
+  animation-delay: 900ms;
+}
+
+.ms-ring {
+  position: absolute;
+  z-index: 1;
+  width: 0;
+  height: 0;
+}
+
+.ms-ring i {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  background: var(--saffron);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  transform: rotate(var(--a)) translateY(-88px) rotate(calc(45deg - var(--a)));
+  animation: ms-pop 240ms cubic-bezier(0.2, 0.9, 0.25, 1.4) calc(900ms + var(--i) * 30ms) both;
+}
+
+@keyframes ms-pop {
+  from {
+    transform: rotate(var(--a)) translateY(-70px) rotate(calc(45deg - var(--a))) scale(0);
+  }
+  to {
+    transform: rotate(var(--a)) translateY(-88px) rotate(calc(45deg - var(--a))) scale(1);
+  }
+}
+
+.is-milestone .week-strip {
+  margin-top: 4px;
+}
+
+.cel-ms {
+  margin: 4px 0 0;
+  font: 800 20px/1.3 var(--round);
+  color: var(--ink);
+  animation: fade-up 280ms ease-out 680ms both;
+}
+
+/* Unit complete (5.3): the lesson's Arabic title writes itself in, then its row of parts fills. */
+.cel-unit .cel-stage {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+}
+
+.unit-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 30px;
+  max-width: 100%;
+  margin-bottom: 14px;
+}
+
+.unit-ar-wrap {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  padding: 0 10px;
+}
+
+.unit-ar-wrap .done-underline {
+  bottom: -14px;
+}
+
+.unit-ar {
+  display: block;
+  font: 700 56px/1.45 var(--ar);
+  color: var(--ink);
+  text-wrap: balance;
+  animation: write-in 900ms cubic-bezier(0.45, 0.05, 0.35, 1) 100ms both;
+}
+
+.unit-row {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+}
+
+.unit-row li {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid var(--green);
+  background: var(--green);
+  box-shadow: 0 4px 0 var(--green-lip);
+  animation: node-done 420ms cubic-bezier(0.2, 0.9, 0.25, 1.3) calc(1000ms + var(--i) * 80ms) both;
+}
+
+.unit-row li + li {
+  margin-left: 14px;
+}
+
+.unit-row li + li::before {
+  content: '';
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  width: 14px;
+  height: 4px;
+  margin-top: -2px;
+  background: var(--green);
+  transform-origin: left;
+  animation: connector 200ms ease-out calc(1000ms + var(--i) * 80ms) both;
+}
+
+.unit-row li svg {
+  width: 22px;
+  height: 22px;
+}
+
+.unit-row li svg path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+  animation: check-draw 300ms ease-out calc(1250ms + var(--i) * 80ms) both;
+}
+
+.cel-unit .cel-h {
+  animation: fade-up 280ms ease-out 1000ms both;
+}
+
+.cel-unit .cel-p {
+  animation: fade-up 280ms ease-out 1080ms both;
+}
+
+.cel-unit .cel-actions {
+  animation: fade-up 280ms ease-out 1160ms both;
+}
+
+/* All 28 letters (5.7): the alphabet set round the seal, right to left across the top. */
+.has-wreath .cel-stage {
+  width: 340px;
+  height: 340px;
+}
+
+.wreath {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  z-index: 3;
+  width: 0;
+  height: 0;
+}
+
+.wreath b {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  display: grid;
+  place-items: center;
+  font: 700 22px/1 var(--ar);
+  color: var(--ink);
+  transform: rotate(var(--a)) translateY(-136px) rotate(calc(-1 * var(--a)));
+  animation: wreath-in 260ms cubic-bezier(0.2, 0.9, 0.25, 1.3) calc(560ms + var(--i) * 40ms) both;
+}
+
+@keyframes wreath-in {
+  from {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(-120px) rotate(calc(-1 * var(--a))) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(var(--a)) translateY(-136px) rotate(calc(-1 * var(--a)));
+  }
+}
+
+@media (max-width: 760px) {
+  .perfect-mark {
+    right: -30px;
+    top: -26px;
+    width: 80px;
+    height: 60px;
+  }
+  .perfect-mark b {
+    font-size: 22px;
+  }
+  .cel-streak.is-milestone .cel-stage {
+    width: 260px;
+    height: 250px;
+  }
+  .is-milestone .cel-drop {
+    left: 82px;
+    top: 36px;
+    width: 96px;
+    height: 96px;
+  }
+  .is-milestone .cel-streak-n {
+    top: 172px;
+    height: 60px;
+    font-size: 52px;
+    line-height: 60px;
+  }
+  .is-milestone .cel-splat,
+  .is-milestone .cel-dots,
+  .is-milestone .cel-rays,
+  .ms-ring {
+    left: 130px;
+    top: 84px;
+  }
+  .ms-ring i {
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    transform: rotate(var(--a)) translateY(-70px) rotate(calc(45deg - var(--a)));
+    animation-name: ms-pop-narrow;
+  }
+  .cel-ms {
+    font-size: 18px;
+  }
+  .unit-ar {
+    font-size: 38px;
+  }
+  .unit-row li {
+    width: 24px;
+    height: 24px;
+  }
+  .unit-row li + li {
+    margin-left: 6px;
+  }
+  .unit-row li + li::before {
+    width: 6px;
+    height: 3px;
+    margin-top: -1.5px;
+  }
+  .unit-row li svg {
+    width: 14px;
+    height: 14px;
+  }
+  .has-wreath .cel-stage {
+    width: 300px;
+    height: 300px;
+  }
+  .wreath b {
+    font-size: 18px;
+    transform: rotate(var(--a)) translateY(-118px) rotate(calc(-1 * var(--a)));
+    animation-name: wreath-in-narrow;
+  }
+}
+
+@keyframes ms-pop-narrow {
+  from {
+    transform: rotate(var(--a)) translateY(-56px) rotate(calc(45deg - var(--a))) scale(0);
+  }
+  to {
+    transform: rotate(var(--a)) translateY(-70px) rotate(calc(45deg - var(--a))) scale(1);
+  }
+}
+
+@keyframes wreath-in-narrow {
+  from {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(-102px) rotate(calc(-1 * var(--a))) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(var(--a)) translateY(-118px) rotate(calc(-1 * var(--a)));
   }
 }

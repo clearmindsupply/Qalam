@@ -1,0 +1,4 @@
+$ npx vitest run src/zz-startup.test.ts   (scratch copy only)
+course module evaluation ms (re-import, transforms cached): 225, 225, 241
+ Test Files  1 passed (1)
+      Tests  1 passed (1)

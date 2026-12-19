@@ -1,0 +1,792 @@
+$ npx tsc --noEmit -p tsconfig.json --noUncheckedIndexedAccess true --pretty false
+src/App.tsx(75,27): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/App.tsx(138,30): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/App.tsx(139,96): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/App.tsx(141,30): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/App.tsx(154,24): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/App.tsx(156,55): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/App.tsx(157,26): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/App.tsx(172,51): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/ai/audit.test.ts(39,12): error TS2532: Object is possibly 'undefined'.
+src/ai/audit.test.ts(40,12): error TS2532: Object is possibly 'undefined'.
+src/ai/audit.test.ts(41,12): error TS2532: Object is possibly 'undefined'.
+src/ai/audit.test.ts(52,12): error TS2532: Object is possibly 'undefined'.
+src/ai/audit.test.ts(53,12): error TS2532: Object is possibly 'undefined'.
+src/ai/audit.test.ts(54,12): error TS2532: Object is possibly 'undefined'.
+src/ai/audit.test.ts(55,12): error TS2532: Object is possibly 'undefined'.
+src/ai/audit.ts(150,30): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/ai/audit.ts(151,30): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/ai/audit.ts(152,38): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/ai/audit.ts(153,39): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/ai/inkImage.ts(60,12): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/ai/profile.test.ts(41,12): error TS2532: Object is possibly 'undefined'.
+src/ai/profile.test.ts(127,12): error TS18048: 'p.patterns.grammar' is possibly 'undefined'.
+src/ai/profile.ts(58,53): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'PropertyKey'.
+  Type 'undefined' is not assignable to type 'PropertyKey'.
+src/ai/resize.test.ts(33,36): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/content/sample.ts(125,40): error TS2322: Type 'WordBankExercise | undefined' is not assignable to type 'Exercise'.
+  Type 'undefined' is not assignable to type 'Exercise'.
+src/content/sample.ts(125,51): error TS2322: Type 'WordBankExercise | undefined' is not assignable to type 'Exercise'.
+  Type 'undefined' is not assignable to type 'Exercise'.
+src/content/sample.ts(125,62): error TS2322: Type 'WordBankExercise | undefined' is not assignable to type 'Exercise'.
+  Type 'undefined' is not assignable to type 'Exercise'.
+src/content/sample.ts(125,71): error TS2322: Type 'WordBankExercise | undefined' is not assignable to type 'Exercise'.
+  Type 'undefined' is not assignable to type 'Exercise'.
+src/content/sample.ts(126,32): error TS2322: Type 'MatchExercise | undefined' is not assignable to type 'Exercise'.
+  Type 'undefined' is not assignable to type 'Exercise'.
+src/content/sample.ts(126,42): error TS2322: Type 'MatchExercise | undefined' is not assignable to type 'Exercise'.
+  Type 'undefined' is not assignable to type 'Exercise'.
+src/content/sample.ts(127,46): error TS2322: Type 'BuildExercise | undefined' is not assignable to type 'Exercise'.
+  Type 'undefined' is not assignable to type 'Exercise'.
+src/content/sample.ts(127,97): error TS2322: Type 'BuildExercise | undefined' is not assignable to type 'Exercise'.
+  Type 'undefined' is not assignable to type 'Exercise'.
+src/content/sample.ts(127,104): error TS2322: Type 'BuildExercise | undefined' is not assignable to type 'Exercise'.
+  Type 'undefined' is not assignable to type 'Exercise'.
+src/content/sample.ts(128,44): error TS2322: Type 'MatchExercise | undefined' is not assignable to type 'Exercise'.
+  Type 'undefined' is not assignable to type 'Exercise'.
+src/content/sample.ts(128,54): error TS2322: Type 'BuildExercise | undefined' is not assignable to type 'Exercise'.
+  Type 'undefined' is not assignable to type 'Exercise'.
+src/content/sample.ts(128,73): error TS2322: Type 'WordBankExercise | undefined' is not assignable to type 'Exercise'.
+  Type 'undefined' is not assignable to type 'Exercise'.
+src/core/backup.test.ts(28,30): error TS2345: Argument of type 'Exercise[] | undefined' is not assignable to parameter of type 'Exercise[]'.
+  Type 'undefined' is not assignable to type 'Exercise[]'.
+src/core/backup.test.ts(29,31): error TS2345: Argument of type 'Exercise[] | undefined' is not assignable to parameter of type 'Exercise[]'.
+  Type 'undefined' is not assignable to type 'Exercise[]'.
+src/core/backup.test.ts(31,24): error TS2345: Argument of type 'Exercise | undefined' is not assignable to parameter of type 'Exercise'.
+  Type 'undefined' is not assignable to type 'Exercise'.
+src/core/geom.ts(49,6): error TS2322: Type 'T | undefined' is not assignable to type 'T'.
+  'T' could be instantiated with an arbitrary type which could be unrelated to 'T | undefined'.
+src/core/geom.ts(49,12): error TS2322: Type 'T | undefined' is not assignable to type 'T'.
+  'T' could be instantiated with an arbitrary type which could be unrelated to 'T | undefined'.
+src/course/badges.test.ts(148,31): error TS2345: Argument of type 'Exercise[] | undefined' is not assignable to parameter of type 'Exercise[]'.
+  Type 'undefined' is not assignable to type 'Exercise[]'.
+src/course/badges.test.ts(154,24): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/course/badges.ts(72,3): error TS2322: Type 'BadgeLook | undefined' is not assignable to type 'BadgeLook'.
+  Type 'undefined' is not assignable to type 'BadgeLook'.
+src/course/badges.ts(128,18): error TS2538: Type 'undefined' cannot be used as an index type.
+src/course/build.ts(101,18): error TS2345: Argument of type 'Sentence | undefined' is not assignable to parameter of type 'Sentence'.
+  Type 'undefined' is not assignable to type 'Sentence'.
+src/course/build.ts(104,25): error TS18048: 'model' is possibly 'undefined'.
+src/course/build.ts(106,16): error TS2345: Argument of type 'Sentence | undefined' is not assignable to parameter of type 'Sentence'.
+  Type 'undefined' is not assignable to type 'Sentence'.
+src/course/build.ts(107,9): error TS18048: 'model' is possibly 'undefined'.
+src/course/build.ts(109,11): error TS18048: 'model' is possibly 'undefined'.
+src/course/build.ts(120,5): error TS2322: Type '({ a: string | undefined; b: string; say: string; } | { a: string | undefined; b: string; say?: undefined; })[]' is not assignable to type '{ a: string; b: string; say?: string | undefined; }[]'.
+  Type '{ a: string | undefined; b: string; say: string; } | { a: string | undefined; b: string; say?: undefined; }' is not assignable to type '{ a: string; b: string; say?: string | undefined; }'.
+    Type '{ a: string | undefined; b: string; say: string; }' is not assignable to type '{ a: string; b: string; say?: string | undefined; }'.
+      Types of property 'a' are incompatible.
+        Type 'string | undefined' is not assignable to type 'string'.
+          Type 'undefined' is not assignable to type 'string'.
+src/course/build.ts(139,5): error TS2322: Type '{ text: string | undefined; say: string; key: string; }[]' is not assignable to type '(string | { text: string; say?: string | undefined; key?: string | undefined; })[]'.
+  Type '{ text: string | undefined; say: string; key: string; }' is not assignable to type 'string | { text: string; say?: string | undefined; key?: string | undefined; }'.
+    Type '{ text: string | undefined; say: string; key: string; }' is not assignable to type '{ text: string; say?: string | undefined; key?: string | undefined; }'.
+      Types of property 'text' are incompatible.
+        Type 'string | undefined' is not assignable to type 'string'.
+          Type 'undefined' is not assignable to type 'string'.
+src/course/build.ts(140,15): error TS2322: Type '(string | undefined)[]' is not assignable to type 'string[]'.
+  Type 'string | undefined' is not assignable to type 'string'.
+    Type 'undefined' is not assignable to type 'string'.
+src/course/build.ts(159,27): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/course/compose.test.ts(127,22): error TS2345: Argument of type 'CourseLesson | undefined' is not assignable to parameter of type 'CourseLesson'.
+  Type 'undefined' is not assignable to type 'CourseLesson'.
+src/course/compose.ts(43,26): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/course/compose.ts(44,33): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/course/compose.ts(47,32): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/course/compose.ts(48,15): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/course/compose.ts(51,45): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/course/compose.ts(61,15): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/course/compose.ts(61,21): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/course/course.test.ts(268,33): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/course/course.test.ts(279,17): error TS2532: Object is possibly 'undefined'.
+src/course/drills.test.ts(140,31): error TS2345: Argument of type 'Exercise[] | undefined' is not assignable to parameter of type 'Exercise[]'.
+  Type 'undefined' is not assignable to type 'Exercise[]'.
+src/course/index.ts(96,25): error TS2345: Argument of type 'CourseLesson | undefined' is not assignable to parameter of type 'CourseLesson'.
+  Type 'undefined' is not assignable to type 'CourseLesson'.
+src/course/index.ts(98,64): error TS2532: Object is possibly 'undefined'.
+src/course/index.ts(100,44): error TS2532: Object is possibly 'undefined'.
+src/course/keep.test.ts(103,12): error TS2532: Object is possibly 'undefined'.
+src/course/keep.test.ts(104,12): error TS2532: Object is possibly 'undefined'.
+src/course/keep.test.ts(160,12): error TS2532: Object is possibly 'undefined'.
+src/course/keep.test.ts(160,32): error TS2532: Object is possibly 'undefined'.
+src/course/keep.test.ts(166,25): error TS18048: 't' is possibly 'undefined'.
+src/course/keep.test.ts(167,36): error TS18048: 't' is possibly 'undefined'.
+src/course/keep.test.ts(170,33): error TS18048: 't' is possibly 'undefined'.
+src/course/keep.test.ts(171,41): error TS18048: 't' is possibly 'undefined'.
+src/course/keep.test.ts(171,90): error TS18048: 't' is possibly 'undefined'.
+src/course/keep.test.ts(173,51): error TS18048: 't' is possibly 'undefined'.
+src/course/keep.test.ts(178,18): error TS18048: 't' is possibly 'undefined'.
+src/course/keep.test.ts(189,12): error TS2532: Object is possibly 'undefined'.
+src/course/keep.test.ts(190,12): error TS2532: Object is possibly 'undefined'.
+src/course/keep.test.ts(213,26): error TS2345: Argument of type 'Exercise | undefined' is not assignable to parameter of type 'Exercise'.
+  Type 'undefined' is not assignable to type 'Exercise'.
+src/course/keep.ts(100,11): error TS2322: Type 'CourseLesson | undefined' is not assignable to type 'CourseLesson'.
+  Type 'undefined' is not assignable to type 'CourseLesson'.
+src/course/keep.ts(107,82): error TS2532: Object is possibly 'undefined'.
+src/course/keep.ts(221,23): error TS18048: 'least' is possibly 'undefined'.
+src/course/keep.ts(226,10): error TS2532: Object is possibly 'undefined'.
+src/course/keep.ts(227,34): error TS2532: Object is possibly 'undefined'.
+src/course/keep.ts(229,21): error TS2532: Object is possibly 'undefined'.
+src/course/keep.ts(247,37): error TS18048: 'r' is possibly 'undefined'.
+src/course/keep.ts(247,57): error TS18048: 'r' is possibly 'undefined'.
+src/course/keep.ts(250,38): error TS18048: 'r' is possibly 'undefined'.
+src/course/keep.ts(250,51): error TS18048: 'r' is possibly 'undefined'.
+src/course/keep.ts(258,35): error TS2322: Type 'WriteExercise | undefined' is not assignable to type 'Exercise'.
+  Type 'undefined' is not assignable to type 'Exercise'.
+src/course/keep.ts(258,46): error TS18048: 'ex' is possibly 'undefined'.
+src/course/letters.ts(100,15): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/course/letters.ts(114,5): error TS2322: Type '{ a: string; b: string | undefined; }[]' is not assignable to type '{ a: string; b: string; say?: string | undefined; }[]'.
+  Type '{ a: string; b: string | undefined; }' is not assignable to type '{ a: string; b: string; say?: string | undefined; }'.
+    Types of property 'b' are incompatible.
+      Type 'string | undefined' is not assignable to type 'string'.
+        Type 'undefined' is not assignable to type 'string'.
+src/course/listening.test.ts(40,69): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/course/listening.test.ts(177,5): error TS2532: Object is possibly 'undefined'.
+src/course/listening.test.ts(286,45): error TS2322: Type '{ keys: string[]; text?: string | undefined; say?: string; en?: string; }' is not assignable to type '{ text: string; say?: string | undefined; keys?: string[] | undefined; en?: string | undefined; }'.
+  Types of property 'text' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/course/listening.test.ts(286,63): error TS18048: 'a' is possibly 'undefined'.
+src/course/listening.test.ts(287,56): error TS18048: 'a' is possibly 'undefined'.
+src/course/listening.test.ts(287,79): error TS18048: 'a' is possibly 'undefined'.
+src/course/listening.test.ts(288,45): error TS2322: Type '{ say: string; text?: string | undefined; keys?: string[]; en?: string; }' is not assignable to type '{ text: string; say?: string | undefined; keys?: string[] | undefined; en?: string | undefined; }'.
+  Types of property 'text' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/course/listening.test.ts(288,58): error TS18048: 'a' is possibly 'undefined'.
+src/course/listening.test.ts(289,53): error TS18048: 'a' is possibly 'undefined'.
+src/course/progress.test.ts(8,73): error TS2345: Argument of type 'Exercise[] | undefined' is not assignable to parameter of type 'Exercise[]'.
+  Type 'undefined' is not assignable to type 'Exercise[]'.
+src/course/review.test.ts(58,18): error TS2345: Argument of type 'Exercise | undefined' is not assignable to parameter of type 'Exercise'.
+  Type 'undefined' is not assignable to type 'Exercise'.
+src/course/review.test.ts(59,56): error TS2345: Argument of type 'Exercise | undefined' is not assignable to parameter of type 'Exercise'.
+  Type 'undefined' is not assignable to type 'Exercise'.
+src/course/review.test.ts(62,18): error TS2345: Argument of type 'Exercise | undefined' is not assignable to parameter of type 'Exercise'.
+  Type 'undefined' is not assignable to type 'Exercise'.
+src/course/review.test.ts(65,62): error TS2345: Argument of type 'Exercise | undefined' is not assignable to parameter of type 'Exercise'.
+  Type 'undefined' is not assignable to type 'Exercise'.
+src/course/review.test.ts(94,9): error TS2464: A computed property name must be of type 'string', 'number', 'symbol', or 'any'.
+src/course/review.test.ts(95,9): error TS2464: A computed property name must be of type 'string', 'number', 'symbol', or 'any'.
+src/course/review.test.ts(111,55): error TS2464: A computed property name must be of type 'string', 'number', 'symbol', or 'any'.
+src/course/review.ts(77,30): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/course/review.ts(94,28): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/course/review.ts(94,46): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/course/review.ts(119,44): error TS2532: Object is possibly 'undefined'.
+src/course/stats.test.ts(182,12): error TS2532: Object is possibly 'undefined'.
+src/course/stats.test.ts(183,12): error TS2532: Object is possibly 'undefined'.
+src/course/stats.test.ts(264,12): error TS2532: Object is possibly 'undefined'.
+src/course/stats.ts(108,26): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/course/stats.ts(108,29): error TS18048: 'm' is possibly 'undefined'.
+src/course/stats.ts(108,36): error TS18048: 'day' is possibly 'undefined'.
+src/course/stats.ts(114,26): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/course/stats.ts(114,29): error TS18048: 'm' is possibly 'undefined'.
+src/course/stats.ts(114,36): error TS18048: 'day' is possibly 'undefined'.
+src/course/stats.ts(188,7): error TS18048: 'y' is possibly 'undefined'.
+src/course/stats.ts(188,23): error TS18048: 'y' is possibly 'undefined'.
+src/course/stats.ts(189,22): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/course/stats.ts(189,25): error TS18048: 'm' is possibly 'undefined'.
+src/course/stats.ts(190,52): error TS18048: 'm' is possibly 'undefined'.
+src/course/today.test.ts(62,24): error TS2345: Argument of type 'Progress | undefined' is not assignable to parameter of type 'Progress'.
+  Type 'undefined' is not assignable to type 'Progress'.
+src/course/today.test.ts(75,24): error TS2345: Argument of type 'Progress | undefined' is not assignable to parameter of type 'Progress'.
+  Type 'undefined' is not assignable to type 'Progress'.
+src/course/today.test.ts(82,24): error TS2345: Argument of type 'Progress | undefined' is not assignable to parameter of type 'Progress'.
+  Type 'undefined' is not assignable to type 'Progress'.
+src/course/today.test.ts(85,35): error TS2345: Argument of type 'Progress | undefined' is not assignable to parameter of type 'Progress'.
+  Type 'undefined' is not assignable to type 'Progress'.
+src/course/today.test.ts(94,40): error TS2532: Object is possibly 'undefined'.
+src/course/today.test.ts(101,26): error TS2345: Argument of type 'Progress | undefined' is not assignable to parameter of type 'Progress'.
+  Type 'undefined' is not assignable to type 'Progress'.
+src/course/today.test.ts(106,40): error TS2322: Type 'CourseLesson | undefined' is not assignable to type 'CourseLesson'.
+  Type 'undefined' is not assignable to type 'CourseLesson'.
+src/course/today.test.ts(113,30): error TS2345: Argument of type 'Progress | undefined' is not assignable to parameter of type 'Progress'.
+  Type 'undefined' is not assignable to type 'Progress'.
+src/course/today.test.ts(114,30): error TS2345: Argument of type 'Progress | undefined' is not assignable to parameter of type 'Progress'.
+  Type 'undefined' is not assignable to type 'Progress'.
+src/course/today.test.ts(115,31): error TS2345: Argument of type 'Progress | undefined' is not assignable to parameter of type 'Progress'.
+  Type 'undefined' is not assignable to type 'Progress'.
+src/course/today.test.ts(122,24): error TS2345: Argument of type 'Progress | undefined' is not assignable to parameter of type 'Progress'.
+  Type 'undefined' is not assignable to type 'Progress'.
+src/course/today.ts(58,28): error TS2345: Argument of type 'CourseLesson | undefined' is not assignable to parameter of type 'CourseLesson'.
+  Type 'undefined' is not assignable to type 'CourseLesson'.
+src/course/today.ts(58,58): error TS18048: 'lesson' is possibly 'undefined'.
+src/course/today.ts(59,52): error TS2322: Type 'CourseLesson | undefined' is not assignable to type 'CourseLesson | null'.
+  Type 'undefined' is not assignable to type 'CourseLesson | null'.
+src/course/today.ts(66,11): error TS2322: Type 'CourseLesson | undefined' is not assignable to type 'CourseLesson'.
+  Type 'undefined' is not assignable to type 'CourseLesson'.
+src/course/vocab.test.ts(18,3): error TS2322: Type '(string | undefined)[]' is not assignable to type 'string[]'.
+  Type 'string | undefined' is not assignable to type 'string'.
+    Type 'undefined' is not assignable to type 'string'.
+src/course/words.test.ts(163,29): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/course/words.test.ts(292,25): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/course/words.test.ts(296,25): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/course/words.test.ts(303,43): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/course/words.test.ts(354,16): error TS2532: Object is possibly 'undefined'.
+src/course/words.test.ts(423,38): error TS2532: Object is possibly 'undefined'.
+src/course/words.test.ts(448,20): error TS2532: Object is possibly 'undefined'.
+src/course/words.test.ts(531,24): error TS2345: Argument of type 'Exercise[] | undefined' is not assignable to parameter of type 'Exercise[]'.
+  Type 'undefined' is not assignable to type 'Exercise[]'.
+src/course/words.test.ts(532,25): error TS2345: Argument of type 'Exercise[] | undefined' is not assignable to parameter of type 'Exercise[]'.
+  Type 'undefined' is not assignable to type 'Exercise[]'.
+src/course/words.test.ts(535,20): error TS2345: Argument of type 'ChooseExercise | undefined' is not assignable to parameter of type 'Exercise'.
+  Type 'undefined' is not assignable to type 'Exercise'.
+src/course/words.test.ts(535,43): error TS18048: 'check' is possibly 'undefined'.
+src/course/words.test.ts(535,60): error TS18048: 'check' is possibly 'undefined'.
+src/course/words.test.ts(536,12): error TS18048: 'check' is possibly 'undefined'.
+src/course/words.test.ts(537,18): error TS2345: Argument of type 'IntroExercise | undefined' is not assignable to parameter of type 'Exercise'.
+  Type 'undefined' is not assignable to type 'Exercise'.
+src/course/words.test.ts(539,18): error TS2345: Argument of type 'ChooseExercise | undefined' is not assignable to parameter of type 'Exercise'.
+  Type 'undefined' is not assignable to type 'Exercise'.
+src/course/words.test.ts(540,56): error TS2345: Argument of type 'ChooseExercise | undefined' is not assignable to parameter of type 'Exercise'.
+  Type 'undefined' is not assignable to type 'Exercise'.
+src/course/words.test.ts(559,30): error TS2322: Type 'IntroExercise | undefined' is not assignable to type 'Exercise'.
+  Type 'undefined' is not assignable to type 'Exercise'.
+src/course/words.test.ts(559,37): error TS2322: Type 'ChooseExercise | undefined' is not assignable to type 'Exercise'.
+  Type 'undefined' is not assignable to type 'Exercise'.
+src/course/words.test.ts(559,44): error TS2322: Type 'IntroExercise | undefined' is not assignable to type 'Exercise'.
+  Type 'undefined' is not assignable to type 'Exercise'.
+src/course/words.test.ts(559,51): error TS2345: Argument of type 'Exercise[] | undefined' is not assignable to parameter of type 'Exercise[]'.
+  Type 'undefined' is not assignable to type 'Exercise[]'.
+src/course/words.test.ts(559,61): error TS2322: Type 'ChooseExercise | undefined' is not assignable to type 'Exercise'.
+  Type 'undefined' is not assignable to type 'Exercise'.
+src/course/words.test.ts(559,69): error TS2345: Argument of type 'Exercise[] | undefined' is not assignable to parameter of type 'Exercise[]'.
+  Type 'undefined' is not assignable to type 'Exercise[]'.
+src/course/words.test.ts(564,19): error TS2532: Object is possibly 'undefined'.
+src/course/words.test.ts(572,16): error TS2345: Argument of type 'Exercise[] | undefined' is not assignable to parameter of type 'Exercise[]'.
+  Type 'undefined' is not assignable to type 'Exercise[]'.
+src/course/words.ts(77,65): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/course/words.ts(106,82): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/course/words.ts(116,50): error TS2532: Object is possibly 'undefined'.
+src/course/words.ts(118,18): error TS2532: Object is possibly 'undefined'.
+src/course/words.ts(240,23): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/course/words.ts(261,46): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/course/words.ts(283,24): error TS2532: Object is possibly 'undefined'.
+src/course/words.ts(286,20): error TS2532: Object is possibly 'undefined'.
+src/course/words.ts(343,83): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/course/words.ts(349,87): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/course/words.ts(383,12): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/course/words.ts(384,16): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/course/words.ts(385,14): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/course/words.ts(415,41): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/course/words.ts(428,5): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/course/words.ts(436,22): error TS2322: Type '{ text: string | undefined; say: string; keys: string[]; en: string; }[]' is not assignable to type '{ text: string; say?: string | undefined; keys?: string[] | undefined; en?: string | undefined; }[]'.
+  Type '{ text: string | undefined; say: string; keys: string[]; en: string; }' is not assignable to type '{ text: string; say?: string | undefined; keys?: string[] | undefined; en?: string | undefined; }'.
+    Types of property 'text' are incompatible.
+      Type 'string | undefined' is not assignable to type 'string'.
+        Type 'undefined' is not assignable to type 'string'.
+src/course/words.ts(459,65): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/course/words.ts(459,84): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/course/words.ts(460,56): error TS2345: Argument of type 'ChooseVariant | undefined' is not assignable to parameter of type 'ChooseVariant'.
+  Type 'undefined' is not assignable to type 'ChooseVariant'.
+src/debug.ts(35,68): error TS2532: Object is possibly 'undefined'.
+src/debug.ts(35,86): error TS2532: Object is possibly 'undefined'.
+src/debug.ts(50,24): error TS2532: Object is possibly 'undefined'.
+src/debug.ts(50,35): error TS18048: 'last' is possibly 'undefined'.
+src/debug.ts(50,51): error TS2532: Object is possibly 'undefined'.
+src/debug.ts(50,62): error TS18048: 'last' is possibly 'undefined'.
+src/debug.ts(58,21): error TS2322: Type '{ x: number; y: number; } | undefined' is not assignable to type '{ x: number; y: number; }'.
+  Type 'undefined' is not assignable to type '{ x: number; y: number; }'.
+src/debug.ts(61,21): error TS2345: Argument of type '{ x: number; y: number; } | undefined' is not assignable to parameter of type '{ x: number; y: number; }'.
+  Type 'undefined' is not assignable to type '{ x: number; y: number; }'.
+src/exercises/ChooseExercise.tsx(85,12): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'SetStateAction<number | null>'.
+  Type 'undefined' is not assignable to type 'SetStateAction<number | null>'.
+src/exercises/ChooseExercise.tsx(89,55): error TS2538: Type 'undefined' cannot be used as an index type.
+src/exercises/ChooseExercise.tsx(89,75): error TS2538: Type 'undefined' cannot be used as an index type.
+src/exercises/ChooseExercise.tsx(141,14): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'SetStateAction<number | null>'.
+  Type 'undefined' is not assignable to type 'SetStateAction<number | null>'.
+src/exercises/ChooseExercise.tsx(249,26): error TS18048: 'o' is possibly 'undefined'.
+src/exercises/ChooseExercise.tsx(251,28): error TS18048: 'o' is possibly 'undefined'.
+src/exercises/ChooseExercise.tsx(253,30): error TS18048: 'o' is possibly 'undefined'.
+src/exercises/ChooseExercise.tsx(267,20): error TS18048: 'o' is possibly 'undefined'.
+src/exercises/CompleteScreen.tsx(63,40): error TS2532: Object is possibly 'undefined'.
+src/exercises/KeepRunner.tsx(131,9): error TS18048: 'cur' is possibly 'undefined'.
+src/exercises/KeepRunner.tsx(136,31): error TS2345: Argument of type 'Exercise | undefined' is not assignable to parameter of type 'Exercise'.
+  Type 'undefined' is not assignable to type 'Exercise'.
+src/exercises/KeepRunner.tsx(143,49): error TS18048: 'cur' is possibly 'undefined'.
+src/exercises/KeepRunner.tsx(143,53): error TS2339: Property 'text' does not exist on type 'Exercise'.
+  Property 'text' does not exist on type 'WordBankExercise'.
+src/exercises/KeepRunner.tsx(158,30): error TS2345: Argument of type 'Exercise | undefined' is not assignable to parameter of type 'Exercise'.
+  Type 'undefined' is not assignable to type 'Exercise'.
+src/exercises/KeepRunner.tsx(164,9): error TS18048: 'cur' is possibly 'undefined'.
+src/exercises/KeepRunner.tsx(168,25): error TS2345: Argument of type 'Exercise | undefined' is not assignable to parameter of type 'Exercise'.
+  Type 'undefined' is not assignable to type 'Exercise'.
+src/exercises/KeepRunner.tsx(170,30): error TS2345: Argument of type 'Exercise | undefined' is not assignable to parameter of type 'Exercise'.
+  Type 'undefined' is not assignable to type 'Exercise'.
+src/exercises/KeepRunner.tsx(172,16): error TS2345: Argument of type '(p: Session) => { written: number; missed: (Exercise | undefined)[]; xp: number; right: number; run: number; best: number; dayStart: number; }' is not assignable to parameter of type 'SetStateAction<Session>'.
+  Type '(p: Session) => { written: number; missed: (Exercise | undefined)[]; xp: number; right: number; run: number; best: number; dayStart: number; }' is not assignable to type '(prevState: Session) => Session'.
+    Call signature return types '{ written: number; missed: (Exercise | undefined)[]; xp: number; right: number; run: number; best: number; dayStart: number; }' and 'Session' are incompatible.
+      The types of 'missed' are incompatible between these types.
+        Type '(Exercise | undefined)[]' is not assignable to type 'WriteExercise[]'.
+          Type 'Exercise | undefined' is not assignable to type 'WriteExercise'.
+            Type 'undefined' is not assignable to type 'WriteExercise'.
+src/exercises/KeepRunner.tsx(175,69): error TS18048: 'cur' is possibly 'undefined'.
+src/exercises/KeepRunner.tsx(175,73): error TS2339: Property 'text' does not exist on type 'Exercise'.
+  Property 'text' does not exist on type 'WordBankExercise'.
+src/exercises/KeepRunner.tsx(280,10): error TS18048: 'ex' is possibly 'undefined'.
+src/exercises/KeepRunner.tsx(281,22): error TS2322: Type 'Exercise | undefined' is not assignable to type 'IntroExercise'.
+  Type 'undefined' is not assignable to type 'IntroExercise'.
+src/exercises/KeepRunner.tsx(282,13): error TS18048: 'ex' is possibly 'undefined'.
+src/exercises/KeepRunner.tsx(283,28): error TS2322: Type 'Exercise | undefined' is not assignable to type 'WriteExercise'.
+  Type 'undefined' is not assignable to type 'WriteExercise'.
+src/exercises/LetterBuilder.tsx(62,22): error TS2322: Type 'string | null | undefined' is not assignable to type 'string | null'.
+  Type 'undefined' is not assignable to type 'string | null'.
+src/exercises/Runner.tsx(117,28): error TS18048: 'cur' is possibly 'undefined'.
+src/exercises/Runner.tsx(194,44): error TS2532: Object is possibly 'undefined'.
+src/exercises/Runner.tsx(195,12): error TS2532: Object is possibly 'undefined'.
+src/exercises/Runner.tsx(196,19): error TS2532: Object is possibly 'undefined'.
+src/exercises/Runner.tsx(197,35): error TS2532: Object is possibly 'undefined'.
+src/exercises/WordBank.tsx(75,16): error TS18048: 'n' is possibly 'undefined'.
+src/exercises/WordBank.tsx(76,29): error TS18048: 'n' is possibly 'undefined'.
+src/exercises/WordBank.tsx(76,43): error TS18048: 'n' is possibly 'undefined'.
+src/exercises/WordBank.tsx(77,19): error TS18048: 'n' is possibly 'undefined'.
+src/exercises/WordBank.tsx(77,34): error TS18048: 'n' is possibly 'undefined'.
+src/exercises/WordBank.tsx(127,58): error TS2532: Object is possibly 'undefined'.
+src/exercises/WordBank.tsx(158,21): error TS2532: Object is possibly 'undefined'.
+src/exercises/WordBank.tsx(280,18): error TS2532: Object is possibly 'undefined'.
+src/exercises/WritingExercise.tsx(192,37): error TS18048: 't' is possibly 'undefined'.
+src/exercises/WritingExercise.tsx(193,57): error TS2345: Argument of type 'Tries | undefined' is not assignable to parameter of type 'Tries'.
+  Type 'undefined' is not assignable to type 'Tries'.
+src/exercises/WritingExercise.tsx(194,52): error TS18048: 't' is possibly 'undefined'.
+src/exercises/WritingExercise.tsx(301,88): error TS18048: 'word' is possibly 'undefined'.
+src/exercises/WritingExercise.tsx(430,28): error TS2345: Argument of type 'Tries | undefined' is not assignable to parameter of type 'Tries'.
+  Type 'undefined' is not assignable to type 'Tries'.
+src/exercises/WritingExercise.tsx(436,78): error TS2345: Argument of type 'Tries | undefined' is not assignable to parameter of type 'Tries'.
+  Type 'undefined' is not assignable to type 'Tries'.
+src/exercises/WritingExercise.tsx(575,16): error TS18048: 'shown' is possibly 'undefined'.
+src/exercises/WritingExercise.tsx(578,47): error TS18048: 'shown' is possibly 'undefined'.
+src/exercises/explain.test.ts(49,21): error TS2532: Object is possibly 'undefined'.
+src/exercises/explain.ts(72,96): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/exercises/explain.ts(72,105): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/exercises/explain.ts(115,49): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/exercises/explain.ts(119,51): error TS2345: Argument of type 'string[] | undefined' is not assignable to parameter of type 'string[]'.
+  Type 'undefined' is not assignable to type 'string[]'.
+src/exercises/explain.ts(120,13): error TS18048: 'target' is possibly 'undefined'.
+src/exercises/explain.ts(123,28): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/exercises/explain.ts(124,40): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/exercises/explain.ts(129,28): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/exercises/explain.ts(130,42): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/exercises/explain.ts(130,48): error TS18048: 'target' is possibly 'undefined'.
+src/exercises/explain.ts(133,94): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/exercises/explain.ts(133,104): error TS18048: 'target' is possibly 'undefined'.
+src/exercises/explain.ts(133,115): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/exercises/explain.ts(146,27): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/exercises/explain.ts(209,50): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/exercises/tries.test.ts(183,31): error TS18048: 'i' is possibly 'undefined'.
+src/exercises/tries.ts(37,44): error TS2322: Type '(T | undefined)[]' is not assignable to type 'T[]'.
+  Type 'T | undefined' is not assignable to type 'T'.
+    'T' could be instantiated with an arbitrary type which could be unrelated to 'T | undefined'.
+src/exercises/tries.ts(48,94): error TS2345: Argument of type 'Tries | undefined' is not assignable to parameter of type 'Tries'.
+  Type 'undefined' is not assignable to type 'Tries'.
+src/exercises/tries.ts(49,79): error TS2345: Argument of type 'Tries | undefined' is not assignable to parameter of type 'Tries'.
+  Type 'undefined' is not assignable to type 'Tries'.
+src/exercises/tries.ts(50,83): error TS2345: Argument of type 'Tries | undefined' is not assignable to parameter of type 'Tries'.
+  Type 'undefined' is not assignable to type 'Tries'.
+src/exercises/tries.ts(56,9): error TS2322: Type 'Tries | { n: number; first: false; phase: "wrong"; shown?: boolean | undefined; } | undefined' is not assignable to type 'Tries'.
+  Type 'undefined' is not assignable to type 'Tries'.
+src/exercises/tries.ts(56,20): error TS18048: 't' is possibly 'undefined'.
+src/ink/InkPad.tsx(68,43): error TS2532: Object is possibly 'undefined'.
+src/ink/InkPad.tsx(68,57): error TS2532: Object is possibly 'undefined'.
+src/ink/InkPad.tsx(69,58): error TS2345: Argument of type 'InkPoint | undefined' is not assignable to parameter of type 'InkPoint'.
+  Type 'undefined' is not assignable to type 'InkPoint'.
+src/ink/InkPad.tsx(203,21): error TS2345: Argument of type 'Stroke | undefined' is not assignable to parameter of type 'Stroke'.
+  Type 'undefined' is not assignable to type 'Stroke'.
+src/ink/InkPad.tsx(204,20): error TS2322: Type 'Stroke | undefined' is not assignable to type 'Stroke'.
+  Type 'undefined' is not assignable to type 'Stroke'.
+src/ink/InkPad.tsx(275,27): error TS18048: 'last' is possibly 'undefined'.
+src/ink/InkPad.tsx(275,53): error TS18048: 'last' is possibly 'undefined'.
+src/ink/render.ts(43,40): error TS2532: Object is possibly 'undefined'.
+src/ink/render.ts(43,40): error TS2322: Type 'number | undefined' is not assignable to type 'string | number'.
+  Type 'undefined' is not assignable to type 'string | number'.
+src/ink/render.ts(43,54): error TS2532: Object is possibly 'undefined'.
+src/ink/render.ts(43,54): error TS2322: Type 'number | undefined' is not assignable to type 'string | number'.
+  Type 'undefined' is not assignable to type 'string | number'.
+src/ink/render.ts(45,11): error TS2488: Type 'number[] | undefined' must have a '[Symbol.iterator]()' method that returns an iterator.
+src/ink/render.ts(76,16): error TS2532: Object is possibly 'undefined'.
+src/ink/render.ts(76,16): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/ink/render.ts(76,28): error TS2532: Object is possibly 'undefined'.
+src/ink/render.ts(77,54): error TS2532: Object is possibly 'undefined'.
+src/ink/render.ts(77,54): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/ink/render.ts(77,66): error TS2532: Object is possibly 'undefined'.
+src/ink/render.ts(83,16): error TS2345: Argument of type 'InkPoint | undefined' is not assignable to parameter of type 'InkPoint'.
+  Type 'undefined' is not assignable to type 'InkPoint'.
+src/ink/render.ts(88,8): error TS18048: 'p' is possibly 'undefined'.
+src/ink/render.ts(88,27): error TS18048: 'p' is possibly 'undefined'.
+src/ink/render.ts(89,8): error TS18048: 'p' is possibly 'undefined'.
+src/ink/render.ts(89,27): error TS18048: 'p' is possibly 'undefined'.
+src/ink/render.ts(90,8): error TS18048: 'p' is possibly 'undefined'.
+src/ink/render.ts(90,27): error TS18048: 'p' is possibly 'undefined'.
+src/ink/render.ts(91,8): error TS18048: 'p' is possibly 'undefined'.
+src/ink/render.ts(91,27): error TS18048: 'p' is possibly 'undefined'.
+src/ink/render.ts(97,21): error TS2345: Argument of type 'InkPoint | undefined' is not assignable to parameter of type 'InkPoint'.
+  Type 'undefined' is not assignable to type 'InkPoint'.
+src/ink/render.ts(98,17): error TS2345: Argument of type 'InkPoint | undefined' is not assignable to parameter of type 'InkPoint'.
+  Type 'undefined' is not assignable to type 'InkPoint'.
+src/ink/render.ts(100,8): error TS18048: 'p0' is possibly 'undefined'.
+src/ink/render.ts(100,24): error TS18048: 'p0' is possibly 'undefined'.
+src/ink/render.ts(101,8): error TS18048: 'p1' is possibly 'undefined'.
+src/ink/render.ts(101,24): error TS18048: 'p1' is possibly 'undefined'.
+src/ink/render.ts(102,8): error TS18048: 'p1' is possibly 'undefined'.
+src/ink/render.ts(102,24): error TS18048: 'p1' is possibly 'undefined'.
+src/ink/render.ts(103,8): error TS18048: 'p0' is possibly 'undefined'.
+src/ink/render.ts(103,24): error TS18048: 'p0' is possibly 'undefined'.
+src/ink/render.ts(113,14): error TS2532: Object is possibly 'undefined'.
+src/ink/render.ts(113,24): error TS2532: Object is possibly 'undefined'.
+src/ink/render.ts(114,51): error TS2532: Object is possibly 'undefined'.
+src/ink/render.ts(114,61): error TS2532: Object is possibly 'undefined'.
+src/ink/render.ts(115,36): error TS2532: Object is possibly 'undefined'.
+src/ink/render.ts(115,53): error TS2532: Object is possibly 'undefined'.
+src/ink/render.ts(121,28): error TS2322: Type 'InkPoint | undefined' is not assignable to type 'InkPoint'.
+  Type 'undefined' is not assignable to type 'InkPoint'.
+src/ink/render.ts(126,20): error TS18048: 'a' is possibly 'undefined'.
+src/ink/render.ts(126,30): error TS18048: 'b' is possibly 'undefined'.
+src/ink/render.ts(126,36): error TS18048: 'c' is possibly 'undefined'.
+src/ink/render.ts(126,50): error TS18048: 'a' is possibly 'undefined'.
+src/ink/render.ts(126,60): error TS18048: 'b' is possibly 'undefined'.
+src/ink/render.ts(126,66): error TS18048: 'c' is possibly 'undefined'.
+src/ink/render.ts(126,79): error TS18048: 'b' is possibly 'undefined'.
+src/ink/render.ts(126,87): error TS18048: 'b' is possibly 'undefined'.
+src/ink/render.ts(128,12): error TS2345: Argument of type 'InkPoint | undefined' is not assignable to parameter of type 'InkPoint'.
+  Type 'undefined' is not assignable to type 'InkPoint'.
+src/ink/types.ts(47,23): error TS2532: Object is possibly 'undefined'.
+src/ink/types.ts(47,39): error TS2532: Object is possibly 'undefined'.
+src/ink/types.ts(47,58): error TS2532: Object is possibly 'undefined'.
+src/ink/types.ts(47,74): error TS2532: Object is possibly 'undefined'.
+src/screens/Achievements.tsx(216,19): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/screens/Achievements.tsx(216,22): error TS18048: 'm' is possibly 'undefined'.
+src/screens/Achievements.tsx(265,33): error TS2532: Object is possibly 'undefined'.
+src/screens/Achievements.tsx(320,73): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/screens/Celebrate.tsx(94,21): error TS18048: 'c' is possibly 'undefined'.
+src/screens/Celebrate.tsx(95,34): error TS18048: 'c' is possibly 'undefined'.
+src/screens/Celebrate.tsx(95,44): error TS2322: Type 'Celebration | undefined' is not assignable to type 'Celebration'.
+  Type 'undefined' is not assignable to type 'Celebration'.
+src/screens/Celebrate.tsx(194,7): error TS2532: Object is possibly 'undefined'.
+src/screens/Celebrate.tsx(267,9): error TS2488: Type '[string, string] | undefined' must have a '[Symbol.iterator]()' method that returns an iterator.
+src/screens/Celebrate.tsx(337,29): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/screens/Celebrate.tsx(337,32): error TS18048: 'm' is possibly 'undefined'.
+src/screens/CoursePath.tsx(358,5): error TS2532: Object is possibly 'undefined'.
+src/screens/Home.tsx(31,8): error TS2532: Object is possibly 'undefined'.
+src/screens/LessonOverview.tsx(58,24): error TS18048: 'line' is possibly 'undefined'.
+src/screens/LessonOverview.tsx(58,50): error TS18048: 'line' is possibly 'undefined'.
+src/screens/LessonOverview.tsx(67,12): error TS18048: 'line' is possibly 'undefined'.
+src/screens/LessonOverview.tsx(67,22): error TS18048: 'line' is possibly 'undefined'.
+src/screens/LessonOverview.tsx(67,42): error TS18048: 'line' is possibly 'undefined'.
+src/screens/LessonOverview.tsx(156,41): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/screens/confetti.ts(50,10): error TS2532: Object is possibly 'undefined'.
+src/screens/confetti.ts(100,24): error TS18048: 'o' is possibly 'undefined'.
+src/screens/confetti.ts(100,32): error TS18048: 'o' is possibly 'undefined'.
+src/screens/confetti.ts(103,10): error TS18048: 'o' is possibly 'undefined'.
+src/screens/confetti.ts(104,10): error TS18048: 'o' is possibly 'undefined'.
+src/screens/path.test.ts(71,12): error TS2532: Object is possibly 'undefined'.
+src/screens/path.test.ts(72,12): error TS2532: Object is possibly 'undefined'.
+src/screens/path.test.ts(83,39): error TS2345: Argument of type 'PathNode | undefined' is not assignable to parameter of type 'PathNode'.
+  Type 'undefined' is not assignable to type 'PathNode'.
+src/screens/path.test.ts(84,39): error TS2345: Argument of type 'PathNode | undefined' is not assignable to parameter of type 'PathNode'.
+  Type 'undefined' is not assignable to type 'PathNode'.
+src/screens/path.test.ts(85,39): error TS2345: Argument of type 'PathNode | undefined' is not assignable to parameter of type 'PathNode'.
+  Type 'undefined' is not assignable to type 'PathNode'.
+src/screens/path.test.ts(119,49): error TS2532: Object is possibly 'undefined'.
+src/screens/path.test.ts(119,68): error TS2532: Object is possibly 'undefined'.
+src/screens/path.test.ts(119,76): error TS2345: Argument of type 'CourseLesson | undefined' is not assignable to parameter of type 'CourseLesson'.
+  Type 'undefined' is not assignable to type 'CourseLesson'.
+src/screens/path.test.ts(124,24): error TS2345: Argument of type 'CourseLesson | undefined' is not assignable to parameter of type 'CourseLesson'.
+  Type 'undefined' is not assignable to type 'CourseLesson'.
+src/screens/path.test.ts(125,25): error TS18048: 'a' is possibly 'undefined'.
+src/screens/path.test.ts(125,79): error TS18048: 'b' is possibly 'undefined'.
+src/screens/path.test.ts(125,89): error TS2532: Object is possibly 'undefined'.
+src/screens/path.test.ts(125,97): error TS2345: Argument of type 'CourseLesson | undefined' is not assignable to parameter of type 'CourseLesson'.
+  Type 'undefined' is not assignable to type 'CourseLesson'.
+src/screens/path.test.ts(127,49): error TS18048: 'b' is possibly 'undefined'.
+src/screens/path.test.ts(127,55): error TS2532: Object is possibly 'undefined'.
+src/screens/path.test.ts(127,63): error TS2345: Argument of type 'CourseLesson | undefined' is not assignable to parameter of type 'CourseLesson'.
+  Type 'undefined' is not assignable to type 'CourseLesson'.
+src/screens/seal.test.ts(14,28): error TS18048: 'x' is possibly 'undefined'.
+src/screens/seal.test.ts(14,36): error TS18048: 'y' is possibly 'undefined'.
+src/screens/writingPage.tsx(86,44): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/screens/writingPage.tsx(87,44): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/writing/demo.ts(86,10): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/writing/demo.ts(137,13): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/writing/raster.test.ts(7,9): error TS2532: Object is possibly 'undefined'.
+src/writing/raster.ts(23,45): error TS2532: Object is possibly 'undefined'.
+src/writing/raster.ts(121,21): error TS18048: 'p2' is possibly 'undefined'.
+src/writing/raster.ts(121,26): error TS18048: 'p3' is possibly 'undefined'.
+src/writing/raster.ts(121,31): error TS18048: 'p4' is possibly 'undefined'.
+src/writing/raster.ts(121,36): error TS18048: 'p5' is possibly 'undefined'.
+src/writing/raster.ts(121,41): error TS18048: 'p6' is possibly 'undefined'.
+src/writing/raster.ts(121,46): error TS18048: 'p7' is possibly 'undefined'.
+src/writing/raster.ts(121,51): error TS18048: 'p8' is possibly 'undefined'.
+src/writing/raster.ts(121,56): error TS18048: 'p9' is possibly 'undefined'.
+src/writing/raster.ts(133,28): error TS18048: 'p2' is possibly 'undefined'.
+src/writing/raster.ts(133,33): error TS18048: 'p4' is possibly 'undefined'.
+src/writing/raster.ts(133,38): error TS18048: 'p6' is possibly 'undefined'.
+src/writing/raster.ts(133,44): error TS18048: 'p4' is possibly 'undefined'.
+src/writing/raster.ts(133,49): error TS18048: 'p6' is possibly 'undefined'.
+src/writing/raster.ts(133,54): error TS18048: 'p8' is possibly 'undefined'.
+src/writing/raster.ts(133,59): error TS18048: 'p2' is possibly 'undefined'.
+src/writing/raster.ts(133,64): error TS18048: 'p4' is possibly 'undefined'.
+src/writing/raster.ts(133,69): error TS18048: 'p8' is possibly 'undefined'.
+src/writing/raster.ts(133,75): error TS18048: 'p2' is possibly 'undefined'.
+src/writing/raster.ts(133,80): error TS18048: 'p6' is possibly 'undefined'.
+src/writing/raster.ts(133,85): error TS18048: 'p8' is possibly 'undefined'.
+src/writing/raster.ts(156,31): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/writing/raster.ts(156,34): error TS2532: Object is possibly 'undefined'.
+src/writing/raster.ts(158,22): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/writing/raster.ts(158,25): error TS2532: Object is possibly 'undefined'.
+src/writing/raster.ts(159,36): error TS2532: Object is possibly 'undefined'.
+src/writing/raster.ts(160,40): error TS2532: Object is possibly 'undefined'.
+src/writing/raster.ts(162,7): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/writing/raster.ts(169,35): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/writing/raster.ts(169,38): error TS2532: Object is possibly 'undefined'.
+src/writing/raster.ts(171,22): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/writing/raster.ts(171,25): error TS2532: Object is possibly 'undefined'.
+src/writing/raster.ts(172,40): error TS2532: Object is possibly 'undefined'.
+src/writing/raster.ts(173,36): error TS2532: Object is possibly 'undefined'.
+src/writing/raster.ts(175,7): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/writing/raster.ts(177,35): error TS2532: Object is possibly 'undefined'.
+src/writing/scorer.ts(71,35): error TS2532: Object is possibly 'undefined'.
+src/writing/scorer.ts(143,35): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(iterable?: Iterable<number> | null | undefined): Set<number>', gave the following error.
+    Argument of type '(number | undefined)[]' is not assignable to parameter of type 'Iterable<number>'.
+      The types returned by '[Symbol.iterator]().next(...)' are incompatible between these types.
+        Type 'IteratorResult<number | undefined, undefined>' is not assignable to type 'IteratorResult<number, any>'.
+          Type 'IteratorYieldResult<number | undefined>' is not assignable to type 'IteratorResult<number, any>'.
+            Type 'IteratorYieldResult<number | undefined>' is not assignable to type 'IteratorYieldResult<number>'.
+              Type 'number | undefined' is not assignable to type 'number'.
+                Type 'undefined' is not assignable to type 'number'.
+  Overload 2 of 2, '(values?: readonly number[] | null | undefined): Set<number>', gave the following error.
+    Argument of type '(number | undefined)[]' is not assignable to parameter of type 'readonly number[]'.
+      Type 'number | undefined' is not assignable to type 'number'.
+        Type 'undefined' is not assignable to type 'number'.
+src/writing/scorer.ts(146,43): error TS2532: Object is possibly 'undefined'.
+src/writing/scorer.ts(161,15): error TS2532: Object is possibly 'undefined'.
+src/writing/scorer.ts(161,26): error TS2532: Object is possibly 'undefined'.
+src/writing/scorer.ts(166,16): error TS2532: Object is possibly 'undefined'.
+src/writing/scorer.ts(166,27): error TS2532: Object is possibly 'undefined'.
+src/writing/scorer.ts(167,53): error TS2532: Object is possibly 'undefined'.
+src/writing/scorer.ts(167,64): error TS2532: Object is possibly 'undefined'.
+src/writing/scorer.ts(189,22): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/writing/scorer.ts(196,22): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/writing/scorer.ts(247,31): error TS2532: Object is possibly 'undefined'.
+src/writing/scorer.ts(247,46): error TS2532: Object is possibly 'undefined'.
+src/writing/scorer.ts(257,27): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/writing/scorer.ts(280,62): error TS18048: 'p' is possibly 'undefined'.
+src/writing/scorer.ts(280,67): error TS18048: 'p' is possibly 'undefined'.
+src/writing/scorer.ts(280,72): error TS2345: Argument of type 'InkPoint | undefined' is not assignable to parameter of type 'InkPoint'.
+  Type 'undefined' is not assignable to type 'InkPoint'.
+src/writing/scorer.ts(314,47): error TS18048: 'last' is possibly 'undefined'.
+src/writing/scorer.ts(314,56): error TS18048: 'first' is possibly 'undefined'.
+src/writing/scorer.ts(314,78): error TS18048: 'first' is possibly 'undefined'.
+src/writing/scorer.ts(314,107): error TS18048: 'last' is possibly 'undefined'.
+src/writing/scorer.ts(330,3): error TS2322: Type 'Side | undefined' is not assignable to type 'Side | null'.
+  Type 'undefined' is not assignable to type 'Side | null'.
+src/writing/scorer.ts(478,18): error TS2532: Object is possibly 'undefined'.
+src/writing/scorer.ts(478,64): error TS2532: Object is possibly 'undefined'.
+src/writing/scorer.ts(482,35): error TS2345: Argument of type 'Stroke | undefined' is not assignable to parameter of type 'Stroke'.
+  Type 'undefined' is not assignable to type 'Stroke'.
+src/writing/scorer.ts(482,82): error TS2345: Argument of type 'Stroke | undefined' is not assignable to parameter of type 'Stroke'.
+  Type 'undefined' is not assignable to type 'Stroke'.
+tests/e2e/compose.spec.ts(63,50): error TS2532: Object is possibly 'undefined'.
+tests/e2e/compose.spec.ts(194,11): error TS2339: Property 'headers' does not exist on type 'Captured | undefined'.
+tests/e2e/compose.spec.ts(194,20): error TS2339: Property 'body' does not exist on type 'Captured | undefined'.
+tests/e2e/compose.spec.ts(203,102): error TS2532: Object is possibly 'undefined'.
+tests/e2e/course-writing.spec.ts(62,42): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+tests/e2e/course-writing.spec.ts(62,65): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+tests/e2e/course-writing.spec.ts(62,114): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+tests/e2e/course-writing.spec.ts(67,42): error TS2532: Object is possibly 'undefined'.
+tests/e2e/course-writing.spec.ts(71,30): error TS2532: Object is possibly 'undefined'.
+tests/e2e/course.spec.ts(21,56): error TS2532: Object is possibly 'undefined'.
+tests/e2e/course.spec.ts(43,16): error TS2532: Object is possibly 'undefined'.
+tests/e2e/course.spec.ts(43,26): error TS2345: Argument of type 'CourseLesson | undefined' is not assignable to parameter of type 'CourseLesson'.
+  Type 'undefined' is not assignable to type 'CourseLesson'.
+tests/e2e/course.spec.ts(44,55): error TS18048: 'first' is possibly 'undefined'.
+tests/e2e/course.spec.ts(47,18): error TS18048: 'first' is possibly 'undefined'.
+tests/e2e/freewrite.spec.ts(54,22): error TS2532: Object is possibly 'undefined'.
+tests/e2e/freewrite.spec.ts(60,62): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+tests/e2e/freewrite.spec.ts(91,11): error TS2339: Property 'headers' does not exist on type 'Captured | undefined'.
+tests/e2e/freewrite.spec.ts(91,20): error TS2339: Property 'body' does not exist on type 'Captured | undefined'.
+tests/e2e/freewrite.spec.ts(114,12): error TS18048: 'cv' is possibly 'undefined'.
+tests/e2e/freewrite.spec.ts(116,27): error TS18048: 'cv' is possibly 'undefined'.
+tests/e2e/freewrite.spec.ts(116,37): error TS18048: 'cv' is possibly 'undefined'.
+tests/e2e/freewrite.spec.ts(130,10): error TS2532: Object is possibly 'undefined'.
+tests/e2e/freewrite.spec.ts(130,10): error TS2532: Object is possibly 'undefined'.
+tests/e2e/freewrite.spec.ts(165,40): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+tests/e2e/gamify.spec.ts(277,60): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number | bigint'.
+  Type 'undefined' is not assignable to type 'number | bigint'.
+tests/e2e/helpers.ts(54,32): error TS2345: Argument of type 'Pt | undefined' is not assignable to parameter of type 'Pt'.
+  Type 'undefined' is not assignable to type '[number, number]'.
+tests/e2e/helpers.ts(56,33): error TS2345: Argument of type 'Pt | undefined' is not assignable to parameter of type 'Pt'.
+  Type 'undefined' is not assignable to type '[number, number]'.
+tests/e2e/helpers.ts(142,17): error TS18048: 'c' is possibly 'undefined'.
+tests/e2e/helpers.ts(142,56): error TS18048: 'c' is possibly 'undefined'.
+tests/e2e/helpers.ts(142,65): error TS18048: 'c' is possibly 'undefined'.
+tests/e2e/helpers.ts(144,49): error TS2532: Object is possibly 'undefined'.
+tests/e2e/path.spec.ts(100,31): error TS2532: Object is possibly 'undefined'.
+tests/e2e/path.spec.ts(101,32): error TS2532: Object is possibly 'undefined'.
+tests/e2e/path.spec.ts(115,31): error TS2345: Argument of type 'CourseLesson | undefined' is not assignable to parameter of type 'CourseLesson'.
+  Type 'undefined' is not assignable to type 'CourseLesson'.
+tests/e2e/path.spec.ts(116,40): error TS18048: 'first' is possibly 'undefined'.
+tests/e2e/path.spec.ts(116,50): error TS18048: 'firstNode' is possibly 'undefined'.
+tests/e2e/path.spec.ts(127,32): error TS2532: Object is possibly 'undefined'.
+tests/e2e/path.spec.ts(129,18): error TS18048: 'm' is possibly 'undefined'.
+tests/e2e/path.spec.ts(130,26): error TS2345: Argument of type 'CourseLesson | undefined' is not assignable to parameter of type 'CourseLesson'.
+  Type 'undefined' is not assignable to type 'CourseLesson'.
+tests/e2e/path.spec.ts(132,82): error TS2345: Argument of type 'CourseModule | undefined' is not assignable to parameter of type 'CourseModule'.
+  Type 'undefined' is not assignable to type 'CourseModule'.
+tests/e2e/path.spec.ts(132,97): error TS18048: 'lesson' is possibly 'undefined'.
+tests/e2e/path.spec.ts(132,114): error TS18048: 'next' is possibly 'undefined'.
+tests/e2e/path.spec.ts(136,42): error TS2532: Object is possibly 'undefined'.
+tests/e2e/path.spec.ts(138,55): error TS18048: 'lesson' is possibly 'undefined'.
+tests/e2e/path.spec.ts(138,68): error TS18048: 'next' is possibly 'undefined'.
+tests/e2e/path.spec.ts(141,40): error TS18048: 'lesson' is possibly 'undefined'.
+tests/e2e/path.spec.ts(141,51): error TS18048: 'next' is possibly 'undefined'.
+tests/e2e/path.spec.ts(142,40): error TS18048: 'lesson' is possibly 'undefined'.
+tests/e2e/path.spec.ts(142,51): error TS18048: 'next' is possibly 'undefined'.
+tests/e2e/path.spec.ts(175,26): error TS2345: Argument of type 'CourseLesson | undefined' is not assignable to parameter of type 'CourseLesson'.
+  Type 'undefined' is not assignable to type 'CourseLesson'.
+tests/e2e/path.spec.ts(175,47): error TS18048: 'a' is possibly 'undefined'.
+tests/e2e/path.spec.ts(180,48): error TS18048: 'b' is possibly 'undefined'.
+tests/e2e/path.spec.ts(191,18): error TS18048: 'm' is possibly 'undefined'.
+tests/e2e/path.spec.ts(192,28): error TS2345: Argument of type 'CourseLesson | undefined' is not assignable to parameter of type 'CourseLesson'.
+  Type 'undefined' is not assignable to type 'CourseLesson'.
+tests/e2e/path.spec.ts(194,42): error TS18048: 'm' is possibly 'undefined'.
+tests/e2e/path.spec.ts(195,42): error TS18048: 'm' is possibly 'undefined'.
+tests/e2e/path.spec.ts(198,22): error TS18048: 'm' is possibly 'undefined'.
+tests/e2e/path.spec.ts(199,48): error TS2345: Argument of type 'CourseModule | undefined' is not assignable to parameter of type 'CourseModule'.
+  Type 'undefined' is not assignable to type 'CourseModule'.
+tests/e2e/path.spec.ts(201,55): error TS18048: 'lesson' is possibly 'undefined'.
+tests/e2e/path.spec.ts(206,40): error TS18048: 'lesson' is possibly 'undefined'.
+tests/e2e/path.spec.ts(208,66): error TS2345: Argument of type 'CourseModule | undefined' is not assignable to parameter of type 'CourseModule'.
+  Type 'undefined' is not assignable to type 'CourseModule'.
+tests/e2e/path.spec.ts(211,63): error TS18048: 'lesson' is possibly 'undefined'.
+tests/e2e/path.spec.ts(211,108): error TS2345: Argument of type 'CourseLesson | undefined' is not assignable to parameter of type 'CourseLesson'.
+  Type 'undefined' is not assignable to type 'CourseLesson'.
+tests/e2e/path.spec.ts(212,42): error TS18048: 'm' is possibly 'undefined'.
+tests/e2e/path.spec.ts(213,13): error TS18048: 'm' is possibly 'undefined'.
+tests/e2e/path.spec.ts(220,36): error TS18048: 'l' is possibly 'undefined'.
+tests/e2e/path.spec.ts(221,55): error TS18048: 'l' is possibly 'undefined'.
+tests/e2e/path.spec.ts(223,43): error TS18048: 'l' is possibly 'undefined'.
+tests/e2e/path.spec.ts(229,42): error TS18048: 'ab' is possibly 'undefined'.
+tests/e2e/path.spec.ts(234,44): error TS18048: 'ak1' is possibly 'undefined'.
+tests/e2e/path.spec.ts(235,64): error TS18048: 'ak1' is possibly 'undefined'.
+tests/e2e/path.spec.ts(238,37): error TS18048: 'ak1' is possibly 'undefined'.
+tests/e2e/path.spec.ts(239,37): error TS18048: 'ak1' is possibly 'undefined'.
+tests/e2e/path.spec.ts(239,79): error TS18048: 'ak1' is possibly 'undefined'.
+tests/e2e/path.spec.ts(240,37): error TS18048: 'ak1' is possibly 'undefined'.
+tests/e2e/path.spec.ts(240,69): error TS18048: 'ak1' is possibly 'undefined'.
+tests/e2e/path.spec.ts(240,84): error TS18048: 'ak1' is possibly 'undefined'.
+tests/e2e/path.spec.ts(243,35): error TS18048: 'ab' is possibly 'undefined'.
+tests/e2e/path.spec.ts(245,42): error TS18048: 'ab' is possibly 'undefined'.
+tests/e2e/path.spec.ts(248,42): error TS18048: 'ab' is possibly 'undefined'.
+tests/e2e/path.spec.ts(249,42): error TS18048: 'ak1' is possibly 'undefined'.
+tests/e2e/path.spec.ts(282,24): error TS2532: Object is possibly 'undefined'.
+tests/e2e/storage.spec.ts(25,15): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+tests/e2e/words.spec.ts(75,18): error TS18048: 'items' is possibly 'undefined'.
+tests/e2e/words.spec.ts(84,55): error TS18048: 'e' is possibly 'undefined'.
+tests/e2e/words.spec.ts(85,54): error TS18048: 'e' is possibly 'undefined'.
+tests/e2e/words.spec.ts(86,54): error TS18048: 'e' is possibly 'undefined'.
+tests/e2e/words.spec.ts(87,83): error TS18048: 'e' is possibly 'undefined'.
+tests/e2e/words.spec.ts(90,50): error TS18048: 'e' is possibly 'undefined'.
+tests/e2e/words.spec.ts(93,22): error TS18048: 'items' is possibly 'undefined'.
+tests/e2e/words.spec.ts(98,84): error TS18048: 'e' is possibly 'undefined'.
+tests/e2e/writing.spec.ts(41,12): error TS18048: 'cv' is possibly 'undefined'.
+tests/e2e/writing.spec.ts(43,27): error TS18048: 'cv' is possibly 'undefined'.
+tests/e2e/writing.spec.ts(43,37): error TS18048: 'cv' is possibly 'undefined'.
+tests/e2e/xp.spec.ts(266,36): error TS2532: Object is possibly 'undefined'.
+tests/e2e/xp.spec.ts(266,36): error TS2532: Object is possibly 'undefined'.
+tests/e2e/xp.spec.ts(285,10): error TS2532: Object is possibly 'undefined'.
+tests/e2e/xp.spec.ts(285,28): error TS2532: Object is possibly 'undefined'.
+tests/e2e/xp.spec.ts(285,28): error TS2532: Object is possibly 'undefined'.
+tests/e2e/xp.spec.ts(286,19): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+tests/e2e/xp.spec.ts(306,11): error TS18048: 'p0' is possibly 'undefined'.
+tests/e2e/xp.spec.ts(307,11): error TS18048: 'p1' is possibly 'undefined'.
+tests/e2e/xp.spec.ts(313,13): error TS18048: 'p0' is possibly 'undefined'.
+tests/e2e/xp.spec.ts(314,13): error TS18048: 'p1' is possibly 'undefined'.
+tests/e2e/xp.spec.ts(317,11): error TS18048: 'p0' is possibly 'undefined'.
+tests/e2e/xp.spec.ts(318,11): error TS18048: 'p0' is possibly 'undefined'.
+tests/e2e/xp.spec.ts(340,13): error TS18048: 'p0' is possibly 'undefined'.
+tests/e2e/xp.spec.ts(341,13): error TS18048: 'p1' is possibly 'undefined'.
+exit 2

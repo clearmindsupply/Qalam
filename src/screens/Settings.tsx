@@ -1,9 +1,121 @@
-import { useState } from 'react';
-import { ClaudeError, MODELS, testConnection, updateClaude, useClaude, type ClaudeModel, type Effort } from '../ai/claude';
+import { useRef, useState, type ChangeEvent } from 'react';
+import { ClaudeError, looksLikeKey, MODELS, testConnection, updateClaude, useClaude, type ClaudeModel, type Effort } from '../ai/claude';
 import { clearProfile, useProfile } from '../ai/profile';
 import { speak, useVoices } from '../audio/tts';
+import {
+  applyBackup,
+  backupFileName,
+  countBackup,
+  makeBackup,
+  MAX_BACKUP_BYTES,
+  parseBackup,
+  serializeBackup,
+  TOO_LARGE,
+  type Backup,
+  type ParseResult,
+} from '../core/backup';
 import { DEFAULT_SETTINGS, updateSettings, useSettings } from '../core/settings';
+import { GoalChoices } from './Achievements';
+import { useFlushOnMount } from './Celebrate';
+import { StatsBar } from './StatsBar';
 import { Icon } from '../exercises/ui';
+import { APP_SOURCE, APP_VERSION } from '../version';
+
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const what = (c: { parts: number; review: number }) =>
+  `${count(c.parts, 'finished part', 'finished parts')} and ${count(c.review, 'review item', 'review items')}`;
+
+/** Save progress to a file, and load it back (for moving to a new copy of the app or a new device). */
+function ProgressSection() {
+  const input = useRef<HTMLInputElement>(null);
+  const [pending, setPending] = useState<{ backup: Backup; name: string; skipped: number } | null>(null);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const save = () => {
+    const b = makeBackup();
+    const name = backupFileName();
+    const url = URL.createObjectURL(new Blob([serializeBackup(b)], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    setPending(null);
+    setMsg({ ok: true, text: `Saved ${what(countBackup(b))} to ${name}. Your Claude key is not in the file.` });
+  };
+
+  const onFile = async (e: ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    e.target.value = '';
+    if (!f) return;
+    const r: ParseResult = f.size > MAX_BACKUP_BYTES ? { ok: false, error: TOO_LARGE } : parseBackup(await f.text());
+    if (!r.ok) {
+      setPending(null);
+      setMsg({ ok: false, text: r.error });
+      return;
+    }
+    setMsg(null);
+    setPending({ backup: r.backup, name: f.name, skipped: r.skipped });
+  };
+
+  const load = () => {
+    if (!pending) return;
+    applyBackup(pending.backup);
+    setMsg({ ok: true, text: `Loaded ${what(countBackup(pending.backup))} from ${pending.name}.` });
+    setPending(null);
+  };
+
+  const saved = pending?.backup.saved ? new Date(pending.backup.saved) : null;
+  return (
+    <section>
+      <h2>Progress</h2>
+      <div className="field">
+        <span>Back up your progress</span>
+        <small>
+          Your progress, review queue, and settings are kept in Edge on this device only. Save them to a file before you update Qalam,
+          switch Edge profiles, clear browsing data, or move to another device, then load the file to bring them back. Your Claude key is
+          never saved in the file.
+        </small>
+        <span className="voice-row">
+          <button type="button" className="btn btn-secondary" onClick={save}>
+            Save my progress
+          </button>
+          <button type="button" className="btn btn-secondary" onClick={() => input.current?.click()}>
+            Load progress
+          </button>
+          <input ref={input} type="file" accept=".json,application/json" hidden onChange={onFile} aria-label="Progress file" />
+        </span>
+      </div>
+      {pending && (
+        <div className="field load-confirm" role="group" aria-labelledby="load-h">
+          <span id="load-h">Load {pending.name}?</span>
+          <small>
+            {saved && !Number.isNaN(saved.getTime()) ? `Saved on ${saved.toLocaleDateString()} by Qalam ${pending.backup.app}. ` : ''}
+            Loading it replaces what is on this device now: {what(countBackup(makeBackup()))} become {what(countBackup(pending.backup))},
+            and your settings change to the ones in the file. Your Claude key stays as it is.
+            {pending.skipped > 0 &&
+              ` ${count(pending.skipped, 'entry in the file is', 'entries in the file are')} left out, because this copy of Qalam has no such lesson or item, or the values are not valid.`}
+          </small>
+          <span className="voice-row">
+            <button type="button" className="btn btn-primary" onClick={load}>
+              Replace my progress
+            </button>
+            <button type="button" className="btn btn-quiet" onClick={() => setPending(null)}>
+              Cancel
+            </button>
+          </span>
+        </div>
+      )}
+      {msg && (
+        <small className={msg.ok ? 'msg-good' : 'msg-bad'} role="status">
+          {msg.text}
+        </small>
+      )}
+    </section>
+  );
+}
 
 function Toggle({ label, note, checked, onChange }: { label: string; note?: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
@@ -21,6 +133,7 @@ function ClaudeSection() {
   const c = useClaude();
   const profile = useProfile();
   const [show, setShow] = useState(false);
+  const [keyInWorkspace, setKeyInWorkspace] = useState(false);
   const [test, setTest] = useState<{ state: 'idle' | 'busy' | 'ok' | 'fail'; msg: string }>({ state: 'idle', msg: '' });
   const run = async () => {
     setTest({ state: 'busy', msg: 'Checking…' });
@@ -57,16 +170,12 @@ function ClaudeSection() {
           <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noreferrer">
             platform.claude.com/settings/keys
           </a>
-          . API use is billed separately from a Claude subscription. Give the key an expiration and set a spend limit in the Console. The
-          key is kept in Edge on this device and sent only to api.anthropic.com.
+          . API use is billed separately from a Claude subscription. Give the key an expiration and set a spend limit in the Console. Qalam
+          keeps the key in memory for this window only. It does not save it in Edge's storage or in a progress file, so paste it again each
+          time you open or reload Qalam. The key is sent only to api.anthropic.com, when you tap Check with Claude, Try again after a check
+          that did not go through, or Test connection.
         </small>
       </label>
-      <Toggle
-        label="Remember the key on this device"
-        note="Off: the key is forgotten when the app window closes."
-        checked={c.remember}
-        onChange={(v) => updateClaude({ remember: v })}
-      />
       <label className="field">
         <span>Workspace ID (only if Claude asks for one)</span>
         <input
@@ -74,9 +183,20 @@ function ClaudeSection() {
           spellCheck={false}
           value={c.workspaceId}
           placeholder="wrkspc_…"
-          onChange={(e) => updateClaude({ workspaceId: e.target.value })}
+          onChange={(e) => {
+            // A value that holds an API key anywhere, even after other text, is never stored (IV&V B F-2, R-60).
+            const keyHere = looksLikeKey(e.target.value);
+            setKeyInWorkspace(keyHere);
+            if (!keyHere) updateClaude({ workspaceId: e.target.value });
+          }}
         />
-        <small>Needed only for keys that are not scoped to a single workspace.</small>
+        {keyInWorkspace ? (
+          <small className="msg-bad" role="alert">
+            That looks like an API key. Paste it in the API key field.
+          </small>
+        ) : (
+          <small>Needed only for keys that are not scoped to a single workspace.</small>
+        )}
       </label>
       <label className="field">
         <span>Model</span>
@@ -143,6 +263,7 @@ function ClaudeSection() {
 
 export function Settings({ onExit }: { onExit: () => void }) {
   const s = useSettings();
+  useFlushOnMount();
   const voices = useVoices('ar');
   return (
     <div className="settings">
@@ -151,6 +272,7 @@ export function Settings({ onExit }: { onExit: () => void }) {
           {Icon.close()}
         </button>
         <h1 className="lab-title">Settings</h1>
+        <StatsBar mode="auto" />
       </header>
       <div className="settings-body">
         <section>
@@ -220,6 +342,32 @@ export function Settings({ onExit }: { onExit: () => void }) {
         </section>
 
         <section>
+          <h2>Goals and motion</h2>
+          <div className="field">
+            <span>Daily goal</span>
+            <GoalChoices goal={s.dailyGoal} />
+          </div>
+          <div className="field">
+            <span>Motion</span>
+            <div className="seg" role="radiogroup" aria-label="Motion">
+              {(['full', 'reduced'] as const).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  role="radio"
+                  aria-checked={s.motion === m}
+                  className={s.motion === m ? 'is-on' : ''}
+                  onClick={() => updateSettings({ motion: m })}
+                >
+                  {m === 'full' ? 'Full' : 'Reduced'}
+                </button>
+              ))}
+            </div>
+            <small>Reduced turns off confetti and moving celebrations. Your Windows setting for reduced motion also does this.</small>
+          </div>
+        </section>
+
+        <section>
           <h2>Sound</h2>
           <Toggle label="Sound effects" checked={s.sounds} onChange={(v) => updateSettings({ sounds: v })} />
           <Toggle
@@ -253,9 +401,15 @@ export function Settings({ onExit }: { onExit: () => void }) {
           </label>
         </section>
 
+        <ProgressSection />
+
         <button type="button" className="btn btn-quiet" onClick={() => updateSettings({ ...DEFAULT_SETTINGS })}>
           Restore defaults
         </button>
+
+        <p className="version-line">
+          Version {APP_VERSION}, source {APP_SOURCE}
+        </p>
       </div>
     </div>
   );

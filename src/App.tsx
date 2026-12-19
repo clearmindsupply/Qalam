@@ -1,21 +1,32 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { findSet } from './content/sample';
-import { findLesson, isPart, nextAfter, partSet } from './course';
+import { findLesson, isPart, nextAfter, partLabel, partSet } from './course';
 import { drillSet, findDrill, type DrillId } from './course/drills';
-import { recordPart } from './course/progress';
+import { completesUnit } from './course/badges';
+import { queueCelebration } from './course/celebrations';
+import { loadProgress, recordPart } from './course/progress';
 import { dueKeys, loadReview, recordResult, reviewSet, useReview } from './course/review';
-import { PARTS } from './course/types';
+import { rewardAnswer, rewardFinish } from './course/rewards';
+import { todaySet } from './course/today';
+import type { Exercise } from './exercises/types';
+import { KeepRunner } from './exercises/KeepRunner';
 import { Runner } from './exercises/Runner';
+import { Compose } from './screens/Compose';
 import { FreeWrite } from './screens/FreeWrite';
 import { Home } from './screens/Home';
 import { LessonOverview } from './screens/LessonOverview';
+import { Achievements } from './screens/Achievements';
+import { CelebrateHost } from './screens/Celebrate';
+import { markJustDone } from './screens/path';
+import { ErrorBoundary } from './screens/ErrorBoundary';
 import { PenLab } from './screens/PenLab';
 import { Settings } from './screens/Settings';
 
 /**
  * Hash routes, so the app works opened straight from a file:
- * #/ (course tab), #/practice[/<module>] (practice tab), #/drill/<drill>/<scope>/<round>, #/review/<round>,
- * #/course/<lesson>, #/course/<lesson>/<part>, #/run/<set>, #/free, #/pen, #/settings
+ * #/ (course tab), #/practice[/<scope>] (practice tab), #/drill/<drill>/<scope>/<round>, #/review/<round>,
+ * #/today, #/course/<lesson>, #/course/<lesson>/<part>, #/run/<set>, #/free, #/pen, #/settings.
+ * A scope is all, studied, a module id, or a lesson id; plain #/practice opens on the default scope.
  */
 function useRoute(): [string, (r: string) => void] {
   const read = () => window.location.hash.replace(/^#\/?/, '');
@@ -28,9 +39,34 @@ function useRoute(): [string, (r: string) => void] {
   return [route, (r: string) => (window.location.hash = `/${r}`)];
 }
 
+/** The app: every screen sits inside one error boundary (R-40); celebrations play over it. */
 export function App() {
+  return (
+    <ErrorBoundary>
+      <div id="app-screen">
+        <Screen />
+      </div>
+      <CelebrateHost />
+    </ErrorBoundary>
+  );
+}
+
+/** A first answer, at its check: XP for it (gamify spec 3.5, addendum 0.2 item 1). Returns the XP and the grant. */
+const granted = (ex: Exercise, ok: boolean) => rewardAnswer(ex, ok);
+
+/** A first-try answer, when the item is finished: the review queue as before. */
+const answered = (ex: Exercise, ok: boolean) => recordResult(ex, ok);
+
+/** A finished drill round, review round or Today session: +5. */
+const roundDone = (firstTry: number, total: number) => rewardFinish('round', firstTry, total);
+
+/** The screen for the current route. */
+function Screen() {
   const [route, go] = useRoute();
   const home = () => go('');
+  // The home tab last shown, so leaving Today goes back to the tab it was started from.
+  const homeTab = useRef('');
+  if (route === '' || route === 'practice' || route.startsWith('practice/')) homeTab.current = route;
 
   // A drill round is drawn once per route; "New round" moves to the next round number.
   const drill = useMemo(() => {
@@ -48,6 +84,23 @@ export function App() {
     return set ? { round: Number(route.split('/')[1]) || 1, set } : null;
   }, [route]);
 
+  // Today is drawn once per visit; finishing it records each answer to review like any round.
+  const today = useMemo(() => (route === 'today' ? todaySet(loadProgress(), loadReview()) : null), [route]);
+  if (today) {
+    return (
+      <Runner
+        key={route}
+        set={today}
+        onExit={() => go(homeTab.current)}
+        onAnswer={granted}
+        onResult={answered}
+        onFinish={roundDone}
+        keep={() => go('keep')}
+        exitLabel={homeTab.current.startsWith('practice') ? 'Back to practice' : 'Back to the course'}
+      />
+    );
+  }
+
   if (review) {
     const more = dueKeys(reviewState).length;
     return (
@@ -55,7 +108,9 @@ export function App() {
         key={route}
         set={review.set}
         onExit={() => go('practice')}
-        onResult={recordResult}
+        onAnswer={granted}
+        onResult={answered}
+        onFinish={roundDone}
         exitLabel="Back to practice"
         next={more ? { label: 'Next round', go: () => go(`review/${review.round + 1}`) } : undefined}
       />
@@ -63,13 +118,15 @@ export function App() {
   }
 
   if (drill) {
-    const back = drill.scope === 'all' ? 'practice' : `practice/${drill.scope}`;
+    const back = `practice/${drill.scope}`;
     return (
       <Runner
         key={route}
         set={drill.set}
         onExit={() => go(back)}
-        onResult={recordResult}
+        onAnswer={granted}
+        onResult={answered}
+        onFinish={roundDone}
         exitLabel="Back to practice"
         next={{ label: 'New round', go: () => go(`drill/${drill.id}/${drill.scope}/${drill.round + 1}`) }}
       />
@@ -79,21 +136,28 @@ export function App() {
   if (route.startsWith('course/')) {
     const [lessonId, part] = route.slice(7).split('/');
     const found = findLesson(lessonId);
-    if (found && part && isPart(part)) {
+    if (found && part === 'compose' && isPart(part, found.lesson)) return <Compose key={route} lessonId={lessonId} go={go} />;
+    if (found && part && isPart(part, found.lesson)) {
       const next = nextAfter(lessonId, part);
-      const nextLabel = next
-        ? next.lessonId === lessonId
-          ? `Next: ${PARTS.find((p) => p.id === next.part)!.label}`
-          : `Next lesson`
-        : undefined;
+      const nextLabel = next ? (next.lessonId === lessonId ? `Next: ${partLabel(found.lesson, next.part)}` : `Next lesson`) : undefined;
       return (
         <Runner
           key={route}
           set={partSet(found.lesson, part)}
           onExit={() => go(`course/${lessonId}`)}
           exitLabel="Back to lesson"
-          onResult={recordResult}
-          onFinish={(firstTry, total) => recordPart(lessonId, part, firstTry, total)}
+          part
+          onAnswer={granted}
+          onResult={answered}
+          onFinish={(firstTry, total) => {
+            const before = loadProgress();
+            recordPart(lessonId, part, firstTry, total);
+            // The unit moment (addendum 5.3): this part finished the lesson.
+            if (completesUnit(before, loadProgress(), lessonId)) queueCelebration({ kind: 'moment', id: `unit:${lessonId}` });
+            markJustDone(lessonId, part);
+            return rewardFinish('part', firstTry, total);
+          }}
+          keep={() => go(`keep/${lessonId}`)}
           next={
             next && nextLabel
               ? {
@@ -107,15 +171,23 @@ export function App() {
     }
     if (found) return <LessonOverview key={route} lessonId={lessonId} go={go} />;
   }
+  // Keep writing: from the Practice tab or the path's end (#/keep), or from the end of a lesson part (#/keep/<lesson>).
+  if (route === 'keep' || route.startsWith('keep/')) {
+    const focus = route.slice(5);
+    const lessonId = focus && findLesson(focus) ? focus : undefined;
+    return <KeepRunner key={route} focus={lessonId} onExit={() => go(lessonId ? `course/${lessonId}` : homeTab.current)} />;
+  }
   if (route.startsWith('run/')) {
     const set = findSet(route.slice(4));
     if (set) return <Runner key={route} set={set} onExit={home} />;
   }
+  if (route === 'achievements' || route.startsWith('achievements/'))
+    return <Achievements key={route} section={route.split('/')[1]} go={go} />;
   if (route === 'free') return <FreeWrite onExit={() => go('practice')} go={go} />;
   if (route === 'pen') return <PenLab onExit={home} />;
   if (route === 'settings') return <Settings onExit={home} />;
-  if (route === 'practice' || route.startsWith('practice/')) return <Home go={go} tab="practice" scope={route.split('/')[1] ?? 'all'} />;
+  if (route === 'practice' || route.startsWith('practice/')) return <Home go={go} tab="practice" scope={route.split('/')[1]} />;
   // A review link with nothing due lands on the practice tab, which says when the next one is.
-  if (route === 'review' || route.startsWith('review/')) return <Home go={go} tab="practice" scope="all" />;
+  if (route === 'review' || route.startsWith('review/')) return <Home go={go} tab="practice" />;
   return <Home go={go} tab="course" />;
 }

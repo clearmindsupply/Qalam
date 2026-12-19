@@ -1,0 +1,3637 @@
+{
+  "statistics": {
+    "detectionDate": "2026-12-12T19:58:18.638Z",
+    "formats": {
+      "typescript": {
+        "sources": {
+          "tests/e2e/xp.spec.ts": {
+            "lines": 363,
+            "tokens": 6306,
+            "sources": 1,
+            "clones": 5,
+            "duplicatedLines": 31,
+            "duplicatedTokens": 651,
+            "percentage": 8.54,
+            "percentageTokens": 10.32,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "tests/e2e/writing.spec.ts": {
+            "lines": 78,
+            "tokens": 1405,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "tests/e2e/words.spec.ts": {
+            "lines": 383,
+            "tokens": 6078,
+            "sources": 1,
+            "clones": 3,
+            "duplicatedLines": 20,
+            "duplicatedTokens": 352,
+            "percentage": 5.22,
+            "percentageTokens": 5.79,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "tests/e2e/today.spec.ts": {
+            "lines": 145,
+            "tokens": 2531,
+            "sources": 1,
+            "clones": 4,
+            "duplicatedLines": 25,
+            "duplicatedTokens": 432,
+            "percentage": 17.24,
+            "percentageTokens": 17.07,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "tests/e2e/storage.spec.ts": {
+            "lines": 288,
+            "tokens": 3622,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "tests/e2e/speech.spec.ts": {
+            "lines": 72,
+            "tokens": 1403,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "tests/e2e/scorer.spec.ts": {
+            "lines": 159,
+            "tokens": 2592,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "tests/e2e/retry.spec.ts": {
+            "lines": 419,
+            "tokens": 7282,
+            "sources": 1,
+            "clones": 6,
+            "duplicatedLines": 37,
+            "duplicatedTokens": 715,
+            "percentage": 8.83,
+            "percentageTokens": 9.82,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "tests/e2e/path.spec.ts": {
+            "lines": 315,
+            "tokens": 5370,
+            "sources": 1,
+            "clones": 1,
+            "duplicatedLines": 8,
+            "duplicatedTokens": 93,
+            "percentage": 2.54,
+            "percentageTokens": 1.73,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "tests/e2e/helpers.ts": {
+            "lines": 170,
+            "tokens": 2126,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "tests/e2e/gamify.spec.ts": {
+            "lines": 281,
+            "tokens": 4998,
+            "sources": 1,
+            "clones": 4,
+            "duplicatedLines": 34,
+            "duplicatedTokens": 530,
+            "percentage": 12.1,
+            "percentageTokens": 10.6,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "tests/e2e/freewrite.spec.ts": {
+            "lines": 170,
+            "tokens": 2347,
+            "sources": 1,
+            "clones": 1,
+            "duplicatedLines": 12,
+            "duplicatedTokens": 149,
+            "percentage": 7.06,
+            "percentageTokens": 6.35,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "tests/e2e/dragdrop.spec.ts": {
+            "lines": 143,
+            "tokens": 2821,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "tests/e2e/course.spec.ts": {
+            "lines": 311,
+            "tokens": 5091,
+            "sources": 1,
+            "clones": 2,
+            "duplicatedLines": 12,
+            "duplicatedTokens": 231,
+            "percentage": 3.86,
+            "percentageTokens": 4.54,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "tests/e2e/course-writing.spec.ts": {
+            "lines": 159,
+            "tokens": 2382,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "tests/e2e/compose.spec.ts": {
+            "lines": 213,
+            "tokens": 3422,
+            "sources": 1,
+            "clones": 1,
+            "duplicatedLines": 12,
+            "duplicatedTokens": 149,
+            "percentage": 5.63,
+            "percentageTokens": 4.35,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "tests/e2e/celebrate.spec.ts": {
+            "lines": 412,
+            "tokens": 5984,
+            "sources": 1,
+            "clones": 5,
+            "duplicatedLines": 41,
+            "duplicatedTokens": 610,
+            "percentage": 9.95,
+            "percentageTokens": 10.19,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/writing/sentence.ts": {
+            "lines": 9,
+            "tokens": 55,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/writing/scorer.ts": {
+            "lines": 509,
+            "tokens": 8528,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/writing/raster.ts": {
+            "lines": 179,
+            "tokens": 2831,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/writing/raster.test.ts": {
+            "lines": 49,
+            "tokens": 785,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/writing/layout.ts": {
+            "lines": 106,
+            "tokens": 1240,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/writing/guides.ts": {
+            "lines": 65,
+            "tokens": 803,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/writing/demo.ts": {
+            "lines": 162,
+            "tokens": 2633,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/script/types.ts": {
+            "lines": 32,
+            "tokens": 197,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/script/arabicNames.ts": {
+            "lines": 31,
+            "tokens": 218,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/script/arabic.ts": {
+            "lines": 67,
+            "tokens": 586,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/screens/seal.test.ts": {
+            "lines": 47,
+            "tokens": 727,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/screens/path.ts": {
+            "lines": 168,
+            "tokens": 1843,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/screens/path.test.ts": {
+            "lines": 154,
+            "tokens": 2216,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/screens/milestone.test.ts": {
+            "lines": 21,
+            "tokens": 233,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/screens/confetti.ts": {
+            "lines": 159,
+            "tokens": 1825,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/screens/ErrorBoundary.test.ts": {
+            "lines": 54,
+            "tokens": 617,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/ink/types.ts": {
+            "lines": 50,
+            "tokens": 593,
+            "sources": 1,
+            "clones": 1,
+            "duplicatedLines": 5,
+            "duplicatedTokens": 83,
+            "percentage": 10,
+            "percentageTokens": 14,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/ink/render.ts": {
+            "lines": 130,
+            "tokens": 1952,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/exercises/types.ts": {
+            "lines": 131,
+            "tokens": 830,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/exercises/tries.ts": {
+            "lines": 84,
+            "tokens": 1327,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/exercises/tries.test.ts": {
+            "lines": 189,
+            "tokens": 2302,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/exercises/run.ts": {
+            "lines": 46,
+            "tokens": 599,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/exercises/later.ts": {
+            "lines": 24,
+            "tokens": 239,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/exercises/explain.ts": {
+            "lines": 385,
+            "tokens": 6518,
+            "sources": 1,
+            "clones": 2,
+            "duplicatedLines": 12,
+            "duplicatedTokens": 152,
+            "percentage": 3.12,
+            "percentageTokens": 2.33,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/exercises/explain.test.ts": {
+            "lines": 233,
+            "tokens": 3558,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/dnd/useFlip.ts": {
+            "lines": 48,
+            "tokens": 654,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/dnd/useDragEngine.ts": {
+            "lines": 185,
+            "tokens": 1975,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/words.ts": {
+            "lines": 473,
+            "tokens": 5733,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/words.test.ts": {
+            "lines": 638,
+            "tokens": 10684,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/vocab.ts": {
+            "lines": 436,
+            "tokens": 9005,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/vocab.test.ts": {
+            "lines": 56,
+            "tokens": 739,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/vocab-ak3b.ts": {
+            "lines": 176,
+            "tokens": 4139,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/vocab-ak3a.ts": {
+            "lines": 255,
+            "tokens": 5965,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/vocab-ak2b.ts": {
+            "lines": 204,
+            "tokens": 4867,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/vocab-ak2a.ts": {
+            "lines": 167,
+            "tokens": 3837,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/vocab-ak1b.ts": {
+            "lines": 108,
+            "tokens": 2253,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/vocab-ak1a.ts": {
+            "lines": 73,
+            "tokens": 1413,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/types.ts": {
+            "lines": 71,
+            "tokens": 547,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/today.ts": {
+            "lines": 149,
+            "tokens": 1943,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/today.test.ts": {
+            "lines": 127,
+            "tokens": 2327,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/stats.ts": {
+            "lines": 351,
+            "tokens": 3999,
+            "sources": 1,
+            "clones": 1,
+            "duplicatedLines": 8,
+            "duplicatedTokens": 76,
+            "percentage": 2.28,
+            "percentageTokens": 1.9,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/stats.test.ts": {
+            "lines": 266,
+            "tokens": 4206,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/rewards.ts": {
+            "lines": 38,
+            "tokens": 548,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/review.ts": {
+            "lines": 213,
+            "tokens": 2382,
+            "sources": 1,
+            "clones": 1,
+            "duplicatedLines": 8,
+            "duplicatedTokens": 76,
+            "percentage": 3.76,
+            "percentageTokens": 3.19,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/review.test.ts": {
+            "lines": 125,
+            "tokens": 1944,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/progress.ts": {
+            "lines": 106,
+            "tokens": 1031,
+            "sources": 1,
+            "clones": 1,
+            "duplicatedLines": 8,
+            "duplicatedTokens": 79,
+            "percentage": 7.55,
+            "percentageTokens": 7.66,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/progress.test.ts": {
+            "lines": 87,
+            "tokens": 1269,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/module1.ts": {
+            "lines": 419,
+            "tokens": 5665,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/listening.test.ts": {
+            "lines": 315,
+            "tokens": 5259,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/letters.ts": {
+            "lines": 116,
+            "tokens": 1168,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/keep.ts": {
+            "lines": 276,
+            "tokens": 3730,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/keep.test.ts": {
+            "lines": 217,
+            "tokens": 3415,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/index.ts": {
+            "lines": 101,
+            "tokens": 1351,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/drills.ts": {
+            "lines": 238,
+            "tokens": 2964,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/drills.test.ts": {
+            "lines": 166,
+            "tokens": 3141,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/course.test.ts": {
+            "lines": 299,
+            "tokens": 5111,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/compose.ts": {
+            "lines": 199,
+            "tokens": 2246,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/compose.test.ts": {
+            "lines": 164,
+            "tokens": 2447,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/celebrations.ts": {
+            "lines": 99,
+            "tokens": 1232,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/celebrations.test.ts": {
+            "lines": 135,
+            "tokens": 2215,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/build.ts": {
+            "lines": 160,
+            "tokens": 1850,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/badges.ts": {
+            "lines": 520,
+            "tokens": 6754,
+            "sources": 1,
+            "clones": 1,
+            "duplicatedLines": 8,
+            "duplicatedTokens": 79,
+            "percentage": 1.54,
+            "percentageTokens": 1.17,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/badges.test.ts": {
+            "lines": 295,
+            "tokens": 4524,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/alkitaab3b.ts": {
+            "lines": 994,
+            "tokens": 7868,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/alkitaab3a.ts": {
+            "lines": 971,
+            "tokens": 8059,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/alkitaab3.ts": {
+            "lines": 15,
+            "tokens": 120,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/alkitaab2b.ts": {
+            "lines": 946,
+            "tokens": 8016,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/alkitaab2a.ts": {
+            "lines": 933,
+            "tokens": 7772,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/alkitaab2.ts": {
+            "lines": 15,
+            "tokens": 120,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/course/alifbaa.ts": {
+            "lines": 461,
+            "tokens": 5583,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/core/stored.ts": {
+            "lines": 87,
+            "tokens": 1217,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/core/stored.test.ts": {
+            "lines": 115,
+            "tokens": 1860,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/core/settings.ts": {
+            "lines": 111,
+            "tokens": 1022,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/core/motion.ts": {
+            "lines": 31,
+            "tokens": 236,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/core/motion.test.ts": {
+            "lines": 39,
+            "tokens": 487,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/core/geom.ts": {
+            "lines": 52,
+            "tokens": 808,
+            "sources": 1,
+            "clones": 1,
+            "duplicatedLines": 5,
+            "duplicatedTokens": 83,
+            "percentage": 9.62,
+            "percentageTokens": 10.27,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/core/fonts.ts": {
+            "lines": 40,
+            "tokens": 392,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/core/backup.ts": {
+            "lines": 182,
+            "tokens": 2184,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/core/backup.test.ts": {
+            "lines": 257,
+            "tokens": 4087,
+            "sources": 1,
+            "clones": 2,
+            "duplicatedLines": 12,
+            "duplicatedTokens": 140,
+            "percentage": 4.67,
+            "percentageTokens": 3.43,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/content/vocalized.ts": {
+            "lines": 36,
+            "tokens": 236,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/content/sample.ts": {
+            "lines": 131,
+            "tokens": 1645,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/audio/tts.ts": {
+            "lines": 107,
+            "tokens": 1320,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/audio/speech.ts": {
+            "lines": 99,
+            "tokens": 848,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/audio/speech.test.ts": {
+            "lines": 47,
+            "tokens": 568,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/audio/sfx.ts": {
+            "lines": 39,
+            "tokens": 441,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/ai/resize.ts": {
+            "lines": 33,
+            "tokens": 481,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/ai/resize.test.ts": {
+            "lines": 37,
+            "tokens": 416,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/ai/profile.ts": {
+            "lines": 165,
+            "tokens": 2170,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/ai/profile.test.ts": {
+            "lines": 130,
+            "tokens": 2023,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/ai/practice.ts": {
+            "lines": 47,
+            "tokens": 733,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/ai/practice.test.ts": {
+            "lines": 51,
+            "tokens": 723,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/ai/inkImage.ts": {
+            "lines": 63,
+            "tokens": 888,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/ai/claude.ts": {
+            "lines": 248,
+            "tokens": 2522,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/ai/claude.test.ts": {
+            "lines": 288,
+            "tokens": 4038,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/ai/audit.ts": {
+            "lines": 255,
+            "tokens": 2689,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/ai/audit.test.ts": {
+            "lines": 99,
+            "tokens": 1182,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/vite-env.d.ts": {
+            "lines": 6,
+            "tokens": 25,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/version.ts": {
+            "lines": 6,
+            "tokens": 56,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/debug.ts": {
+            "lines": 84,
+            "tokens": 1419,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/App.test.ts": {
+            "lines": 35,
+            "tokens": 450,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          }
+        },
+        "total": {
+          "lines": 22491,
+          "tokens": 308251,
+          "sources": 117,
+          "clones": 21,
+          "duplicatedLines": 149,
+          "duplicatedTokens": 2340,
+          "percentage": 0.66,
+          "percentageTokens": 0.76,
+          "newDuplicatedLines": 0,
+          "newClones": 0
+        }
+      },
+      "javascript": {
+        "sources": {
+          "src/screens/writingPage.tsx": {
+            "lines": 254,
+            "tokens": 2681,
+            "sources": 1,
+            "clones": 2,
+            "duplicatedLines": 19,
+            "duplicatedTokens": 238,
+            "percentage": 7.48,
+            "percentageTokens": 8.88,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/screens/StatsBar.tsx": {
+            "lines": 305,
+            "tokens": 3879,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/screens/Settings.tsx": {
+            "lines": 325,
+            "tokens": 3878,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/screens/Seal.tsx": {
+            "lines": 76,
+            "tokens": 951,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/screens/PenLab.tsx": {
+            "lines": 85,
+            "tokens": 958,
+            "sources": 1,
+            "clones": 1,
+            "duplicatedLines": 11,
+            "duplicatedTokens": 143,
+            "percentage": 12.94,
+            "percentageTokens": 14.93,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/screens/LessonOverview.tsx": {
+            "lines": 169,
+            "tokens": 2026,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/screens/Home.tsx": {
+            "lines": 219,
+            "tokens": 2684,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/screens/FreeWrite.tsx": {
+            "lines": 96,
+            "tokens": 1106,
+            "sources": 1,
+            "clones": 1,
+            "duplicatedLines": 16,
+            "duplicatedTokens": 161,
+            "percentage": 16.67,
+            "percentageTokens": 14.56,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/screens/ErrorBoundary.tsx": {
+            "lines": 1,
+            "tokens": 5,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/screens/CoursePath.tsx": {
+            "lines": 343,
+            "tokens": 4224,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/screens/Compose.tsx": {
+            "lines": 212,
+            "tokens": 2651,
+            "sources": 1,
+            "clones": 1,
+            "duplicatedLines": 16,
+            "duplicatedTokens": 161,
+            "percentage": 7.55,
+            "percentageTokens": 6.07,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/screens/Celebrate.tsx": {
+            "lines": 421,
+            "tokens": 5610,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/screens/Achievements.tsx": {
+            "lines": 300,
+            "tokens": 4294,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/ink/InkPad.tsx": {
+            "lines": 14,
+            "tokens": 146,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/exercises/ui.tsx": {
+            "lines": 285,
+            "tokens": 2730,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/exercises/XpPop.tsx": {
+            "lines": 91,
+            "tokens": 1371,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/exercises/WritingExercise.tsx": {
+            "lines": 622,
+            "tokens": 7626,
+            "sources": 1,
+            "clones": 1,
+            "duplicatedLines": 8,
+            "duplicatedTokens": 95,
+            "percentage": 1.29,
+            "percentageTokens": 1.25,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/exercises/WordBank.tsx": {
+            "lines": 81,
+            "tokens": 908,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/exercises/Runner.tsx": {
+            "lines": 164,
+            "tokens": 2157,
+            "sources": 1,
+            "clones": 2,
+            "duplicatedLines": 220,
+            "duplicatedTokens": 2840,
+            "percentage": 134.15,
+            "percentageTokens": 131.66,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/exercises/MatchPairs.tsx": {
+            "lines": 66,
+            "tokens": 804,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/exercises/LetterBuilder.tsx": {
+            "lines": 64,
+            "tokens": 859,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/exercises/KeepRunner.tsx": {
+            "lines": 72,
+            "tokens": 986,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/exercises/IntroCard.tsx": {
+            "lines": 34,
+            "tokens": 430,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/exercises/ExplainSlip.tsx": {
+            "lines": 44,
+            "tokens": 594,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/exercises/CompleteScreen.tsx": {
+            "lines": 74,
+            "tokens": 859,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/exercises/ChooseExercise.tsx": {
+            "lines": 107,
+            "tokens": 1226,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/App.tsx": {
+            "lines": 101,
+            "tokens": 1350,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          }
+        },
+        "total": {
+          "lines": 4625,
+          "tokens": 56993,
+          "sources": 27,
+          "clones": 4,
+          "duplicatedLines": 145,
+          "duplicatedTokens": 1819,
+          "percentage": 3.14,
+          "percentageTokens": 3.19,
+          "newDuplicatedLines": 0,
+          "newClones": 0
+        }
+      },
+      "tsx": {
+        "sources": {
+          "src/screens/writingPage.tsx": {
+            "lines": 440,
+            "tokens": 4969,
+            "sources": 1,
+            "clones": 2,
+            "duplicatedLines": 17,
+            "duplicatedTokens": 177,
+            "percentage": 3.86,
+            "percentageTokens": 3.56,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/screens/StatsBar.tsx": {
+            "lines": 326,
+            "tokens": 4088,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/screens/Settings.tsx": {
+            "lines": 416,
+            "tokens": 5109,
+            "sources": 1,
+            "clones": 2,
+            "duplicatedLines": 10,
+            "duplicatedTokens": 134,
+            "percentage": 2.4,
+            "percentageTokens": 2.62,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/screens/Seal.tsx": {
+            "lines": 176,
+            "tokens": 2183,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/screens/PenLab.tsx": {
+            "lines": 168,
+            "tokens": 2216,
+            "sources": 1,
+            "clones": 1,
+            "duplicatedLines": 5,
+            "duplicatedTokens": 67,
+            "percentage": 2.98,
+            "percentageTokens": 3.02,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/screens/LessonOverview.tsx": {
+            "lines": 215,
+            "tokens": 2493,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/screens/Home.tsx": {
+            "lines": 274,
+            "tokens": 3465,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/screens/FreeWrite.tsx": {
+            "lines": 149,
+            "tokens": 1838,
+            "sources": 1,
+            "clones": 3,
+            "duplicatedLines": 16,
+            "duplicatedTokens": 248,
+            "percentage": 10.74,
+            "percentageTokens": 13.49,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/screens/ErrorBoundary.tsx": {
+            "lines": 43,
+            "tokens": 333,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/screens/CoursePath.tsx": {
+            "lines": 437,
+            "tokens": 5041,
+            "sources": 1,
+            "clones": 1,
+            "duplicatedLines": 13,
+            "duplicatedTokens": 59,
+            "percentage": 2.97,
+            "percentageTokens": 1.17,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/screens/Compose.tsx": {
+            "lines": 265,
+            "tokens": 3288,
+            "sources": 1,
+            "clones": 2,
+            "duplicatedLines": 11,
+            "duplicatedTokens": 181,
+            "percentage": 4.15,
+            "percentageTokens": 5.5,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/screens/Celebrate.tsx": {
+            "lines": 517,
+            "tokens": 6655,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/screens/Achievements.tsx": {
+            "lines": 374,
+            "tokens": 5373,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/ink/InkPad.tsx": {
+            "lines": 388,
+            "tokens": 5359,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/exercises/ui.tsx": {
+            "lines": 307,
+            "tokens": 2905,
+            "sources": 1,
+            "clones": 1,
+            "duplicatedLines": 13,
+            "duplicatedTokens": 59,
+            "percentage": 4.23,
+            "percentageTokens": 2.03,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/exercises/XpPop.tsx": {
+            "lines": 121,
+            "tokens": 1647,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/exercises/WritingExercise.tsx": {
+            "lines": 674,
+            "tokens": 8172,
+            "sources": 1,
+            "clones": 3,
+            "duplicatedLines": 23,
+            "duplicatedTokens": 270,
+            "percentage": 3.41,
+            "percentageTokens": 3.3,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/exercises/WordBank.tsx": {
+            "lines": 295,
+            "tokens": 3863,
+            "sources": 1,
+            "clones": 8,
+            "duplicatedLines": 72,
+            "duplicatedTokens": 979,
+            "percentage": 24.41,
+            "percentageTokens": 25.34,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/exercises/Runner.tsx": {
+            "lines": 205,
+            "tokens": 2715,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/exercises/MatchPairs.tsx": {
+            "lines": 226,
+            "tokens": 3045,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/exercises/LetterBuilder.tsx": {
+            "lines": 242,
+            "tokens": 3380,
+            "sources": 1,
+            "clones": 6,
+            "duplicatedLines": 56,
+            "duplicatedTokens": 734,
+            "percentage": 23.14,
+            "percentageTokens": 21.72,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/exercises/KeepRunner.tsx": {
+            "lines": 288,
+            "tokens": 4005,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/exercises/IntroCard.tsx": {
+            "lines": 89,
+            "tokens": 890,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/exercises/ExplainSlip.tsx": {
+            "lines": 70,
+            "tokens": 837,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/exercises/CompleteScreen.tsx": {
+            "lines": 211,
+            "tokens": 2367,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/exercises/ChooseExercise.tsx": {
+            "lines": 306,
+            "tokens": 3865,
+            "sources": 1,
+            "clones": 3,
+            "duplicatedLines": 32,
+            "duplicatedTokens": 376,
+            "percentage": 10.46,
+            "percentageTokens": 9.73,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/main.tsx": {
+            "lines": 18,
+            "tokens": 154,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/App.tsx": {
+            "lines": 193,
+            "tokens": 2495,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          }
+        },
+        "total": {
+          "lines": 7433,
+          "tokens": 92750,
+          "sources": 28,
+          "clones": 16,
+          "duplicatedLines": 134,
+          "duplicatedTokens": 1642,
+          "percentage": 1.8,
+          "percentageTokens": 1.77,
+          "newDuplicatedLines": 0,
+          "newClones": 0
+        }
+      },
+      "json": {
+        "sources": {
+          "src/course/examples-5fdb6e3.json": {
+            "lines": 728,
+            "tokens": 2905,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          }
+        },
+        "total": {
+          "lines": 728,
+          "tokens": 2905,
+          "sources": 1,
+          "clones": 0,
+          "duplicatedLines": 0,
+          "duplicatedTokens": 0,
+          "percentage": 0,
+          "percentageTokens": 0,
+          "newDuplicatedLines": 0,
+          "newClones": 0
+        }
+      }
+    },
+    "total": {
+      "lines": 35277,
+      "tokens": 460899,
+      "sources": 173,
+      "clones": 41,
+      "duplicatedLines": 428,
+      "duplicatedTokens": 5801,
+      "percentage": 1.21,
+      "percentageTokens": 1.26,
+      "newDuplicatedLines": 0,
+      "newClones": 0
+    }
+  },
+  "duplicates": [
+    {
+      "format": "typescript",
+      "lines": 6,
+      "fragment": ", async ({ page }) => {\n  await openAt(page, 'course/ab-u2/drag', 20);\n  const ex = partSet(findLesson('ab-u2')!.lesson, 'drag').exercises[0] as MatchExercise;\n  const a = (t: string) => page.locator('.match-card[lang=\"ar\"]', { hasText: new RegExp(`^${t}$`) });\n  const b = (t: string) => page.locator('.match-card[lang=\"en\"]', { hasText: new RegExp(`^${t}$`) });\n  const [",
+      "tokens": 151,
+      "firstFile": {
+        "name": "tests/e2e/xp.spec.ts",
+        "start": 333,
+        "end": 338,
+        "startLoc": {
+          "line": 333,
+          "column": 57,
+          "position": 5659
+        },
+        "endLoc": {
+          "line": 338,
+          "column": 10,
+          "position": 5810
+        }
+      },
+      "secondFile": {
+        "name": "tests/e2e/xp.spec.ts",
+        "start": 297,
+        "end": 302,
+        "startLoc": {
+          "line": 297,
+          "column": 98,
+          "position": 5014
+        },
+        "endLoc": {
+          "line": 302,
+          "column": 11,
+          "position": 5165
+        }
+      }
+    },
+    {
+      "format": "typescript",
+      "lines": 7,
+      "fragment": ");\n  for (const w of words) {\n    await writeOnPad(page, c, w);\n    await page.getByRole('button', { name: words.length > 1 ? 'Check word' : 'Check', exact: true }).click();\n  }\n  await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'correct');\n  await",
+      "tokens": 104,
+      "firstFile": {
+        "name": "tests/e2e/words.spec.ts",
+        "start": 39,
+        "end": 45,
+        "startLoc": {
+          "line": 39,
+          "column": 31,
+          "position": 635
+        },
+        "endLoc": {
+          "line": 45,
+          "column": 8,
+          "position": 739
+        }
+      },
+      "secondFile": {
+        "name": "tests/e2e/xp.spec.ts",
+        "start": 270,
+        "end": 276,
+        "startLoc": {
+          "line": 270,
+          "column": 4,
+          "position": 4486
+        },
+        "endLoc": {
+          "line": 276,
+          "column": 97,
+          "position": 4590
+        }
+      }
+    },
+    {
+      "format": "typescript",
+      "lines": 9,
+      "fragment": "test.describe.configure({ timeout: 90_000 });\n\ntest.beforeEach(async ({ page }) => {\n  await page.addInitScript(FAKE_SPEECH);\n});\n\nconst byVoc = (voc: string) => Object.values(VOCAB).find((e) => e.voc === voc)!;\nconst byEn = (en: string) => Object.values(VOCAB).find((e) => e.en === en)!;\nconst",
+      "tokens": 135,
+      "firstFile": {
+        "name": "tests/e2e/retry.spec.ts",
+        "start": 10,
+        "end": 18,
+        "startLoc": {
+          "line": 10,
+          "column": 1,
+          "position": 72
+        },
+        "endLoc": {
+          "line": 18,
+          "column": 6,
+          "position": 207
+        }
+      },
+      "secondFile": {
+        "name": "tests/e2e/words.spec.ts",
+        "start": 11,
+        "end": 20,
+        "startLoc": {
+          "line": 11,
+          "column": 1,
+          "position": 138
+        },
+        "endLoc": {
+          "line": 20,
+          "column": 96,
+          "position": 274
+        }
+      }
+    },
+    {
+      "format": "typescript",
+      "lines": 10,
+      "fragment": "async function toPen(page: Page) {\n  for (let guard = 0; guard < 60; guard++) {\n    if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click();\n    else if ((await page.locator('.ex-write').count()) && !(await page.locator('.answer-line').count())) return;\n    else await page.locator('.checkbar').getByRole('button', { name: 'Skip', exact: true }).click();\n  }\n  throw new Error('no pen item');\n}\n\n/** A short wrong scribble across the middle of the pad. */",
+      "tokens": 170,
+      "firstFile": {
+        "name": "tests/e2e/retry.spec.ts",
+        "start": 173,
+        "end": 182,
+        "startLoc": {
+          "line": 173,
+          "column": 1,
+          "position": 2944
+        },
+        "endLoc": {
+          "line": 182,
+          "column": 60,
+          "position": 3114
+        }
+      },
+      "secondFile": {
+        "name": "tests/e2e/xp.spec.ts",
+        "start": 58,
+        "end": 67,
+        "startLoc": {
+          "line": 58,
+          "column": 1,
+          "position": 797
+        },
+        "endLoc": {
+          "line": 67,
+          "column": 5,
+          "position": 967
+        }
+      }
+    },
+    {
+      "format": "typescript",
+      "lines": 6,
+      "fragment": "= (page: Page) =>\n  page.evaluate(() => {\n    const s = JSON.parse(localStorage.getItem('qalam.stats.v1') ?? '{\"days\":{}}');\n    const d = new Date();\n    const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;\n    return {",
+      "tokens": 125,
+      "firstFile": {
+        "name": "tests/e2e/retry.spec.ts",
+        "start": 241,
+        "end": 246,
+        "startLoc": {
+          "line": 241,
+          "column": 13,
+          "position": 4143
+        },
+        "endLoc": {
+          "line": 246,
+          "column": 13,
+          "position": 4268
+        }
+      },
+      "secondFile": {
+        "name": "tests/e2e/retry.spec.ts",
+        "start": 22,
+        "end": 27,
+        "startLoc": {
+          "line": 22,
+          "column": 20,
+          "position": 312
+        },
+        "endLoc": {
+          "line": 27,
+          "column": 13,
+          "position": 437
+        }
+      }
+    },
+    {
+      "format": "typescript",
+      "lines": 6,
+      "fragment": "await option(\n        page,\n        (await texts(page)).find((t) => t !== right)!,\n      ).click();\n      await page.getByRole('button', { name: 'Check', exact: true }).click();\n      await expect(bar",
+      "tokens": 80,
+      "firstFile": {
+        "name": "tests/e2e/retry.spec.ts",
+        "start": 394,
+        "end": 399,
+        "startLoc": {
+          "line": 394,
+          "column": 7,
+          "position": 6875
+        },
+        "endLoc": {
+          "line": 399,
+          "column": 23,
+          "position": 6955
+        }
+      },
+      "secondFile": {
+        "name": "tests/e2e/retry.spec.ts",
+        "start": 158,
+        "end": 163,
+        "startLoc": {
+          "line": 158,
+          "column": 5,
+          "position": 2740
+        },
+        "endLoc": {
+          "line": 163,
+          "column": 22,
+          "position": 2820
+        }
+      }
+    },
+    {
+      "format": "typescript",
+      "lines": 9,
+      "fragment": "test.describe.configure({ timeout: 90_000 });\n\ntest.beforeEach(async ({ page }) => {\n  await page.addInitScript(FAKE_SPEECH);\n});\n\ntype Progress = Record<string, Record<string, { best: number; total: number; at: string }>>;\n\n/** Progress with every part of these lessons done. A New words record carries the part's real total, or loading drops it (R-44 F6). */",
+      "tokens": 93,
+      "firstFile": {
+        "name": "tests/e2e/path.spec.ts",
+        "start": 9,
+        "end": 17,
+        "startLoc": {
+          "line": 9,
+          "column": 1,
+          "position": 109
+        },
+        "endLoc": {
+          "line": 17,
+          "column": 136,
+          "position": 202
+        }
+      },
+      "secondFile": {
+        "name": "tests/e2e/today.spec.ts",
+        "start": 11,
+        "end": 18,
+        "startLoc": {
+          "line": 11,
+          "column": 1,
+          "position": 115
+        },
+        "endLoc": {
+          "line": 18,
+          "column": 6,
+          "position": 207
+        }
+      }
+    },
+    {
+      "format": "typescript",
+      "lines": 6,
+      "fragment": "const whole = (id: string) => {\n  const lesson = findLesson(id)!.lesson;\n  return Object.fromEntries(partsOf(lesson).map((p) => [p.id, { best: 1, total: gradedCount(lesson.parts[p.id] ?? []) || 1, at: AT }]));\n};\n\n/** Skip through a run until its complete screen. */",
+      "tokens": 108,
+      "firstFile": {
+        "name": "tests/e2e/gamify.spec.ts",
+        "start": 34,
+        "end": 39,
+        "startLoc": {
+          "line": 34,
+          "column": 1,
+          "position": 478
+        },
+        "endLoc": {
+          "line": 39,
+          "column": 53,
+          "position": 586
+        }
+      },
+      "secondFile": {
+        "name": "tests/e2e/today.spec.ts",
+        "start": 20,
+        "end": 25,
+        "startLoc": {
+          "line": 20,
+          "column": 1,
+          "position": 218
+        },
+        "endLoc": {
+          "line": 25,
+          "column": 118,
+          "position": 326
+        }
+      }
+    },
+    {
+      "format": "typescript",
+      "lines": 7,
+      "fragment": ");\n  while ((await page.locator('.done').count()) === 0) {\n    const skip = page.getByRole('button', { name: 'Skip' });\n    if (await skip.count()) await skip.first().click();\n    else await page.getByRole('button', { name: 'Continue' }).click();\n  }\n  await finishWith",
+      "tokens": 113,
+      "firstFile": {
+        "name": "tests/e2e/course.spec.ts",
+        "start": 291,
+        "end": 297,
+        "startLoc": {
+          "line": 291,
+          "column": 43,
+          "position": 4736
+        },
+        "endLoc": {
+          "line": 297,
+          "column": 19,
+          "position": 4849
+        }
+      },
+      "secondFile": {
+        "name": "tests/e2e/today.spec.ts",
+        "start": 75,
+        "end": 81,
+        "startLoc": {
+          "line": 75,
+          "column": 66,
+          "position": 1230
+        },
+        "endLoc": {
+          "line": 81,
+          "column": 15,
+          "position": 1343
+        }
+      }
+    },
+    {
+      "format": "typescript",
+      "lines": 7,
+      "fragment": ");\n  while ((await page.locator('.done').count()) === 0) {\n    const skip = page.getByRole('button', { name: 'Skip' });\n    if (await skip.count()) await skip.first().click();\n    else await page.getByRole('button', { name: 'Continue' }).click();\n  }\n  await finishWith(page, 'Next lesson'",
+      "tokens": 118,
+      "firstFile": {
+        "name": "tests/e2e/course.spec.ts",
+        "start": 302,
+        "end": 308,
+        "startLoc": {
+          "line": 302,
+          "column": 44,
+          "position": 4919
+        },
+        "endLoc": {
+          "line": 308,
+          "column": 39,
+          "position": 5037
+        }
+      },
+      "secondFile": {
+        "name": "tests/e2e/today.spec.ts",
+        "start": 75,
+        "end": 297,
+        "startLoc": {
+          "line": 75,
+          "column": 66,
+          "position": 1230
+        },
+        "endLoc": {
+          "line": 297,
+          "column": 48,
+          "position": 4854
+        }
+      }
+    },
+    {
+      "format": "typescript",
+      "lines": 13,
+      "fragment": ";\n\ninterface Captured {\n  headers: Record<string, string>;\n  body: {\n    model: string;\n    max_tokens: number;\n    output_config: { effort: string; format: { type: string; schema: { properties: Record<string, unknown> } } };\n    messages: { content: [{ type: string; source: { media_type: string; data: string } }, { text: string }] }[];\n  };\n}\n\nasync",
+      "tokens": 149,
+      "firstFile": {
+        "name": "tests/e2e/compose.spec.ts",
+        "start": 122,
+        "end": 134,
+        "startLoc": {
+          "line": 122,
+          "column": 3,
+          "position": 2178
+        },
+        "endLoc": {
+          "line": 134,
+          "column": 6,
+          "position": 2327
+        }
+      },
+      "secondFile": {
+        "name": "tests/e2e/freewrite.spec.ts",
+        "start": 4,
+        "end": 16,
+        "startLoc": {
+          "line": 4,
+          "column": 52,
+          "position": 62
+        },
+        "endLoc": {
+          "line": 16,
+          "column": 9,
+          "position": 211
+        }
+      }
+    },
+    {
+      "format": "typescript",
+      "lines": 17,
+      "fragment": "const tiers: Record<string, number> = {\n    words: 5,\n    sentences: 5,\n    compose: 3,\n    units: 4,\n    perfect: 4,\n    streak: 5,\n    goal: 4,\n    keep: 5,\n    'in-a-row': 3,\n  };\n  const ids = [\n    ...Array.from({ length: 8 }, (_, i) => `letters-ab-u${i + 1}`),\n    ...['letters-all', 'first-words', 'words', 'sentences', 'compose', 'units', 'perfect'],\n    ...['module-ab', 'module-m1', 'module-ak1', 'module-ak2', 'module-ak3', 'streak', 'goal', 'keep', 'in-a-row'],\n  ];\n  return",
+      "tokens": 190,
+      "firstFile": {
+        "name": "tests/e2e/celebrate.spec.ts",
+        "start": 28,
+        "end": 44,
+        "startLoc": {
+          "line": 28,
+          "column": 3,
+          "position": 329
+        },
+        "endLoc": {
+          "line": 44,
+          "column": 9,
+          "position": 519
+        }
+      },
+      "secondFile": {
+        "name": "tests/e2e/gamify.spec.ts",
+        "start": 239,
+        "end": 255,
+        "startLoc": {
+          "line": 239,
+          "column": 5,
+          "position": 4233
+        },
+        "endLoc": {
+          "line": 255,
+          "column": 10,
+          "position": 4423
+        }
+      }
+    },
+    {
+      "format": "typescript",
+      "lines": 6,
+      "fragment": ");\n  await page.evaluate((s) => {\n    localStorage.clear();\n    for (const [k, v] of Object.entries(s)) localStorage.setItem(k, JSON.stringify(v));\n  }, store);\n  await page.goto",
+      "tokens": 78,
+      "firstFile": {
+        "name": "tests/e2e/celebrate.spec.ts",
+        "start": 67,
+        "end": 72,
+        "startLoc": {
+          "line": 67,
+          "column": 22,
+          "position": 909
+        },
+        "endLoc": {
+          "line": 72,
+          "column": 18,
+          "position": 987
+        }
+      },
+      "secondFile": {
+        "name": "tests/e2e/gamify.spec.ts",
+        "start": 20,
+        "end": 25,
+        "startLoc": {
+          "line": 20,
+          "column": 25,
+          "position": 236
+        },
+        "endLoc": {
+          "line": 25,
+          "column": 20,
+          "position": 314
+        }
+      }
+    },
+    {
+      "format": "typescript",
+      "lines": 7,
+      "fragment": ");\n  await page.goto(page.url().replace(/#.*$/, `#/${route}`));\n  await page.reload();\n  await page.waitForFunction(() => '__qalam' in window && document.fonts.status === 'loaded');\n}\n\nasync",
+      "tokens": 75,
+      "firstFile": {
+        "name": "tests/e2e/celebrate.spec.ts",
+        "start": 71,
+        "end": 77,
+        "startLoc": {
+          "line": 71,
+          "column": 11,
+          "position": 979
+        },
+        "endLoc": {
+          "line": 77,
+          "column": 6,
+          "position": 1054
+        }
+      },
+      "secondFile": {
+        "name": "tests/e2e/xp.spec.ts",
+        "start": 44,
+        "end": 50,
+        "startLoc": {
+          "line": 44,
+          "column": 3,
+          "position": 525
+        },
+        "endLoc": {
+          "line": 50,
+          "column": 6,
+          "position": 600
+        }
+      }
+    },
+    {
+      "format": "typescript",
+      "lines": 9,
+      "fragment": "async function skipToEnd(page: Page) {\n  for (let guard = 0; guard < 80 && (await page.locator('.done').count()) === 0; guard++) {\n    if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click();\n    else await page.getByRole('button', { name: 'Skip', exact: true }).first().click();\n  }\n  await expect(page.locator('.done')).toBeVisible();\n}\n\nconst",
+      "tokens": 154,
+      "firstFile": {
+        "name": "tests/e2e/celebrate.spec.ts",
+        "start": 77,
+        "end": 85,
+        "startLoc": {
+          "line": 77,
+          "column": 1,
+          "position": 1054
+        },
+        "endLoc": {
+          "line": 85,
+          "column": 6,
+          "position": 1208
+        }
+      },
+      "secondFile": {
+        "name": "tests/e2e/gamify.spec.ts",
+        "start": 40,
+        "end": 48,
+        "startLoc": {
+          "line": 40,
+          "column": 1,
+          "position": 588
+        },
+        "endLoc": {
+          "line": 48,
+          "column": 5,
+          "position": 742
+        }
+      }
+    },
+    {
+      "format": "typescript",
+      "lines": 7,
+      "fragment": "text.split(' ');\n    for (const w of words) {\n      await writeOnPad(page, c, w);\n      await page.getByRole('button', { name: words.length > 1 ? 'Check word' : 'Check', exact: true }).click();\n    }\n    await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'correct');\n    await page.locator",
+      "tokens": 113,
+      "firstFile": {
+        "name": "tests/e2e/celebrate.spec.ts",
+        "start": 206,
+        "end": 212,
+        "startLoc": {
+          "line": 206,
+          "column": 22,
+          "position": 3144
+        },
+        "endLoc": {
+          "line": 212,
+          "column": 23,
+          "position": 3257
+        }
+      },
+      "secondFile": {
+        "name": "tests/e2e/words.spec.ts",
+        "start": 39,
+        "end": 45,
+        "startLoc": {
+          "line": 39,
+          "column": 17,
+          "position": 630
+        },
+        "endLoc": {
+          "line": 45,
+          "column": 23,
+          "position": 743
+        }
+      }
+    },
+    {
+      "format": "javascript",
+      "lines": 12,
+      "fragment": "={() => pad.current?.undo()}>\n              {Icon.undo()} Undo\n            </button>\n            <button\n              type=\"button\"\n              className={`tool ${tool === 'erase' ? 'is-on' : ''}`}\n              aria-pressed={tool === 'erase'}\n              onClick={() => setTool((t) => (t === 'erase' ? 'ink' : 'erase'))}\n            >\n              {Icon.eraser()} Eraser\n            </button>\n            <button type=\"button\" className=\"tool\" onClick={(",
+      "tokens": 143,
+      "firstFile": {
+        "name": "src/screens/PenLab.tsx",
+        "start": 125,
+        "end": 136,
+        "startLoc": {
+          "line": 125,
+          "column": 59,
+          "position": 1775
+        },
+        "endLoc": {
+          "line": 136,
+          "column": 62,
+          "position": 1918
+        }
+      },
+      "secondFile": {
+        "name": "src/screens/writingPage.tsx",
+        "start": 180,
+        "end": 194,
+        "startLoc": {
+          "line": 180,
+          "column": 53,
+          "position": 2245
+        },
+        "endLoc": {
+          "line": 194,
+          "column": 20,
+          "position": 2388
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 6,
+      "fragment": "\">\n      <header className=\"runner-top\">\n        <button type=\"button\" className=\"icon-btn\" onClick={onExit} aria-label=\"Back\">\n          {Icon.close()}\n        </button>\n        <h1 className=\"lab-title\">Pen",
+      "tokens": 67,
+      "firstFile": {
+        "name": "src/screens/PenLab.tsx",
+        "start": 82,
+        "end": 87,
+        "startLoc": {
+          "line": 82,
+          "column": 24,
+          "position": 1279
+        },
+        "endLoc": {
+          "line": 87,
+          "column": 38,
+          "position": 1346
+        }
+      },
+      "secondFile": {
+        "name": "src/screens/Settings.tsx",
+        "start": 269,
+        "end": 274,
+        "startLoc": {
+          "line": 269,
+          "column": 29,
+          "position": 3599
+        },
+        "endLoc": {
+          "line": 274,
+          "column": 43,
+          "position": 3666
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 6,
+      "fragment": "\">\n      <header className=\"runner-top\">\n        <button type=\"button\" className=\"icon-btn\" onClick={onExit} aria-label=\"Back\">\n          {Icon.close()}\n        </button>\n        <h1 className=\"lab-title\">Free",
+      "tokens": 67,
+      "firstFile": {
+        "name": "src/screens/FreeWrite.tsx",
+        "start": 107,
+        "end": 112,
+        "startLoc": {
+          "line": 107,
+          "column": 25,
+          "position": 1382
+        },
+        "endLoc": {
+          "line": 112,
+          "column": 39,
+          "position": 1449
+        }
+      },
+      "secondFile": {
+        "name": "src/screens/Settings.tsx",
+        "start": 269,
+        "end": 274,
+        "startLoc": {
+          "line": 269,
+          "column": 29,
+          "position": 3599
+        },
+        "endLoc": {
+          "line": 274,
+          "column": 43,
+          "position": 3666
+        }
+      }
+    },
+    {
+      "format": "javascript",
+      "lines": 17,
+      "fragment": "} />\n                </li>\n              ))}\n            </ul>\n          </div>\n          <InkPad\n            ref={pad}\n            className=\"pad free-pad\"\n            drawBackground={drawBackground}\n            onChange={(s) => setHasInk(s.length > 0)}\n            onStrokeStart={review.markStale}\n            tool={tool}\n            label=\"Writing page\"\n          />\n          <PageTools pad={pad} tool={tool} setTool={setTool} hasInk={hasInk} onClear={review.markStale}>\n            {hasKey ? (\n              <button type=\"button\" className=\"btn btn-primary\" onClick={check} disabled={!hasInk || phase ",
+      "tokens": 161,
+      "firstFile": {
+        "name": "src/screens/Compose.tsx",
+        "start": 233,
+        "end": 249,
+        "startLoc": {
+          "line": 233,
+          "column": 37,
+          "position": 2990
+        },
+        "endLoc": {
+          "line": 249,
+          "column": 108,
+          "position": 3151
+        }
+      },
+      "secondFile": {
+        "name": "src/screens/FreeWrite.tsx",
+        "start": 124,
+        "end": 138,
+        "startLoc": {
+          "line": 124,
+          "column": 59,
+          "position": 1610
+        },
+        "endLoc": {
+          "line": 138,
+          "column": 100,
+          "position": 1754
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 7,
+      "fragment": "();\n  const pad = useRef<InkPadHandle>(null);\n  const { baselines, drawBackground } = useRuledPage();\n  const review = useClaudeCheck(pad, baselines);\n  const [hasInk, setHasInk] = useState(false);\n  const [tool, setTool] = useState<'ink' | 'erase'>('ink');\n  const [compared",
+      "tokens": 102,
+      "firstFile": {
+        "name": "src/screens/Compose.tsx",
+        "start": 108,
+        "end": 114,
+        "startLoc": {
+          "line": 108,
+          "column": 27,
+          "position": 1304
+        },
+        "endLoc": {
+          "line": 114,
+          "column": 18,
+          "position": 1406
+        }
+      },
+      "secondFile": {
+        "name": "src/screens/FreeWrite.tsx",
+        "start": 17,
+        "end": 23,
+        "startLoc": {
+          "line": 17,
+          "column": 29,
+          "position": 210
+        },
+        "endLoc": {
+          "line": 23,
+          "column": 18,
+          "position": 312
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 6,
+      "fragment": ");\n  const hasKey = !!claude.apiKey.trim();\n  const modelLabel = MODELS.find((m) => m.id === claude.model)?.label ?? claude.model;\n  const { phase, out } = review;\n\n  // Claude is told the task, so it can tell what the learner meant from a slip of the pen.",
+      "tokens": 79,
+      "firstFile": {
+        "name": "src/screens/Compose.tsx",
+        "start": 115,
+        "end": 120,
+        "startLoc": {
+          "line": 115,
+          "column": 96,
+          "position": 1463
+        },
+        "endLoc": {
+          "line": 120,
+          "column": 92,
+          "position": 1542
+        }
+      },
+      "secondFile": {
+        "name": "src/screens/FreeWrite.tsx",
+        "start": 23,
+        "end": 27,
+        "startLoc": {
+          "line": 23,
+          "column": 46,
+          "position": 323
+        },
+        "endLoc": {
+          "line": 27,
+          "column": 8,
+          "position": 401
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 14,
+      "fragment": "\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    strokeLinecap=\"round\"\n    strokeLinejoin=\"round\"\n    aria-hidden=\"true\"\n  >\n    {d}\n  </svg>\n);\n\nexport",
+      "tokens": 59,
+      "firstFile": {
+        "name": "src/exercises/ui.tsx",
+        "start": 8,
+        "end": 21,
+        "startLoc": {
+          "line": 8,
+          "column": 18,
+          "position": 90
+        },
+        "endLoc": {
+          "line": 21,
+          "column": 7,
+          "position": 149
+        }
+      },
+      "secondFile": {
+        "name": "src/screens/CoursePath.tsx",
+        "start": 33,
+        "end": 46,
+        "startLoc": {
+          "line": 33,
+          "column": 16,
+          "position": 234
+        },
+        "endLoc": {
+          "line": 46,
+          "column": 64,
+          "position": 293
+        }
+      }
+    },
+    {
+      "format": "typescript",
+      "lines": 7,
+      "fragment": "), '.'],\n    });\n    if (p)\n      rows.push({\n        mark: 'yours',\n        label: 'You chose',\n        bits: pe ? [ar(pe.voc, pe.voc, pe.tr), ...trBits(pe.tr), ', '",
+      "tokens": 76,
+      "firstFile": {
+        "name": "src/exercises/explain.ts",
+        "start": 201,
+        "end": 207,
+        "startLoc": {
+          "line": 201,
+          "column": 103,
+          "position": 3031
+        },
+        "endLoc": {
+          "line": 207,
+          "column": 70,
+          "position": 3107
+        }
+      },
+      "secondFile": {
+        "name": "src/exercises/explain.ts",
+        "start": 189,
+        "end": 195,
+        "startLoc": {
+          "line": 189,
+          "column": 91,
+          "position": 2838
+        },
+        "endLoc": {
+          "line": 195,
+          "column": 75,
+          "position": 2914
+        }
+      }
+    },
+    {
+      "format": "javascript",
+      "lines": 9,
+      "fragment": "}>\n            {Icon.undo()} Undo\n          </button>\n          <button\n            type=\"button\"\n            className={`tool ${tool === 'erase' ? 'is-on' : ''}`}\n            aria-pressed={tool === 'erase'}\n            onClick={() => setTool((t) => (t === 'erase' ? 'ink' : 'erase'))}\n            disabled={locked",
+      "tokens": 95,
+      "firstFile": {
+        "name": "src/exercises/WritingExercise.tsx",
+        "start": 633,
+        "end": 641,
+        "startLoc": {
+          "line": 633,
+          "column": 102,
+          "position": 7691
+        },
+        "endLoc": {
+          "line": 641,
+          "column": 29,
+          "position": 7786
+        }
+      },
+      "secondFile": {
+        "name": "src/screens/writingPage.tsx",
+        "start": 180,
+        "end": 194,
+        "startLoc": {
+          "line": 180,
+          "column": 80,
+          "position": 2259
+        },
+        "endLoc": {
+          "line": 194,
+          "column": 20,
+          "position": 2388
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 11,
+      "fragment": "function withArabic(text: string) {\n  return text.split(/([؀-ۿ]+)/).map((part, i) =>\n    /[؀-ۿ]/.test(part) ? (\n      <bdi key={i} className=\"ar-inline\" lang=\"ar\">\n        {part}\n      </bdi>\n    ) : (\n      part\n    ),\n  );\n}",
+      "tokens": 96,
+      "firstFile": {
+        "name": "src/exercises/WritingExercise.tsx",
+        "start": 44,
+        "end": 54,
+        "startLoc": {
+          "line": 44,
+          "column": 1,
+          "position": 465
+        },
+        "endLoc": {
+          "line": 54,
+          "column": 2,
+          "position": 561
+        }
+      },
+      "secondFile": {
+        "name": "src/screens/writingPage.tsx",
+        "start": 430,
+        "end": 440,
+        "startLoc": {
+          "line": 430,
+          "column": 8,
+          "position": 4873
+        },
+        "endLoc": {
+          "line": 440,
+          "column": 2,
+          "position": 4969
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 8,
+      "fragment": ">\n            {Icon.clear()} Clear\n          </button>\n          <span className=\"tool-sep\" />\n          <div className=\"seg\" role=\"radiogroup\" aria-label=\"Pen style\">\n            {(['pen', 'qalam'] as const).map((s) => (\n              <button\n                ",
+      "tokens": 81,
+      "firstFile": {
+        "name": "src/exercises/WritingExercise.tsx",
+        "start": 645,
+        "end": 652,
+        "startLoc": {
+          "line": 645,
+          "column": 122,
+          "position": 7851
+        },
+        "endLoc": {
+          "line": 652,
+          "column": 17,
+          "position": 7932
+        }
+      },
+      "secondFile": {
+        "name": "src/screens/writingPage.tsx",
+        "start": 199,
+        "end": 206,
+        "startLoc": {
+          "line": 199,
+          "column": 7,
+          "position": 2419
+        },
+        "endLoc": {
+          "line": 206,
+          "column": 13,
+          "position": 2500
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 7,
+      "fragment": "{ label: 'Continue', run: finish, kind: 'secondary' },\n        { label: 'Try again', run: tryAgain, kind: 'primary' },\n      ]\n    : w2\n      ? [\n          { label: 'Show answer', run: show, kind: 'secondary' },\n          { label: 'Continue', run: finish",
+      "tokens": 93,
+      "firstFile": {
+        "name": "src/exercises/WordBank.tsx",
+        "start": 172,
+        "end": 178,
+        "startLoc": {
+          "line": 172,
+          "column": 9,
+          "position": 2384
+        },
+        "endLoc": {
+          "line": 178,
+          "column": 43,
+          "position": 2477
+        }
+      },
+      "secondFile": {
+        "name": "src/exercises/WritingExercise.tsx",
+        "start": 503,
+        "end": 509,
+        "startLoc": {
+          "line": 503,
+          "column": 74,
+          "position": 6192
+        },
+        "endLoc": {
+          "line": 509,
+          "column": 44,
+          "position": 6285
+        }
+      }
+    },
+    {
+      "format": "javascript",
+      "lines": 111,
+      "fragment": "} />;\n    case 'write':\n      return <WritingExercise ex={ex} onDone={onDone} onAnswer={onAnswer} />;\n    case 'wordbank':\n      return <WordBank ex={ex} onDone={onDone} onAnswer={onAnswer} />;\n    case 'match':\n      return <MatchPairs ex={ex} onDone={onDone} onAnswer={onAnswer} />;\n    case 'build':\n      return <LetterBuilder ex={ex} onDone={onDone} onAnswer={onAnswer} />;\n    case 'compose':\n      // Write about it has its own screen (screens/Compose.tsx); no set the Runner plays holds one.\n      return null;\n  }\n}\n\n/**\n * Plays a set of exercises in order, Duolingo style: a progress bar on top, one exercise\n * at a time, and anything missed comes back once at the end.\n */\nexport interface RunnerProps {\n  set: ExerciseSet;\n  onExit: () => void;\n  /**\n   * Called once per first appearance of a graded item, at its first answer's check (addendum 4.1),\n   * or with false when the item ends without one. Grants the XP; returns it with the grant.\n   */\n  onAnswer?: (ex: Exercise, ok: boolean) => { xp: number; grant: GrantResult } | null;\n  /** Called with each first-try answer when the item is finished (retries and intro cards are not reported): review. */\n  onResult?: (ex: Exercise, ok: boolean) => void;\n  /** Called once each time the set is finished, with graded items only (intro cards are not answers). Returns the XP it earned. */\n  onFinish?: (firstTry: number, total: number) => number | void;\n  /** Label for the button that leaves after finishing */\n  exitLabel?: string;\n  /** Optional button to move on after finishing */\n  next?: { label: string; go: () => void };\n  /** Course parts and Today offer Keep writing when they are finished */\n  keep?: () => void;\n  /** A course part: a perfect one gets the teacher's mark (addendum 5.6) */\n  part?: boolean;\n}\n\n/** Today's XP so far. */\nconst dayXp = () => loadStats().days[dayKey()]?.xp ?? 0;\n\nexport function Runner({ set, onExit, onAnswer, onResult, onFinish, exitLabel = 'Back to start', next, keep, part }: RunnerProps) {\n  const [run, setRun] = useState(() => startRun(set.exercises));\n  /** When this run started, the XP it has earned, today's XP when it started, and when it finished. */\n  const [session, setSession] = useState(() => ({ start: Date.now(), xp: 0, dayStart: dayXp(), end: 0 }));\n  const [hasKeys, setHasKeys] = useState(false);\n  /** Right first answers in a row (addendum 4.1): first appearances only; visual, no XP. */\n  const combo = useRef(0);\n  /** The appearance whose first answer has been taken (its queue key) */\n  const answeredKey = useRef<string | null>(null);\n  const [drawer, setDrawer] = useState<DrawerEvent | null>(null);\n  const { queue, pos, firstTry, done: doneCount } = run;\n  // The bar and the counter move with every card; the score counts answers only.\n  const total = set.exercises.length;\n  const graded = gradedCount(set.exercises);\n  const intros: Exercise[] = set.exercises.filter((ex) => ex.kind === 'intro');\n\n  /**\n   * The first answer of an appearance (RT-6): only a first appearance of a graded item is granted,\n   * once; a retry or a re-queued item earns nothing and leaves the run of right answers alone.\n   */\n  const answer = (ok: boolean): Reward | null => {\n    const cur = queue[pos];\n    if (!cur || cur.retry || !isGraded(cur.ex) || answeredKey.current === cur.key) return null;\n    answeredKey.current = cur.key;\n    const got = onAnswer?.(cur.ex, ok) ?? null;\n    combo.current = nextCombo(combo.current, ok);\n    const xp = got?.xp ?? 0;\n    // The complete screen's XP earned is what was granted (F-9).\n    if (xp) setSession((s) => ({ ...s, xp: s.xp + xp }));\n    const g = got?.grant;\n    if (g && g.dayAfter > g.dayBefore) setDrawer({ before: g.dayBefore, after: g.dayAfter, goal: g.goal, at: Date.now() });\n    return { xp, combo: combo.current, goalMet: g?.goalMet };\n  };\n\n  const onDone = (ok: boolean) => {\n    const cur = queue[pos];\n    // An item ended without an answer (Skip) still has its first answer: a miss.\n    if (cur && !cur.retry && isGraded(cur.ex) && answeredKey.current !== cur.key) answer(false);\n    const { state, report } = advance(run, ok);\n    setRun(state);\n    if (report) onResult?.(cur.ex, ok);\n  };\n\n  const finished = pos >= queue.length;\n  const progress = Math.min(1, doneCount / total);\n\n  const reported = useRef(false);\n  useEffect(() => {\n    if (!finished) {\n      reported.current = false;\n      return;\n    }\n    if (reported.current) return;\n    reported.current = true;\n    const xp = onFinish?.(firstTry, graded);\n    setSession((s) => ({ ...s, xp: s.xp + (xp || 0), end: Date.now() }));\n  }, [finished, firstTry, graded, onFinish]);\n\n  const again = () => {\n    combo.current = 0;\n    setRun(startRun(set.exercises, '-again'));\n    setSession({ start: Date.now(), xp: 0, dayStart: dayXp(), end: 0 });\n  };\n\n  return (\n    <div\n      className={`runner ",
+      "tokens": 1420,
+      "firstFile": {
+        "name": "src/exercises/Runner.tsx",
+        "start": 33,
+        "end": 143,
+        "startLoc": {
+          "line": 33,
+          "column": 72,
+          "position": 491
+        },
+        "endLoc": {
+          "line": 143,
+          "column": 26,
+          "position": 1911
+        }
+      },
+      "secondFile": {
+        "name": "src/exercises/Runner.tsx",
+        "start": 31,
+        "end": 41,
+        "startLoc": {
+          "line": 31,
+          "column": 105,
+          "position": 458
+        },
+        "endLoc": {
+          "line": 41,
+          "column": 35,
+          "position": 610
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 12,
+      "fragment": "import { useEffect, useMemo, useRef, useState } from 'react';\nimport { sfx } from '../audio/sfx';\nimport { sayChoice } from '../audio/speech';\nimport { shuffle } from '../core/geom';\nimport { reducedMotion } from '../core/motion';\nimport { useDragEngine } from '../dnd/useDragEngine';\nimport { useFlip } from '../dnd/useFlip';\nimport { arabic as script } from '../script/arabic';\nimport { explain, explainText } from './explain';\nimport { ExplainSlip } from './ExplainSlip';\nimport { useLater } from './later';\nimport { answer,",
+      "tokens": 164,
+      "firstFile": {
+        "name": "src/exercises/LetterBuilder.tsx",
+        "start": 1,
+        "end": 12,
+        "startLoc": {
+          "line": 1,
+          "column": 1,
+          "position": 0
+        },
+        "endLoc": {
+          "line": 12,
+          "column": 17,
+          "position": 164
+        }
+      },
+      "secondFile": {
+        "name": "src/exercises/WordBank.tsx",
+        "start": 1,
+        "end": 12,
+        "startLoc": {
+          "line": 1,
+          "column": 1,
+          "position": 0
+        },
+        "endLoc": {
+          "line": 12,
+          "column": 19,
+          "position": 165
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 6,
+      "fragment": "[]>([]);\n  const [reward, setReward] = useState<Reward | null>(null);\n  const [pop, setPop] = useState(false);\n  const [retried, setRetried] = useState(false);\n  const later = useLater();\n  const root",
+      "tokens": 85,
+      "firstFile": {
+        "name": "src/exercises/LetterBuilder.tsx",
+        "start": 43,
+        "end": 48,
+        "startLoc": {
+          "line": 43,
+          "column": 53,
+          "position": 628
+        },
+        "endLoc": {
+          "line": 48,
+          "column": 13,
+          "position": 713
+        }
+      },
+      "secondFile": {
+        "name": "src/exercises/WordBank.tsx",
+        "start": 46,
+        "end": 51,
+        "startLoc": {
+          "line": 46,
+          "column": 44,
+          "position": 626
+        },
+        "endLoc": {
+          "line": 51,
+          "column": 14,
+          "position": 711
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 8,
+      "fragment": ");\n  const phase = tries.phase;\n  const idle = phase === 'answering';\n  const w1 = phase === 'wrong' && canRetry(tries);\n  const shownAnswer = phase === 'wrong' && tries.shown;\n  const w2 = phase === 'wrong' && !w1 && !shownAnswer;\n\n  const place",
+      "tokens": 98,
+      "firstFile": {
+        "name": "src/exercises/LetterBuilder.tsx",
+        "start": 50,
+        "end": 57,
+        "startLoc": {
+          "line": 50,
+          "column": 28,
+          "position": 752
+        },
+        "endLoc": {
+          "line": 57,
+          "column": 14,
+          "position": 850
+        }
+      },
+      "secondFile": {
+        "name": "src/exercises/WordBank.tsx",
+        "start": 50,
+        "end": 56,
+        "startLoc": {
+          "line": 50,
+          "column": 26,
+          "position": 705
+        },
+        "endLoc": {
+          "line": 56,
+          "column": 13,
+          "position": 802
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 8,
+      "fragment": "(tries, ok));\n    sfx(ok ? 'good' : 'bad');\n    if (tries.n === 0) {\n      const r = onAnswer?.(ok) ?? null;\n      setReward(r);\n      if (ok && r && r.xp > 0 && r.pop !== false) setPop(true);\n    }\n    later",
+      "tokens": 107,
+      "firstFile": {
+        "name": "src/exercises/LetterBuilder.tsx",
+        "start": 102,
+        "end": 109,
+        "startLoc": {
+          "line": 102,
+          "column": 20,
+          "position": 1530
+        },
+        "endLoc": {
+          "line": 109,
+          "column": 10,
+          "position": 1637
+        }
+      },
+      "secondFile": {
+        "name": "src/exercises/WordBank.tsx",
+        "start": 135,
+        "end": 142,
+        "startLoc": {
+          "line": 135,
+          "column": 23,
+          "position": 1911
+        },
+        "endLoc": {
+          "line": 142,
+          "column": 93,
+          "position": 2018
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 16,
+      "fragment": "), 300);\n  };\n\n  const actions: BarAction[] = w1\n    ? [\n        { label: 'Continue', run: finish, kind: 'secondary' },\n        { label: 'Try again', run: tryAgain, kind: 'primary' },\n      ]\n    : w2\n      ? [\n          { label: 'Show answer', run: show, kind: 'secondary' },\n          { label: 'Continue', run: finish, kind: 'primary' },\n        ]\n      : [{ label: 'Continue', run: finish, kind: 'primary' }];\n\n  useEffect",
+      "tokens": 168,
+      "firstFile": {
+        "name": "src/exercises/LetterBuilder.tsx",
+        "start": 132,
+        "end": 147,
+        "startLoc": {
+          "line": 132,
+          "column": 42,
+          "position": 1957
+        },
+        "endLoc": {
+          "line": 147,
+          "column": 12,
+          "position": 2125
+        }
+      },
+      "secondFile": {
+        "name": "src/exercises/WordBank.tsx",
+        "start": 167,
+        "end": 182,
+        "startLoc": {
+          "line": 167,
+          "column": 45,
+          "position": 2352
+        },
+        "endLoc": {
+          "line": 182,
+          "column": 90,
+          "position": 2520
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 8,
+      "fragment": ");\n    sfx(ok ? 'good' : 'bad');\n    if (tries.n === 0) {\n      const r = onAnswer?.(ok) ?? null;\n      setReward(r);\n      if (ok && r && r.xp > 0 && r.pop !== false) setPop(true);\n    }\n    if",
+      "tokens": 101,
+      "firstFile": {
+        "name": "src/exercises/ChooseExercise.tsx",
+        "start": 96,
+        "end": 103,
+        "startLoc": {
+          "line": 96,
+          "column": 15,
+          "position": 1308
+        },
+        "endLoc": {
+          "line": 103,
+          "column": 7,
+          "position": 1409
+        }
+      },
+      "secondFile": {
+        "name": "src/exercises/WordBank.tsx",
+        "start": 135,
+        "end": 142,
+        "startLoc": {
+          "line": 135,
+          "column": 34,
+          "position": 1917
+        },
+        "endLoc": {
+          "line": 142,
+          "column": 93,
+          "position": 2018
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 15,
+      "fragment": ");\n  };\n\n  const actions: BarAction[] = w1\n    ? [\n        { label: 'Continue', run: finish, kind: 'secondary' },\n        { label: 'Try again', run: tryAgain, kind: 'primary' },\n      ]\n    : w2\n      ? [\n          { label: 'Show answer', run: show, kind: 'secondary' },\n          { label: 'Continue', run: finish, kind: 'primary' },\n        ]\n      : [{ label: 'Continue', run: finish, kind: 'primary' }];\n  const",
+      "tokens": 163,
+      "firstFile": {
+        "name": "src/exercises/ChooseExercise.tsx",
+        "start": 118,
+        "end": 132,
+        "startLoc": {
+          "line": 118,
+          "column": 26,
+          "position": 1595
+        },
+        "endLoc": {
+          "line": 132,
+          "column": 8,
+          "position": 1758
+        }
+      },
+      "secondFile": {
+        "name": "src/exercises/WordBank.tsx",
+        "start": 167,
+        "end": 182,
+        "startLoc": {
+          "line": 167,
+          "column": 51,
+          "position": 2356
+        },
+        "endLoc": {
+          "line": 182,
+          "column": 90,
+          "position": 2520
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 12,
+      "fragment": "}\n        explain={phase === 'wrong' ? <ExplainSlip rows={shownRows} note={w1} /> : undefined}\n        actionsNote={w1 ? 'Retries earn no XP.' : undefined}\n        liveText={\n          phase === 'wrong'\n            ? `Not quite. ${explainText(shownRows)}${w1 ? ' Retries earn no XP. Try again, or continue.' : w2 ? ' Show answer, or continue.' : ''}`\n            : undefined\n        }\n      />\n    </div>\n  );\n}",
+      "tokens": 112,
+      "firstFile": {
+        "name": "src/exercises/ChooseExercise.tsx",
+        "start": 295,
+        "end": 306,
+        "startLoc": {
+          "line": 295,
+          "column": 9,
+          "position": 3753
+        },
+        "endLoc": {
+          "line": 306,
+          "column": 2,
+          "position": 3865
+        }
+      },
+      "secondFile": {
+        "name": "src/exercises/LetterBuilder.tsx",
+        "start": 231,
+        "end": 242,
+        "startLoc": {
+          "line": 231,
+          "column": 9,
+          "position": 3268
+        },
+        "endLoc": {
+          "line": 242,
+          "column": 2,
+          "position": 3380
+        }
+      }
+    },
+    {
+      "format": "typescript",
+      "lines": 9,
+      "fragment": "const t = setInterval(on, 60_000);\n    return () => {\n      window.removeEventListener(EVENT, on);\n      window.removeEventListener('storage', on);\n      clearInterval(t);\n    };\n  }, []);\n  return s;\n}",
+      "tokens": 76,
+      "firstFile": {
+        "name": "src/course/review.ts",
+        "start": 205,
+        "end": 213,
+        "startLoc": {
+          "line": 205,
+          "column": 5,
+          "position": 2306
+        },
+        "endLoc": {
+          "line": 213,
+          "column": 2,
+          "position": 2382
+        }
+      },
+      "secondFile": {
+        "name": "src/course/stats.ts",
+        "start": 343,
+        "end": 351,
+        "startLoc": {
+          "line": 343,
+          "column": 5,
+          "position": 3923
+        },
+        "endLoc": {
+          "line": 351,
+          "column": 2,
+          "position": 3999
+        }
+      }
+    },
+    {
+      "format": "typescript",
+      "lines": 9,
+      "fragment": "());\n    window.addEventListener(EVENT, on);\n    window.addEventListener('storage', on);\n    return () => {\n      window.removeEventListener(EVENT, on);\n      window.removeEventListener('storage', on);\n    };\n  }, []);\n  return b",
+      "tokens": 79,
+      "firstFile": {
+        "name": "src/course/badges.ts",
+        "start": 511,
+        "end": 519,
+        "startLoc": {
+          "line": 511,
+          "column": 37,
+          "position": 6672
+        },
+        "endLoc": {
+          "line": 519,
+          "column": 11,
+          "position": 6751
+        }
+      },
+      "secondFile": {
+        "name": "src/course/progress.ts",
+        "start": 97,
+        "end": 105,
+        "startLoc": {
+          "line": 97,
+          "column": 39,
+          "position": 949
+        },
+        "endLoc": {
+          "line": 105,
+          "column": 11,
+          "position": 1028
+        }
+      }
+    },
+    {
+      "format": "typescript",
+      "lines": 6,
+      "fragment": "=> ({\n  x0: Math.min(a.x0, b.x0),\n  y0: Math.min(a.y0, b.y0),\n  x1: Math.max(a.x1, b.x1),\n  y1: Math.max(a.y1, b.y1),\n});",
+      "tokens": 83,
+      "firstFile": {
+        "name": "src/core/geom.ts",
+        "start": 14,
+        "end": 19,
+        "startLoc": {
+          "line": 14,
+          "column": 44,
+          "position": 222
+        },
+        "endLoc": {
+          "line": 19,
+          "column": 4,
+          "position": 305
+        }
+      },
+      "secondFile": {
+        "name": "src/ink/types.ts",
+        "start": 36,
+        "end": 41,
+        "startLoc": {
+          "line": 36,
+          "column": 43,
+          "position": 377
+        },
+        "endLoc": {
+          "line": 41,
+          "column": 6,
+          "position": 461
+        }
+      }
+    },
+    {
+      "format": "typescript",
+      "lines": 7,
+      "fragment": "();\n    updateSettings({ ...DEFAULT_SETTINGS });\n    const r = parseBackup(text);\n    expect(r.ok).toBe(true);\n    if (!r.ok) return;\n    applyBackup(r.backup);\n    expect({ stats",
+      "tokens": 70,
+      "firstFile": {
+        "name": "src/core/backup.test.ts",
+        "start": 194,
+        "end": 200,
+        "startLoc": {
+          "line": 194,
+          "column": 16,
+          "position": 3065
+        },
+        "endLoc": {
+          "line": 200,
+          "column": 19,
+          "position": 3135
+        }
+      },
+      "secondFile": {
+        "name": "src/core/backup.test.ts",
+        "start": 73,
+        "end": 79,
+        "startLoc": {
+          "line": 73,
+          "column": 16,
+          "position": 978
+        },
+        "endLoc": {
+          "line": 79,
+          "column": 22,
+          "position": 1048
+        }
+      }
+    }
+  ]
+}

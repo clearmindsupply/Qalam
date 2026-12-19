@@ -1,0 +1,7 @@
+{"cases":2836,"nullResult":2,"bodyFirstHint":64,"directionHint":21,"lookAlike":185,"dotsFail":946,"passing":1803,"failing":1031}
+7bd641760cc6d1b254db58b52ff485c9e2cba307dd9d4bab37fa5b879b073d7c  /tmp/to36-sd-preQ13.jsonl
+7bd641760cc6d1b254db58b52ff485c9e2cba307dd9d4bab37fa5b879b073d7c  /tmp/to36-sd-postQ13.jsonl
+a53b58fc50db75ddf5b9f8a67804ecf274263103e2f1cb20487274feb6c7f238  /tmp/to36-dist-preQ13.html
+5b426149bb69c712861ca7bebc1aed898b5dd04c4431a1f0005b31b20a232080  /tmp/to36-dist-postQ13.html
+b1441fa663c52a099293a6341a6085df351f28e6ccdd14fde2f0adc1971ab96e  /tmp/to36-dist-base.html
+7bd641760cc6d1b254db58b52ff485c9e2cba307dd9d4bab37fa5b879b073d7c  to36-sd-base.jsonl

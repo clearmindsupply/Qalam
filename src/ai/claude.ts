@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { isObj } from '../core/stored';
 
 /**
  * Minimal Claude Messages API client for a personal, bring-your-own-key app.
@@ -13,14 +14,16 @@ export type ClaudeModel = 'claude-sonnet-5-5' | 'claude-opus-5-5' | 'claude-haik
 export type Effort = 'low' | 'medium' | 'high';
 
 export interface ClaudeConfig {
+  /** Held in this page's memory only (ruling R-54): never read from or written to localStorage or sessionStorage. */
   apiKey: string;
   /** Only needed for keys that are not scoped to a single workspace */
   workspaceId: string;
   model: ClaudeModel;
   effort: Effort;
-  /** Keep the key after Edge closes. Off = forget it when the window closes. */
-  remember: boolean;
 }
+
+/** The Claude options that are saved on the device and travel with a backup. Never the key. */
+export type ClaudeOptions = Omit<ClaudeConfig, 'apiKey'>;
 
 export const API_URL = 'https://api.anthropic.com/v1/messages';
 export const API_VERSION = '2026-10-21';
@@ -31,42 +34,109 @@ export const MODELS: { id: ClaudeModel; label: string; note: string; price?: [nu
   { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5', note: 'Fastest and cheapest. Less reliable on messy writing.' },
 ];
 
-const CFG_KEY = 'qalam.claude.v1';
-const SESSION_KEY = 'qalam.claude.key';
-const DEFAULTS: ClaudeConfig = { apiKey: '', workspaceId: '', model: 'claude-sonnet-5-5', effort: 'medium', remember: true };
+/** localStorage: the options only. Earlier versions also kept the key and a "remember" flag here. */
+export const CFG_KEY = 'qalam.claude.v1';
+/**
+ * Where earlier versions kept the key in sessionStorage: with "remember" off in 0.1.0 and test
+ * builds 1 and 2, and always in test build 3. This version never reads it; it deletes it from
+ * both stores at startup (a page could plant it in localStorage too).
+ */
+export const OLD_KEY = 'qalam.claude.key';
+const DEFAULT_OPTIONS: ClaudeOptions = { workspaceId: '', model: 'claude-sonnet-5-5', effort: 'medium' };
 
-function load(): ClaudeConfig {
-  try {
-    const raw = localStorage.getItem(CFG_KEY);
-    const c: ClaudeConfig = raw ? { ...DEFAULTS, ...JSON.parse(raw) } : { ...DEFAULTS };
-    if (!c.remember) c.apiKey = sessionStorage.getItem(SESSION_KEY) ?? '';
-    return c;
-  } catch {
-    return { ...DEFAULTS };
-  }
+/**
+ * True for a value that holds an API key anywhere (R-60), such as a key pasted after a workspace ID.
+ * Such a value never goes in the Workspace ID; a real workspace ID never contains this text.
+ */
+export const looksLikeKey = (v: string) => v.includes('sk-ant-');
+
+/** Claude options that are valid; anything else is left out. Used for storage and for a loaded file. */
+export function readClaudeOptions(v: unknown): Partial<ClaudeOptions> {
+  if (!isObj(v)) return {};
+  const out: Partial<ClaudeOptions> = {};
+  if (MODELS.some((m) => m.id === v.model)) out.model = v.model as ClaudeModel;
+  if (v.effort === 'low' || v.effort === 'medium' || v.effort === 'high') out.effort = v.effort;
+  // Sent as a request header, so only the console's id characters (or empty). A value that holds
+  // an API key anywhere is dropped, so a stored one is removed on load (IV&V B F-2, R-60).
+  if (typeof v.workspaceId === 'string' && /^[A-Za-z0-9_-]{0,128}$/.test(v.workspaceId.trim()) && !looksLikeKey(v.workspaceId))
+    out.workspaceId = v.workspaceId.trim();
+  return out;
 }
 
-let cfg = load();
+const optionsOf = ({ workspaceId, model, effort }: ClaudeConfig): ClaudeOptions => ({ workspaceId, model, effort });
+
+/**
+ * Read the options at startup and remove every key an earlier version left in Edge's storage
+ * (ruling R-54). The key itself is never read from storage or written to it: it lives in this
+ * page's memory from when it is typed in Settings until the page reloads or closes.
+ *
+ * Earlier versions kept the key in localStorage under `qalam.claude.v1` (0.1.0 and test builds 1
+ * and 2, with "remember" on) or in sessionStorage under `qalam.claude.key` ("remember" off, and
+ * test build 3). Both stores lose `qalam.claude.key`, and `qalam.claude.v1` is rewritten with the
+ * valid options only, which drops any key or "remember" field (ruling R-34, red team RT-01).
+ */
+export function loadClaudeConfig(): ClaudeConfig {
+  let raw: string | null = null;
+  try {
+    raw = localStorage.getItem(CFG_KEY);
+  } catch {
+    /* storage blocked */
+  }
+  let parsed: unknown;
+  try {
+    parsed = raw === null ? undefined : JSON.parse(raw);
+  } catch {
+    /* unreadable: replaced below */
+  }
+  const options: ClaudeOptions = { ...DEFAULT_OPTIONS, ...readClaudeOptions(parsed) };
+  const clean = JSON.stringify(options);
+  if (raw !== null && raw !== clean)
+    try {
+      localStorage.setItem(CFG_KEY, clean);
+    } catch {
+      try {
+        localStorage.removeItem(CFG_KEY);
+      } catch {
+        /* storage blocked */
+      }
+    }
+  try {
+    localStorage.removeItem(OLD_KEY);
+  } catch {
+    /* storage blocked */
+  }
+  try {
+    sessionStorage.removeItem(OLD_KEY);
+  } catch {
+    /* storage blocked */
+  }
+  return { ...options, apiKey: '' };
+}
+
+let cfg = loadClaudeConfig();
 const listeners = new Set<() => void>();
 
+/** Saves the options to localStorage. The key is not saved anywhere. */
 function persist() {
   try {
-    const stored = cfg.remember ? cfg : { ...cfg, apiKey: '' };
-    localStorage.setItem(CFG_KEY, JSON.stringify(stored));
-    if (cfg.remember) sessionStorage.removeItem(SESSION_KEY);
-    else sessionStorage.setItem(SESSION_KEY, cfg.apiKey);
+    localStorage.setItem(CFG_KEY, JSON.stringify(optionsOf(cfg)));
   } catch {
     /* storage unavailable */
   }
 }
 
+const sameOptions = (a: ClaudeConfig, b: ClaudeConfig) => a.workspaceId === b.workspaceId && a.model === b.model && a.effort === b.effort;
+
 export function getClaude() {
   return cfg;
 }
 
+/** Typing the key changes memory only; a change of option is also saved. */
 export function updateClaude(patch: Partial<ClaudeConfig>) {
-  cfg = { ...cfg, ...patch };
-  persist();
+  const { apiKey, workspaceId, model, effort } = { ...cfg, ...patch };
+  const before = cfg;
+  cfg = { apiKey, workspaceId, model, effort };
+  if (!sameOptions(before, cfg)) persist();
   listeners.forEach((l) => l());
 }
 

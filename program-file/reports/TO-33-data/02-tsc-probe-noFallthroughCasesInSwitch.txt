@@ -1,0 +1,2 @@
+$ npx tsc --noEmit -p tsconfig.json --noFallthroughCasesInSwitch true --pretty false
+exit 0

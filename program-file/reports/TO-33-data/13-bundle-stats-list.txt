@@ -1,0 +1,370 @@
+index-DC0eSsd3.js:
+  /index.html:
+    rendered: 0
+    gzip: 0
+  /node_modules/@fontsource/noto-naskh-arabic/files/noto-naskh-arabic-arabic-400-normal.woff2:
+    rendered: 70267
+    gzip: 52843
+  /node_modules/@fontsource/noto-naskh-arabic/files/noto-naskh-arabic-arabic-700-normal.woff2:
+    rendered: 70743
+    gzip: 53226
+  /node_modules/@fontsource/nunito/files/nunito-latin-800-normal.woff2:
+    rendered: 22072
+    gzip: 16652
+  /node_modules/@fontsource/nunito/files/nunito-latin-900-normal.woff2:
+    rendered: 22280
+    gzip: 16808
+  /node_modules/perfect-freehand/dist/esm/index.mjs:
+    rendered: 4451
+    gzip: 1926
+  /node_modules/react-dom/cjs/react-dom.production.min.js:
+    rendered: 134283
+    gzip: 42643
+  \0/node_modules/react-dom/cjs/react-dom.production.min.js?commonjs-exports:
+    rendered: 33
+    gzip: 53
+  /node_modules/react-dom/client.js:
+    rendered: 96
+    gzip: 85
+  /node_modules/react-dom/index.js:
+    rendered: 381
+    gzip: 219
+  \0/node_modules/react-dom/index.js?commonjs-module:
+    rendered: 29
+    gzip: 49
+  /node_modules/react/cjs/react-jsx-runtime.production.min.js:
+    rendered: 944
+    gzip: 568
+  \0/node_modules/react/cjs/react-jsx-runtime.production.min.js?commonjs-exports:
+    rendered: 40
+    gzip: 60
+  /node_modules/react/cjs/react.production.min.js:
+    rendered: 7682
+    gzip: 2833
+  \0/node_modules/react/cjs/react.production.min.js?commonjs-exports:
+    rendered: 30
+    gzip: 50
+  /node_modules/react/index.js:
+    rendered: 78
+    gzip: 71
+  \0/node_modules/react/index.js?commonjs-module:
+    rendered: 26
+    gzip: 46
+  /node_modules/react/jsx-runtime.js:
+    rendered: 103
+    gzip: 84
+  \0/node_modules/react/jsx-runtime.js?commonjs-module:
+    rendered: 31
+    gzip: 51
+  /node_modules/scheduler/cjs/scheduler.production.min.js:
+    rendered: 4364
+    gzip: 1824
+  \0/node_modules/scheduler/cjs/scheduler.production.min.js?commonjs-exports:
+    rendered: 34
+    gzip: 54
+  /node_modules/scheduler/index.js:
+    rendered: 94
+    gzip: 76
+  \0/node_modules/scheduler/index.js?commonjs-module:
+    rendered: 30
+    gzip: 50
+  /src/ai/audit.ts:
+    rendered: 8157
+    gzip: 3118
+  /src/ai/claude.ts:
+    rendered: 5891
+    gzip: 2310
+  /src/ai/inkImage.ts:
+    rendered: 1386
+    gzip: 696
+  /src/ai/practice.ts:
+    rendered: 1476
+    gzip: 681
+  /src/ai/profile.ts:
+    rendered: 4140
+    gzip: 1580
+  /src/ai/resize.ts:
+    rendered: 864
+    gzip: 392
+  /src/App.tsx:
+    rendered: 6067
+    gzip: 1626
+  /src/audio/sfx.ts:
+    rendered: 862
+    gzip: 432
+  /src/audio/speech.ts:
+    rendered: 1976
+    gzip: 882
+  /src/audio/tts.ts:
+    rendered: 2790
+    gzip: 1038
+  /src/content/sample.ts:
+    rendered: 4005
+    gzip: 1316
+  /src/content/vocalized.ts:
+    rendered: 776
+    gzip: 414
+  /src/core/backup.ts:
+    rendered: 4124
+    gzip: 1552
+  /src/core/fontFamily.ts:
+    rendered: 30
+    gzip: 50
+  /src/core/fonts.ts:
+    rendered: 1142
+    gzip: 517
+  /src/core/geom.ts:
+    rendered: 885
+    gzip: 451
+  /src/core/motion.ts:
+    rendered: 573
+    gzip: 290
+  /src/core/settings.ts:
+    rendered: 1583
+    gzip: 720
+  /src/core/stored.ts:
+    rendered: 2027
+    gzip: 838
+  /src/course/alifbaa.ts:
+    rendered: 21562
+    gzip: 6326
+  /src/course/alkitaab1.ts:
+    rendered: 100775
+    gzip: 25059
+  /src/course/alkitaab2.ts:
+    rendered: 434
+    gzip: 293
+  /src/course/alkitaab2a.ts:
+    rendered: 46807
+    gzip: 13783
+  /src/course/alkitaab2b.ts:
+    rendered: 48731
+    gzip: 14609
+  /src/course/alkitaab3.ts:
+    rendered: 427
+    gzip: 297
+  /src/course/alkitaab3a.ts:
+    rendered: 52276
+    gzip: 15528
+  /src/course/alkitaab3b.ts:
+    rendered: 53201
+    gzip: 15753
+  /src/course/badges.ts:
+    rendered: 12869
+    gzip: 4115
+  /src/course/build.ts:
+    rendered: 3313
+    gzip: 1178
+  /src/course/celebrations.ts:
+    rendered: 1821
+    gzip: 722
+  /src/course/compose.ts:
+    rendered: 4425
+    gzip: 1783
+  /src/course/drills.ts:
+    rendered: 6239
+    gzip: 2063
+  /src/course/index.ts:
+    rendered: 2199
+    gzip: 894
+  /src/course/keep.ts:
+    rendered: 5873
+    gzip: 2152
+  /src/course/letters.ts:
+    rendered: 2399
+    gzip: 961
+  /src/course/module1.ts:
+    rendered: 22192
+    gzip: 5014
+  /src/course/progress.ts:
+    rendered: 1746
+    gzip: 745
+  /src/course/review.ts:
+    rendered: 4334
+    gzip: 1654
+  /src/course/rewards.ts:
+    rendered: 830
+    gzip: 364
+  /src/course/stats.ts:
+    rendered: 6740
+    gzip: 2514
+  /src/course/today.ts:
+    rendered: 3660
+    gzip: 1465
+  /src/course/types.ts:
+    rendered: 568
+    gzip: 314
+  /src/course/vocab-ak1a.ts:
+    rendered: 4691
+    gzip: 1929
+  /src/course/vocab-ak1b.ts:
+    rendered: 7104
+    gzip: 2715
+  /src/course/vocab-ak2a.ts:
+    rendered: 11920
+    gzip: 4441
+  /src/course/vocab-ak2b.ts:
+    rendered: 15467
+    gzip: 5362
+  /src/course/vocab-ak3a.ts:
+    rendered: 19394
+    gzip: 6306
+  /src/course/vocab-ak3b.ts:
+    rendered: 13818
+    gzip: 4721
+  /src/course/vocab.ts:
+    rendered: 27219
+    gzip: 8274
+  /src/course/words.ts:
+    rendered: 10875
+    gzip: 3517
+  /src/debug.ts:
+    rendered: 2558
+    gzip: 1010
+  /src/dnd/useDragEngine.ts:
+    rendered: 4027
+    gzip: 1298
+  /src/dnd/useFlip.ts:
+    rendered: 1575
+    gzip: 701
+  /src/exercises/ChooseExercise.tsx:
+    rendered: 10198
+    gzip: 2934
+  /src/exercises/CompleteScreen.tsx:
+    rendered: 6807
+    gzip: 1966
+  /src/exercises/explain.ts:
+    rendered: 11663
+    gzip: 3553
+  /src/exercises/ExplainSlip.tsx:
+    rendered: 2301
+    gzip: 698
+  /src/exercises/IntroCard.tsx:
+    rendered: 2533
+    gzip: 767
+  /src/exercises/KeepRunner.tsx:
+    rendered: 10038
+    gzip: 2997
+  /src/exercises/later.ts:
+    rendered: 438
+    gzip: 240
+  /src/exercises/LetterBuilder.tsx:
+    rendered: 8088
+    gzip: 2594
+  /src/exercises/MatchPairs.tsx:
+    rendered: 6964
+    gzip: 2154
+  /src/exercises/run.ts:
+    rendered: 858
+    gzip: 395
+  /src/exercises/Runner.tsx:
+    rendered: 6124
+    gzip: 1945
+  /src/exercises/tries.ts:
+    rendered: 1729
+    gzip: 665
+  /src/exercises/ui.tsx:
+    rendered: 10140
+    gzip: 2465
+  /src/exercises/WordBank.tsx:
+    rendered: 9320
+    gzip: 3008
+  /src/exercises/WritingExercise.tsx:
+    rendered: 20519
+    gzip: 5703
+  /src/exercises/XpPop.tsx:
+    rendered: 3582
+    gzip: 1339
+  /src/ink/InkPad.tsx:
+    rendered: 10898
+    gzip: 2968
+  /src/ink/render.ts:
+    rendered: 3054
+    gzip: 1139
+  /src/ink/types.ts:
+    rendered: 762
+    gzip: 356
+  /src/main.tsx:
+    rendered: 450
+    gzip: 312
+  /src/screens/Achievements.tsx:
+    rendered: 17435
+    gzip: 3888
+  /src/screens/Celebrate.tsx:
+    rendered: 17322
+    gzip: 4795
+  /src/screens/Compose.tsx:
+    rendered: 10011
+    gzip: 2607
+  /src/screens/confetti.ts:
+    rendered: 3242
+    gzip: 1348
+  /src/screens/CoursePath.tsx:
+    rendered: 14341
+    gzip: 3646
+  /src/screens/ErrorBoundary.tsx:
+    rendered: 926
+    gzip: 481
+  /src/screens/FreeWrite.tsx:
+    rendered: 6166
+    gzip: 1792
+  /src/screens/Home.tsx:
+    rendered: 11425
+    gzip: 2652
+  /src/screens/LessonOverview.tsx:
+    rendered: 8793
+    gzip: 1956
+  /src/screens/path.ts:
+    rendered: 3126
+    gzip: 1154
+  /src/screens/PenLab.tsx:
+    rendered: 7099
+    gzip: 2040
+  /src/screens/Seal.tsx:
+    rendered: 5761
+    gzip: 1746
+  /src/screens/Settings.tsx:
+    rendered: 19075
+    gzip: 4416
+  /src/screens/StatsBar.tsx:
+    rendered: 11498
+    gzip: 3207
+  /src/screens/writingPage.tsx:
+    rendered: 15168
+    gzip: 3671
+  /src/script/arabic.ts:
+    rendered: 1251
+    gzip: 602
+  /src/script/arabicNames.ts:
+    rendered: 450
+    gzip: 277
+  /src/styles.css:
+    rendered: 0
+    gzip: 0
+  /src/version.ts:
+    rendered: 60
+    gzip: 68
+  /src/writing/demo.ts:
+    rendered: 4164
+    gzip: 1638
+  /src/writing/guides.ts:
+    rendered: 1599
+    gzip: 603
+  /src/writing/layout.ts:
+    rendered: 2219
+    gzip: 913
+  /src/writing/raster.ts:
+    rendered: 4191
+    gzip: 1352
+  /src/writing/scorer.ts:
+    rendered: 14711
+    gzip: 4958
+  /src/writing/sentence.ts:
+    rendered: 127
+    gzip: 134
+  \0vite/modulepreload-polyfill.js:
+    rendered: 1280
+    gzip: 537
+  \0vite/preload-helper.js:
+    rendered: 2294
+    gzip: 935

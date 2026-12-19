@@ -1,0 +1,548 @@
+[
+ {
+  "file": "01-write-word-2-390.html",
+  "head": [
+   16,
+   76,
+   374,
+   199
+  ],
+  "answer": [
+   16,
+   211,
+   374,
+   319
+  ],
+  "pad": [
+   16,
+   331,
+   374,
+   467
+  ],
+  "tools": [
+   16,
+   479,
+   374,
+   627
+  ],
+  "bar": [
+   0,
+   756,
+   390,
+   844
+  ],
+  "padVisible": 136,
+  "padFull": 136,
+  "sideScroll": false,
+  "bodyScrolls": 0,
+  "fontsOk": true,
+  "errors": []
+ },
+ {
+  "file": "02-ink-to-print-390.html",
+  "head": [
+   16,
+   76,
+   374,
+   199
+  ],
+  "answer": [
+   16,
+   211,
+   374,
+   319
+  ],
+  "pad": [
+   16,
+   331,
+   374,
+   467
+  ],
+  "tools": [
+   16,
+   479,
+   374,
+   627
+  ],
+  "bar": [
+   0,
+   756,
+   390,
+   844
+  ],
+  "padVisible": 136,
+  "padFull": 136,
+  "sideScroll": false,
+  "bodyScrolls": 0,
+  "fontsOk": true,
+  "errors": []
+ },
+ {
+  "file": "03-miss-w1-390.html",
+  "head": [
+   16,
+   76,
+   374,
+   199
+  ],
+  "answer": [
+   16,
+   211,
+   374,
+   319
+  ],
+  "pad": [
+   16,
+   331,
+   374,
+   467
+  ],
+  "tools": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "bar": [
+   0,
+   542,
+   390,
+   844
+  ],
+  "padVisible": 136,
+  "padFull": 136,
+  "sideScroll": false,
+  "bodyScrolls": 0,
+  "fontsOk": true,
+  "errors": []
+ },
+ {
+  "file": "07-retry-390.html",
+  "head": [
+   16,
+   76,
+   374,
+   199
+  ],
+  "answer": [
+   16,
+   211,
+   374,
+   319
+  ],
+  "pad": [
+   16,
+   331,
+   374,
+   467
+  ],
+  "tools": [
+   16,
+   479,
+   374,
+   627
+  ],
+  "bar": [
+   0,
+   712,
+   390,
+   844
+  ],
+  "padVisible": 136,
+  "padFull": 136,
+  "sideScroll": false,
+  "bodyScrolls": 0,
+  "fontsOk": true,
+  "errors": []
+ },
+ {
+  "file": "04-line-full-390.html",
+  "head": [
+   16,
+   76,
+   374,
+   199
+  ],
+  "answer": [
+   16,
+   211,
+   374,
+   319
+  ],
+  "pad": [
+   16,
+   331,
+   374,
+   467
+  ],
+  "tools": [
+   16,
+   479,
+   374,
+   627
+  ],
+  "bar": [
+   0,
+   756,
+   390,
+   844
+  ],
+  "padVisible": 136,
+  "padFull": 136,
+  "sideScroll": false,
+  "bodyScrolls": 0,
+  "fontsOk": true,
+  "errors": []
+ },
+ {
+  "file": "05-hint-shown-390.html",
+  "head": [
+   16,
+   76,
+   374,
+   235
+  ],
+  "answer": [
+   16,
+   247,
+   374,
+   307
+  ],
+  "pad": [
+   16,
+   319,
+   374,
+   455
+  ],
+  "tools": [
+   16,
+   467,
+   374,
+   615
+  ],
+  "bar": [
+   0,
+   756,
+   390,
+   844
+  ],
+  "padVisible": 136,
+  "padFull": 136,
+  "sideScroll": false,
+  "bodyScrolls": 0,
+  "fontsOk": true,
+  "errors": []
+ },
+ {
+  "file": "06-done-offered-390.html",
+  "head": [
+   16,
+   76,
+   374,
+   199
+  ],
+  "answer": [
+   16,
+   211,
+   374,
+   271
+  ],
+  "pad": [
+   16,
+   283,
+   374,
+   419
+  ],
+  "tools": [
+   16,
+   431,
+   374,
+   579
+  ],
+  "bar": [
+   0,
+   683,
+   390,
+   844
+  ],
+  "padVisible": 136,
+  "padFull": 136,
+  "sideScroll": false,
+  "bodyScrolls": 0,
+  "fontsOk": true,
+  "errors": []
+ },
+ {
+  "file": "01-write-word-2-1368.html",
+  "head": [
+   112,
+   76,
+   1256,
+   135
+  ],
+  "answer": [
+   112,
+   147,
+   1256,
+   229
+  ],
+  "pad": [
+   112,
+   241,
+   1256,
+   491
+  ],
+  "tools": [
+   112,
+   503,
+   1256,
+   547
+  ],
+  "bar": [
+   0,
+   818,
+   1368,
+   912
+  ],
+  "padVisible": 250,
+  "padFull": 250,
+  "sideScroll": false,
+  "bodyScrolls": 0,
+  "fontsOk": true,
+  "errors": []
+ },
+ {
+  "file": "02-ink-to-print-1368.html",
+  "head": [
+   112,
+   76,
+   1256,
+   135
+  ],
+  "answer": [
+   112,
+   147,
+   1256,
+   229
+  ],
+  "pad": [
+   112,
+   241,
+   1256,
+   491
+  ],
+  "tools": [
+   112,
+   503,
+   1256,
+   547
+  ],
+  "bar": [
+   0,
+   818,
+   1368,
+   912
+  ],
+  "padVisible": 250,
+  "padFull": 250,
+  "sideScroll": false,
+  "bodyScrolls": 0,
+  "fontsOk": true,
+  "errors": []
+ },
+ {
+  "file": "03-miss-w1-1368.html",
+  "head": [
+   112,
+   76,
+   1256,
+   135
+  ],
+  "answer": [
+   112,
+   147,
+   1256,
+   229
+  ],
+  "pad": [
+   112,
+   241,
+   1256,
+   491
+  ],
+  "tools": [
+   112,
+   503,
+   1256,
+   547
+  ],
+  "bar": [
+   0,
+   698,
+   1368,
+   912
+  ],
+  "padVisible": 250,
+  "padFull": 250,
+  "sideScroll": false,
+  "bodyScrolls": 0,
+  "fontsOk": true,
+  "errors": []
+ },
+ {
+  "file": "07-retry-1368.html",
+  "head": [
+   112,
+   76,
+   1256,
+   135
+  ],
+  "answer": [
+   112,
+   147,
+   1256,
+   229
+  ],
+  "pad": [
+   112,
+   241,
+   1256,
+   491
+  ],
+  "tools": [
+   112,
+   503,
+   1256,
+   547
+  ],
+  "bar": [
+   0,
+   818,
+   1368,
+   912
+  ],
+  "padVisible": 250,
+  "padFull": 250,
+  "sideScroll": false,
+  "bodyScrolls": 0,
+  "fontsOk": true,
+  "errors": []
+ },
+ {
+  "file": "04-line-full-1368.html",
+  "head": [
+   112,
+   76,
+   1256,
+   135
+  ],
+  "answer": [
+   112,
+   147,
+   1256,
+   229
+  ],
+  "pad": [
+   112,
+   241,
+   1256,
+   491
+  ],
+  "tools": [
+   112,
+   503,
+   1256,
+   547
+  ],
+  "bar": [
+   0,
+   818,
+   1368,
+   912
+  ],
+  "padVisible": 250,
+  "padFull": 250,
+  "sideScroll": false,
+  "bodyScrolls": 0,
+  "fontsOk": true,
+  "errors": []
+ },
+ {
+  "file": "05-hint-shown-1368.html",
+  "head": [
+   112,
+   76,
+   1256,
+   171
+  ],
+  "answer": [
+   112,
+   183,
+   1256,
+   265
+  ],
+  "pad": [
+   112,
+   277,
+   1256,
+   527
+  ],
+  "tools": [
+   112,
+   539,
+   1256,
+   583
+  ],
+  "bar": [
+   0,
+   818,
+   1368,
+   912
+  ],
+  "padVisible": 250,
+  "padFull": 250,
+  "sideScroll": false,
+  "bodyScrolls": 0,
+  "fontsOk": true,
+  "errors": []
+ },
+ {
+  "file": "06-done-offered-1368.html",
+  "head": [
+   112,
+   76,
+   1256,
+   135
+  ],
+  "answer": [
+   112,
+   147,
+   1256,
+   229
+  ],
+  "pad": [
+   112,
+   241,
+   1256,
+   491
+  ],
+  "tools": [
+   112,
+   503,
+   1256,
+   547
+  ],
+  "bar": [
+   0,
+   818,
+   1368,
+   912
+  ],
+  "padVisible": 250,
+  "padFull": 250,
+  "sideScroll": false,
+  "bodyScrolls": 0,
+  "fontsOk": true,
+  "errors": []
+ }
+]

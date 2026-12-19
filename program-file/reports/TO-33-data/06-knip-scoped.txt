@@ -1,0 +1,66 @@
+$ npx -y knip@6.55.0 --no-progress -c /tmp/to33-knip/knip.json
+Unused exports (53)
+pickVoice             function  src/audio/tts.ts:23:17            
+SAMPLE_SETS                     src/content/sample.ts:121:14      
+BACKUP_FORMAT                   src/core/backup.ts:21:14          
+AR_FONT                         src/core/fonts.ts:9:10            
+ROUND_FONT                      src/core/fonts.ts:12:14           
+LATIN_RANGE                     src/core/fonts.ts:17:14           
+osReducedMotion                 src/core/motion.ts:14:14          
+syncMotionClass       function  src/core/motion.ts:20:17          
+DAILY_GOALS                     src/core/settings.ts:7:14         
+hasControl                      src/core/stored.ts:19:14          
+MAX_TIME                        src/core/stored.ts:24:14          
+isSafeKey                       src/core/stored.ts:27:14          
+LOOKS_ORDER                     src/course/badges.ts:65:14        
+unitsComplete                   src/course/badges.ts:151:14       
+composeDone                     src/course/badges.ts:164:14       
+moduleDone                      src/course/badges.ts:166:14       
+saveBadges            function  src/course/badges.ts:437:17       
+textOf                          src/course/build.ts:42:14         
+MAX_BADGES_PER_FLUSH            src/course/celebrations.ts:16:14  
+composePrompt                   src/course/compose.ts:56:14       
+studiedPool           function  src/course/keep.ts:104:17         
+DIGITS                          src/course/letters.ts:46:14       
+dropStaleWords        function  src/course/progress.ts:42:17      
+mapStaleChecks        function  src/course/review.ts:71:17        
+STREAK_MIN_XP                   src/course/stats.ts:22:14         
+REST_EVERY                      src/course/stats.ts:24:14         
+emptyKeep                       src/course/stats.ts:64:14         
+MIN_YEAR                        src/course/stats.ts:182:14        
+MAX_YEAR                        src/course/stats.ts:183:14        
+MAX_DAYS                        src/course/stats.ts:193:14        
+MAX_SEEN                        src/course/stats.ts:194:14        
+todayLessons          function  src/course/today.ts:63:17         
+readable                        src/course/words.ts:102:14        
+zoneAt                function  src/dnd/useDragEngine.ts:53:17    
+letterName                      src/exercises/explain.ts:56:14    
+dotsShort             function  src/exercises/explain.ts:89:17    
+dotsSentence                    src/exercises/explain.ts:94:14    
+RETRY_LIMIT                     src/exercises/tries.ts:10:14      
+GOAL_CHOICES                    src/screens/Achievements.tsx:20:14
+weekOf                function  src/screens/Celebrate.tsx:329:17  
+weekName                        src/screens/Celebrate.tsx:345:14  
+WeekStrip             function  src/screens/Celebrate.tsx:350:17  
+STREAK_MILESTONES               src/screens/Celebrate.tsx:373:14  
+confetti              function  src/screens/confetti.ts:80:17     
+STATE_WORDS                     src/screens/path.ts:88:14         
+JUST_DONE_KEY                   src/screens/path.ts:142:14        
+GoalRing              function  src/screens/StatsBar.tsx:35:17    
+FAN                             src/screens/StatsBar.tsx:104:14   
+setFont               function  src/writing/layout.ts:27:17       
+measureScript         function  src/writing/layout.ts:34:17       
+textWidth             function  src/writing/layout.ts:70:17       
+FAKE_KEY                        tests/e2e/helpers.ts:16:14        
+skeleton              function  tests/e2e/helpers.ts:76:17        
+Unused exported types (9)
+Motion        type       src/core/settings.ts:12:13    
+KeepSlotKind  type       src/course/keep.ts:28:13      
+DragEvt       interface  src/dnd/useDragEngine.ts:13:18
+QueueItem     interface  src/exercises/run.ts:9:18     
+Phase         type       src/exercises/tries.ts:11:13  
+Lang          type       src/exercises/types.ts:4:13   
+CheckState    type       src/exercises/ui.tsx:155:13   
+LineMetrics   interface  src/writing/layout.ts:5:18    
+DotCheck      interface  src/writing/scorer.ts:20:18   
+exit 1

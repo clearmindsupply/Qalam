@@ -16,7 +16,13 @@ import {
 
 const DAY = 24 * 60 * 60 * 1000;
 const T0 = new Date(2026, 10, 23, 9, 0).getTime();
-const exercises = ALL_LESSONS.flatMap((l) => Object.values(l.parts).flat());
+// Graded items, the first of each review key (intro cards are never recorded).
+const seen = new Set<string>();
+const exercises = ALL_LESSONS.flatMap((l) => Object.values(l.parts).flat()).filter((x) => {
+  if (x.kind === 'intro' || seen.has(itemKey(x))) return false;
+  seen.add(itemKey(x));
+  return true;
+});
 const ex = exercises[0];
 
 describe('review scheduling', () => {
@@ -71,6 +77,39 @@ describe('review scheduling', () => {
     expect(reviewSet(loadReview(), T0)).toBeNull();
     localStorage.setItem(REVIEW_KEY, '[1,2]');
     expect(loadReview()).toEqual({});
+  });
+
+  it("a check an earlier build asked moves to the word's current check and keeps its schedule (R-44 F6)", () => {
+    // A word checked one way only in this build (a word taught in two lessons can have two checks).
+    const variants = (w: string) => exercises.filter((x) => x.kind === 'choose' && x.key === w).length;
+    const check = exercises.find((x) => x.kind === 'choose' && variants(x.key) === 1)!;
+    if (check.kind !== 'choose') throw new Error('no check');
+    const word = check.key;
+    const now = itemKey(check);
+    const [a, b] = (['meaning', 'arabic', 'heard'] as const).filter((v) => v !== check.variant).map((v) => `choose|${v}|${word}`);
+    const due = T0 + 3 * DAY;
+    localStorage.setItem(
+      REVIEW_KEY,
+      JSON.stringify({
+        [a]: { step: 3, due, misses: 2 }, // the build 1 check of this word: moves, schedule kept
+        [b]: { step: 2, due: due + DAY, misses: 1 }, // a second old one, due later: the sooner one wins
+        'choose|meaning|no-such-word': { step: 1, due: 0, misses: 1 }, // no check for it now: kept as stored
+      }),
+    );
+    expect(loadReview()).toEqual({
+      [now]: { step: 3, due, misses: 2 },
+      'choose|meaning|no-such-word': { step: 1, due: 0, misses: 1 },
+    });
+    expect(dueKeys(loadReview(), due)).toEqual([now]);
+    expect(reviewSet(loadReview(), due)!.exercises).toEqual([check]);
+    // Once a result is recorded, the moved entry is what is saved.
+    recordResult(check, true, due);
+    expect(Object.keys(JSON.parse(localStorage.getItem(REVIEW_KEY)!) as object).sort()).toEqual(
+      [now, 'choose|meaning|no-such-word'].sort(),
+    );
+    // If the word's current check already has its own entry, that one stays.
+    localStorage.setItem(REVIEW_KEY, JSON.stringify({ [a]: { step: 1, due: 0, misses: 4 }, [now]: { step: 5, due, misses: 1 } }));
+    expect(loadReview()).toEqual({ [now]: { step: 5, due, misses: 1 } });
   });
 
   it('two listening questions with the same written answer are kept apart', () => {

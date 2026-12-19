@@ -103,16 +103,27 @@ async function scoreAll(page: import('@playwright/test').Page, cases: Case[]) {
   }, cases);
 }
 
-for (const m of MODULES)
-  test(`everything in ${m.title} passes when written correctly`, async ({ page }) => {
-    test.setTimeout(180_000);
-    await open(page);
-    const res = await scoreAll(
-      page,
-      itemsOf(m.lessons).map(([mode, t]) => ({ drawn: t, target: t, mode })),
-    );
-    for (const r of res) expect(r.score, `${r.mode} ${r.target} ${r.dotHints} ${r.diag}`).toBeGreaterThanOrEqual(60);
-  });
+// One test per lesson keeps each test short on a CI runner however large a module grows.
+// The timeout follows the item count: a fixed 30 s for opening the app, then 0.6 s per item.
+// Each (mode, word) item is scored once per module, in the first lesson that asks for it, so the
+// module total matches scoring the whole module at once. A lesson with no items of its own gets no test.
+for (const m of MODULES) {
+  const seen = new Set<string>();
+  for (const lesson of m.lessons) {
+    const items = itemsOf([lesson]).filter(([mode, w]) => !seen.has(`${mode}|${w}`));
+    for (const [mode, w] of items) seen.add(`${mode}|${w}`);
+    if (!items.length) continue;
+    test(`${m.title}: ${lesson.title}`, async ({ page }) => {
+      test.setTimeout(30_000 + Math.ceil(items.length * 600));
+      await open(page);
+      const res = await scoreAll(
+        page,
+        items.map(([mode, t]) => ({ drawn: t, target: t, mode })),
+      );
+      for (const r of res) expect(r.score, `${r.mode} ${r.target} ${r.dotHints} ${r.diag}`).toBeGreaterThanOrEqual(60);
+    });
+  }
+}
 
 test('dots a little off their spot are not called misplaced', async ({ page }) => {
   await open(page);

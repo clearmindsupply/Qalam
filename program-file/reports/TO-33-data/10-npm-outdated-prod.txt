@@ -1,0 +1,6 @@
+$ npm outdated --omit=dev --long
+Package                        Current  Wanted  Latest  Location                                    Depended by  Package Type  Homepage
+@fontsource/noto-naskh-arabic    5.3.0   5.3.1   5.3.1  node_modules/@fontsource/noto-naskh-arabic  TO-33        dependencies  https://fontsource.org/fonts/noto-naskh-arabic
+react                           18.3.1  18.3.1  19.3.1  node_modules/react                          TO-33        dependencies  https://react.dev/
+react-dom                       18.3.1  18.3.1  19.3.1  node_modules/react-dom                      TO-33        dependencies  https://react.dev/
+exit 1

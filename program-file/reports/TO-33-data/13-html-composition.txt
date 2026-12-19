@@ -1,0 +1,7 @@
+file 1006781 bytes, gzip 395072 bytes
+inline scripts: 1, 930132 bytes (92.4%)
+inline styles: 1, 75990 bytes (7.5%)
+data: URIs: 5, 185305 bytes (18.4%), counted inside the script and style totals above
+  image/svg+xml: 1 uri(s), 25 bytes (0.0%)
+  font/woff2: 4 uri(s), 185280 bytes (18.4%)
+JS excluding data: URIs ~744827 bytes (approximate; assumes fonts sit inside the script)

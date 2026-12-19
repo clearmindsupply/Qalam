@@ -1,0 +1,1182 @@
+[
+ {
+  "key": "qalam.course.v1",
+  "case": "null",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 4,
+   "head": "null"
+  }
+ },
+ {
+  "key": "qalam.course.v1",
+  "case": "number",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 1,
+   "head": "5"
+  }
+ },
+ {
+  "key": "qalam.course.v1",
+  "case": "string",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 5,
+   "head": "\"str\""
+  }
+ },
+ {
+  "key": "qalam.course.v1",
+  "case": "true",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 4,
+   "head": "true"
+  }
+ },
+ {
+  "key": "qalam.course.v1",
+  "case": "emptyArr",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 2,
+   "head": "[]"
+  }
+ },
+ {
+  "key": "qalam.course.v1",
+  "case": "arr",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 5,
+   "head": "[1,2]"
+  }
+ },
+ {
+  "key": "qalam.course.v1",
+  "case": "badJson",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 5,
+   "head": "{\"a\":"
+  }
+ },
+ {
+  "key": "qalam.course.v1",
+  "case": "huge3M",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 3000002,
+   "head": "\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  }
+ },
+ {
+  "key": "qalam.course.v1",
+  "case": "deep100k",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 200006,
+   "head": "{\"x\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[["
+  }
+ },
+ {
+  "key": "qalam.course.v1",
+  "case": "deep5k",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 10006,
+   "head": "{\"x\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[["
+  }
+ },
+ {
+  "key": "qalam.course.v1",
+  "case": "proto",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 28,
+   "head": "{\"__proto__\":{\"polluted\":1}}"
+  }
+ },
+ {
+  "key": "qalam.course.v1",
+  "case": "ctor",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 44,
+   "head": "{\"constructor\":{\"prototype\":{\"polluted\":1}}}"
+  }
+ },
+ {
+  "key": "qalam.course.v1",
+  "case": "toStringLesson",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 71,
+   "head": "{\"toString\":{\"write\":{\"best\":1,\"total\":1,\"at\":\"2026-01-01T00:00:00Z\"}}}"
+  }
+ },
+ {
+  "key": "qalam.course.v1",
+  "case": "protoPart",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 62,
+   "head": "{\"m1-l1\":{\"__proto__\":{\"best\":1,\"total\":1,\"at\":\"2026-01-01\"}}}"
+  }
+ },
+ {
+  "key": "qalam.course.v1",
+  "case": "totalZero",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 68,
+   "head": "{\"m1-l1\":{\"write\":{\"best\":3,\"total\":0,\"at\":\"2026-01-01T00:00:00Z\"}}}"
+  }
+ },
+ {
+  "key": "qalam.course.v1",
+  "case": "bigNum",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 62,
+   "head": "{\"m1-l1\":{\"write\":{\"best\":1e308,\"total\":5,\"at\":\"2026-01-01\"}}}"
+  }
+ },
+ {
+  "key": "qalam.course.v1",
+  "case": "weirdDate",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 49,
+   "head": "{\"m1-l1\":{\"write\":{\"best\":1,\"total\":5,\"at\":\"0\"}}}"
+  }
+ },
+ {
+  "key": "qalam.course.v1",
+  "case": "many",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 2888891,
+   "head": "{\"L0\":{\"write\":{\"best\":1,\"total\":1,\"at\":\"2026-01-01\"}},\"L1\":{\"write\":{\"best\":1,\""
+  }
+ },
+ {
+  "key": "qalam.course.v1",
+  "case": "deepInPart",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 200026,
+   "head": "{\"m1-l1\":{\"write\":{\"x\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[["
+  }
+ },
+ {
+  "key": "qalam.review.v1",
+  "case": "null",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 4,
+   "head": "null"
+  }
+ },
+ {
+  "key": "qalam.review.v1",
+  "case": "number",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 1,
+   "head": "5"
+  }
+ },
+ {
+  "key": "qalam.review.v1",
+  "case": "string",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 5,
+   "head": "\"str\""
+  }
+ },
+ {
+  "key": "qalam.review.v1",
+  "case": "true",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 4,
+   "head": "true"
+  }
+ },
+ {
+  "key": "qalam.review.v1",
+  "case": "emptyArr",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 2,
+   "head": "[]"
+  }
+ },
+ {
+  "key": "qalam.review.v1",
+  "case": "arr",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 5,
+   "head": "[1,2]"
+  }
+ },
+ {
+  "key": "qalam.review.v1",
+  "case": "badJson",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 5,
+   "head": "{\"a\":"
+  }
+ },
+ {
+  "key": "qalam.review.v1",
+  "case": "huge3M",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 3000002,
+   "head": "\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  }
+ },
+ {
+  "key": "qalam.review.v1",
+  "case": "deep100k",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 200006,
+   "head": "{\"x\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[["
+  }
+ },
+ {
+  "key": "qalam.review.v1",
+  "case": "deep5k",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 10006,
+   "head": "{\"x\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[["
+  }
+ },
+ {
+  "key": "qalam.review.v1",
+  "case": "proto",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 28,
+   "head": "{\"__proto__\":{\"polluted\":1}}"
+  }
+ },
+ {
+  "key": "qalam.review.v1",
+  "case": "ctor",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 44,
+   "head": "{\"constructor\":{\"prototype\":{\"polluted\":1}}}"
+  }
+ },
+ {
+  "key": "qalam.review.v1",
+  "case": "rtCrash",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 19,
+   "head": "{\"write|x||ا\":null}"
+  }
+ },
+ {
+  "key": "qalam.review.v1",
+  "case": "toStringKey",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": null,
+   "head": null
+  }
+ },
+ {
+  "key": "qalam.review.v1",
+  "case": "protoKey",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 43,
+   "head": "{\"__proto__\":{\"step\":1,\"due\":0,\"misses\":0}}"
+  }
+ },
+ {
+  "key": "qalam.review.v1",
+  "case": "negDue",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 44,
+   "head": "{\"build|بيت\":{\"step\":1,\"due\":-1,\"misses\":0}}"
+  }
+ },
+ {
+  "key": "qalam.review.v1",
+  "case": "farDue",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 47,
+   "head": "{\"build|بيت\":{\"step\":1,\"due\":1e300,\"misses\":0}}"
+  }
+ },
+ {
+  "key": "qalam.review.v1",
+  "case": "many",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": null,
+   "head": null
+  }
+ },
+ {
+  "key": "qalam.settings.v1",
+  "case": "null",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 4,
+   "head": "null"
+  }
+ },
+ {
+  "key": "qalam.settings.v1",
+  "case": "number",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 1,
+   "head": "5"
+  }
+ },
+ {
+  "key": "qalam.settings.v1",
+  "case": "string",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 5,
+   "head": "\"str\""
+  }
+ },
+ {
+  "key": "qalam.settings.v1",
+  "case": "true",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 4,
+   "head": "true"
+  }
+ },
+ {
+  "key": "qalam.settings.v1",
+  "case": "emptyArr",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 2,
+   "head": "[]"
+  }
+ },
+ {
+  "key": "qalam.settings.v1",
+  "case": "arr",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 5,
+   "head": "[1,2]"
+  }
+ },
+ {
+  "key": "qalam.settings.v1",
+  "case": "badJson",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 5,
+   "head": "{\"a\":"
+  }
+ },
+ {
+  "key": "qalam.settings.v1",
+  "case": "huge3M",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 3000002,
+   "head": "\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  }
+ },
+ {
+  "key": "qalam.settings.v1",
+  "case": "deep100k",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 200006,
+   "head": "{\"x\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[["
+  }
+ },
+ {
+  "key": "qalam.settings.v1",
+  "case": "deep5k",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 10006,
+   "head": "{\"x\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[["
+  }
+ },
+ {
+  "key": "qalam.settings.v1",
+  "case": "proto",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 28,
+   "head": "{\"__proto__\":{\"polluted\":1}}"
+  }
+ },
+ {
+  "key": "qalam.settings.v1",
+  "case": "ctor",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 44,
+   "head": "{\"constructor\":{\"prototype\":{\"polluted\":1}}}"
+  }
+ },
+ {
+  "key": "qalam.settings.v1",
+  "case": "proto",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 43,
+   "head": "{\"__proto__\":{\"nibSize\":99},\"nibSize\":20.5}"
+  }
+ },
+ {
+  "key": "qalam.settings.v1",
+  "case": "longVoice",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 1000015,
+   "head": "{\"voiceURI\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  }
+ },
+ {
+  "key": "qalam.settings.v1",
+  "case": "ctrlVoice",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 23,
+   "head": "{\"voiceURI\":\"a\\u0000b\"}"
+  }
+ },
+ {
+  "key": "qalam.claude.v1",
+  "case": "null",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 64,
+   "head": "{\"workspaceId\":\"\",\"model\":\"claude-sonnet-5-5\",\"effort\":\"medium\"}"
+  }
+ },
+ {
+  "key": "qalam.claude.v1",
+  "case": "number",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 64,
+   "head": "{\"workspaceId\":\"\",\"model\":\"claude-sonnet-5-5\",\"effort\":\"medium\"}"
+  }
+ },
+ {
+  "key": "qalam.claude.v1",
+  "case": "string",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 64,
+   "head": "{\"workspaceId\":\"\",\"model\":\"claude-sonnet-5-5\",\"effort\":\"medium\"}"
+  }
+ },
+ {
+  "key": "qalam.claude.v1",
+  "case": "true",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 64,
+   "head": "{\"workspaceId\":\"\",\"model\":\"claude-sonnet-5-5\",\"effort\":\"medium\"}"
+  }
+ },
+ {
+  "key": "qalam.claude.v1",
+  "case": "emptyArr",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 64,
+   "head": "{\"workspaceId\":\"\",\"model\":\"claude-sonnet-5-5\",\"effort\":\"medium\"}"
+  }
+ },
+ {
+  "key": "qalam.claude.v1",
+  "case": "arr",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 64,
+   "head": "{\"workspaceId\":\"\",\"model\":\"claude-sonnet-5-5\",\"effort\":\"medium\"}"
+  }
+ },
+ {
+  "key": "qalam.claude.v1",
+  "case": "badJson",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 64,
+   "head": "{\"workspaceId\":\"\",\"model\":\"claude-sonnet-5-5\",\"effort\":\"medium\"}"
+  }
+ },
+ {
+  "key": "qalam.claude.v1",
+  "case": "huge3M",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 64,
+   "head": "{\"workspaceId\":\"\",\"model\":\"claude-sonnet-5-5\",\"effort\":\"medium\"}"
+  }
+ },
+ {
+  "key": "qalam.claude.v1",
+  "case": "deep100k",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 64,
+   "head": "{\"workspaceId\":\"\",\"model\":\"claude-sonnet-5-5\",\"effort\":\"medium\"}"
+  }
+ },
+ {
+  "key": "qalam.claude.v1",
+  "case": "deep5k",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 64,
+   "head": "{\"workspaceId\":\"\",\"model\":\"claude-sonnet-5-5\",\"effort\":\"medium\"}"
+  }
+ },
+ {
+  "key": "qalam.claude.v1",
+  "case": "proto",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 64,
+   "head": "{\"workspaceId\":\"\",\"model\":\"claude-sonnet-5-5\",\"effort\":\"medium\"}"
+  }
+ },
+ {
+  "key": "qalam.claude.v1",
+  "case": "ctor",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 64,
+   "head": "{\"workspaceId\":\"\",\"model\":\"claude-sonnet-5-5\",\"effort\":\"medium\"}"
+  }
+ },
+ {
+  "key": "qalam.claude.v1",
+  "case": "oldKey",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 60,
+   "head": "{\"workspaceId\":\"\",\"model\":\"claude-opus-5-5\",\"effort\":\"high\"}"
+  }
+ },
+ {
+  "key": "qalam.claude.v1",
+  "case": "badWs",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 64,
+   "head": "{\"workspaceId\":\"\",\"model\":\"claude-sonnet-5-5\",\"effort\":\"medium\"}"
+  }
+ },
+ {
+  "key": "qalam.claude.v1",
+  "case": "protoKey",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 64,
+   "head": "{\"workspaceId\":\"\",\"model\":\"claude-sonnet-5-5\",\"effort\":\"medium\"}"
+  }
+ },
+ {
+  "key": "qalam.claude.v1",
+  "case": "cutOff",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 64,
+   "head": "{\"workspaceId\":\"\",\"model\":\"claude-sonnet-5-5\",\"effort\":\"medium\"}"
+  }
+ },
+ {
+  "key": "qalam.claude.v1",
+  "case": "apiKeyObj",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 64,
+   "head": "{\"workspaceId\":\"\",\"model\":\"claude-sonnet-5-5\",\"effort\":\"medium\"}"
+  }
+ },
+ {
+  "key": "qalam.writingProfile.v1",
+  "case": "null",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 41,
+   "head": "{\"sessions\":0,\"patterns\":{},\"history\":[]}"
+  }
+ },
+ {
+  "key": "qalam.writingProfile.v1",
+  "case": "number",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 41,
+   "head": "{\"sessions\":0,\"patterns\":{},\"history\":[]}"
+  }
+ },
+ {
+  "key": "qalam.writingProfile.v1",
+  "case": "string",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 41,
+   "head": "{\"sessions\":0,\"patterns\":{},\"history\":[]}"
+  }
+ },
+ {
+  "key": "qalam.writingProfile.v1",
+  "case": "true",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 41,
+   "head": "{\"sessions\":0,\"patterns\":{},\"history\":[]}"
+  }
+ },
+ {
+  "key": "qalam.writingProfile.v1",
+  "case": "emptyArr",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 41,
+   "head": "{\"sessions\":0,\"patterns\":{},\"history\":[]}"
+  }
+ },
+ {
+  "key": "qalam.writingProfile.v1",
+  "case": "arr",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 41,
+   "head": "{\"sessions\":0,\"patterns\":{},\"history\":[]}"
+  }
+ },
+ {
+  "key": "qalam.writingProfile.v1",
+  "case": "badJson",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 5,
+   "head": "{\"a\":"
+  }
+ },
+ {
+  "key": "qalam.writingProfile.v1",
+  "case": "huge3M",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 41,
+   "head": "{\"sessions\":0,\"patterns\":{},\"history\":[]}"
+  }
+ },
+ {
+  "key": "qalam.writingProfile.v1",
+  "case": "deep100k",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 41,
+   "head": "{\"sessions\":0,\"patterns\":{},\"history\":[]}"
+  }
+ },
+ {
+  "key": "qalam.writingProfile.v1",
+  "case": "deep5k",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 41,
+   "head": "{\"sessions\":0,\"patterns\":{},\"history\":[]}"
+  }
+ },
+ {
+  "key": "qalam.writingProfile.v1",
+  "case": "proto",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 41,
+   "head": "{\"sessions\":0,\"patterns\":{},\"history\":[]}"
+  }
+ },
+ {
+  "key": "qalam.writingProfile.v1",
+  "case": "ctor",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 41,
+   "head": "{\"sessions\":0,\"patterns\":{},\"history\":[]}"
+  }
+ },
+ {
+  "key": "qalam.writingProfile.v1",
+  "case": "rtCrash",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 41,
+   "head": "{\"sessions\":1,\"patterns\":{},\"history\":[]}"
+  }
+ },
+ {
+  "key": "qalam.writingProfile.v1",
+  "case": "protoPattern",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 41,
+   "head": "{\"sessions\":0,\"patterns\":{},\"history\":[]}"
+  }
+ },
+ {
+  "key": "qalam.writingProfile.v1",
+  "case": "htmlLabel",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 129,
+   "head": "{\"sessions\":0,\"patterns\":{\"dots:ب\":{\"key\":\"dots:ب\",\"label\":\"dots on ب\",\"letter\":"
+  }
+ },
+ {
+  "key": "qalam.writingProfile.v1",
+  "case": "pageText",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 71,
+   "head": "{\"sessions\":1,\"patterns\":{},\"history\":[{\"at\":\"2026-01-01\",\"issues\":2}]}"
+  }
+ },
+ {
+  "key": "qalam.writingProfile.v1",
+  "case": "manyPatterns",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 41,
+   "head": "{\"sessions\":0,\"patterns\":{},\"history\":[]}"
+  }
+ },
+ {
+  "key": "qalam.writingProfile.v1",
+  "case": "deepUnused",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 41,
+   "head": "{\"sessions\":1,\"patterns\":{},\"history\":[]}"
+  }
+ },
+ {
+  "key": "qalam.practice.v1",
+  "case": "null",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 4,
+   "head": "null"
+  }
+ },
+ {
+  "key": "qalam.practice.v1",
+  "case": "number",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": null,
+   "head": null
+  }
+ },
+ {
+  "key": "qalam.practice.v1",
+  "case": "string",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 5,
+   "head": "\"str\""
+  }
+ },
+ {
+  "key": "qalam.practice.v1",
+  "case": "true",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": null,
+   "head": null
+  }
+ },
+ {
+  "key": "qalam.practice.v1",
+  "case": "emptyArr",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 2,
+   "head": "[]"
+  }
+ },
+ {
+  "key": "qalam.practice.v1",
+  "case": "arr",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 5,
+   "head": "[1,2]"
+  }
+ },
+ {
+  "key": "qalam.practice.v1",
+  "case": "badJson",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 5,
+   "head": "{\"a\":"
+  }
+ },
+ {
+  "key": "qalam.practice.v1",
+  "case": "huge3M",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 3000002,
+   "head": "\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  }
+ },
+ {
+  "key": "qalam.practice.v1",
+  "case": "deep100k",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 200006,
+   "head": "{\"x\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[["
+  }
+ },
+ {
+  "key": "qalam.practice.v1",
+  "case": "deep5k",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 10006,
+   "head": "{\"x\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[["
+  }
+ },
+ {
+  "key": "qalam.practice.v1",
+  "case": "proto",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 28,
+   "head": "{\"__proto__\":{\"polluted\":1}}"
+  }
+ },
+ {
+  "key": "qalam.practice.v1",
+  "case": "ctor",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 44,
+   "head": "{\"constructor\":{\"prototype\":{\"polluted\":1}}}"
+  }
+ },
+ {
+  "key": "qalam.practice.v1",
+  "case": "longPrompt",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 1069,
+   "head": "{\"exercises\":[{\"kind\":\"write\",\"mode\":\"copy\",\"text\":\"ب\",\"prompt\":\"xxxxxxxxxxxxxxx"
+  }
+ },
+ {
+  "key": "qalam.practice.v1",
+  "case": "manyItems",
+  "seeded": "quota: Error: page.evaluate: QuotaExceededError: Failed to execute ",
+  "broken": [],
+  "after": {
+   "len": null,
+   "head": null
+  }
+ },
+ {
+  "key": "qalam.practice.v1",
+  "case": "exObj",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 26,
+   "head": "{\"exercises\":{\"length\":5}}"
+  }
+ },
+ {
+  "key": "qalam.practice.v1",
+  "case": "badKind",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 45,
+   "head": "{\"exercises\":[{\"kind\":\"match\",\"pairs\":null}]}"
+  }
+ },
+ {
+  "key": "qalam.path.open",
+  "case": "null",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 4,
+   "head": "null"
+  }
+ },
+ {
+  "key": "qalam.path.open",
+  "case": "number",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 1,
+   "head": "5"
+  }
+ },
+ {
+  "key": "qalam.path.open",
+  "case": "string",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 5,
+   "head": "\"str\""
+  }
+ },
+ {
+  "key": "qalam.path.open",
+  "case": "true",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 4,
+   "head": "true"
+  }
+ },
+ {
+  "key": "qalam.path.open",
+  "case": "emptyArr",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 2,
+   "head": "[]"
+  }
+ },
+ {
+  "key": "qalam.path.open",
+  "case": "arr",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 5,
+   "head": "[1,2]"
+  }
+ },
+ {
+  "key": "qalam.path.open",
+  "case": "badJson",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 5,
+   "head": "{\"a\":"
+  }
+ },
+ {
+  "key": "qalam.path.open",
+  "case": "huge3M",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 3000002,
+   "head": "\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  }
+ },
+ {
+  "key": "qalam.path.open",
+  "case": "deep100k",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 200006,
+   "head": "{\"x\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[["
+  }
+ },
+ {
+  "key": "qalam.path.open",
+  "case": "deep5k",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 10006,
+   "head": "{\"x\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[["
+  }
+ },
+ {
+  "key": "qalam.path.open",
+  "case": "proto",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 28,
+   "head": "{\"__proto__\":{\"polluted\":1}}"
+  }
+ },
+ {
+  "key": "qalam.path.open",
+  "case": "ctor",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 44,
+   "head": "{\"constructor\":{\"prototype\":{\"polluted\":1}}}"
+  }
+ },
+ {
+  "key": "qalam.path.open",
+  "case": "hugeId",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 1000004,
+   "head": "[\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  }
+ },
+ {
+  "key": "qalam.path.open",
+  "case": "nums",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": 10,
+   "head": "[1,2,null]"
+  }
+ },
+ {
+  "key": "qalam.path.open",
+  "case": "manyIds",
+  "seeded": true,
+  "broken": [],
+  "after": {
+   "len": null,
+   "head": null
+  }
+ }
+]

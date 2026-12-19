@@ -1,0 +1,562 @@
+SUMMARY (production = src/** except *.test.ts; test = *.test.ts and tests/**)
+any            total    2  production    0  test    2
+as             total  158  production   73  test   85
+asConst        total   41  production   17  test   24
+asUnknown      total   24  production    5  test   19
+angle          total    0  production    0  test    0
+nonNull        total  308  production   50  test  258
+tsIgnore       total    0  production    0  test    0
+tsExpectError  total    0  production    0  test    0
+tsNocheck      total    0  production    0  test    0
+eslintDisable  total    6  production    4  test    2
+
+== any (2)
+  T tests/e2e/course-writing.spec.ts:37
+  T tests/e2e/scorer.spec.ts:38
+
+== as (158)
+  T src/App.test.ts:5  as { IS_REACT_ACT_ENVIRONMENT: boolean }
+  P src/App.tsx:75  as DrillId
+  P src/ai/audit.ts:156  as IssueCategory
+  P src/ai/audit.ts:157  as AuditIssue
+  P src/ai/audit.ts:167  as Record<string, unknown>
+  P src/ai/audit.ts:200  as { pattern?: unknown }
+  P src/ai/audit.ts:201  as { status?: unknown }
+  T src/ai/claude.test.ts:34  as [string, RequestInit]
+  T src/ai/claude.test.ts:35  as Record<string, string>
+  T src/ai/claude.test.ts:48  as Record<string, string>
+  T src/ai/claude.test.ts:48  as [string, RequestInit]
+  T src/ai/claude.test.ts:122  as (...a: unknown[]) => unknown
+  T src/ai/claude.test.ts:123  as never
+  T src/ai/claude.test.ts:161  as Partial<ClaudeConfig>
+  P src/ai/claude.ts:57  as ClaudeModel
+  P src/ai/claude.ts:213  as Error
+  P src/ai/claude.ts:222  as ApiError | null
+  P src/ai/claude.ts:223  as MessageResponse
+  T src/ai/profile.test.ts:118  as object
+  T src/ai/profile.test.ts:123  as Record<string, unknown>
+  P src/ai/profile.ts:59  as AuditIssue['category']
+  P src/ai/profile.ts:62  as PatternStatus
+  P src/ai/profile.ts:62  as PatternStatus
+  T src/core/backup.test.ts:85  as Record<string, unknown>
+  T src/core/backup.test.ts:97  as Record<string, unknown>
+  T src/core/backup.test.ts:112  as Record<string, unknown>
+  T src/core/backup.test.ts:146  as Record<string, unknown>
+  T src/core/backup.test.ts:150  as Record<string, unknown>
+  T src/core/backup.test.ts:238  as Record<string, unknown>
+  P src/core/backup.ts:90  as number
+  P src/core/backup.ts:90  as number
+  P src/core/backup.ts:90  as number
+  P src/core/backup.ts:90  as string
+  P src/core/backup.ts:130  as number
+  P src/core/backup.ts:131  as number
+  T src/core/motion.test.ts:6  as MediaQueryList
+  P src/core/settings.ts:9  as DailyGoal
+  P src/core/settings.ts:71  as (keyof Settings)[]
+  P src/core/settings.ts:72  as Record<string, unknown>
+  P src/core/stored.ts:16  as number
+  P src/core/stored.ts:16  as number
+  T src/course/badges.test.ts:176  as never
+  T src/course/badges.test.ts:293  as PartId
+  P src/course/badges.ts:105  as never
+  P src/course/badges.ts:128  as never
+  P src/course/badges.ts:135  as never
+  P src/course/badges.ts:415  as Record<string, unknown>
+  P src/course/badges.ts:420  as string
+  P src/course/celebrations.ts:27  as { tier: number }
+  P src/course/celebrations.ts:35  as { from: number }
+  P src/course/celebrations.ts:40  as { id: string }
+  T src/course/compose.test.ts:12  as ComposeExercise | undefined
+  T src/course/course.test.ts:13  as { id: 'written' | 'drag' | 'listen' | 'together' }[]
+  T src/course/course.test.ts:289  as CourseLesson[]
+  T src/course/drills.test.ts:123  as never
+  P src/course/drills.ts:85  as string
+  T src/course/keep.test.ts:119  as WriteExercise
+  T src/course/keep.test.ts:187  as WriteExercise
+  T src/course/keep.test.ts:194  as WriteExercise
+  P src/course/keep.ts:114  as string
+  P src/course/progress.ts:33  as PartId
+  T src/course/review.test.ts:41  as Exclude<typeof e, 'same'>
+  T src/course/review.test.ts:107  as object
+  P src/course/stats.ts:205  as Record<string, unknown>
+  P src/course/stats.ts:218  as string
+  P src/course/stats.ts:235  as string
+  P src/course/stats.ts:238  as keyof typeof lesson.parts
+  P src/course/today.ts:49  as string
+  T src/course/words.test.ts:282  as WriteExercise
+  T src/course/words.test.ts:302  as WriteExercise
+  T src/course/words.test.ts:530  as WordsPartId
+  T src/course/words.test.ts:601  as CourseModule[]
+  P src/course/words.ts:40  as WordsPartId
+  P src/debug.ts:12  as Record<string, unknown>
+  P src/dnd/useDragEngine.ts:54  as HTMLElement | null
+  P src/dnd/useDragEngine.ts:72  as HTMLElement
+  P src/exercises/ChooseExercise.tsx:138  as HTMLElement | null
+  P src/exercises/CompleteScreen.tsx:114  as HTMLElement | null
+  P src/exercises/CompleteScreen.tsx:161  as CSSProperties
+  P src/exercises/CompleteScreen.tsx:161  as string
+  P src/exercises/CompleteScreen.tsx:161  as string
+  P src/exercises/XpPop.tsx:23  as string
+  P src/exercises/XpPop.tsx:26  as string
+  P src/exercises/XpPop.tsx:48  as HTMLElement | null
+  T src/exercises/explain.test.ts:31  as ScoreResult
+  P src/exercises/explain.ts:293  as Bit
+  P src/exercises/ui.tsx:214  as HTMLElement | null
+  P src/ink/InkPad.tsx:166  as { ink?: { requestPresenter(o: object): Promise<never> } }
+  P src/ink/InkPad.tsx:214  as PointerKind
+  P src/screens/Celebrate.tsx:143  as string
+  P src/screens/Celebrate.tsx:192  as HTMLButtonElement
+  P src/screens/Celebrate.tsx:243  as CSSProperties
+  P src/screens/CoursePath.tsx:347  as HTMLButtonElement
+  P src/screens/CoursePath.tsx:419  as string
+  T src/screens/ErrorBoundary.test.ts:6  as { IS_REACT_ACT_ENVIRONMENT: boolean }
+  P src/screens/Settings.tsx:203  as ClaudeModel
+  P src/screens/Settings.tsx:216  as [Effort, string][]
+  P src/screens/StatsBar.tsx:109  as CSSProperties
+  P src/screens/StatsBar.tsx:109  as string
+  P src/screens/StatsBar.tsx:223  as CSSProperties
+  P src/screens/StatsBar.tsx:245  as CSSProperties
+  P src/screens/StatsBar.tsx:245  as string
+  P src/screens/StatsBar.tsx:245  as string
+  T src/screens/path.test.ts:27  as PartId[]
+  T src/screens/path.test.ts:32  as CourseLesson
+  T src/screens/path.test.ts:40  as Exercise
+  T src/screens/path.test.ts:43  as CourseModule
+  T src/screens/path.test.ts:110  as CourseModule
+  P src/screens/path.ts:23  as { short?: string }
+  P src/screens/writingPage.tsx:288  as never
+  P src/writing/raster.ts:14  as CanvasRenderingContext2D
+  P src/writing/scorer.ts:330  as Side[]
+  T tests/e2e/celebrate.spec.ts:243  as { __burst: { bad: string[]; seen: Record<string, number> } }
+  T tests/e2e/compose.spec.ts:13  as ComposeExercise
+  T tests/e2e/compose.spec.ts:26  as { __qalam: { layoutLine(w: number, h: number, t: string, s: 
+  T tests/e2e/compose.spec.ts:27  as { __qalam: { arabic: unknown } }
+  T tests/e2e/compose.spec.ts:136  as Captured['body']
+  T tests/e2e/course-writing.spec.ts:20  as [string, string]
+  T tests/e2e/course-writing.spec.ts:37  as any
+  T tests/e2e/course-writing.spec.ts:101  as number
+  T tests/e2e/course-writing.spec.ts:133  as [number, number]
+  T tests/e2e/freewrite.spec.ts:52  as Captured['body']
+  T tests/e2e/freewrite.spec.ts:162  as { __qalam: { layoutLine(w: number, h: number, t: string, s: 
+  T tests/e2e/freewrite.spec.ts:165  as { __qalam: { arabic: unknown } }
+  T tests/e2e/helpers.ts:79  as { __qalam: { skeletonStrokes(t: string, w: number, h: number
+  T tests/e2e/helpers.ts:80  as [string, number, number]
+  T tests/e2e/helpers.ts:131  as { __spoken: { text: string; lang: string; voice: string }[] 
+  T tests/e2e/helpers.ts:135  as { __utterances: { text: string; voice: string; rate: number;
+  T tests/e2e/path.spec.ts:68  as NodeState
+  T tests/e2e/path.spec.ts:84  as HTMLElement
+  T tests/e2e/retry.spec.ts:27  as number
+  T tests/e2e/retry.spec.ts:111  as [string, { misses: number }] | undefined
+  T tests/e2e/retry.spec.ts:246  as number
+  T tests/e2e/retry.spec.ts:246  as number
+  T tests/e2e/retry.spec.ts:282  as [string, { misses: number }] | undefined
+  T tests/e2e/scorer.spec.ts:38  as any
+  T tests/e2e/speech.spec.ts:64  as { __spoken: unknown[] }
+  T tests/e2e/storage.spec.ts:66  as PerformanceNavigationTiming | undefined
+  T tests/e2e/storage.spec.ts:107  as { seen: { key: string; looksLikeKey: boolean }[] }
+  T tests/e2e/storage.spec.ts:197  as { report(): Record<string, unknown> }
+  T tests/e2e/today.spec.ts:47  as never
+  T tests/e2e/today.spec.ts:47  as never
+  T tests/e2e/today.spec.ts:100  as never
+  T tests/e2e/words.spec.ts:33  as { __spoken: unknown[] }
+  T tests/e2e/words.spec.ts:292  as string
+  T tests/e2e/xp.spec.ts:51  as number
+  T tests/e2e/xp.spec.ts:54  as Record<string, { xp: number }>
+  T tests/e2e/xp.spec.ts:129  as CSSAnimation
+  T tests/e2e/xp.spec.ts:130  as number
+  T tests/e2e/xp.spec.ts:133  as number
+  T tests/e2e/xp.spec.ts:166  as CSSAnimation
+  T tests/e2e/xp.spec.ts:171  as number
+  T tests/e2e/xp.spec.ts:171  as number
+  T tests/e2e/xp.spec.ts:260  as { __float: number[][]; __floatDone: boolean }
+  T tests/e2e/xp.spec.ts:283  as { __floatDone: boolean }
+  T tests/e2e/xp.spec.ts:284  as { __float: number[][] }
+  T tests/e2e/xp.spec.ts:299  as MatchExercise
+  T tests/e2e/xp.spec.ts:335  as MatchExercise
+
+== asConst (41)
+  T src/ai/claude.test.ts:121
+  T src/ai/claude.test.ts:280
+  P src/core/settings.ts:7
+  T src/course/compose.test.ts:47
+  T src/course/drills.test.ts:12
+  T src/course/drills.test.ts:47
+  T src/course/drills.test.ts:79
+  P src/course/drills.ts:168
+  T src/course/listening.test.ts:166
+  T src/course/listening.test.ts:294
+  T src/course/review.test.ts:89
+  T src/course/review.test.ts:116
+  T src/course/review.test.ts:116
+  P src/course/stats.ts:212
+  T src/course/words.test.ts:197
+  P src/exercises/KeepRunner.tsx:196
+  P src/exercises/MatchPairs.tsx:39
+  P src/exercises/MatchPairs.tsx:42
+  P src/exercises/WritingExercise.tsx:41
+  P src/exercises/WritingExercise.tsx:650
+  P src/exercises/ui.tsx:253
+  P src/screens/Compose.tsx:145
+  P src/screens/PenLab.tsx:141
+  P src/screens/Seal.tsx:124
+  P src/screens/Settings.tsx:283
+  P src/screens/Settings.tsx:353
+  P src/screens/writingPage.tsx:26
+  P src/screens/writingPage.tsx:27
+  P src/screens/writingPage.tsx:204
+  T tests/e2e/celebrate.spec.ts:119
+  T tests/e2e/celebrate.spec.ts:142
+  T tests/e2e/freewrite.spec.ts:155
+  T tests/e2e/gamify.spec.ts:188
+  T tests/e2e/helpers.ts:147
+  T tests/e2e/retry.spec.ts:308
+  T tests/e2e/storage.spec.ts:273
+  T tests/e2e/today.spec.ts:34
+  T tests/e2e/xp.spec.ts:43
+  T tests/e2e/xp.spec.ts:70
+  T tests/e2e/xp.spec.ts:143
+  T tests/e2e/xp.spec.ts:349
+
+== asUnknown (24)
+  T src/App.test.ts:5
+  P src/core/settings.ts:72
+  P src/core/stored.ts:34
+  P src/debug.ts:12
+  T src/exercises/explain.test.ts:31
+  P src/ink/InkPad.tsx:166
+  T src/screens/ErrorBoundary.test.ts:6
+  T src/screens/path.test.ts:32
+  P src/screens/path.ts:105
+  T tests/e2e/celebrate.spec.ts:243
+  T tests/e2e/compose.spec.ts:26
+  T tests/e2e/compose.spec.ts:27
+  T tests/e2e/freewrite.spec.ts:162
+  T tests/e2e/freewrite.spec.ts:165
+  T tests/e2e/helpers.ts:79
+  T tests/e2e/helpers.ts:131
+  T tests/e2e/helpers.ts:135
+  T tests/e2e/speech.spec.ts:64
+  T tests/e2e/storage.spec.ts:107
+  T tests/e2e/storage.spec.ts:197
+  T tests/e2e/words.spec.ts:33
+  T tests/e2e/xp.spec.ts:260
+  T tests/e2e/xp.spec.ts:283
+  T tests/e2e/xp.spec.ts:284
+
+== nonNull (308)
+  T src/App.test.ts:30
+  T src/ai/claude.test.ts:173
+  T src/ai/claude.test.ts:232
+  T src/ai/claude.test.ts:248
+  T src/ai/claude.test.ts:270
+  T src/ai/practice.test.ts:44
+  T src/ai/profile.test.ts:70
+  T src/ai/profile.test.ts:95
+  T src/core/backup.test.ts:28
+  T src/core/backup.test.ts:29
+  T src/core/backup.test.ts:248
+  T src/core/backup.test.ts:249
+  T src/core/backup.test.ts:250
+  T src/course/badges.test.ts:36
+  T src/course/badges.test.ts:49
+  T src/course/badges.test.ts:95
+  T src/course/badges.test.ts:96
+  T src/course/badges.test.ts:97
+  T src/course/badges.test.ts:101
+  T src/course/badges.test.ts:102
+  T src/course/badges.test.ts:103
+  T src/course/badges.test.ts:104
+  T src/course/badges.test.ts:105
+  T src/course/badges.test.ts:110
+  T src/course/badges.test.ts:110
+  T src/course/badges.test.ts:121
+  T src/course/badges.test.ts:123
+  T src/course/badges.test.ts:125
+  T src/course/badges.test.ts:127
+  T src/course/badges.test.ts:129
+  T src/course/badges.test.ts:147
+  T src/course/badges.test.ts:161
+  T src/course/badges.test.ts:179
+  T src/course/badges.test.ts:185
+  T src/course/badges.test.ts:210
+  T src/course/badges.test.ts:211
+  T src/course/badges.test.ts:212
+  T src/course/badges.test.ts:214
+  T src/course/badges.test.ts:217
+  T src/course/badges.test.ts:218
+  T src/course/badges.test.ts:219
+  T src/course/badges.test.ts:220
+  T src/course/badges.test.ts:281
+  T src/course/badges.test.ts:293
+  T src/course/celebrations.test.ts:126
+  T src/course/compose.test.ts:33
+  T src/course/compose.test.ts:39
+  T src/course/compose.test.ts:39
+  T src/course/compose.test.ts:68
+  T src/course/compose.test.ts:80
+  T src/course/compose.test.ts:80
+  T src/course/compose.test.ts:94
+  T src/course/compose.test.ts:100
+  T src/course/compose.test.ts:103
+  T src/course/compose.test.ts:103
+  T src/course/compose.test.ts:109
+  T src/course/compose.test.ts:110
+  T src/course/compose.test.ts:127
+  T src/course/course.test.ts:140
+  T src/course/course.test.ts:189
+  T src/course/course.test.ts:241
+  T src/course/course.test.ts:246
+  T src/course/course.test.ts:247
+  T src/course/course.test.ts:248
+  T src/course/course.test.ts:249
+  T src/course/course.test.ts:274
+  T src/course/course.test.ts:278
+  T src/course/course.test.ts:289
+  T src/course/drills.test.ts:29
+  T src/course/drills.test.ts:86
+  T src/course/drills.test.ts:87
+  T src/course/drills.test.ts:110
+  T src/course/drills.test.ts:111
+  T src/course/drills.test.ts:140
+  T src/course/keep.test.ts:29
+  T src/course/keep.test.ts:66
+  T src/course/keep.test.ts:104
+  T src/course/keep.test.ts:145
+  T src/course/keep.test.ts:151
+  T src/course/keep.test.ts:164
+  T src/course/keep.test.ts:173
+  T src/course/keep.test.ts:180
+  P src/course/keep.ts:117
+  P src/course/keep.ts:252
+  T src/course/listening.test.ts:53
+  T src/course/listening.test.ts:232
+  T src/course/listening.test.ts:237
+  T src/course/listening.test.ts:285
+  T src/course/listening.test.ts:286
+  T src/course/listening.test.ts:288
+  T src/course/listening.test.ts:299
+  T src/course/listening.test.ts:306
+  T src/course/listening.test.ts:308
+  T src/course/listening.test.ts:309
+  T src/course/listening.test.ts:313
+  T src/course/progress.test.ts:8
+  T src/course/review.test.ts:37
+  T src/course/review.test.ts:60
+  T src/course/review.test.ts:70
+  T src/course/review.test.ts:85
+  T src/course/review.test.ts:104
+  T src/course/review.test.ts:107
+  P src/course/review.ts:150
+  P src/course/review.ts:150
+  P src/course/review.ts:195
+  T src/course/stats.test.ts:218
+  T src/course/today.test.ts:19
+  T src/course/today.test.ts:45
+  T src/course/today.test.ts:62
+  T src/course/today.test.ts:75
+  T src/course/today.test.ts:82
+  T src/course/today.test.ts:83
+  T src/course/today.test.ts:85
+  T src/course/today.test.ts:105
+  T src/course/today.test.ts:113
+  T src/course/today.test.ts:114
+  T src/course/today.test.ts:115
+  T src/course/today.test.ts:122
+  T src/course/today.test.ts:124
+  T src/course/words.test.ts:32
+  T src/course/words.test.ts:124
+  T src/course/words.test.ts:147
+  T src/course/words.test.ts:203
+  T src/course/words.test.ts:204
+  T src/course/words.test.ts:205
+  T src/course/words.test.ts:205
+  T src/course/words.test.ts:206
+  T src/course/words.test.ts:206
+  T src/course/words.test.ts:220
+  T src/course/words.test.ts:221
+  T src/course/words.test.ts:227
+  T src/course/words.test.ts:229
+  T src/course/words.test.ts:232
+  T src/course/words.test.ts:241
+  T src/course/words.test.ts:363
+  T src/course/words.test.ts:378
+  T src/course/words.test.ts:381
+  T src/course/words.test.ts:383
+  T src/course/words.test.ts:420
+  T src/course/words.test.ts:447
+  T src/course/words.test.ts:448
+  T src/course/words.test.ts:519
+  T src/course/words.test.ts:520
+  T src/course/words.test.ts:530
+  T src/course/words.test.ts:589
+  P src/course/words.ts:156
+  P src/debug.ts:39
+  P src/dnd/useDragEngine.ts:102
+  P src/dnd/useFlip.ts:20
+  P src/exercises/ChooseExercise.tsx:132
+  P src/exercises/KeepRunner.tsx:64
+  P src/exercises/KeepRunner.tsx:167
+  P src/exercises/KeepRunner.tsx:231
+  P src/exercises/LetterBuilder.tsx:58
+  P src/exercises/LetterBuilder.tsx:96
+  P src/exercises/LetterBuilder.tsx:100
+  P src/exercises/LetterBuilder.tsx:100
+  P src/exercises/LetterBuilder.tsx:101
+  P src/exercises/LetterBuilder.tsx:164
+  P src/exercises/MatchPairs.tsx:81
+  P src/exercises/MatchPairs.tsx:82
+  P src/exercises/MatchPairs.tsx:103
+  P src/exercises/MatchPairs.tsx:107
+  P src/exercises/MatchPairs.tsx:113
+  P src/exercises/MatchPairs.tsx:116
+  P src/exercises/MatchPairs.tsx:122
+  P src/exercises/WordBank.tsx:85
+  P src/exercises/WordBank.tsx:85
+  P src/exercises/WordBank.tsx:131
+  P src/exercises/WordBank.tsx:201
+  P src/exercises/WordBank.tsx:204
+  P src/exercises/WordBank.tsx:211
+  P src/exercises/WordBank.tsx:211
+  P src/exercises/WritingExercise.tsx:186
+  P src/exercises/WritingExercise.tsx:236
+  P src/exercises/WritingExercise.tsx:251
+  P src/exercises/WritingExercise.tsx:351
+  T src/exercises/explain.test.ts:48
+  T src/exercises/explain.test.ts:49
+  T src/exercises/explain.test.ts:170
+  P src/exercises/explain.ts:227
+  T src/exercises/tries.test.ts:147
+  P src/ink/InkPad.tsx:129
+  P src/ink/InkPad.tsx:143
+  P src/ink/InkPad.tsx:230
+  P src/ink/InkPad.tsx:234
+  P src/ink/InkPad.tsx:271
+  P src/ink/InkPad.tsx:300
+  P src/main.tsx:13
+  P src/screens/Achievements.tsx:158
+  P src/screens/CoursePath.tsx:120
+  T src/screens/ErrorBoundary.test.ts:36
+  T src/screens/path.test.ts:53
+  T src/screens/path.test.ts:91
+  T src/screens/path.test.ts:118
+  T src/screens/path.test.ts:126
+  P src/writing/raster.ts:71
+  P src/writing/scorer.ts:222
+  P src/writing/scorer.ts:226
+  T tests/e2e/celebrate.spec.ts:89
+  T tests/e2e/celebrate.spec.ts:103
+  T tests/e2e/celebrate.spec.ts:155
+  T tests/e2e/celebrate.spec.ts:156
+  T tests/e2e/celebrate.spec.ts:197
+  T tests/e2e/celebrate.spec.ts:218
+  T tests/e2e/celebrate.spec.ts:278
+  T tests/e2e/celebrate.spec.ts:279
+  T tests/e2e/celebrate.spec.ts:306
+  T tests/e2e/celebrate.spec.ts:330
+  T tests/e2e/celebrate.spec.ts:331
+  T tests/e2e/celebrate.spec.ts:368
+  T tests/e2e/celebrate.spec.ts:378
+  T tests/e2e/celebrate.spec.ts:379
+  T tests/e2e/celebrate.spec.ts:382
+  T tests/e2e/celebrate.spec.ts:384
+  T tests/e2e/celebrate.spec.ts:385
+  T tests/e2e/celebrate.spec.ts:388
+  T tests/e2e/compose.spec.ts:13
+  T tests/e2e/compose.spec.ts:13
+  T tests/e2e/compose.spec.ts:22
+  T tests/e2e/compose.spec.ts:92
+  T tests/e2e/compose.spec.ts:93
+  T tests/e2e/compose.spec.ts:94
+  T tests/e2e/course.spec.ts:27
+  T tests/e2e/course.spec.ts:114
+  T tests/e2e/course.spec.ts:283
+  T tests/e2e/dragdrop.spec.ts:9
+  T tests/e2e/dragdrop.spec.ts:29
+  T tests/e2e/dragdrop.spec.ts:45
+  T tests/e2e/freewrite.spec.ts:54
+  T tests/e2e/freewrite.spec.ts:102
+  T tests/e2e/freewrite.spec.ts:114
+  T tests/e2e/freewrite.spec.ts:153
+  T tests/e2e/gamify.spec.ts:35
+  T tests/e2e/gamify.spec.ts:60
+  T tests/e2e/gamify.spec.ts:60
+  T tests/e2e/helpers.ts:66
+  T tests/e2e/helpers.ts:91
+  T tests/e2e/helpers.ts:142
+  T tests/e2e/path.spec.ts:21
+  T tests/e2e/path.spec.ts:192
+  T tests/e2e/path.spec.ts:267
+  T tests/e2e/path.spec.ts:311
+  T tests/e2e/path.spec.ts:311
+  T tests/e2e/retry.spec.ts:16
+  T tests/e2e/retry.spec.ts:17
+  T tests/e2e/retry.spec.ts:32
+  T tests/e2e/retry.spec.ts:33
+  T tests/e2e/retry.spec.ts:34
+  T tests/e2e/retry.spec.ts:36
+  T tests/e2e/retry.spec.ts:58
+  T tests/e2e/retry.spec.ts:109
+  T tests/e2e/retry.spec.ts:119
+  T tests/e2e/retry.spec.ts:124
+  T tests/e2e/retry.spec.ts:160
+  T tests/e2e/retry.spec.ts:184
+  T tests/e2e/retry.spec.ts:226
+  T tests/e2e/retry.spec.ts:295
+  T tests/e2e/retry.spec.ts:296
+  T tests/e2e/retry.spec.ts:297
+  T tests/e2e/retry.spec.ts:302
+  T tests/e2e/retry.spec.ts:396
+  T tests/e2e/speech.spec.ts:60
+  T tests/e2e/speech.spec.ts:69
+  T tests/e2e/storage.spec.ts:101
+  T tests/e2e/storage.spec.ts:117
+  T tests/e2e/storage.spec.ts:127
+  T tests/e2e/storage.spec.ts:222
+  T tests/e2e/today.spec.ts:21
+  T tests/e2e/today.spec.ts:47
+  T tests/e2e/today.spec.ts:74
+  T tests/e2e/today.spec.ts:123
+  T tests/e2e/words.spec.ts:17
+  T tests/e2e/words.spec.ts:18
+  T tests/e2e/words.spec.ts:22
+  T tests/e2e/words.spec.ts:23
+  T tests/e2e/words.spec.ts:24
+  T tests/e2e/words.spec.ts:27
+  T tests/e2e/words.spec.ts:73
+  T tests/e2e/words.spec.ts:80
+  T tests/e2e/words.spec.ts:80
+  T tests/e2e/words.spec.ts:81
+  T tests/e2e/words.spec.ts:92
+  T tests/e2e/words.spec.ts:120
+  T tests/e2e/words.spec.ts:121
+  T tests/e2e/words.spec.ts:144
+  T tests/e2e/words.spec.ts:154
+  T tests/e2e/words.spec.ts:228
+  T tests/e2e/words.spec.ts:234
+  T tests/e2e/words.spec.ts:356
+  T tests/e2e/words.spec.ts:356
+  T tests/e2e/writing.spec.ts:34
+  T tests/e2e/writing.spec.ts:41
+  T tests/e2e/writing.spec.ts:52
+  T tests/e2e/xp.spec.ts:89
+  T tests/e2e/xp.spec.ts:90
+  T tests/e2e/xp.spec.ts:166
+  T tests/e2e/xp.spec.ts:175
+  T tests/e2e/xp.spec.ts:176
+  T tests/e2e/xp.spec.ts:177
+  T tests/e2e/xp.spec.ts:225
+  T tests/e2e/xp.spec.ts:240
+  T tests/e2e/xp.spec.ts:254
+  T tests/e2e/xp.spec.ts:282
+  T tests/e2e/xp.spec.ts:282
+  T tests/e2e/xp.spec.ts:285
+  T tests/e2e/xp.spec.ts:299
+  T tests/e2e/xp.spec.ts:335
+
+== eslintDisable (6)
+  P src/exercises/XpPop.tsx:70  eslint-disable-next-line react-hooks/exhaustive-deps
+  P src/exercises/ui.tsx:230  eslint-disable-next-line react-hooks/exhaustive-deps
+  P src/screens/StatsBar.tsx:167  eslint-disable-next-line react-hooks/exhaustive-deps
+  P src/screens/StatsBar.tsx:184  eslint-disable-line react-hooks/exhaustive-deps
+  T tests/e2e/course-writing.spec.ts:36  eslint-disable-next-line @typescript-eslint/no-explicit-any
+  T tests/e2e/scorer.spec.ts:37  eslint-disable-next-line @typescript-eslint/no-explicit-any
