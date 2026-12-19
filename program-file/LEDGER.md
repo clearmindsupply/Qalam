@@ -395,3 +395,56 @@
 2026-12-12 20:14 | TO-33 | QA | REPORTED | DONE | 0 CRITICAL, 1 MAJOR (dev toolchain advisories), 14 MINOR, 10 probe-only
 2026-12-12 20:14 | PROGRAM | PM | RULING | R-81 toolchain after build 5; Q-06 allowed; no font bump
 2026-12-12 20:14 | TO-33 | IVV | DISPATCHED | round 1 | model=opus
+2026-12-12 20:15 | TO-31 | ENGINEERING | REPORTED | DONE WITH CONCERNS | 112baac; named 17/24 in scope all right, 0/24 out of scope; 140 ms median CPU; not wired
+2026-12-12 20:15 | PROGRAM | PM | RULING | R-82 rankingScript accepted
+2026-12-12 20:15 | TO-31 | IVV | DISPATCHED | round 1 | model=opus
+2026-12-12 20:24 | TO-35 | IVV | IVV-FAIL | round 1 | F-1 MAJOR: enhanced Majed voice can drop Arabic from Safari's voice list; downloaded voices never reach Web Speech; K5 misses it; 9 MINOR
+2026-12-12 20:24 | TO-35 | INTEL | FIX-ROUND 1 | all findings
+2026-12-12 20:29 | TO-33 | IVV | IVV-PASS | round 1 PASS WITH FINDINGS (V-1 to V-7 MINOR, carried into TO-36)
+2026-12-12 20:29 | TO-33 | PM | CLOSED | audit stands with IV&V corrections
+2026-12-12 20:29 | TO-36 | QA | DISPATCHED | model=opus | brief=task-orders/TO-36.md
+2026-12-12 20:30 | TO-35 | INTEL | REPORTED | fix round 1 done; findings v2; 12.2 changes C1-C6 sent to TO-37
+2026-12-12 20:30 | TO-35 | IVV | DISPATCHED | round 2 | scoped
+2026-12-12 20:30 | TO-35 | PM | PARKED | pointercancel strokes kept as ink (needs a ruling, not in scaffold); Pen check additions for K1/K3/K4 (own task in REACH phase 2)
+2026-12-12 20:39 | TO-35 | IVV | IVV-PASS | round 2 PASS WITH FINDINGS (N-1 prettierignore for native/, N-2 prefix voice lookup, N-3..N-5 wording)
+2026-12-12 20:39 | TO-35 | PM | CLOSED | Capacitor 8.7.1 adopted (R-80); N-1, N-2 sent to TO-37
+2026-12-12 20:45 | TO-31 | IVV | IVV-PASS | round 1 PASS WITH FINDINGS (F-1 ruled, F-2 to TO-32)
+2026-12-12 20:45 | TO-31 | PM | CLOSED | R-83; merged into wt/FLOW
+2026-12-12 20:51 | TO-37 | INFRA | REPORTED | DONE WITH CONCERNS | dc0548d..bdc412f; harness refused the seat's report write, PM recorded the returned text
+2026-12-12 20:51 | PROGRAM | PM | RULING | R-84 scaffold departures
+2026-12-12 20:51 | TO-37 | IVV | DISPATCHED | round 1 | model=opus
+2026-12-12 21:07 | TO-37 | IVV | IVV-PASS | round 1 PASS WITH FINDINGS (F-1 signing files in gitignore, F-2 CI wording, F-3 OS backup note, F-4 localized voice names)
+2026-12-12 21:07 | TO-37 | INFRA | FIX-ROUND 1 | PM sends the four MINORs before merge (F-1 guards signing secrets)
+2026-12-12 21:11 | TO-37 | INFRA | REPORTED | fix round 1 done, f7d611d f7abd7f
+2026-12-12 21:11 | TO-37 | IVV | DISPATCHED | round 2 | scoped to F-1..F-4
+2026-12-12 21:18 | TO-37 | IVV | IVV-PASS | round 2 PASS WITH FINDINGS (R2-1 parked, R-85)
+2026-12-12 21:18 | TO-37 | PM | CLOSED | merged into wt/FLOW 1f6ac5f (dist conflict resolved by rebuild; reproducible)
+2026-12-12 21:39 | TO-30 | ENGINEERING | REPORTED | DONE | 402427b; flow line, auto-check, ink to print, Hint, Done, settings; 373 unit, 231 e2e; flow.spec 61/61 x3, retry 11/11 x3; concern: short words like لا under the size floor never auto-check
+2026-12-12 21:39 | TO-30 | IVV | DISPATCHED | round 1 | model=opus
+2026-12-12 22:00 | TO-36 | QA | REPORTED | DONE | 889861d, 14 commits; scores identical on 2,836 cases; 5,228 item keys identical; Q-15 files to 100% coverage; 168/169 e2e (course.spec:160 per R-74)
+2026-12-12 22:00 | PROGRAM | PM | RULING | R-86
+2026-12-12 22:00 | TO-36 | IVV | DISPATCHED | round 1 | model=opus
+2026-12-12 22:21 | TO-30 | IVV | IVV-FAIL | round 1 | F-1 MAJOR short words never auto-checked (size floor vs advance width); F-2..F-4 MINOR
+2026-12-12 22:21 | PROGRAM | PM | RULING | R-87 floor against centreline; passing ink always judgeable; F-3 accepted; F-4 spec governs
+2026-12-12 22:21 | TO-30 | ENGINEERING | FIX-ROUND 1 | R-87
+2026-12-12 22:39 | TO-36 | IVV | IVV-PASS | round 1 PASS WITH FINDINGS (context/03-course.md citation)
+2026-12-12 22:39 | TO-36 | PM | CLOSED | R-88; merged into wt/FLOW (dist rebuilt)
+2026-12-12 22:40 | TO-39 | DOCS | DISPATCHED | model=opus | brief=task-orders/TO-39.md
+2026-12-12 22:40 | PROGRAM | PM | RULING | CHARTER.md:13 names alkitaab1.ts in the original Situation, a record of the course at chartering; left unchanged (R-86 amended)
+2026-12-12 22:53 | TO-39 | DOCS | REPORTED | DONE WITH CONCERNS | f12340c e242955; flow writing documented, 7 stale facts and 4 MINORs fixed, 158 context citations resolve
+2026-12-12 22:53 | TO-39 | IVV | DISPATCHED | round 1 | model=opus
+2026-12-12 23:00 | TO-39 | IVV | IVV-PASS | round 1 PASS WITH FINDINGS (4 MINOR wording); PM sends them back before merge
+2026-12-12 23:00 | TO-39 | DOCS | FIX-ROUND 1 | 4 MINOR
+2026-12-12 23:01 | TO-39 | DOCS | REPORTED | fix round 1 done, 50c90e2
+2026-12-12 23:01 | TO-39 | IVV | DISPATCHED | round 2 | scoped
+2026-12-12 23:01 | ENV | PM | RESTART | worker restarted; TO-30 fix round and TO-39 IV&V round 2 resumed automatically
+2026-12-12 23:02 | TO-39 | IVV | IVV-PASS | round 2 PASS
+2026-12-12 23:02 | TO-39 | PM | CLOSED | merged into wt/FLOW
+2026-12-12 23:03 | PROGRAM | PM | RULING | R-89 code-quality part 2 split; TO-32 written, dispatched after TO-30 passes
+2026-12-13 00:04 | TO-30 | ENGINEERING | REPORTED | fix round 1 done, 36f7443; short words 72/72 set; 382 unit, 252 e2e; concern: 30/88 slow-writer runs cut after long looks
+2026-12-13 00:04 | PROGRAM | PM | RULING | R-90 narrow R-87(2) to the next-word split
+2026-12-13 00:04 | TO-30 | ENGINEERING | FIX-ROUND 2 | R-90 before IV&V round 2
+2026-12-13 00:23 | TO-30 | ENGINEERING | REPORTED | fix round 2 stopped for ruling, 06a46e8; short words 68/72; 4 small short words unchecked at pause; 20/88 slow-writer cuts after over-long looks
+2026-12-13 00:23 | PROGRAM | PM | RULING | R-91 Check word cue for passing ink under the floor; residuals pinned
+2026-12-13 02:18 | TO-30 | ENGINEERING | REPORTED | fix round 2 done, 594df2d; short words 68/72 auto, 4 cued; slow-writer 62/88 as old build, 20 pinned residual; 254 e2e, 382 unit; flow 84/84 x3
+2026-12-13 02:18 | TO-30 | IVV | DISPATCHED | round 2 | scoped to F-1..F-4 and fix rounds 1-2 (R-87, R-90, R-91)
