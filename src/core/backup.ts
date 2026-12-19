@@ -135,11 +135,14 @@ export function parseBackup(text: string): ParseResult {
   const review = readReview(v.review, skip);
   if (!progress || !review) return { ok: false, error: DAMAGED };
   // A file from before the daily goal and the Motion setting existed (version 1) leaves this
-  // device's values as they are, as it does its stats and badges.
+  // device's values as they are, as it does its stats and badges. So does a file from before
+  // "Check words as I write" and its pause (MER-02-flow 7.3).
   const settings = cleanSettings(v.settings);
   const raw = isObj(v.settings) ? v.settings : {};
   if (raw.dailyGoal === undefined) settings.dailyGoal = getSettings().dailyGoal;
   if (raw.motion === undefined) settings.motion = getSettings().motion;
+  if (raw.autoCheck === undefined) settings.autoCheck = getSettings().autoCheck;
+  if (raw.checkPause === undefined) settings.checkPause = getSettings().checkPause;
   return {
     ok: true,
     skipped,

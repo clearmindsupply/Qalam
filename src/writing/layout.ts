@@ -73,7 +73,25 @@ export function textWidth(text: string, script: ScriptConfig, px: number) {
   return measureCtx.measureText(text).width;
 }
 
-const MARGIN = 40;
+/**
+ * The ink of a line of text at a size, drawn centred on x = 0 (setFont's alignment): how far it
+ * reaches left, right, above and below the alignment point and the baseline, and its advance width.
+ */
+export function textBox(text: string, script: ScriptConfig, px: number) {
+  if (!measureCtx) measureCtx = makeCanvas(4, 4).ctx;
+  setFont(measureCtx, script, px);
+  const m = measureCtx.measureText(text);
+  return {
+    width: m.width,
+    left: m.actualBoundingBoxLeft,
+    right: m.actualBoundingBoxRight,
+    ascent: m.actualBoundingBoxAscent,
+    descent: m.actualBoundingBoxDescent,
+  };
+}
+
+/** The notebook margin: its distance from the pad edge on the script's margin side. */
+export const MARGIN = 40;
 
 /** Size and place one line of text so it fills the pad like a notebook line. */
 export function layoutLine(w: number, h: number, text: string, script: ScriptConfig): LineLayout {

@@ -234,6 +234,37 @@ describe('progress backup', () => {
     expect(getSettings()).toMatchObject({ dailyGoal: 120, motion: 'reduced' });
   });
 
+  it('carries "Check words as I write" and its pause, and cleans bad values (AF-5)', () => {
+    updateSettings({ autoCheck: false, checkPause: 'short' });
+    const text = serializeBackup(makeBackup());
+    expect(JSON.parse(text).settings).toMatchObject({ autoCheck: false, checkPause: 'short' });
+    updateSettings({ ...DEFAULT_SETTINGS });
+    const r = parseBackup(text);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    applyBackup(r.backup);
+    expect(getSettings()).toMatchObject({ autoCheck: false, checkPause: 'short' });
+    const good = JSON.parse(text) as Record<string, unknown>;
+    const bad = parseBackup(JSON.stringify({ ...good, settings: { ...DEFAULT_SETTINGS, autoCheck: 'yes', checkPause: 'slow' } }));
+    expect(bad.ok && bad.backup.settings).toMatchObject({ autoCheck: true, checkPause: 'normal' });
+  });
+
+  it("a file from before the flow settings leaves this device's values as they are (R-62 F-2 rule)", () => {
+    // Non-defaults on the device first, so keeping them is not the same as taking the defaults.
+    updateSettings({ autoCheck: false, checkPause: 'long' });
+    const good = JSON.parse(serializeBackup(makeBackup())) as Record<string, unknown>;
+    const old: Record<string, unknown> = { ...(good.settings as Record<string, unknown>), nibSize: 11 };
+    delete old.autoCheck;
+    delete old.checkPause;
+    updateSettings({ ...DEFAULT_SETTINGS, autoCheck: false, checkPause: 'long' });
+    const r = parseBackup(JSON.stringify({ ...good, settings: old }));
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.backup.settings).toMatchObject({ autoCheck: false, checkPause: 'long', nibSize: 11 });
+    applyBackup(r.backup);
+    expect(getSettings()).toMatchObject({ autoCheck: false, checkPause: 'long', nibSize: 11 });
+  });
+
   it('checks the stats and badges in a version 2 file', () => {
     const good = JSON.parse(serializeBackup(makeBackup())) as Record<string, unknown>;
     const r = parseBackup(

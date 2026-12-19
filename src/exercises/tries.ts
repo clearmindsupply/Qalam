@@ -57,6 +57,19 @@ export function setWord(s: SentenceTries, last: boolean): SentenceTries {
   const words = [...s.words.slice(0, -1), w];
   return last ? { words, done: true } : { words: [...words, startTries()], done: false };
 }
+/**
+ * Done (MER-02-flow 6.2, AF-6): the sentence ends with the words already set, when they form a full
+ * answer and a longer one is still possible. The untouched current word is dropped. Not for an
+ * empty sentence (`[].every` would make it first-try right), a word in W1, R, W2 or S, or a
+ * sentence already decided (R-55: decided once).
+ */
+export function endSentence(s: SentenceTries): SentenceTries {
+  if (s.done) return s;
+  if (s.words.length < 2) return s;
+  const t = cur(s);
+  if (t.n !== 0) return s;
+  return { words: s.words.slice(0, -1), done: true };
+}
 /** Right first try for the whole item: only once done, and only if every word passed its first check. */
 export const sentenceFirst = (s: SentenceTries) => s.done && s.words.every((w) => w.first === true);
 export const sentenceXp = (s: SentenceTries, xp: number) => (sentenceFirst(s) ? xp : 0);

@@ -11,12 +11,24 @@ export interface InkStyle {
 
 export const INK_COLOR = '#1C2541';
 
-export function drawStroke(ctx: CanvasRenderingContext2D, stroke: Stroke, st: InkStyle, done: boolean) {
+/** The pen's ink style from the settings, as the pad draws it. */
+export const padInkStyle = (s: { nibSize: number; penStyle: PenStyle; nibAngle: number }): InkStyle => ({
+  color: INK_COLOR,
+  size: s.nibSize,
+  style: s.penStyle,
+  nibAngle: s.nibAngle,
+});
+
+/** Draw one stroke. `alpha` below 1 draws it faded (flow writing's held strokes, MER-02-flow 2.3). */
+export function drawStroke(ctx: CanvasRenderingContext2D, stroke: Stroke, st: InkStyle, done: boolean, alpha = 1) {
   if (!stroke.points.length) return;
+  ctx.save();
+  ctx.globalAlpha = alpha;
   ctx.fillStyle = st.color;
   ctx.strokeStyle = st.color;
   if (st.style === 'qalam') drawQalam(ctx, stroke, st);
   else drawRound(ctx, stroke, st, done);
+  ctx.restore();
 }
 
 /** Pressure-sensitive round pen (perfect-freehand). */

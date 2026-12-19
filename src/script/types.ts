@@ -21,6 +21,11 @@ export interface ScriptConfig {
   flow: 'rtl' | 'ltr';
   /** Notebook margin side */
   marginSide: 'left' | 'right';
+  /**
+   * Air on the flow line, as shares of its word size F (MER-02-flow 2.1): above the ascender guide,
+   * and below the verdict line. Learners write larger than the guides; ink outside the pad is lost.
+   */
+  flowAir: { above: number; below: number };
   /** Whether dots are distinctive enough to check separately (true for Arabic) */
   checkDots: boolean;
   /** Text compared by letters only: optional marks dropped and letter variants folded (finds a word inside a sentence) */

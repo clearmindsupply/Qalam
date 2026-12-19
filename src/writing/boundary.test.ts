@@ -1,0 +1,663 @@
+import { describe, expect, it } from 'vitest';
+import {
+  boundaryPolicy,
+  expectationFor,
+  GAP_EM,
+  inkCounts,
+  isDotMark,
+  JOIN_MARGIN,
+  judgeable,
+  PAUSE_MS,
+  splittable,
+  wordBoundary,
+  type Boundary,
+  type PadLine,
+  type PenStroke,
+  type TargetShape,
+  type WordExpectation,
+} from './boundary';
+
+/**
+ * The five event sequences TO-28 asks for, the guards, every failure case of IV&V round 1 (F-1 a to
+ * d, F-2 e and f) and the round 2 probes (M, B3, H2) under ruling R-75. Geometry is in ems of a pad
+ * whose guide font is 200 px, written right to left starting at x = 1000; times in ms. The stroke
+ * helper is the one IV&V's probes used. Lifted with the module from wt/TO-28 at 58f71f7 (TO-30); the
+ * gap measured from the stroke's box (R-77, F-13), the settings and the flow line's sizes follow at
+ * the end.
+ */
+
+const EM = 200;
+const LINE: PadLine = { em: EM, ascender: 100, baseline: 260, descender: 330, dir: 'rtl' };
+
+/** A stroke from its right edge `x` (ems from the start of the line), width and height in ems, at times down..up. */
+function stroke(x: number, w: number, h: number, down: number, up: number | null, y = 0): PenStroke {
+  const x1 = 1000 - x * EM,
+    x0 = x1 - w * EM;
+  const y1 = LINE.baseline - y * EM,
+    y0 = y1 - h * EM;
+  return { down, up, start: { x: x1, y: y0 + (y1 - y0) / 2 }, box: { x0, y0, x1, y1 }, length: Math.max(w, h) * EM * 1.3 };
+}
+/** A dot mark at x ems, above (y > 0) or below (y < 0) the baseline. */
+const dot = (x: number, y: number, t: number) => stroke(x, 0.1, 0.1, t, t + 60, y);
+
+/** A target as the model draws it: width, dots, parts (0.5 em boxes, 0.1 em apart) and dot-sized parts such as hamza. */
+function target(centreEm: number, dotCount: number, parts: number, hamza = 0): TargetShape {
+  const mains = [
+    ...Array.from({ length: parts }, (_, i) => ({ x0: i * 120, y0: 0, x1: i * 120 + 100, y1: 100 })),
+    ...Array.from({ length: hamza }, (_, i) => ({ x0: i * 40, y0: -60, x1: i * 40 + 30, y1: -30 })),
+  ];
+  return { centreEm, dotCount, mains, fontSize: EM };
+}
+const expectOf = (ts: TargetShape[], score?: (count: number) => number) => expectationFor(ts, boundaryPolicy(), score);
+
+/** Run the decision at each time and return the first finish, if any. */
+function firstFinish(strokes: PenStroke[], times: number[], pause: 'short' | 'normal' | 'long' = 'normal', expectation?: WordExpectation) {
+  const policy = boundaryPolicy(pause);
+  for (const now of times) {
+    // Only strokes that have started by `now`, with the pen still down on any not yet lifted.
+    const seen = strokes.filter((s) => s.down <= now).map((s) => (s.up !== null && s.up > now ? { ...s, up: null } : s));
+    const b = wordBoundary(seen, now, LINE, policy, expectation);
+    if (b.kind === 'finish') return { at: now, ...b };
+  }
+  return null;
+}
+const ticks = (from: number, to: number, step = 10) =>
+  Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => from + i * step);
+/** The best score for each stroke count: scores[count]. */
+const byCount =
+  (...scores: number[]) =>
+  (count: number) =>
+    scores[count] ?? scores[scores.length - 1];
+/** Adding a stroke never raises the score: every stroke past the gap starts the next word. */
+const flat = () => 90;
+
+// Real target shapes from the pad's model (IV&V F-1 b): أفهم dotCount 1, 3 mains (ا, hamza, فهم), 1.45 em;
+// نعم dotCount 1, one part, 1.10 em; ما no dots, one part; سلام no dots, two parts (سلا, م), 1.2 em.
+// آسف dotCount 1, mains madda (0.29 x 0.08 em, flat: two marks), alif, سف (IV&V shapes.ts).
+// The others are this file's own sketches: بيت five dots, one part; دار three parts; كتاب three dots, two parts.
+const AFHAM = target(1.45, 1, 2, 1);
+const NAAM = target(1.1, 1, 1);
+const MA = target(0.7, 0, 1);
+const SALAM = target(1.2, 0, 2);
+const BAYT = target(1.1, 5, 1);
+const DAR = target(1.0, 0, 3);
+const KITAB = target(1.3, 3, 2);
+const ASIF: TargetShape = {
+  centreEm: 1.66,
+  dotCount: 1,
+  fontSize: EM,
+  mains: [
+    { x0: 0, y0: 0, x1: 0.29 * EM, y1: 0.08 * EM },
+    { x0: 400, y0: 0, x1: 400 + 0.1 * EM, y1: 0.67 * EM },
+    { x0: 800, y0: 0, x1: 800 + 1.36 * EM, y1: 0.39 * EM },
+  ],
+};
+
+describe('expectationFor and inkCounts', () => {
+  it('takes the size floor from the narrowest target and the marks and parts from the most any target has', () => {
+    expect(expectOf([AFHAM, NAAM])).toMatchObject({ minWidthEm: 1.1, marks: 2, parts: 2 });
+    expect(expectOf([MA, NAAM])).toMatchObject({ minWidthEm: 0.7, marks: 1, parts: 1 });
+  });
+
+  it('counts hamza as a mark on the model, as the ink counts a hamza stroke (F-1 d)', () => {
+    expect(expectOf([AFHAM])).toMatchObject({ marks: 2, parts: 2 });
+    const ink = [stroke(0, 0.12, 0.8, 0, 300), dot(0, 0.9, 400), stroke(0.27, 1.0, 0.5, 600, 1500)];
+    expect(inkCounts(ink, LINE, boundaryPolicy())).toEqual({ marks: 1, parts: 2 });
+    // Parts closer than 0.08 em count as one: the count errs low, so the grace stays on (slower, never early).
+    expect(inkCounts([ink[0], ink[1], stroke(0.2, 1.0, 0.5, 600, 1500)], LINE, boundaryPolicy())).toEqual({ marks: 1, parts: 1 });
+  });
+
+  it('counts a flat mark as two dots on the model as on the ink: the madda of آسف (F-9)', () => {
+    expect(expectOf([ASIF])).toMatchObject({ marks: 3, parts: 2 });
+    expect(inkCounts([stroke(0, 0.29, 0.08, 0, 100, 0.75)], LINE, boundaryPolicy())).toEqual({ marks: 2, parts: 0 });
+  });
+
+  it('counts a part written letter by letter as one part, and a dash as two dots', () => {
+    const letters = [stroke(0, 0.4, 0.3, 0, 500), stroke(0.42, 0.12, 0.8, 600, 900), stroke(0.6, 0.3, 0.75, 1000, 1200)];
+    expect(inkCounts(letters, LINE, boundaryPolicy())).toEqual({ marks: 0, parts: 1 });
+    expect(inkCounts([stroke(0, 0.2, 0.05, 0, 100)], LINE, boundaryPolicy())).toEqual({ marks: 2, parts: 0 });
+  });
+});
+
+describe('body then dots', () => {
+  const body = stroke(0, 1.1, 0.35, 0, 900);
+  const dots = [dot(0.75, -0.25, 1500), dot(0.45, -0.25, 1700), dot(0.5, -0.3, 1900), dot(0.1, 0.55, 2200), dot(0.0, 0.55, 2400)];
+
+  it('waits for dots added after the body, and finishes on the pause after the last one', () => {
+    expect(firstFinish([body, ...dots], ticks(0, 5000), 'normal', expectOf([BAYT], flat))).toMatchObject({
+      reason: 'pause',
+      count: 6,
+      at: 2460 + 1200,
+    });
+  });
+
+  it('gives a slow dotter the grace when the body has none of its dots yet', () => {
+    const slow = [body, ...dots.map((d) => ({ ...d, down: d.down + 1200, up: d.up! + 1200 }))];
+    expect(firstFinish(slow, ticks(0, 8000), 'normal', expectOf([BAYT], flat))).toMatchObject({ reason: 'pause', count: 6 });
+  });
+
+  it('without the expectation, a long look after the body ends the word (why TO-30 must pass it)', () => {
+    const slow = [body, ...dots.map((d) => ({ ...d, down: d.down + 1200, up: d.up! + 1200 }))];
+    expect(firstFinish(slow, ticks(0, 8000), 'normal')).toMatchObject({ reason: 'pause', count: 1 });
+  });
+});
+
+describe('a word written in parts at non-joining letters', () => {
+  // دار: د, then ا a little to its left, then ر; the pen lifts between parts.
+  const parts = [stroke(0, 0.45, 0.4, 0, 400), stroke(0.55, 0.12, 0.75, 650, 900), stroke(0.75, 0.4, 0.45, 1150, 1500, -0.2)];
+
+  it('does not take the next part for the next word', () => {
+    const spaced = [parts[0], parts[1], stroke(0.8, 0.4, 0.45, 1150, 1500, -0.2)];
+    expect(firstFinish(spaced, ticks(0, 4000), 'normal', expectOf([DAR], flat))).toMatchObject({ reason: 'pause', count: 3, at: 2700 });
+    // Cost: with the gap before ر at 0.08 em the ink counts two parts of three, and the grace runs out: 0.9 s slower.
+    expect(firstFinish(parts, ticks(0, 4000), 'normal', expectOf([DAR], flat))).toMatchObject({
+      reason: 'pause',
+      count: 3,
+      at: 1500 + 2100,
+    });
+  });
+
+  it('never judges the first part alone, however long the pen stays up', () => {
+    expect(wordBoundary([parts[0]], 60_000, LINE, boundaryPolicy('short'), expectOf([DAR]))).toEqual<Boundary>({
+      kind: 'wait',
+      reason: 'small',
+      until: null,
+    });
+  });
+});
+
+describe('a slow writer', () => {
+  const kitab = [
+    stroke(0, 0.75, 0.8, 0, 1400),
+    stroke(0.8, 0.6, 0.35, 2400, 3600),
+    dot(0.35, 0.5, 4500),
+    dot(0.3, 0.5, 4700),
+    dot(1.0, -0.3, 5600),
+  ];
+  // سلام: سلا in one stroke, then a 1.5 s look before م, which it sits 0.05 em from.
+  const salam = [stroke(0, 0.9, 0.8, 0, 1200), stroke(0.95, 0.35, 0.3, 2700, 3300)];
+
+  it('even on Short, a part too small to be the word and missing dots keep the word open', () => {
+    expect(firstFinish(kitab, ticks(0, 10_000), 'short', expectOf([KITAB], flat))).toMatchObject({ reason: 'pause', count: 5 });
+  });
+
+  it('on Normal, the part grace keeps a 1.5 s look before م inside the word', () => {
+    // Cost: م counts as part of سلا (0.05 em away), so the grace also runs after it: 0.9 s slower.
+    expect(firstFinish(salam, ticks(0, 8000), 'normal', expectOf([SALAM], flat))).toMatchObject({
+      reason: 'pause',
+      count: 2,
+      at: 3300 + 2100,
+    });
+  });
+
+  it('the grace is 0.75 P, not forever: a 2.3 s look on Normal still ends the word after سلا (the Long setting is for this)', () => {
+    const slower = [salam[0], { ...salam[1], down: 3500, up: 4100 }];
+    expect(firstFinish(slower, ticks(0, 8000), 'normal', expectOf([SALAM], flat))).toMatchObject({ count: 1, at: 1200 + 2100 });
+    expect(firstFinish(slower, ticks(0, 9000), 'long', expectOf([SALAM], flat))).toMatchObject({ count: 2 });
+  });
+});
+
+describe('a fast writer', () => {
+  // كتاب with its two parts 0.1 em apart, so the ink counts both; and the same word written compactly.
+  const s = [stroke(0, 0.75, 0.8, 0, 300), stroke(0.85, 0.6, 0.35, 380, 600), dot(0.35, 0.5, 680), dot(0.3, 0.5, 760), dot(1.0, -0.3, 850)];
+  const compact = [s[0], stroke(0.8, 0.6, 0.35, 380, 600), ...s.slice(2)];
+
+  it('finishes on the normal pause with every stroke', () => {
+    expect(firstFinish(s, ticks(0, 4000), 'normal', expectOf([KITAB], flat))).toMatchObject({ reason: 'pause', count: 5, at: 910 + 1200 });
+    // Cost: written compactly it counts one part of two, and the grace runs out: 0.9 s slower.
+    expect(firstFinish(compact, ticks(0, 4000), 'normal', expectOf([KITAB], flat))).toMatchObject({ count: 5, at: 910 + 2100 });
+  });
+
+  it('finishes at the pen up of the next word started to the left, when that stroke does not raise the score', () => {
+    const next = stroke(1.45 + 0.7, 0.5, 0.5, 980, 1200);
+    expect(firstFinish([...s, next], ticks(0, 3000), 'normal', expectOf([KITAB], byCount(0, 0, 0, 0, 0, 92, 80)))).toMatchObject({
+      reason: 'next-word',
+      count: 5,
+      at: 1200,
+    });
+  });
+
+  it('written compactly, it splits all the same (F-8: counting short no longer blocks a split)', () => {
+    const next = stroke(1.4 + 0.7, 0.5, 0.5, 980, 1200);
+    expect(firstFinish([...compact, next], ticks(0, 3000), 'normal', expectOf([KITAB], byCount(0, 0, 0, 0, 0, 92, 80)))).toMatchObject({
+      reason: 'next-word',
+      count: 5,
+      at: 1200,
+    });
+  });
+});
+
+describe('the next word started at once', () => {
+  const body = stroke(0, 1.1, 0.35, 0, 600);
+  const word = target(1.1, 0, 1);
+
+  it('is decided at the new stroke pen up: writing while it is down', () => {
+    const next = stroke(1.1 + 0.6, 0.4, 0.4, 650, null);
+    expect(wordBoundary([body, next], 700, LINE, boundaryPolicy(), expectOf([word], flat))).toEqual<Boundary>({ kind: 'writing' });
+    expect(wordBoundary([body, { ...next, up: 900 }], 900, LINE, boundaryPolicy(), expectOf([word], flat))).toEqual<Boundary>({
+      kind: 'finish',
+      reason: 'next-word',
+      count: 1,
+    });
+  });
+
+  it('a word still missing its dots is finished all the same and checked (it misses, R-75)', () => {
+    const next = stroke(1.1 + 0.6, 0.4, 0.4, 650, 900);
+    expect(wordBoundary([body, next], 900, LINE, boundaryPolicy(), expectOf([BAYT], flat))).toEqual<Boundary>({
+      kind: 'finish',
+      reason: 'next-word',
+      count: 1,
+    });
+  });
+
+  it('a stroke left of the word but far above the line is not the next word', () => {
+    const high = stroke(1.1 + 0.6, 0.4, 0.4, 650, 700, 2.5);
+    expect(wordBoundary([body, high], 700, LINE, boundaryPolicy(), expectOf([word], flat)).kind).not.toBe('finish');
+  });
+
+  it('a stroke left of the word but inside the gap is the same word', () => {
+    const near = stroke(1.1 + 0.2, 0.4, 0.4, 650, 700);
+    expect(wordBoundary([body, near], 700, LINE, boundaryPolicy(), expectOf([word], flat)).kind).not.toBe('finish');
+  });
+
+  it('a stroke past the gap that raises the score by the margin or more joins the word', () => {
+    const part = stroke(1.1 + 0.6, 0.4, 0.4, 650, 900);
+    expect(wordBoundary([body, part], 900, LINE, boundaryPolicy(), expectOf([word], byCount(0, 70, 78))).kind).toBe('wait');
+    expect(wordBoundary([body, part], 900, LINE, boundaryPolicy(), expectOf([word], byCount(0, 70, 77))).kind).toBe('finish');
+  });
+});
+
+describe('IV&V failure cases', () => {
+  it('F-1 a: سلا written letter by letter, then a 1.5 s look before م: not cut on Normal', () => {
+    const letters = [
+      stroke(0, 0.4, 0.3, 0, 500),
+      stroke(0.42, 0.12, 0.8, 600, 900),
+      stroke(0.6, 0.3, 0.75, 1000, 1200),
+      stroke(0.95, 0.35, 0.3, 2700, 3300),
+    ];
+    // Every gap here is under 0.08 em: the ink counts one part of two, and the grace runs to the end (0.9 s slower).
+    expect(firstFinish(letters, ticks(0, 8000), 'normal', expectOf([SALAM], flat))).toMatchObject({
+      reason: 'pause',
+      count: 4,
+      at: 3300 + 2100,
+    });
+  });
+
+  it('F-1 b and d: أفهم with نعم also possible, the ف dot 1.5 s after the body: not cut', () => {
+    const afham = [stroke(0, 0.12, 0.8, 0, 300), dot(0.0, 0.9, 400), stroke(0.2, 1.0, 0.5, 600, 1500), dot(0.9, 0.55, 3000)];
+    // The alif sits 0.08 em from فهم and counts with it, so the ink stays a part short: 0.9 s slower.
+    expect(firstFinish(afham, ticks(0, 8000), 'normal', expectOf([AFHAM, NAAM], flat))).toMatchObject({
+      reason: 'pause',
+      count: 4,
+      at: 3060 + 2100,
+    });
+  });
+
+  it('F-1 b: with ما also possible, نعم still waits for its dot; ما alone waits P plus the grace (the cost)', () => {
+    const naam = [stroke(0, 1.0, 0.45, 0, 900), dot(0.6, 0.5, 2200)];
+    expect(firstFinish(naam, ticks(0, 8000), 'normal', expectOf([MA, NAAM], flat))).toMatchObject({ count: 2 });
+    const ma = [stroke(0, 0.7, 0.75, 0, 800)];
+    expect(firstFinish(ma, ticks(0, 8000), 'normal', expectOf([MA, NAAM], flat))).toMatchObject({ count: 1, at: 800 + 2100 });
+  });
+
+  it('F-1 c: م started 0.6F left of سلا with no pause stays in the word when it raises the score by the margin', () => {
+    const wide = [stroke(0, 0.9, 0.8, 0, 1200), stroke(0.9 + 0.6, 0.35, 0.3, 1400, 1900)];
+    expect(firstFinish(wide, ticks(0, 8000), 'long', expectOf([SALAM], byCount(0, 78, 95)))).toMatchObject({ reason: 'pause', count: 2 });
+    // The residual: a last part that adds less than the margin to the score is cut (rate measured in the memo, Q3).
+    expect(firstFinish(wide, ticks(0, 8000), 'long', expectOf([SALAM], byCount(0, 93, 95)))).toMatchObject({
+      reason: 'next-word',
+      count: 1,
+      at: 1900,
+    });
+  });
+
+  it('F-2 e: two words spaced like print (0.39F), written without a pause, split at once, right or wrong', () => {
+    const twoWords = [stroke(0, 1.1, 0.35, 0, 600), dot(0.5, -0.25, 700), stroke(1.1 + 0.39, 0.9, 0.5, 800, 1500)];
+    const first = target(1.0, 1, 1);
+    expect(firstFinish(twoWords, ticks(0, 8000), 'normal', expectOf([first], byCount(0, 60, 90, 70)))).toMatchObject({
+      reason: 'next-word',
+      count: 2,
+      at: 1500,
+    });
+    // A first word that fails is finished all the same (a miss on its own ink, MER-02-flow 5.2), not merged.
+    expect(firstFinish(twoWords, ticks(0, 8000), 'normal', expectOf([first], byCount(0, 30, 40, 38)))).toMatchObject({
+      reason: 'next-word',
+      count: 2,
+      at: 1500,
+    });
+  });
+
+  it('F-2 f: a dot-sized stroke far to the left never starts the next word', () => {
+    const body = stroke(0, 1.1, 0.35, 0, 600);
+    const b = wordBoundary([body, dot(1.1 + 0.6, 0.1, 700)], 760, LINE, boundaryPolicy('long'), expectOf([target(1, 0, 1)], flat));
+    expect(b.kind).toBe('wait');
+  });
+
+  it('F-8, Probe M: ما written right, then the next word 0.6F to its left, with {ما, نعم} possible: split at once', () => {
+    const maThenNext = [stroke(0, 0.6, 0.67, 0, 700), stroke(1.2, 0.8, 0.5, 1000, 1700)];
+    expect(firstFinish(maThenNext, ticks(0, 9000), 'normal', expectOf([MA, NAAM], byCount(0, 96, 70)))).toMatchObject({
+      reason: 'next-word',
+      count: 1,
+      at: 1700,
+    });
+  });
+
+  it('F-9, Probe H2: آسف with the alif apart from سف and a flat madda, a 1.5 s look before the ف dot: not cut', () => {
+    const asif = [
+      stroke(0, 0.1, 0.67, 0, 300),
+      stroke(0.0, 0.29, 0.08, 400, 500, 0.75),
+      stroke(0.22, 1.36, 0.39, 700, 1600),
+      dot(1.0, 0.5, 3100),
+    ];
+    expect(firstFinish(asif, ticks(0, 9000), 'normal', expectOf([ASIF], flat))).toMatchObject({ reason: 'pause', count: 4 });
+    // With the madda written as a small hook (one mark) it is kept too.
+    const hook = [asif[0], stroke(0.0, 0.15, 0.1, 400, 500, 0.75), asif[2], asif[3]];
+    expect(firstFinish(hook, ticks(0, 9000), 'normal', expectOf([ASIF], flat))).toMatchObject({ reason: 'pause', count: 4 });
+  });
+
+  it('F-9, Probe B3: سلا letter by letter with 0.09 em joins counts whole, so a 1.5 s look before م is cut on Normal (the stated residual); Long keeps it', () => {
+    const j09 = [
+      stroke(0, 0.4, 0.3, 0, 500),
+      stroke(0.49, 0.12, 0.8, 600, 900),
+      stroke(0.7, 0.3, 0.75, 1000, 1200),
+      stroke(1.08, 0.35, 0.3, 2700, 3300),
+    ];
+    expect(firstFinish(j09, ticks(0, 9000), 'normal', expectOf([SALAM], flat))).toMatchObject({ reason: 'pause', count: 3, at: 2400 });
+    expect(firstFinish(j09, ticks(0, 9000), 'long', expectOf([SALAM], flat))).toMatchObject({ reason: 'pause', count: 4 });
+  });
+});
+
+describe('guards', () => {
+  it('never finishes while the pen is down on the current word', () => {
+    const s = [stroke(0, 1.1, 0.35, 0, null)];
+    for (const now of ticks(0, 20_000, 500))
+      expect(wordBoundary(s, now, LINE, boundaryPolicy('short'), expectOf([BAYT], flat)).kind).toBe('writing');
+  });
+
+  it('a lone dot or hamza is never a word', () => {
+    expect(wordBoundary([dot(0, 0.5, 0)], 60_000, LINE, boundaryPolicy())).toEqual<Boundary>({
+      kind: 'wait',
+      reason: 'small',
+      until: null,
+    });
+  });
+
+  it('asks to be called again when the pause runs out', () => {
+    const b = wordBoundary([stroke(0, 1.1, 0.35, 0, 500)], 600, LINE, boundaryPolicy(), expectOf([target(1, 0, 1)]));
+    expect(b).toEqual<Boundary>({ kind: 'wait', reason: 'pause', until: 1700 });
+  });
+
+  it('a pen hovering over the ink holds the timer, up to one more pause', () => {
+    const s = [stroke(0, 1.1, 0.35, 0, 500)];
+    const exp = expectOf([target(1, 0, 1)]);
+    const over = (t: number) => ({ x: 1000 - 0.5 * EM, y: LINE.baseline - 0.6 * EM, t });
+    expect(wordBoundary(s, 1800, LINE, boundaryPolicy(), exp, over(1790)).kind).toBe('wait');
+    expect(wordBoundary(s, 2950, LINE, boundaryPolicy(), exp, over(2940))).toMatchObject({ kind: 'finish', reason: 'pause' });
+    expect(wordBoundary(s, 1800, LINE, boundaryPolicy(), exp, { x: 100, y: 40, t: 1790 }).kind).toBe('finish');
+    expect(wordBoundary(s, 1800, LINE, boundaryPolicy(), exp, over(1500)).kind).toBe('finish');
+  });
+
+  it('without score there is no next-word rule: the pause ends all of the ink', () => {
+    const body = stroke(0, 1.1, 0.35, 0, 600);
+    const next = stroke(1.1 + 1.0, 0.5, 0.5, 650, 900);
+    const exp = expectOf([target(1, 0, 1)]);
+    expect(wordBoundary([body, next], 900, LINE, boundaryPolicy(), exp).kind).toBe('wait');
+    expect(wordBoundary([body, next], 2100, LINE, boundaryPolicy(), exp)).toMatchObject({ kind: 'finish', count: 2 });
+  });
+
+  it('works left to right too', () => {
+    const ltr: PadLine = { ...LINE, dir: 'ltr' };
+    const a: PenStroke = { down: 0, up: 300, start: { x: 100, y: 230 }, box: { x0: 100, y0: 200, x1: 300, y1: 260 }, length: 260 };
+    const b: PenStroke = { down: 400, up: 600, start: { x: 450, y: 230 }, box: { x0: 450, y0: 200, x1: 560, y1: 260 }, length: 150 };
+    expect(wordBoundary([a, b], 600, ltr, boundaryPolicy(), { minWidthEm: 0.5, marks: 0, parts: 1, score: flat })).toMatchObject({
+      kind: 'finish',
+      reason: 'next-word',
+      count: 1,
+    });
+  });
+});
+
+describe('TO-30: the gap from the stroke box (R-77, IV&V F-13)', () => {
+  it('a last letter drawn from its far end is measured where it meets the word, not where the pen went down', () => {
+    // سلا, then م drawn from its far (left) end: the pen goes down 0.5 em left of the word, but the
+    // stroke reaches back to 0.1 em from it, inside the gap. The score says it adds nothing, so only
+    // the gap can keep it in the word.
+    const sala = stroke(0, 0.9, 0.8, 0, 1200);
+    const mim = stroke(0.9 + 0.1, 0.4, 0.3, 1400, 1700);
+    const farEnd: PenStroke = { ...mim, start: { x: mim.box.x0, y: mim.start.y } };
+    const exp = expectOf([SALAM], flat);
+    expect(wordBoundary([sala, farEnd], 1700, LINE, boundaryPolicy(), exp)).toEqual<Boundary>({
+      kind: 'wait',
+      reason: 'pause',
+      until: 2900,
+    });
+    // The same stroke whose box starts past the gap does start the next word.
+    const away = stroke(0.9 + 0.3, 0.4, 0.3, 1400, 1700);
+    expect(wordBoundary([sala, away], 1700, LINE, boundaryPolicy(), exp)).toEqual<Boundary>({
+      kind: 'finish',
+      reason: 'next-word',
+      count: 1,
+    });
+  });
+
+  it('a next word started less than 0.25 em away joins the word and is checked with it at the pause (R-77, F-11)', () => {
+    const one = stroke(0, 1.0, 0.4, 0, 500);
+    const two = stroke(1.0 + 0.2, 0.6, 0.4, 600, 900);
+    const b = firstFinish([one, two], ticks(0, 4000), 'normal', expectOf([NAAM], flat));
+    expect(b).toMatchObject({ reason: 'pause', count: 2 });
+  });
+});
+
+describe('TO-30: the settings and the flow line', () => {
+  it('has the three pauses and the policy values of TO-28 Q3 (fix round 2)', () => {
+    expect(PAUSE_MS).toEqual({ short: 700, normal: 1200, long: 2000 });
+    expect([GAP_EM, JOIN_MARGIN]).toEqual([0.25, 8]);
+    expect(boundaryPolicy()).toEqual(boundaryPolicy('normal'));
+    for (const [k, ms] of Object.entries(PAUSE_MS) as ['short' | 'normal' | 'long', number][])
+      expect(boundaryPolicy(k)).toEqual({
+        pauseMs: ms,
+        dotGraceMs: Math.round(ms * 0.75),
+        gapEm: 0.25,
+        joinMargin: 8,
+        partJoinEm: 0.08,
+        minWidthShare: 0.6,
+        minBodyEm: 0.25,
+        bandEm: 0.5,
+        dotEm: 0.3,
+        hoverEm: 0.5,
+        holdMaxMs: ms,
+      });
+  });
+
+  it('finishes on each pause setting, and not before', () => {
+    const s = [stroke(0, 1.1, 0.35, 0, 500)];
+    const exp: WordExpectation = { minWidthEm: 1, marks: 0, parts: 1 };
+    for (const [k, ms] of Object.entries(PAUSE_MS) as ['short' | 'normal' | 'long', number][]) {
+      expect(wordBoundary(s, 500 + ms - 1, LINE, boundaryPolicy(k), exp).kind).toBe('wait');
+      expect(wordBoundary(s, 500 + ms, LINE, boundaryPolicy(k), exp)).toMatchObject({ kind: 'finish', reason: 'pause', count: 1 });
+    }
+  });
+
+  // The flow line at 1368 px (F 104) and 390 px (F 56): every threshold is in F, so the same ink
+  // scaled to the line gives the same answers.
+  for (const F of [104, 56]) {
+    const k = F / EM;
+    const line: PadLine = { em: F, ascender: 0.5 * F, baseline: 1.41 * F, descender: 1.84 * F, dir: 'rtl' };
+    const at = (s: PenStroke): PenStroke => ({
+      ...s,
+      start: { x: s.start.x * k, y: line.baseline + (s.start.y - LINE.baseline) * k },
+      box: {
+        x0: s.box.x0 * k,
+        x1: s.box.x1 * k,
+        y0: line.baseline + (s.box.y0 - LINE.baseline) * k,
+        y1: line.baseline + (s.box.y1 - LINE.baseline) * k,
+      },
+      length: s.length * k,
+    });
+    const exp: WordExpectation = { minWidthEm: 1, marks: 0, parts: 1, score: flat };
+
+    it(`at F ${F}: a dot alone is a dot mark and never judged; a body is judged`, () => {
+      const d = at(dot(0, 0.5, 0));
+      expect(isDotMark(d, line, boundaryPolicy())).toBe(true);
+      expect(judgeable([d], line, boundaryPolicy(), exp)).toBe(false);
+      const body = at(stroke(0, 1.1, 0.35, 0, 600));
+      expect(isDotMark(body, line, boundaryPolicy())).toBe(false);
+      expect(judgeable([body], line, boundaryPolicy(), exp)).toBe(true);
+    });
+
+    it(`at F ${F}: the next word finishes at its first stroke's pen up past a quarter em, not before`, () => {
+      const body = at(stroke(0, 1.1, 0.35, 0, 600));
+      expect(wordBoundary([body, at(stroke(1.1 + 0.3, 0.4, 0.4, 650, null))], 650, line, boundaryPolicy(), exp).kind).toBe('writing');
+      expect(wordBoundary([body, at(stroke(1.1 + 0.3, 0.4, 0.4, 650, 800))], 800, line, boundaryPolicy(), exp)).toMatchObject({
+        kind: 'finish',
+        reason: 'next-word',
+        count: 1,
+      });
+      expect(wordBoundary([body, at(stroke(1.1 + 0.2, 0.4, 0.4, 650, 800))], 800, line, boundaryPolicy(), exp).kind).toBe('wait');
+    });
+  }
+});
+
+describe('TO-30 fix rounds 1 and 2: the centreline floor, and a pass at the next-word split (R-87, R-90, IV&V F-1)', () => {
+  // لا as the pad's model draws it: centreline (body skeleton) 0.245 em, print advance 0.518 em
+  // (IV&V probe A). The old floor, 0.6 of the advance, was 0.311 em: wider than لا written at print size.
+  const LA = target(0.245, 0, 1);
+  const la = (scale: number, down = 0, up = 600, x = 0) => stroke(x, 0.245 * scale, 0.75 * scale, down, up);
+  const yes = () => true;
+  const no = () => false;
+  const passing = (pass: (count: number) => boolean, ts: TargetShape[] = [LA], score?: (count: number) => number) =>
+    expectationFor(ts, boundaryPolicy(), score, pass);
+
+  it('takes the floor from the narrowest centreline: لا at print size and at 0.75x is big enough; at half size it is not', () => {
+    expect(expectOf([LA, AFHAM]).minWidthEm).toBe(0.245);
+    expect(judgeable([la(1)], LINE, boundaryPolicy(), expectOf([LA]))).toBe(true);
+    expect(judgeable([la(0.75)], LINE, boundaryPolicy(), expectOf([LA]))).toBe(true);
+    expect(judgeable([la(0.5)], LINE, boundaryPolicy(), expectOf([LA]))).toBe(false);
+  });
+
+  it('a pass makes ink under the floor splittable, never judgeable; a fail leaves the floor to decide', () => {
+    expect(splittable([la(0.5)], LINE, boundaryPolicy(), passing(yes))).toBe(true);
+    expect(judgeable([la(0.5)], LINE, boundaryPolicy(), passing(yes))).toBe(false);
+    expect(splittable([la(0.5)], LINE, boundaryPolicy(), passing(no))).toBe(false);
+    expect(splittable([la(1)], LINE, boundaryPolicy(), passing(no))).toBe(true);
+    // The pass test is asked about the strokes it is given: the first `count`.
+    const asked: number[] = [];
+    splittable(
+      [la(0.5), dot(0.01, 0.9, 700)],
+      LINE,
+      boundaryPolicy(),
+      passing((n) => (asked.push(n), false)),
+    );
+    expect(asked).toEqual([2]);
+  });
+
+  it('R-90, R-91: a pass never finishes a word at the pause; after the rest a check would take, it cues Check word', () => {
+    expect(firstFinish([la(0.5)], ticks(0, 8000), 'normal', passing(yes))).toBeNull();
+    const asked: number[] = [];
+    const exp = passing((n) => (asked.push(n), true));
+    // Not asked before the rest is over: the caller gets a timer for it.
+    expect(wordBoundary([la(0.5)], 1799, LINE, boundaryPolicy(), exp)).toEqual<Boundary>({ kind: 'wait', reason: 'small', until: 1800 });
+    expect(asked).toEqual([]);
+    expect(wordBoundary([la(0.5)], 1800, LINE, boundaryPolicy(), exp)).toEqual<Boundary>({ kind: 'cue' });
+    expect(asked).toEqual([1]);
+    // The rest is the one a check would take: P, or P and the grace while another target's marks are pending.
+    expect(wordBoundary([la(0.5)], 1800, LINE, boundaryPolicy(), passing(yes, [LA, AFHAM]))).toMatchObject({ kind: 'wait', until: 2700 });
+    expect(wordBoundary([la(0.5)], 2700, LINE, boundaryPolicy(), passing(yes, [LA, AFHAM]))).toEqual<Boundary>({ kind: 'cue' });
+    // Ink that fails waits on with no timer, as before; without a pass test there is no timer at all.
+    expect(wordBoundary([la(0.5)], 5000, LINE, boundaryPolicy(), passing(no))).toEqual<Boundary>({
+      kind: 'wait',
+      reason: 'small',
+      until: null,
+    });
+    expect(wordBoundary([la(0.5)], 700, LINE, boundaryPolicy(), expectOf([LA]))).toEqual<Boundary>({
+      kind: 'wait',
+      reason: 'small',
+      until: null,
+    });
+    // Over the floor, the pause finishes it as any word, and never asks the pass test.
+    const big: number[] = [];
+    expect(
+      firstFinish(
+        [la(1)],
+        ticks(0, 6000),
+        'normal',
+        passing((n) => (big.push(n), false)),
+      ),
+    ).toMatchObject({
+      reason: 'pause',
+      count: 1,
+      at: 600 + 1200,
+    });
+    expect(big).toEqual([]);
+  });
+
+  it('R-90, R-91: لا in two strokes with a look longer than the pause: a first stroke under the floor is cued, not checked', () => {
+    const first = stroke(0, 0.12, 0.6, 0, 400);
+    const second = stroke(0.05, 0.15, 0.7, 2400, 2700);
+    const exp = passing(yes, [LA], flat);
+    expect(wordBoundary([first], 1600, LINE, boundaryPolicy(), exp)).toEqual<Boundary>({ kind: 'cue' });
+    expect(firstFinish([first, second], ticks(0, 8000), 'normal', exp)).toMatchObject({ reason: 'pause', count: 2, at: 2700 + 1200 });
+  });
+
+  it('IV&V P2 and P3: لا under the floor, then the next word 0.39 em to its left at once: لا is ended at that stroke, alone', () => {
+    const ink = [la(0.5, 0, 500), stroke(0.12 + 0.39, 0.5, 0.6, 700, 1300)];
+    // The next word's first part raises no score over لا by the margin: it starts the next word.
+    const exp = passing((n) => n === 1, [LA, AFHAM], byCount(0, 92, 60));
+    expect(firstFinish(ink, ticks(0, 6000), 'normal', exp)).toMatchObject({ reason: 'next-word', count: 1, at: 1300 });
+    // Before R-87 (no pass test, the floor from the advance) both were held as one word for the pause.
+    const before = expectationFor([target(0.518, 0, 1), AFHAM], boundaryPolicy(), byCount(0, 92, 60));
+    expect(firstFinish(ink, ticks(0, 6000), 'normal', before)).toMatchObject({ reason: 'pause', count: 2 });
+  });
+
+  it('ink that does not pass and is under the floor is still never ended, so a word written in parts is not cut', () => {
+    // ا of أنا, then a 1.5 s look, then نا: the alif alone fails every target.
+    const alif = stroke(0, 0.1, 0.7, 0, 400);
+    const na = stroke(0.1 + 0.15, 0.5, 0.45, 1900, 2500);
+    const ANA = target(0.55, 1, 2, 1);
+    const exp = expectationFor([ANA, LA], boundaryPolicy(), flat, (n) => n === 2);
+    expect(firstFinish([alif, na], ticks(0, 8000), 'normal', exp)).toMatchObject({ reason: 'pause', count: 2 });
+  });
+
+  it('nothing is cut earlier by the pass test: the body-then-dots and slow-writer sequences finish as without it', () => {
+    const cases: [PenStroke[], TargetShape[], 'normal' | 'long', ((n: number) => number) | undefined][] = [
+      [[stroke(0, 1.1, 0.35, 0, 900), dot(0.75, -0.25, 1500), dot(0.45, -0.25, 1700), dot(0.5, -0.3, 1900)], [BAYT], 'normal', flat],
+      [
+        [stroke(0, 0.12, 0.8, 0, 300), stroke(0.27, 1.0, 0.5, 600, 1500), dot(0.5, 0.5, 3000), dot(0, 0.9, 3200)],
+        [AFHAM, NAAM],
+        'normal',
+        flat,
+      ],
+      [
+        [
+          stroke(0, 0.4, 0.3, 0, 500),
+          stroke(0.49, 0.12, 0.8, 600, 900),
+          stroke(0.7, 0.3, 0.75, 1000, 1200),
+          stroke(1.08, 0.35, 0.3, 2700, 3300),
+        ],
+        [SALAM],
+        'normal',
+        flat,
+      ],
+      [
+        [
+          stroke(0, 0.4, 0.3, 0, 500),
+          stroke(0.49, 0.12, 0.8, 600, 900),
+          stroke(0.7, 0.3, 0.75, 1000, 1200),
+          stroke(1.08, 0.35, 0.3, 2700, 3300),
+        ],
+        [SALAM],
+        'long',
+        flat,
+      ],
+      [[stroke(0, 0.9, 0.8, 0, 1200), stroke(0.9 + 0.6, 0.35, 0.3, 1400, 1900)], [SALAM], 'long', byCount(0, 78, 95)],
+      [[stroke(0, 0.6, 0.67, 0, 700), stroke(1.2, 0.8, 0.5, 1000, 1700)], [MA, NAAM], 'normal', byCount(0, 96, 70)],
+    ];
+    for (const [ink, ts, pause, score] of cases) {
+      const without = firstFinish(ink, ticks(0, 9000), pause, expectationFor(ts, boundaryPolicy(pause), score));
+      // Even a pass test that passes every part: no stroke of these lies past the gap from ink under the floor.
+      const withPass = firstFinish(ink, ticks(0, 9000), pause, expectationFor(ts, boundaryPolicy(pause), score, yes));
+      expect(without).not.toBeNull();
+      expect(withPass).toEqual(without);
+    }
+  });
+});

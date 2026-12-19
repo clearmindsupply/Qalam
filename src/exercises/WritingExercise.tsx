@@ -1,25 +1,47 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { sfx } from '../audio/sfx';
 import { sayChoice, sayNow } from '../audio/speech';
 import { stopSpeaking } from '../audio/tts';
+import { union } from '../core/geom';
 import { reducedMotion } from '../core/motion';
-import { updateSettings, useSettings } from '../core/settings';
-import { InkPad, type InkPadHandle } from '../ink/InkPad';
-import { strokeBox, type Stroke } from '../ink/types';
+import { getSettings, updateSettings, useSettings } from '../core/settings';
+import { InkPad, type InkPadHandle, type StrokeStart } from '../ink/InkPad';
+import { padInkStyle } from '../ink/render';
+import { strokeBox, strokeLength, strokesBox, type Stroke } from '../ink/types';
 import { arabic, ARABIC_LETTER_NAMES } from '../script/arabic';
+import { boundaryPolicy, expectationFor, wordBoundary, type Hover, type PenStroke, type TargetShape } from '../writing/boundary';
 import { playDemo } from '../writing/demo';
+import {
+  bodyCentreline,
+  FLOW_FADE,
+  FLOW_LIFT,
+  FLOW_NARROW,
+  FLOW_SETTLE,
+  FLOW_SWEEP,
+  flowHeight,
+  flowLine,
+  guideLayout,
+  inPadSlot,
+  needsLift,
+  nextRight,
+  padLine,
+  printRight,
+  type FlowLine,
+} from '../writing/flowLine';
 import { drawFeedback, drawGhost, drawGuides } from '../writing/guides';
-import { layoutLine, type LineLayout } from '../writing/layout';
-import { scoreWriting, verdictFor, type ScoreResult } from '../writing/scorer';
-import { splitWords } from '../writing/sentence';
+import { layoutLine, textBox, textWidth, type LineLayout } from '../writing/layout';
+import { getRefInfo, scoreWriting, verdictFor, type ScoreResult } from '../writing/scorer';
+import { offersDone, splitWords } from '../writing/sentence';
 import { explain, explainText } from './explain';
 import { ExplainSlip } from './ExplainSlip';
+import { FlowLayer, type Cue, type Fade, type TypedWord } from './FlowLayer';
 import { useLater } from './later';
 import {
   answer,
   answerWord,
   canRetry,
   currentWord,
+  endSentence,
   reported,
   retry,
   retryWord,
@@ -118,14 +140,59 @@ interface Attempt {
   result: ScoreResult;
   layout: LineLayout;
   ok: boolean;
+  /** Flow: the strokes of the word that was checked, still on the pad while the miss shows */
+  ids?: number[];
+}
+
+/**
+ * A sentence's state from the words set so far: the answers still possible, the one the set words
+ * complete (if any), the longest one the answer line follows, and what the next word can be.
+ */
+function sentenceView(candidates: Candidate[], words: SetWord[]) {
+  const k = words.length;
+  const live = candidates.filter((c) => words.every((w, i) => c.words[i] === w.word));
+  const matched = live.find((c) => c.words.length === k);
+  const longest = live.reduce<Candidate | undefined>((a, c) => (!a || c.words.length > a.words.length ? c : a), undefined);
+  const targets: Target[] = [];
+  for (const c of live)
+    if (c.words[k] && !targets.some((t) => t.text === c.words[k]))
+      targets.push({ text: c.words[k], say: c.says[k], keys: c.wordKeys[k] ? [c.wordKeys[k]!] : undefined });
+  const offers = offersDone(
+    live.map((c) => c.words),
+    words.map((w) => w.word),
+  );
+  return { k, live, matched, longest, targets, offers };
+}
+
+/** What setting `word` as the next word does: it completes an answer, and whether a longer one is still possible. */
+function afterSet(live: Candidate[], k: number, word: string) {
+  const after = live.filter((c) => c.words[k] === word);
+  const complete = after.find((c) => c.words.length === k + 1);
+  const longer = after.some((c) => c.words.length > k + 1);
+  return { complete, last: !!complete && !longer };
+}
+
+/** The left edge of the typed words on the line (pad px), or undefined on an empty line. */
+function lineLeftOf(L: FlowLine, typed: TypedWord[]) {
+  const on = typed.filter((t) => t.phase !== 'leaving');
+  return on.length ? Math.min(...on.map((t) => L.w - t.printFR - t.printW)) : undefined;
+}
+
+const isNarrow = () => !!globalThis.matchMedia?.(FLOW_NARROW).matches;
+
+/** A finished stroke as the word-boundary module reads it. */
+function penStrokeOf(s: Stroke, up: number | undefined): PenStroke {
+  const p0 = s.points[0];
+  return { down: p0.t, up: up ?? s.points[s.points.length - 1].t, start: { x: p0.x, y: p0.y }, box: strokeBox(s), length: strokeLength(s) };
 }
 
 /**
  * A writing exercise. A letter or a single word is written whole and checked. A sentence is
- * written one word at a time: each word is checked and spoken on its own, then set in print in
- * the answer line above the pad, and the pad clears for the next word. A miss explains itself and
- * offers one retry that earns nothing (gamify addendum 3); a sentence has one retry per word and is
- * decided once, when its last word is set (R-55).
+ * written on one notebook line that types itself (MER-02-flow): each word is checked when the pen
+ * rests or the next word starts (or by Check word), turned from ink into print in place, spoken,
+ * and set in the answer line, and the learner writes the next word to its left. A miss is marked
+ * in place and explains itself, with one retry that earns nothing (gamify addendum 3); a sentence
+ * has one retry per word and is decided once, when its last word is set or Done is pressed (R-55).
  */
 export function WritingExercise({
   ex,
@@ -141,26 +208,46 @@ export function WritingExercise({
   const script = arabic;
   const pad = useRef<InkPadHandle>(null);
   const root = useRef<HTMLDivElement>(null);
+  const answerBox = useRef<HTMLDivElement>(null);
   const layout = useRef<LineLayout | null>(null);
   const demoStop = useRef<(() => void) | null>(null);
   /** Show answer's model is waiting for the bar to settle before it plays */
   const demoPending = useRef(false);
   const [inkIds, setInkIds] = useState<number[]>([]);
-  const [tool, setTool] = useState<'ink' | 'erase'>('ink');
+  const [tool, setToolState] = useState<'ink' | 'erase'>('ink');
   const [demoing, setDemoing] = useState(false);
   /** The last check of what is on the pad, kept while it is shown */
-  const [attempt, setAttempt] = useState<Attempt | null>(null);
+  const [attempt, setAttemptState] = useState<Attempt | null>(null);
   /** A single item's tries */
   const [tries, setTries] = useState<Tries>(startTries);
   /** A sentence's tries, one per word */
-  const [sent, setSent] = useState<SentenceTries>(startSentence);
-  const [setWords, setSetWords] = useState<SetWord[]>([]);
+  const [sent, setSentState] = useState<SentenceTries>(startSentence);
+  const [setWords, setSetWordsState] = useState<SetWord[]>([]);
   const [fresh, setFresh] = useState(-1);
   const [status, setStatus] = useState('');
   const [retried, setRetried] = useState(false);
   const [reward, setReward] = useState<Reward | null>(null);
   const [pop, setPop] = useState<PopAt | null>(null);
+  const [hintOpen, setHintOpen] = useState(false);
+  const hintId = `hint-${useId().replace(/:/g, '')}`;
   const later = useLater();
+
+  // The pen and the timers act between renders, so what they read is kept in refs as it is set.
+  const sentRef = useRef(sent);
+  const wordsRef = useRef(setWords);
+  const attemptRef = useRef(attempt);
+  const commitSent = (s: SentenceTries) => {
+    sentRef.current = s;
+    setSentState(s);
+  };
+  const commitWords = (ws: SetWord[]) => {
+    wordsRef.current = ws;
+    setSetWordsState(ws);
+  };
+  const commitAttempt = (a: Attempt | null) => {
+    attemptRef.current = a;
+    setAttemptState(a);
+  };
 
   const listening = !!ex.audio;
   const title = ex.title ?? TITLES[ex.mode];
@@ -172,29 +259,122 @@ export function WritingExercise({
   const pass = settings.passScore;
   const opts = { script, mode: ex.mode, names: ARABIC_LETTER_NAMES, passScore: pass };
 
+  // ---------- the flow line (sentences) ----------
+
+  const [narrow, setNarrow] = useState(isNarrow);
+  const [padW, setPadW] = useState(0);
+  const L = useMemo(() => flowLine(padW, narrow, script), [padW, narrow, script]);
+  const Lref = useRef(L);
+  const padH = useMemo(() => flowHeight(narrow, script), [narrow, script]);
+  const [typed, setTypedState] = useState<TypedWord[]>([]);
+  const typedRef = useRef(typed);
+  const setTyped = (f: (ts: TypedWord[]) => TypedWord[]) => {
+    typedRef.current = f(typedRef.current);
+    setTypedState(typedRef.current);
+  };
+  /** Every typed word leaves the line at once, with no lift (reduced motion, or a pad width change, 2.7) */
+  const dropTyped = () => {
+    setTyped(() => []);
+    timelines.current.clear();
+    leaving.current.clear();
+    liftBy.current.clear();
+    setLifts(0);
+  };
+  const [cue, setCue] = useState<Cue | null>(null);
+  const [fades, setFades] = useState<Fade[]>([]);
+  /** Strokes held at 35 percent while a miss shows (5.1, 5.2): never checked */
+  const [held, setHeldState] = useState<number[]>([]);
+  const heldRef = useRef(held);
+  const [penIsDown, setPenIsDown] = useState(false);
+  /** Lifts decided and not yet ended: the nuqta waits for them */
+  const [lifts, setLifts] = useState(0);
+  /** The last word was set at a pen-down: the done state shows at that pen's up (2.6) */
+  const [holdDone, setHoldDone] = useState(false);
+  const [retryBy, setRetryBy] = useState<'button' | 'pen'>('button');
+  const keySeq = useRef(1);
+  /** Typed words whose sweep and lift timers start once they are on the line: key to whether a lift is due */
+  const timelines = useRef(new Map<number, boolean>());
+  /** Typed words whose lift has started, and the words that decided a lift (the nuqta waits for them) */
+  const leaving = useRef(new Set<number>());
+  const liftBy = useRef(new Set<number>());
+  /** When each stroke ended (performance.now) */
+  const ups = useRef(new Map<number, number>());
+  /** The ink stroke in progress: where and when it started */
+  const active = useRef<StrokeStart | null>(null);
+  /** What happens at the pen-up of the stroke in progress (a miss or the finished sentence found at its pen-down) */
+  const atPenUp = useRef<((s: Stroke) => void) | null>(null);
+  /** The stroke in progress started inside the settle time: hold it at its pen-up */
+  const holdNext = useRef(false);
+  /** A W1 found on the next word's pen-down: the settle clock's start (5.2); null when there is no settle */
+  const settleFrom = useRef<number | null>(null);
+  const hover = useRef<Hover | null>(null);
+  /** The time of the last pen-up (PointerEvent.timeStamp) */
+  const lastUp = useRef(0);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cueTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** The pen-up the wait line is shown or scheduled for */
+  const cueFor = useRef<number | null>(null);
+  const toolRef = useRef(tool);
+  const shapeCache = useRef(new Map<string, TargetShape[]>());
+  /** Each target's score for a run of unchecked strokes: the boundary's pass test, reused as the check */
+  const scoreCache = useRef(new Map<string, Attempt | null>());
+  const idleJob = useRef<(() => void) | null>(null);
+  /** The pen rested on a small word that passes: Check word is cued instead of a check (R-91) */
+  const [checkCued, setCheckCued] = useState(false);
+  const inkStyle = useMemo(
+    () => padInkStyle({ nibSize: settings.nibSize, penStyle: settings.penStyle, nibAngle: settings.nibAngle }),
+    [settings.nibSize, settings.penStyle, settings.nibAngle],
+  );
+
+  useEffect(() => {
+    Lref.current = L;
+    // A new word size (the viewport crossed 760 px): the typed words lift at once and the line redraws (2.7).
+    if (L.w && typedRef.current.some((x) => x.F !== L.F)) dropTyped();
+    // dropTyped works on refs and state setters only; the line is what changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [L]);
+
+  // The line's word size follows the viewport (761 px and up, or 760 and under).
+  useEffect(() => {
+    const mql = globalThis.matchMedia?.(FLOW_NARROW);
+    if (!mql) return;
+    const on = () => setNarrow(mql.matches);
+    mql.addEventListener('change', on);
+    return () => mql.removeEventListener('change', on);
+  }, []);
+
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+      if (cueTimer.current) clearTimeout(cueTimer.current);
+      idleJob.current?.();
+    },
+    [],
+  );
+
   // Sentence state: the answers still possible given the words set so far.
-  const k = setWords.length;
-  const live = candidates.filter((c) => setWords.every((w, i) => c.words[i] === w.word));
-  const matched = multi ? live.find((c) => c.words.length === k) : undefined;
-  const finished = multi && !!matched;
-  const shown = matched ?? live[0] ?? candidates[0];
-  const targets: Target[] = [];
-  if (!multi) targets.push(...candidates.map((c) => ({ text: c.text, say: c.say, keys: c.keys })));
-  else
-    for (const c of live)
-      if (c.words[k] && !targets.some((t) => t.text === c.words[k]))
-        targets.push({ text: c.words[k], say: c.says[k], keys: c.wordKeys[k] ? [c.wordKeys[k]!] : undefined });
+  const view = sentenceView(candidates, setWords);
+  const { k, matched } = view;
+  const finished = multi && sent.done;
+  /** The done state shows once the pen that set the last word is up (2.6) */
+  const finishedView = finished && !holdDone;
+  const shown = (finished ? matched : view.longest) ?? candidates[0];
+  const targets: Target[] = multi ? view.targets : candidates.map((c) => ({ text: c.text, say: c.say, keys: c.keys }));
   // Once the last word is set, the pad keeps its layout rather than jumping to the whole line.
   const current = targets[0]?.text ?? setWords.at(-1)?.word ?? ex.text;
 
   // The tries of what is on the pad now: the item, or the sentence's current word.
   const t = multi ? currentWord(sent) : tries;
-  const phase = finished ? 'done' : t.phase;
+  const phase = finishedView ? 'done' : t.phase;
   const w1 = !!attempt && phase === 'wrong' && canRetry(t);
   const sState = !!attempt && phase === 'wrong' && t.shown;
   const w2 = !!attempt && phase === 'wrong' && !w1 && !sState;
   const locked = finished || !!attempt;
-  const result = finished || !!attempt;
+  const result = finishedView || !!attempt;
+  const unchecked = inkIds.filter((id) => !held.includes(id));
+  const offers = multi && !finished && !attempt && t.n === 0 && view.offers;
+  const onRetry = multi && !finished && !attempt && t.n === 1 && t.phase === 'answering';
+  const nextRightX = nextRight(L, lineLeftOf(L, typed));
 
   const play = useCallback((slow = false) => ex.audio && sayNow(ex.audio, ex.audio, slow ? { rate: 0.6 } : {}), [ex.audio]);
 
@@ -208,15 +388,35 @@ export function WritingExercise({
     };
   }, [ex.audio, play]);
 
-  // The pad is laid out for what is being written now: the whole item, or the next word.
+  // In trace, the ghost of the words still to write, laid right to left from the next slot (2.4).
+  const ghost = multi && ex.mode === 'trace' && !finished ? `${k}|${Math.round(L.w - nextRightX)}|${shown.words.join(' ')}` : '';
+
+  // The pad is laid out for what is being written now: the whole item, or the sentence's line.
   const drawBackground = useCallback(
     (ctx: CanvasRenderingContext2D, w: number, h: number) => {
-      const L = layoutLine(w, h, current, script);
-      layout.current = L;
-      drawGuides(ctx, L);
-      if (ex.mode === 'trace' && !finished) drawGhost(ctx, current, L, script);
+      if (multi) {
+        const FL = flowLine(w, isNarrow(), script);
+        drawGuides(ctx, guideLayout(FL));
+        if (ghost) {
+          const words = shown.words.slice(k);
+          let r = nextRight(FL, lineLeftOf(FL, typedRef.current));
+          for (const word of words) {
+            const tw = textWidth(word, script, FL.F);
+            if (r - tw < FL.inset) break;
+            drawGhost(ctx, word, inPadSlot(FL, r, word, script, tw), script);
+            r -= tw + 0.3 * FL.F;
+          }
+        }
+        return;
+      }
+      const L1 = layoutLine(w, h, current, script);
+      layout.current = L1;
+      drawGuides(ctx, L1);
+      if (ex.mode === 'trace' && !finished) drawGhost(ctx, current, L1, script);
     },
-    [current, ex.mode, finished, script],
+    // `ghost` stands for the ghost's words and place.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [multi, current, ex.mode, finished, script, ghost],
   );
 
   const stopDemo = () => {
@@ -226,16 +426,16 @@ export function WritingExercise({
   };
   useEffect(() => () => demoStop.current?.(), []);
 
-  /** Play the model of `text` on the pad, stroke by stroke (Show me, and Show answer). */
+  /** Play the model of `text` on the pad, stroke by stroke (Show me, and Show answer), at a layout or the pad's own. */
   const runDemo = useCallback(
-    (text: string, reduced: boolean) => {
-      const L = layout.current,
+    (text: string, reduced: boolean, at?: LineLayout) => {
+      const L1 = at ?? layout.current,
         ctx = pad.current?.overlay();
-      if (!L || !ctx) return;
+      if (!L1 || !ctx) return;
       demoStop.current?.();
       pad.current!.clearOverlay();
       setDemoing(true);
-      demoStop.current = playDemo(ctx, text, L, script, {
+      demoStop.current = playDemo(ctx, text, L1, script, {
         color: 'rgba(28, 37, 65, 0.55)',
         tip: '#E0A526',
         reduced,
@@ -246,15 +446,15 @@ export function WritingExercise({
   );
 
   // The green model goes over checked ink. The bar below grows when it shows a result, which
-  // resizes the pad and clears its overlay, so this runs again after every resize too. After Show
-  // answer the model drawn in is what the overlay keeps.
+  // resizes a single item's pad and clears its overlay, so this runs again after every resize too.
+  // After Show answer the model drawn in is what the overlay keeps.
   const shownText = sState ? attempt!.target.text : null;
   const paintFeedback = useCallback(() => {
     const p = pad.current,
       ctx = p?.overlay();
     if (!p || !ctx) return;
     if (shownText) {
-      if (!demoPending.current) runDemo(shownText, true);
+      if (!demoPending.current) runDemo(shownText, true, attempt?.layout);
       return;
     }
     if (demoStop.current) return;
@@ -262,8 +462,6 @@ export function WritingExercise({
     if (attempt) drawFeedback(ctx, attempt.result, attempt.target.text, attempt.layout, script);
   }, [attempt, script, shownText, runDemo]);
   useEffect(paintFeedback, [paintFeedback]);
-
-  const showMe = () => runDemo(current, reducedMotion());
 
   const clearPad = () => {
     pad.current?.reset();
@@ -293,122 +491,658 @@ export function WritingExercise({
     if (ok && r && r.xp > 0 && r.pop !== false) setPop(at());
   };
 
-  /** Put a word into the answer line and get the pad ready for the next one; the last word decides the item. */
-  const commitWord = (s: SentenceTries, target: Target, score: number, skipped: boolean, last: boolean) => {
-    const word = currentWord(s);
-    const next = setWordTry(s, last);
-    setSent(next);
-    setSetWords((ws) => [...ws, { word: target.text, say: target.say, score, firstTry: word.first === true && !skipped, skipped }]);
-    setFresh(k);
-    setAttempt(null);
-    stopDemo();
-    clearPad();
-    if (next.done)
-      decide(sentenceFirst(next), () => ({
-        kind: 'above',
-        el: root.current?.querySelectorAll<HTMLElement>('.aword')[k] ?? null,
-        gap: 4,
-      }));
+  // ---------- flow: the word-boundary decision and the pen-up wait line (sections 4 and 13) ----------
+
+  /** Stop the boundary's timer; any cue to Check word goes with it until the boundary is asked again. */
+  const clearAuto = () => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    setCheckCued(false);
+  };
+  const hideWait = () => {
+    if (cueTimer.current) clearTimeout(cueTimer.current);
+    cueTimer.current = null;
+    cueFor.current = null;
+    setCue((c) => (c && c.kind === 'waiting' ? null : c));
+  };
+  /** A press on Undo, Eraser, Clear or Show me this word: no wait line, and the timer restarts at the next pen-up. */
+  const interrupt = () => {
+    if (!multi) return;
+    clearAuto();
+    cancelIdle();
+    hideWait();
+  };
+  const setTool = (v: 'ink' | 'erase') => {
+    toolRef.current = v;
+    setToolState(v);
+    interrupt();
   };
 
-  /** Whether setting this word completes an accepted answer. */
-  const completes = (text: string) => live.some((c) => c.words.length === k + 1 && c.words[k] === text);
+  /**
+   * The live targets as the model draws them at the line's size, for the boundary's expectation
+   * (TO-28 Q4): the size floor from each body's centreline at F (R-87), the marks and parts from its parts.
+   */
+  const shapesFor = (ts: Target[], FL: FlowLine): TargetShape[] => {
+    const key = `${FL.F}|${FL.w}|${ts.map((x) => x.text).join(' ')}`;
+    const hit = shapeCache.current.get(key);
+    if (hit) return hit;
+    const markPx = boundaryPolicy().dotEm * FL.F;
+    const shapes = ts.map((x): TargetShape => {
+      const info = getRefInfo(x.text, inPadSlot(FL, FL.firstRight, x.text, script), script);
+      return {
+        centreEm: bodyCentreline(info, markPx) / FL.F,
+        dotCount: info.dotCount,
+        mains: info.main.map((c) => c.box),
+        fontSize: FL.F,
+      };
+    });
+    shapeCache.current.set(key, shapes);
+    return shapes;
+  };
+
+  /**
+   * Score unchecked strokes against one target at its slot: the scorer fits the ink freely, so a slot
+   * at the ink is as good as any; trace compares in place, at the ghost. Cached by the strokes, so the
+   * boundary's score and the check that follows it score once.
+   */
+  const scoreKey = (strokes: Stroke[], tg: Target) => {
+    const FL = Lref.current;
+    const right = ex.mode === 'trace' ? nextRight(FL, lineLeftOf(FL, typedRef.current)) : strokesBox(strokes)!.x1;
+    return { FL, right, key: `${FL.F}|${FL.w}|${Math.round(right)}|${pass}|${tg.text}|${strokes.map((x) => x.id).join(',')}` };
+  };
+  /** A score already worked out, or undefined. */
+  const cachedScore = (strokes: Stroke[], tg: Target): Attempt | null | undefined => scoreCache.current.get(scoreKey(strokes, tg).key);
+  const scoreTarget = (strokes: Stroke[], tg: Target): Attempt | null => {
+    const { FL, right, key } = scoreKey(strokes, tg);
+    if (scoreCache.current.has(key)) return scoreCache.current.get(key)!;
+    if (scoreCache.current.size > 300) scoreCache.current.clear();
+    const tl = inPadSlot(FL, right, tg.text, script);
+    const r = scoreWriting({ ...opts, strokes, text: tg.text, layout: tl });
+    const a = r ? { target: tg, result: r, layout: tl, ok: r.score >= pass } : null;
+    scoreCache.current.set(key, a);
+    return a;
+  };
+
+  /**
+   * The boundary's score (TO-28 Q4, R-76): the best shape score of these strokes over the live
+   * targets, 100 x F^0.75 with F = 2PR / (P + R) from the scorer's precision and recall, so a part
+   * whose dots are not written yet is not held at the pass score minus one.
+   */
+  const shapeScoreFor = (strokes: Stroke[]): number => {
+    let best = 0;
+    for (const tg of sentenceView(candidates, wordsRef.current).targets) {
+      const r = scoreTarget(strokes, tg)?.result;
+      if (!r || r.precision + r.recall <= 0) continue;
+      best = Math.max(best, 100 * Math.pow((2 * r.precision * r.recall) / (r.precision + r.recall), 0.75));
+    }
+    return best;
+  };
+
+  /** The best of the live targets for these strokes: a pass first, then the higher score (as build 4's Check). */
+  const bestFor = (strokes: Stroke[]): Attempt | null => {
+    let best: Attempt | null = null;
+    for (const tg of sentenceView(candidates, wordsRef.current).targets) {
+      const a = scoreTarget(strokes, tg);
+      if (a && (!best || Number(a.ok) > Number(best.ok) || (a.ok === best.ok && a.result.score > best.result.score))) best = a;
+    }
+    return best;
+  };
+
+  /**
+   * The boundary's pass test (R-87 part 2, narrowed by R-90): do the first `count` unchecked strokes
+   * pass a live target? Asked only at the next-word split, for the ink before a stroke started past
+   * the gap; scored at once if idle time has not reached it, as its score is.
+   */
+  const passesFor = (ink: Stroke[], count: number): boolean => !!bestFor(ink.slice(0, count))?.ok;
+
+  const cancelIdle = () => {
+    idleJob.current?.();
+    idleJob.current = null;
+  };
+  /**
+   * After a pen-up, score the unchecked ink in idle time, one target at a time: when the next stroke
+   * starts far to the left, the boundary compares the score with and without it, and asks whether
+   * the ink without it passes, and both are then ready (TO-28 Q4, R-87 part 2). Ink under the size
+   * floor is scored too, since the split may end it on a pass.
+   */
+  const precompute = (ink: Stroke[]) => {
+    cancelIdle();
+    const v = sentenceView(candidates, wordsRef.current);
+    if (!ink.length || !v.targets.length) return;
+    const queue = v.targets.filter((tg) => cachedScore(ink, tg) === undefined);
+    if (!queue.length) return;
+    const w = window as unknown as { requestIdleCallback?: (cb: () => void) => number; cancelIdleCallback?: (h: number) => void };
+    const next = () => {
+      idleJob.current = null;
+      // Not while a word sweeps into print or the line lifts: a score holds the page for tens of ms,
+      // and those run on timers. The next-word split scores at once anyway if this has not run.
+      if (typedRef.current.some((t) => t.phase !== 'set')) {
+        const h = setTimeout(schedule, 100);
+        idleJob.current = () => clearTimeout(h);
+        return;
+      }
+      const tg = queue.shift();
+      if (!tg) return;
+      scoreTarget(ink, tg);
+      if (queue.length) schedule();
+    };
+    const schedule = () => {
+      if (w.requestIdleCallback) {
+        const h = w.requestIdleCallback(next);
+        idleJob.current = () => w.cancelIdleCallback?.(h);
+      } else {
+        const h = setTimeout(next, 1);
+        idleJob.current = () => clearTimeout(h);
+      }
+    };
+    schedule();
+  };
+
+  const uncheckedStrokes = () => (pad.current?.strokes() ?? []).filter((s) => !heldRef.current.includes(s.id));
+
+  /** Show the wait line under the unchecked ink at 0.4 of the wait, filling over the rest (section 4). */
+  const scheduleWait = (ink: Stroke[], until: number, now: number) => {
+    const lastUp = Math.max(...ink.map((s) => ups.current.get(s.id) ?? s.points[s.points.length - 1].t));
+    if (cueFor.current === lastUp) return;
+    if (cueTimer.current) clearTimeout(cueTimer.current);
+    cueFor.current = lastUp;
+    const FL = Lref.current;
+    const b = strokesBox(ink)!;
+    const showAt = lastUp + 0.4 * (until - lastUp);
+    const show = () => {
+      cueTimer.current = null;
+      setCue({
+        key: keySeq.current++,
+        kind: 'waiting',
+        left: b.x0 + 4,
+        width: Math.max(4, b.x1 - b.x0 - 8),
+        top: Math.min(FL.h - 8, Math.max(FL.cue, b.y1 + 6)),
+        fill: Math.max(0, Math.round(until - Math.max(performance.now(), showAt))),
+      });
+    };
+    if (now >= showAt) show();
+    else cueTimer.current = setTimeout(show, showAt - now);
+  };
+
+  /** Ask the boundary module whether the unchecked ink is a finished word (at pen-down, pen-up and its timer). */
+  const evaluate = () => {
+    clearAuto();
+    const p = pad.current,
+      FL = Lref.current;
+    if (!multi || !p || !FL.w || !getSettings().autoCheck || toolRef.current === 'erase') return;
+    if (attemptRef.current || sentRef.current.done || atPenUp.current) return;
+    const v = sentenceView(candidates, wordsRef.current);
+    if (!v.targets.length) return;
+    const ink = uncheckedStrokes();
+    const pens = ink.map((s) => penStrokeOf(s, ups.current.get(s.id)));
+    const a = active.current;
+    if (a) pens.push({ down: a.t, up: null, start: { x: a.x, y: a.y }, box: { x0: a.x, y0: a.y, x1: a.x, y1: a.y }, length: 0 });
+    const now = performance.now();
+    const policy = boundaryPolicy(getSettings().checkPause);
+    // The score is the item's own scorer on the first `count` strokes against the live targets (R-76).
+    const exp = expectationFor(
+      shapesFor(v.targets, FL),
+      policy,
+      (count) => shapeScoreFor(ink.slice(0, count)),
+      (count) => passesFor(ink, count),
+    );
+    const b = wordBoundary(pens, now, padLine(FL, script), policy, exp, hover.current);
+    if (b.kind === 'finish') {
+      cancelIdle();
+      flowCheck(ink.slice(0, b.count), b.reason);
+      // The next word started: its strokes are unchecked ink, judged in their turn.
+      if (b.count < ink.length && !attemptRef.current && !sentRef.current.done) timer.current = setTimeout(() => evaluateRef.current(), 0);
+      return;
+    }
+    if (b.kind === 'cue') {
+      // A small word that passes, rested on: judge nothing, point to Check word (R-91).
+      hideWait();
+      setCheckCued(true);
+      return;
+    }
+    if (b.kind !== 'wait') return;
+    if (!a) precompute(ink);
+    if (b.until !== null) timer.current = setTimeout(() => evaluateRef.current(), Math.max(0, b.until - now) + 2);
+    if (b.reason === 'small' || b.until === null) hideWait();
+    else scheduleWait(ink, b.until, now);
+  };
+  const evaluateRef = useRef(evaluate);
+  useEffect(() => {
+    evaluateRef.current = evaluate;
+  });
+
+  // ---------- flow: checking a word, setting it in print, and a miss ----------
+
+  /** Put the held strokes at 35 percent: they are never checked while held. */
+  const hold = (ids: number[]) => {
+    if (!ids.length) return;
+    heldRef.current = [...heldRef.current, ...ids];
+    setHeldState(heldRef.current);
+    pad.current?.setAlpha(ids, 0.35);
+  };
+  const releaseHeld = () => {
+    const ids = heldRef.current;
+    heldRef.current = [];
+    setHeldState([]);
+    return ids;
+  };
+
+  /** Ink taken off the line fades where it was (a filled-in word with its marks, a stroke after the last word). */
+  const addFade = (strokes: Stroke[], marks?: Fade['marks']) => {
+    const FL = Lref.current;
+    if (!strokes.length || reducedMotion()) return;
+    const key = keySeq.current++;
+    setFades((fs) => [...fs, { key, left: 0, top: 0, width: FL.w, height: FL.h, strokes, marks }]);
+    later(() => setFades((fs) => fs.filter((f) => f.key !== key)), FLOW_FADE + 40);
+  };
+
+  /** The sentence is decided (its last word set, or Done): XP is granted now; the pop rises over the last word. */
+  const decideSentence = (s: SentenceTries, index: number, popDelay: number) => {
+    const ok = sentenceFirst(s);
+    const r = onAnswer?.(ok) ?? null;
+    setReward(r);
+    if (!(ok && r && r.xp > 0 && r.pop !== false)) return;
+    const at = (): PopAt => ({ kind: 'above', el: root.current?.querySelectorAll<HTMLElement>('.aword')[index] ?? null, gap: 4 });
+    const set = performance.now();
+    const show = () => later(() => setPop(at()), reducedMotion() ? 0 : Math.max(0, popDelay - (performance.now() - set)));
+    if (active.current) {
+      const then = atPenUp.current;
+      atPenUp.current = (stroke) => {
+        then?.(stroke);
+        show();
+      };
+    } else show();
+  };
+
+  /**
+   * Set the current word: its strokes leave the pad, its print is typed in place (the sweep), the
+   * answer line takes it, and if the line is now too full for the next word the typed words lift.
+   */
+  const commitFlowWord = (s: SentenceTries, target: Target, score: number, o: { last: boolean; strokes: Stroke[]; skipped: boolean }) => {
+    const FL = Lref.current;
+    const kk = wordsRef.current.length;
+    const word = currentWord(s);
+    const next = setWordTry(s, o.last);
+    commitSent(next);
+    commitWords([
+      ...wordsRef.current,
+      { word: target.text, say: target.say, score, firstTry: word.first === true && !o.skipped, skipped: o.skipped },
+    ]);
+    setFresh(kk);
+    commitAttempt(null);
+    stopDemo();
+    const p = pad.current;
+    const taken = p ? p.takeStrokes(o.strokes.map((x) => x.id)) : [];
+    const reduced = reducedMotion();
+    // Where the print goes: where the learner began the word, on the baseline (3.1).
+    const on = typedRef.current.filter((x) => x.phase !== 'leaving');
+    const prev = on.at(-1);
+    const tb = textBox(target.text, script, FL.F);
+    const nr = nextRight(FL, lineLeftOf(FL, typedRef.current));
+    const inkW = tb.left + tb.right;
+    const ink = strokesBox(taken) ?? { x0: nr - inkW, x1: nr, y0: FL.ascender, y1: FL.descender };
+    const pr = printRight(ink.x1, FL, prev ? FL.w - prev.printFR - prev.printW : undefined);
+    const u = union(ink, { x0: pr - inkW, x1: pr, y0: FL.baseline - tb.ascent, y1: FL.baseline + tb.descent });
+    const bx0 = Math.floor(u.x0 - 6),
+      bx1 = Math.ceil(u.x1 + 6),
+      by0 = Math.floor(u.y0 - 2),
+      by1 = Math.ceil(u.y1 + 2);
+    const key = keySeq.current++;
+    const sweep = !reduced && !o.skipped && taken.length > 0;
+    const tw: TypedWord = {
+      key,
+      word: target.text,
+      F: FL.F,
+      printFR: FL.w - pr,
+      printW: inkW,
+      alignX: tb.right,
+      box: { right: FL.w - bx1, top: by0, width: bx1 - bx0, height: by1 - by0 },
+      skipped: o.skipped,
+      fixed: !o.skipped && word.n > 1,
+      phase: sweep ? 'sweep' : 'set',
+      ink: sweep ? { strokes: taken, dx: -bx0, dy: -by0 } : undefined,
+    };
+    setTyped((ts) => [...ts, tw]);
+    // A right word's wait line goes with its ink; a miss's red line goes with the filled-in word.
+    const cueKey = keySeq.current;
+    setCue((c) => (c && c.kind === 'waiting' ? { ...c, kind: 'gone', key: cueKey } : o.skipped ? null : c));
+    keySeq.current++;
+    later(() => setCue((c) => (c && c.key === cueKey ? null : c)), FLOW_FADE);
+    if (cueTimer.current) clearTimeout(cueTimer.current);
+    cueFor.current = null;
+
+    // Line full (2.5): decided now, run when the sweep ends.
+    let lift = false;
+    if (!o.last) {
+      const left = Math.min(...[...on, tw].map((x) => FL.w - x.printFR - x.printW));
+      const nv = sentenceView(candidates, wordsRef.current);
+      lift = needsLift(
+        left - FL.inset,
+        nv.targets.map((x) => textWidth(x.text, script, FL.F)),
+        FL.F,
+      );
+    }
+    if (reduced) {
+      if (lift) dropTyped();
+    } else {
+      // The sweep's end and the lift are timed from the frame the typed word appears (below).
+      if (lift) setLifts((n) => n + 1);
+      timelines.current.set(key, lift);
+    }
+    if (next.done) decideSentence(next, kk, o.skipped ? 0 : FLOW_SWEEP);
+  };
+
+  // Each typed word's timeline (3.2) starts in the commit that puts it on the line, so the sweep in
+  // CSS and the timers here share one start: the sweep ends at 380 ms, then a lift runs for 240 ms
+  // from the commit that starts it, so its animation always plays whole, however busy the page is.
+  useLayoutEffect(() => {
+    for (const [key, lift] of [...timelines.current]) {
+      if (!typed.some((x) => x.key === key)) continue;
+      timelines.current.delete(key);
+      if (lift) liftBy.current.add(key);
+      later(() => {
+        setTyped((ts) =>
+          ts.map((x) =>
+            lift && x.key <= key ? { ...x, phase: 'leaving', ink: undefined } : x.key === key ? { ...x, phase: 'set', ink: undefined } : x,
+          ),
+        );
+      }, FLOW_SWEEP);
+    }
+    for (const x of typed) {
+      if (x.phase !== 'leaving' || leaving.current.has(x.key)) continue;
+      leaving.current.add(x.key);
+      later(() => {
+        leaving.current.delete(x.key);
+        setTyped((ts) => ts.filter((y) => y.key !== x.key));
+        if (liftBy.current.delete(x.key)) setLifts((n) => n - 1);
+      }, FLOW_LIFT);
+    }
+    // setTyped is a plain function over a ref; later is stable.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [typed]);
+
+  /** A right word on the line. */
+  const flowRight = (s1: SentenceTries, best: Attempt, strokes: Stroke[]) => {
+    const v = sentenceView(candidates, wordsRef.current);
+    const w = best.target.text;
+    const { complete, last } = afterSet(v.live, v.k, w);
+    const fixed = currentWord(s1).n > 1;
+    setStatus(
+      last
+        ? `Right: ${w}.`
+        : complete
+          ? `Right: ${w}. That is a full answer. Keep writing, or press Done.`
+          : `${fixed ? 'Right on the retry' : 'Right'}: ${w}. Write the next word.`,
+    );
+    // The spoken word is the confirmation; the chime plays when it is not spoken, and for the last word (8.1).
+    const spoke = sayChoice(w, best.target.say);
+    if (last || !spoke) sfx('good');
+    if (last) {
+      // The line is finished: ink written after the last word (the next word's first stroke that set
+      // it) fades where it is, never checked (2.6). A stroke still in progress fades at its pen-up,
+      // where the done state then shows.
+      const word = new Set(strokes.map((x) => x.id));
+      const after = uncheckedStrokes().filter((x) => !word.has(x.id));
+      if (after.length) addFade(pad.current?.takeStrokes(after.map((x) => x.id)) ?? []);
+      if (active.current) {
+        setHoldDone(true);
+        atPenUp.current = (stroke) => {
+          addFade(pad.current?.takeStrokes([stroke.id]) ?? []);
+          setHoldDone(false);
+        };
+      }
+    }
+    commitFlowWord(s1, best.target, best.result.score, { last, strokes, skipped: false });
+    if (last) later(() => sayChoice(complete!.text, complete!.say), 1100);
+  };
+
+  /**
+   * A miss: marked in place, the W1 slip in the bar. Strokes after the missed word are held. When the
+   * miss was found as the next word started (at that stroke's pen-up), or with a stroke in progress
+   * (Check word or Enter pressed while the pen is down, shown at that pen-up), the learner is mid-word:
+   * the settle time applies before a pen-down counts as Try again (5.2).
+   */
+  const flowMiss = (s1: SentenceTries, best: Attempt, strokes: Stroke[], how: 'pause' | 'next-word' | 'button') => {
+    const FL = Lref.current;
+    const b = strokesBox(strokes)!;
+    const missed = new Set(strokes.map((x) => x.id));
+    // Strokes after the missed word are held, not checked: they may be the start of the next word.
+    const rest = uncheckedStrokes()
+      .filter((x) => !missed.has(x.id))
+      .map((x) => x.id);
+    const show = (heldIds: number[], settle: boolean) => {
+      sfx('bad');
+      sayNow(best.target.text, best.target.say);
+      commitSent(s1);
+      commitAttempt({ ...best, ids: [...missed] });
+      setStatus('');
+      setCue({
+        key: keySeq.current++,
+        kind: 'miss',
+        left: b.x0 + 4,
+        width: Math.max(4, b.x1 - b.x0 - 8),
+        top: Math.min(FL.h - 8, Math.max(FL.cue, b.y1 + 6)),
+      });
+      hold(heldIds);
+      settleFrom.current = settle ? lastUp.current : null;
+    };
+    if (active.current) atPenUp.current = (stroke) => show([...rest, stroke.id], true);
+    else show(rest, how === 'next-word');
+  };
+
+  /** Check the given unchecked strokes as the current word (pause, next word, or Check word: the same check, R-69). */
+  const flowCheck = (strokes: Stroke[], how: 'pause' | 'next-word' | 'button') => {
+    if (!strokes.length || attemptRef.current || sentRef.current.done) return;
+    const best = bestFor(strokes);
+    if (!best) return;
+    clearAuto();
+    cancelIdle();
+    stopDemo();
+    const s1 = answerWord(sentRef.current, best.ok);
+    if (best.ok) flowRight(s1, best, strokes);
+    else {
+      hideWait();
+      flowMiss(s1, best, strokes, how);
+    }
+  };
+
+  const checkWordNow = () => {
+    if (finished || attemptRef.current) return;
+    interrupt();
+    flowCheck(uncheckedStrokes(), 'button');
+  };
+
+  const onFlowStrokeStart = (at: StrokeStart) => {
+    setPenIsDown(true);
+    clearAuto();
+    cancelIdle();
+    hideWait();
+    if (at.erase) {
+      active.current = null;
+      return;
+    }
+    active.current = at;
+    if (attemptRef.current) {
+      const tw = currentWord(sentRef.current);
+      if (tw.phase === 'wrong' && canRetry(tw)) {
+        // A stroke of the next word that lands while W1 is still new is held, not taken as Try again (5.2, R-73 N-1).
+        if (settleFrom.current !== null && at.t - settleFrom.current < FLOW_SETTLE) holdNext.current = true;
+        else tryAgain('pen');
+      }
+      return;
+    }
+    // Writing clears whatever Show me drew.
+    if (demoStop.current) stopDemo();
+    pad.current?.clearOverlay();
+    evaluate();
+  };
+
+  const onFlowStrokeEnd = (stroke: Stroke, at: { t: number }) => {
+    // Pen times are the events' own times, so a busy moment on the page never stretches a rest.
+    const now = at.t;
+    ups.current.set(stroke.id, now);
+    lastUp.current = now;
+    active.current = null;
+    setPenIsDown(false);
+    if (holdNext.current) {
+      holdNext.current = false;
+      hold([stroke.id]);
+      settleFrom.current = now;
+      return;
+    }
+    const f = atPenUp.current;
+    if (f) {
+      atPenUp.current = null;
+      f(stroke);
+      return;
+    }
+    evaluate();
+  };
+
+  /** A pad width change (2.7): typed words keep their distance from the margin; a new size or no room lifts them at once. */
+  const onPadResize = () => {
+    paintFeedback();
+    if (!multi) return;
+    const s = pad.current?.size();
+    if (!s) return;
+    const nw = isNarrow();
+    const FL = flowLine(s.w, nw, script);
+    Lref.current = FL;
+    setPadW(s.w);
+    setNarrow(nw);
+    if (typedRef.current.some((x) => x.F !== FL.F || s.w - x.printFR - x.printW < FL.inset)) dropTyped();
+  };
+
+  // ---------- the single item, and the actions both share ----------
 
   const check = () => {
-    const L = layout.current,
+    const L1 = layout.current,
       p = pad.current;
-    if (!L || !p || locked) return;
+    if (!L1 || !p || locked) return;
     const strokes = p.strokes();
     if (!strokes.length) return;
     let best: Attempt | null = null;
-    for (const t of targets) {
-      const tl = t.text === current ? L : layoutLine(L.w, L.h, t.text, script);
-      const result = scoreWriting({ ...opts, strokes, text: t.text, layout: tl });
+    for (const tg of targets) {
+      const tl = tg.text === current ? L1 : layoutLine(L1.w, L1.h, tg.text, script);
+      const result = scoreWriting({ ...opts, strokes, text: tg.text, layout: tl });
       if (!result) continue;
       const ok = result.score >= pass;
       if (!best || Number(ok) > Number(best.ok) || (ok === best.ok && result.score > best.result.score))
-        best = { target: t, result, layout: tl, ok };
+        best = { target: tg, result, layout: tl, ok };
     }
     if (!best) return;
     stopDemo();
     sfx(best.ok ? 'good' : 'bad');
-
-    if (!multi) {
-      setAttempt(best);
-      setTries(answer(tries, best.ok));
-      if (tries.n === 0) decide(best.ok, () => popOverInk(strokes));
-      later(() => sayChoice(best.target.text, best.target.say), 400);
-      return;
-    }
-    // The word is spoken either way, so the learner hears what it should be.
-    sayNow(best.target.text, best.target.say);
-    const s1 = answerWord(sent, best.ok);
-    if (best.ok) {
-      const last = completes(best.target.text);
-      setStatus(`Right: ${best.target.text}.${last ? '' : ' Write the next word.'}`);
-      commitWord(s1, best.target, best.result.score, false, last);
-      if (last) {
-        const c = live.find((x) => x.words.length === k + 1 && x.words[k] === best.target.text)!;
-        later(() => sayChoice(c.text, c.say), 1100);
-      }
-    } else {
-      setStatus('');
-      setSent(s1);
-      setAttempt(best);
-    }
+    commitAttempt(best);
+    setTries(answer(tries, best.ok));
+    if (tries.n === 0) decide(best.ok, () => popOverInk(strokes));
+    later(() => sayChoice(best.target.text, best.target.say), 400);
   };
 
   /** The retry: the pad clears for another go at the same word, or the whole item. */
-  const tryAgain = () => {
+  const tryAgain = (by: 'button' | 'pen' = 'button') => {
     stopDemo();
-    setAttempt(null);
-    if (multi) setSent((s) => retryWord(s));
-    else setTries((x) => retry(x));
+    const a = attemptRef.current;
+    commitAttempt(null);
+    if (multi) {
+      // The missed word, its marks and the red line go, and so do the held strokes (5.1 R).
+      commitSent(retryWord(sentRef.current));
+      pad.current?.takeStrokes([...(a?.ids ?? []), ...releaseHeld()]);
+      pad.current?.clearOverlay();
+      setCue(null);
+      settleFrom.current = null;
+      setRetryBy(by);
+      return;
+    }
+    setTries((x) => retry(x));
     setRetried(true);
     clearPad();
   };
 
   /** Show answer: the model is drawn in on the pad, stroke by stroke, and spoken. */
   const show = () => {
-    if (!attempt) return;
-    if (multi) setSent((s) => showWord(s));
+    const a = attemptRef.current;
+    if (!a) return;
+    if (multi) commitSent(showWord(sentRef.current));
     else setTries((x) => showAnswer(x));
-    sayNow(attempt.target.text, attempt.target.say);
+    sayNow(a.target.text, a.target.say);
     stopDemo();
     demoPending.current = true;
-    // The bar grows with the Answer row, which resizes the pad: play once it has settled.
+    // The bar grows with the Answer row, which resizes a single item's pad: play once it has settled.
     later(() => {
       demoPending.current = false;
-      runDemo(attempt.target.text, reducedMotion());
+      runDemo(a.target.text, reducedMotion(), a.layout);
     }, 80);
   };
 
-  /** Give up on this word: it is set for the learner, marked, and spoken. */
+  /** Give up on this word: it is set for the learner in red, marked, and spoken. */
   const skipWord = () => {
-    const target = attempt?.target ?? targets[0];
+    const a = attemptRef.current;
+    const v = sentenceView(candidates, wordsRef.current);
+    const target = a?.target ?? v.targets[0];
     if (!target) return;
-    if (!sState) sayNow(target.text, target.say);
-    setStatus(`Filled in: ${target.text}.`);
-    commitWord(sent, target, 0, true, completes(target.text));
+    const tw = currentWord(sentRef.current);
+    if (!tw.shown) sayNow(target.text, target.say);
+    const { last } = afterSet(v.live, v.k, target.text);
+    setStatus(`Filled in: ${target.text}.${last ? '' : ' Write the next word.'}`);
+    const p = pad.current;
+    const missed = a?.ids && p ? p.strokes().filter((x) => a.ids!.includes(x.id)) : [];
+    // The missed ink and its marks fade where they were; held strokes are the start of the next word.
+    if (a && missed.length)
+      addFade(missed, (ctx) => {
+        if (!tw.shown) drawFeedback(ctx, a.result, a.target.text, a.layout, script);
+      });
+    const back = releaseHeld();
+    p?.setAlpha(back, 1);
+    p?.clearOverlay();
+    setCue(null);
+    settleFrom.current = null;
+    commitFlowWord(sentRef.current, target, 0, { last, strokes: missed, skipped: true });
   };
 
-  const finish = () => onDone(multi ? sentenceFirst(sent) : reported(tries));
+  /** Done (6.2): the sentence ends with the words set; unchecked ink is dropped, never checked. */
+  const done = () => {
+    const s = endSentence(sentRef.current);
+    if (s === sentRef.current) return;
+    interrupt();
+    const p = pad.current;
+    if (p) p.takeStrokes(uncheckedStrokes().map((x) => x.id));
+    commitSent(s);
+    const m = sentenceView(candidates, wordsRef.current).matched;
+    if (m) sayChoice(m.text, m.say);
+    decideSentence(s, wordsRef.current.length - 1, 0);
+  };
+
+  const finish = () => onDone(multi ? sentenceFirst(sentRef.current) : reported(tries));
 
   const onInk = (strokes: Stroke[]) => setInkIds(strokes.map((s) => s.id));
 
-  // Ctrl+Z / Ctrl+Y on the pad
+  const showMe = () => {
+    interrupt();
+    if (multi) runDemo(current, reducedMotion(), inPadSlot(L, nextRightX, current, script));
+    else runDemo(current, reducedMotion());
+  };
+
+  // Ctrl+Z / Ctrl+Y on the pad (unchecked ink only: a set word has left the pad)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!(e.ctrlKey || e.metaKey) || locked) return;
       const key = e.key.toLowerCase();
       if (key !== 'z' && key !== 'y') return;
       e.preventDefault();
+      if (multi) {
+        if (timer.current) clearTimeout(timer.current);
+        timer.current = null;
+        if (cueTimer.current) clearTimeout(cueTimer.current);
+        cueFor.current = null;
+        setCue((c) => (c && c.kind === 'waiting' ? null : c));
+      }
       if (key === 'y' || e.shiftKey) pad.current?.redo();
       else pad.current?.undo();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [locked]);
+  }, [locked, multi]);
 
   // At each miss and after Show answer, the pad (with its marks or the answer on it) stays in view.
   // W2 too (F-7, TO-27): a longer slip in a wider body font must not leave the pad under the bar.
@@ -416,6 +1150,57 @@ export function WritingExercise({
     if (w1 || w2 || sState)
       root.current?.querySelector('.pad')?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'instant' : 'auto' });
   }, [w1, w2, sState]);
+
+  // The answer line keeps one height for the whole item (7.2): every accepted answer is measured in
+  // a hidden copy of the line, in each state it can show, and the tallest sets its minimum height.
+  const revealWords = ex.mode !== 'recall';
+  const [reserve, setReserve] = useState(0);
+  useLayoutEffect(() => {
+    const box = answerBox.current,
+      ol = box?.querySelector<HTMLElement>('.answer-line:not(.answer-measure)');
+    if (!multi || !box || !ol) return;
+    let width = -1;
+    const measure = () => {
+      if (ol.clientWidth === width) return;
+      width = ol.clientWidth;
+      let tallest = 0;
+      for (const c of candidates)
+        for (let j = revealWords ? c.words.length : 0; j <= c.words.length; j++) {
+          const m = document.createElement('ol');
+          m.className = 'answer-line answer-measure';
+          m.dir = 'rtl';
+          m.setAttribute('aria-hidden', 'true');
+          m.style.width = `${width}px`;
+          c.words.forEach((w, i) => {
+            const li = document.createElement('li');
+            li.className = `aword ${i < j ? 'is-set' : 'is-todo'}`;
+            li.style.borderBottomWidth = '3px';
+            if (i < j || revealWords) {
+              const span = document.createElement('span');
+              span.className = 'aword-btn';
+              const bdi = document.createElement('bdi');
+              bdi.lang = 'ar';
+              bdi.textContent = w;
+              span.appendChild(bdi);
+              li.appendChild(span);
+            } else {
+              const blank = document.createElement('span');
+              blank.className = 'aword-blank';
+              li.appendChild(blank);
+            }
+            m.appendChild(li);
+          });
+          box.appendChild(m);
+          tallest = Math.max(tallest, m.getBoundingClientRect().height);
+          m.remove();
+        }
+      setReserve(Math.ceil(tallest));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(ol);
+    return () => ro.disconnect();
+  }, [multi, candidates, revealWords]);
 
   // The explanation of the miss on the pad.
   const rows = useMemo(() => {
@@ -434,6 +1219,25 @@ export function WritingExercise({
     );
   }, [attempt, ex, multi, k, t, pass, script]);
   const shownRows = rows.filter((r) => r.mark !== 'answer' || showsAnswerRow(t));
+
+  // R-71 (1): in a sentence the writing line stays whole and in place in W1, W2 and S. Where a long
+  // slip would bring the bar over the line (phone widths, with the re-queue note and a two-row answer
+  // line), the slip scrolls inside the bar instead of the line moving.
+  useLayoutEffect(() => {
+    const el = root.current;
+    if (!multi || !el || !(w1 || w2 || sState)) return;
+    const padEl = el.querySelector<HTMLElement>('.pad'),
+      barEl = el.querySelector<HTMLElement>('.checkbar'),
+      slip = barEl?.querySelector<HTMLElement>('.slip');
+    if (!padEl || !barEl || !slip) return;
+    slip.style.maxHeight = '';
+    slip.style.overflowY = '';
+    const over = Math.ceil(padEl.getBoundingClientRect().bottom - barEl.getBoundingClientRect().top);
+    if (over > 0) {
+      slip.style.maxHeight = `${Math.max(72, slip.offsetHeight - over)}px`;
+      slip.style.overflowY = 'auto';
+    }
+  }, [multi, w1, w2, sState, shownRows.length]);
 
   // What the bottom bar shows.
   const firstTry = setWords.filter((w) => w.firstTry).length;
@@ -457,7 +1261,7 @@ export function WritingExercise({
   );
 
   let bar: Parameters<typeof CheckBar>[0];
-  if (finished) {
+  if (finishedView) {
     const all = sentenceFirst(sent);
     bar = {
       state: skipped ? 'wrong' : 'correct',
@@ -501,7 +1305,7 @@ export function WritingExercise({
     const actions: BarAction[] = w1
       ? [
           multi ? { label: 'Skip word', run: skipWord, kind: 'quiet' } : { label: 'Continue', run: finish, kind: 'secondary' },
-          { label: 'Try again', run: tryAgain, kind: 'primary' },
+          { label: 'Try again', run: () => tryAgain('button'), kind: 'primary' },
         ]
       : w2
         ? [
@@ -525,28 +1329,62 @@ export function WritingExercise({
       actionsNote: w1 ? 'Retries earn no XP.' : undefined,
       liveText: `${head}. ${explainText(shownRows)}${w1 ? ' Retries earn no XP. Try again, or continue.' : w2 ? ' Show answer, or continue.' : ''}`,
     };
+  } else if (multi) {
+    // The flow line's idle bar (5.4, 6.2): Skip, the retry banner or the full-answer note, Done, Check word.
+    bar = {
+      state: 'idle',
+      canCheck: unchecked.length > 0 && !finished,
+      checkLabel: 'Check word',
+      onCheck: checkWordNow,
+      // R-91: a small word that passes, rested on, is never checked by itself; Check word pulses instead.
+      checkClass: checkCued && unchecked.length > 0 ? 'is-cued' : undefined,
+      idleLive: checkCued && unchecked.length > 0 ? 'Tap Check word to check this word.' : '',
+      onSkip: () => onDone(false),
+      onContinue: () => onDone(false),
+      idleActions: offers ? [{ label: 'Done', run: done, kind: 'secondary', className: 'flow-done' }] : [],
+      aside: onRetry ? (
+        <RetryBanner focus={retryBy === 'button'} />
+      ) : offers ? (
+        <p className="flow-note" role="status">
+          That is a full answer. Keep writing, or press Done.
+        </p>
+      ) : undefined,
+    };
   } else {
     bar = {
       state: 'idle',
       canCheck: inkIds.length > 0,
-      checkLabel: multi ? 'Check word' : 'Check',
+      checkLabel: 'Check',
       onCheck: check,
       onSkip: () => onDone(false),
       onContinue: () => onDone(false),
     };
   }
 
-  // Copy and trace show the sentence in the answer line as the model; recall hides what is left.
-  const revealWords = ex.mode !== 'recall';
+  // The "write here" nuqta: on an empty stretch of line, with the pen up and nothing pending (2.4).
+  const here =
+    multi && padW > 0 && !result && !finished && !penIsDown && !unchecked.length && !lifts && !typed.some((x) => x.phase !== 'set')
+      ? nextRightX
+      : null;
+
+  const padLabel =
+    (listening || (multi && !revealWords) ? `Writing pad. ${title}${multi ? `, word ${k + 1}` : ''}` : `Writing pad. ${title} ${current}`) +
+    (offers ? ', or press Done' : '');
 
   return (
-    <div className="ex ex-write" ref={root}>
-      <div className={`ex-body write-body ${multi ? 'has-words' : ''} ${result ? 'is-result' : ''}`}>
+    <div className="ex ex-write" ref={root} data-tries={multi ? `${t.n} ${t.phase}` : undefined}>
+      <div className={`ex-body write-body ${multi ? 'has-words has-flow' : ''} ${result ? 'is-result' : ''}`}>
         <div className="write-head">
           <div>
-            {retried && <RetryBanner focus />}
+            {retried && !multi && <RetryBanner focus />}
             <h2 className="ex-title">{title}</h2>
             <p className="ex-sub">{ex.prompt}</p>
+            {ex.hint && hintOpen && (
+              <p className="hint-line" id={hintId} aria-live="polite">
+                <span className="hint-label">One answer:</span>
+                {`“${ex.hint}”`}
+              </p>
+            )}
           </div>
           <div className="write-head-side">
             {listening ? (
@@ -557,6 +1395,17 @@ export function WritingExercise({
                 <button type="button" className="btn btn-quiet listen-slow" onClick={() => play(true)}>
                   Slow
                 </button>
+                {ex.hint && (
+                  <button
+                    type="button"
+                    className="btn btn-quiet hint-btn"
+                    aria-expanded={hintOpen}
+                    aria-controls={hintId}
+                    onClick={() => setHintOpen((o) => !o)}
+                  >
+                    {hintOpen ? 'Hide hint' : 'Hint'}
+                  </button>
+                )}
               </div>
             ) : (
               <SpeakButton text={ex.text} vocalized={ex.say} label="Hear it" />
@@ -570,8 +1419,8 @@ export function WritingExercise({
         </div>
 
         {multi && (
-          <div className="answer">
-            <ol className="answer-line" dir="rtl" aria-label="Your answer">
+          <div className="answer" ref={answerBox}>
+            <ol className="answer-line" dir="rtl" aria-label="Your answer" style={reserve ? { minHeight: reserve } : undefined}>
               {shown.words.map((w, i) => {
                 const done = setWords[i];
                 const state = done ? (done.skipped ? 'skipped' : done.firstTry ? 'set' : 'fixed') : i === k ? 'current' : 'todo';
@@ -601,48 +1450,93 @@ export function WritingExercise({
               })}
             </ol>
             <p className="sr-only" role="status">
-              {status}
+              {withArabic(status)}
             </p>
           </div>
         )}
 
         <InkPad
           ref={pad}
-          className="pad"
+          className={multi ? 'pad is-flow' : 'pad'}
+          style={multi ? { ['--flow-h' as string]: `${padH}px` } : undefined}
           drawBackground={drawBackground}
           onChange={onInk}
-          onResize={paintFeedback}
-          onStrokeStart={() => {
-            // At the first miss a pen-down on the pad is Try again: the stroke starts the retry.
-            if (w1) tryAgain();
-            // Writing clears whatever Show me drew.
-            if (demoStop.current) stopDemo();
-            pad.current?.clearOverlay();
-          }}
+          onResize={onPadResize}
+          onStrokeStart={
+            multi
+              ? onFlowStrokeStart
+              : () => {
+                  // At the first miss a pen-down on the pad is Try again: the stroke starts the retry.
+                  if (w1) tryAgain();
+                  // Writing clears whatever Show me drew.
+                  if (demoStop.current) stopDemo();
+                  pad.current?.clearOverlay();
+                }
+          }
+          onStrokeEnd={multi ? onFlowStrokeEnd : undefined}
+          onEraseEnd={multi ? () => setPenIsDown(false) : undefined}
+          onHover={
+            multi
+              ? (h) => {
+                  hover.current = h;
+                }
+              : undefined
+          }
+          underlay={
+            multi && padW > 0 ? (
+              <FlowLayer
+                L={L}
+                script={script}
+                words={typed}
+                cue={cue}
+                here={here}
+                fades={fades}
+                inkStyle={inkStyle}
+                nextRightX={nextRightX}
+                floor={
+                  L.w && view.targets.length
+                    ? boundaryPolicy().minWidthShare * Math.min(...shapesFor(view.targets, L).map((x) => x.centreEm)) * L.F
+                    : null
+                }
+              />
+            ) : undefined
+          }
           tool={tool}
           locked={locked}
           unlockPen={w1}
-          label={
-            listening || (multi && !revealWords)
-              ? `Writing pad. ${title}${multi ? `, word ${k + 1}` : ''}`
-              : `Writing pad. ${title} ${current}`
-          }
+          label={padLabel}
         />
 
         <div className="pad-tools" role="toolbar" aria-label="Pen tools">
-          <button type="button" className="tool" onClick={() => pad.current?.undo()} disabled={locked}>
+          <button
+            type="button"
+            className="tool"
+            onClick={() => {
+              interrupt();
+              pad.current?.undo();
+            }}
+            disabled={locked}
+          >
             {Icon.undo()} Undo
           </button>
           <button
             type="button"
             className={`tool ${tool === 'erase' ? 'is-on' : ''}`}
             aria-pressed={tool === 'erase'}
-            onClick={() => setTool((t) => (t === 'erase' ? 'ink' : 'erase'))}
+            onClick={() => setTool(tool === 'erase' ? 'ink' : 'erase')}
             disabled={locked}
           >
             {Icon.eraser()} Eraser
           </button>
-          <button type="button" className="tool" onClick={() => pad.current?.clear()} disabled={locked || !inkIds.length}>
+          <button
+            type="button"
+            className="tool"
+            onClick={() => {
+              interrupt();
+              pad.current?.clear();
+            }}
+            disabled={locked || !(multi ? unchecked : inkIds).length}
+          >
             {Icon.clear()} Clear
           </button>
           <span className="tool-sep" />

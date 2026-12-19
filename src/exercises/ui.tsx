@@ -154,11 +154,15 @@ export function ScoreRing({ score, pass }: { score: number; pass: number }) {
 
 export type CheckState = 'idle' | 'correct' | 'wrong';
 
+const btnClass = (a: { kind: string; className?: string }) => ['btn', `btn-${a.kind}`, a.className].filter(Boolean).join(' ');
+
 /** A button in a result state: the primary one is lipped and runs on Enter. */
 export interface BarAction {
   label: string;
   run: () => void;
   kind: 'primary' | 'secondary' | 'quiet';
+  /** An extra class for the button (flow writing's Done is `flow-done`) */
+  className?: string;
 }
 
 interface CheckBarProps {
@@ -184,8 +188,18 @@ interface CheckBarProps {
   liveText?: string;
   /** A note set on the actions row at 760 px and under (the W1 note, R-58 N-2) */
   actionsNote?: string;
-  /** More in the idle bar's left area, after Skip (the match note and its Show answer) */
+  /** More in the idle bar's left area, after Skip (the match note and its Show answer, flow's banner and note) */
   aside?: ReactNode;
+  /**
+   * Flow writing (MER-02-flow FL6): buttons in the idle bar before Check, such as Done. When given,
+   * even empty, the idle primary sits in `.checkbar-actions.is-idle` so it keeps one place whether
+   * Done shows or not. Enter runs Check when it can, else the first of these.
+   */
+  idleActions?: BarAction[];
+  /** An extra class for the idle Check button (flow writing's cue, `is-cued`) */
+  checkClass?: string;
+  /** A polite live region in the idle bar, kept mounted while given so its changes are read (flow's cue) */
+  idleLive?: string;
 }
 
 /**
@@ -198,7 +212,7 @@ export function CheckBar(p: CheckBarProps) {
     p.state === 'idle'
       ? p.canCheck
         ? p.onCheck
-        : undefined
+        : p.idleActions?.[0]?.run
       : custom
         ? custom.find((a) => a.kind === 'primary')?.run
         : p.state === 'correct'
@@ -244,9 +258,32 @@ export function CheckBar(p: CheckBarProps) {
               )}
               {p.aside}
             </div>
-            <button type="button" className="btn btn-primary" disabled={!p.canCheck} onClick={p.onCheck}>
-              {p.checkLabel ?? 'Check'}
-            </button>
+            {p.idleActions ? (
+              <div className="checkbar-actions is-idle">
+                {p.idleActions.map((a) => (
+                  <button key={a.label} type="button" className={btnClass(a)} onClick={a.run}>
+                    {a.label}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  className={['btn btn-primary', p.checkClass].filter(Boolean).join(' ')}
+                  disabled={!p.canCheck}
+                  onClick={p.onCheck}
+                >
+                  {p.checkLabel ?? 'Check'}
+                </button>
+              </div>
+            ) : (
+              <button type="button" className="btn btn-primary" disabled={!p.canCheck} onClick={p.onCheck}>
+                {p.checkLabel ?? 'Check'}
+              </button>
+            )}
+            {p.idleLive !== undefined && (
+              <p className="sr-only checkbar-live" role="status" aria-live="polite">
+                {p.idleLive}
+              </p>
+            )}
           </>
         ) : (
           <>
@@ -266,7 +303,7 @@ export function CheckBar(p: CheckBarProps) {
                     key={a.label}
                     ref={a.kind === 'primary' ? primaryRef : undefined}
                     type="button"
-                    className={`btn btn-${a.kind}`}
+                    className={btnClass(a)}
                     onClick={a.run}
                   >
                     {a.label}
