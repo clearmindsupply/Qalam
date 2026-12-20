@@ -1,5 +1,6 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
 import { findLesson, MODULES } from '../../src/course';
+import { composePrompt } from '../../src/course/compose';
 import type { ComposeExercise } from '../../src/exercises/types';
 import { nodeAriaLabel, nodeId, pathNodes, toggleId } from '../../src/screens/path';
 import { FAKE_SPEECH, open, openWithKey, penSession, spoken, writeOnPad, finishWith } from './helpers';
@@ -10,6 +11,8 @@ test.describe.configure({ timeout: 120_000 });
 
 const API = 'https://api.anthropic.com/v1/messages';
 
+const GRAMMAR_TERMS =
+  /\b(plurals?|nouns?|verbs?|participles?|tense|passive|dual|subjunctive|imperative|idafa|nisba|adjectives?|pronouns?|use|review)\b/i;
 const taskOf = (id: string) => findLesson(id)!.lesson.parts.compose![0] as ComposeExercise;
 
 test.beforeEach(async ({ page }) => {
@@ -217,17 +220,21 @@ test("Write about it gives a plain task line, not the goal's grammar, and speaks
   // Chapter 3's goal plans "use plurals such as أولاد and بنات, and say whose by putting two nouns together".
   await open(page, 'course/ak1-c3/compose');
   const prompt = page.locator('.compose-prompt');
-  await expect(prompt).toHaveText('Write 3 or 4 sentences in Arabic: name the people in your extended family.');
-  await expect(prompt).toHaveText(taskOf('ak1-c3').prompt);
+  // The line shown is the one the course gives this lesson (its own writeAbout task, or plainTask of the goal's
+  // topic), so a content change to the line cannot break this test.
+  const lesson = findLesson('ak1-c3')!.lesson;
+  const expected = composePrompt(lesson);
+  expect(expected).toMatch(/^Write 3 or 4 sentences in Arabic: /);
+  expect(taskOf('ak1-c3').prompt).toBe(expected);
+  await expect(prompt).toHaveText(expected);
+  expect(expected).not.toMatch(GRAMMAR_TERMS);
   await page.waitForTimeout(1500);
   expect(await spoken(page)).toEqual([]);
   // Every chapter's task line, as shown: no grammar terms.
   for (const m of MODULES.filter((x) => x.focus === 'conversation'))
     for (const l of m.lessons) {
       const p = taskOf(l.id).prompt;
-      expect(p, l.id).not.toMatch(
-        /\b(plurals?|nouns?|verbs?|participles?|tense|passive|dual|subjunctive|imperative|idafa|nisba|adjectives?|pronouns?|use|review)\b/i,
-      );
+      expect(p, l.id).not.toMatch(GRAMMAR_TERMS);
     }
   // The next lesson after a chapter is the next chapter (40B-14). This part has no key and sends nothing
   // to Claude. What Claude is told, the task line with the cues, is checked by the with-key test above,
