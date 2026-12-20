@@ -750,12 +750,13 @@ test.describe('recognizer on synthetic ink (AF-9)', () => {
  * R-104 concern 1 (TO-47 IV&V F-1): the known false naming, pinned as a known failure. The medium ink
  * of ألعب on ak1-c6 "هما طالبان", with ألعب taken out of the lesson scope, is named أحب (96 against
  * أدرس 59), and the scorer would accept it as أحب (96). The test states what should happen; it fails
- * today, so it is marked test.fail. TO-42A item B measured the wrong-word false accepts and adopted no
- * gate (no candidate met R-99's bar; the trade-off is with the PM for a ruling), so this stays a known
- * failure until a ruling's fix lands; then test.fail comes off and it passes.
+ * today, so it is marked test.fail. TO-42A item B measured the wrong-word false accepts and shipped no
+ * gate: gate G1 met R-99's bar and was held for the PM, and R-113 adopts it for single-word pads in
+ * TO-42C. G1 does not fix this case (R-113 keeps it open), so it stays a known failure until a fix
+ * lands; then test.fail comes off and it passes.
  */
 test('R-104 known failure: ink of ألعب, out of scope, is neither named nor accepted as أحب', async ({ page }) => {
-  test.fail(true, 'R-104: ألعب ink is named and accepted as أحب until a wrong-word fix lands (TO-42A item B, PM ruling)');
+  test.fail(true, 'R-104: ألعب ink is named and accepted as أحب until a wrong-word fix lands (R-113 keeps it open)');
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 1440, height: 960 });
   await open(page);
