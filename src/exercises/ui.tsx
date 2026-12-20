@@ -129,11 +129,16 @@ export function SpeakButton({ text, vocalized, label = 'Play audio' }: { text: s
   );
 }
 
-/** The result ring: a score out of 100, or (with `label`) a share such as the words right on the first try. */
-export function ScoreRing({ score, pass, label }: { score: number; pass: number; label?: string }) {
+/**
+ * The result ring: a score out of 100, or (with `label`) a share such as the words right on the first
+ * try. Green when it reaches the pass score, red below it; `good` sets the colour where the result has
+ * already decided it, so the ring agrees with the bar it sits in (TO-42A fix round 1, F-6: a done
+ * sentence with 1 of 2 words right on the first try shows 50 in green).
+ */
+export function ScoreRing({ score, pass, label, good }: { score: number; pass: number; label?: string; good?: boolean }) {
   const r = 22,
     c = 2 * Math.PI * r;
-  const good = score >= pass;
+  good ??= score >= pass;
   return (
     <div className={`score-ring ${good ? 'is-good' : 'is-bad'}`} role="img" aria-label={label ?? `Score ${score} out of 100`}>
       <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true">

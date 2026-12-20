@@ -1653,6 +1653,31 @@ test.describe('at 1368x912', () => {
     await page.setViewportSize({ width: 1368, height: 912 });
   });
 
+  test('TO-42A fix round 1, F-6: a done sentence with 1 of 2 words right on the first try shows 50 in the green of its bar', async ({
+    page,
+  }) => {
+    await withSettings(page, { checkPause: 'short' });
+    const route = 'course/m1-l5/written';
+    await openFresh(page, route, itemAt(route, withText('هذا كتاب')));
+    const c = await penSession(page);
+    await writeAndSet(page, c, ['هذا']);
+    // Word 2 without its dot: a miss. Then the retry, right.
+    await writeLineWord(page, c, 'كتاب', { dots: false });
+    await expect(bar(page)).toHaveAttribute('data-state', 'wrong');
+    const g = await flowGeom(page);
+    const right = await lineInk(page, 'كتاب', g.F, g.nextRight, g.baseline, 1.05);
+    await writePadPaths(page, c, [...right.bodies, ...right.dots]);
+    await expect(typedWord(page, 'كتاب')).toBeAttached({ timeout: 6000 });
+    await expect(bar(page)).toHaveAttribute('data-state', 'correct');
+    await expect(page.locator('.result-title')).toHaveText('Sentence done');
+    const ring = bar(page).locator('.score-ring');
+    await expect(ring).toHaveText('50');
+    await expect(ring).toHaveAttribute('aria-label', '1 of 2 words right on the first try');
+    // 50 is under the pass score of 60, but this is a done sentence: the ring is green like its bar, never red.
+    await expect(ring).toHaveClass(/is-good/);
+    await expect(ring).not.toHaveClass(/is-bad/);
+  });
+
   test('TO-42A fix round 1, F-1: آدم then أنا at once, at 0.9x to 1.1x and word gaps of 0.26 to 0.32F, are two words, both right on the first try', async ({
     page,
   }) => {

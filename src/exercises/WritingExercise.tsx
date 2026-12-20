@@ -1513,7 +1513,8 @@ export function WritingExercise({
   if (finishedView) {
     const all = sentenceFirst(sent);
     // The ring agrees with the count (40C-21): every word right on the first try shows the handwriting
-    // score; a word that took its retry shows the share of words right on the first try.
+    // score; a word that took its retry shows the share of words right on the first try, in the done
+    // sentence's green whatever the share (TO-42A fix round 1, F-6).
     const share = setWords.length ? Math.round((100 * firstTry) / setWords.length) : 0;
     bar = {
       state: skipped ? 'wrong' : 'correct',
@@ -1522,7 +1523,7 @@ export function WritingExercise({
       badge: skipped ? undefined : all ? (
         <ScoreRing score={sentenceScore} pass={pass} />
       ) : (
-        <ScoreRing score={share} pass={pass} label={`${firstTry} of ${setWords.length} words right on the first try`} />
+        <ScoreRing score={share} pass={pass} good label={`${firstTry} of ${setWords.length} words right on the first try`} />
       ),
       title: skipped
         ? skipped === 1
