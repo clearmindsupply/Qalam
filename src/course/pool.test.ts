@@ -155,7 +155,8 @@ describe('one set of accepted answers per meaning (TO-44)', () => {
     });
     // "Answer that she is the student who lives with you." never takes the man's form that the recall of
     // the same English rightly accepts (40B-01).
-    const [, she] = item('ak1-c11', 'the student who lives with me', 'Listen and answer');
+    // Its model is the full sentence since TO-41C (R-102); the item still never takes the man's form.
+    const [, she] = item('ak1-c11', "She's the student who lives with me.", 'Listen and answer');
     expect(accepts(she, 'الطالب الذي يسكن معي')).toBe(false);
     const [, anyone] = item('ak1-c11', 'the student who lives with me', 'recall');
     expect(accepts(anyone, 'الطالب الذي يسكن معي')).toBe(true);

@@ -11,11 +11,13 @@ import { VOCAB_AK2B } from './vocab-ak2b';
 import { VOCAB_AK3A } from './vocab-ak3a';
 import { VOCAB_AK3B } from './vocab-ak3b';
 
-/** Joins, pausal forms and gender tags (TO-44: R-95, 40A-09, 40A-16). */
+/** Joins, pausal forms and gender tags (TO-44: R-95, 40A-09, 40A-16; TO-41C: Part Two, 40C-10, 40C-12). */
 
 const MARKS = /[\u064B-\u0652\u0670]/g;
 /** Whether a vowelled word ends in a bare consonant: no short vowel, tanwīn or sukun on its last letter. */
 const endsBare = (w: string) => !/[\u064B-\u0650\u0652]/.test(/[\u064B-\u0652]*$/.exec(w)![0]);
+/** Whether a vowelled word ends in a long vowel (تَنْتَهِي, سَأَرى), which takes no ending before the article. */
+const endsLong = (w: string) => /([اى]|\u0650ي|\u064Fو)$/.test(w);
 /** A gloss that says a verb in the present: "I eat", "he studies", "(it) differs". */
 const VERB_GLOSS = /^\(?(I|you|he|she|we|they|it)\)? [a-z]/;
 
@@ -43,8 +45,10 @@ function bareJunctions(moduleIds: string[]): string[] {
             if (!say || owners.length !== words.length) continue;
             words.forEach((w, j) => {
               const k = owners[j];
-              if (owners[j + 1] === k || !words[j + 1]?.replace(MARKS, '').startsWith('ال') || !endsBare(w)) return;
-              if (isPresentVerb(k) || VERB_GLOSS.test(VOCAB[k]?.en ?? '')) out.push(`${l.id} ${part} ${i + 1}: ${say}`);
+              if (owners[j + 1] === k || !words[j + 1]?.replace(MARKS, '').startsWith('ال') || !endsBare(w) || endsLong(w)) return;
+              // A phrase key ("من الممكن") is not a verb, whatever its gloss.
+              if (isPresentVerb(k) || (!k.includes(' ') && VERB_GLOSS.test(VOCAB[k]?.en ?? '')))
+                out.push(`${l.id} ${part} ${i + 1}: ${say}`);
             });
           }
         });
@@ -71,7 +75,7 @@ describe('verb and article junctions (R-95)', () => {
       expect(said, s).toContain(s);
   });
 
-  it('knows يستفيد as a present verb, so marked sentences say يَسْتَفِيدُ الطُّلاب', () => {
+  it('knows يستفيد as a present verb, so marked sentences say يَسْتَفِيدُ الطُّلّاب', () => {
     expect(isPresentVerb('يستفيد')).toBe(true);
     expect(vocOf(joinArticle(S('', 'يستفيد', 'الطلاب', 'من', 'المكتبة')))).toBe(
       `${entry('يستفيد').voc}\u064F ${entry('الطلاب').voc} مِنَ ${entry('المكتبة').voc}`,
@@ -81,8 +85,29 @@ describe('verb and article junctions (R-95)', () => {
     expect(ak3.some((s) => s.say.startsWith(`${entry('يستفيد').voc} `))).toBe(false);
   });
 
-  it('keeps أَيْنَ and كَيْفَ with their vowel inside a Part One sentence (40A-09)', () => {
-    for (const m of MODULES.filter((x) => ['ab', 'm1', 'ak1'].includes(x.id)))
+  it('Part Two gives every present verb its ending before the article, and knows the 13 verbs TO-44 listed (TO-41C)', () => {
+    expect(bareJunctions(['ak2'])).toEqual([]);
+    for (const k of 'تختلف تدرس|pass تسيطر تقام تقلق تكون تنتشر نرسل يزور يستخدم يطبق يقرأ|pass يمول'.split(' '))
+      expect(isPresentVerb(k), k).toBe(true);
+    // Not a verb that ends in a long vowel, and not the dual: the rule would give them a damma.
+    for (const k of ['تنتهي', 'يحكي', 'سأرى', 'نرى', 'يفهمان']) expect(isPresentVerb(k), k).toBe(false);
+    const said = MODULES.find((m) => m.id === 'ak2')!.lessons.flatMap((l) =>
+      Object.values(l.parts)
+        .flat()
+        .flatMap((ex) => spoken(ex).map((s) => s.say)),
+    );
+    for (const s of [
+      'ما زِلْتُ أَتَكَلَّمُ العَرَبِيَّة مَعَ أُمِّي',
+      'نُرْسِلُ الدَّعْوَةَ في شَهْرِ مايُو',
+      'أَقْرَأُ الأَخْبار عَلى هاتِفِي كُلّ يَوْم',
+      'أُرِيد أَنْ أَدْرُسَ الدُّكْتُوراه في بُوسْطُن',
+      'تُدَرَّسُ العَرَبِيَّة في جامِعات كَثِيرَة في أَمْرِيكا',
+    ])
+      expect(said, s).toContain(s);
+  });
+
+  it('keeps أَيْنَ and كَيْفَ with their vowel inside a sentence of Part One and Part Two (40A-09, 40C-12)', () => {
+    for (const m of MODULES.filter((x) => ['ab', 'm1', 'ak1', 'ak2'].includes(x.id)))
       for (const l of m.lessons)
         for (const ex of Object.values(l.parts).flat())
           for (const { say } of spoken(ex))
@@ -92,13 +117,16 @@ describe('verb and article junctions (R-95)', () => {
       .flat()
       .find((ex) => ex.kind === 'write' && ex.text === 'أين تسكن');
     expect(where?.kind === 'write' && where.say).toBe('أَيْنَ تَسْكُن');
+    // ak2-l2 written 3 and ak2-l5 together 8, which said أَيْن (TO-44's list).
+    const asked = MODULES.find((m) => m.id === 'ak2')!.lessons.flatMap((l) => Object.values(l.parts).flat().flatMap(spoken));
+    expect(asked.map((s) => s.say)).toContain('سَأَلَنِي زَمِيلِي مِنْ أَيْنَ أَنا');
   });
 });
 
 describe('gender tags on adjectives (40A-16)', () => {
   const others = [VOCAB_AK1A, VOCAB_AK2A, VOCAB_AK2B, VOCAB_AK3A, VOCAB_AK3B];
-  /** Keys defined in vocab.ts itself or in Part One's chapter 6 to 13 file. */
-  const owned = (k: string) => k in VOCAB_AK1B || !others.some((v) => k in v);
+  /** Keys defined in vocab.ts itself, in Part One's chapter 6 to 13 file, or in Part Two's files (TO-41C). */
+  const owned = (k: string) => k in VOCAB_AK1B || k in VOCAB_AK2A || k in VOCAB_AK2B || !others.some((v) => k in v);
   const tag = (en: string) => /\(([^()]*)\)\s*$/.exec(en)?.[1] ?? '';
   const MATCH: [RegExp, RegExp][] = [
     [/\bfeminine\b/, /\bmasculine\b/],
@@ -118,5 +146,10 @@ describe('gender tags on adjectives (40A-16)', () => {
     expect(pairs).toBeGreaterThanOrEqual(15);
     expect(entry('جميل').en).toBe('beautiful (masculine)');
     expect(entry('الطالب').en).toBe('the student (man)');
+    // TO-44's Part Two glosses (TO-41C): the masculine beside a tagged feminine, and الماضي beside الماضية.
+    expect(entry('قريب').en).toBe('near, close (masculine)');
+    expect(entry('بسيط').en).toBe('simple (masculine)');
+    expect(entry('سهل').en).toBe('easy (masculine)');
+    expect(entry('الماضي').en).toMatch(/masculine/);
   });
 });

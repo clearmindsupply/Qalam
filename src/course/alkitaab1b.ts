@@ -129,6 +129,8 @@ const friendSaidThanks = S('My friend said thank you.', 'قال', 'صديقي', 
 const friendFSays = S('My friend (a man) says thank you.', 'يقول', 'صديقي', 'شكرا');
 const feelHappy = S('I feel happy sometimes.', 'أشعر', 'بالسعادة', 'أحيانا');
 const studentWithMe = S('the student who lives with me', 'الطالبة', 'التي', 'تسكن|she', 'معي');
+// The full sentence with التي, the model of Listen and answer 4 and of the التي cue (R-102, TO-46 observation).
+const sheStudentWithMe = S("She's the student who lives with me.", 'هي', 'الطالبة', 'التي', 'تسكن|she', 'معي');
 const friendLivesHere = S('my friend who lives here', 'صديقي', 'الذي', 'يسكن', 'هنا');
 const studentStudiesArabic = joinArticle(S('the student who studies Arabic', 'الطالب', 'الذي', 'يدرس', 'العربية'));
 const shyStudentWithMe = S('The student who lives with me is shy.', 'الطالب', 'الذي', 'يسكن', 'معي', 'خجول');
@@ -754,8 +756,10 @@ const ch10: CourseLesson = {
   title: 'Where the family lives',
   titleAr: 'الدرس العاشر',
   goal: "Describe your family's home and compare it with أكبر من, say what you want or prefer to do with أن and a verb, and say what happens if with إذا.",
-  // Cues about the learner's own home and plans (40B-13).
+  // Cues about the learner's own home and plans (40B-13). The task line keeps "with أن", which the
+  // plain form of the goal dropped with "and a verb" (R-101 F-5).
   writeAbout: {
+    task: "describe your family's home and compare it with أكبر من, say what you want or prefer to do with أن, and say what happens if with إذا",
     cues: [
       cue("Say how your family's home compares with another place, with أكبر من.", familyHouseBigger),
       cue('Say where you prefer to live, with أن.', preferHouse),
@@ -903,7 +907,7 @@ const ch11: CourseLesson = {
   writeAbout: {
     cues: [
       cue('Say something about one of your friends, with الذي.', friendCairoStudent),
-      cue('Say who a woman you know is, with التي.', studentWithMe),
+      cue('Say who a woman you know is, with التي.', sheStudentWithMe),
       cue('Say what someone said, with قال or قالت.', friendSaidThanks),
       cue('Say when you feel shy.', feelShyPeople),
     ],
@@ -1008,16 +1012,11 @@ const ch11: CourseLesson = {
       dictate(studentStudiesArabic),
       dictate(shyStudentWithMe),
       dictate(friendFCairo),
-      respond(
-        { voc: 'مَنْ هٰذِهِ؟', en: 'Who is this (woman)?' },
-        'Answer that she is the student who lives with you.',
-        [
-          studentWithMe,
-          S("She's the student who lives with me.", 'هي', 'الطالبة', 'التي', 'تسكن|she', 'معي'),
-          S('This is the student who lives with me.', 'هذه', 'هي', 'الطالبة', 'التي', 'تسكن|she', 'معي'),
-        ],
-        { hint: 'The student who lives with me.' },
-      ),
+      respond({ voc: 'مَنْ هٰذِهِ؟', en: 'Who is this (woman)?' }, 'Answer that she is the student who lives with you.', [
+        sheStudentWithMe,
+        studentWithMe,
+        S('This is the student who lives with me.', 'هذه', 'هي', 'الطالبة', 'التي', 'تسكن|she', 'معي'),
+      ]),
       respond(
         { voc: 'مَاذا قالَتْ أُمُّك؟', en: 'What did your mother say? (to a man)' },
         'Answer in a full sentence: your mother said thank you.',
@@ -1203,6 +1202,9 @@ const ch12: CourseLesson = {
           // صيفا, taught in chapter 5, as the recall above accepts it (TO-44 IV&V F2).
           S("I won't travel in the summer.", 'لن', 'أسافر', 'صيفا'),
           S("I won't travel in the summer.", 'أنا', 'لن', 'أسافر', 'صيفا'),
+          // And with لا first, as the item takes the في الصيف forms (TO-46 NOT DONE, R-102).
+          S("No, I won't travel in the summer.", 'لا', 'لن', 'أسافر', 'صيفا'),
+          S("No, I won't travel in the summer.", 'لا', 'أنا', 'لن', 'أسافر', 'صيفا'),
         ],
       ),
       respond({ voc: 'حَصَلْتُ عَلى مِنْحَة!', en: 'I got a scholarship!' }, 'Say congratulations, and that this is a big opportunity.', [

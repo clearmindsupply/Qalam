@@ -97,6 +97,7 @@ export const VOCAB_AK2B: Record<string, VocabEntry> = {
   ذاهب: { voc: 'ذاهِب', tr: 'dhāhib', en: 'going (man)' },
   بالعيد: { voc: 'بِالعِيد', tr: 'bi-l-ʿīd', en: 'the holiday (celebrate the holiday)' },
   الأعياد: { voc: 'الأَعْياد', tr: 'al-aʿyād', en: 'holidays' },
+  عيد: { voc: 'عِيد', tr: 'ʿīd', en: 'holiday, feast' },
   'عيد الفصح': { voc: 'عِيدُ الفِصْح', tr: 'ʿīdu l-fiṣḥ', en: 'Easter' },
   'رأس السنة': { voc: 'رَأْسُ السَّنَة', tr: 'raʾsu s-sana', en: 'the new year' },
   احتفال: { voc: 'اِحْتِفال', tr: 'iḥtifāl', en: 'celebration' },
@@ -197,8 +198,8 @@ export const VOCAB_AK2B: Record<string, VocabEntry> = {
   جامعات: { voc: 'جامِعات', tr: 'jāmiʿāt', en: 'universities' },
   الامتحانات: { voc: 'الاِمْتِحانات', tr: 'al-imtiḥānāt', en: 'the exams' },
   الأسبوع: { voc: 'الأُسْبُوع', tr: 'al-usbūʿ', en: 'the week' },
-  الماضي: { voc: 'الماضِي', tr: 'al-māḍī', en: 'last; the past' },
+  الماضي: { voc: 'الماضِي', tr: 'al-māḍī', en: 'the past; last, the one just gone (with a masculine word)' },
   الرابعة: { voc: 'الرّابِعَة', tr: 'ar-rābiʿa', en: "four (o'clock)" },
   الأستاذ: { voc: 'الأُسْتاذ', tr: 'al-ustādh', en: 'the professor' },
-  سهل: { voc: 'سَهْل', tr: 'sahl', en: 'easy' },
+  سهل: { voc: 'سَهْل', tr: 'sahl', en: 'easy (masculine)' },
 };

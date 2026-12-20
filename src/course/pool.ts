@@ -25,9 +25,10 @@ import { normalize, taughtLetters } from './words';
  * - dictation, which accepts only what it plays (A3.4 AF-7);
  * - a recall whose prompt names the form it wants ("Write fuṭūr: “breakfast”.", a letter by name);
  * - in a Listen and answer item, whose prompt sets who speaks and about whom, any answer with a
- *   word its own answers do not use, a subject pronoun aside; any answer shorter than the model
- *   when the prompt asks for a full sentence; and any answer without the Arabic word a prompt
- *   names ("Answer no with لم");
+ *   word its own answers do not use, a subject pronoun aside;
+ * - in any item that takes the pool, an answer shorter than the model when the prompt asks for a
+ *   full sentence, and an answer without the Arabic word the prompt names ("Answer no with لم",
+ *   "Copy the word for: cold (after شيئا)") (TO-46 IV&V F-1);
  * - in a letters module, any answer with a letter the lesson has not taught yet (R-30).
  */
 
