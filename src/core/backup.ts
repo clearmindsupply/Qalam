@@ -113,6 +113,8 @@ export const TOO_LARGE = 'That file is too large to be a Qalam progress file.';
 export const NOT_A_BACKUP = 'That file is not a Qalam progress file.';
 export const NEWER = 'That file was saved by a newer version of Qalam. Update Qalam, then load it again.';
 export const DAMAGED = 'That progress file is damaged, so nothing was changed.';
+/** The browser could not read the file at all (it moved, or access was refused). */
+export const UNREADABLE = 'That file could not be read, so nothing was changed.';
 
 /** A parsed file, and how many of its entries were left out because this course has no such item or the values were not sound. */
 export type ParseResult = { ok: true; backup: Backup; skipped: number } | { ok: false; error: string };

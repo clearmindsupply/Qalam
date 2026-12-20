@@ -82,6 +82,7 @@ Version 0.2.0: the full course on a path, New words in every lesson, and a Windo
 - The writing pad stays in view after a second wrong try, as it already did after the first and after Show answer. In a window 760 px wide or less, the instruction above the pad keeps to two lines while a result shows, so a wider font no longer pushes the pad under the bar.
 - Bread, tea and bed in Write from memory, Today and Keep writing accept both their forms (خبز and الخبز, شاي and الشاي, سرير and الفراش) once both are taught. In Letters and sounds units 4 and 5, before the article's lām is taught, only خبز, شاي and سرير are asked.
 - Al-Kitaab Part One, chapter 2: "Do you live with your family?" no longer accepts لا أسكن وحدي, which, written without a comma, reads "I don't live alone". Chapter 13: the question before "I decided to stay here" now asks "What did you decide?" instead of "Why did you stay here?". First conversations lessons 4 and 5 ask "Where are you from?" fully vowelled, as a question (مِنْ أَيْنَ أَنْتَ؟).
+- Loading a progress file that cannot be read, such as one moved or deleted after you picked it, now says "That file could not be read, so nothing was changed." instead of doing nothing.
 - If Qalam cannot start, the page now says so ("Qalam could not start. Your progress is saved. Close this page and open it again.") instead of staying blank.
 
 ## [0.1.0] - 2026-11-23
