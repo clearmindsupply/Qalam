@@ -321,13 +321,20 @@ export function inkDots(hint: string): string {
   );
 }
 
+/**
+ * Did the recognizer name the ink as another course word, for a word asked (40B-08, 40C-26)? A letter
+ * named as another letter is not: look-alike letters differ only in their dots, so their dot advice stays.
+ */
+export const namedOtherWord = (target: string, wrote?: string | null): wrote is string =>
+  !!wrote && wrote !== target && !isLetter(target) && !isLetter(wrote);
+
 /** The Why row of a pen item, from the scorer's flags (addendum 3.6). */
 function penWhy(given: Extract<Given, { kind: 'write' }>, script: ScriptConfig): Bit[] {
   const r = given.result;
   const bits: Bit[] = [];
   // Ink the recognizer names as another course word is a different word, not a dot slip (40B-08, 40C-26):
   // no dot count, no dot map, no stroke hints.
-  if (given.wrote && given.wrote !== given.target.text)
+  if (namedOtherWord(given.target.text, given.wrote))
     return [
       `That is a different word. ${given.retried ? 'Compare it with the green model.' : 'Compare it with the green model and try again.'}`,
     ];

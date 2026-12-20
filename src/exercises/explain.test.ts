@@ -334,6 +334,12 @@ group('TO-42A: the slip under a named word, the dot count, sentence words and qu
     // Not named, or named as the target itself: the dot count stays.
     for (const wrote of [null, 'كبير'])
       expect(text(explain(sentence, { kind: 'write', result: r, target, word: 1, wrote }, arabic), 'why')).toMatch(/^This word has 1 dot/);
+    // A letter named as another letter keeps its look-alike advice: letters differ only in their dots.
+    const letter: WriteExercise = { kind: 'write', mode: 'copy', text: 'ث', prompt: '', en: describe('ث') };
+    const confused = result({ confusedWith: 'ت', hints: ['This looks more like ت (tāʾ). Check the dots.'] });
+    expect(text(explain(letter, { kind: 'write', result: confused, target: { text: 'ث' }, wrote: 'ت' }, arabic), 'why')).toBe(
+      'Yours looks more like ت (tāʾ, t), with 2 dots above.',
+    );
   });
 
   it('a sentence word without its own key gets its transliteration and meaning, or the phrase’s (40A-24)', () => {

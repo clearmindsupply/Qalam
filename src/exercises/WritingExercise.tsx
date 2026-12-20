@@ -43,7 +43,7 @@ import { recognizeMiss, type MissRun } from '../writing/recognizeRun';
 import { getRefInfo, scoreWriting, verdictFor, type ScoreResult } from '../writing/scorer';
 import { offersDone, splitWords } from '../writing/sentence';
 import { buildModelsIdle, idleSlice, type LayoutFor, type Slice } from '../writing/wordModel';
-import { explain, explainText } from './explain';
+import { explain, explainText, namedOtherWord } from './explain';
 import { ExplainSlip } from './ExplainSlip';
 import { FlowLayer, type Cue, type Fade, type TypedWord } from './FlowLayer';
 import { hintMore, hintStart } from './hint';
@@ -1546,7 +1546,7 @@ export function WritingExercise({
     };
   } else if (attempt) {
     // Ink the recognizer names as another course word is a different word, not a dot slip (40B-08).
-    const head = wrote && wrote !== attempt.target.text ? 'Different word' : titleFor(attempt.result, pass);
+    const head = namedOtherWord(attempt.target.text, wrote) ? 'Different word' : titleFor(attempt.result, pass);
     // After Show answer the one button says what it does: the word goes in and the line moves on (40C-22).
     const nextLabel = multi && afterSet(view.live, view.k, attempt.target.text).last ? 'Finish sentence' : 'Next word';
     const actions: BarAction[] = w1
