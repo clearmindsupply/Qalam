@@ -4,14 +4,8 @@ import { splitWords } from '../writing/sentence';
 import { AS_WRITTEN, MODULES } from '.';
 import { isPresentVerb, joinArticle, S, vocOf } from './build';
 import { VOCAB, entry, written } from './vocab';
-import { VOCAB_AK1A } from './vocab-ak1a';
-import { VOCAB_AK1B } from './vocab-ak1b';
-import { VOCAB_AK2A } from './vocab-ak2a';
-import { VOCAB_AK2B } from './vocab-ak2b';
-import { VOCAB_AK3A } from './vocab-ak3a';
-import { VOCAB_AK3B } from './vocab-ak3b';
 
-/** Joins, pausal forms and gender tags (TO-44: R-95, 40A-09, 40A-16; TO-41C: Part Two, 40C-10, 40C-12). */
+/** Joins, pausal forms and gender tags (TO-44: R-95, 40A-09, 40A-16; TO-41C: Part Two, 40C-10, 40C-12; TO-41E: Part Three). */
 
 const MARKS = /[\u064B-\u0652\u0670]/g;
 /** Whether a vowelled word ends in a bare consonant: no short vowel, tanwīn or sukun on its last letter. */
@@ -20,6 +14,14 @@ const endsBare = (w: string) => !/[\u064B-\u0650\u0652]/.test(/[\u064B-\u0652]*$
 const endsLong = (w: string) => /([اى]|\u0650ي|\u064Fو)$/.test(w);
 /** A gloss that says a verb in the present: "I eat", "he studies", "(it) differs". */
 const VERB_GLOSS = /^\(?(I|you|he|she|we|they|it)\)? [a-z]/;
+/**
+ * A gloss whose verb is in the past ("we asked", "he became", "I was born"), which VERB_GLOSS would
+ * read as a present verb: a past verb such as سألنا takes no present ending before the article (TO-41E).
+ */
+const PAST_GLOSS =
+  /^\(?(I|you|he|she|we|they|it)\)? (?!need\b)([a-z]+ed|was|were|became|began|brought|bought|chose|found|gave|had|kept|left|lost|said|saw|sent|spent|took|told|thought|went|won|wrote)\b/;
+/** A key the gloss pattern takes for a present verb: one word, glossed in the present. */
+const glossedPresent = (k: string) => !k.includes(' ') && VERB_GLOSS.test(VOCAB[k]?.en ?? '') && !PAST_GLOSS.test(VOCAB[k]?.en ?? '');
 
 /** Each spoken sentence of an item, with the VOCAB key of each word, as written. */
 function spoken(ex: Exercise): { keys: string[]; say: string }[] {
@@ -46,9 +48,8 @@ function bareJunctions(moduleIds: string[]): string[] {
             words.forEach((w, j) => {
               const k = owners[j];
               if (owners[j + 1] === k || !words[j + 1]?.replace(MARKS, '').startsWith('ال') || !endsBare(w) || endsLong(w)) return;
-              // A phrase key ("من الممكن") is not a verb, whatever its gloss.
-              if (isPresentVerb(k) || (!k.includes(' ') && VERB_GLOSS.test(VOCAB[k]?.en ?? '')))
-                out.push(`${l.id} ${part} ${i + 1}: ${say}`);
+              // A phrase key ("من الممكن") is not a verb, whatever its gloss, and nor is a past verb (سألنا).
+              if (isPresentVerb(k) || glossedPresent(k)) out.push(`${l.id} ${part} ${i + 1}: ${say}`);
             });
           }
         });
@@ -106,8 +107,28 @@ describe('verb and article junctions (R-95)', () => {
       expect(said, s).toContain(s);
   });
 
-  it('keeps أَيْنَ and كَيْفَ with their vowel inside a sentence of Part One and Part Two (40A-09, 40C-12)', () => {
-    for (const m of MODULES.filter((x) => ['ab', 'm1', 'ak1', 'ak2'].includes(x.id)))
+  it('Part Three gives every present verb its ending before the article, and reads a past verb such as سألنا as past (TO-41E)', () => {
+    expect(bareJunctions(['ak3'])).toEqual([]);
+    // The gloss pattern alone would take سألنا, "we asked", for a present verb; the past-verb exception does not.
+    expect(VERB_GLOSS.test(entry('سألنا').en)).toBe(true);
+    expect(glossedPresent('سألنا')).toBe(false);
+    expect(isPresentVerb('سألنا')).toBe(false);
+    for (const k of ['أصبح', 'وجدنا', 'ولد|pass', 'قيل', 'أسست']) expect(glossedPresent(k), k).toBe(false);
+    // It still reads a present verb as present, listed or not, and takes none out of the list.
+    for (const k of ['يطبق', 'يستخدم', 'يصوتون', 'يهتمون', 'أحتاج']) expect(glossedPresent(k) || isPresentVerb(k), k).toBe(true);
+    for (const k of Object.keys(VOCAB)) if (isPresentVerb(k)) expect(PAST_GLOSS.test(VOCAB[k].en), k).toBe(false);
+    const said = MODULES.find((m) => m.id === 'ak3')!.lessons.flatMap((l) =>
+      Object.values(l.parts)
+        .flat()
+        .flatMap((ex) => spoken(ex).map((s) => s.say)),
+    );
+    expect(said).toContain('سَأَلْنا المُسْتَمِعِين عَنْ رَأْيِهِم');
+    for (const s of ['تُقامُ الانْتِخابات كُلّ أَرْبَع سَنَوات', 'تُسَيْطِرُ الشَّرِكات الكُبْرى عَلى السُّوق', 'يَسْتَفِيدُ الطُّلّاب مِنَ المَكْتَبَة'])
+      expect(said, s).toContain(s);
+  });
+
+  it('keeps أَيْنَ and كَيْفَ with their vowel inside a sentence of every module (40A-09, 40C-12)', () => {
+    for (const m of MODULES)
       for (const l of m.lessons)
         for (const ex of Object.values(l.parts).flat())
           for (const { say } of spoken(ex))
@@ -124,9 +145,7 @@ describe('verb and article junctions (R-95)', () => {
 });
 
 describe('gender tags on adjectives (40A-16)', () => {
-  const others = [VOCAB_AK1A, VOCAB_AK2A, VOCAB_AK2B, VOCAB_AK3A, VOCAB_AK3B];
-  /** Keys defined in vocab.ts itself, in Part One's chapter 6 to 13 file, or in Part Two's files (TO-41C). */
-  const owned = (k: string) => k in VOCAB_AK1B || k in VOCAB_AK2A || k in VOCAB_AK2B || !others.some((v) => k in v);
+  // Every vocabulary file: Part One's chapters 1 to 5 and Part Three's are checked too since TO-41E.
   const tag = (en: string) => /\(([^()]*)\)\s*$/.exec(en)?.[1] ?? '';
   const MATCH: [RegExp, RegExp][] = [
     [/\bfeminine\b/, /\bmasculine\b/],
@@ -137,7 +156,7 @@ describe('gender tags on adjectives (40A-16)', () => {
     let pairs = 0;
     for (const f of Object.keys(VOCAB)) {
       const m = f.slice(0, -1);
-      if (f.includes('|') || !f.endsWith('ة') || !(m in VOCAB) || !owned(m)) continue;
+      if (f.includes('|') || !f.endsWith('ة') || !(m in VOCAB)) continue;
       const rule = MATCH.find(([fem]) => fem.test(tag(VOCAB[f].en)));
       if (!rule) continue;
       pairs++;
@@ -151,5 +170,8 @@ describe('gender tags on adjectives (40A-16)', () => {
     expect(entry('بسيط').en).toBe('simple (masculine)');
     expect(entry('سهل').en).toBe('easy (masculine)');
     expect(entry('الماضي').en).toMatch(/masculine/);
+    // TO-44's Part Three pair, in vocab-ak3a.ts (TO-41E).
+    expect(entry('كثير').en).toBe('many, a lot (masculine)');
+    expect(entry('كاتب').en).toBe('writer (man)');
   });
 });
