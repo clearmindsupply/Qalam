@@ -19,6 +19,12 @@ export interface VocabEntry {
   voc: string;
   tr: string;
   en: string;
+  /**
+   * The citation form, where `voc` carries the case vowel every sentence of the course gives the
+   * phrase (دَرَجَةُ الحَرارَة). Only the New words card shows and speaks it; sentences, checks and
+   * recall keep `voc` (TO-41 fix round 1, F-1). Written tr first: vocab.test.ts reads `key: { voc:` as a key.
+   */
+  cite?: { tr: string; voc: string };
 }
 
 /**
@@ -300,7 +306,12 @@ export const VOCAB: Record<string, VocabEntry> = {
   اليوم: { voc: 'اليَوْم', tr: 'al-yawm', en: 'today' },
   الصيف: { voc: 'الصَّيْف', tr: 'aṣ-ṣayf', en: 'summer' },
   الشتاء: { voc: 'الشِّتاء', tr: 'ash-shitāʾ', en: 'winter' },
-  'درجة الحرارة': { voc: 'دَرَجَة الحَرارَة', tr: 'darajat al-ḥarāra', en: 'the temperature' },
+  'درجة الحرارة': {
+    voc: 'دَرَجَةُ الحَرارَة',
+    tr: 'darajatu l-ḥarāra',
+    en: 'the temperature',
+    cite: { tr: 'darajat al-ḥarāra', voc: 'دَرَجَة الحَرارَة' },
+  },
   عشرون: { voc: 'عِشْرُون', tr: 'ʿishrūn', en: 'twenty' },
   ثلاثون: { voc: 'ثَلاثُون', tr: 'thalāthūn', en: 'thirty' },
   أربعون: { voc: 'أَرْبَعُون', tr: 'arbaʿūn', en: 'forty' },
@@ -311,7 +322,7 @@ export const VOCAB: Record<string, VocabEntry> = {
   السباحة: { voc: 'السِّباحَة', tr: 'as-sibāḥa', en: 'swimming' },
   السفر: { voc: 'السَّفَر', tr: 'as-safar', en: 'travel' },
   الموسيقى: { voc: 'المُوسِيقى', tr: 'al-mūsīqā', en: 'music' },
-  'وقت الفراغ': { voc: 'وَقْت الفَراغ', tr: 'waqt al-farāgh', en: 'free time' },
+  'وقت الفراغ': { voc: 'وَقْتِ الفَراغ', tr: 'waqti l-farāgh', en: 'free time', cite: { tr: 'waqt al-farāgh', voc: 'وَقْت الفَراغ' } },
   هوايتي: { voc: 'هِوايَتِي', tr: 'hiwāyatī', en: 'my hobby' },
   لماذا: { voc: 'لِماذا', tr: 'limādhā', en: 'why' },
   لأني: { voc: 'لِأَنِّي', tr: 'li-annī', en: 'because I' },
@@ -402,7 +413,12 @@ export const VOCAB: Record<string, VocabEntry> = {
   القرار: { voc: 'القَرار', tr: 'al-qarār', en: 'the decision' },
   صعب: { voc: 'صَعْب', tr: 'ṣaʿb', en: 'hard, difficult' },
   منحة: { voc: 'مِنْحَة', tr: 'minḥa', en: 'scholarship' },
-  'السنة القادمة': { voc: 'السَّنَة القادِمَة', tr: 'as-sana al-qādima', en: 'next year' },
+  'السنة القادمة': {
+    voc: 'السَّنَةَ القادِمَة',
+    tr: 'as-sanata l-qādima',
+    en: 'next year',
+    cite: { tr: 'as-sana al-qādima', voc: 'السَّنَة القادِمَة' },
+  },
 
   // Al-Kitaab Part One, chapter 13: لم and saying that
   لم: { voc: 'لَمْ', tr: 'lam', en: 'did not' },

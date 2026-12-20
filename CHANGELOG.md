@@ -100,7 +100,7 @@ Version 0.2.0: the full course on a path, New words in every lesson, and a Windo
   - "Answer no: this is a book." no longer takes لا alone, and "Is this a new book?" takes هو answers, as unit 9 does.
   - The conversations: in unit 2 Karim meets Nadia and in unit 4 his professor, Salma, since he and Huda already met in unit 1; units 1, 3, 8 and 10 have small fixes to a translation and to vowels.
   - Lesson 1 calls وعليكم السلام "And hello to you.", and lesson 4 no longer teaches the sentence أنا من أمريكا as a word.
-- Vocabulary: قليلا is fully vowelled (قَلِيلًا); درجة الحرارة, وقت الفراغ and السنة القادمة are said without a case ending, as other two-word entries are; أزور, أبقى, أسافر and أدرس read "I visit", "I stay", "I travel", "I study"; الماضية (last, the one just gone) and الساعة (the hour) have clearer meanings; and والسباحة is transliterated wa-s-sibāḥa.
+- Vocabulary: قليلا is fully vowelled (قَلِيلًا); the New words cards for درجة الحرارة, وقت الفراغ and السنة القادمة show them without a case ending, while sentences keep the ending the conversations give them; أزور, أبقى, أسافر and أدرس read "I visit", "I stay", "I travel", "I study"; الماضية (last, the one just gone) and الساعة (the hour) have clearer meanings; and والسباحة is transliterated wa-s-sibāḥa.
 
 ## [0.1.0] - 2026-11-23
 

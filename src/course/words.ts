@@ -276,9 +276,11 @@ export function exampleFor(key: string, sentences: Sentence[]): IntroExercise['e
 
 // ---------- exercises ----------
 
+/** The card shows and speaks a word's citation form where its entry has one (TO-41 fix round 1, F-1). */
 export function introOf(key: string, example?: IntroExercise['example']): IntroExercise {
   const e = entry(key);
-  const ex: IntroExercise = { kind: 'intro', word: written(key), say: e.voc, tr: e.tr, en: e.en };
+  const form = e.cite ?? e;
+  const ex: IntroExercise = { kind: 'intro', word: written(key), say: form.voc, tr: form.tr, en: e.en };
   if (example) ex.example = example;
   return ex;
 }

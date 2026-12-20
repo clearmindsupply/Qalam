@@ -154,14 +154,15 @@ describe('New words parts in every lesson (AC-2)', () => {
           const exs = part.exercises;
           const where = `${l.id} ${part.id}`;
           const n = part.words.length;
-          // One intro card per word, in word order, spoken from the stored vowelled form.
+          // One intro card per word, in word order, spoken from the stored vowelled form, or the
+          // citation form where the entry has one (TO-41 fix round 1, F-1).
           expect(
             intros(exs).map((x) => x.word),
             where,
           ).toEqual(part.words.map(written));
           intros(exs).forEach((x, i) => {
             const e = entry(part.words[i]);
-            expect([x.say, x.tr, x.en], where).toEqual([e.voc, e.tr, e.en]);
+            expect([x.say, x.tr, x.en], where).toEqual([e.cite?.voc ?? e.voc, e.cite?.tr ?? e.tr, e.en]);
           });
           // Each word: its card, then a copy item for that word straight after.
           const head = exs.slice(0, 2 * n);

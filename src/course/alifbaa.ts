@@ -493,7 +493,10 @@ const u10: CourseLesson = {
       toArabic('This is a new book.', ['هذا', 'كتاب', 'جديد'], ['هذه', 'قديم']),
       toEnglish('هٰذِهِ مَدِينَةٌ جَمِيلَة', ['This', 'is', 'a', 'beautiful', 'city'], ['house', 'big', 'the']),
       buildWord('ليلى', ['ي', 'ن']),
-      matchMarks(['شكرا', 'أهلا', 'جدا', 'عفوا'], 'Match each word to its sound. Tanwīn, two marks over the final alif, says -an.'),
+      matchMarks(
+        ['شكرا', 'أهلا', 'جدا', 'عفوا'],
+        'Match each word to its sound. Tanwīn, two marks on the letter before the final alif, says -an.',
+      ),
     ],
     listen: [
       dictate(W('إلى')),

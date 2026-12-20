@@ -4,6 +4,7 @@ import { MODULES, partsOf } from '.';
 import { joinArticle, vocOf } from './build';
 import { describe as oldLetterWording, letterPhrase as letterPrompt } from './letters';
 import type { CourseLesson, CourseModule } from './types';
+import { itemKey } from './review';
 import { entry, VOCAB } from './vocab';
 import { distractors, lessonWords, taughtLetters, wordsParts } from './words';
 
@@ -287,7 +288,8 @@ describe('40A-16 and 40A-17: New words checks', () => {
             }
         });
       }
-    // Down from 569 checks at 4347342: only m1-l1's first part, whose four words include two that share a skeleton.
+    // Down from 569 checks at 4347342: four in m1-l1 New words 1 (four words, two sharing a skeleton, and no earlier
+    // lesson), and ak3-l1 New words 1's check of كاتب (كاتبة shares its meaning, الكتاب|writers its skeleton).
     expect(ahead).toBeLessThanOrEqual(5);
   });
 });
@@ -399,17 +401,90 @@ describe('40A-22: a present-tense verb meets the article with its ending', () =>
 });
 
 describe('R-93: vocab.ts fixes proposed by the Part One seat (TO-41B)', () => {
-  it('citation forms without a case vowel, full vowelling, one verb gloss style, distinct glosses', () => {
-    expect(entry('درجة الحرارة').voc).toBe('دَرَجَة الحَرارَة');
-    expect(entry('وقت الفراغ').voc).toBe('وَقْت الفَراغ');
-    expect(entry('السنة القادمة').voc).toBe('السَّنَة القادِمَة');
+  it('full vowelling, one verb gloss style, distinct glosses', () => {
     expect(entry('قليلا').voc).toBe('قَلِيلًا');
     expect(entry('أفهم قليلا').voc).toBe('أَفْهَمُ قَلِيلًا');
     expect(entry('والسباحة').tr).toBe('wa-s-sibāḥa');
     for (const k of ['أزور', 'أبقى', 'أسافر', 'أدرس']) expect(entry(k).en, k).toMatch(/^I [a-z]+$/);
     expect(entry('الماضية').en).not.toMatch(/^last \(with a feminine word\)$/);
-    // A verb now glossed "I study" still takes the ending its particle asks for.
     expect(vocOf(joinArticle({ en: '', keys: ['لم', 'أدرس', 'الأدب'] }))).toBe('لَمْ أَدْرُسِ الأَدَب');
     expect(vocOf(joinArticle({ en: '', keys: ['أن', 'أدرس', 'العربية'] }))).toBe('أَنْ أَدْرُسَ العَرَبِيَّة');
+  });
+});
+
+describe('Fix round 1, F-1: sentences keep their case vowel, the New words card shows the citation form', () => {
+  /** The vowelled phrase every sentence said at 4347342, and the card's citation form. */
+  const PHRASES: Record<string, [string, string]> = {
+    'درجة الحرارة': ['دَرَجَةُ الحَرارَة', 'دَرَجَة الحَرارَة'],
+    'وقت الفراغ': ['وَقْتِ الفَراغ', 'وَقْت الفَراغ'],
+    'السنة القادمة': ['السَّنَةَ القادِمَة', 'السَّنَة القادِمَة'],
+  };
+
+  it('every spoken sentence with these phrases says them as at 4347342', () => {
+    let seen = 0;
+    for (const m of MODULES)
+      for (const { where, ex } of inOrder([m])) {
+        const said =
+          ex.kind === 'write'
+            ? [{ text: ex.text, say: ex.say }, { text: ex.text, say: ex.audio }, ...(ex.answers ?? [])]
+            : ex.kind === 'wordbank' && ex.answerLang === 'ar'
+              ? [{ text: ex.answers[0].join(' '), say: ex.answerSay }]
+              : [];
+        for (const a of said)
+          for (const [k, [voc]] of Object.entries(PHRASES))
+            if (a.say && ` ${a.text} `.includes(` ${k} `)) {
+              seen++;
+              expect(a.say, `${where} ${a.text}`).toContain(voc);
+            }
+      }
+    expect(seen).toBeGreaterThan(20);
+  });
+
+  it('the card shows and speaks the citation form, and every other item keeps the vowelled one', () => {
+    for (const [k, [voc, cite]] of Object.entries(PHRASES)) {
+      expect(entry(k).voc).toBe(voc);
+      const cards = inOrder(MODULES).filter(({ ex }) => ex.kind === 'intro' && ex.word === k);
+      expect(cards.length, k).toBe(1);
+      expect(cards[0].ex.kind === 'intro' && cards[0].ex.say, k).toBe(cite);
+    }
+  });
+
+  it('the nine review keys R-93 changed are back to their 4347342 values', () => {
+    const keys = new Set(inOrder(MODULES).map(({ ex }) => itemKey(ex)));
+    for (const k of [
+      'write|Listen and write|دَرَجَةُ الحَرارَة في الصَّحْراء خَمْسُون|درجة الحرارة في الصحراء خمسون',
+      'write|Listen and write|دَرَجَةُ الحَرارَة في الشِّتاء إِحْدى عَشْرَة|درجة الحرارة في الشتاء إحدى عشرة',
+      'write|Listen and write|دَرَجَةُ الحَرارَة في الرَّبِيع عِشْرُون|درجة الحرارة في الربيع عشرون',
+      'write|recall|دَرَجَةُ الحَرارَة|درجة الحرارة',
+      'write|Listen and write|في وَقْتِ الفَراغ أُحِبّ القِراءَة وَالسِّباحَة|في وقت الفراغ أحب القراءة والسباحة',
+      'write|recall|وَقْتِ الفَراغ|وقت الفراغ',
+      'write|Listen and write|السَّنَةَ القادِمَة سَأُسافِر إِلى مِصْر إِنْ شاءَ اللّٰه|السنة القادمة سأسافر إلى مصر إن شاء الله',
+      'write|recall|السَّنَةَ القادِمَة|السنة القادمة',
+      'write|Listen and write|تَرْتَفِع دَرَجَةُ الحَرارَة كُلّ سَنَة|ترتفع درجة الحرارة كل سنة',
+    ])
+      expect(keys.has(k), k).toBe(true);
+  });
+});
+
+describe('Fix round 1, F-3: the joining rule knows a present verb from a list, not its gloss', () => {
+  const join = (...keys: string[]) => vocOf(joinArticle({ en: '', keys }));
+  const plain = (...keys: string[]) => vocOf({ en: '', keys });
+
+  it('leaves a past verb, a verb with an object pronoun, and أَنَّ alone', () => {
+    expect(join('استمر', 'العمل')).toBe(plain('استمر', 'العمل'));
+    expect(join('أدعوك', 'اليوم')).toBe(plain('أدعوك', 'اليوم'));
+    expect(join('عنده', 'الكتاب')).toBe(plain('عنده', 'الكتاب'));
+    expect(join('أن|that', 'الحياة', 'جميلة')).toBe(plain('أن|that', 'الحياة', 'جميلة'));
+    // أَنَّ is not the subjunctive أَنْ: a verb after it never gets the fatha.
+    expect(join('أن|that', 'يدرس', 'العربية')).not.toMatch(/يَدْرُسَ/);
+  });
+
+  it('after لا, a verb to "you" may be a prohibition, so it is left; a verb to "I" takes its damma', () => {
+    expect(join('لا', 'تشرب', 'القهوة')).toBe('لا تَشْرَب القَهْوَة');
+    expect(join('لا', 'أشرب', 'القهوة')).toBe('لا أَشْرَبُ القَهْوَة');
+  });
+
+  it('a verb ending in shadda takes the vowel after it', () => {
+    expect(join('أحب', 'القراءة')).toBe(`${entry('أحب').voc}\u064F القِراءَة`);
   });
 });
