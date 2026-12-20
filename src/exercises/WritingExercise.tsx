@@ -5,6 +5,7 @@ import { stopSpeaking } from '../audio/tts';
 import { union } from '../core/geom';
 import { reducedMotion } from '../core/motion';
 import { getSettings, updateSettings, useSettings } from '../core/settings';
+import { MODULES } from '../course';
 import { InkPad, type InkPadHandle, type StrokeStart } from '../ink/InkPad';
 import { padInkStyle } from '../ink/render';
 import { strokeBox, strokeLength, strokesBox, type Stroke } from '../ink/types';
@@ -30,8 +31,11 @@ import {
 } from '../writing/flowLine';
 import { drawFeedback, drawGhost, drawGuides } from '../writing/guides';
 import { layoutLine, textBox, textWidth, type LineLayout } from '../writing/layout';
+import { scopeFor } from '../writing/recognize';
+import { recognizeMiss, type MissRun } from '../writing/recognizeRun';
 import { getRefInfo, scoreWriting, verdictFor, type ScoreResult } from '../writing/scorer';
 import { offersDone, splitWords } from '../writing/sentence';
+import { buildModelsIdle, idleSlice, type LayoutFor, type Slice } from '../writing/wordModel';
 import { explain, explainText } from './explain';
 import { ExplainSlip } from './ExplainSlip';
 import { FlowLayer, type Cue, type Fade, type TypedWord } from './FlowLayer';
@@ -231,6 +235,37 @@ export function WritingExercise({
   const [hintOpen, setHintOpen] = useState(false);
   const hintId = `hint-${useId().replace(/:/g, '')}`;
   const later = useLater();
+  /** "You wrote X" (AF-9): the course word the recognizer named for the miss on show, or null */
+  const [wrote, setWrote] = useState<string | null>(null);
+  /** The recognizer's run for the miss on show, while it runs, and how to start it again */
+  const wroteRun = useRef<{ run: MissRun; again: () => void } | null>(null);
+  /** A run the pen stopped before it finished: it starts again at the next pen-up, if the same miss still shows */
+  const wroteAgain = useRef<(() => void) | null>(null);
+  /** A test hook on the item: what the recognizer is doing (running, paused, named, silent or stopped). */
+  const markWrote = (state: string) => {
+    if (root.current) root.current.dataset.wrote = state;
+  };
+  const cancelWrote = (mark: 'stopped' | null = 'stopped') => {
+    const job = wroteRun.current;
+    if (!job) return;
+    job.run.cancel();
+    wroteRun.current = null;
+    if (mark) markWrote(mark);
+  };
+  /** The pen went down: the recognizer stops at once, so the pen never waits on it. */
+  const pauseWrote = () => {
+    const job = wroteRun.current;
+    if (!job) return;
+    cancelWrote(null);
+    wroteAgain.current = job.again;
+    markWrote('paused');
+  };
+  /** The pen is up again: a run it stopped starts over (only a sentence's miss stays on show while the pen writes). */
+  const resumeWrote = () => {
+    const again = wroteAgain.current;
+    wroteAgain.current = null;
+    again?.();
+  };
 
   // The pen and the timers act between renders, so what they read is kept in refs as it is set.
   const sentRef = useRef(sent);
@@ -245,6 +280,12 @@ export function WritingExercise({
     setSetWordsState(ws);
   };
   const commitAttempt = (a: Attempt | null) => {
+    // A new check, or none: whatever the recognizer said or is working out belongs to the old one.
+    if (a !== attemptRef.current) {
+      cancelWrote();
+      wroteAgain.current = null;
+      setWrote(null);
+    }
     attemptRef.current = a;
     setAttemptState(a);
   };
@@ -255,6 +296,8 @@ export function WritingExercise({
     () => [candidate(ex.text, ex.say, ex.keys), ...(ex.answers ?? []).map((a) => candidate(a.text, a.say, a.keys))],
     [ex],
   );
+  /** The item's own texts, its text and every accepted answer: the recognizer's scope comes from their words */
+  const texts = useMemo(() => [ex.text, ...(ex.answers ?? []).map((a) => a.text)], [ex]);
   const multi = candidates.some((c) => c.words.length > 1);
   const pass = settings.passScore;
   const opts = { script, mode: ex.mode, names: ARABIC_LETTER_NAMES, passScore: pass };
@@ -348,6 +391,9 @@ export function WritingExercise({
       if (timer.current) clearTimeout(timer.current);
       if (cueTimer.current) clearTimeout(cueTimer.current);
       idleJob.current?.();
+      // Leaving the item stops the recognizer.
+      wroteRun.current?.run.cancel();
+      wroteRun.current = null;
     },
     [],
   );
@@ -490,6 +536,63 @@ export function WritingExercise({
     setReward(r);
     if (ok && r && r.xp > 0 && r.pop !== false) setPop(at());
   };
+
+  // ---------- "You wrote X" (AF-9, the TO-31 wiring) ----------
+
+  /**
+   * After a miss is shown, ask the recognizer which course word the ink is. It makes one scorer call
+   * per macrotask, names a word only when it is confident, never names one of `exclude` (every target
+   * the ink was just scored against), and never sets, accepts or scores anything: the slip's You wrote
+   * row is all it can change. `at` lays each candidate out where the ink was scored.
+   */
+  const nameMiss = (strokes: Stroke[], exclude: string[], at: LayoutFor) => {
+    const shown = attemptRef.current;
+    const start = () => {
+      cancelWrote(null);
+      const run = recognizeMiss({ strokes, targets: texts, exclude, layout: at, mode: ex.mode, passScore: pass, script });
+      wroteRun.current = { run, again: start };
+      markWrote('running');
+      void run.result.then((r) => {
+        if (wroteRun.current?.run !== run) return;
+        wroteRun.current = null;
+        const named = attemptRef.current === shown && !!r?.word && !exclude.includes(r.word);
+        if (named) setWrote(r.word);
+        markWrote(named ? 'named' : 'silent');
+      });
+    };
+    start();
+  };
+
+  // The recognizer ranks the words of the lessons that teach this item's words, so their models are
+  // built in idle time as the item opens, one word per idle slice (TO-31 wiring, step 1). A slice
+  // waits while the pen is down, a word sweeps into print or the line lifts, or the pad has no layout
+  // yet. Without them the first miss builds the models itself, one per macrotask, and names nothing
+  // for a few seconds.
+  useEffect(() => {
+    const busy = () =>
+      !!pad.current?.penDown() || typedRef.current.some((x) => x.phase !== 'set') || !(multi ? Lref.current.w : layout.current);
+    const slice: Slice = (fn) => {
+      let stop = () => {};
+      const tick = () => {
+        if (!busy()) {
+          fn();
+          return;
+        }
+        const h = setTimeout(() => {
+          stop = idleSlice(tick);
+        }, 100);
+        stop = () => clearTimeout(h);
+      };
+      stop = idleSlice(tick);
+      return () => stop();
+    };
+    const at: LayoutFor = (t) => {
+      const L1 = layout.current;
+      return multi || !L1 ? inPadSlot(Lref.current, Lref.current.firstRight, t, script) : layoutLine(L1.w, L1.h, t, script);
+    };
+    const build = buildModelsIdle(scopeFor(texts, MODULES).lesson, at, script, slice);
+    return () => build.cancel();
+  }, [texts, multi, script]);
 
   // ---------- flow: the word-boundary decision and the pen-up wait line (sections 4 and 13) ----------
 
@@ -902,9 +1005,11 @@ export function WritingExercise({
    * (Check word or Enter pressed while the pen is down, shown at that pen-up), the learner is mid-word:
    * the settle time applies before a pen-down counts as Try again (5.2).
    */
-  const flowMiss = (s1: SentenceTries, best: Attempt, strokes: Stroke[], how: 'pause' | 'next-word' | 'button') => {
+  const flowMiss = (s1: SentenceTries, best: Attempt, strokes: Stroke[], how: 'pause' | 'next-word' | 'button', scored: string[]) => {
     const FL = Lref.current;
     const b = strokesBox(strokes)!;
+    // Where the ink was scored: each candidate word in its own slot there, as the check laid out the targets.
+    const { right } = scoreKey(strokes, best.target);
     const missed = new Set(strokes.map((x) => x.id));
     // Strokes after the missed word are held, not checked: they may be the start of the next word.
     const rest = uncheckedStrokes()
@@ -915,6 +1020,7 @@ export function WritingExercise({
       sayNow(best.target.text, best.target.say);
       commitSent(s1);
       commitAttempt({ ...best, ids: [...missed] });
+      nameMiss(strokes, scored, (t) => inPadSlot(FL, right, t, script));
       setStatus('');
       setCue({
         key: keySeq.current++,
@@ -942,7 +1048,9 @@ export function WritingExercise({
     if (best.ok) flowRight(s1, best, strokes);
     else {
       hideWait();
-      flowMiss(s1, best, strokes, how);
+      // bestFor scored the ink against every live target: none of them may be named as what was written.
+      const scored = sentenceView(candidates, wordsRef.current).targets.map((x) => x.text);
+      flowMiss(s1, best, strokes, how, scored);
     }
   };
 
@@ -953,6 +1061,7 @@ export function WritingExercise({
   };
 
   const onFlowStrokeStart = (at: StrokeStart) => {
+    pauseWrote();
     setPenIsDown(true);
     clearAuto();
     cancelIdle();
@@ -984,6 +1093,7 @@ export function WritingExercise({
     lastUp.current = now;
     active.current = null;
     setPenIsDown(false);
+    resumeWrote();
     if (holdNext.current) {
       holdNext.current = false;
       hold([stroke.id]);
@@ -1034,6 +1144,13 @@ export function WritingExercise({
     stopDemo();
     sfx(best.ok ? 'good' : 'bad');
     commitAttempt(best);
+    // Every target was scored above, so none of them may be named as what was written.
+    if (!best.ok)
+      nameMiss(
+        strokes,
+        targets.map((x) => x.text),
+        L1,
+      );
     setTries(answer(tries, best.ok));
     if (tries.n === 0) decide(best.ok, () => popOverInk(strokes));
     later(() => sayChoice(best.target.text, best.target.say), 400);
@@ -1065,6 +1182,9 @@ export function WritingExercise({
     if (!a) return;
     if (multi) commitSent(showWord(sentRef.current));
     else setTries((x) => showAnswer(x));
+    // The answer is going in: a row not named by now is not needed (a row already shown stays).
+    cancelWrote();
+    wroteAgain.current = null;
     sayNow(a.target.text, a.target.say);
     stopDemo();
     demoPending.current = true;
@@ -1113,7 +1233,10 @@ export function WritingExercise({
     decideSentence(s, wordsRef.current.length - 1, 0);
   };
 
-  const finish = () => onDone(multi ? sentenceFirst(sentRef.current) : reported(tries));
+  const finish = () => {
+    cancelWrote();
+    onDone(multi ? sentenceFirst(sentRef.current) : reported(tries));
+  };
 
   const onInk = (strokes: Stroke[]) => setInkIds(strokes.map((s) => s.id));
 
@@ -1214,10 +1337,11 @@ export function WritingExercise({
         word: multi ? k : undefined,
         retried: !canRetry(t),
         passScore: pass,
+        wrote,
       },
       script,
     );
-  }, [attempt, ex, multi, k, t, pass, script]);
+  }, [attempt, ex, multi, k, t, pass, script, wrote]);
   const shownRows = rows.filter((r) => r.mark !== 'answer' || showsAnswerRow(t));
 
   // R-71 (1): in a sentence the writing line stays whole and in place in W1, W2 and S. Where a long
@@ -1466,6 +1590,7 @@ export function WritingExercise({
             multi
               ? onFlowStrokeStart
               : () => {
+                  pauseWrote();
                   // At the first miss a pen-down on the pad is Try again: the stroke starts the retry.
                   if (w1) tryAgain();
                   // Writing clears whatever Show me drew.
@@ -1474,7 +1599,14 @@ export function WritingExercise({
                 }
           }
           onStrokeEnd={multi ? onFlowStrokeEnd : undefined}
-          onEraseEnd={multi ? () => setPenIsDown(false) : undefined}
+          onEraseEnd={
+            multi
+              ? () => {
+                  setPenIsDown(false);
+                  resumeWrote();
+                }
+              : undefined
+          }
           onHover={
             multi
               ? (h) => {
