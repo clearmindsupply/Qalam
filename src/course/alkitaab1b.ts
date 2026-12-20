@@ -1200,6 +1200,9 @@ const ch12: CourseLesson = {
           S("No, I won't travel in the summer.", 'لا', 'لن', 'أسافر', 'في', 'الصيف'),
           S("I won't travel in the summer.", 'أنا', 'لن', 'أسافر', 'في', 'الصيف'),
           S("No, I won't travel in the summer.", 'لا', 'أنا', 'لن', 'أسافر', 'في', 'الصيف'),
+          // صيفا, taught in chapter 5, as the recall above accepts it (TO-44 IV&V F2).
+          S("I won't travel in the summer.", 'لن', 'أسافر', 'صيفا'),
+          S("I won't travel in the summer.", 'أنا', 'لن', 'أسافر', 'صيفا'),
         ],
       ),
       respond({ voc: 'حَصَلْتُ عَلى مِنْحَة!', en: 'I got a scholarship!' }, 'Say congratulations, and that this is a big opportunity.', [
