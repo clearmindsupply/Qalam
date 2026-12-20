@@ -69,8 +69,13 @@ const isLetter = (t: string) => [...t].length === 1;
 
 const ar = (text: string, say?: string, tr?: string, slow = false): Bit => ({ ar: text, say, speak: true, tr, ...(slow ? { slow } : {}) });
 const arPlain = (text: string): Bit => ({ ar: text });
-/** English in quotes, with a note at its end after the closing quote, as the Hint shows it (R-104). */
-const quoted = (en: string, prompt?: string) => quoteEn(en, prompt);
+const quoted = (en: string) => `“${en}”`;
+/**
+ * An item's own English (what is said or heard), quoted by the Hint's rule (R-104): a note at its end
+ * goes after the closing quote, and a speaker tag the prompt covers is left out. A gloss from VOCAB keeps
+ * its brackets inside, since there they are part of the meaning ("hello (peace be upon you)").
+ */
+const quotedSaid = (en: string, prompt: string) => quoteEn(en, prompt);
 
 /** The first letter where two words differ, in reading order, spaces skipped; nothing when one runs out first. */
 export function firstLetterDiff(a: string, b: string, script: ScriptConfig): { index: number; a: string; b: string } | null {
@@ -417,15 +422,15 @@ function writeRows(ex: WriteExercise, given: Extract<Given, { kind: 'write' }>, 
     let bits: Bit[];
     if (ex.reveal) {
       const listenWrite = ex.audio === ex.say;
-      bits = ['You heard ', ar(ex.reveal.ar, ex.reveal.ar, tr, listenWrite), `, ${quoted(ex.reveal.en, ex.prompt)}.`];
+      bits = ['You heard ', ar(ex.reveal.ar, ex.reveal.ar, tr, listenWrite), `, ${quotedSaid(ex.reveal.en, ex.prompt)}.`];
       if (listenWrite && letter) bits.push(' It is written ', arPlain(t.text), '.');
-      if (!listenWrite) bits.push(' One answer is ', arPlain(say), ...trBits(tr), ...(en ? [', ', quoted(en, ex.prompt)] : []), '.');
+      if (!listenWrite) bits.push(' One answer is ', arPlain(say), ...trBits(tr), ...(en ? [', ', quotedSaid(en, ex.prompt)] : []), '.');
     } else if (letter) {
       bits = [ar(t.text, t.say), ...(en ? [` is ${en}.`] : ['.']), ` ${dotsSentence(t.text, script)}`];
     } else if (ex.mode === 'recall') {
-      bits = [...(en ? [quoted(en, ex.prompt), ' is '] : []), ar(say, t.say, tr), ...trBits(tr), '.'];
+      bits = [...(en ? [quotedSaid(en, ex.prompt), ' is '] : []), ar(say, t.say, tr), ...trBits(tr), '.'];
     } else {
-      bits = [ar(say, t.say, tr), ...trBits(tr), ...(en ? [' means ', quoted(en, ex.prompt)] : []), '.'];
+      bits = [ar(say, t.say, tr), ...trBits(tr), ...(en ? [' means ', quotedSaid(en, ex.prompt)] : []), '.'];
     }
     rows.push({ mark: 'answer', label: 'Answer', bits });
   }

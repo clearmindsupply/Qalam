@@ -140,7 +140,7 @@ Version 0.2.0: the full course on a path, New words in every lesson, and a Windo
 - A path row fades only over what it hides, up to the width of a part, so the fade shrinks as you scroll to the end of the row. A row that hides only the space at its end, such as Alif Baa unit 2 on a phone, has no fade, and a row that overflows by a few pixels is drawn a little tighter so it fits. Its last label shows whole.
 - Each part on the lesson page says what that part does in that lesson, from its own items: New words lists the words it brings, Write says what you trace, copy and write from memory, Drag and drop says what you match and build, and Write about it gives the lesson's own task. Alif Baa unit 1's Drag and drop no longer says it builds sentences.
 - The lesson page counts a part's items the way the counter at the top of the part does, every card including the word cards: "25 items, 19 to answer" on the page is "0/25" in the part, and 19 is the total of "Best: N of 19 first try".
-- English quoted in a wrong answer's explanation shows only what is said inside the quotes. A note such as "(to a man)" or "(the reply to hello)" comes after the closing quote, and "(a man speaking)" is left out when the prompt already says who answers, as in "Answer as a man, yes: you are a student."
+- The English of what you heard or wrote, quoted in a wrong answer's explanation, shows only what is said inside the quotes. A note such as "(to a man)" or "(the reply to hello)" comes after the closing quote, and "(a man speaking)" is left out when the prompt already says who answers, as in "Answer as a man, yes: you are a student."
 
 ## [0.1.0] - 2026-11-23
 

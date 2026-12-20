@@ -22,7 +22,6 @@ import {
   type ExplainRow,
 } from './explain';
 import { ExplainSlip } from './ExplainSlip';
-import { quoteEn } from './hint';
 import type { ChooseExercise, Exercise, WriteExercise } from './types';
 
 /** Gamify addendum 3.5 and 3.6: one fixture per template row, from real course data. */
@@ -52,8 +51,8 @@ group('choose templates', () => {
     const pick = ex.options.findIndex((o) => o.key && o.key !== 'السلام عليكم');
     const p = entry(ex.options[pick].key!);
     const rows = explain(ex, { kind: 'choose', picked: pick }, arabic);
-    expect(text(rows, 'answer')).toBe(`السَّلامُ عَلَيْكُم (as-salāmu ʿalaykum) means “hello” (peace be upon you).`);
-    expect(text(rows, 'yours')).toBe(`${quoteEn(p.en)} is ${p.voc} (${p.tr}).`);
+    expect(text(rows, 'answer')).toBe(`السَّلامُ عَلَيْكُم (as-salāmu ʿalaykum) means “hello (peace be upon you)”.`);
+    expect(text(rows, 'yours')).toBe(`“${p.en}” is ${p.voc} (${p.tr}).`);
     expect(text(rows, 'why')).toBeUndefined();
   });
 
@@ -207,7 +206,7 @@ group('pen templates and the Why row', () => {
       { kind: 'write', result: result(), target: { text: 'كبير', say: entry('كبير').voc, keys: ['كبير'] }, word: 1 },
       arabic,
     );
-    expect(text(rows, 'answer')).toBe(`Word 2 is ${entry('كبير').voc} (${entry('كبير').tr}), ${quoteEn(entry('كبير').en)}.`);
+    expect(text(rows, 'answer')).toBe(`Word 2 is ${entry('كبير').voc} (${entry('كبير').tr}), “${entry('كبير').en}”.`);
   });
 
   it('missing fields drop their clause, never "undefined" (F-6)', () => {
@@ -356,7 +355,7 @@ group('TO-42A: the slip under a named word, the dot count, sentence words and qu
     const e = entry('صباح الخير');
     expect(
       bitsText(explain(morning, { kind: 'write', result: result(), target: { text: 'الخير', say: 'الخَيْر' }, word: 1 }, arabic)[0].bits),
-    ).toBe(`Word 2 is الخَيْر, part of ${e.voc} (${e.tr}), ${quoteEn(e.en)}.`);
+    ).toBe(`Word 2 is الخَيْر, part of ${e.voc} (${e.tr}), “${e.en}”.`);
     // من is two words in VOCAB ("from", "who"): the sentence's vowels choose.
     const who = bitsText(
       explain(

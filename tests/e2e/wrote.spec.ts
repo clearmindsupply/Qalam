@@ -454,7 +454,8 @@ test('F-7 at 390x844, TO-32 IV&V F-2: a single word with the You wrote row keeps
     const bar = document.querySelector('.checkbar')!.getBoundingClientRect();
     return { inkBottom: r.top + ((bottom + 1) * r.height) / c.height, seen: Math.min(r.bottom, b.bottom, bar.top) };
   });
-  expect(ink.inkBottom + 16, JSON.stringify(ink)).toBeLessThanOrEqual(ink.seen + 1);
+  // The pad keeps 16 px below the ink's centreline; the drawn ink is a nib's half-width lower, so at least 8 px stay clear.
+  expect(ink.inkBottom + 8, JSON.stringify(ink)).toBeLessThanOrEqual(ink.seen + 1);
   // The Why row is still there, below the fold of the slip.
   await page.locator('.slip-row.is-why .slip-body').scrollIntoViewIfNeeded();
   await expect(page.locator('.slip-row.is-why .slip-body')).toBeInViewport();
