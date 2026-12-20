@@ -197,9 +197,15 @@ async function cpuClock(page: Page) {
  * medium ink. A word whose ink passes a target is skipped: it would not be a miss. Each ink is
  * then recognized once with the item's scope, and once with its own word taken out of the scope.
  */
+/** What sample's page step hands back: the inks prepared in the page, and the idle model builds per lesson. */
+interface Prepared {
+  runs: { lesson: string; ink: string; size: number; missScore: number }[];
+  builds: { lesson: string; words: number; built: number; ms: number }[];
+}
+
 async function sample(page: Page, list: Item[], perItem = 3) {
   const cpu = await cpuClock(page);
-  const prepared = (await page.evaluate(
+  const prepared = await page.evaluate<Prepared, { list: Item[]; perItem: number; PAD: typeof PAD }>(
     async ({ list, perItem, PAD }) => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const q = (window as any).__qalam;
@@ -245,10 +251,7 @@ async function sample(page: Page, list: Item[], perItem = 3) {
       return { runs: runs.map(({ lesson, ink, size, missScore }) => ({ lesson, ink, size, missScore })), builds };
     },
     { list, perItem, PAD },
-  )) as {
-    runs: { lesson: string; ink: string; size: number; missScore: number }[];
-    builds: { lesson: string; words: number; built: number; ms: number }[];
-  };
+  );
   const rows: Row[] = [];
   for (let i = 0; i < prepared.runs.length; i++) {
     const c0 = await cpu();

@@ -156,7 +156,7 @@ function sentenceView(candidates: Candidate[], words: SetWord[]) {
   const targets: Target[] = [];
   for (const c of live)
     if (c.words[k] && !targets.some((t) => t.text === c.words[k]))
-      targets.push({ text: c.words[k], say: c.says[k], keys: c.wordKeys[k] ? [c.wordKeys[k]!] : undefined });
+      targets.push({ text: c.words[k], say: c.says[k], keys: c.wordKeys[k] ? [c.wordKeys[k]] : undefined });
   const offers = offersDone(
     live.map((c) => c.words),
     words.map((w) => w.word),
@@ -448,7 +448,7 @@ export function WritingExercise({
   // The green model goes over checked ink. The bar below grows when it shows a result, which
   // resizes a single item's pad and clears its overlay, so this runs again after every resize too.
   // After Show answer the model drawn in is what the overlay keeps.
-  const shownText = sState ? attempt!.target.text : null;
+  const shownText = sState ? attempt.target.text : null;
   const paintFeedback = useCallback(() => {
     const p = pad.current,
       ctx = p?.overlay();
@@ -503,7 +503,7 @@ export function WritingExercise({
     if (cueTimer.current) clearTimeout(cueTimer.current);
     cueTimer.current = null;
     cueFor.current = null;
-    setCue((c) => (c && c.kind === 'waiting' ? null : c));
+    setCue((c) => (c?.kind === 'waiting' ? null : c));
   };
   /** A press on Undo, Eraser, Clear or Show me this word: no wait line, and the timer restarts at the next pen-up. */
   const interrupt = () => {
@@ -805,9 +805,9 @@ export function WritingExercise({
     setTyped((ts) => [...ts, tw]);
     // A right word's wait line goes with its ink; a miss's red line goes with the filled-in word.
     const cueKey = keySeq.current;
-    setCue((c) => (c && c.kind === 'waiting' ? { ...c, kind: 'gone', key: cueKey } : o.skipped ? null : c));
+    setCue((c) => (c?.kind === 'waiting' ? { ...c, kind: 'gone', key: cueKey } : o.skipped ? null : c));
     keySeq.current++;
-    later(() => setCue((c) => (c && c.key === cueKey ? null : c)), FLOW_FADE);
+    later(() => setCue((c) => (c?.key === cueKey ? null : c)), FLOW_FADE);
     if (cueTimer.current) clearTimeout(cueTimer.current);
     cueFor.current = null;
 
@@ -1135,7 +1135,7 @@ export function WritingExercise({
         timer.current = null;
         if (cueTimer.current) clearTimeout(cueTimer.current);
         cueFor.current = null;
-        setCue((c) => (c && c.kind === 'waiting' ? null : c));
+        setCue((c) => (c?.kind === 'waiting' ? null : c));
       }
       if (key === 'y' || e.shiftKey) pad.current?.redo();
       else pad.current?.undo();
@@ -1283,7 +1283,7 @@ export function WritingExercise({
         </>
       ),
     };
-  } else if (attempt && attempt.ok) {
+  } else if (attempt?.ok) {
     // A single item, right: on its first answer or on the retry.
     const first = tries.n === 1;
     bar = {

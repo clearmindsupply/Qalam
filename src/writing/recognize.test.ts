@@ -363,9 +363,7 @@ describe('scopeFor', () => {
 
   it('an item opened in Today gets the lessons that teach its words', () => {
     const at = '2026-12-01T10:00:00.000Z';
-    const progress: Progress = Object.fromEntries(
-      ['ab-u9', 'm1-l5', 'ak1-c6'].map((id) => [id, { written: { best: 1, total: 1, at } }]),
-    ) as Progress;
+    const progress: Progress = Object.fromEntries(['ab-u9', 'm1-l5', 'ak1-c6'].map((id) => [id, { written: { best: 1, total: 1, at } }]));
     const today = todaySet(progress, {}, new Date('2026-12-08T09:00:00Z'))!;
     const items = writeItems(today.exercises);
     expect(items.length).toBeGreaterThan(3);

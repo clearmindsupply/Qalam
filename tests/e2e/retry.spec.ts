@@ -367,11 +367,10 @@ for (const [w, h, strict] of [
     await bar.getByRole('button', { name: 'Show answer' }).click();
     await expect(page.locator('.slip-row.is-answer')).toContainText('Word 4 is ');
     await look('S');
-    console.log(`writing line at ${w}x${h}`, JSON.stringify({ idle, ...seen }));
     expect(await page.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth)).toBe(true);
     if (strict)
       for (const k of ['W1', 'W2', 'S']) {
-        expect(seen[k].visible, `${k}: the whole line is visible`).toBe(idle.height);
+        expect(seen[k].visible, `${k}: the whole line is visible (${JSON.stringify({ idle, ...seen })})`).toBe(idle.height);
         expect(seen[k].height).toBe(idle.height);
         expect(seen[k].top, `${k}: the line does not move`).toBe(idle.top);
       }
@@ -410,8 +409,7 @@ test('F-7: a single long word keeps 240 px of pad in W1, W2 and S at 390x844', a
   await bar.getByRole('button', { name: 'Show answer' }).click();
   await page.waitForTimeout(400);
   heights.S = await visiblePad(page);
-  console.log('visible single-word pad at 390x844', JSON.stringify(heights));
-  for (const k of ['W1', 'W2', 'S']) expect(heights[k]).toBeGreaterThanOrEqual(240);
+  for (const k of ['W1', 'W2', 'S']) expect(heights[k], `${k} (${JSON.stringify(heights)})`).toBeGreaterThanOrEqual(240);
 });
 
 test('RT-6: an item skipped before any answer counts one answer, a miss, and earns nothing', async ({ page }) => {
