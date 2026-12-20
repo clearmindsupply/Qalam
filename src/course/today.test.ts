@@ -230,7 +230,7 @@ describe('Today', () => {
       }
     });
 
-    it("says a learner who went ahead in Alif Baa waits for a later unit's letters, not for letters they have not learned (TO-49 IV&V F-2)", () => {
+    it('says a learner who went ahead in Alif Baa waits for a later unit, not for letters they have not learned (TO-49 IV&V F-2)', () => {
       // Unit 3's Write to All together done on 25 Nov, then back to unit 2's New words on 2 Dec; unit 2's Write open.
       const at = (iso: string) => ({ best: 1, total: 1, at: iso });
       const ahead: Progress = progressOf([whole('ab-u1')]);
@@ -241,10 +241,23 @@ describe('Today', () => {
       // The rule stands (R-114): unit 3's New words are not offered while Continue is in unit 2.
       expect(s.checks).toBe(0);
       expect(s.few).toEqual({ left: 0, module: 'Letters and sounds', letters: true });
-      // The card speaks of the course, which is true here too: this learner has already written unit 3's letters.
+      // The card says only where the words are, which is true here too: this learner has already written unit 3's letters.
       const text = todayText(s, true);
-      expect(text).toMatch(/\. The next new words come with a later unit's letters\.$/);
-      expect(text).not.toMatch(/you have not learned/);
+      expect(text).toMatch(/\. The next new words come in a later unit\.$/);
+      expect(text).not.toMatch(/letters/);
+    });
+
+    it('says the same to an in-order learner in unit 8, though unit 9 teaches no new letters (TO-49 IV&V F-3)', () => {
+      // Units 1 to 7 done, unit 8's New words done, its Write open. Unit 9 (al-) adds no letters: its words are all in letters already taught.
+      const unit8 = progressOf([...['ab-u1', 'ab-u2', 'ab-u3', 'ab-u4', 'ab-u5', 'ab-u6', 'ab-u7'].map(whole), wordsOnly('ab-u8')]);
+      expect(currentLesson(unit8)?.id).toBe('ab-u8');
+      expect(keysIn('ab-u9').size).toBeGreaterThan(0);
+      const s = todaySet(unit8, {}, DAY)!;
+      expect(s.checks).toBe(0);
+      expect(s.few).toEqual({ left: 0, module: 'Letters and sounds', letters: true });
+      const text = todayText(s, true);
+      expect(text).toMatch(/\. The next new words come in a later unit\.$/);
+      expect(text).not.toMatch(/letters/);
     });
 
     it('shows what remains when fewer than 2 are left, and the card says so plainly', () => {
@@ -286,14 +299,14 @@ describe('Today', () => {
       s = todaySet(ab, {}, DAY)!;
       expect(s.checks).toBe(0);
       expect(s.few).toEqual({ left: 0, module: 'Letters and sounds', letters: true });
-      expect(todayText(s, true)).toMatch(/\. The next new words come with a later unit's letters\.$/);
+      expect(todayText(s, true)).toMatch(/\. The next new words come in a later unit\.$/);
 
       // A new learner: unit 1 has no New words, and unit 2's letters are not taught yet.
       s = todaySet({}, {}, DAY)!;
       expect(s.checks).toBe(0);
       expect(s.few?.letters).toBe(true);
       expect(todayText(s, false)).toMatch(
-        /^\d+ items, \d+ with the pen: \d+ to write from this unit\. The next new words come with a later unit's letters\.$/,
+        /^\d+ items, \d+ with the pen: \d+ to write from this unit\. The next new words come in a later unit\.$/,
       );
 
       // Every part done: no module to draw from.
