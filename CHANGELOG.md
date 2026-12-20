@@ -66,6 +66,7 @@ Version 0.2.0: the full course on a path, New words in every lesson, and a Windo
 - An item that accepts a short answer, such as نعم for "Are you a student?", no longer ends as soon as the short answer is written: it waits for Done, or for the rest of a longer answer.
 - Each word set in a sentence follows the Speak what you choose and write setting. With it off, or with no Arabic voice, a short chime confirms the word instead.
 - Listen and write in Practice, Today and Keep writing accepts only the sentence it plays. Write from memory, Trace and Copy made from a Listen and answer item accept only answers that say the same English, so "I live in Washington." accepts أنا أسكن في واشنطن but not في واشنطن.
+- Letters and sounds: each unit's word list on the path and the lesson page shows only the words it teaches. Units 5, 9 and 10 add a match that pairs words with their sound, for shadda, the silent lām before sun letters, and tanwīn, and unit 4 adds one for the numerals 1, 5, 6 and 9. New words in units 7, 8 and 10 and in First conversations lesson 4 now hold other words, so their progress starts over: redo them.
 
 ### Fixed
 
@@ -83,6 +84,22 @@ Version 0.2.0: the full course on a path, New words in every lesson, and a Windo
 - Bread, tea and bed in Write from memory, Today and Keep writing accept both their forms (خبز and الخبز, شاي and الشاي, سرير and الفراش) once both are taught. In Letters and sounds units 4 and 5, before the article's lām is taught, only خبز, شاي and سرير are asked.
 - Al-Kitaab Part One, chapter 2: "Do you live with your family?" no longer accepts لا أسكن وحدي, which, written without a comma, reads "I don't live alone". Chapter 13: the question before "I decided to stay here" now asks "What did you decide?" instead of "Why did you stay here?". First conversations lessons 4 and 5 ask "Where are you from?" fully vowelled, as a question (مِنْ أَيْنَ أَنْتَ؟).
 - If Qalam cannot start, the page now says so ("Qalam could not start. Your progress is saved. Close this page and open it again.") instead of staying blank.
+- Letters and sounds and First conversations, from an independent walkthrough of both modules:
+  - "Hello, Layla." in unit 10 accepts مرحبا and السلام عليكم as well as أهلا, with or without يا, and the unit teaches أهلا in New words first.
+  - Write from memory accepts a sentence the course accepts for the same English elsewhere, such as أنا أتكلم العربية قليلا for "I speak Arabic a little."
+  - Building an English sentence from tiles accepts other correct orders, such as "I speak a little Arabic".
+  - "Thanks very much." is شكرا جزيلا, taught in unit 10's New words. شكرا جدا is no longer asked for.
+  - Nothing is asked from memory before it is shown: unit 8 teaches كيف حالك, نعم and بخير in New words, and unit 10 teaches أهلا and شكرا جزيلا.
+  - Unit 7 practises lām-alif: it traces لا and writes and hears طلاب, and both are New words.
+  - "Where are you from?" is said and shown as مِنْ أَيْنَ أَنْتَ (min ayna anta) everywhere, and كَيْفَ حالُك keeps its fatha in the word banks.
+  - A present-tense verb before the article is spoken with its ending, as the conversations say it: هَلْ تَتَكَلَّمُ العَرَبِيَّة, أَتَكَلَّمُ الإِنْجِلِيزِيَّة.
+  - English that gives no gender accepts a woman's answer too ("The student is tall.", "I'm a student too."), and English that wants a man's words says so ("a tall student (a man)").
+  - Unit 1 Listen and write says whether to write the letter or the word, since the letter wāw and the word واو sound the same.
+  - Letter prompts read plainly: "Trace ʿayn, a sound from the throat.", "Trace alif maqṣūra, long a at the end of a word."
+  - New words checks take wrong options from words you have already met, and never offer two that mean the same, such as جميل and جميلة.
+  - "Answer no: this is a book." no longer takes لا alone, and "Is this a new book?" takes هو answers, as unit 9 does.
+  - The conversations: in unit 2 Karim meets Nadia and in unit 4 his professor, Salma, since he and Huda already met in unit 1; units 1, 3, 8 and 10 have small fixes to a translation and to vowels.
+  - Lesson 1 calls وعليكم السلام "And hello to you.", and lesson 4 no longer teaches the sentence أنا من أمريكا as a word.
 
 ## [0.1.0] - 2026-11-23
 
