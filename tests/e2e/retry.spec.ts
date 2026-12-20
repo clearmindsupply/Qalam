@@ -374,8 +374,8 @@ for (const [w, h, strict] of [
         expect(seen[k].height).toBe(idle.height);
         expect(seen[k].top, `${k}: the line does not move`).toBe(idle.top);
       }
-    // Continue fills the word in; the sentence goes on.
-    await bar.getByRole('button', { name: 'Continue' }).click();
+    // Next word fills the word in; the sentence goes on (the button says so since TO-42A, 40C-22).
+    await bar.getByRole('button', { name: 'Next word' }).click();
     await expect(page.locator('.aword').nth(3)).toHaveClass(/is-skipped/);
   });
 }

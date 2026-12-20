@@ -46,6 +46,12 @@ export interface InkPadProps {
   onStrokeEnd?: (stroke: Stroke, at: { t: number }) => void;
   /** An erase was finished (the pointer is up) */
   onEraseEnd?: () => void;
+  /**
+   * A stroke ended in pointercancel (R-98): the browser or the OS took the pointer (a palm, a gesture, a
+   * scroll), so the stroke is dropped, never added to the pad, scored, checked or recognized. The
+   * strokes before it stay. `t` is the cancel's PointerEvent.timeStamp.
+   */
+  onStrokeCancel?: (at: { t: number }) => void;
   /** A pen in range over the pad with no button pressed and no stroke in progress (pen hover) */
   onHover?: (at: { x: number; y: number; t: number }) => void;
   /** Drawn above the guides and under the ink (flow writing's typed words and lines) */
@@ -321,6 +327,13 @@ export const InkPad = forwardRef<InkPadHandle, InkPadProps>(function InkPad(prop
       boxRef.current?.releasePointerCapture(ev.pointerId);
     } catch {
       /* ignore */
+    }
+    // R-98: a stroke that ends in pointercancel is dropped. An erase keeps what it erased.
+    if (ev.type === 'pointercancel' && !a.erase) {
+      const { w, h } = size.current;
+      ctxOf(wetRef.current)?.clearRect(0, 0, w, h);
+      propsRef.current.onStrokeCancel?.({ t: ev.timeStamp });
+      return;
     }
     if (a.erase) {
       if (a.erase.length) {

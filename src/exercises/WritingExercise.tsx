@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { sfx } from '../audio/sfx';
-import { sayChoice, sayNow } from '../audio/speech';
-import { stopSpeaking } from '../audio/tts';
+import { afterClosing, sayChoice, sayClosing, sayNow, stopItemSpeech } from '../audio/speech';
 import { union } from '../core/geom';
 import { reducedMotion } from '../core/motion';
 import { getSettings, updateSettings, useSettings } from '../core/settings';
@@ -10,7 +9,15 @@ import { InkPad, type InkPadHandle, type StrokeStart } from '../ink/InkPad';
 import { padInkStyle } from '../ink/render';
 import { strokeBox, strokeLength, strokesBox, type Stroke } from '../ink/types';
 import { arabic, ARABIC_LETTER_NAMES } from '../script/arabic';
-import { boundaryPolicy, expectationFor, wordBoundary, type Hover, type PenStroke, type TargetShape } from '../writing/boundary';
+import {
+  boundaryPolicy,
+  expectationFor,
+  wordBoundary,
+  type Hover,
+  type PenStroke,
+  type TargetShape,
+  type WordExpectation,
+} from '../writing/boundary';
 import { playDemo } from '../writing/demo';
 import {
   bodyCentreline,
@@ -39,7 +46,7 @@ import { buildModelsIdle, idleSlice, type LayoutFor, type Slice } from '../writi
 import { explain, explainText } from './explain';
 import { ExplainSlip } from './ExplainSlip';
 import { FlowLayer, type Cue, type Fade, type TypedWord } from './FlowLayer';
-import { hintText } from './hint';
+import { hintMore, hintStart } from './hint';
 import { useLater } from './later';
 import {
   answer,
@@ -75,6 +82,8 @@ const WROTE_REST = 300;
 
 /** F-7 (TO-27): px of a letter's or a word's pad kept in view while a result shows. */
 const PAD_IN_VIEW = 240;
+/** And the ink with this much room below it (TO-32 IV&V F-2), px. */
+const INK_MARGIN = 16;
 
 /** Render runs of Arabic inside an English hint in the Naskh face. */
 function withArabic(text: string) {
@@ -320,6 +329,7 @@ export function WritingExercise({
   };
 
   const listening = !!ex.audio;
+  const hint = useMemo(() => hintStart(ex), [ex]);
   const title = ex.title ?? TITLES[ex.mode];
   const candidates = useMemo(
     () => [candidate(ex.text, ex.say, ex.keys), ...(ex.answers ?? []).map((a) => candidate(a.text, a.say, a.keys))],
@@ -373,8 +383,11 @@ export function WritingExercise({
   const ups = useRef(new Map<number, number>());
   /** The ink stroke in progress: where and when it started */
   const active = useRef<StrokeStart | null>(null);
-  /** What happens at the pen-up of the stroke in progress (a miss or the finished sentence found at its pen-down) */
-  const atPenUp = useRef<((s: Stroke) => void) | null>(null);
+  /**
+   * What happens at the pen-up of the stroke in progress (a miss or the finished sentence found at its
+   * pen-down); called with null when that stroke was cancelled (R-98), as it is then not on the pad.
+   */
+  const atPenUp = useRef<((s: Stroke | null) => void) | null>(null);
   /** The stroke in progress started inside the settle time: hold it at its pen-up */
   const holdNext = useRef(false);
   /** A W1 found on the next word's pen-down: the settle clock's start (5.2); null when there is no settle */
@@ -454,15 +467,30 @@ export function WritingExercise({
 
   const play = useCallback((slow = false) => ex.audio && sayNow(ex.audio, ex.audio, slow ? { rate: 0.6 } : {}), [ex.audio]);
 
-  // Listen-and-write items play their audio as they open.
+  // Listen-and-write items play their audio as they open, after the last item's closing sentence.
   useEffect(() => {
     if (!ex.audio) return;
-    const t = setTimeout(() => play(), 350);
+    const stop = afterClosing(() => play(), 350);
     return () => {
-      clearTimeout(t);
-      stopSpeaking();
+      stop();
+      stopItemSpeech();
     };
   }, [ex.audio, play]);
+
+  /**
+   * The whole sentence, spoken after the last word (as in build 4) when it is due. Continue speaks it at
+   * once if it has not played yet, and leaving the item never cuts it off (40A-25).
+   */
+  const closingDue = useRef<(() => void) | null>(null);
+  const closeWith = (text: string, say: string | undefined, ms: number) => {
+    const fire = () => {
+      if (closingDue.current !== fire) return;
+      closingDue.current = null;
+      sayClosing(text, say);
+    };
+    closingDue.current = fire;
+    later(fire, ms);
+  };
 
   // In trace, the ghost of the words still to write, laid right to left from the next slot (2.4).
   const ghost = multi && ex.mode === 'trace' && !finished ? `${k}|${Math.round(L.w - nextRightX)}|${shown.words.join(' ')}` : '';
@@ -716,15 +744,16 @@ export function WritingExercise({
    * targets, 100 x F^0.75 with F = 2PR / (P + R) from the scorer's precision and recall, so a part
    * whose dots are not written yet is not held at the pass score minus one.
    */
-  const shapeScoreFor = (strokes: Stroke[]): number => {
-    let best = 0;
-    for (const tg of sentenceView(candidates, wordsRef.current).targets) {
+  const shapeScoreFor = (strokes: Stroke[]): number => Math.max(0, ...shapeScoresFor(strokes));
+  /** The same shape score for each live target, in target order (TO-42A item J: the per-target join test). */
+  const shapeScoresFor = (strokes: Stroke[]): number[] =>
+    sentenceView(candidates, wordsRef.current).targets.map((tg) => {
       const r = scoreTarget(strokes, tg)?.result;
-      if (!r || r.precision + r.recall <= 0) continue;
-      best = Math.max(best, 100 * Math.pow((2 * r.precision * r.recall) / (r.precision + r.recall), 0.75));
-    }
-    return best;
-  };
+      return !r || r.precision + r.recall <= 0 ? 0 : 100 * Math.pow((2 * r.precision * r.recall) / (r.precision + r.recall), 0.75);
+    });
+  /** Whether these strokes pass each live target, in target order. */
+  const passesEachFor = (strokes: Stroke[]): boolean[] =>
+    sentenceView(candidates, wordsRef.current).targets.map((tg) => !!scoreTarget(strokes, tg)?.ok);
 
   /** The best of the live targets for these strokes: a pass first, then the higher score (as build 4's Check). */
   const bestFor = (strokes: Stroke[]): Attempt | null => {
@@ -828,12 +857,16 @@ export function WritingExercise({
     const now = performance.now();
     const policy = boundaryPolicy(getSettings().checkPause);
     // The score is the item's own scorer on the first `count` strokes against the live targets (R-76).
-    const exp = expectationFor(
-      shapesFor(v.targets, FL),
-      policy,
-      (count) => shapeScoreFor(ink.slice(0, count)),
-      (count) => passesFor(ink, count),
-    );
+    const exp: WordExpectation = {
+      ...expectationFor(
+        shapesFor(v.targets, FL),
+        policy,
+        (count) => shapeScoreFor(ink.slice(0, count)),
+        (count) => passesFor(ink, count),
+      ),
+      scoreEach: (count) => shapeScoresFor(ink.slice(0, count)),
+      passEach: (count) => passesEachFor(ink.slice(0, count)),
+    };
     const b = wordBoundary(pens, now, padLine(FL, script), policy, exp, hover.current);
     if (b.kind === 'finish') {
       cancelIdle();
@@ -1035,13 +1068,13 @@ export function WritingExercise({
       if (active.current) {
         setHoldDone(true);
         atPenUp.current = (stroke) => {
-          addFade(pad.current?.takeStrokes([stroke.id]) ?? []);
+          if (stroke) addFade(pad.current?.takeStrokes([stroke.id]) ?? []);
           setHoldDone(false);
         };
       }
     }
     commitFlowWord(s1, best.target, best.result.score, { last, strokes, skipped: false });
-    if (last) later(() => sayChoice(complete!.text, complete!.say), 1100);
+    if (last) closeWith(complete!.text, complete!.say, 1100);
   };
 
   /**
@@ -1077,7 +1110,7 @@ export function WritingExercise({
       hold(heldIds);
       settleFrom.current = settle ? lastUp.current : null;
     };
-    if (active.current) atPenUp.current = (stroke) => show([...rest, stroke.id], true);
+    if (active.current) atPenUp.current = (stroke) => show(stroke ? [...rest, stroke.id] : rest, true);
     else show(rest, how === 'next-word');
   };
 
@@ -1149,6 +1182,25 @@ export function WritingExercise({
     if (f) {
       atPenUp.current = null;
       f(stroke);
+      return;
+    }
+    evaluate();
+  };
+
+  /**
+   * A stroke cancelled by the browser or the OS (R-98): it is not on the pad and is never checked. The
+   * pen is up; whatever waited for that stroke's pen-up runs without it, and the strokes before it are
+   * judged as they would be after any pen-up.
+   */
+  const onFlowStrokeCancel = () => {
+    active.current = null;
+    setPenIsDown(false);
+    resumeWrote();
+    holdNext.current = false;
+    const f = atPenUp.current;
+    if (f) {
+      atPenUp.current = null;
+      f(null);
       return;
     }
     evaluate();
@@ -1274,12 +1326,14 @@ export function WritingExercise({
     if (p) p.takeStrokes(uncheckedStrokes().map((x) => x.id));
     commitSent(s);
     const m = sentenceView(candidates, wordsRef.current).matched;
-    if (m) sayChoice(m.text, m.say);
+    if (m) closeWith(m.text, m.say, 0);
     decideSentence(s, wordsRef.current.length - 1, 0);
   };
 
   const finish = () => {
     cancelWrote();
+    // A closing sentence not played yet plays now, so Continue never drops it (40A-25).
+    closingDue.current?.();
     onDone(multi ? sentenceFirst(sentRef.current) : reported(tries));
   };
 
@@ -1392,24 +1446,30 @@ export function WritingExercise({
   // R-71 (1): in a sentence the writing line stays whole and in place in W1, W2 and S. Where a long
   // slip would bring the bar over the line (phone widths, with the re-queue note and a two-row answer
   // line), the slip scrolls inside the bar instead of the line moving. F-7 (TO-27) for a letter or a
-  // word: at least 240 px of the pad stays in view; a slip made taller, as by the You wrote row at
-  // phone widths, scrolls inside the bar for the rest.
+  // word: at least 240 px of the pad stays in view, and the whole ink with a margin below it (TO-32
+  // IV&V F-2: the ink stays where it was drawn when the pad shrinks); a slip that would leave less,
+  // as the You wrote row can at phone widths, scrolls inside the bar for the rest.
   useLayoutEffect(() => {
     const el = root.current;
+    const padEl = el?.querySelector<HTMLElement>('.pad');
+    if (padEl) padEl.style.minHeight = '';
     if (!el || !(w1 || w2 || sState)) return;
-    const padEl = el.querySelector<HTMLElement>('.pad'),
-      bodyEl = el.querySelector<HTMLElement>('.write-body'),
+    const bodyEl = el.querySelector<HTMLElement>('.write-body'),
       barEl = el.querySelector<HTMLElement>('.checkbar'),
       slip = barEl?.querySelector<HTMLElement>('.slip');
     if (!padEl || !bodyEl || !barEl || !slip) return;
     slip.style.maxHeight = '';
     slip.style.overflowY = '';
+    // A single item's pad is kept at least as tall as its ink and a margin below it: the pad shrinks as
+    // the bar grows, but the ink stays where it was drawn (TO-32 IV&V F-2).
+    const ink = multi ? null : strokesBox(pad.current?.strokes() ?? []);
+    if (ink) padEl.style.minHeight = `${Math.ceil(Math.max(PAD_IN_VIEW, ink.y1 + INK_MARGIN))}px`;
     const p = padEl.getBoundingClientRect(),
       b = bodyEl.getBoundingClientRect(),
       c = barEl.getBoundingClientRect();
-    const over = multi
-      ? Math.ceil(p.bottom - c.top)
-      : Math.ceil(PAD_IN_VIEW - (Math.min(p.bottom, b.bottom, c.top) - Math.max(p.top, b.top)));
+    const top = Math.max(p.top, b.top);
+    const need = Math.max(top + PAD_IN_VIEW, ink ? p.top + ink.y1 + INK_MARGIN : -Infinity);
+    const over = multi ? Math.ceil(p.bottom - c.top) : Math.ceil(need - Math.min(p.bottom, b.bottom, c.top));
     if (over > 0) {
       slip.style.maxHeight = `${Math.max(72, slip.offsetHeight - over)}px`;
       slip.style.overflowY = 'auto';
@@ -1440,11 +1500,18 @@ export function WritingExercise({
   let bar: Parameters<typeof CheckBar>[0];
   if (finishedView) {
     const all = sentenceFirst(sent);
+    // The ring agrees with the count (40C-21): every word right on the first try shows the handwriting
+    // score; a word that took its retry shows the share of words right on the first try.
+    const share = setWords.length ? Math.round((100 * firstTry) / setWords.length) : 0;
     bar = {
       state: skipped ? 'wrong' : 'correct',
       onContinue: finish,
       actions: [{ label: 'Continue', run: finish, kind: 'primary' }],
-      badge: skipped ? undefined : <ScoreRing score={sentenceScore} pass={pass} />,
+      badge: skipped ? undefined : all ? (
+        <ScoreRing score={sentenceScore} pass={pass} />
+      ) : (
+        <ScoreRing score={share} pass={pass} label={`${firstTry} of ${setWords.length} words right on the first try`} />
+      ),
       title: skipped
         ? skipped === 1
           ? 'One word was filled in for you'
@@ -1478,7 +1545,10 @@ export function WritingExercise({
       ),
     };
   } else if (attempt) {
-    const head = titleFor(attempt.result, pass);
+    // Ink the recognizer names as another course word is a different word, not a dot slip (40B-08).
+    const head = wrote && wrote !== attempt.target.text ? 'Different word' : titleFor(attempt.result, pass);
+    // After Show answer the one button says what it does: the word goes in and the line moves on (40C-22).
+    const nextLabel = multi && afterSet(view.live, view.k, attempt.target.text).last ? 'Finish sentence' : 'Next word';
     const actions: BarAction[] = w1
       ? [
           multi ? { label: 'Skip word', run: skipWord, kind: 'quiet' } : { label: 'Continue', run: finish, kind: 'secondary' },
@@ -1489,7 +1559,7 @@ export function WritingExercise({
             { label: 'Show answer', run: show, kind: 'secondary' },
             { label: 'Continue', run: multi ? skipWord : finish, kind: 'primary' },
           ]
-        : [{ label: 'Continue', run: multi ? skipWord : finish, kind: 'primary' }];
+        : [multi ? { label: nextLabel, run: skipWord, kind: 'primary' } : { label: 'Continue', run: finish, kind: 'primary' }];
     bar = {
       state: 'wrong',
       onContinue: multi ? skipWord : finish,
@@ -1557,9 +1627,14 @@ export function WritingExercise({
             <h2 className="ex-title">{title}</h2>
             <p className="ex-sub">{ex.prompt}</p>
             {ex.hint && hintOpen && (
+              // The first word of the model answer and its length (40A-15): help the prompt does not give.
               <p className="hint-line" id={hintId} aria-live="polite">
                 <span className="hint-label">One answer:</span>
-                {hintText(ex.hint, ex.prompt)}
+                <bdi lang="ar" className="ar-inline">
+                  {hint.say ?? hint.word}
+                </bdi>
+                <SpeakButton text={hint.word} vocalized={hint.say} label={hint.tr ? `Hear ${hint.tr}` : 'Hear it'} />
+                {`${hint.tr ? ` (${hint.tr})` : ''}${hintMore(hint.more)}.`}
               </p>
             )}
           </div>
@@ -1600,10 +1675,12 @@ export function WritingExercise({
             <ol className="answer-line" dir="rtl" aria-label="Your answer" style={reserve ? { minHeight: reserve } : undefined}>
               {shown.words.map((w, i) => {
                 const done = setWords[i];
+                // After Show answer the missed word fills its slot (40C-22).
+                const showing = !done && i === k && sState;
                 const state = done ? (done.skipped ? 'skipped' : done.firstTry ? 'set' : 'fixed') : i === k ? 'current' : 'todo';
-                const say = done ? done.say : shown.says[i];
-                const word = done ? done.word : w;
-                const visible = !!done || revealWords;
+                const say = done ? done.say : showing ? attempt.target.say : shown.says[i];
+                const word = done ? done.word : showing ? attempt.target.text : w;
+                const visible = !!done || revealWords || showing;
                 const label = `Word ${i + 1}${
                   state === 'set' || state === 'fixed'
                     ? ''
@@ -1614,7 +1691,7 @@ export function WritingExercise({
                         : ''
                 }`;
                 return (
-                  <li key={i} className={`aword is-${state} ${i === fresh && done ? 'is-new' : ''}`}>
+                  <li key={i} className={`aword is-${state} ${showing ? 'is-shown' : ''} ${i === fresh && done ? 'is-new' : ''}`}>
                     {visible ? (
                       <button type="button" className="aword-btn" onClick={() => sayNow(word, say)} aria-label={`${label}: hear it`}>
                         <bdi lang="ar">{word}</bdi>
@@ -1652,6 +1729,7 @@ export function WritingExercise({
                 }
           }
           onStrokeEnd={multi ? onFlowStrokeEnd : undefined}
+          onStrokeCancel={multi ? onFlowStrokeCancel : undefined}
           onEraseEnd={
             multi
               ? () => {

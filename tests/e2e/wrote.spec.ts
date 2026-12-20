@@ -129,7 +129,8 @@ async function timing(page: Page, label: string) {
     penDelayInRunMs: ms(w.delays.filter((x) => inRun(x.t, x.t)).map((x) => x.d)),
     maxPenDelayMs: ms(w.delays.map((x) => x.d)),
   };
-  console.log(`You wrote timing ${JSON.stringify(out)}`);
+  // Reported as a test annotation (TO-32 IV&V F-3): the list reporter and the HTML report show it.
+  test.info().annotations.push({ type: 'You wrote timing', description: JSON.stringify(out) });
   return out;
 }
 
@@ -200,6 +201,12 @@ for (const [W, H] of SIZES) {
       expect(await settled(page)).toBe('named');
       await expect(row(page).locator('.slip-label')).toHaveText('You wrote');
       await expect(row(page).locator('.slip-body')).toHaveText(OTHER_ROW);
+      // TO-42A C (40B-08, 40C-26): ink named as another course word gets no dot coaching.
+      await expect(page.locator('.result-title')).toHaveText('Different word');
+      await expect(page.locator('.slip-row.is-why .slip-body')).toHaveText(
+        'That is a different word. Compare it with the green model and try again.',
+      );
+      await expect(page.locator('.slip')).not.toContainText(/dot/i);
       // Between the Answer row and the Why row, and read out by the live region.
       expect(await page.locator('.slip-row').evaluateAll((rs) => rs.map((r) => r.className.replace('slip-row ', '')))).toEqual([
         'is-answer',
@@ -362,10 +369,10 @@ test.describe('at 1368x912', () => {
     expect(await settled(page)).toBe('named');
     await expect(row(page).locator('.slip-body')).toHaveText('نَعَم (naʿam), “yes”.');
     await timing(page, 'flow 1368x912, retry missed with the models built');
-    // Show answer keeps the row it has, and Continue fills the word in with no row left.
+    // Show answer keeps the row it has, and Next word fills the word in with no row left.
     await bar(page).getByRole('button', { name: 'Show answer' }).click();
     await expect(row(page)).toBeVisible();
-    await bar(page).getByRole('button', { name: 'Continue' }).click();
+    await bar(page).getByRole('button', { name: 'Next word' }).click();
     await expect(row(page)).toHaveCount(0);
     await expect(page.locator('.aword').nth(1)).toHaveClass(/is-skipped/);
   });
@@ -385,6 +392,9 @@ test.describe('at 1368x912', () => {
     await expect(row(page).locator('.slip-body')).toHaveText('القاهِرَة (al-qāhira), “Cairo”.');
     expect(await namedWord(page)).not.toBe('الإسكندرية');
     await expect(live(page)).toContainText('You wrote: القاهِرَة (al-qāhira), “Cairo”.');
+    // TO-42A C: a different word, not a dot slip.
+    await expect(page.locator('.result-title')).toHaveText('Different word');
+    await expect(page.locator('.slip')).not.toContainText(/dot/i);
     expect(await storage(page)).toBe(before);
     expect(await today(page)).toEqual({ xp: t0.xp, items: t0.items + 1 });
     await timing(page, 'single word 1368x912');
@@ -411,7 +421,7 @@ test.describe('at 1368x912', () => {
   });
 });
 
-test('F-7 at 390x844: a single word with the You wrote row keeps 240 px of pad in view, and the slip scrolls inside the bar', async ({
+test('F-7 at 390x844, TO-32 IV&V F-2: a single word with the You wrote row keeps 240 px of pad and the whole ink in view, and the slip scrolls inside the bar', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -433,6 +443,18 @@ test('F-7 at 390x844: a single word with the You wrote row keeps 240 px of pad i
   });
   expect(view.pad).toBeGreaterThanOrEqual(240);
   expect(view.scrolls).toBe(true);
+  // The whole ink stays in view above the bar, with its margin (the ink does not move when the pad shrinks).
+  const ink = await page.evaluate(() => {
+    const c = document.querySelectorAll<HTMLCanvasElement>('.pad > canvas')[1];
+    const r = c.getBoundingClientRect();
+    const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+    let bottom = -1;
+    for (let i = 3; i < d.length; i += 4) if (d[i] > 60) bottom = Math.max(bottom, Math.floor((i - 3) / 4 / c.width));
+    const b = document.querySelector('.write-body')!.getBoundingClientRect();
+    const bar = document.querySelector('.checkbar')!.getBoundingClientRect();
+    return { inkBottom: r.top + ((bottom + 1) * r.height) / c.height, seen: Math.min(r.bottom, b.bottom, bar.top) };
+  });
+  expect(ink.inkBottom + 16, JSON.stringify(ink)).toBeLessThanOrEqual(ink.seen + 1);
   // The Why row is still there, below the fold of the slip.
   await page.locator('.slip-row.is-why .slip-body').scrollIntoViewIfNeeded();
   await expect(page.locator('.slip-row.is-why .slip-body')).toBeInViewport();

@@ -62,9 +62,10 @@ export default defineConfig([
     rules: { 'no-console': ['error', { allow: ['warn', 'error'] }] },
   },
   {
-    // Kept from the TO-36 part 2 list (TO-32): the recognizer's browser specs print the namings and
-    // timings they measure (tables per item, CPU and wall times), which the Task Order reports cite.
-    files: ['tests/e2e/recognize.spec.ts', 'tests/e2e/wrote.spec.ts'],
+    // Kept from the TO-36 part 2 list (TO-32): the recognizer's browser spec prints the namings and
+    // timings it measures (tables per item, CPU and wall times), which the Task Order reports cite.
+    // wrote.spec reports its timings as test annotations instead (TO-32 IV&V F-3).
+    files: ['tests/e2e/recognize.spec.ts'],
     rules: { 'no-console': 'off' },
   },
 ]);

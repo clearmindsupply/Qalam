@@ -2117,6 +2117,11 @@ input[role='switch']:checked::before {
   border-bottom-color: var(--red);
 }
 
+/* After Show answer, the missed word stands in its slot in red until it is filled in (40C-22). */
+.aword.is-shown .aword-btn {
+  color: var(--red);
+}
+
 .aword.is-new {
   animation: set-word 260ms ease-out;
 }

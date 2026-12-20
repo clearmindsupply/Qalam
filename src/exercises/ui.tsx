@@ -129,12 +129,13 @@ export function SpeakButton({ text, vocalized, label = 'Play audio' }: { text: s
   );
 }
 
-export function ScoreRing({ score, pass }: { score: number; pass: number }) {
+/** The result ring: a score out of 100, or (with `label`) a share such as the words right on the first try. */
+export function ScoreRing({ score, pass, label }: { score: number; pass: number; label?: string }) {
   const r = 22,
     c = 2 * Math.PI * r;
   const good = score >= pass;
   return (
-    <div className={`score-ring ${good ? 'is-good' : 'is-bad'}`} role="img" aria-label={`Score ${score} out of 100`}>
+    <div className={`score-ring ${good ? 'is-good' : 'is-bad'}`} role="img" aria-label={label ?? `Score ${score} out of 100`}>
       <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true">
         <circle cx="28" cy="28" r={r} className="track" />
         <circle
