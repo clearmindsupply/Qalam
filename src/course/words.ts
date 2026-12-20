@@ -202,16 +202,33 @@ interface Sentence {
   ar: string;
   say?: string;
   en: string;
+  /** The VOCAB key of each word or phrase, in order, where the item names them */
+  keys?: string[];
 }
 
-/** Sentences the lesson's own parts write or build, with their English. */
+/** A word bank's answer as VOCAB keys: each answer tile's key, in order, when every tile names one. */
+function bankKeys(ex: Extract<Exercise, { kind: 'wordbank' }>): string[] | undefined {
+  const tiles = ex.tiles.filter((t) => typeof t !== 'string');
+  const left = [...tiles];
+  const keys: string[] = [];
+  for (const w of ex.answers[0] ?? []) {
+    const i = left.findIndex((t) => t.text === w && t.key);
+    if (i < 0) return undefined;
+    keys.push(left[i].key!);
+    left.splice(i, 1);
+  }
+  return keys;
+}
+
+/** Sentences the lesson's own parts write or build, with their English and keys. */
 function sentencesOf(lesson: CourseLesson): Sentence[] {
   const out: Sentence[] = [];
+  const keyed = (s: Sentence, keys?: string[]) => (keys?.length ? { ...s, keys } : s);
   for (const p of PARTS)
     for (const ex of lesson.parts[p.id] ?? []) {
-      if (ex.kind === 'write' && ex.en) out.push({ ar: ex.text, say: ex.say, en: ex.en });
+      if (ex.kind === 'write' && ex.en) out.push(keyed({ ar: ex.text, say: ex.say, en: ex.en }, ex.keys));
       if (ex.kind === 'wordbank' && ex.answerLang === 'ar' && ex.promptLang === 'en' && ex.answers[0])
-        out.push({ ar: ex.answers[0].join(' '), say: ex.answerSay, en: ex.prompt });
+        out.push(keyed({ ar: ex.answers[0].join(' '), say: ex.answerSay, en: ex.prompt }, bankKeys(ex)));
     }
   return out;
 }
@@ -251,21 +268,44 @@ function saysWord(say: string, voc: string): boolean {
   return [words, unjoined(words), bareBeforeArticle(words)].some((ws) => ` ${ws.join(' ')} `.includes(needle));
 }
 
+/** A run of words, compared as written: hamza seats, ة and ى kept, so إن is never أن (40B-06). */
+const run = (words: string[]) => ` ${words.join(' ')} `;
+
 /**
- * The shortest sentence of the lesson that uses the word, or undefined. Text is compared by
- * letters (see normalize). A key with a sense marker ("كيف حالك|f") is written like another
- * word, so its sentence must also carry its exact vowelled form.
+ * Whether a sentence uses this vocabulary word. Where the sentence names its keys, by key (40B-06):
+ * each of the word's letters, as written, comes from the key itself or a twin that means the same
+ * (أين|q, the in-sentence أين); an unmarked word may also come from unmarked keys around it
+ * (السلام inside وعليكم السلام, شكرا جزيلا over شكرا and جزيلا). A twin with another meaning is another
+ * word: the card for أنْ never takes a sentence with أنّ (أن|that), nor كيف حالك|f one with كيف حالك.
+ * A sentence that names no keys is read by its letters as written, and a marked word must also be
+ * heard in it.
+ */
+export function usesWord(key: string, s: Sentence): boolean {
+  const word = splitWords(written(key));
+  const marked = key.includes('|');
+  if (s.keys?.length) {
+    const same = (k: string) => k === key || (written(k) === written(key) && VOCAB[k]?.en === entry(key).en);
+    const ok = (k: string) => same(k) || (!marked && !k.includes('|'));
+    const tokens = s.keys.flatMap((k) => splitWords(written(k)).map((w) => ({ w, k })));
+    for (let i = 0; i + word.length <= tokens.length; i++)
+      if (tokens.slice(i, i + word.length).every((t, j) => t.w === word[j] && ok(t.k))) return true;
+    return false;
+  }
+  if (!run(splitWords(s.ar.replace(PUNCT, ' '))).includes(run(word))) return false;
+  return !marked || (!!s.say && saysWord(s.say, entry(key).voc));
+}
+
+/**
+ * The shortest sentence of the lesson that uses the word (see usesWord), by words then letters, or
+ * undefined. A word on its own is not an example of itself. Chosen by vocabulary key, so the order of
+ * a lesson's items never changes which word a card shows (40B-06).
  */
 export function exampleFor(key: string, sentences: Sentence[]): IntroExercise['example'] {
-  const word = tokens(written(key));
-  const needle = ` ${word.join(' ')} `;
-  const marked = key.includes('|');
+  const size = splitWords(written(key)).length;
   let best: { s: Sentence; n: number } | undefined;
   for (const s of sentences) {
     const t = tokens(s.ar);
-    if (t.length <= word.length) continue;
-    if (!` ${t.join(' ')} `.includes(needle)) continue;
-    if (marked && !(s.say && saysWord(s.say, entry(key).voc))) continue;
+    if (t.length <= size || !usesWord(key, s)) continue;
     const n = t.length * 1000 + s.ar.length;
     if (!best || n < best.n) best = { s, n };
   }
@@ -424,7 +464,8 @@ export function sameMeaning(key: string, taught: Set<string> | null): string[] {
 
 /**
  * Copy a new word right after its card (R-33): the word is shown as the model, with its vowelled
- * form for speech from its own VOCAB entry, marked keys included. Only the word itself counts.
+ * form for speech from its own VOCAB entry, marked keys included. It lists no other answers; the
+ * course's answer pool adds any other word with the same English, as its recall takes (pool.ts).
  */
 export function copyOf(key: string): WriteExercise {
   const e = entry(key);

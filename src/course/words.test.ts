@@ -15,6 +15,7 @@ import {
   copyOf,
   distractors,
   exampleFor,
+  usesWord,
   groupWords,
   lessonWords,
   MAX_WRITE_WORDS,
@@ -535,6 +536,59 @@ describe('intro examples', () => {
             expect(own, `${l.id} ${x.word}`).toBe(true);
           }
     expect(n).toBeGreaterThan(50);
+  });
+});
+
+describe('card examples by vocabulary key (TO-44, 40B-06)', () => {
+  const cards = (l: CourseLesson, m: CourseModule) => wordsParts(l, m).flatMap((p) => intros(p.exercises));
+  /** The lesson with every authored part's items in reverse order. */
+  const reversed = (l: CourseLesson): CourseLesson => ({
+    ...l,
+    parts: Object.fromEntries(Object.entries(l.parts).map(([id, exs]) => [id, [...exs].reverse()])) as CourseLesson['parts'],
+  });
+
+  it('reordering items never changes the إنّ card, and never gives a card a sentence with another word', () => {
+    const ak1 = MODULES.find((m) => m.id === 'ak1')!;
+    const c13 = ak1.lessons.find((l) => l.id === 'ak1-c13')!;
+    for (const l of [c13, reversed(c13)]) {
+      const inna = cards(l, ak1).find((x) => x.word === 'إن');
+      expect(inna?.say).toBe('إِنَّ');
+      expect(inna?.example?.ar).toBe('قال إن الجو بارد');
+      // أنّ (أن|that) keeps its own sentence too, never قررت أن أبقى هنا with أنْ.
+      expect(cards(l, ak1).find((x) => x.say === 'أَنَّ')?.example?.ar).toBe('أعرف أن العمل صعب');
+    }
+    // Course-wide, in both orders: where a card's example names its keys, it holds the card's key or a
+    // twin with its meaning, and never only a twin with another meaning (أن for أن|that, تسكن|she for تسكن).
+    const same = (x: string, k: string) => x === k || (written(x) === written(k) && VOCAB[x]?.en === entry(k).en);
+    let checked = 0;
+    for (const m of MODULES)
+      for (const l of m.lessons)
+        for (const lesson of [l, reversed(l)])
+          for (const p of wordsParts(lesson, m))
+            for (const k of p.words) {
+              const card = intros(p.exercises).find((x) => x.word === written(k) && x.en === entry(k).en);
+              const from = Object.values(lesson.parts)
+                .flat()
+                .find((ex): ex is WriteExercise => ex.kind === 'write' && ex.text === card?.example?.ar && !!ex.keys);
+              if (!from) continue;
+              checked++;
+              if (from.keys!.some((x) => same(x, k))) continue;
+              const other = from.keys!.filter((x) => written(x) === written(k) && !same(x, k));
+              expect(other, `${lesson.id} ${k}: ${from.text}`).toEqual([]);
+            }
+    expect(checked).toBeGreaterThan(1000);
+  });
+
+  it('reads a sentence by its keys, and one without keys by its letters as written', () => {
+    expect(usesWord('إن', { ar: 'قررت أن أبقى هنا', en: '', keys: ['قررت', 'أن', 'أبقى', 'هنا'] })).toBe(false);
+    expect(usesWord('إن', { ar: 'قررت أن أبقى هنا', en: '' })).toBe(false);
+    expect(usesWord('أن|that', { ar: 'قررت أن أبقى هنا', en: '', keys: ['قررت', 'أن', 'أبقى', 'هنا'] })).toBe(false);
+    expect(usesWord('أن|that', { ar: 'أعرف أن العمل صعب', en: '', keys: ['أعرف', 'أن|that', 'العمل', 'صعب'] })).toBe(true);
+    // A twin with the same meaning is the same word; a phrase key holds its words.
+    expect(usesWord('أين', { ar: 'من أين أنت', en: '', keys: ['من', 'أين|q', 'أنت'] })).toBe(true);
+    expect(usesWord('السلام', { ar: 'وعليكم السلام', en: '', keys: ['وعليكم السلام'] })).toBe(true);
+    expect(usesWord('شكرا جزيلا', { ar: 'شكرا جزيلا يا ليلى', en: '', keys: ['شكرا', 'جزيلا', 'يا', 'ليلى'] })).toBe(true);
+    expect(usesWord('كيف حالك|f', { ar: 'السلام عليكم كيف حالك', en: '', keys: ['السلام', 'عليكم', 'كيف', 'حالك'] })).toBe(false);
   });
 });
 
