@@ -163,7 +163,8 @@ const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? on
 function fewText(s: TodaySession): string {
   const few = s.few;
   if (few?.left !== s.checks) return '';
-  if (few.letters) return 'The next new words use letters you have not learned yet.';
+  // About the course, not the learner: someone who went ahead may already have written those letters (TO-49 IV&V F-2).
+  if (few.letters) return "The next new words come with a later unit's letters.";
   const where = few.module ? ` in ${few.module}` : '';
   return s.checks ? `No other new words are left${where}.` : `No new words are left${where}.`;
 }

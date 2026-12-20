@@ -230,6 +230,23 @@ describe('Today', () => {
       }
     });
 
+    it("says a learner who went ahead in Alif Baa waits for a later unit's letters, not for letters they have not learned (TO-49 IV&V F-2)", () => {
+      // Unit 3's Write to All together done on 25 Nov, then back to unit 2's New words on 2 Dec; unit 2's Write open.
+      const at = (iso: string) => ({ best: 1, total: 1, at: iso });
+      const ahead: Progress = progressOf([whole('ab-u1')]);
+      ahead['ab-u3'] = Object.fromEntries(['written', 'drag', 'listen', 'together'].map((p) => [p, at('2026-11-25T10:00:00.000Z')]));
+      ahead['ab-u2'] = { 'words-1': at('2026-12-02T10:00:00.000Z') };
+      expect(currentLesson(ahead)?.id).toBe('ab-u2');
+      const s = todaySet(ahead, {}, DAY)!;
+      // The rule stands (R-114): unit 3's New words are not offered while Continue is in unit 2.
+      expect(s.checks).toBe(0);
+      expect(s.few).toEqual({ left: 0, module: 'Letters and sounds', letters: true });
+      // The card speaks of the course, which is true here too: this learner has already written unit 3's letters.
+      const text = todayText(s, true);
+      expect(text).toMatch(/\. The next new words come with a later unit's letters\.$/);
+      expect(text).not.toMatch(/you have not learned/);
+    });
+
     it('shows what remains when fewer than 2 are left, and the card says so plainly', () => {
       const m1 = ['m1-l1', 'm1-l2', 'm1-l3', 'm1-l4', 'm1-l5'];
       // Every New words part of First conversations done; lesson 5's All together and Write about it open.
@@ -269,14 +286,14 @@ describe('Today', () => {
       s = todaySet(ab, {}, DAY)!;
       expect(s.checks).toBe(0);
       expect(s.few).toEqual({ left: 0, module: 'Letters and sounds', letters: true });
-      expect(todayText(s, true)).toMatch(/\. The next new words use letters you have not learned yet\.$/);
+      expect(todayText(s, true)).toMatch(/\. The next new words come with a later unit's letters\.$/);
 
       // A new learner: unit 1 has no New words, and unit 2's letters are not taught yet.
       s = todaySet({}, {}, DAY)!;
       expect(s.checks).toBe(0);
       expect(s.few?.letters).toBe(true);
       expect(todayText(s, false)).toMatch(
-        /^\d+ items, \d+ with the pen: \d+ to write from this unit\. The next new words use letters you have not learned yet\.$/,
+        /^\d+ items, \d+ with the pen: \d+ to write from this unit\. The next new words come with a later unit's letters\.$/,
       );
 
       // Every part done: no module to draw from.
