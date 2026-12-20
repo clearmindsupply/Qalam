@@ -1,5 +1,21 @@
-import { buildWord, copy, dictate, joinArticle, match, recall, respond, S, toArabic, toEnglish, trace } from './build';
+import type { WriteExercise } from '../exercises/types';
+import {
+  buildWord,
+  copy,
+  dictate,
+  joinArticle,
+  match,
+  recall,
+  respond,
+  S,
+  toArabic,
+  toEnglish,
+  trace,
+  vocOf,
+  type Sentence,
+} from './build';
 import type { CourseLesson, DialogueLine } from './types';
+import { written } from './vocab';
 
 /**
  * Following Al-Kitaab Part Three, lessons 1 to 5: the same topics and grammar in the same order
@@ -21,22 +37,37 @@ const line = (speaker: 'Nabil' | 'Rana', voc: string, tr: string, en: string): D
   en,
 });
 
+/**
+ * A writing item that also accepts other correct sentences, each with its English (R-70): a word the
+ * course teaches as equal (صار and أصبح, أحسن and أفضل), the shorter complete answer, or the other
+ * natural order (TO-40C findings 40C-04 to 40C-07). The pool (pool.ts) then gives them to every item
+ * with the same English.
+ */
+export const orAlso = (ex: WriteExercise, ...others: Sentence[]): WriteExercise => ({
+  ...ex,
+  answers: [...(ex.answers ?? []), ...others.map((a) => ({ text: a.keys.map(written).join(' '), say: vocOf(a), keys: a.keys, en: a.en }))],
+});
+
 // Lesson 1: writers and their books
 const guestNovelist = S('Our guest is a young novelist.', 'ضيفتنا', 'روائية', 'شابة');
 const wonPrize = S('Her novel has won a big prize.', 'لقد', 'فازت', 'روايتها', 'بجائزة', 'كبيرة');
 const readTwice = S('I have read this novel twice.', 'قد', 'قرأت', 'هذه', 'الرواية', 'مرتين');
 const bestKnownWriter = S('She is the best-known writer in her country.', 'هي', 'أشهر', 'كاتبة', 'في', 'بلدها');
 const mostProductive = S('He is the most productive of the writers.', 'هو', 'أكثر', 'الكتاب|writers', 'إنتاجا');
-const easyStyle = S('The novel has an easy style.', 'الرواية', 'سهلة', 'الأسلوب');
-const deepIdeas = S('She is a writer with deep ideas.', 'هي', 'كاتبة', 'عميقة', 'الأفكار');
-const mayTakeYears = S('A writer may write a novel over several years.', 'قد', 'يكتب', 'الكاتب', 'رواية', 'في', 'عدة', 'سنوات');
+// The tāʾ marbūṭa of a phrase like سهلة الأسلوب is read, with its case ending (40C-09).
+const easyStyle = S('The novel has an easy style.', 'الرواية', 'سهلة|nom', 'الأسلوب');
+const deepIdeas = S('She is a writer with deep ideas.', 'هي', 'كاتبة', 'عميقة|nom', 'الأفكار');
+const mayTakeYears = joinArticle(
+  S('A writer may write a novel over several years.', 'قد', 'يكتب', 'الكاتب', 'رواية', 'في', 'عدة|gen', 'سنوات'),
+);
 const youngerThanMe = S('She is younger than me.', 'هي', 'أصغر', 'مني', 'سنا');
 const twentyStories = S('I have read twenty short stories.', 'قرأت', 'عشرين', 'قصة', 'قصيرة');
 const mahfouzKnown = S('Naguib Mahfouz is one of the best-known Arab writers.', 'نجيب محفوظ', 'من', 'أشهر', 'الكتاب|writers', 'العرب');
-const wonNobel = S('He won the Nobel Prize in literature.', 'فاز', 'بجائزة', 'نوبل', 'للأدب');
-const criticsSay = S('The critics say her style is beautiful.', 'يقول', 'النقاد', 'إن', 'أسلوبها', 'جميل');
+const wonNobel = S('He won the Nobel Prize in literature.', 'فاز', 'بجائزة|gen', 'نوبل', 'للأدب');
+const criticsSay = joinArticle(S('The critics say her style is beautiful.', 'يقول', 'النقاد', 'إن', 'أسلوبها', 'جميل'));
 const poetNovelist = S('He is a poet and a novelist.', 'هو', 'شاعر', 'وروائي');
-const episodeLong = S('The episode may be long.', 'قد', 'تكون', 'الحلقة', 'طويلة');
+// Says تَكُونُ الحَلْقَة once تكون is in PRESENT_VERBS (TO-44 list, TO-41C).
+const episodeLong = joinArticle(S('The episode may be long.', 'قد', 'تكون', 'الحلقة', 'طويلة'));
 const manyQuestions = S('I have a lot of questions.', 'عندي', 'أسئلة', 'كثيرة');
 const willWriteSummary = S("I'll write a short summary of each novel.", 'سأكتب', 'ملخصا', 'قصيرا', 'لكل', 'رواية');
 const summaryEachChapter = S('I wrote a summary of each chapter.', 'كتبت', 'ملخصا', 'لكل', 'فصل');
@@ -48,7 +79,7 @@ const l1: CourseLesson = {
   id: 'ak3-l1',
   number: 1,
   title: 'Writers and their books',
-  titleAr: 'الأدب وأهله',
+  titleAr: 'الأدباء وكتبهم',
   goal: 'Talk about writers, novels and prizes, say what has happened with قد and لقد and what may happen with قد, compare with أشهر and أكثر إنتاجا, and describe with phrases such as سهلة الأسلوب.',
   dialogue: [
     line(
@@ -149,13 +180,14 @@ const l1: CourseLesson = {
       copy(readTwice),
       copy(bestKnownWriter),
       copy(deepIdeas),
-      recall(easyStyle),
-      recall(youngerThanMe),
+      orAlso(recall(easyStyle), S('The novel has an easy style.', 'أسلوب', 'الرواية', 'سهل')),
+      // The English does not say "in age": the shorter sentence is complete, and Done is offered (40C-06).
+      orAlso(recall(youngerThanMe), S('She is younger than me.', 'هي', 'أصغر', 'مني')),
     ],
     drag: [
       match(['رواية', 'قصة قصيرة', 'شاعر', 'جائزة', 'أسلوب']),
       toArabic('He is the most productive of the writers.', mostProductive.keys, ['أصغر', 'كاتبة']),
-      toArabic('A writer may write a novel over several years.', mayTakeYears.keys, ['لقد', 'قصة']),
+      toArabic('A writer may write a novel over several years.', mayTakeYears, ['لقد', 'قصة']),
       toEnglish('هِيَ أَصْغَرُ مِنِّي سِنًّا', ['She', 'is', 'younger', 'than', 'me'], ['older', 'he', 'you']),
       toEnglish('لَقَدْ فازَتْ رِوايَتُها بِجائِزَةٍ كَبِيرَة', ['Her', 'novel', 'has', 'won', 'a', 'big', 'prize'], ['his', 'small', 'story']),
       toArabic('Naguib Mahfouz is one of the best-known Arab writers.', mahfouzKnown.keys, ['أكثر', 'شاعر']),
@@ -174,7 +206,17 @@ const l1: CourseLesson = {
       respond(
         { voc: 'هَلْ قَرَأْتَ هٰذِهِ الرِّوايَة؟', en: 'Have you read this novel? (to a man)' },
         'Answer yes, in a full sentence: you have read it twice.',
-        [readTwice, S('Yes, I have read this novel twice.', 'نعم', 'قد', 'قرأت', 'هذه', 'الرواية', 'مرتين')],
+        [
+          readTwice,
+          S('Yes, I have read this novel twice.', 'نعم', 'قد', 'قرأت', 'هذه', 'الرواية', 'مرتين'),
+          // Without قد, with لقد, and with the pronoun for the novel: all full, correct answers (40C-07).
+          S('I have read this novel twice.', 'قرأت', 'هذه', 'الرواية', 'مرتين'),
+          S('Yes, I have read this novel twice.', 'نعم', 'قرأت', 'هذه', 'الرواية', 'مرتين'),
+          S('I have read this novel twice.', 'لقد', 'قرأت', 'هذه', 'الرواية', 'مرتين'),
+          S('Yes, I have read this novel twice.', 'نعم', 'لقد', 'قرأت', 'هذه', 'الرواية', 'مرتين'),
+          S('I have read it twice.', 'قرأتها', 'مرتين'),
+          S('Yes, I have read it twice.', 'نعم', 'قرأتها', 'مرتين'),
+        ],
       ),
       respond(
         { voc: 'مَاذا سَتَكْتُبِينَ لِي؟', en: 'What will you write for me? (to a woman)' },
@@ -183,6 +225,8 @@ const l1: CourseLesson = {
           willWriteSummary,
           S("I'll write a short summary of each novel.", 'أنا', 'سأكتب', 'ملخصا', 'قصيرا', 'لكل', 'رواية'),
           S('A short summary of each novel.', 'ملخصا', 'قصيرا', 'لكل', 'رواية'),
+          // Rana's own words in the dialogue (40C-07).
+          S("I'll write you a short summary of each novel.", 'سأكتب', 'لك', 'ملخصا', 'قصيرا', 'لكل', 'رواية'),
         ],
       ),
     ],
@@ -192,7 +236,13 @@ const l1: CourseLesson = {
       respond(
         { voc: 'ما رَأْيُكَ في أُسْلُوبِها؟', en: 'What do you think of her style? (to a man)' },
         'Answer that the novel has an easy style.',
-        [easyStyle, S('Easy in style.', 'سهلة', 'الأسلوب')],
+        [
+          easyStyle,
+          S('Easy in style.', 'سهلة|nom', 'الأسلوب'),
+          // Natural answers to a question about her style (40C-07).
+          S('Her style is easy.', 'أسلوبها', 'سهل'),
+          S('The novel has an easy style.', 'أسلوب', 'الرواية', 'سهل'),
+        ],
       ),
       toArabic('I have a lot of questions.', manyQuestions.keys, ['سؤال', 'قليلا']),
       match(['ملخص', 'حلقة', 'ضيف', 'النقاد']),
@@ -207,12 +257,13 @@ const l1: CourseLesson = {
 const fatherLawyer = S('My father is a lawyer.', 'أبي', 'محام');
 const becomeLawyer = S('I want to become a lawyer.', 'أريد', 'أن', 'أصبح|I', 'محاميا');
 const talkedLawyer = S('I talked with the lawyer.', 'تكلمت', 'مع', 'المحامي');
-const judgeApplies = S('The judge applies the law.', 'القاضي', 'يطبق', 'القانون');
-const pastFewJudges = S('In the past, there were few women judges.', 'في', 'الماضي', 'كان', 'عدد', 'القاضيات', 'قليلا');
-const topicRights = S("Today's episode is about women's rights.", 'موضوع', 'حلقة', 'اليوم', 'حقوق', 'المرأة');
+// Says يُطَبِّقُ القانُون once يطبق is in PRESENT_VERBS (TO-44 list, TO-41C).
+const judgeApplies = joinArticle(S('The judge applies the law.', 'القاضي', 'يطبق', 'القانون'));
+const pastFewJudges = S('In the past, there were few women judges.', 'في', 'الماضي', 'كان', 'عدد', 'القاضيات', 'قليلا|few');
+const topicRights = S("Today's episode is about women's rights.", 'موضوع', 'حلقة|gen', 'اليوم', 'حقوق', 'المرأة');
 const listenersDecide = S('The listeners decide for themselves.', 'المستمعون', 'يقررون', 'بأنفسهم');
 const askedListeners = S('We asked the listeners for their opinion.', 'سألنا', 'المستمعين', 'عن', 'رأيهم');
-const hearBothViews = S("We'll hear both views in the episode.", 'سنسمع', 'الرأيين', 'في', 'الحلقة');
+const hearBothViews = joinArticle(S("We'll hear both views in the episode.", 'سنسمع', 'الرأيين', 'في', 'الحلقة'));
 const shareDiffers = S('The share differs from country to country.', 'النسبة', 'تختلف', 'من', 'بلد', 'إلى', 'بلد');
 const quotaSystem = S('Some countries have set up a quota system.', 'بعض', 'الدول', 'وضعت', 'نظام', 'الحصص');
 const someSeeFair = S('Some people think the quotas are fair.', 'يرى', 'بعض', 'الناس', 'أن|that', 'الحصص', 'عادلة');
@@ -220,7 +271,8 @@ const othersSeeUnfair = S('Others see them as unfair.', 'يراها', 'آخرو�
 const moreWomenStudents = joinArticle(
   S('In some universities, there are more women students than men.', 'في', 'بعض', 'الجامعات', 'الطالبات', 'أكثر', 'من', 'الطلاب'),
 );
-const judgesRole = S("A judge's role is to apply the law.", 'دور', 'القاضي', 'أن', 'يطبق', 'القانون');
+// After أن the verb takes the subjunctive fatha (40C-10).
+const judgesRole = joinArticle(S("A judge's role is to apply the law.", 'دور', 'القاضي', 'أن', 'يطبق|sub', 'القانون'));
 const calledRetiredJudge = S('I called a retired judge.', 'اتصلت', 'بقاض', 'متقاعد');
 const someLawsChange = S('Some laws should change.', 'بعض', 'القوانين', 'يجب', 'أن', 'تتغير');
 
@@ -229,7 +281,7 @@ const l2: CourseLesson = {
   number: 2,
   title: 'Women, work and the law',
   titleAr: 'المرأة بين العمل والقانون',
-  goal: 'Talk about women as judges, lawyers and members of parliament, report different views without taking a side, and use case endings and defective nouns such as محامٍ (lawyer), القاضي (the judge) and الماضي (the past).',
+  goal: 'Talk about women as judges, lawyers and members of parliament, report different views without taking a side, read the case endings in the dialogue, and use defective nouns in their cases, such as محامٍ and محاميا (a lawyer), القاضي (the judge) and الماضي (the past).',
   dialogue: [
     line(
       'Rana',
@@ -245,9 +297,9 @@ const l2: CourseLesson = {
     ),
     line(
       'Rana',
-      'في بَعْضِ الدُّوَلِ قاضِياتٌ كَثِيرات، وَفي دُوَلٍ أُخْرى عَدَدُهُنَّ قَلِيل.',
-      'fī baʿḍi d-duwali qāḍiyātun kathīrāt, wa-fī duwalin ukhrā ʿadaduhunna qalīl.',
-      'Some countries have many women judges, and in others there are few.',
+      'اليَوْمَ في بَعْضِ الجامِعاتِ الطّالِباتُ أَكْثَرُ مِنَ الطُّلّاب، وَفي بَعْضِ الدُّوَلِ قاضِياتٌ كَثِيرات.',
+      'al-yawma fī baʿḍi l-jāmiʿāti ṭ-ṭālibātu aktharu mina ṭ-ṭullāb, wa-fī baʿḍi d-duwali qāḍiyātun kathīrāt.',
+      'Today, some universities have more women students than men, and some countries have many women judges.',
     ),
     line(
       'Nabil',
@@ -294,9 +346,9 @@ const l2: CourseLesson = {
     ),
     line(
       'Nabil',
-      'فِكْرَةٌ جَيِّدَة. سَأَتَّصِلُ بِمُحامٍ آخَرَ وَبِقاضٍ مُتَقاعِدٍ أَيْضًا.',
-      'fikratun jayyida. sa-attaṣilu bi-muḥāmin ākhara wa-bi-qāḍin mutaqāʿidin ayḍan.',
-      "Good idea. I'll also call another lawyer and a retired judge.",
+      'فِكْرَةٌ جَيِّدَة. سَأَتَّصِلُ أَيْضًا بِمُحامٍ آخَرَ وَبِقاضٍ مُتَقاعِدٍ عَمِلَ مُحامِيًا مِنْ قَبْل.',
+      'fikratun jayyida. sa-attaṣilu ayḍan bi-muḥāmin ākhara wa-bi-qāḍin mutaqāʿidin ʿamila muḥāmiyan min qabl.',
+      "Good idea. I'll also call another lawyer, and a retired judge who used to work as a lawyer.",
     ),
   ],
   words: [
@@ -366,14 +418,19 @@ const l2: CourseLesson = {
         [
           shareDiffers,
           S('No, the share differs from country to country.', 'لا', 'النسبة', 'تختلف', 'من', 'بلد', 'إلى', 'بلد'),
-          S('The share differs from country to country.', 'تختلف', 'النسبة', 'من', 'بلد', 'إلى', 'بلد'),
+          joinArticle(S('The share differs from country to country.', 'تختلف', 'النسبة', 'من', 'بلد', 'إلى', 'بلد')),
           S('It differs from country to country.', 'تختلف', 'من', 'بلد', 'إلى', 'بلد'),
         ],
       ),
       respond(
         { voc: 'مَاذا يَقُولُ المُحامِي عَنِ القَوانِين؟', en: 'What does the lawyer say about the laws?' },
         "Answer with the lawyer's view: some laws should change.",
-        [someLawsChange, S('Some laws should change.', 'يجب', 'أن', 'تتغير', 'بعض', 'القوانين')],
+        [
+          someLawsChange,
+          S('Some laws should change.', 'يجب', 'أن', 'تتغير|sub', 'بعض', 'القوانين'),
+          // The dialogue's own words (40C-07).
+          S('He thinks some laws should change.', 'يرى', 'أن|that', 'بعض', 'القوانين', 'يجب', 'أن', 'تتغير'),
+        ],
       ),
     ],
     together: [
@@ -396,7 +453,7 @@ const l2: CourseLesson = {
 const grandmaTold = S('My grandmother used to tell us a story every night.', 'كانت', 'جدتي', 'تحكي', 'لنا', 'حكاية', 'كل', 'ليلة');
 const whileInBed = joinArticle(S('She told the tale while we were in bed.', 'حكت', 'الحكاية', 'ونحن', 'في', 'الفراش'));
 const wentOutFullMoon = S('She went out while the moon was full.', 'خرجت', 'والقمر', 'مكتمل');
-const girlBecameHero = joinArticle(S('The girl became the hero of the village.', 'صارت', 'البنت', 'بطلة', 'القرية'));
+const girlBecameHero = joinArticle(S('The girl became the hero of the village.', 'صارت', 'البنت', 'بطلة|acc', 'القرية'));
 const storytellerStill = S('The storyteller is still around.', 'ما زال', 'الحكواتي', 'موجودا');
 const mindStronger = joinArticle(S('The mind is stronger than force.', 'العقل', 'أقوى', 'من', 'القوة'));
 const tellUsTale = S('Tell us a tale, please. (to a woman)', 'احكي', 'لنا', 'حكاية', 'من فضلك');
@@ -432,9 +489,9 @@ const l3: CourseLesson = {
     ),
     line(
       'Rana',
-      'كانَتْ جَدَّتِي تَحْكِي لَنا حِكايَةً كُلَّ لَيْلَةٍ وَنَحْنُ في الفِراش.',
-      'kānat jaddatī taḥkī lanā ḥikāyatan kulla laylatin wa-naḥnu fī l-firāsh.',
-      'My grandmother used to tell us a story every night while we were in bed.',
+      'كانَتْ جَدَّتِي تَحْكِي لَنا حِكايَةً كُلَّ لَيْلَةٍ وَنَحْنُ في الفِراش. وَما زالَتْ تَعْرِفُ أَمْثالًا كَثِيرَة.',
+      'kānat jaddatī taḥkī lanā ḥikāyatan kulla laylatin wa-naḥnu fī l-firāsh. wa-mā zālat taʿrifu amthālan kathīra.',
+      'My grandmother used to tell us a story every night while we were in bed. She still knows a lot of proverbs.',
     ),
     line(
       'Nabil',
@@ -545,8 +602,12 @@ const l3: CourseLesson = {
       dictate(storytellerCafes),
       respond({ voc: 'مَاذا حَدَثَ لِلْبِنْت؟', en: 'What happened to the girl?' }, 'Answer that she became the hero of the village.', [
         girlBecameHero,
-        S('The girl became the hero of the village.', 'البنت', 'صارت', 'بطلة', 'القرية'),
-        S('She became the hero of the village.', 'صارت', 'بطلة', 'القرية'),
+        S('The girl became the hero of the village.', 'البنت', 'صارت', 'بطلة|acc', 'القرية'),
+        S('She became the hero of the village.', 'صارت', 'بطلة|acc', 'القرية'),
+        // أصبح and صار are taught as equal (ak2-l9): either counts (40C-04).
+        joinArticle(S('The girl became the hero of the village.', 'أصبحت', 'البنت', 'بطلة|acc', 'القرية')),
+        S('The girl became the hero of the village.', 'البنت', 'أصبحت', 'بطلة|acc', 'القرية'),
+        S('She became the hero of the village.', 'أصبحت', 'بطلة|acc', 'القرية'),
       ]),
       respond(
         { voc: 'هَلْ ما زالَ الحَكَواتِيُّ مَوْجُودًا؟', en: 'Is the storyteller still around?' },
@@ -568,14 +629,20 @@ const l3: CourseLesson = {
     ],
     together: [
       dictate(grandmaProverbs),
-      recall(tellUsTale),
+      orAlso(recall(tellUsTale), S('Tell us a tale, please. (to a woman)', 'من فضلك', 'احكي', 'لنا', 'حكاية')),
       copy(listenersWrite),
       respond(
         { voc: 'مَتى كانَتْ جَدَّتُكِ تَحْكِي لَكُم؟', en: 'When did your grandmother tell you stories? (to a woman)' },
         'Answer as Rana, in a full sentence: she told the tale while we were in bed.',
-        [whileInBed],
+        [
+          whileInBed,
+          // The question asks when she used to tell them: the dialogue's كانت تحكي counts too (40C-07).
+          S('She used to tell us a tale while we were in bed.', 'كانت', 'تحكي', 'لنا', 'حكاية', 'ونحن', 'في', 'الفراش'),
+          S('My grandmother used to tell us a tale while we were in bed.', 'كانت', 'جدتي', 'تحكي', 'لنا', 'حكاية', 'ونحن', 'في', 'الفراش'),
+          S('She used to tell us stories while we were in bed.', 'كانت', 'تحكي', 'لنا', 'ونحن', 'في', 'الفراش'),
+        ],
       ),
-      toArabic("A judge's role is to apply the law.", judgesRole.keys, ['المحامي', 'تتغير']),
+      toArabic("A judge's role is to apply the law.", judgesRole, ['المحامي', 'تتغير']),
       match(['احكي', 'اكتبوا', 'اسمعوا', 'أيها']),
       recall(fatherLawyer),
       dictate(twentyStories),
@@ -585,14 +652,18 @@ const l3: CourseLesson = {
 
 // Lesson 4: endowments and public institutions
 const visitedOldest = S('I visited one of the oldest universities in the world.', 'زرت', 'جامعة', 'من', 'أقدم', 'الجامعات', 'في', 'العالم');
-const womanFounded = S('A woman founded the university.', 'أسست', 'امرأة', 'الجامعة');
+// أَسَّسَتِ امْرَأَةٌ الجامِعَة: the joining kasra before the silent alif, and امرأة as the subject, not an idafa (40C-10).
+const womanFounded = S('A woman founded the university.', 'أسست|wasl', 'امرأة|nom', 'الجامعة');
 const ninthCentury = S('She founded it in the ninth century.', 'أسستها', 'في', 'القرن', 'التاسع');
-const spentInheritance = S('It is said she spent all her inheritance on it.', 'يقال', 'إنها', 'أنفقت', 'ميراثها', 'كله', 'عليها');
-const fundsSchools = S('The endowment funds schools and hospitals.', 'الوقف', 'يمول', 'المدارس', 'والمستشفيات');
+// Without يقال, which lesson 7 teaches (40C-25).
+const spentInheritance = S('She spent all her inheritance on it.', 'أنفقت', 'ميراثها', 'كله', 'عليها');
+// Says يُمَوِّلُ المَدارِس once يمول is in PRESENT_VERBS (TO-44 list, TO-41C).
+const fundsSchools = joinArticle(S('The endowment funds schools and hospitals.', 'الوقف', 'يمول', 'المدارس', 'والمستشفيات'));
 const patientsFree = S('Patients used to be treated for free.', 'كان', 'المرضى', 'يعالجون', 'مجانا');
 const studentsBenefit = joinArticle(S('The students benefit from the library.', 'يستفيد', 'الطلاب', 'من', 'المكتبة'));
 const becameMuseum = joinArticle(S('The old school became a museum.', 'صارت', 'المدرسة', 'القديمة', 'متحفا'));
-const touristsVisit = S('Tourists visit the museum every day.', 'يزور', 'السياح', 'المتحف', 'كل', 'يوم');
+// Says يَزُورُ السُّيّاح once يزور is in PRESENT_VERBS (TO-44 list, TO-41C).
+const touristsVisit = joinArticle(S('Tourists visit the museum every day.', 'يزور', 'السياح', 'المتحف', 'كل', 'يوم'));
 const didntKnow = S("I didn't know all this.", 'لم', 'أكن', 'أعرف', 'كل', 'هذا');
 const stillRole = S('These institutions still play their role.', 'ما زالت', 'هذه', 'المؤسسات', 'تقوم', 'بدورها');
 const cairoFountains = S('Cairo has many old public fountains.', 'في', 'القاهرة', 'أسبلة', 'قديمة', 'كثيرة');
@@ -615,9 +686,9 @@ const l4: CourseLesson = {
     ),
     line(
       'Nabil',
-      'كانَتْ رائِعَة. زُرْتُ جامِعَةَ القَرَوِيِّين، وَهِيَ مِنْ أَقْدَمِ الجامِعاتِ في العالَم.',
-      'kānat rāʾiʿa. zurtu jāmiʿata l-qarawiyyīn, wa-hiya min aqdami l-jāmiʿāti fī l-ʿālam.',
-      'It was wonderful. I visited al-Qarawiyyin, one of the oldest universities in the world.',
+      'كانَتْ رائِعَة. زُرْتُ المَدِينَةَ القَدِيمَةَ وَجامِعَةَ القَرَوِيِّين، وَهِيَ مِنْ أَقْدَمِ الجامِعاتِ في العالَم.',
+      'kānat rāʾiʿa. zurtu l-madīnata l-qadīmata wa-jāmiʿata l-qarawiyyīn, wa-hiya min aqdami l-jāmiʿāti fī l-ʿālam.',
+      'It was wonderful. I visited the old city and al-Qarawiyyin, one of the oldest universities in the world.',
     ),
     line(
       'Rana',
@@ -714,11 +785,17 @@ const l4: CourseLesson = {
       copy(didntKnow),
       copy(cairoFountains),
       recall(patientsFree),
-      recall(becameMuseum),
+      orAlso(
+        recall(becameMuseum),
+        // أصبح and صار are taught as equal (ak2-l9): either counts, in either order (40C-04).
+        joinArticle(S('The old school became a museum.', 'أصبحت', 'المدرسة', 'القديمة', 'متحفا')),
+        S('The old school became a museum.', 'المدرسة', 'القديمة', 'صارت', 'متحفا'),
+        S('The old school became a museum.', 'المدرسة', 'القديمة', 'أصبحت', 'متحفا'),
+      ),
     ],
     drag: [
       match(['الوقف', 'المستشفيات', 'المكتبات', 'متحف', 'أسبلة']),
-      toArabic('Tourists visit the museum every day.', touristsVisit.keys, ['زرت', 'المرضى']),
+      toArabic('Tourists visit the museum every day.', touristsVisit, ['زرت', 'المرضى']),
       toArabic('A woman founded the university.', womanFounded.keys, ['أنفقت', 'المدرسة']),
       toEnglish(
         'زُرْتُ جامِعَةً مِنْ أَقْدَمِ الجامِعاتِ في العالَم',
@@ -736,8 +813,8 @@ const l4: CourseLesson = {
       dictate(touristsVisit),
       respond({ voc: 'مَاذا يُمَوِّلُ الوَقْف؟', en: 'What does the endowment fund?' }, 'Answer that the endowment funds schools and hospitals.', [
         fundsSchools,
-        S('The endowment funds schools and hospitals.', 'يمول', 'الوقف', 'المدارس', 'والمستشفيات'),
-        S('It funds schools and hospitals.', 'يمول', 'المدارس', 'والمستشفيات'),
+        joinArticle(S('The endowment funds schools and hospitals.', 'يمول', 'الوقف', 'المدارس', 'والمستشفيات')),
+        joinArticle(S('It funds schools and hospitals.', 'يمول', 'المدارس', 'والمستشفيات')),
         S('Schools and hospitals.', 'المدارس', 'والمستشفيات'),
       ]),
       respond({ voc: 'مَنْ أَسَّسَ الجامِعَة؟', en: 'Who founded the university?' }, 'Answer that a woman founded it.', [
@@ -783,18 +860,21 @@ const l4: CourseLesson = {
 // Lesson 5: a new generation
 const manyLookForWork = joinArticle(S('Many young people are looking for work.', 'كثير', 'من', 'الشباب', 'يبحثون', 'عن', 'عمل'));
 const notFoundYet = S("I haven't found a job yet.", 'لم', 'أجد', 'عملا', 'حتى الآن');
-const wontLeave = S("I won't leave my country.", 'لن', 'أترك', 'بلدي');
+// After لن the verb takes the subjunctive fatha (40C-10).
+const wontLeave = S("I won't leave my country.", 'لن', 'أترك|sub', 'بلدي');
 const someEmigrate = S('Some young people want to emigrate.', 'بعض', 'الشباب', 'يريدون', 'أن', 'يهاجروا');
 const othersStay = S('Others prefer to stay near their families.', 'آخرون', 'يفضلون', 'أن', 'يبقوا', 'قرب', 'أهلهم');
-const useSocial = S('Young people use social media a lot.', 'يستخدم', 'الشباب', 'وسائل التواصل', 'كثيرا');
+// The object of يستخدم is accusative, وَسائِلَ (40C-11); يَسْتَخْدِمُ الشَّباب once يستخدم is in PRESENT_VERBS (TO-41C).
+const useSocial = joinArticle(S('Young people use social media a lot.', 'يستخدم', 'الشباب', 'وسائل التواصل|acc', 'كثيرا'));
 const volunteer = S('I volunteer with my friends at a charity.', 'أتطوع', 'مع', 'أصدقائي', 'في', 'جمعية خيرية');
 const keepInTouch = S('I keep in touch with my family every day.', 'أتواصل', 'مع', 'عائلتي', 'كل', 'يوم');
 const busyStudyWork = S('Young people are busy with study and work.', 'الشباب', 'ينشغلون', 'بالدراسة', 'والعمل');
 const betterFuture = S("We're waiting for a better future.", 'ننتظر', 'مستقبلا', 'أحسن');
-const unemploymentWorries = S('Unemployment worries young people.', 'تقلق', 'البطالة', 'الشباب');
+// Says تُقْلِقُ البَطالَة once تقلق is in PRESENT_VERBS (TO-44 list, TO-41C).
+const unemploymentWorries = joinArticle(S('Unemployment worries young people.', 'تقلق', 'البطالة', 'الشباب'));
 const everyGeneration = S('Every generation has its dreams.', 'لكل', 'جيل', 'أحلامه');
-const thinkFuture = S('Young people think about the future.', 'يفكر', 'الشباب', 'في', 'المستقبل');
-const playedFootball = S('I used to play soccer every day.', 'كنت', 'ألعب', 'كرة القدم', 'كل', 'يوم');
+const thinkFuture = joinArticle(S('Young people think about the future.', 'يفكر', 'الشباب', 'في', 'المستقبل'));
+const playedFootball = S('I used to play soccer every day.', 'كنت', 'ألعب', 'كرة القدم|acc', 'كل', 'يوم');
 const takePart = S('They want to take part in building society.', 'يريدون', 'أن', 'يشاركوا', 'في', 'بناء', 'المجتمع');
 const manyWorries = S('Young people have many worries.', 'للشباب', 'هموم', 'كثيرة');
 const housingProblem = S('The high cost of housing is a big problem.', 'غلاء', 'السكن', 'مشكلة', 'كبيرة');
@@ -808,9 +888,9 @@ const l5: CourseLesson = {
   dialogue: [
     line(
       'Nabil',
-      'وَصَلَتْنا رَسائِلُ كَثِيرَةٌ مِنَ الشَّبابِ بَعْدَ الحَلْقَةِ الماضِيَة.',
-      'waṣalatnā rasāʾilu kathīratun mina sh-shabābi baʿda l-ḥalqati l-māḍiya.',
-      'We got a lot of messages from young people after the last episode.',
+      'وَصَلَتْنا رَسائِلُ كَثِيرَةٌ مِنَ الشَّبابِ بَعْدَ الحَلْقَةِ الماضِيَة، وَنَحْنُ نَنْتَظِرُ رَسائِلَ أُخْرى.',
+      'waṣalatnā rasāʾilu kathīratun mina sh-shabābi baʿda l-ḥalqati l-māḍiya, wa-naḥnu nantaẓiru rasāʾila ukhrā.',
+      'We got a lot of messages from young people after the last episode, and we are waiting for more.',
     ),
     line(
       'Rana',
@@ -895,13 +975,18 @@ const l5: CourseLesson = {
       copy(notFoundYet),
       copy(someEmigrate),
       copy(volunteer),
-      recall(betterFuture),
+      // أفضل, the dialogue's word for better, counts as well as أحسن (40C-04).
+      orAlso(
+        recall(betterFuture),
+        S("We're waiting for a better future.", 'ننتظر', 'مستقبلا', 'أفضل|better'),
+        S("We're waiting for a better future.", 'نحن', 'ننتظر', 'مستقبلا', 'أفضل|better'),
+      ),
       recall(wontLeave),
     ],
     drag: [
       match(['البطالة', 'غلاء', 'السكن', 'مستقبل', 'أحلام']),
       toArabic('Others prefer to stay near their families.', othersStay.keys, ['يهاجروا', 'بعض']),
-      toArabic('Young people use social media a lot.', useSocial.keys, ['أتواصل', 'قليلا']),
+      toArabic('Young people use social media a lot.', useSocial, ['أتواصل', 'قليلا']),
       toEnglish('بَعْضُ الشَّبابِ يُرِيدُونَ أَنْ يُهاجِرُوا', ['Some', 'young', 'people', 'want', 'to', 'emigrate'], ['stay', 'all', 'travel']),
       toEnglish('لَمْ أَجِدْ عَمَلًا حَتّى الآنْ', ['I', "haven't", 'found', 'a', 'job', 'yet'], ['house', 'we', 'lost']),
       match(
@@ -923,7 +1008,7 @@ const l5: CourseLesson = {
       dictate(othersStay),
       respond({ voc: 'مَاذا يُقْلِقُ الشَّباب؟', en: 'What worries young people?' }, 'Answer that unemployment worries young people.', [
         unemploymentWorries,
-        S('Unemployment worries young people.', 'البطالة', 'تقلق', 'الشباب'),
+        joinArticle(S('Unemployment worries young people.', 'البطالة', 'تقلق', 'الشباب')),
         S('Unemployment.', 'البطالة'),
       ]),
       respond(
@@ -958,6 +1043,9 @@ const l5: CourseLesson = {
           betterFuture,
           S("We're waiting for a better future.", 'نحن', 'ننتظر', 'مستقبلا', 'أحسن'),
           S('A better future.', 'مستقبلا', 'أحسن'),
+          S("We're waiting for a better future.", 'ننتظر', 'مستقبلا', 'أفضل|better'),
+          S("We're waiting for a better future.", 'نحن', 'ننتظر', 'مستقبلا', 'أفضل|better'),
+          S('A better future.', 'مستقبلا', 'أفضل|better'),
         ],
       ),
       toArabic('The students benefit from the library.', studentsBenefit, ['يستفيدون', 'المكتبات']),

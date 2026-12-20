@@ -1,4 +1,4 @@
-import { buildWord, copy, dictate, joinArticle, match, recall, respond, S, toArabic, toEnglish, trace } from './build';
+import { buildWord, copy, cue, dictate, joinArticle, match, recall, respond, said, S, toArabic, toEnglish, trace } from './build';
 import type { CourseLesson, DialogueLine } from './types';
 
 /**
@@ -31,7 +31,8 @@ const bedroomKitchen = S('The apartment has a bedroom and a big kitchen.', 'في
 const sawApt = S('I saw an apartment in a quiet neighborhood.', 'شاهدت', 'شقة', 'في', 'حي', 'هادئ');
 const rentReasonable = S("The apartment's rent is reasonable.", 'إيجار', 'الشقة', 'مناسب');
 const landlordKind = S('The landlord is a kind man.', 'صاحب البيت', 'رجل', 'لطيف');
-const libraryNear = S('The university library is close.', 'مكتبة', 'الجامعة', 'قريبة');
+// The first term of an idafa keeps its case vowel, so its tāʾ marbūṭa is heard as t (40C-09).
+const libraryNear = said(S('The university library is close.', 'مكتبة', 'الجامعة', 'قريبة'), 'مَكْتَبَةُ الجامِعَة قَرِيبَة');
 const bakeryInNeighborhood = S('There is a bakery in the neighborhood.', 'في', 'الحي', 'مخبز');
 const movedBoston = S('I moved to Boston.', 'انتقلت', 'إلى', 'بوسطن');
 const neighborhoodQuiet = S('The neighborhood is quiet.', 'الحي', 'هادئ');
@@ -39,6 +40,8 @@ const aptSpacious = S('The apartment is spacious.', 'الشقة', 'واسعة');
 const aptExpensive = S('The apartment is expensive.', 'الشقة', 'غالية');
 const haveCar = S('I have a car.', 'عندي', 'سيارة');
 const husbandEngineer = S('My husband is an engineer.', 'زوجي', 'مهندس');
+// Asking about the rent, as the goal says (40C-14).
+const rentHowMuch = S("How much is the apartment's rent?", 'كم', 'إيجار', 'الشقة');
 // Part One, chapter 13, for the mixed round
 const decidedStayHere = S('I decided to stay here.', 'قررت', 'أن', 'أبقى', 'هنا');
 
@@ -48,6 +51,15 @@ const l1: CourseLesson = {
   title: 'Finding a home',
   titleAr: 'بيت في مدينة جديدة',
   goal: 'Describe an apartment and a neighborhood, ask about the rent, say what you hope for with أتمنى, and use place nouns such as مطبخ and مكتبة and idafa such as صاحب البيت.',
+  // Cues anyone can answer about themself, with a question where the goal asks one (40C-20).
+  writeAbout: {
+    cues: [
+      cue('Say what you hope for, with أتمنى.', hopeFindNear),
+      cue('Say what rooms an apartment you know has.', bedroomKitchen),
+      cue('Say what a neighborhood you know is like.', neighborhoodQuiet),
+      cue('Ask how much the rent is.', rentHowMuch),
+    ],
+  },
   dialogue: [
     line(
       'Salma',
@@ -113,7 +125,6 @@ const l1: CourseLesson = {
     'شقة',
     'قريبة',
     'أتمنى',
-    'أجد',
     'مريحة',
     'إيجار',
     'غالية',
@@ -131,9 +142,10 @@ const l1: CourseLesson = {
     'زوجي',
     'استقررنا',
     'الزواج',
-    'بعد',
     'الأثاث',
     'سيارة',
+    // Taught here, where the conversation asks the rent, before Lesson 3 asks a price with it (40C-08).
+    'كم',
   ],
   parts: {
     written: [
@@ -179,7 +191,7 @@ const l1: CourseLesson = {
     ],
     together: [
       dictate(settledAfterWedding),
-      recall(landlordKind),
+      recall(rentHowMuch),
       copy(sawApt),
       respond(
         { voc: 'أَيْنَ اسْتَقْرَرْتُما بَعْدَ الزَّواج؟', en: 'Where did you two settle after you married?' },
@@ -205,14 +217,15 @@ const l1: CourseLesson = {
 
 // Lesson 2: from here and from there
 const bornChicagoLebanon = S('I was born in Chicago, but my father is from Lebanon.', 'ولدت', 'في', 'شيكاغو', 'لكن', 'أبي', 'من', 'لبنان');
-const stillSpeakArabic = S('I still speak Arabic with my mother.', 'ما زلت', 'أتكلم', 'العربية', 'مع', 'أمي');
+const stillSpeakArabic = joinArticle(S('I still speak Arabic with my mother.', 'ما زلت', 'أتكلم', 'العربية', 'مع', 'أمي'));
 const fatherNoNight = S("My father doesn't let me go out at night.", 'أبي', 'لا', 'يسمح', 'لي', 'أن', 'أخرج', 'ليلا');
-const classmateAsked = S("My classmate asked me where I'm from.", 'سألني', 'زميلي', 'من', 'أين', 'أنا');
+// أين keeps its fatha inside the sentence (40C-12).
+const classmateAsked = S("My classmate asked me where I'm from.", 'سألني', 'زميلي', 'من', 'أين|q', 'أنا');
 const arabOrAmerican = S('Are you Arab or American? (to a man)', 'هل', 'أنت', 'عربي', 'أم|or', 'أمريكي');
 const americanArabOrigin = S("I'm an American of Arab origin.", 'أنا', 'أمريكي', 'من', 'أصل', 'عربي');
 const friendsAtClub = S('My friends who are at the club are from Lebanon.', 'أصدقائي', 'الذين', 'في', 'النادي', 'من', 'لبنان');
-const speakAsFather = S('I speak Arabic the way my father does.', 'أتكلم', 'العربية', 'كما', 'يتكلم', 'أبي');
-const speakWhenVisit = S('I speak Arabic when I visit my family.', 'أتكلم', 'العربية', 'عندما', 'أزور', 'عائلتي');
+const speakAsFather = joinArticle(S('I speak Arabic the way my father does.', 'أتكلم', 'العربية', 'كما', 'يتكلم', 'أبي'));
+const speakWhenVisit = joinArticle(S('I speak Arabic when I visit my family.', 'أتكلم', 'العربية', 'عندما', 'أزور', 'عائلتي'));
 const identityHard = S('The question of identity is hard.', 'سؤال', 'الهوية', 'صعب');
 const thisNormal = S('This is normal.', 'هذا', 'طبيعي');
 const clubNotFar = S("The club isn't far.", 'النادي', 'ليس', 'بعيدا');
@@ -228,7 +241,16 @@ const l2: CourseLesson = {
   number: 2,
   title: 'From here and from there',
   titleAr: 'من هنا ومن هناك',
-  goal: 'Say where you and your family come from, talk about identity and growing up between two cultures, compare with مثل, كـ and كما, and review saying "not" with لا, لم, لن and ليس.',
+  goal: 'Say where you and your family come from, talk about identity and growing up between two cultures, compare with مثل and كما, and review saying "not" with لا, لم, لن and ليس.',
+  // The learner's own family and places, not Ziyad's (40C-20).
+  writeAbout: {
+    cues: [
+      cue('Say where you were born.', bornBeirut),
+      cue('Say where someone in your family is from.', fromLebanon),
+      cue('Say something you still do, with ما زلت.', stillSpeakArabic),
+      cue('Say who someone is like, with مثل or كما.', thinksLikeGrandfather),
+    ],
+  },
   dialogue: [
     line(
       'Ziyad',
@@ -309,7 +331,6 @@ const l2: CourseLesson = {
     'يسمح',
     'أخرج',
     'ليلا',
-    'أصدقائي',
     'طبيعي',
     'كثيرة',
     'يفكر',
@@ -325,12 +346,13 @@ const l2: CourseLesson = {
       copy(classmateAsked),
       copy(stillSpeakArabic),
       copy(americanArabOrigin),
-      recall(clubNotFar),
+      // ليس first is as natural, and the course accepts it for "The topic is not easy." (40C-05).
+      recall(clubNotFar, undefined, [S("The club isn't far.", 'ليس', 'النادي', 'بعيدا')]),
       recall(thisNormal),
     ],
     drag: [
       match(['زميلي', 'أصدقائي', 'النادي', 'الهوية', 'طبيعي']),
-      toArabic('My friends who are at the club are from Lebanon.', friendsAtClub.keys, ['الذي', 'التي']),
+      toArabic('My friends who are at the club are from Lebanon.', friendsAtClub, ['الذي', 'التي']),
       toArabic("The club isn't far.", clubNotFar.keys, ['لم', 'قريب']),
       toEnglish('وُلِدْتُ في بَيْرُوت', ['I', 'was', 'born', 'in', 'Beirut'], ['Lebanon', 'live', 'we']),
       toEnglish('ما زِلْتُ أَتَكَلَّمُ العَرَبِيَّة', ['I', 'still', 'speak', 'Arabic'], ['never', 'French', 'understand']),
@@ -352,9 +374,9 @@ const l2: CourseLesson = {
         'Answer yes, in a full sentence: you still speak Arabic with your mother.',
         [
           stillSpeakArabic,
-          S('Yes, I still speak Arabic with my mother.', 'نعم', 'ما زلت', 'أتكلم', 'العربية', 'مع', 'أمي'),
-          S('I still speak Arabic with my mother.', 'أنا', 'ما زلت', 'أتكلم', 'العربية', 'مع', 'أمي'),
-          S('Yes, I still speak Arabic with my mother.', 'نعم', 'أنا', 'ما زلت', 'أتكلم', 'العربية', 'مع', 'أمي'),
+          joinArticle(S('Yes, I still speak Arabic with my mother.', 'نعم', 'ما زلت', 'أتكلم', 'العربية', 'مع', 'أمي')),
+          joinArticle(S('I still speak Arabic with my mother.', 'أنا', 'ما زلت', 'أتكلم', 'العربية', 'مع', 'أمي')),
+          joinArticle(S('Yes, I still speak Arabic with my mother.', 'نعم', 'أنا', 'ما زلت', 'أتكلم', 'العربية', 'مع', 'أمي')),
         ],
       ),
       respond({ voc: 'كَمْ عُمْرُك؟', en: 'How old are you? (to a man)' }, 'Answer that you are twenty years old.', [
@@ -365,7 +387,8 @@ const l2: CourseLesson = {
     ],
     together: [
       dictate(fatherNoNight),
-      recall(americanArabOrigin),
+      // The English gives no gender, so a woman's form counts too (40A-10).
+      recall(americanArabOrigin, undefined, [S("I'm an American of Arab origin.", 'أنا', 'أمريكية', 'من', 'أصل', 'عربي')]),
       toArabic('The landlord is a kind man.', landlordKind.keys, ['زوجي', 'جميل']),
       respond(
         { voc: 'أَأَنْتِ عَرَبِيَّةٌ أَمْ أَمْرِيكِيَّة؟', en: 'Are you Arab or American? (to a woman)' },
@@ -386,8 +409,8 @@ const roadLong = S('The road to the market was long.', 'كان', 'الطريق',
 const possibleTomorrow = S('Going to the market tomorrow is possible.', 'من الممكن', 'الذهاب', 'إلى', 'السوق', 'غدا');
 const learnedBargaining = S('I learned to bargain in an old market.', 'تعلمت', 'المساومة', 'في', 'سوق', 'قديمة');
 const hardToPay = S("It's hard for me to pay this price.", 'من الصعب', 'أن', 'أدفع', 'هذا', 'السعر');
-const preferRed = S('I prefer red.', 'أفضل', 'الأحمر');
-const dontLikeBlue = S("I don't like blue.", 'لا', 'أحب', 'الأزرق');
+const preferRed = joinArticle(S('I prefer red.', 'أفضل', 'الأحمر'));
+const dontLikeBlue = joinArticle(S("I don't like blue.", 'لا', 'أحب', 'الأزرق'));
 const priceShawl = S('How much is this shawl?', 'كم', 'سعر', 'هذا', 'الشال');
 const marketCrowded = S('The market is crowded today.', 'السوق', 'مزدحمة', 'اليوم');
 const beautifulGift = S('This is a beautiful gift.', 'هذه', 'هدية', 'جميلة');
@@ -403,6 +426,14 @@ const l3: CourseLesson = {
   title: 'A day at the market',
   titleAr: 'يوم في السوق',
   goal: 'Shop for a gift, name colors, ask prices and bargain, say how things were or became with كان and أصبح, and say what is hard or possible with من الصعب and من الممكن.',
+  writeAbout: {
+    cues: [
+      cue('Say what you want to buy, and for whom.', buyGiftMother),
+      cue('Ask how much something costs, with كم.', priceShawl),
+      cue('Say how something was or what someone became, with كان or أصبح.', roadLong),
+      cue('Say what is hard or possible for you, with من الصعب or من الممكن.', hardToPay),
+    ],
+  },
   dialogue: [
     line(
       'Salma',
@@ -485,13 +516,11 @@ const l3: CourseLesson = {
     'لون',
     'الأزرق',
     'الأحمر',
-    'أفضل',
     'الشال',
     'البائع',
     'سعر',
     'من الصعب',
     'أدفع',
-    'تعلمت',
     'المساومة',
     'قديمة',
     'أصبحت|I', // written أصبحت; |I marks the reading "I became"
@@ -520,7 +549,6 @@ const l3: CourseLesson = {
           ['الأزرق', 'blue'],
           ['أبيض', 'white'],
           ['أخضر', 'green'],
-          ['أسود', 'black'],
         ],
         'Match the colors.',
       ),
@@ -546,7 +574,7 @@ const l3: CourseLesson = {
       ),
       respond({ voc: 'أَيَّ لَوْنٍ تُفَضِّل؟', en: 'Which color do you prefer? (to a man)' }, 'Answer that you prefer red.', [
         preferRed,
-        S('I prefer red.', 'أنا', 'أفضل', 'الأحمر'),
+        joinArticle(S('I prefer red.', 'أنا', 'أفضل', 'الأحمر')),
         S('Red.', 'الأحمر'),
       ]),
       respond(
@@ -558,7 +586,7 @@ const l3: CourseLesson = {
     together: [
       dictate(possibleTomorrow),
       recall(learnedBargaining),
-      toArabic('I still speak Arabic with my mother.', stillSpeakArabic.keys, ['لن', 'الإنجليزية']),
+      toArabic('I still speak Arabic with my mother.', stillSpeakArabic, ['لن', 'الإنجليزية']),
       respond({ voc: 'كَيْفَ كانَ الطَّرِيق؟', en: 'How was the road?' }, 'Answer in a full sentence: the road was long.', [
         roadWasLong,
         roadLong,
@@ -574,23 +602,38 @@ const l3: CourseLesson = {
 };
 
 // Lesson 4: an invitation to a wedding
-const brotherMarryJune = S('My brother is getting married in June.', 'أخي', 'سيتزوج', 'في', 'شهر', 'يونيو');
-const inviteYouWedding = S('I invite you to the wedding in June. (to a man)', 'أدعوك', 'إلى', 'العرس', 'في', 'شهر', 'يونيو');
-const inviteYouAndBrother = S('I invite you and your brother to the wedding. (to a man)', 'أدعوك', 'وأخاك', 'إلى', 'العرس');
-const brideFatherKind = S("The bride's father is a kind man.", 'أبو', 'العروس', 'رجل', 'لطيف');
-const putCardsEnvelopes = S('We put the invitation cards in the envelopes.', 'نضع', 'بطاقات', 'الدعوة', 'في', 'الظروف');
-const invitedRelatives = S('We invited all the relatives to the party.', 'دعونا', 'كل', 'الأقارب', 'إلى', 'الحفلة');
-const sendInvitationMay = S('We send the invitation in May.', 'نرسل', 'الدعوة', 'في', 'شهر', 'مايو');
+// This lesson's grammar is case endings, so its own sentences are said with them, as its
+// conversation says them; the last word keeps its pausal form (40C-10). said() checks each word.
+const brotherMarryJune = said(
+  S('My brother is getting married in June.', 'أخي', 'سيتزوج', 'في', 'شهر', 'يونيو'),
+  'أَخِي سَيَتَزَوَّجُ في شَهْرِ يُونْيُو',
+);
+const inviteYouWedding = said(
+  S('I invite you to the wedding in June. (to a man)', 'أدعوك', 'إلى', 'العرس', 'في', 'شهر', 'يونيو'),
+  'أَدْعُوكَ إِلى العُرْسِ في شَهْرِ يُونْيُو',
+);
+// Thanking someone for an invitation, as the goal says (40C-14).
+const thanksInvitation = S('Thanks for the invitation.', 'شكرا', 'على', 'الدعوة');
+const brideFatherKind = said(S("The bride's father is a kind man.", 'أبو', 'العروس', 'رجل', 'لطيف'), 'أَبُو العَرُوسِ رَجُلٌ لَطِيف');
+const putCardsEnvelopes = said(
+  S('We put the invitation cards in the envelopes.', 'نضع', 'بطاقات', 'الدعوة', 'في', 'الظروف'),
+  'نَضَعُ بِطاقاتِ الدَّعْوَةِ في الظُّرُوف',
+);
+const invitedRelatives = said(
+  S('We invited all the relatives to the party.', 'دعونا', 'كل', 'الأقارب', 'إلى', 'الحفلة'),
+  'دَعَوْنا كُلَّ الأَقارِبِ إِلى الحَفْلَة',
+);
+const sendInvitationMay = said(S('We send the invitation in May.', 'نرسل', 'الدعوة', 'في', 'شهر', 'مايو'), 'نُرْسِلُ الدَّعْوَةَ في شَهْرِ مايُو');
 const happyHolidays = S('Happy holidays! (to a man)', 'كل عام وأنت بخير');
-const partyInBigHall = S('The party is in a big hall.', 'الحفلة', 'في', 'قاعة', 'كبيرة');
+const partyInBigHall = said(S('The party is in a big hall.', 'الحفلة', 'في', 'قاعة', 'كبيرة'), 'الحَفْلَةُ في قاعَةٍ كَبِيرَة');
 const noSuit = S("I don't have a suit.", 'ليس', 'عندي', 'بدلة');
-const manyPreparations = S('We have a lot of preparations.', 'عندنا', 'تحضيرات', 'كثيرة');
-const happyNews = S('I have happy news.', 'عندي', 'خبر', 'سعيد');
-const whatWearWedding = S('What do I wear to the wedding?', 'ماذا', 'ألبس', 'في', 'العرس');
-const holidayNear = S('The holiday is near.', 'العيد', 'قريب');
-const weddingInJune = S('The wedding is in June.', 'العرس', 'في', 'شهر', 'يونيو');
-const twoMonthsOnly = S('We have only two months.', 'عندنا', 'شهران', 'فقط');
-const needHelp = S('Yes, I need help.', 'نعم', 'أحتاج', 'إلى', 'مساعدة');
+const manyPreparations = said(S('We have a lot of preparations.', 'عندنا', 'تحضيرات', 'كثيرة'), 'عِنْدَنا تَحْضِيراتٌ كَثِيرَة');
+const happyNews = said(S('I have happy news.', 'عندي', 'خبر', 'سعيد'), 'عِنْدِي خَبَرٌ سَعِيد');
+const whatWearWedding = said(S('What do I wear to the wedding?', 'ماذا', 'ألبس', 'في', 'العرس'), 'مَاذَا أَلْبَسُ في العُرْس');
+const holidayNear = said(S('The holiday is near.', 'العيد', 'قريب'), 'العِيدُ قَرِيب');
+const weddingInJune = said(S('The wedding is in June.', 'العرس', 'في', 'شهر', 'يونيو'), 'العُرْسُ في شَهْرِ يُونْيُو');
+const twoMonthsOnly = said(S('We have only two months.', 'عندنا', 'شهران', 'فقط'), 'عِنْدَنا شَهْرانِ فَقَط');
+const needHelp = said(S('Yes, I need help.', 'نعم', 'أحتاج', 'إلى', 'مساعدة'), 'نَعَم أَحْتاجُ إِلى مُساعَدَة');
 
 const l4: CourseLesson = {
   id: 'ak2-l4',
@@ -598,6 +641,14 @@ const l4: CourseLesson = {
   title: 'An invitation to a wedding',
   titleAr: 'دعوة إلى عرس',
   goal: 'Invite someone and thank them for an invitation, plan a celebration by the month, wish someone well for a holiday, and hear case endings and pronoun suffixes in full sentences.',
+  writeAbout: {
+    cues: [
+      cue('Say you invite a man to a celebration, and when it is.', inviteYouWedding),
+      cue('Say thank you for an invitation.', thanksInvitation),
+      cue('Say in which month a celebration is.', weddingInJune),
+      cue('Say happy holidays to a man.', happyHolidays),
+    ],
+  },
   dialogue: [
     line(
       'Salma',
@@ -663,7 +714,6 @@ const l4: CourseLesson = {
     'يونيو',
     'مايو',
     'سيتزوج',
-    'مبروك',
     'العرس',
     'أدعوك',
     'الدعوة',
@@ -685,13 +735,15 @@ const l4: CourseLesson = {
     'كل عام وأنت بخير',
     'عروس',
     'أبو',
+    // Asked for in Listen and answer 8, so taught here (40C-08).
+    'أحتاج',
   ],
   parts: {
     written: [
       copy(brotherMarryJune),
       trace(happyNews),
       copy(inviteYouWedding),
-      copy(inviteYouAndBrother),
+      copy(thanksInvitation),
       copy(partyInBigHall),
       copy(noSuit),
       recall(weddingInJune),
@@ -700,8 +752,8 @@ const l4: CourseLesson = {
     drag: [
       match(['مبروك', 'العرس', 'الدعوة', 'الحفلة', 'عروس']),
       match(['مايو', 'يونيو', 'شهر', 'شهران']),
-      toArabic('We put the invitation cards in the envelopes.', putCardsEnvelopes.keys, ['نرسل', 'الحفلة']),
-      toArabic('We invited all the relatives to the party.', invitedRelatives.keys, ['أدعوك', 'العرس']),
+      toArabic('We put the invitation cards in the envelopes.', putCardsEnvelopes, ['نرسل', 'الحفلة']),
+      toArabic('We invited all the relatives to the party.', invitedRelatives, ['أدعوك', 'العرس']),
       toEnglish('لَيْسَ عِنْدِي بَدْلَة', ['I', "don't", 'have', 'a', 'suit'], ['dress', 'we', 'need']),
       toEnglish('أَتَمَنّى لِأَخِيكَ حَياةً سَعِيدَة', ['I', 'wish', 'your', 'brother', 'a', 'happy', 'life'], ['them', 'sister', 'long']),
       buildWord('بدلة', ['ت', 'ذ']),
@@ -713,8 +765,8 @@ const l4: CourseLesson = {
       dictate(brideFatherKind),
       respond({ voc: 'مَتى العُرْس؟', en: 'When is the wedding?' }, 'Answer that the wedding is in June.', [
         weddingInJune,
-        S('In June.', 'في', 'شهر', 'يونيو'),
-        S('The wedding is in June.', 'العرس', 'في', 'يونيو'),
+        said(S('In June.', 'في', 'شهر', 'يونيو'), 'في شَهْرِ يُونْيُو'),
+        said(S('The wedding is in June.', 'العرس', 'في', 'يونيو'), 'العُرْسُ في يُونْيُو'),
         S('In June.', 'في', 'يونيو'),
       ]),
       respond({ voc: 'كُلُّ عامٍ وَأَنْتَ بِخَيْر!', en: 'Happy holidays! (to a man)' }, 'Answer the wish: wish him the same back.', [
@@ -725,15 +777,19 @@ const l4: CourseLesson = {
         'Answer for the group: we are putting the invitation cards in the envelopes.',
         [
           putCardsEnvelopes,
-          S('We put the invitation cards in the envelopes.', 'نحن', 'نضع', 'بطاقات', 'الدعوة', 'في', 'الظروف'),
-          S('The invitation cards.', 'بطاقات', 'الدعوة'),
+          said(
+            S('We put the invitation cards in the envelopes.', 'نحن', 'نضع', 'بطاقات', 'الدعوة', 'في', 'الظروف'),
+            'نَحْنُ نَضَعُ بِطاقاتِ الدَّعْوَةِ في الظُّرُوف',
+          ),
+          // What is put: the object, in the accusative.
+          said(S('The invitation cards.', 'بطاقات', 'الدعوة'), 'بِطاقاتِ الدَّعْوَة'),
         ],
       ),
       respond({ voc: 'هَلْ تَحْتاجُ إِلى مُساعَدَة؟', en: 'Do you need help? (to a man)' }, 'Answer yes, in a full sentence: you need help.', [
         needHelp,
-        S('I need help.', 'أحتاج', 'إلى', 'مساعدة'),
-        S('Yes, I need help.', 'نعم', 'أنا', 'أحتاج', 'إلى', 'مساعدة'),
-        S('I need help.', 'أنا', 'أحتاج', 'إلى', 'مساعدة'),
+        said(S('I need help.', 'أحتاج', 'إلى', 'مساعدة'), 'أَحْتاجُ إِلى مُساعَدَة'),
+        said(S('Yes, I need help.', 'نعم', 'أنا', 'أحتاج', 'إلى', 'مساعدة'), 'نَعَم أَنا أَحْتاجُ إِلى مُساعَدَة'),
+        said(S('I need help.', 'أنا', 'أحتاج', 'إلى', 'مساعدة'), 'أَنا أَحْتاجُ إِلى مُساعَدَة'),
       ]),
     ],
     together: [
@@ -742,7 +798,7 @@ const l4: CourseLesson = {
       toArabic('I want to buy a gift for my mother.', buyGiftMother.keys, ['أدفع', 'سجادة']),
       respond({ voc: 'أَيْنَ الحَفْلَة؟', en: 'Where is the party?' }, 'Answer that the party is in a big hall.', [
         partyInBigHall,
-        S('In a big hall.', 'في', 'قاعة', 'كبيرة'),
+        said(S('In a big hall.', 'في', 'قاعة', 'كبيرة'), 'في قاعَةٍ كَبِيرَة'),
       ]),
       dictate(manyPreparations),
       match(['نضع', 'نرسل', 'ألبس', 'دعونا']),
@@ -776,6 +832,15 @@ const l5: CourseLesson = {
   title: 'A misunderstanding',
   titleAr: 'سوء تفاهم',
   goal: 'Give your opinion, describe how someone looks, talk about two people with the dual, and describe states with active participles such as حائر, غاضب and متأكد.',
+  // No cue fixes the writer as a man (40C-20).
+  writeAbout: {
+    cues: [
+      cue('Say what you think, with في رأيي.', talkBetter),
+      cue('Say what someone looks like.', sisterHairBlack),
+      cue('Say something about two people.', friendsComing),
+      cue('Say how someone feels.', heAngry),
+    ],
+  },
   dialogue: [
     line(
       'Ziyad',
@@ -861,6 +926,9 @@ const l5: CourseLesson = {
     'يفهمان',
     'متأكد',
     'تكفي',
+    // Asked for in Write, Drag and drop and All together, so taught here (40C-08).
+    'أمس',
+    'رسالة',
   ],
   parts: {
     written: [
@@ -925,7 +993,7 @@ const l5: CourseLesson = {
       dictate(wroteLongMessage),
       match(['يجب', 'ربما', 'أمس', 'كثيرا']),
       recall(maybeAngry),
-      recall(classmateAsked),
+      recall(classmateAsked, undefined, [S("My classmate asked me where I'm from.", 'زميلي', 'سألني', 'من', 'أين|q', 'أنا')]),
     ],
   },
 };

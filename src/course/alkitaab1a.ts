@@ -416,6 +416,17 @@ const ch3: CourseLesson = {
   title: "My father's family",
   titleAr: 'الدرس الثالث',
   goal: "Name the people in your extended family, use plurals such as أولاد and بنات, and say whose by putting two nouns together: عائلة أبي, my father's family.",
+  // A task line that keeps the plurals and the whose the plain goal lost (R-101 F-5), and cues with
+  // the learner's own relatives (40B-13).
+  writeAbout: {
+    task: 'name the people in your extended family, say how many children someone has with أولاد or بنات, and say whose someone or something is, as in عائلة أبي',
+    cues: [
+      cue('Say whose family is big or small, as in عائلة أبي.', fathersFamilyBig),
+      cue('Say how many children someone in your family has, with أولاد or بنات.', fiveChildren),
+      cue('Say what someone in your family does.', uncleEngineer),
+      cue('Say where some of your relatives live.', cousinsGrandfatherHouse),
+    ],
+  },
   dialogue: [
     line('Mona', 'هَلْ عائِلَتُكَ كَبِيرَة؟', 'hal ʿāʾilatuka kabīra?', 'Is your family big?'),
     line(
