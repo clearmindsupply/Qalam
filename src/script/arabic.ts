@@ -17,6 +17,23 @@ const skeleton = (word: string) =>
     .replace(/ة/g, 'ه')
     .replace(/[اويءئؤ]/g, '');
 
+// Letters that join the letter after them (dual-joining), and tatweel. Any other letter (ا, د, ر, و, ة, ء
+// and the hamza seats أ, إ, آ, ؤ) does not join the next.
+const JOINS_NEXT = /[بتثجحخسشصضطظعغفقكلمنهيئىـپچگکی]/;
+
+/**
+ * The starts of one word, longest first, each as it looks inside the word: a last letter that joins the
+ * next is followed by a zero-width joiner (U+200D) so it keeps its joining form. مدرسة gives مدرس with a
+ * medial س, then مدر, مد, م. Harakat stay with their letter.
+ */
+const starts = (word: string) => {
+  const letters = word.match(/.[\u064B-\u0652\u0670]*/gu) ?? [];
+  const out: string[] = [];
+  for (let k = letters.length - 1; k >= 1; k--)
+    out.push(letters.slice(0, k).join('') + (JOINS_NEXT.test(letters[k - 1][0]) ? '\u200D' : ''));
+  return out;
+};
+
 export const arabic: ScriptConfig = {
   id: 'arabic',
   lang: 'ar',
@@ -63,6 +80,7 @@ export const arabic: ScriptConfig = {
   },
   normalize,
   skeleton,
+  starts,
 };
 
 export { ARABIC_LETTER_NAMES } from './arabicNames';

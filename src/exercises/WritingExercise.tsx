@@ -739,6 +739,9 @@ export function WritingExercise({
     return a;
   };
 
+  /** The shape score of one result: 100 x F^0.75 with F = 2PR / (P + R) from its precision and recall. */
+  const shapeOf = (r?: ScoreResult | null) =>
+    !r || r.precision + r.recall <= 0 ? 0 : 100 * Math.pow((2 * r.precision * r.recall) / (r.precision + r.recall), 0.75);
   /**
    * The boundary's score (TO-28 Q4, R-76): the best shape score of these strokes over the live
    * targets, 100 x F^0.75 with F = 2PR / (P + R) from the scorer's precision and recall, so a part
@@ -747,10 +750,18 @@ export function WritingExercise({
   const shapeScoreFor = (strokes: Stroke[]): number => Math.max(0, ...shapeScoresFor(strokes));
   /** The same shape score for each live target, in target order (TO-42A item J: the per-target join test). */
   const shapeScoresFor = (strokes: Stroke[]): number[] =>
-    sentenceView(candidates, wordsRef.current).targets.map((tg) => {
-      const r = scoreTarget(strokes, tg)?.result;
-      return !r || r.precision + r.recall <= 0 ? 0 : 100 * Math.pow((2 * r.precision * r.recall) / (r.precision + r.recall), 0.75);
-    });
+    sentenceView(candidates, wordsRef.current).targets.map((tg) => shapeOf(scoreTarget(strokes, tg)?.result));
+  /**
+   * For each live target, whether these strokes fit a start of its word (ScriptConfig.starts) with a shape
+   * score at least the whole word's: ink that may be a word still being written (TO-42A fix round 1, F-1).
+   * Longest start first; asked only at a next-word split, and scored once per start through the cache.
+   */
+  const unfinishedFor = (strokes: Stroke[]): boolean[] => {
+    const whole = shapeScoresFor(strokes);
+    return sentenceView(candidates, wordsRef.current).targets.map((tg, i) =>
+      script.starts(tg.text).some((start) => shapeOf(scoreTarget(strokes, { text: start })?.result) >= whole[i]),
+    );
+  };
   /** Whether these strokes pass each live target, in target order. */
   const passesEachFor = (strokes: Stroke[]): boolean[] =>
     sentenceView(candidates, wordsRef.current).targets.map((tg) => !!scoreTarget(strokes, tg)?.ok);
@@ -866,6 +877,7 @@ export function WritingExercise({
       ),
       scoreEach: (count) => shapeScoresFor(ink.slice(0, count)),
       passEach: (count) => passesEachFor(ink.slice(0, count)),
+      unfinishedEach: (count) => unfinishedFor(ink.slice(0, count)),
     };
     const b = wordBoundary(pens, now, padLine(FL, script), policy, exp, hover.current);
     if (b.kind === 'finish') {

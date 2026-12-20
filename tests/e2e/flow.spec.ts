@@ -803,6 +803,7 @@ for (const [W, H] of SIZES) {
       for (const order of ['dot after the alif', 'dot before the alif'] as const)
         test(`TO-42A A, 40A-01: ${n.w} with the ${order}, at 0.8x, 1x and 1.3x, is one word, right on the first try`, async ({ page }) => {
           test.setTimeout(240_000);
+          await withSettings(page, { checkPause: 'normal' });
           const { ex } = itemOf(n.route, withText(n.text));
           expect(ex.answers ?? [], `${n.route} "${n.text}" has one answer`).toEqual([]);
           const words = splitWords(n.text);
@@ -826,8 +827,14 @@ for (const [W, H] of SIZES) {
               const left = boxOf(paths).x0;
               const after = next ? await lineInk(page, next, g.F, left - 0.39 * g.F, g.baseline, 1.05) : null;
               if (how === 'pause' || !after) {
+                const n0 = (await rec(page)).ups.length;
                 await writePadPaths(page, c, paths);
-                expect((await nextSet(page, k)).word, at).toBe(n.w);
+                const set = await nextSet(page, k);
+                expect(set.word, at).toBe(n.w);
+                // Set by the pause, not at the alif's pen-up. A word cut before its alif is set at once,
+                // even where the rest passes as the word: on 5114e65, جد with its dot passes as جدا, is set
+                // 50 to 80 ms after the alif's pen-up and the alif is dropped (1x at both sizes).
+                expect(set.t - (await rec(page)).ups[n0 + paths.length - 1], at).toBeGreaterThan(PAUSE.normal / 2);
                 if (after) {
                   await page.waitForTimeout(450);
                   await writePadPaths(page, c, [...after.bodies, ...after.dots]);
@@ -1644,6 +1651,54 @@ const SEVEN = ['درست', 'التجارة', 'في', 'جامعة', 'القاهر
 test.describe('at 1368x912', () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 1368, height: 912 });
+  });
+
+  test('TO-42A fix round 1, F-1: آدم then أنا at once, at 0.9x to 1.1x and word gaps of 0.26 to 0.32F, are two words, both right on the first try', async ({
+    page,
+  }) => {
+    test.setTimeout(360_000);
+    await withSettings(page, { checkPause: 'normal' });
+    // m1-l4 written 1 (copy); together 1 is the same sentence heard. The skeleton's آدم passes at a low 71,
+    // and أنا's alif, inside its reach, raised its score by 2.5 to 9.6 points, so the reach rule of
+    // f429328 took it and آدم missed (IV&V F-1). 5114e65 split them.
+    const route = 'course/m1-l4/written';
+    const text = 'مرحبا اسمي آدم أنا من أمريكا';
+    const skip = itemAt(route, withText(text));
+    for (const scale of [0.9, 1, 1.1])
+      for (const gap of [0.26, 0.28, 0.3, 0.32]) {
+        const at = `${scale}x, word gap ${gap}F`;
+        await openFresh(page, route, skip);
+        const c = await penSession(page);
+        await writeAndSet(page, c, ['مرحبا', 'اسمي']);
+        const g = await flowGeom(page);
+        const adam = await lineInk(page, 'آدم', g.F, g.nextRight, g.baseline, scale);
+        const pa = [...adam.bodies, ...adam.dots];
+        const ana = await lineInk(page, 'أنا', g.F, boxOf(pa).x0 - gap * g.F, g.baseline, scale);
+        // A hand's order for أنا: the alif, its hamza, the rest, then the dot.
+        const small = (q: Pt[]) => {
+          const b = boxOf([q]);
+          return Math.max(b.x1 - b.x0, b.y1 - b.y0) < 0.3 * g.F;
+        };
+        const big = ana.bodies.filter((q) => !small(q));
+        const n0 = (await rec(page)).ups.length;
+        await writePadPaths(page, c, [...pa, big[0], ...ana.bodies.filter(small), ...big.slice(1), ...ana.dots]);
+        const sets = async () => (await rec(page)).sets;
+        await expect.poll(async () => (await sets()).length, { message: `${at}: آدم is set`, timeout: 8000 }).toBeGreaterThan(2);
+        const set = (await sets())[2];
+        expect(set.word, at).toBe('آدم');
+        // Ended by أنا's first stroke, at its pen-up.
+        expect(set.t, at).toBeGreaterThan((await rec(page)).ups[n0 + pa.length]);
+        await expect.poll(async () => (await sets()).length, { message: `${at}: أنا is set`, timeout: 8000 }).toBeGreaterThan(3);
+        expect((await sets())[3].word, at).toBe('أنا');
+        await expect(page.locator('.aword').nth(2), at).toHaveClass(/is-set/);
+        await expect(page.locator('.aword').nth(3), at).toHaveClass(/is-set/);
+        await expect(page.locator('.aword').nth(2), at).not.toHaveClass(/is-fixed/);
+        expect(
+          (await rec(page)).sets.map((x) => x.word),
+          at,
+        ).toEqual(['مرحبا', 'اسمي', 'آدم', 'أنا']);
+        await expect(bar(page), at).not.toHaveAttribute('data-state', 'wrong');
+      }
   });
 
   test('line full: the typed words lift when the next word would not fit, the line starts again at the margin', async ({ page }) => {

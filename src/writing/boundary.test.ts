@@ -13,6 +13,7 @@ import {
   REACH_ROOM,
   SHORT_EM,
   splittable,
+  unfinished,
   withinReach,
   wordBoundary,
   type Boundary,
@@ -738,6 +739,42 @@ describe('TO-42A: the piece after a letter that does not join (item A) and sever
       kind: 'finish',
       count: 1,
     });
+  });
+
+  it('fix round 1, F-1: ink that passes and fits no start of its word as well as the word takes no stroke past the gap (آدم then أنا)', () => {
+    const split = { kind: 'finish', reason: 'next-word', count: 1 };
+    // آدم's skeleton passes at 71; the alif of أنا, in its reach, raised it by 5.9 points (1x, 0.3F) and
+    // by 9.6 (past the join margin). آدم fits آد at most 42, so it is not unfinished.
+    const passing = (rise: number, starts?: boolean[]): WordExpectation => ({
+      ...expectationFor([HADHA], boundaryPolicy(), byCount(0, 71, 71 + rise), () => true),
+      passEach: () => [true],
+      ...(starts ? { unfinishedEach: () => starts } : {}),
+    });
+    expect(withinReach([hadh], alif, LINE, boundaryPolicy(), passing(5.9))).toBe(true);
+    expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), passing(5.9, [false]))).toEqual(split);
+    expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), passing(9.6, [false]))).toEqual(split);
+    // Ink that fits a start as well as the word (هذ against هذ and هذا) may grow: the reach and the margin join.
+    expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), passing(5.9, [true])).kind).toBe('wait');
+    expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), passing(9.6, [true])).kind).toBe('wait');
+    // Not asked without the starts' fits (as f429328).
+    expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), passing(5.9)).kind).toBe('wait');
+  });
+
+  it('fix round 1, F-1: only the targets the ink passes count, and ink that passes none keeps both rules', () => {
+    const exp = (pass: boolean[], starts: boolean[], rise = 5.9): WordExpectation => ({
+      ...expectationFor([HADHA, HADHA], boundaryPolicy(), byCount(0, 71, 71 + rise), () => pass.some(Boolean)),
+      scoreEach: (c) => [byCount(0, 71, 71 + rise)(c), 0],
+      passEach: () => pass,
+      unfinishedEach: () => starts,
+    });
+    expect(unfinished(1, exp([true, false], [false, true]))).toBe(false);
+    expect(unfinished(1, exp([true, true], [false, true]))).toBe(true);
+    expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), exp([true, false], [false, true]))).toMatchObject({
+      kind: 'finish',
+      count: 1,
+    });
+    // Passing nothing: 1 point within the reach joins, unfinished or not.
+    expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), exp([false, false], [false, false], 1)).kind).toBe('wait');
   });
 
   it('the reach is measured left to right too', () => {

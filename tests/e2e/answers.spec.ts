@@ -110,6 +110,14 @@ async function installReplay(page: Page) {
         ),
         scoreEach: (c: number) => each(ink.slice(0, c)),
         passEach: (c: number) => passEach(ink.slice(0, c)),
+        // As WritingExercise.partScoresFor: each target's word with its last pieces left off (fix round 1, F-1).
+        partScoreEach: (c: number) =>
+          o.targets.map((t) => {
+            const ps: string[] = q.arabic.pieces(t);
+            let best = 0;
+            for (let k = ps.length - 1; k >= 1; k--) best = Math.max(best, shape(scored(ink.slice(0, c), ps.slice(0, k).join(''))));
+            return best;
+          }),
       });
       const pens = (ink: S[]) =>
         ink.map((s, j) => ({

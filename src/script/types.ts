@@ -32,6 +32,13 @@ export interface ScriptConfig {
   normalize: (text: string) => string;
   /** The consonant frame of one word, so look-alike words are never offered as options together */
   skeleton: (word: string) => string;
+  /**
+   * Each way one word can be left unfinished, longest first: the word without its last letter, without
+   * its last two, and so on to its first letter, each as it looks inside the word (in Arabic a letter
+   * that joins the next keeps its joining form). The flow line asks whether ink fits a start of a word
+   * as well as the word itself (TO-42A fix round 1).
+   */
+  starts: (word: string) => string[];
   /** Letters with dots: how many and on which side, for explanations; any other letter has none */
   letterDots: Record<string, [number, 'above' | 'below']>;
 }
