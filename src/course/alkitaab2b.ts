@@ -416,6 +416,8 @@ const l7: CourseLesson = {
     // Asked for in Listen and write 4, so taught here (40C-08). ولدت is taught in Lesson 2 and كم in Lesson 1 (40C-17).
     'سافرنا',
     'ست',
+    // Dictated in Listen and write 1 and All together 5; أشتري "I buy" does not teach it (TO-41C IV&V F-1).
+    'اشتريت',
   ],
   parts: {
     written: [

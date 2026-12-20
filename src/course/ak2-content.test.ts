@@ -113,7 +113,8 @@ describe('40C-07 (BLOCKER): a greeting said back counts', () => {
 /**
  * A word a learner can write once these words are taught: a taught word as written, or built from one
  * the way Part One teaches words are built: و, ف, ب, ل or ك before it and the article, a pronoun suffix,
- * the feminine ة, a sound plural or dual, the accusative alif, a past ending (صار, صارت), a present
+ * the feminine ة, a sound plural or dual, the accusative alif, the past ending ت on a past verb only
+ * (صار, صارت: a key whose vowelled form ends in a fatha; أشتري "I buy" gives no اشتريت, TO-41C IV&V F-1), a present
  * verb for another person (أجد, يجد) or with سـ, and ب or ل with a pronoun alone (لي, به). Proper names
  * a lesson's conversation introduces count as known.
  */
@@ -134,12 +135,15 @@ class Taught {
   words = new Set<string>();
   stems = new Set<string>();
   verbs = new Set<string>();
+  /** Past verbs, which take a past ending: the course cites them in the form that ends in a fatha (صارَ, أَصْبَحَ). */
+  past = new Set<string>();
   add(key: string) {
     for (const w of split(written(key))) {
       this.words.add(w);
       if (!NOT_STEMS.has(w)) this.stems.add(stem(w));
     }
     if (VERB_GLOSS.test(VOCAB[key].en)) this.verbs.add(normalize(written(key)));
+    if (!written(key).includes(' ') && VOCAB[key].voc.endsWith('\u064E')) this.past.add(normalize(written(key)));
   }
   knows(w: string): boolean {
     if (this.words.has(w) || NAMES.has(w) || /^[بل](ي|ه|ها|ك|نا|هم|كم)$/.test(w)) return true;
@@ -156,6 +160,11 @@ class Taught {
           if (!r.endsWith(s)) continue;
           const core = r.slice(0, r.length - s.length);
           if (core.length < 2) continue;
+          // The past ending ت goes only on a past verb, never on a present one that happens to end alike.
+          if (s === 'ت') {
+            if (this.past.has(core)) return true;
+            continue;
+          }
           if (B.has(core) || B.has(core + 'ة') || (core.endsWith('ت') && B.has(core.slice(0, -1) + 'ة'))) return true;
           if (s === 'ة' && B.has(core + 'ات')) return true;
           if (PRON.includes(s) && PRON.some((q) => B.has(core + q))) return true;
@@ -229,6 +238,12 @@ describe('40C-08, 40C-17 and 40C-19 (data): taught before asked, and new once', 
     for (const k of ['جريدة', 'هاتف', 'صار', 'أجد', 'لغات', 'هنا']) t.add(k);
     for (const w of ['الجريدة', 'بالجريدة', 'هاتفي', 'صارت', 'يجد', 'لغة', 'لي']) expect(t.knows(normalize(w)), w).toBe(true);
     for (const w of ['هناك', 'بعض', 'شخص', 'سافرنا']) expect(t.knows(normalize(w)), w).toBe(false);
+    // أشتري "I buy" with its hamza dropped and ت added spells اشتريت "I bought": a coincidence, not a built form (IV&V F-1).
+    t.add('أشتري');
+    expect(t.knows(normalize('اشتريت'))).toBe(false);
+    expect(t.knows(normalize('أصبحت'))).toBe(false);
+    t.add('أصبح');
+    expect(t.knows(normalize('أصبحت'))).toBe(true);
   });
 
   it('each lesson keeps 20 to 28 words, so the added words fit (CONTENT-STANDARD)', () => {
