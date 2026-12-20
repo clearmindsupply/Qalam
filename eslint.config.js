@@ -62,25 +62,9 @@ export default defineConfig([
     rules: { 'no-console': ['error', { allow: ['warn', 'error'] }] },
   },
   {
-    // Part 2 (TO-36): files the FLOW seats (TO-30, TO-31) are editing keep these hits until FLOW
-    // merges. Fix them then and remove this block.
-    files: [
-      'src/exercises/WritingExercise.tsx',
-      'src/ink/InkPad.tsx',
-      'src/screens/Settings.tsx',
-      'src/debug.ts',
-      'src/exercises/explain.test.ts',
-      'src/writing/recognize.test.ts',
-      'src/writing/wordModel.test.ts',
-      'tests/e2e/retry.spec.ts',
-      'tests/e2e/recognize.spec.ts',
-    ],
-    rules: {
-      '@typescript-eslint/no-unnecessary-type-assertion': 'off',
-      '@typescript-eslint/prefer-optional-chain': 'off',
-      '@typescript-eslint/no-misused-promises': 'off',
-      'no-duplicate-imports': 'off',
-      'no-console': 'off',
-    },
+    // Kept from the TO-36 part 2 list (TO-32): the recognizer's browser specs print the namings and
+    // timings they measure (tables per item, CPU and wall times), which the Task Order reports cite.
+    files: ['tests/e2e/recognize.spec.ts', 'tests/e2e/wrote.spec.ts'],
+    rules: { 'no-console': 'off' },
   },
 ]);

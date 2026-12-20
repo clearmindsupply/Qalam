@@ -383,3 +383,24 @@ test('progress saves to a file and loads back, and the Claude key is never in th
   await expect(page.getByRole('status')).toHaveText('That file is not a Qalam progress file.');
   await expect(page.getByRole('button', { name: 'Replace my progress' })).toHaveCount(0);
 });
+
+test('a progress file the browser cannot read says so, changes nothing and leaves no unhandled error (Q-06)', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  // A file moved or deleted after it was picked: reading it rejects, as Blob.text() does then.
+  await page.addInitScript(() => {
+    const text = Blob.prototype.text;
+    Blob.prototype.text = function (this: Blob) {
+      return this instanceof File && this.name === 'gone.json'
+        ? Promise.reject(new DOMException('The file could not be read.', 'NotReadableError'))
+        : text.call(this);
+    };
+  });
+  await open(page, 'settings');
+  const before = await page.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()));
+  await page.locator('input[type=file]').setInputFiles({ name: 'gone.json', mimeType: 'application/json', buffer: Buffer.from('{}') });
+  await expect(page.getByRole('status')).toHaveText('That file could not be read, so nothing was changed.');
+  await expect(page.getByRole('button', { name: 'Replace my progress' })).toHaveCount(0);
+  expect(await page.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()))).toBe(before);
+  expect(errors).toEqual([]);
+});

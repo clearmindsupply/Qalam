@@ -1,13 +1,12 @@
 import { MODULES } from './course';
 import { bitsText, explain, explainText } from './exercises/explain';
 import { arabic, ARABIC_LETTER_NAMES } from './script/arabic';
-import { layoutLine } from './writing/layout';
+import { drawText, layoutLine } from './writing/layout';
 import { inkShape, RECOGNIZE, rankScope, recognize, scopeFor } from './writing/recognize';
 import { missDeps, recognizeMiss } from './writing/recognizeRun';
 import { buildModelsIdle, buildWordModel, cachedModel, clearWordModels, wordModels } from './writing/wordModel';
 import { dotsIn, getRefInfo, scoreWriting, singleDotArea } from './writing/scorer';
 import { components, makeCanvas, readBitmap, thin } from './writing/raster';
-import { drawText } from './writing/layout';
 
 /**
  * Test hooks on window.__qalam. Used by the automated checks, and handy in the

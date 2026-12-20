@@ -519,19 +519,22 @@ describe('TO-30: the settings and the flow line', () => {
 });
 
 describe('TO-30 fix rounds 1 and 2: the centreline floor, and a pass at the next-word split (R-87, R-90, IV&V F-1)', () => {
-  // لا as the pad's model draws it: centreline (body skeleton) 0.245 em, print advance 0.518 em
-  // (IV&V probe A). The old floor, 0.6 of the advance, was 0.311 em: wider than لا written at print size.
-  const LA = target(0.245, 0, 1);
+  // لا as the app measures it: the centreline of the model's body (bodyCentreline) is 0.365 em, so the
+  // floor is 0.6 x 0.365 = 0.219 em; its print advance is 0.518 em, and the old floor, 0.6 of that, was
+  // 0.311 em. The ink is the e2e's synthetic skeleton of لا, 0.245 em wide at print size (IV&V probe A,
+  // TO-30 IV&V round 2 R2-3): narrower than the model, since the skeleton drops short pieces.
+  const LA = target(0.365, 0, 1);
   const la = (scale: number, down = 0, up = 600, x = 0) => stroke(x, 0.245 * scale, 0.75 * scale, down, up);
   const yes = () => true;
   const no = () => false;
   const passing = (pass: (count: number) => boolean, ts: TargetShape[] = [LA], score?: (count: number) => number) =>
     expectationFor(ts, boundaryPolicy(), score, pass);
 
-  it('takes the floor from the narrowest centreline: لا at print size and at 0.75x is big enough; at half size it is not', () => {
-    expect(expectOf([LA, AFHAM]).minWidthEm).toBe(0.245);
+  it('takes the floor from the narrowest centreline: لا at print size is big enough; at 0.75x and half size it is not (the cue applies)', () => {
+    expect(expectOf([LA, AFHAM]).minWidthEm).toBe(0.365);
     expect(judgeable([la(1)], LINE, boundaryPolicy(), expectOf([LA]))).toBe(true);
-    expect(judgeable([la(0.75)], LINE, boundaryPolicy(), expectOf([LA]))).toBe(true);
+    // 0.184 em against a floor of 0.219 em: in the app, لا at 0.75x is under the floor and cues Check word (R-91).
+    expect(judgeable([la(0.75)], LINE, boundaryPolicy(), expectOf([LA]))).toBe(false);
     expect(judgeable([la(0.5)], LINE, boundaryPolicy(), expectOf([LA]))).toBe(false);
   });
 
@@ -592,8 +595,9 @@ describe('TO-30 fix rounds 1 and 2: the centreline floor, and a pass at the next
   });
 
   it('R-90, R-91: لا in two strokes with a look longer than the pause: a first stroke under the floor is cued, not checked', () => {
+    // At print size: the two strokes together are as wide as la(1), 0.245 em; the first alone is under the floor.
     const first = stroke(0, 0.12, 0.6, 0, 400);
-    const second = stroke(0.05, 0.15, 0.7, 2400, 2700);
+    const second = stroke(0.1, 0.145, 0.7, 2400, 2700);
     const exp = passing(yes, [LA], flat);
     expect(wordBoundary([first], 1600, LINE, boundaryPolicy(), exp)).toEqual<Boundary>({ kind: 'cue' });
     expect(firstFinish([first, second], ticks(0, 8000), 'normal', exp)).toMatchObject({ reason: 'pause', count: 2, at: 2700 + 1200 });

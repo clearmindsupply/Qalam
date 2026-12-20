@@ -165,15 +165,20 @@ export interface IdleBuild {
   cancel(): void;
   /** How many models were built, once the list is done or the build is cancelled */
   done: Promise<number>;
+  /** Words whose model threw: each is reported with console.warn and skipped, and the build goes on */
+  failed: readonly string[];
 }
 
 /**
  * Build the models of these words in idle time, one word per slice, nearest first, skipping words
  * already cached. Call it when an item opens with scopeFor(...).lesson; cancel it when the item
- * closes. Nothing it does can block the pen for longer than one model.
+ * closes. Nothing it does can block the pen for longer than one model. A word whose model throws
+ * is reported and skipped, so the rest are still built and `done` still resolves (TO-31 IV&V F-2);
+ * the recognizer then says nothing for ink that needs that word.
  */
 export function buildModelsIdle(texts: readonly string[], layout: LayoutFor, script: ScriptConfig, slice: Slice = idleSlice): IdleBuild {
   const todo = [...new Set(texts)];
+  const failed: string[] = [];
   let built = 0,
     i = 0,
     stop: (() => void) | null = null,
@@ -194,8 +199,13 @@ export function buildModelsIdle(texts: readonly string[], layout: LayoutFor, scr
       if (over) return;
       const t = todo[i++];
       if (!cachedModel(t, script)) {
-        wordModel(t, layout, script);
-        built++;
+        try {
+          wordModel(t, layout, script);
+          built++;
+        } catch (e) {
+          failed.push(t);
+          console.warn(`Qalam could not build the word model of ${t}`, e);
+        }
       }
       next();
     });
@@ -207,5 +217,6 @@ export function buildModelsIdle(texts: readonly string[], layout: LayoutFor, scr
       end();
     },
     done,
+    failed,
   };
 }

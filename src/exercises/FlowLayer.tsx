@@ -177,7 +177,7 @@ export function FlowLayer({
       data-first-right={L.firstRight}
       data-inset={L.inset}
       data-next-right={Math.round(nextRightX * 10) / 10}
-      data-floor={floor == null ? undefined : Math.round(floor * 10) / 10}
+      data-floor={typeof floor === 'number' ? Math.round(floor * 10) / 10 : undefined}
     >
       {words.map((t) => {
         const boxLeft = L.w - t.box.right - t.box.width;

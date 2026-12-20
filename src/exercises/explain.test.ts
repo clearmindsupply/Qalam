@@ -48,7 +48,7 @@ const pickOf = (ex: ChooseExercise, key: string) => ex.options.findIndex((o) => 
 group('choose templates', () => {
   it('meaning: the answer and what the pick means', () => {
     const ex = chooseOf('السلام عليكم', 'meaning', tiers, 't');
-    const pick = ex.options.findIndex((o) => o.key && o.key !== 'السلام عليكم')!;
+    const pick = ex.options.findIndex((o) => o.key && o.key !== 'السلام عليكم');
     const p = entry(ex.options[pick].key!);
     const rows = explain(ex, { kind: 'choose', picked: pick }, arabic);
     expect(text(rows, 'answer')).toBe(`السَّلامُ عَلَيْكُم (as-salāmu ʿalaykum) means “hello (peace be upon you)”.`);

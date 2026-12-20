@@ -9,7 +9,7 @@ import { buildModelsIdle, buildWordModel, cachedModel, clearWordModels, layoutOf
  * per character, a fifth of an em tall, sitting on the baseline. Enough to run the model pipeline
  * (render, thin, components, outline) and the cache; real glyphs are tested in tests/e2e/recognize.spec.ts.
  */
-function fakeCanvas() {
+function fakeCanvas(failOn?: string) {
   const drawn: { text: string; px: number; w: number; h: number }[] = [];
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
     // Arrow functions below keep `this`: the canvas element.
@@ -33,6 +33,7 @@ function fakeCanvas() {
         pixels = buf();
       },
       fillText: (t: string, x: number, y: number) => {
+        if (t === failOn) throw new Error(`no glyphs for ${t}`);
         const canvas = ctx.canvas;
         drawn.push({ text: t, px, w: canvas.width, h: canvas.height });
         const half = (0.5 * px * [...t].length) / 2;
@@ -43,7 +44,7 @@ function fakeCanvas() {
       getImageData: () => ({ data: pixels }),
     };
     return ctx as unknown as CanvasRenderingContext2D;
-  } as unknown as typeof HTMLCanvasElement.prototype.getContext);
+  });
   return drawn;
 }
 
@@ -144,6 +145,27 @@ describe('word models', () => {
     expect(cachedModel('باب', arabic)).toBeDefined();
     expect(cachedModel('قلم', arabic)).toBeUndefined();
     run.cancel();
+  });
+
+  it('skips a word whose model throws, reports it, builds the rest and still resolves (TO-31 IV&V F-2)', async () => {
+    vi.restoreAllMocks();
+    fakeCanvas('قلم');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const s = slices();
+    const run = buildModelsIdle(['باب', 'قلم', 'كتاب'], pad(200), arabic, s.slice);
+    s.run();
+    expect(() => s.run()).not.toThrow();
+    expect(cachedModel('قلم', arabic)).toBeUndefined();
+    expect(run.failed).toEqual(['قلم']);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0][0])).toContain('قلم');
+    // The next word is still built, and done resolves without a cancel.
+    expect(s.tasks).toHaveLength(1);
+    s.run();
+    expect(cachedModel('كتاب', arabic)).toBeDefined();
+    expect(s.tasks).toHaveLength(0);
+    expect(await run.done).toBe(2);
+    warn.mockRestore();
   });
 
   it('with nothing to build, is done at once', async () => {

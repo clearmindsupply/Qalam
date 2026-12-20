@@ -286,7 +286,7 @@ export const InkPad = forwardRef<InkPadHandle, InkPadProps>(function InkPad(prop
       const r = boxRef.current!.getBoundingClientRect();
       propsRef.current.onHover({ x: ev.clientX - r.left, y: ev.clientY - r.top, t: ev.timeStamp });
     }
-    if (!a || a.pid !== ev.pointerId) return;
+    if (a?.pid !== ev.pointerId) return;
     const list = co.length ? co : [ev];
     if (a.erase) {
       let hit = false;
@@ -315,7 +315,7 @@ export const InkPad = forwardRef<InkPadHandle, InkPadProps>(function InkPad(prop
     const ev = e.nativeEvent;
     propsRef.current.onSample?.(ev, 'up', 1);
     const a = active.current;
-    if (!a || a.pid !== ev.pointerId) return;
+    if (a?.pid !== ev.pointerId) return;
     active.current = null;
     try {
       boxRef.current?.releasePointerCapture(ev.pointerId);

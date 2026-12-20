@@ -11,6 +11,7 @@ import {
   parseBackup,
   serializeBackup,
   TOO_LARGE,
+  UNREADABLE,
   type Backup,
   type ParseResult,
 } from '../core/backup';
@@ -50,7 +51,13 @@ function ProgressSection() {
     const f = e.target.files?.[0];
     e.target.value = '';
     if (!f) return;
-    const r: ParseResult = f.size > MAX_BACKUP_BYTES ? { ok: false, error: TOO_LARGE } : parseBackup(await f.text());
+    let r: ParseResult;
+    try {
+      r = f.size > MAX_BACKUP_BYTES ? { ok: false, error: TOO_LARGE } : parseBackup(await f.text());
+    } catch {
+      // A file that cannot be read (moved or locked since it was picked) says so instead of failing silently (Q-06).
+      r = { ok: false, error: UNREADABLE };
+    }
     if (!r.ok) {
       setPending(null);
       setMsg({ ok: false, text: r.error });
@@ -85,7 +92,14 @@ function ProgressSection() {
           <button type="button" className="btn btn-secondary" onClick={() => input.current?.click()}>
             Load progress
           </button>
-          <input ref={input} type="file" accept=".json,application/json" hidden onChange={onFile} aria-label="Progress file" />
+          <input
+            ref={input}
+            type="file"
+            accept=".json,application/json"
+            hidden
+            onChange={(e) => void onFile(e)}
+            aria-label="Progress file"
+          />
         </span>
       </div>
       {pending && (
@@ -235,7 +249,12 @@ function ClaudeSection() {
       </div>
       <div className="field">
         <span className="voice-row">
-          <button type="button" className="btn btn-secondary" onClick={run} disabled={!c.apiKey.trim() || test.state === 'busy'}>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => void run()}
+            disabled={!c.apiKey.trim() || test.state === 'busy'}
+          >
             Test connection
           </button>
         </span>
