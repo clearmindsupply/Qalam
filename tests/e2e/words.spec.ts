@@ -145,7 +145,7 @@ test('New words: each word is shown, spoken, and copied, checks are graded, ever
         const texts = await page.locator('.choose-text').allTextContents();
         const wrong = texts.find((t) => t !== right)!;
         await option(page, wrong).click();
-        await page.getByRole('button', { name: 'Check' }).click();
+        await page.getByRole('button', { name: 'Check', exact: true }).click();
         await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'wrong');
         await expect(page.locator('.result-title')).toHaveText('Not quite');
         // The slip names the answer and the pick (addendum 3.5).
@@ -157,7 +157,7 @@ test('New words: each word is shown, spoken, and copied, checks are graded, ever
         expect(Object.values(VOCAB).some((v) => v.voc === said)).toBe(true);
       } else {
         await option(page, right).click();
-        await page.getByRole('button', { name: 'Check' }).click();
+        await page.getByRole('button', { name: 'Check', exact: true }).click();
         await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'correct');
         if (checks === 1) await expect(page.locator('.result-detail')).toContainText(' means ');
       }
@@ -239,7 +239,7 @@ test('a hearing item plays its word, and with no Arabic voice it asks by meaning
   await expect(option(page, other)).toHaveAttribute('aria-checked', 'true');
   await page.waitForTimeout(300);
   expect(await spoken(page)).toEqual([]);
-  await page.getByRole('button', { name: 'Check' }).click();
+  await page.getByRole('button', { name: 'Check', exact: true }).click();
   await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'wrong');
   expect((await spoken(page)).map((x) => x.text)).toEqual([heard]);
 
@@ -269,7 +269,7 @@ test('the Word quiz drill runs a round of choose items', async ({ page }) => {
     /^(What does this word mean\?|Which word means '.+'\?|Which word did you hear\?)$/,
   );
   await option(page, await rightAnswer(page)).click();
-  await page.getByRole('button', { name: 'Check' }).click();
+  await page.getByRole('button', { name: 'Check', exact: true }).click();
   await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'correct');
   await page.getByRole('button', { name: 'Continue' }).click();
   while ((await page.locator('.done').count()) === 0) await page.getByRole('button', { name: 'Skip' }).click();

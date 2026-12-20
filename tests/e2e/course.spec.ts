@@ -214,7 +214,7 @@ test('listen and answer accepts any of the listed answers, word by word', async 
   // بخير alone is a full answer too (TO-29, R-74): the item waits, with Done, for a longer one.
   await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'idle');
   await expect(page.locator('.flow-note')).toHaveText('That is a full answer. Keep writing, or press Done.');
-  await expect(page.getByRole('button', { name: 'Done' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Done', exact: true })).toBeVisible();
   await writeOnPad(page, c, 'شكرا');
   await checkWord.click();
   await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'correct');
