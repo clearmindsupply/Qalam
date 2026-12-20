@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { sayNow } from '../audio/speech';
 import { speakAsync, stopSpeaking, useVoices } from '../audio/tts';
 import { findLesson, partsOf, taughtWords, unitLabelOf } from '../course';
+import { lessonLine } from '../course/compose';
 import { countText, partCount, partNote } from '../course/notes';
 import { useProgress } from '../course/progress';
 import { entry, written } from '../course/vocab';
@@ -91,7 +92,9 @@ export function LessonOverview({ lessonId, go }: { lessonId: string; go: (route:
           <h1 className="lesson-title">
             <Mixed text={lesson.title} />
           </h1>
-          <p className="lesson-goal">{lesson.goal}</p>
+          <p className="lesson-goal">
+            <Mixed text={lessonLine(lesson)} />
+          </p>
         </div>
         <p className="lesson-title-ar" lang="ar" dir="rtl">
           {lesson.titleAr}

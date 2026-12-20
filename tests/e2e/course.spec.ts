@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { ALL_LESSONS, findLesson, MODULES, partsOf, taughtWords } from '../../src/course';
+import { lessonLine } from '../../src/course/compose';
 import { countText, partCount, partNote } from '../../src/course/notes';
 import { pathNodes } from '../../src/screens/path';
 import { FAKE_SPEECH, inkPixels, open, penSession, spoken, utterances, writeOnPad, finishWith, checkWordsByHand } from './helpers';
@@ -382,6 +383,33 @@ test('the lesson page names its unit as its module does, and lists only the word
   }
   expect(taughtWords(findLesson('ab-u1')!.lesson)).toEqual([]);
   expect(findLesson('ab-u1')!.lesson.words.length).toBeGreaterThan(0);
+});
+
+test('the lesson page says under its title what Write about it asks, in the same plain words (TO-49 D)', async ({ page }) => {
+  // Grammar terms the goals plan with (40B-13): none shows under a title.
+  const jargon =
+    /\b(plurals?|nouns?|verbs?|participles?|passive|dual|subjunctive|imperative|idafa|case endings?|defective|hollow|forms? [IVX]+|tanwin)\b/i;
+  for (const id of ['ak2-l7', 'ak3-l6', 'ak3-l2', 'ak1-c3', 'm1-l1']) {
+    const lesson = findLesson(id)!.lesson;
+    const line = lessonLine(lesson);
+    await open(page, `course/${id}`);
+    await expect(page.locator('.lesson-goal'), id).toHaveText(line);
+    await expect(page.locator('.lesson-goal'), id).not.toHaveText(jargon);
+    // Write about it's row and its own screen give the same words.
+    const task = `Write 3 or 4 sentences in Arabic: ${line.charAt(0).toLowerCase()}${line.slice(1)}`;
+    await expect(page.locator('.part-row', { hasText: 'Write about it' }).locator('.set-note'), id).toHaveText(task);
+    await open(page, `course/${id}/compose`);
+    await expect(page.locator('.compose-prompt'), id).toHaveText(task);
+  }
+  expect(findLesson('ak2-l7')!.lesson.goal).toMatch(jargon);
+  await open(page, 'course/ak2-l7');
+  await expect(page.locator('.lesson-goal')).toHaveText(
+    'Tell the story of a trip, say where someone was born or where a book was written, and count things with ثلاث, أربع or عشر.',
+  );
+  // A letters unit has no Write about it; its goal names the letters it teaches.
+  const ab3 = findLesson('ab-u3')!.lesson;
+  await open(page, 'course/ab-u3');
+  await expect(page.locator('.lesson-goal')).toHaveText(ab3.goal);
 });
 
 test('a part summary reads cleanly after a title that ends in "?", and the last part of a unit leads to the next unit (40A-27, 40B-14)', async ({

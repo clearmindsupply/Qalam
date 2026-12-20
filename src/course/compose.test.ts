@@ -3,7 +3,7 @@ import { isGraded } from '../exercises/run';
 import type { ComposeExercise } from '../exercises/types';
 import { ALL_LESSONS, MODULES, partsOf } from '.';
 import { joinArticle, S, vocOf } from './build';
-import { composeOf, cueOf, MAX_CUES, MIN_CUES, plainTask, topicOf } from './compose';
+import { composeOf, cueOf, lessonLine, MAX_CUES, MIN_CUES, plainLine, plainTask, topicOf } from './compose';
 import { isKnownItem, itemKey, loadReview, recordResult } from './review';
 import type { CourseLesson } from './types';
 import { normalize } from './words';
@@ -230,6 +230,26 @@ describe('the task line in plain words (40B-13)', () => {
       // No list left hanging: no doubled separators, no clause ending in "with", "whose" or "and".
       expect(p, id).not.toMatch(/,\s*,|;\s*;|\b(with|whose|and|or|the|a)\.$/);
     }
+  });
+
+  it("puts the same line under the lesson page's title, as a sentence, with no grammar (TO-49 D)", () => {
+    for (const l of conversation) {
+      const line = lessonLine(l);
+      expect(line, l.id).not.toMatch(JARGON);
+      expect(line, l.id).toMatch(/^[A-Z][^:]*?(: [a-z][^:]*)?\.$/);
+      // The same words as Write about it's instruction, from its first letter on.
+      const task = taskOf(l)!.prompt.replace(/^Write 3 or 4 sentences in Arabic: /, '');
+      expect(`${line.charAt(0).toLowerCase()}${line.slice(1)}`, l.id).toBe(task);
+      expect(task, l.id).toBe(`${plainLine(l)}.`);
+    }
+    // The walkthrough's example: the goal plans the passive and feminine plurals; the page says what to write.
+    const ak2l7 = ALL_LESSONS.find((x) => x.id === 'ak2-l7')!;
+    expect(ak2l7.goal).toMatch(/with the passive/);
+    expect(lessonLine(ak2l7)).toBe(
+      'Tell the story of a trip, say where someone was born or where a book was written, and count things with ثلاث, أربع or عشر.',
+    );
+    // Letters units have no Write about it: their goal names the letters they teach, and stands as written.
+    for (const l of letters) expect(lessonLine(l), l.id).toBe(l.goal);
   });
 
   it('keeps what the learner is to say, and drops the grammar the goal plans', () => {

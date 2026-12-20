@@ -141,9 +141,24 @@ export function plainTask(task: string): string {
   return out.charAt(0).toLowerCase() + out.slice(1);
 }
 
-/** The instruction for a lesson's Write about it: its own task or its goal, in plain words (40B-13). */
+/** What a lesson's Write about it asks for, in plain words (40B-13): its own task or its goal, without the grammar terms. */
+export const plainLine = (lesson: Pick<CourseLesson, 'goal' | 'writeAbout'>) => plainTask(lesson.writeAbout?.task ?? topicOf(lesson.goal));
+
+/** The instruction for a lesson's Write about it: "Write 3 or 4 sentences in Arabic: <plainLine>." */
 export const composePrompt = (lesson: Pick<CourseLesson, 'goal' | 'writeAbout'>) =>
-  `Write 3 or 4 sentences in Arabic: ${plainTask(lesson.writeAbout?.task ?? topicOf(lesson.goal))}.`;
+  `Write 3 or 4 sentences in Arabic: ${plainLine(lesson)}.`;
+
+/**
+ * The line under a lesson's title on its page (TO-49 D). A lesson with Write about it shows that part's
+ * own line as a sentence ("Tell the story of a trip, ..."), so the page and Write about it say the same
+ * thing and the page shows none of the goal's grammar terms. A letters unit has no Write about it, and
+ * its goal, which names the letters it teaches, is shown as written.
+ */
+export function lessonLine(lesson: CourseLesson): string {
+  if (!lesson.parts.compose?.length) return lesson.goal;
+  const line = plainLine(lesson).replace(/\.$/, '');
+  return `${line.charAt(0).toUpperCase()}${line.slice(1)}.`;
+}
 
 /** A trailing note such as "(to a man)" or "(a woman speaking)", kept apart so it stays at the end. */
 function splitHint(en: string): [string, string] {
