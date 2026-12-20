@@ -150,9 +150,10 @@ test('transliteration and English can be hidden', async ({ page }) => {
   await open(page, 'course/m1-l2');
   const lines = findLesson('m1-l2')!.lesson.dialogue.length;
   await expect(page.locator('.line-tr')).toHaveCount(lines);
-  await page.getByRole('button', { name: 'Transliteration' }).click();
+  // Exact names: a part row's name holds its note, which can say "match Arabic to English" (40A-14).
+  await page.getByRole('button', { name: 'Transliteration', exact: true }).click();
   await expect(page.locator('.line-tr')).toHaveCount(0);
-  await page.getByRole('button', { name: 'English' }).click();
+  await page.getByRole('button', { name: 'English', exact: true }).click();
   await expect(page.locator('.line-en')).toHaveCount(0);
   await expect(page.locator('.line-ar')).toHaveCount(lines);
 });
