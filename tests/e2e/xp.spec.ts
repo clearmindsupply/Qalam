@@ -407,6 +407,42 @@ for (const [w, h] of [
   });
 }
 
+test('at 390x844 the narrow goal drawer keeps its XP unit, below and past the goal, and fits (TO-42B F-3)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const face = () =>
+    page.locator('.goal-drawer-face').evaluate((f) => {
+      const num = f.querySelector('.drawer-num')!.getBoundingClientRect();
+      const box = f.getBoundingClientRect();
+      return { overflow: f.scrollWidth - f.clientWidth, numLeft: num.left, numRight: num.right, left: box.left, right: box.right };
+    });
+  const fits = async () => {
+    const f = await face();
+    expect(f.overflow).toBeLessThanOrEqual(0);
+    expect(f.numLeft).toBeGreaterThanOrEqual(f.left);
+    expect(f.numRight).toBeLessThanOrEqual(f.right);
+  };
+  // Below the goal: "41 of 60 XP", the unit shown although the bar and the label are not.
+  await openAt(page, 'course/ab-u2/drag', 40);
+  await matchAll(page);
+  await expect(page.locator('.goal-drawer')).toHaveClass(/is-narrow/);
+  await expect(page.locator('.goal-drawer .goal-bar')).toBeHidden();
+  await expect(page.locator('.goal-drawer .drawer-unit')).toBeVisible();
+  await expect(page.locator('.goal-drawer .drawer-num')).toHaveText(`${await dayXp(page)} of 60 XP`);
+  await fits();
+  // Past the goal: "101 XP".
+  await openAt(page, 'course/ab-u2/drag', 100);
+  await matchAll(page);
+  await expect(page.locator('.goal-drawer')).toHaveClass(/is-narrow/);
+  await expect(page.locator('.goal-drawer .drawer-num')).toHaveText(`${await dayXp(page)} XP`);
+  await fits();
+  // A three-digit goal: "120 of 120 XP" would not fit, so the short form, still with its unit.
+  await openAt(page, 'course/ab-u2/drag', 40, { 'qalam.settings.v1': { dailyGoal: 120 } });
+  await matchAll(page);
+  await expect(page.locator('.goal-drawer')).toHaveClass(/is-narrow/);
+  await expect(page.locator('.goal-drawer .drawer-num')).toHaveText(`${await dayXp(page)}/120 XP`);
+  await fits();
+});
+
 test('past the goal the stats bar and the drawer show the day\'s XP without "of 60" (40B-15)', async ({ page }) => {
   await page.setViewportSize({ width: 1368, height: 912 });
   await openAt(page, '', 247);

@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
+  type CSSProperties,
   type MouseEvent,
   type PointerEvent,
   type ReactNode,
@@ -343,25 +344,66 @@ interface UnitProps {
 
 /** A pen that moves this far sideways on a row scrolls it, and the tap under it does not open a part. */
 const PEN_DRAG = 8;
+/** The widest edge fade, in px (40B-17); a row hiding less fades over just what it hides (R-101 F-4). */
+const FADE = 56;
+/** A row whose parts overflow by this many px or fewer is drawn a little tighter so they all fit (R-101 F-4). */
+const SNUG = 24;
+
+interface TrackEdges {
+  /** px of parts hidden past each edge, not counting the track's padding */
+  left: number;
+  right: number;
+  /** px taken off each part's slot so a row that just overflows fits */
+  snug: number;
+}
+
+const sameEdges = (a: TrackEdges, b: TrackEdges) =>
+  Math.abs(a.left - b.left) < 0.5 && Math.abs(a.right - b.right) < 0.5 && Math.abs(a.snug - b.snug) < 0.05;
 
 /**
  * A row that holds more parts than fit (40B-17): it fades at the edge that has more, it starts
  * scrolled so its next part is in view, and a pen dragged along it scrolls it. Touch scrolls it
  * natively; a browser that pans for the pen itself cancels the pointer, which ends the drag here.
+ *
+ * The fade is as wide as what the edge hides, up to FADE, so it grows in as the row scrolls and a
+ * row hiding a few px is not faded across a whole part (R-101 F-4). Only parts count as hidden, not
+ * the track's padding: a row whose last part ends at the edge has nothing more to show. A row whose
+ * parts overflow by SNUG px or fewer takes the overflow off its slots instead, so its last label
+ * shows whole.
  */
 function useTrackScroll(nextId: string | undefined) {
   const ref = useRef<HTMLOListElement>(null);
-  const [more, setMore] = useState({ left: false, right: false });
+  const [edges, setEdges] = useState<TrackEdges>({ left: 0, right: 0, snug: 0 });
+  const snugRef = useRef(0);
   const drag = useRef<{ id: number; x: number; left: number; moved: boolean } | null>(null);
   const swallow = useRef(false);
 
   const measure = useCallback(() => {
     const el = ref.current;
-    if (!el) return;
-    const left = el.scrollLeft > 1;
-    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
-    setMore((m) => (m.left === left && m.right === right ? m : { left, right }));
+    const first = el?.firstElementChild;
+    if (!el || !first) return;
+    const cs = getComputedStyle(el);
+    const padL = parseFloat(cs.paddingLeft) || 0;
+    const padR = parseFloat(cs.paddingRight) || 0;
+    const n = el.children.length;
+    // The slot CSS gives each part (a tenth of the track, 64 to 80 px), before any snug is taken off.
+    const slot = first.getBoundingClientRect().width + snugRef.current;
+    const over = padL + n * slot - el.clientWidth;
+    const snug = over > 0.5 && over <= SNUG ? over / n : 0;
+    const next = {
+      left: Math.max(0, el.scrollLeft - padL),
+      right: Math.max(0, el.scrollWidth - padR - el.scrollLeft - el.clientWidth),
+      snug,
+    };
+    setEdges((e) => (sameEdges(e, next) ? e : next));
   }, []);
+
+  // A changed snug changes the row's width: measure the edges again with it in place.
+  useLayoutEffect(() => {
+    if (snugRef.current === edges.snug) return;
+    snugRef.current = edges.snug;
+    measure();
+  }, [edges.snug, measure]);
 
   // The next part in view, with the part before it for context, when it starts off the right edge.
   useLayoutEffect(() => {
@@ -420,8 +462,15 @@ function useTrackScroll(nextId: string | undefined) {
       e.stopPropagation();
     },
   };
-  const edge = `${more.left ? 'has-more-left' : ''} ${more.right ? 'has-more-right' : ''}`.trim();
-  return { props, edge };
+  const left = edges.left > 1;
+  const right = edges.right > 1;
+  const edge = `${left ? 'has-more-left' : ''} ${right ? 'has-more-right' : ''}`.trim();
+  const style = {
+    ...(edges.snug ? { ['--snug']: `${edges.snug.toFixed(2)}px` } : {}),
+    ...(left ? { ['--fade-l']: `${Math.round(Math.min(FADE, edges.left))}px` } : {}),
+    ...(right ? { ['--fade-r']: `${Math.round(Math.min(FADE, edges.right))}px` } : {}),
+  } as CSSProperties;
+  return { props, edge, style };
 }
 
 function PathUnit({ module: m, lesson: l, progress, next, started, roved, onRove, go, justDone }: UnitProps) {
@@ -484,6 +533,7 @@ function PathUnit({ module: m, lesson: l, progress, next, started, roved, onRove
       <ol
         {...track.props}
         className={`path-track ${track.edge}`.trim()}
+        style={track.style}
         role="toolbar"
         aria-label={trackLabel(m, l)}
         onKeyDown={onTrackKey}

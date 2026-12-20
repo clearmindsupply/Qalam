@@ -19,7 +19,7 @@ Two tabs, Course and Practice, styled as tabs on a notebook sheet. Arrow keys mo
 
 `src/course/today.ts`
 
-- One tap starts the day's session of about 12 items: up to 5 Review items that are due, then writing from memory and from dictation drawn from the lessons you have studied (any part finished), then 2 New words checks from the unit you are on.
+- One tap starts the day's session of about 12 items: up to 5 Review items that are due, then writing from memory and from dictation drawn from the lessons you have studied (any part finished), then 2 New words checks from the unit you are on: the unit Continue points into, so an Al-Kitaab learner's new words come from their chapter, never from Alif Baa (`resumeLesson` in `src/screens/path.ts`).
 - At least half the items are pen work.
 - The session is the same all day and changes the next day. Anything you miss goes to Review.
 
@@ -33,9 +33,9 @@ Two tabs, Course and Practice, styled as tabs on a notebook sheet. Arrow keys mo
 
 - Course is a path: a banner for each module that opens and closes, a row for each unit, lesson, or chapter with one circle per part, finished parts in green, and the next part marked Up next. Nothing is locked.
 - Tab moves between rows; the arrow keys, Home, and End move along a row. After a part, the Course tab puts focus back on the circle you opened.
-- **Start** (or Continue) on the card at the top opens the next part on the path straight away; Show on path scrolls to it. Chips jump to a module. "Pick up where you left off" means it: the next part after the one you finished last, in the module you were working in, so an Al-Kitaab learner stays in Al-Kitaab; only when that module is complete does it move on to the next module (`resumeNode` in `src/screens/path.ts`).
-- On a phone, a row with more parts than fit fades at the edge that has more and starts scrolled to its next part. It scrolls with a finger swipe or a pen drag; a pen tap still opens a part.
-- **The lesson page**: tap a unit's title on the path (for example "Chapter 4 Food and drink") to open its overview ("Module 3, chapter 4 of 13", in the module's own word for a lesson), with the conversation, the words its New words parts teach (none in a unit without New words), and every part with your best score. Start and the circles skip this page and go straight to a part; Back to lesson returns to it.
+- **Start** (or Continue) on the card at the top opens the next part on the path straight away; Show on path scrolls to it. Chips jump to a module. "Pick up where you left off" means it: the next part after the one you finished for the first time most recently, in the module you were working in, so an Al-Kitaab learner stays in Al-Kitaab; only when that module is complete does it move on to the next module (`resumeNode` in `src/screens/path.ts`). Each part keeps the date of its first finish, so replaying a finished part, in any module, does not move Continue. Progress saved before first finishes were kept counts from its last finish.
+- On a phone, a row with more parts than fit fades at the edge that has more and starts scrolled to its next part. The fade is as wide as what that edge hides, up to the width of a part, so it shrinks as the row scrolls; a row that hides only the space at its end has none, and a row that overflows by up to 24 px is drawn that much tighter so it fits. It scrolls with a finger swipe or a pen drag; a pen tap still opens a part.
+- **The lesson page**: tap a unit's title on the path (for example "Chapter 4 Food and drink") to open its overview ("Module 3, chapter 4 of 13", in the module's own word for a lesson), with the conversation, the words its New words parts teach (none in a unit without New words), and every part with your best score. Each part says what it does in that lesson, built from its own items (`src/course/notes.ts`): the words a New words part brings, what Write has you trace, copy and write from memory, what Drag and drop has you match and build, and the lesson's own Write about it task. Its count is the item counter's: every card, word cards included, so "25 items, 19 to answer" is "0/25" at the top of the part, and 19 is the total of "Best: N of 19". Start and the circles skip this page and go straight to a part; Back to lesson returns to it.
 
 ### Modules
 
@@ -105,7 +105,7 @@ Two tabs, Course and Practice, styled as tabs on a notebook sheet. Arrow keys mo
 `src/course/keep.ts`
 
 - An endless pen session from the Practice tab, the end of a part, or the end of the path.
-- Due review writing comes first, then what you have studied, weighted to recent lessons and misses, with a new word every 8 items. A miss comes back after 3 items.
+- Due review writing comes first, then what you have studied, weighted to recent lessons and misses, with a new word every 8 items. New words start where Continue points and go on through that module and the modules after it, never back into an earlier module; one just practised waits out the cooldown. A miss comes back after 3 items.
 - Finish shows the session and what to practice again.
 
 ### Sample sets
@@ -156,6 +156,7 @@ What is sent to Claude, and how the key is kept: [Your data and privacy](data-an
 - A bar on every screen shows the streak, the goal, the level and the badges, and opens Achievements.
 - A right first-try answer earns XP, more for pen work (1 for a tap, 1 plus the words written, up to 6, for a pen item), and finishing a part, round or session earns 5 more (5 again when every answer was right). Levels go up as XP adds up.
 - The daily goal is 30, 60, 90 or 120 XP (Settings or Achievements). A day with 10 XP or more counts toward the streak; every 7 counted days earn a rest day (2 at most), which keeps the streak through a missed day.
+- In a lesson, a right first answer opens the goal pill into a drawer beside the item counter. On a phone the drawer has no bar and no label, so its number keeps its unit: "41 of 60 XP", "41/120 XP" when the long form would not fit, and "101 XP" past the goal.
 - 24 badges, one for each letter group, all 28 letters, words learned, sentences written, Write about it, units, perfect parts, each module, streak, daily goal, Keep writing and runs of right answers. Many have levels. Each is a teacher's stamp drawn in code with Arabic on its face. Achievements shows them all with personal records.
 - **Celebrations**: a part ends on a notebook page where the praise word writes itself in, with XP, first-try and time tiles and the daily goal bar. A new badge, a level and the day's streak each get their own page after you press a button there. All silent. With Motion set to Reduced (Settings, Goals and motion), or reduced motion on in Windows, there is no confetti and everything shows at rest.
 

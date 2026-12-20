@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { sayNow } from '../audio/speech';
 import { speakAsync, stopSpeaking, useVoices } from '../audio/tts';
 import { findLesson, partsOf, taughtWords, unitLabelOf } from '../course';
+import { countText, partCount, partNote } from '../course/notes';
 import { useProgress } from '../course/progress';
 import { entry, written } from '../course/vocab';
-import { gradedCount } from '../exercises/run';
 import { StatsBar } from './StatsBar';
 import { Icon, Mixed } from '../exercises/ui';
 
@@ -182,10 +182,11 @@ export function LessonOverview({ lessonId, go }: { lessonId: string; go: (route:
         <ol className="parts">
           {partsOf(lesson).map((p) => {
             const r = done[p.id];
-            // Write about it is marked by the learner, sentence by sentence; every other part counts graded items.
+            // Write about it is marked by the learner, sentence by sentence; every other part counts its items.
             const compose = p.id === 'compose';
-            // Graded items only, the same count as "Best: N of M" (intro cards are not answers).
-            const n = gradedCount(lesson.parts[p.id] ?? []);
+            // What this part does (40A-14), and its items counted as the item counter in the part counts
+            // them, word cards included; "to answer" is the total of "Best: N of M".
+            const note = partNote(lesson, p.id);
             const status = !r
               ? 'Not started'
               : compose
@@ -199,7 +200,9 @@ export function LessonOverview({ lessonId, go }: { lessonId: string; go: (route:
                   </span>
                   <span className="set-text">
                     <span className="set-title">{p.label}</span>
-                    <span className="set-note">{compose ? p.note : `${p.note} ${n} items.`}</span>
+                    <span className="set-note">
+                      <Mixed text={compose ? note : `${note} ${countText(partCount(lesson, p.id))}`} />
+                    </span>
                   </span>
                   <span className="part-status">{status}</span>
                 </button>

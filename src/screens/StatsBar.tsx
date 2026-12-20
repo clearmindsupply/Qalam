@@ -147,8 +147,15 @@ function GoalDrawer({ ev, nav }: { ev: DrawerEvent; nav: React.RefObject<HTMLEle
   const [box, setBox] = useState<{ right: number; top: number; width: number; pill: number } | null>(null);
   /** Under 300 px the label and the unit go, as at 760 px and under */
   const tight = !!box && box.width < 300;
-  /** Under 190 px the bar goes too, so the number fits beside the counter at phone width (40A-27) */
+  /**
+   * Under 190 px the bar goes too, so the number fits beside the counter at phone width (40A-27). The
+   * number keeps its unit there, since nothing else says what it counts (R-101 F-3): "41 of 60 XP",
+   * or "41/120 XP" when the long form would not fit.
+   */
   const narrow = !!box && box.width < 190;
+  const [short, setShort] = useState(false);
+  const face = useRef<HTMLDivElement>(null);
+  const ghost = useRef<HTMLSpanElement>(null);
   const [burst, setBurst] = useState<{ left: number; top: number } | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const shownRef = useRef(0);
@@ -219,6 +226,17 @@ function GoalDrawer({ ev, nav }: { ev: DrawerEvent; nav: React.RefObject<HTMLEle
     return () => window.removeEventListener('resize', measure);
   }, [isOpen, nav]);
 
+  // In narrow mode, the long form at its widest ("60 of 60 XP") must fit the face, or the short one is used.
+  const goal = open?.goal ?? 0;
+  useLayoutEffect(() => {
+    const f = face.current,
+      g = ghost.current;
+    if (!narrow || !f || !g) return setShort(false);
+    const cs = getComputedStyle(f);
+    const room = f.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+    setShort(g.getBoundingClientRect().width > room);
+  }, [narrow, box, goal]);
+
   // The crossing burst sits at the check's centre, as a layer of the top bar above the drawer.
   const crossed = !!open?.crossed;
   useLayoutEffect(() => {
@@ -248,7 +266,7 @@ function GoalDrawer({ ev, nav }: { ev: DrawerEvent; nav: React.RefObject<HTMLEle
         style={style}
         aria-hidden="true"
       >
-        <div className="goal-drawer-face">
+        <div className="goal-drawer-face" ref={face}>
           <span className="drawer-label">Daily goal</span>
           <span className="goal-bar">
             <span className="goal-bar-track">
@@ -265,12 +283,17 @@ function GoalDrawer({ ev, nav }: { ev: DrawerEvent; nav: React.RefObject<HTMLEle
               `${shown} XP`
             ) : (
               <>
-                {shown} of {open.goal}
+                {short ? `${shown}/${open.goal}` : `${shown} of ${open.goal}`}
                 <span className="drawer-unit"> XP</span>
               </>
             )}
           </span>
           {open.crossed && <span className="drawer-check">{CHECK}</span>}
+          {narrow && (
+            <span ref={ghost} className="drawer-ghost">
+              {open.goal} of {open.goal} XP
+            </span>
+          )}
         </div>
       </div>
       {burst && (

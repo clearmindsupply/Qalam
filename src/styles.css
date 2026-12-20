@@ -2943,26 +2943,28 @@ input[role='switch']:checked::before {
 
 /*
  * 40B-17: a row with more parts than fit fades at the edge that has more, so it reads as a row that
- * scrolls. CoursePath sets the classes from the scroll position; a row that fits has neither.
+ * scrolls. CoursePath sets the classes from the scroll position; a row that fits has neither. Each
+ * fade is as wide as what its edge hides, up to 56px (--fade-l, --fade-r, R-101 F-4).
  */
 .path-track.has-more-right {
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent);
-  mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent);
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--fade-r, 56px)), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - var(--fade-r, 56px)), transparent);
 }
 
 .path-track.has-more-left {
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 56px);
-  mask-image: linear-gradient(to right, transparent, #000 56px);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-l, 56px));
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade-l, 56px));
 }
 
 .path-track.has-more-left.has-more-right {
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 56px, #000 calc(100% - 56px), transparent);
-  mask-image: linear-gradient(to right, transparent, #000 56px, #000 calc(100% - 56px), transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-l, 56px), #000 calc(100% - var(--fade-r, 56px)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade-l, 56px), #000 calc(100% - var(--fade-r, 56px)), transparent);
 }
 
 .path-node-item {
   flex: none;
-  width: clamp(64px, 10%, 80px);
+  /* --snug: a row that overflows by a few px is drawn that much tighter, so its last label shows whole (R-101 F-4). */
+  width: calc(clamp(64px, 10%, 80px) - var(--snug, 0px));
   position: relative;
   display: flex;
   flex-direction: column;
@@ -5566,6 +5568,23 @@ input[role='switch']:checked::before {
 
 .goal-drawer.is-narrow .goal-drawer-face {
   justify-content: center;
+  padding: 0 8px;
+}
+
+/*
+ * R-101 F-3: with no bar and no label the number is all the narrow drawer says, so it keeps "XP".
+ * The selector outweighs the rule that hides the unit at 760px and under.
+ */
+.goal-drawer.is-narrow .goal-drawer-face .drawer-unit {
+  display: inline;
+}
+
+/* The widest long form, measured unseen, to choose "41 of 60 XP" or "41/120 XP". */
+.goal-drawer-face .drawer-ghost {
+  position: absolute;
+  visibility: hidden;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 .drawer-check {

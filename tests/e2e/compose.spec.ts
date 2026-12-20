@@ -229,7 +229,9 @@ test("Write about it gives a plain task line, not the goal's grammar, and speaks
         /\b(plurals?|nouns?|verbs?|participles?|tense|passive|dual|subjunctive|imperative|idafa|nisba|adjectives?|pronouns?|use|review)\b/i,
       );
     }
-  // Claude is told the same plain task, and the next lesson after a chapter is the next chapter (40B-14).
+  // The next lesson after a chapter is the next chapter (40B-14). This part has no key and sends nothing
+  // to Claude. What Claude is told, the task line with the cues, is checked by the with-key test above,
+  // on m1-l4, whose line plainTask leaves as it is (TO-42B F-6d).
   await open(page, 'course/ak1-c1/compose');
   await writeALine(page);
   await page.getByRole('button', { name: 'Done', exact: true }).click();

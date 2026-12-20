@@ -191,8 +191,9 @@ test('New words: each word is shown, spoken, and copied, checks are graded, ever
   const row = page.locator('.part-row', { hasText: 'New words 1' });
   await expect(row).toHaveClass(/is-done/);
   await expect(row).toContainText(`Best: ${graded - misses} of ${graded} first try`);
-  // One count on the row: graded items, the same total as "Best".
-  await expect(row).toContainText(` ${graded} items.`);
+  // The row counts what the item counter in the part counts, every card (40A-14), and says how many
+  // take an answer, the total of "Best".
+  await expect(row).toContainText(` ${total} items, ${graded} to answer.`);
   await expect(page.locator('.part-row .set-title')).toHaveText(parts);
 });
 

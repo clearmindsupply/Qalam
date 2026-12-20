@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { ALL_LESSONS, MODULES, taughtWords } from '../../src/course';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { ALL_LESSONS, MODULES, taughtWords, titled } from '../../src/course';
 import { gradedCount } from '../../src/exercises/run';
 import {
   nodeAriaLabel,
@@ -22,7 +22,7 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(FAKE_SPEECH);
 });
 
-type Progress = Record<string, Record<string, { best: number; total: number; at: string }>>;
+type Progress = Record<string, Record<string, { best: number; total: number; at: string; first?: string }>>;
 
 /** Progress with every part of these lessons done. A New words record carries the part's real total, or loading drops it (R-44 F6). */
 function allDone(lessonIds: string[]): Progress {
@@ -39,13 +39,17 @@ function allDone(lessonIds: string[]): Progress {
   return p;
 }
 
-/** Open the app with this progress saved, the way it would be after earlier sessions. */
-async function openWith(page: Page, progress: Progress) {
+/** Open the app with this progress saved, the way it would be after earlier sessions, and any other stored values. */
+async function openWith(page: Page, progress: Progress, more: Record<string, unknown> = {}) {
   await open(page);
-  await page.evaluate((p) => {
-    localStorage.clear();
-    localStorage.setItem('qalam.course.v1', JSON.stringify(p));
-  }, progress);
+  await page.evaluate(
+    ([p, m]) => {
+      localStorage.clear();
+      localStorage.setItem('qalam.course.v1', JSON.stringify(p));
+      for (const [k, v] of Object.entries(m)) localStorage.setItem(k, JSON.stringify(v));
+    },
+    [progress, more] as const,
+  );
   await page.reload();
   await page.waitForFunction(() => '__qalam' in window && document.fonts.status === 'loaded');
 }
@@ -361,7 +365,8 @@ test('Continue picks up where each kind of learner left off: Alif Baa, First con
     const lesson = m.lessons.find((l) => l.id === at[1])!;
     const node = pathNodes(lesson).find((n) => n.part === at[2])!;
     await expect(page.locator('.path-next .continue-label'), name).toHaveText('Pick up where you left off');
-    await expect(page.locator('.path-next .continue-what'), name).toHaveText(`${unitName(m, lesson)}, ${lesson.title}: ${node.label}`);
+    // Built with titled, as the card is, so a title ending in "?" takes no colon (TO-42B F-6e).
+    await expect(page.locator('.path-next .continue-what'), name).toHaveText(`${unitName(m, lesson)}, ${titled(lesson.title, node.label)}`);
     // The path agrees: that module is open, its chip has the dot, and its node is the one up next.
     await expect(page.locator(`#${toggleId(m.id)}`), name).toHaveAttribute('aria-expanded', 'true');
     await expect(page.locator('.chip', { has: page.locator('.path-chip-dot') }), name).toHaveText(shortOf(m));
@@ -372,12 +377,136 @@ test('Continue picks up where each kind of learner left off: Alif Baa, First con
   }
 });
 
+test('replaying a finished part in another module does not move Continue, and old progress still resumes (R-101 F-2)', async ({ page }) => {
+  const day = (d: number) => `2026-12-${String(d).padStart(2, '0')}T10:00:00.000Z`;
+  const ak1 = MODULES.find((m) => m.id === 'ak1')!;
+  const c4 = ak1.lessons.find((l) => l.id === 'ak1-c4')!;
+  const together = pathNodes(c4).find((n) => n.part === 'together')!;
+  // Alif Baa unit 1 and chapters 1 to 3 saved before first finishes were kept (no `first`), then
+  // chapter 4 up to Listen and write with first finishes, as this build saves them.
+  const progress: Progress = {
+    ...allDone(['ab-u1', 'ak1-c1', 'ak1-c2', 'ak1-c3']),
+    'ak1-c4': Object.fromEntries(
+      pathNodes(c4)
+        .filter((n) => n.part !== 'together' && n.part !== 'compose')
+        .map((n) => [n.part, { ...finished('ak1-c4', n.part, day(13)), first: day(13) }]),
+    ),
+  };
+  const card = `${unitName(ak1, c4)}, ${titled(c4.title, together.label)}`;
+  await openWith(page, progress);
+  await expect(page.locator('.path-next .continue-what')).toHaveText(card);
+
+  // Replay Alif Baa unit 1's All together today.
+  await page.evaluate(() => (window.location.hash = '/course/ab-u1/together'));
+  await expect(page.locator('.runner-count')).toBeVisible();
+  while ((await page.locator('.done').count()) === 0) await page.getByRole('button', { name: 'Skip', exact: true }).first().click();
+  await finishWith(page, 'Back to lesson');
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('qalam.course.v1')!)['ab-u1'].together);
+  // The replay moved its last finish to today and kept the old finish as its first.
+  expect(Date.parse(saved.at)).toBeGreaterThan(Date.parse(day(19)));
+  expect(saved.first).toBe('2026-12-01T00:00:00.000Z');
+
+  // Continue, the chip dot, the open module and Up next all stay in chapter 4.
+  await page.getByRole('button', { name: 'Course' }).click();
+  await expect(page.locator('.path-next .continue-what')).toHaveText(card);
+  await expect(page.locator('.chip', { has: page.locator('.path-chip-dot') })).toHaveText(shortOf(ak1));
+  await expect(page.locator(`#${toggleId('ak1')}`)).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('[aria-current="step"]')).toHaveCount(1);
+  await expect(page.locator(`#${nodeId('ak1-c4', 'together')}`)).toHaveAttribute('aria-current', 'step');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page).toHaveURL(/#\/course\/ak1-c4\/together$/);
+});
+
+/** A row's scroll state, edge classes, fade widths and the right edge of its last label's text. */
+const rowState = (track: Locator) =>
+  track.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    const label = el.lastElementChild!.querySelector('.path-node-label')!;
+    const range = document.createRange();
+    range.selectNodeContents(label);
+    const box = el.getBoundingClientRect();
+    return {
+      left: el.scrollLeft,
+      max: el.scrollWidth - el.clientWidth,
+      hiddenRight: el.scrollWidth - parseFloat(cs.paddingRight) - el.scrollLeft - el.clientWidth,
+      cls: el.className,
+      fadeL: el.style.getPropertyValue('--fade-l'),
+      fadeR: el.style.getPropertyValue('--fade-r'),
+      snug: el.style.getPropertyValue('--snug'),
+      mask: cs.maskImage || cs.webkitMaskImage,
+      slot: el.firstElementChild!.getBoundingClientRect().width,
+      labelRight: range.getBoundingClientRect().right,
+      visibleRight: box.left + el.clientLeft + el.clientWidth,
+    };
+  });
+
+test('a row fades only over what it hides, up to 56 px, and a row that just overflows fits with its last label whole (TO-42B F-4)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openWith(page, {}, { 'qalam.path.open': ['ab', 'ak1'] });
+  const row = (m: string, id: string) => {
+    const mod = MODULES.find((x) => x.id === m)!;
+    return page.getByRole('toolbar', {
+      name: trackLabel(
+        mod,
+        mod.lessons.find((l) => l.id === id)!,
+      ),
+      exact: true,
+    });
+  };
+
+  // Alif Baa unit 2 hides only the track's padding at 390: no fade, and "All together" reads whole.
+  const u2 = row('ab', 'ab-u2');
+  await u2.scrollIntoViewIfNeeded();
+  let s = await rowState(u2);
+  expect(s.hiddenRight).toBeLessThanOrEqual(0.5);
+  expect(s.cls).toBe('path-track');
+  expect(s.mask).toBe('none');
+  expect(s.labelRight).toBeLessThanOrEqual(s.visibleRight);
+
+  // A long row: the full 56 px fade at its start, then one that shrinks to what is left as it scrolls.
+  const c4 = row('ak1', 'ak1-c4');
+  await c4.scrollIntoViewIfNeeded();
+  s = await rowState(c4);
+  expect(s.cls).toBe('path-track has-more-right');
+  expect([s.fadeR, s.mask]).toEqual(['56px', expect.stringContaining('calc(100% - 56px)')]);
+  await c4.evaluate((el) => (el.scrollLeft = el.scrollWidth - el.clientWidth - 28));
+  await expect.poll(async () => (await rowState(c4)).fadeR).toBe('20px');
+  s = await rowState(c4);
+  expect(s.cls).toBe('path-track has-more-left has-more-right');
+  expect(s.fadeL).toBe('56px');
+  expect(s.mask).toContain('calc(100% - 20px)');
+  await c4.evaluate((el) => (el.scrollLeft = 14));
+  await expect.poll(async () => (await rowState(c4)).fadeL).toBe('6px');
+
+  // At 440 px a six-part row overflows by a few px: it is drawn that much tighter, so it fits, with
+  // no fade and its last label whole; a longer row still fades.
+  await page.setViewportSize({ width: 440, height: 844 });
+  const u3 = row('ab', 'ab-u3');
+  await u3.scrollIntoViewIfNeeded();
+  await expect.poll(async () => (await rowState(u3)).snug).not.toBe('');
+  s = await rowState(u3);
+  expect(s.cls).toBe('path-track');
+  expect(s.hiddenRight).toBeLessThanOrEqual(0.5);
+  expect(s.slot).toBeGreaterThanOrEqual(64 - 24 / 6);
+  expect(s.slot).toBeLessThan(64);
+  expect(s.labelRight).toBeLessThanOrEqual(s.visibleRight);
+  expect((await rowState(c4)).cls).toContain('has-more-right');
+});
+
 test('at 390x844 a row with more parts than fit fades at its edge, starts at its next part, and scrolls by pen (40B-17)', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const ak1 = MODULES.find((m) => m.id === 'ak1')!;
-  await openWith(page, { ...allDone(['ak1-c1']), 'ak1-c2': { drag: finished('ak1-c2', 'drag', '2026-12-19T10:00:00.000Z') } });
+  // Al-Kitaab is opened in the saved state, so the test reaches its fade and pen checks whichever
+  // module a build opens by default (TO-42B F-6a).
+  await openWith(
+    page,
+    { ...allDone(['ak1-c1']), 'ak1-c2': { drag: finished('ak1-c2', 'drag', '2026-12-19T10:00:00.000Z') } },
+    { 'qalam.path.open': ['ak1'] },
+  );
   const row = (id: string) =>
     page.getByRole('toolbar', {
       name: trackLabel(
@@ -459,7 +588,8 @@ test.describe('with a touch screen', () => {
   test('at 390x844 a finger swipe scrolls a path row, never the page, and the left edge fades in (40B-17)', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const ak1 = MODULES.find((m) => m.id === 'ak1')!;
-    await openWith(page, allDone(['ak1-c1']));
+    // Al-Kitaab opened in the saved state, as in the pen test above (TO-42B F-6a).
+    await openWith(page, allDone(['ak1-c1']), { 'qalam.path.open': ['ak1'] });
     const row = page.getByRole('toolbar', { name: trackLabel(ak1, ak1.lessons[2]), exact: true });
     await row.scrollIntoViewIfNeeded();
     const state = () => row.evaluate((el) => ({ left: el.scrollLeft, room: el.scrollWidth - el.clientWidth, cls: el.className }));

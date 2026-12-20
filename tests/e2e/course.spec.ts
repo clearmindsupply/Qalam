@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { ALL_LESSONS, findLesson, MODULES, partsOf, taughtWords } from '../../src/course';
+import { countText, partCount, partNote } from '../../src/course/notes';
 import { pathNodes } from '../../src/screens/path';
 import { FAKE_SPEECH, inkPixels, open, penSession, spoken, utterances, writeOnPad, finishWith, checkWordsByHand } from './helpers';
 
@@ -33,6 +34,42 @@ test('home shows the course path by module, and a unit title opens its conversat
   expect(parts[0]).toMatch(/^New words( 1)?$/);
   await expect(page.locator('.part-row')).toHaveCount(parts.length);
   await expect(page.locator('.part-row .set-title')).toHaveText(parts);
+});
+
+test('each part row says what that part does, and counts its items as the item counter does (40A-14)', async ({ page }) => {
+  for (const id of ['ab-u1', 'ak1-c1', 'm1-l1']) {
+    const lesson = findLesson(id)!.lesson;
+    await open(page, `course/${id}`);
+    const parts = partsOf(lesson);
+    const notes = parts.map((p) =>
+      p.id === 'compose' ? partNote(lesson, p.id) : `${partNote(lesson, p.id)} ${countText(partCount(lesson, p.id))}`,
+    );
+    await expect(page.locator('.part-row .set-note')).toHaveText(notes);
+    // No two parts of a lesson share a line, and Write about it gives the lesson's own task.
+    expect(new Set(notes).size, id).toBe(notes.length);
+    if (lesson.parts.compose)
+      await expect(page.locator('.part-row', { hasText: 'Write about it' }).locator('.set-note')).toHaveText(
+        /^Write 3 or 4 sentences in Arabic: /,
+      );
+  }
+  // Unit 1's Drag and drop matches and builds words from letter tiles; it builds no sentences.
+  const ab1 = page.locator('.part-row', { hasText: 'Drag and drop' }).locator('.set-note');
+  await open(page, 'course/ab-u1');
+  await expect(ab1).toContainText('letter tiles');
+  await expect(ab1).not.toContainText('sentence');
+  // The count on the row is the total the counter shows in the part: "5 items" and "0/5".
+  const n = partCount(findLesson('ab-u1')!.lesson, 'drag').items;
+  await expect(ab1).toContainText(` ${n} items.`);
+  await page.locator('.part-row', { hasText: 'Drag and drop' }).click();
+  await expect(page.locator('.runner-count')).toHaveText(`0/${n}`);
+  // A New words part counts its word cards too: "25 items, 19 to answer" and "0/25".
+  const words = partCount(findLesson('ak1-c1')!.lesson, 'words-1');
+  expect(words.answered).toBeLessThan(words.items);
+  await open(page, 'course/ak1-c1');
+  const row = page.locator('.part-row', { hasText: 'New words 1' });
+  await expect(row.locator('.set-note')).toContainText(`${words.items} items, ${words.answered} to answer.`);
+  await row.click();
+  await expect(page.locator('.runner-count')).toHaveText(`0/${words.items}`);
 });
 
 test('the top card starts at the first unfinished part', async ({ page }) => {
