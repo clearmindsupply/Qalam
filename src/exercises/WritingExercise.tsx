@@ -66,6 +66,12 @@ import { RetryBanner, RewardLine, XpPop, type PopAt } from './XpPop';
 
 const TITLES = { trace: 'Trace', copy: 'Copy', recall: 'Write from memory' } as const;
 
+/**
+ * How long the pen rests before "You wrote" works on a miss found as the learner writes on, ms: longer
+ * than the gap between the strokes of a word, well under the settle time (FLOW_SETTLE, 600).
+ */
+const WROTE_REST = 300;
+
 /** Render runs of Arabic inside an English hint in the Naskh face. */
 function withArabic(text: string) {
   return text.split(/([؀-ۿ]+)/).map((part, i) =>
@@ -239,8 +245,18 @@ export function WritingExercise({
   const [wrote, setWrote] = useState<string | null>(null);
   /** The recognizer's run for the miss on show, while it runs, and how to start it again */
   const wroteRun = useRef<{ run: MissRun; again: () => void } | null>(null);
-  /** A run the pen stopped before it finished: it starts again at the next pen-up, if the same miss still shows */
+  /** A run waiting for the pen to rest (stopped by a pen-down, or not begun mid-word): starts once the pen has rested */
   const wroteAgain = useRef<(() => void) | null>(null);
+  const wroteRest = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clearRest = () => {
+    if (wroteRest.current) clearTimeout(wroteRest.current);
+    wroteRest.current = null;
+  };
+  /** Forget a run that waits for the pen to rest. */
+  const dropWaiting = () => {
+    clearRest();
+    wroteAgain.current = null;
+  };
   /** A test hook on the item: what the recognizer is doing (running, paused, named, silent or stopped). */
   const markWrote = (state: string) => {
     if (root.current) root.current.dataset.wrote = state;
@@ -252,19 +268,28 @@ export function WritingExercise({
     wroteRun.current = null;
     if (mark) markWrote(mark);
   };
-  /** The pen went down: the recognizer stops at once, so the pen never waits on it. */
+  /** The pen went down: the recognizer stops at once, so the pen never waits on it, and starts over once the pen rests. */
   const pauseWrote = () => {
+    clearRest();
     const job = wroteRun.current;
     if (!job) return;
     cancelWrote(null);
     wroteAgain.current = job.again;
     markWrote('paused');
   };
-  /** The pen is up again: a run it stopped starts over (only a sentence's miss stays on show while the pen writes). */
+  /**
+   * The pen is up: a run that waits starts once the pen has rested WROTE_REST ms. Only a sentence's
+   * miss stays on show while the pen writes on (strokes held in the settle time).
+   */
   const resumeWrote = () => {
-    const again = wroteAgain.current;
-    wroteAgain.current = null;
-    again?.();
+    clearRest();
+    if (!wroteAgain.current) return;
+    wroteRest.current = setTimeout(() => {
+      wroteRest.current = null;
+      const again = wroteAgain.current;
+      wroteAgain.current = null;
+      again?.();
+    }, WROTE_REST);
   };
 
   // The pen and the timers act between renders, so what they read is kept in refs as it is set.
@@ -283,7 +308,7 @@ export function WritingExercise({
     // A new check, or none: whatever the recognizer said or is working out belongs to the old one.
     if (a !== attemptRef.current) {
       cancelWrote();
-      wroteAgain.current = null;
+      dropWaiting();
       setWrote(null);
     }
     attemptRef.current = a;
@@ -394,6 +419,7 @@ export function WritingExercise({
       // Leaving the item stops the recognizer.
       wroteRun.current?.run.cancel();
       wroteRun.current = null;
+      if (wroteRest.current) clearTimeout(wroteRest.current);
     },
     [],
   );
@@ -543,9 +569,11 @@ export function WritingExercise({
    * After a miss is shown, ask the recognizer which course word the ink is. It makes one scorer call
    * per macrotask, names a word only when it is confident, never names one of `exclude` (every target
    * the ink was just scored against), and never sets, accepts or scores anything: the slip's You wrote
-   * row is all it can change. `at` lays each candidate out where the ink was scored.
+   * row is all it can change. `at` lays each candidate out where the ink was scored. `midWord`: the
+   * miss showed as the learner writes on (the settle time holds the next strokes), so the run waits
+   * for the pen to rest rather than start under it.
    */
-  const nameMiss = (strokes: Stroke[], exclude: string[], at: LayoutFor) => {
+  const nameMiss = (strokes: Stroke[], exclude: string[], at: LayoutFor, midWord = false) => {
     const shown = attemptRef.current;
     const start = () => {
       cancelWrote(null);
@@ -560,7 +588,13 @@ export function WritingExercise({
         markWrote(named ? 'named' : 'silent');
       });
     };
-    start();
+    if (!midWord) {
+      start();
+      return;
+    }
+    wroteAgain.current = start;
+    markWrote('paused');
+    resumeWrote();
   };
 
   // The recognizer ranks the words of the lessons that teach this item's words, so their models are
@@ -1024,7 +1058,7 @@ export function WritingExercise({
       sayNow(best.target.text, best.target.say);
       commitSent(s1);
       commitAttempt({ ...best, ids: [...missed] });
-      nameMiss(strokes, scored, (t) => inPadSlot(FL, right, t, script));
+      nameMiss(strokes, scored, (t) => inPadSlot(FL, right, t, script), settle);
       setStatus('');
       setCue({
         key: keySeq.current++,
@@ -1188,7 +1222,7 @@ export function WritingExercise({
     else setTries((x) => showAnswer(x));
     // The answer is going in: a row not named by now is not needed (a row already shown stays).
     cancelWrote();
-    wroteAgain.current = null;
+    dropWaiting();
     sayNow(a.target.text, a.target.say);
     stopDemo();
     demoPending.current = true;

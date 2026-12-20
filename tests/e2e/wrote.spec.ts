@@ -245,9 +245,7 @@ test.describe('at 1368x912', () => {
     await page.setViewportSize({ width: 1368, height: 912 });
   });
 
-  test('AF-9: pen down stops the recognizer at once; it starts again when the pen rests, and the row comes after the pen is up', async ({
-    page,
-  }) => {
+  test('AF-9: a miss found as the learner writes on waits for the pen to rest; no run goes on while the pen is down', async ({ page }) => {
     await open(page, 'course/m1-l4/listen');
     const c = await penSession(page);
     await writeAndSet(page, c, ['أنا']);
@@ -268,19 +266,54 @@ test.describe('at 1368x912', () => {
     await expect(row(page).locator('.slip-body')).toHaveText('شَاي (shāy), “tea”.');
     const w = await rec(page);
     const miss = w.miss.at(-1)!;
-    const after = w.states.filter((s) => s.t >= miss);
-    // Every pen-down after the miss paused the run, and no run went on while the pen was down.
+    // The miss showed mid-word, so the run waited for the pen to rest: it began paused, in the handler
+    // that found the miss, just before the bar showed it.
+    const from = w.ups.filter((u) => u <= miss).at(-1)!;
+    const after = w.states.filter((s) => s.t >= from);
+    expect(after[0].s).toBe('paused');
+    // No run went on while the pen was down: nothing but paused between a pen-down and its pen-up.
     const downs = w.downs.filter((t) => t > miss);
     expect(downs.length).toBeGreaterThanOrEqual(1);
     for (const d of downs) {
       const up = w.ups.find((u) => u > d)!;
-      const during = after.filter((s) => s.t > d && s.t < up);
-      expect(during.map((s) => s.s)).toEqual(['paused']);
+      expect(after.filter((s) => s.t > d && s.t < up && s.s !== 'paused')).toEqual([]);
     }
+    // It ran once the pen had rested 300 ms after the last stroke, and named the word.
+    const lastUp = Math.max(...w.ups);
+    const running = after.filter((s) => s.s === 'running');
+    expect(running.length).toBeGreaterThanOrEqual(1);
+    expect(running.at(-1)!.t - lastUp).toBeGreaterThanOrEqual(295);
     const named = after.find((s) => s.s === 'named')!;
-    expect(named.t).toBeGreaterThan(Math.max(...w.ups));
+    expect(named.t).toBeGreaterThan(running.at(-1)!.t);
     expect(w.rows.at(-1)!.t).toBeGreaterThanOrEqual(named.t);
     await timing(page, 'flow 1368x912, strokes held after a next-word miss');
+  });
+
+  test('AF-9: a pen-down while the recognizer runs stops it at once; as Try again it clears the miss, and no row comes', async ({
+    page,
+  }) => {
+    await open(page, 'course/m1-l4/listen');
+    const c = await penSession(page);
+    await writeAndSet(page, c, ['أنا']);
+    await writeLineWord(page, c, 'شاي');
+    await expect(bar(page)).toHaveAttribute('data-state', 'wrong');
+    // The retry's first stroke, as soon as the miss shows: the run (models still being built) is under way.
+    const g = await flowGeom(page);
+    const right = await lineInk(page, 'من', g.F, g.nextRight, g.baseline, 1.05);
+    await writePadPaths(page, c, [right.bodies[0]]);
+    await expect(bar(page)).toHaveAttribute('data-state', 'idle');
+    expect(await page.locator('.ex-write').getAttribute('data-tries')).toBe('1 answering');
+    const w = await rec(page);
+    const down = w.downs.at(-1)!;
+    const before = w.states.filter((s) => s.t < down).at(-1)!;
+    expect(before.s).toBe('running');
+    const at = w.states.find((s) => s.t >= down)!;
+    expect(at.s).toBe('paused');
+    // Stopped in the pen-down's own handler: the state changed before the pen-up.
+    expect(at.t).toBeLessThan(w.ups.at(-1)!);
+    await page.waitForTimeout(1500);
+    expect((await rec(page)).states.filter((s) => s.t > at.t)).toEqual([]);
+    await expect(row(page)).toHaveCount(0);
   });
 
   test('AF-9: with the lesson word models built, a retry missed as another lesson word is named too', async ({ page }) => {
