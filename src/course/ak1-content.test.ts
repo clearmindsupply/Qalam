@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Exercise, WordBankExercise, WriteExercise } from '../exercises/types';
-import { MODULES } from '.';
+import { MODULES, taughtWords } from '.';
 import type { CourseLesson } from './types';
 import { VOCAB, written } from './vocab';
+import { normalize, sense } from './words';
 
 /**
  * Al-Kitaab Part One against the independent walkthrough TO-40B (fixed in TO-41B). A learner is never
@@ -361,5 +362,83 @@ describe('40B-07: الأخيرة and الماضية are taught apart', () => {
     for (const b of final) expect(b.prompt).toMatch(/\bfinal\b/);
     for (const b of last) expect(b.prompt).toMatch(/\blast\b/);
     expect(last.some((b) => tileTexts(b).includes('الأخيرة'))).toBe(true);
+  });
+});
+
+describe('TO-41E: Part One teaches each word once, and reads the tāʾ marbūṭa of an idafa (as TO-41C and TO-41D did)', () => {
+  it('no Part One chapter teaches as new a word an earlier lesson teaches, by key or by written form and meaning', () => {
+    const first = new Map<string, string>();
+    const forms = new Map<string, { id: string; sense: string }[]>();
+    const twice: string[] = [];
+    for (const l of MODULES.flatMap((m) => m.lessons)) {
+      for (const k of taughtWords(l)) {
+        const f = normalize(written(k));
+        if (AK1.lessons.includes(l)) {
+          if (first.has(k)) twice.push(`${l.id} ${k} (first in ${first.get(k)})`);
+          else {
+            const same = (forms.get(f) ?? []).find((x) => x.sense === sense(VOCAB[k].en));
+            if (same) twice.push(`${l.id} ${k} (as written and meant, first in ${same.id})`);
+          }
+        }
+        if (!first.has(k)) first.set(k, l.id);
+        forms.set(f, [...(forms.get(f) ?? []), { id: l.id, sense: sense(VOCAB[k].en) }]);
+      }
+    }
+    expect(twice).toEqual([]);
+    // Each chapter still has the words a lesson needs (CONTENT-STANDARD: at least 18).
+    for (const l of AK1.lessons) expect(l.words.length, l.id).toBeGreaterThanOrEqual(18);
+  });
+
+  /** Every sentence Part One shows or speaks: items, answers, word banks, card examples and cues, not a word said alone. */
+  const sentences = AK1.lessons.flatMap((l) =>
+    Object.values(l.parts)
+      .flat()
+      .flatMap((ex) =>
+        ex.kind === 'write'
+          ? [ex.say, ex.audio, ...(ex.answers ?? []).map((a) => a.say)]
+          : ex.kind === 'wordbank'
+            ? [ex.answerSay]
+            : ex.kind === 'compose'
+              ? ex.cues.map((c) => c.say)
+              : ex.kind === 'intro'
+                ? [ex.example?.say]
+                : [],
+      )
+      .flatMap((s) => (s && !Object.values(VOCAB).some((e) => e.voc === s) ? [s] : [])),
+  );
+
+  it('says the first term of every idafa ending in ة with its case vowel, never in pause', () => {
+    const PAUSAL = ['عائِلَة أَبِي', 'عائِلَة أُمِّي', 'جامِعَة القاهِرَة', 'كُرَة القَدَم', 'كُلِّيَّة التِّجارَة', 'سَبْعَة أَعْمام', 'خَمْسَة أَوْلاد'];
+    const READ = [
+      'عائِلَةُ أَبِي كَبِيرَة',
+      'وَعائِلَةُ أُمِّي صَغِيرَة',
+      'لا عائِلَةُ أُمِّي صَغِيرَة',
+      'جامِعَةُ القاهِرَة كَبِيرَة',
+      'في جامِعَةِ القاهِرَة',
+      'أَلْعَب كُرَةَ القَدَم',
+      'أَنا أَلْعَب كُرَةَ القَدَم',
+      'في كُلِّيَّةِ التِّجارَة',
+      'عِنْدِي سَبْعَةُ أَعْمام',
+      'عِنْدَه خَمْسَةُ أَوْلاد',
+    ];
+    for (const p of PAUSAL)
+      expect(
+        sentences.filter((s) => ` ${s} `.includes(` ${p} `)),
+        p,
+      ).toEqual([]);
+    for (const r of READ)
+      expect(
+        sentences.some((s) => s.includes(r)),
+        r,
+      ).toBe(true);
+  });
+
+  it('transliterates the t it says, and the reordered answers keep the vowel', () => {
+    const c3 = lesson(3).parts.written[0] as WriteExercise;
+    expect(c3.prompt).toContain('(ʿāʾilatu abī kabīra wa-ʿāʾilatu ummī ṣaghīra)');
+    const c8 = lesson(8).parts.written[0] as WriteExercise;
+    expect(c8.prompt).toContain('(darastu t-tijāra fī jāmiʿati l-qāhira as-sana al-māḍiya)');
+    const soccer = lesson(6).parts.written.find((ex) => ex.kind === 'write' && ex.text === 'ألعب كرة القدم') as WriteExercise;
+    expect(soccer.answers?.map((a) => [a.text, a.say])).toContainEqual(['أنا ألعب كرة القدم', 'أَنا أَلْعَب كُرَةَ القَدَم']);
   });
 });

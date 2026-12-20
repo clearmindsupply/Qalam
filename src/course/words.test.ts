@@ -707,6 +707,13 @@ describe('intro card examples (TO-22 F-1)', () => {
       'ak2-l3|تعلمت|تَعَلَّمْتُ',
       'ak2-l7|ولدت|وُلِدْتُ',
       'ak2-l10|غالية|غالِيَة',
+      // TO-41E did the same for Part One's lists.
+      'ak1-c2|طلاب|طُلّاب',
+      'ak1-c3|كبيرة|كَبِيرَة',
+      'ak1-c5|هذه|هٰذِهِ',
+      'ak1-c8|السنة|السَّنَة',
+      'ak1-c12|أسافر|أُسافِر',
+      'ak1-c13|أدرس|أَدْرُس',
     ];
     expect(removed.every((k) => !now.has(k))).toBe(true);
     // TO-41 (R-93) re-vowelled four vocab.ts entries: those cards are named by their new vowelled form.
