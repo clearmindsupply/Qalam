@@ -143,6 +143,17 @@ Version 0.2.0: the full course on a path, New words in every lesson, and a Windo
 - Write about it in every Part Two lesson has cues anyone can answer about themself: none fixes the writer as a man, and none hands over Boston, Chicago or Amman from the conversations. Lesson 1 asks a question, as its goal does, and lesson 7's task line keeps the numbers to use (ثلاث, أربع or عشر).
 - Part Two lesson 3 matches only colors taught by then. The English titles of lessons 6 and 7 say what the Arabic ones do: "Why people emigrate" and "Long journeys".
 - Al-Kitaab Part One: chapter 12's Listen and answer 5 also takes لا لن أسافر صيفا and لا أنا لن أسافر صيفا. Chapter 11's Listen and answer 4 and its التي cue use the full sentence هي الطالبة التي تسكن معي; the short الطالبة التي تسكن معي still counts. Write about it in chapters 3 and 10 keeps what to write in its task line: "say how many children someone has with أولاد or بنات, and say whose someone or something is, as in عائلة أبي" and "say what you want or prefer to do with أن".
+- Al-Kitaab Part Three, after the second walkthrough:
+  - Write from memory and Listen and answer accept the words a lesson teaches as equal: أصبح or صار ("The old school became a museum."), بدأ, أخذ or شرع ("People began to cooperate more."), and أفضل beside أحسن ("We're waiting for a better future.").
+  - "She is younger than me." accepts هي أصغر مني, without سنا, and offers Done.
+  - Listen and answer takes more natural answers: قرأت هذه الرواية مرتين without قد or with لقد, and قرأتها مرتين; سأكتب لك ملخصا as Rana says it; أسلوبها سهل; the lawyer's view as the conversation words it; كانت تحكي لنا ونحن في الفراش.
+  - The tāʾ marbūṭa of an idafa is read inside a sentence: بِجائِزَةِ نُوبِل, حَلْقَةِ اليَوْم, بَطَلَةَ القَرْيَة, قَطْرَةِ مَاء, لِخِدْمَةِ النّاس, كُرَةَ القَدَم, سَهْلَةُ الأُسْلُوب, عَمِيقَةُ الأَفْكار, في عِدَّةِ سَنَوات.
+  - A verb after أن or لن takes its ending: أَنْ أُصْبِحَ مُحامِيًا, لَنْ أَتْرُكَ بَلَدِي, أَنْ نُقَدِّمَ حَلْقَة, أَنْ يُطَبِّقَ القانُون. The object of يستخدم is وَسائِلَ التَّواصُل. A present verb meets the article with its ending, as in يَكْتُبُ الشَّباب and نَزْرَعُ الأَشْجار, and أَسَّسَتِ امْرَأَةٌ الجامِعَة runs on.
+  - Nothing is asked before you meet it: the conversations now use محاميا, the women students at some universities, a grandmother's proverbs, the old city of Fez and ننتظر before items ask for them, and lesson 4 no longer dictates يقال, which lesson 7 teaches.
+  - Glosses read naturally ("he applies", "we wait for"), and قليلا reads "few" in "there were few women judges".
+  - In lesson 8, Lina says in the conversation that she translates articles, as a Listen and answer item asks, and Write about it asks about her brother once. Lesson 9's Write about it keeps the words to use: "give a reason with رغبة, احتراما or حرصا, and say what people began to do with بدأ, أخذ or شرع."
+  - The Arabic titles of lessons 1, 8, 9 and 10 now name the same topic as the English titles.
+  - Listen and write items whose sentences changed play the new form, so Review treats them as new items.
 
 ## [0.1.0] - 2026-11-23
 

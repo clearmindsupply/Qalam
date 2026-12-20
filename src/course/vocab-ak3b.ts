@@ -26,6 +26,8 @@ export const VOCAB_AK3B: Record<string, VocabEntry> = {
   يحبوا: { voc: 'يُحِبُّوا', tr: 'yuḥibbū', en: 'they love (after كي or أن)' },
   يحبون: { voc: 'يُحِبُّون', tr: 'yuḥibbūn', en: 'they love' },
   تموت: { voc: 'تَمُوتَ', tr: 'tamūta', en: 'it dies (after لن)' },
+  // At the end of a sentence (الفصحى لن تموت), in pause: no final vowel.
+  'تموت|end': { voc: 'تَمُوت', tr: 'tamūt', en: 'it dies (after لن)' },
   خطر: { voc: 'خَطَر', tr: 'khaṭar', en: 'danger' },
   تغيرت: { voc: 'تَغَيَّرَتْ', tr: 'taghayyarat', en: 'it changed (feminine)' },
   تغيرا: { voc: 'تَغَيُّرًا', tr: 'taghayyuran', en: 'a change (after تغير)' },
@@ -68,7 +70,7 @@ export const VOCAB_AK3B: Record<string, VocabEntry> = {
   المشاركة: { voc: 'المُشارَكَة', tr: 'al-mushāraka', en: 'taking part, turnout' },
   يصوتون: { voc: 'يُصَوِّتُون', tr: 'yuṣawwitūn', en: 'they vote' },
   يهتمون: { voc: 'يَهْتَمُّون', tr: 'yahtammūn', en: 'they are interested' },
-  أصف: { voc: 'أَصِفَ', tr: 'aṣifa', en: '(to) describe (I)' },
+  أصف: { voc: 'أَصِفَ', tr: 'aṣifa', en: 'I describe (after أن)' },
 
   // Part Three, lesson 8: globalization
   العولمة: { voc: 'العَوْلَمَة', tr: 'al-ʿawlama', en: 'globalization' },
@@ -158,6 +160,8 @@ export const VOCAB_AK3B: Record<string, VocabEntry> = {
   النفايات: { voc: 'النُّفايات', tr: 'an-nufāyāt', en: 'waste, rubbish' },
   نحافظ: { voc: 'نُحافِظَ', tr: 'nuḥāfiẓa', en: 'we save, we protect (after أن)' },
   قطرة: { voc: 'قَطْرَة', tr: 'qaṭra', en: 'drop' },
+  // First term of an idafa after كل (كل قطرة ماء), genitive, the tāʾ marbūṭa read (40C-09).
+  'قطرة|gen': { voc: 'قَطْرَةِ', tr: 'qaṭrati', en: 'drop' },
   نزرع: { voc: 'نَزْرَع', tr: 'nazraʿ', en: 'we plant' },
   الأشجار: { voc: 'الأَشْجار', tr: 'al-ashjār', en: 'trees' },
   ترتفع: { voc: 'تَرْتَفِع', tr: 'tartafiʿ', en: 'it rises (feminine)' },
