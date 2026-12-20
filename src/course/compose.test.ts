@@ -6,6 +6,7 @@ import { joinArticle, S, vocOf } from './build';
 import { composeOf, cueOf, MAX_CUES, MIN_CUES, topicOf } from './compose';
 import { isKnownItem, itemKey, loadReview, recordResult } from './review';
 import type { CourseLesson } from './types';
+import { normalize } from './words';
 
 const conversation = MODULES.filter((m) => m.focus === 'conversation').flatMap((m) => m.lessons);
 const letters = MODULES.filter((m) => m.focus === 'letters').flatMap((m) => m.lessons);
@@ -130,6 +131,52 @@ describe('Write about it', () => {
     expect(isKnownItem(itemKey(t))).toBe(false);
     recordResult(t, false);
     expect(loadReview()).toEqual({});
+  });
+});
+
+describe('Write about it as a lesson words it (TO-44)', () => {
+  const AUTHORED = ['m1-l2', 'm1-l4', 'ak1-c2', 'ak1-c5', 'ak1-c6', 'ak1-c8', 'ak1-c9', 'ak1-c10', 'ak1-c12'];
+  const lesson = (id: string) => ALL_LESSONS.find((l) => l.id === id)!;
+  const arabicWords = (s: string) => (s.match(/[\u0621-\u064A\u0640]+/g) ?? []).map((w) => normalize(w));
+
+  it('uses the cues and task a lesson sets, for each lesson the walkthroughs named (40A-10, 40A-18, 40B-13, TO-41B F-2)', () => {
+    expect(ALL_LESSONS.filter((l) => l.writeAbout).map((l) => l.id)).toEqual(AUTHORED);
+    for (const id of AUTHORED) {
+      const l = lesson(id);
+      const t = taskOf(l)!;
+      expect(t.cues, id).toEqual(l.writeAbout!.cues);
+      expect(t.prompt, id).toBe(`Write 3 or 4 sentences in Arabic: ${l.writeAbout!.task ?? topicOf(l.goal)}.`);
+    }
+    // A lesson without its own keeps the cues compose.ts chooses.
+    const m1l1 = lesson('m1-l1');
+    expect(m1l1.writeAbout).toBeUndefined();
+    expect(taskOf(m1l1)).toEqual(composeOf({ ...m1l1, parts: { ...m1l1.parts, compose: undefined } }, new Set()));
+  });
+
+  it('words each cue plainly, for anyone to say about themself, and names every Arabic form the task asks for', () => {
+    for (const id of AUTHORED) {
+      const t = taskOf(lesson(id))!;
+      expect(t.cues.length, id).toBeGreaterThanOrEqual(MIN_CUES);
+      expect(t.cues.length, id).toBeLessThanOrEqual(MAX_CUES);
+      for (const c of t.cues) {
+        expect(c.cue, `${id} ${c.cue}`).toMatch(/^(Say|Ask) [^—–]*\.$/);
+        // No fixed speaker: the learner writes as themself (40A-10).
+        expect(c.cue, `${id} ${c.cue}`).not.toMatch(/speaking\)|\bSami\b|\bAdam\b|\bEgypt\b|\bCairo\b/);
+      }
+      // Each Arabic form the instruction names is in a cue, written or in its model.
+      const said = new Set(t.cues.flatMap((c) => [...arabicWords(c.cue), ...arabicWords(c.ar)]));
+      for (const w of arabicWords(t.prompt)) expect(said.has(w), `${id}: ${w}`).toBe(true);
+      // Every cue's model is spoken from its own words.
+      for (const c of t.cues) expect(c.say, `${id} ${c.ar}`).toBeTruthy();
+    }
+    // The two walkthrough lessons whose cues named three places or a woman's sentence (40A-18, 40A-10).
+    expect(taskOf(lesson('m1-l4'))!.cues.map((c) => c.cue)).toEqual([
+      'Say hi and give your name.',
+      'Say which country you are from.',
+      'Say which city you are from.',
+      'Ask a man where he is from.',
+    ]);
+    expect(taskOf(lesson('m1-l2'))!.cues.map((c) => c.en)).not.toContain("Yes, I'm a student. (a woman speaking)");
   });
 });
 

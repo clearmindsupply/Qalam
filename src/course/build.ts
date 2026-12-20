@@ -1,4 +1,4 @@
-import type { BuildExercise, MatchExercise, WordBankExercise, WriteExercise } from '../exercises/types';
+import type { BuildExercise, ComposeExercise, MatchExercise, WordBankExercise, WriteExercise } from '../exercises/types';
 import { entry, VOCAB, written } from './vocab';
 
 /**
@@ -197,4 +197,12 @@ export function toEnglish(arabicVoc: string, answer: string[], distractors: stri
 
 export function buildWord(key: string, extra: string[]): BuildExercise {
   return { kind: 'build', word: written(key), say: entry(key).voc, gloss: entry(key).en, extra, key, tr: entry(key).tr };
+}
+
+/**
+ * A Write about it cue an author writes (CourseLesson.writeAbout): the instruction, and the lesson's
+ * own sentence as the model the learner compares with, shown and spoken as the lesson has it.
+ */
+export function cue(instruction: string, model: Sentence): ComposeExercise['cues'][number] {
+  return { cue: instruction, ar: textOf(model), say: vocOf(model), en: model.en };
 }

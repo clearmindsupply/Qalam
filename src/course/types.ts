@@ -1,5 +1,5 @@
 import type { VoiceGender } from '../audio/tts';
-import type { Exercise } from '../exercises/types';
+import type { ComposeExercise, Exercise } from '../exercises/types';
 
 /** The parts every lesson writes out by hand. */
 export type FixedPartId = 'written' | 'drag' | 'listen' | 'together';
@@ -42,6 +42,13 @@ export interface CourseLesson {
   words: string[];
   /** Letters (or numerals) this lesson introduces, for the alphabet module */
   letters?: string[];
+  /**
+   * Write about it as the author words it, where the goal and the lesson's own sentences do not make a
+   * good task (TO-44): `task` replaces the instruction taken from the goal ("Write 3 or 4 sentences in
+   * Arabic: <task>."), and `cues` (3 or 4, each with one of the lesson's own sentences as its model)
+   * replace the cues compose.ts would choose. Either may be set alone; see compose.ts.
+   */
+  writeAbout?: { task?: string; cues?: ComposeExercise['cues'] };
   /**
    * The authored parts. New words parts and Write about it are added when MODULES are assembled
    * (see words.ts and compose.ts). `compose` is optional: a lesson file need not list it, letters

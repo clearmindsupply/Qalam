@@ -2,6 +2,7 @@ import type { WordBankExercise, WriteExercise } from '../exercises/types';
 import {
   buildWord,
   copy,
+  cue,
   dictate,
   joinArticle,
   match,
@@ -173,6 +174,15 @@ const names: CourseLesson = {
   title: 'Names',
   titleAr: 'الأسماء',
   goal: 'Say your name, ask someone theirs, and say what you do.',
+  // Cues one learner can say about themself, with no fixed name or gender (40A-10, 40A-18).
+  writeAbout: {
+    cues: [
+      cue('Say hi and give your name.', hiSami),
+      cue('Say your name with اسمي.', nameLayla),
+      cue('Ask a man his name.', whatName),
+      cue('Say you are a student, with طالب for a man or طالبة for a woman.', studentM),
+    ],
+  },
   dialogue: [
     {
       speaker: 'Sami',
@@ -336,6 +346,15 @@ const whereFrom: CourseLesson = {
   title: 'Where are you from?',
   titleAr: 'من أين أنت؟',
   goal: 'Ask where someone is from and say where you are from.',
+  // One person's own name, country and city, not three fixed places (40A-18).
+  writeAbout: {
+    cues: [
+      cue('Say hi and give your name.', nameAdam),
+      cue('Say which country you are from.', fromEgypt),
+      cue('Say which city you are from.', fromCairo),
+      cue('Ask a man where he is from.', whereFromM),
+    ],
+  },
   dialogue: [
     { speaker: 'Layla', gender: 'f', voc: 'مِنْ أَيْنَ أَنْتَ؟', tr: 'min ayna anta?', en: 'Where are you from?' },
     { speaker: 'Adam', gender: 'm', voc: 'أَنا مِنْ أَمْرِيكا. وَأَنْتِ؟', tr: 'anā min amrīkā. wa-anti?', en: "I'm from America. And you?" },

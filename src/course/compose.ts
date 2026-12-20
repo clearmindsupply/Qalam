@@ -13,6 +13,10 @@ import type { CourseLesson, FixedPartId } from './types';
  * - the cues are 3 or 4 of the lesson's own full sentences, turned into "Say ..." and "Ask ..."
  *   instructions, and each keeps its sentence as the model the learner compares with.
  *
+ * A lesson may word its own task and cues instead (CourseLesson.writeAbout, TO-44), where the goal
+ * reads as a plan rather than a task or its first-person sentences do not cover the goal; its cues
+ * then stand as written, each with one of the lesson's own sentences as the model.
+ *
  * Letters modules get no Write about it part. Everything here is deterministic.
  */
 
@@ -162,6 +166,9 @@ function rank(c: Candidate): number {
  * that All together brings back from an earlier lesson is never a cue here.
  */
 export function composeOf(lesson: CourseLesson, earlier: ReadonlySet<string> = new Set()): ComposeExercise | null {
+  const own = lesson.writeAbout;
+  const prompt = own?.task ? `Write 3 or 4 sentences in Arabic: ${own.task}.` : composePrompt(lesson);
+  if (own?.cues) return { kind: 'compose', prompt, cues: own.cues };
   const ranked = sentencesOf(lesson, earlier).sort((a, b) => rank(a) - rank(b) || a.order - b.order);
   const picked: Candidate[] = [];
   for (const c of ranked) {
@@ -178,7 +185,7 @@ export function composeOf(lesson: CourseLesson, earlier: ReadonlySet<string> = n
   picked.sort((a, b) => a.order - b.order);
   return {
     kind: 'compose',
-    prompt: composePrompt(lesson),
+    prompt,
     cues: picked.map((c) => (c.say ? { cue: cueOf(c.en), ar: c.ar, say: c.say, en: c.en } : { cue: cueOf(c.en), ar: c.ar, en: c.en })),
   };
 }

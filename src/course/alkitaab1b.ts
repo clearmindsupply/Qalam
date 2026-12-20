@@ -1,4 +1,4 @@
-import { buildWord, copy, dictate, joinArticle, match, recall, respond, S, toArabic, toEnglish, trace } from './build';
+import { buildWord, copy, cue, dictate, joinArticle, match, recall, respond, S, toArabic, toEnglish, trace } from './build';
 import { bankAlso, likeEgyptianFood, recallAlso } from './alkitaab1a';
 import type { CourseLesson, DialogueLine } from './types';
 
@@ -171,6 +171,16 @@ const ch6: CourseLesson = {
   title: 'Free time',
   titleAr: 'الدرس السادس',
   goal: 'Talk about your hobbies (القراءة and السباحة), say two of something (أختان and ساعتين), ask and answer why, and say what a teaching assistant (معيد) does.',
+  // A cue answers why, and one names the teaching assistant (TO-41B F-2, 40B-13).
+  writeAbout: {
+    task: 'talk about your hobbies and how long you spend on them with ساعتين, ask why and answer with لأني, and say who in your family is a teaching assistant (معيد)',
+    cues: [
+      cue('Say what your hobby is and how long you spend on it every day, with ساعتين.', readTwoHours),
+      cue('Ask a man why he studies Arabic.', whyArabicM),
+      cue('Say why you study Arabic, with لأني.', becauseTravel),
+      cue('Say who in your family is a teaching assistant.', cousinTA),
+    ],
+  },
   dialogue: [
     line('Mona', 'مَاذا تَفْعَلُ في وَقْتِ الفَراغ؟', 'mādhā tafʿalu fī waqti l-farāgh?', 'What do you do in your free time?'),
     line(
@@ -437,6 +447,16 @@ const ch8: CourseLesson = {
   title: 'What I studied',
   titleAr: 'الدرس الثامن',
   goal: 'Say what you studied, what you did not do with ما, and what you want in the future.',
+  // The major gets a cue of its own (40B-13).
+  writeAbout: {
+    task: 'say what you studied and what your major is, what you did not do with ما, and what you want in the future',
+    cues: [
+      cue('Say what you studied, and where.', studiedBusinessCairo),
+      cue('Say what your major is.', majorEconomics),
+      cue('Say something you did not do last year, with ما.', noTravelLastYear),
+      cue('Say what you want in the future.', wantJobFuture),
+    ],
+  },
   dialogue: [
     line('Mona', 'مَاذا دَرَسْتَ في الجامِعَة؟', 'mādhā darasta fī l-jāmiʿa?', 'What did you study at university?'),
     line(
@@ -589,6 +609,15 @@ const ch9: CourseLesson = {
   title: 'My day',
   titleAr: 'الدرس التاسع',
   goal: 'Describe your day hour by hour with الساعة, and say how often you do things with عادة and كل يوم.',
+  // Cues about the learner's own day, not fixed times (40B-13).
+  writeAbout: {
+    cues: [
+      cue('Say what time you wake up, with الساعة.', wakeSix),
+      cue('Say something you do every day, with كل يوم.', breakfastEveryDay),
+      cue('Say what time you come back home.', homeAtSeven),
+      cue('Say what you usually do in the morning, with عادة.', usuallyWorkMorning),
+    ],
+  },
   dialogue: [
     line('Omar', 'مَتى تَسْتَيْقِظِينَ كُلَّ يَوْم؟', 'matā tastayqiẓīna kulla yawm?', 'When do you wake up every day?'),
     line('Mona', 'أَسْتَيْقِظُ السّاعَةَ السّادِسَة.', 'astayqiẓu s-sāʿata s-sādisa.', 'I wake up at six.'),
@@ -714,6 +743,15 @@ const ch10: CourseLesson = {
   title: 'Where the family lives',
   titleAr: 'الدرس العاشر',
   goal: "Describe your family's home and compare it with أكبر من, say what you want or prefer to do with أن and a verb, and say what happens if with إذا.",
+  // Cues about the learner's own home and plans (40B-13).
+  writeAbout: {
+    cues: [
+      cue("Say how your family's home compares with another place, with أكبر من.", familyHouseBigger),
+      cue('Say where you prefer to live, with أن.', preferHouse),
+      cue('Say what you want to do, with أن.', visitFamily),
+      cue('Say what you do if something happens, with إذا.', ifTravelVisit),
+    ],
+  },
   dialogue: [
     line('Mona', 'هَلْ تَسْكُنُ عائِلَتُكَ في بَيْتٍ كَبِير؟', 'hal taskunu ʿāʾilatuka fī baytin kabīr?', 'Does your family live in a big house?'),
     line(
@@ -1007,6 +1045,16 @@ const ch12: CourseLesson = {
   title: 'A big decision',
   titleAr: 'الدرس الثاني عشر',
   goal: 'Talk about your plans: say what you will do with سـ or سوف, and what you will not do with لن.',
+  // The decision and how long get cues of their own (40B-13).
+  writeAbout: {
+    task: 'talk about a decision and your plans: say what you will do with سـ or سوف and for how long, and what you will not do with لن',
+    cues: [
+      cue('Say whether your decision is hard or easy.', decisionHard),
+      cue('Say what you will do for work, with سوف.', willWorkCairo),
+      cue('Say what you will leave, and for how long, with سـ and سنتين.', leaveJobTwoYears),
+      cue('Say what you will not do, with لن.', wontTravelSummer),
+    ],
+  },
   dialogue: [
     line('Omar', 'مَاذا سَتَفْعَلِينَ بَعْدَ التَّخَرُّج؟', 'mādhā sa-tafʿalīna baʿda t-takharruj?', 'What will you do after you graduate?'),
     line(

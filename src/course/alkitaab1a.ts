@@ -2,6 +2,7 @@ import type { WordBankExercise, WriteExercise } from '../exercises/types';
 import {
   buildWord,
   copy,
+  cue,
   dictate,
   joinArticle,
   match,
@@ -279,6 +280,16 @@ const ch2: CourseLesson = {
   title: 'On my own',
   titleAr: 'الدرس الثاني',
   goal: 'Say whether you live alone or with others, what the people in your family do, and who does the housework.',
+  // Write about it covers the goal, and the plural forms with هم (TO-41B F-2, 40B-13).
+  writeAbout: {
+    task: 'say whether you live alone or with others, what the people in your family do and where they live, and who does the housework',
+    cues: [
+      cue('Say whether you live alone or with your family.', liveAlone),
+      cue('Say what someone in your family does for work.', brotherBank),
+      cue('Say where some of your family live, with هم.', theyLiveCalifornia),
+      cue('Say who does the housework.', cleanHouseAlone),
+    ],
+  },
   dialogue: [
     line('Omar', 'هَلْ تَسْكُنِينَ مَعَ عائِلَتِك؟', 'hal taskunīna maʿa ʿāʾilatik?', 'Do you live with your family?'),
     line(
@@ -679,6 +690,16 @@ const ch5: CourseLesson = {
   title: 'Hot summers, cold winters',
   titleAr: 'الدرس الخامس',
   goal: 'Talk about the weather and the seasons, say what you like and do not like and why with لأن, and say when you do something with صيفا or شتاء.',
+  // The weather and the temperature get cues of their own (40B-13).
+  writeAbout: {
+    task: 'talk about the weather and the temperature, say what you like or do not like and why with لأن, and say when you do something with صيفا or شتاء',
+    cues: [
+      cue('Say what the weather is like today.', hotToday),
+      cue('Say what the temperature is in winter where you live.', winterEleven),
+      cue('Say which season you like or do not like, and why, with لأن.', noSummerHot),
+      cue('Say something you do in winter or in summer, with شتاء or صيفا.', teaInWinter),
+    ],
+  },
   dialogue: [
     line('Mona', 'الجَوُّ حارٌّ جِدًّا اليَوْم!', 'al-jawwu ḥārrun jiddan l-yawm!', "It's very hot today!"),
     line('Omar', 'نَعَم، دَرَجَةُ الحَرارَةِ أَرْبَعُون.', 'naʿam, darajatu l-ḥarārati arbaʿūn.', 'Yes, the temperature is forty.'),
