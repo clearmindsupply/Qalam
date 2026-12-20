@@ -1550,12 +1550,17 @@ test('R-98: a stroke cancelled mid-word on a single word pad is erased and never
   const c = await penSession(page);
   const box = (await page.locator('.pad').boundingBox())!;
   const sk = await skeletonPaths(page, 'من', box);
-  // Write the word, then a stroke across the pad that the system takes halfway.
-  await writePadPaths(page, c, sk);
-  const before = await inkPixels(page);
-  const stray: Pt[] = Array.from({ length: 10 }, (_, k): Pt => [box.width * 0.1 + k * 12, box.height * 0.85]);
-  await pen(c, 'mousePressed', [box.x + stray[0][0], box.y + stray[0][1]]);
-  for (const p of stray.slice(1, 6)) await pen(c, 'mouseMoved', [box.x + p[0], box.y + p[1]]);
+  // The first part of the word: the strokes before the first long one after the start (fix round 1, F-5).
+  const k = sk.findIndex((p, i) => i > 0 && p.length >= 6);
+  expect(k, 'a stroke to cancel inside the word').toBeGreaterThan(0);
+  await writePadPaths(page, c, sk.slice(0, k));
+  const before = await padLayers(page);
+  // The word's next stroke, taken by the system halfway (a palm, a gesture).
+  const half = sk[k].slice(0, Math.ceil(sk[k].length / 2));
+  await pen(c, 'mousePressed', [box.x + half[0][0], box.y + half[0][1]]);
+  for (const p of half.slice(1)) await pen(c, 'mouseMoved', [box.x + p[0], box.y + p[1]]);
+  // It is on the pad as it is drawn.
+  await expect.poll(() => padLayers(page)).not.toEqual(before);
   await page.evaluate(() =>
     document
       .querySelector('.pad')!
@@ -1563,13 +1568,32 @@ test('R-98: a stroke cancelled mid-word on a single word pad is erased and never
         new PointerEvent('pointercancel', { pointerId: (window as unknown as { __pid: number }).__pid, pointerType: 'pen', bubbles: true }),
       ),
   );
-  await pen(c, 'mouseReleased', [box.x + stray[5][0], box.y + stray[5][1]]);
-  expect(await dryAlpha(page, boxOf([stray.slice(0, 6)]))).toBe(0);
-  expect(await inkPixels(page)).toBe(before);
-  // Checked as the word alone: right.
+  await pen(c, 'mouseReleased', [box.x + half.at(-1)![0], box.y + half.at(-1)![1]]);
+  // Erased, and the strokes before it are exactly as they were, pixel for pixel, on every layer.
+  expect(await padLayers(page)).toEqual(before);
+  expect(await dryAlpha(page, boxOf(sk.slice(0, k)))).toBeGreaterThan(200);
+  // The word goes on: that stroke again, whole, then the rest. Checked, it is right on the first try.
+  await writePadPaths(page, c, sk.slice(k));
   await page.getByRole('button', { name: 'Check', exact: true }).click();
   await expect(bar(page)).toHaveAttribute('data-state', 'correct');
+  await expect(bar(page).getByRole('button', { name: 'Try again' })).toHaveCount(0);
 });
+
+/** A digest of the alpha of each of the pad's canvas layers, to tell whether any pixel changed. */
+const padLayers = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll<HTMLCanvasElement>('.pad > canvas')].map((c) => {
+      const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+      let h = 0,
+        n = 0;
+      for (let i = 3; i < d.length; i += 4)
+        if (d[i]) {
+          h = (h * 31 + d[i] + i) >>> 0;
+          n++;
+        }
+      return `${n}:${h}`;
+    }),
+  );
 
 /** The font's skeleton of a word as pen paths in pad px, laid out on the pad as the item lays it out. */
 async function skeletonPaths(page: Page, text: string, box: { width: number; height: number }) {
