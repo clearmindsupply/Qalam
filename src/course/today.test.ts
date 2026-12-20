@@ -90,15 +90,46 @@ describe('Today', () => {
     for (const ex of checks) expect(keys.has(itemKey(ex))).toBe(true);
   });
 
-  it('finds the current unit where the learner last worked, even out of course order', () => {
+  it('finds the current unit where Continue points, even out of course order', () => {
     expect(currentLesson({})?.id).toBe(ALL_LESSONS[0].id);
     const at = (iso: string) => ({ best: 1, total: 1, at: iso });
     // Part Two last: the unit is there, not back at the first unfinished part of Letters and sounds.
     expect(
       currentLesson({ 'ab-u3': { written: at('2026-12-01T00:00:00Z') }, 'ak2-l5': { 'words-1': at('2026-12-02T00:00:00Z') } })?.id,
     ).toBe('ak2-l5');
-    // A finished lesson moves the current unit on to the next one.
+    // A finished module moves the current unit on to the next module.
     expect(currentLesson(PROGRESSES['a module'])?.id).toBe('ak1-c1');
+    // A finished unit moves it on to the next unit of the same module; every part done, and there is none.
+    expect(currentLesson(progressOf([whole('ab-u4')]))?.id).toBe('ab-u5');
+    expect(currentLesson(progressOf(ALL_LESSONS.map((l) => whole(l.id))))).toBeNull();
+  });
+
+  it("takes an Al-Kitaab learner's new words from their chapter, and an Alif Baa learner's from their unit (R-100)", () => {
+    const checksOf = (progress: Progress) => todaySet(progress, {}, DAY)!.exercises.filter((ex) => ex.kind === 'choose');
+    const keysOf = (id: string) => new Set(Object.values(findLesson(id)!.lesson.parts).flat().map(itemKey));
+    const lettersAndConversations = new Set(
+      ['ab', 'm1'].flatMap((m) => ALL_LESSONS.filter((l) => l.id.startsWith(`${m}-`)).map((l) => l.id)).flatMap((id) => [...keysOf(id)]),
+    );
+    // Al-Kitaab: chapter 1 done, then chapter 2's first New words part, with all of Alif Baa still open.
+    const ak = progressOf([whole('ak1-c1'), ['ak1-c2', ['words-1']]]);
+    expect(currentLesson(ak)?.id).toBe('ak1-c2');
+    let checks = checksOf(ak);
+    expect(checks).toHaveLength(TODAY_CHECKS);
+    for (const ex of checks) {
+      expect(keysOf('ak1-c2').has(itemKey(ex)), itemKey(ex)).toBe(true);
+      expect(lettersAndConversations.has(itemKey(ex)), itemKey(ex)).toBe(false);
+    }
+    // A replay of an Alif Baa unit today keeps its first finish, so the new words stay in chapter 2 (R-101 F-2).
+    const replay = { best: 1, total: 1, at: '2026-12-06T08:00:00.000Z', first: '2026-11-01T00:00:00.000Z' };
+    const akReplay: Progress = { ...ak, 'ab-u1': { written: replay } };
+    expect(currentLesson(akReplay)?.id).toBe('ak1-c2');
+    for (const ex of checksOf(akReplay)) expect(keysOf('ak1-c2').has(itemKey(ex)), itemKey(ex)).toBe(true);
+    // Alif Baa: unit 1 done, then unit 2's Write.
+    const ab = progressOf([whole('ab-u1'), ['ab-u2', ['written']]]);
+    expect(currentLesson(ab)?.id).toBe('ab-u2');
+    checks = checksOf(ab);
+    expect(checks).toHaveLength(TODAY_CHECKS);
+    for (const ex of checks) expect(keysOf('ab-u2').has(itemKey(ex)), itemKey(ex)).toBe(true);
   });
 
   it('starts a new learner on the first unit', () => {

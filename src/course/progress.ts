@@ -12,7 +12,16 @@ export interface PartResult {
   total: number;
   /** ISO date of the last finish */
   at: string;
+  /**
+   * ISO date of the first finish (R-101 F-2). Replays leave it alone, so where Continue goes follows
+   * the learner's forward progress. Progress saved before it existed has none: `firstFinish` falls
+   * back to `at`.
+   */
+  first?: string;
 }
+
+/** When a part was first finished: its `first`, or `at` for a record saved before `first` existed. */
+export const firstFinish = (r: PartResult): string => r.first ?? r.at;
 
 export type Progress = Record<string, Partial<Record<PartId, PartResult>>>;
 
@@ -63,12 +72,15 @@ export function saveProgress(p: Progress) {
 /**
  * Record a finished part. `firstTry` and `total` count graded items only (intro cards are not answers).
  * A changed total means the part itself changed, so an old best is not carried over (R-44 F5).
+ * The first finish is kept through every replay (R-101 F-2); a record saved before it existed takes
+ * its last finish as the first, so a replay does not move Continue for it either.
  */
 export function recordPart(lessonId: string, part: PartId, firstTry: number, total: number, now = new Date()) {
   const p = loadProgress();
   const prev = p[lessonId]?.[part];
   const best = prev?.total === total ? Math.max(firstTry, prev.best) : firstTry;
-  p[lessonId] = { ...p[lessonId], [part]: { best, total, at: now.toISOString() } };
+  const at = now.toISOString();
+  p[lessonId] = { ...p[lessonId], [part]: { best, total, at, first: prev ? firstFinish(prev) : at } };
   saveProgress(p);
 }
 

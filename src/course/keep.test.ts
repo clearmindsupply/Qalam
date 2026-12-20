@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { gradedCount } from '../exercises/run';
 import { answer, reported, retry, startTries } from '../exercises/tries';
 import type { WriteExercise } from '../exercises/types';
-import { findLesson, partsOf } from '.';
+import { findLesson, MODULES, partsOf, taughtWords } from '.';
 import { writablesOf } from './drills';
+import { lessonWords } from './words';
 import {
   answerKeep,
   COOLDOWN,
@@ -136,7 +137,7 @@ describe('Keep writing picker (spec 6.2)', () => {
     expect(meterOf(s)).toBe(0);
   });
 
-  it('skips new words already met, in Keep writing or a finished New words part, and new words start at the next node', () => {
+  it('skips new words already met, in Keep writing or a finished New words part, and new words start where Continue points', () => {
     const pool = newWordPool(progress, []);
     expect(pool.length).toBeGreaterThan(0);
     const met = pool.slice(0, 2).map((w) => w.key);
@@ -144,6 +145,35 @@ describe('Keep writing picker (spec 6.2)', () => {
     // m1-l1 is fully done, so none of its words are new.
     const l1 = (findLesson('m1-l1')!.lesson.parts['words-1'] ?? []).flatMap((e) => (e.kind === 'choose' ? [e.key] : []));
     for (const k of l1) expect(pool.map((w) => w.key)).not.toContain(k);
+  });
+
+  it("takes new words from where Continue points: an Al-Kitaab learner's chapter, an Alif Baa learner's unit (R-100)", () => {
+    // Words the three Al-Kitaab modules list. A word First conversations also teaches (هذه) can come back here.
+    const alKitaab = new Set(MODULES.slice(2).flatMap((m) => m.lessons.flatMap((l) => lessonWords(l, m))));
+    // Al-Kitaab: chapter 1 done, then chapter 2's first New words part, with all of Alif Baa still open.
+    const ak: Progress = { 'ak1-c1': done('ak1-c1'), 'ak1-c2': done('ak1-c2', ['words-1']) };
+    const pool = newWordPool(ak, []).map((w) => w.key);
+    const c2 = taughtWords(findLesson('ak1-c2')!.lesson);
+    const c2Words1 = (findLesson('ak1-c2')!.lesson.parts['words-1'] ?? []).flatMap((e) => (e.kind === 'choose' ? [e.key] : []));
+    expect(c2.includes(pool[0]), pool[0]).toBe(true);
+    expect(c2Words1).not.toContain(pool[0]);
+    // Never a word only Letters and sounds or First conversations teach, however long the pool runs.
+    expect(pool.filter((k) => !alKitaab.has(k))).toEqual([]);
+    expect(pool.length).toBeGreaterThan(100);
+    // The session's first new word, at slot 8, is from chapter 2 too (the first one not just practised).
+    const first = run(startKeep(input(ak)), 8).find((x) => x.kind === 'new')?.newKey;
+    expect(c2.includes(first!), first).toBe(true);
+    expect(c2Words1).not.toContain(first);
+    // A replay of an Alif Baa unit keeps its first finish, so nothing changes (R-101 F-2).
+    const replayed: Progress = {
+      ...ak,
+      'ab-u1': { written: { best: 1, total: 1, at: '2026-12-07T09:00:00.000Z', first: '2026-11-01T00:00:00.000Z' } },
+    };
+    expect(newWordPool(replayed, []).map((w) => w.key)).toEqual(pool);
+    // Alif Baa: unit 1 done, then unit 2's Write: the new words start with unit 2's.
+    const ab: Progress = { 'ab-u1': done('ab-u1'), 'ab-u2': done('ab-u2', ['written']) };
+    const abPool = newWordPool(ab, []).map((w) => w.key);
+    expect(taughtWords(findLesson('ab-u2')!.lesson)).toContain(abPool[0]);
   });
 
   it('asks due review writing first, at most 10, soonest first', () => {

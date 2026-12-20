@@ -104,10 +104,17 @@ export function createStore<T>({ key, event, load, refreshMs }: StoreOptions<T>)
   };
 }
 
+/**
+ * A part's first-finish time (R-101 F-2), when it is a date no later than its last finish. Anything
+ * else is left out, and the record falls back to its last finish, as progress saved before TO-48 does.
+ */
+export const cleanFirst = (first: unknown, at: string): { first?: string } =>
+  isDate(first) && Date.parse(first) <= Date.parse(at) ? { first } : {};
+
 /** A part result with sound numbers, or null. A best above the total is clamped, as a loaded file is. */
 function cleanPart(r: unknown): PartResult | null {
   if (!isObj(r) || !isInt(r.total, 0, 10_000) || !isInt(r.best, 0, 10_000) || !isDate(r.at)) return null;
-  return { best: Math.min(r.best, r.total), total: r.total, at: r.at };
+  return { best: Math.min(r.best, r.total), total: r.total, at: r.at, ...cleanFirst(r.first, r.at) };
 }
 
 /**

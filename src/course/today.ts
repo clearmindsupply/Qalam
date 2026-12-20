@@ -1,8 +1,8 @@
 import { shuffle } from '../core/geom';
 import { isGraded } from '../exercises/run';
 import type { ChooseExercise, Exercise, ExerciseSet } from '../exercises/types';
-import { nextNode } from '../screens/path';
-import { ALL_LESSONS, partsOf } from '.';
+import { resumeLesson } from '../screens/path';
+import { ALL_LESSONS } from '.';
 import { asMode, studiedLessons, writablesOf } from './drills';
 import type { Progress } from './progress';
 import type { CourseLesson } from './types';
@@ -15,9 +15,9 @@ import { seeded } from './words';
  * 1. up to 5 Review items that are due;
  * 2. writing from memory and from dictation, from the lessons the learner has studied (any part
  *    finished), or from the current unit before anything is finished;
- * 3. 2 New words checks from the current unit: the lesson the learner finished a part of most
- *    recently, or the lesson after it once that one is complete (the learner studies out of
- *    order, so this is not the first unfinished part of the course).
+ * 3. 2 New words checks from the current unit: the unit Continue points into (R-100), in the
+ *    module the learner is moving forward in (the learner studies out of order, so this is not
+ *    the first unfinished part of the course).
  *
  * At least half the items are pen items: when Review and the checks leave too little room, the
  * last Review items that are not writing step aside first, then the checks. The same day always
@@ -38,26 +38,11 @@ export function dayKey(d: Date = new Date()): string {
 }
 
 /**
- * The unit the learner is on: the lesson of the part finished most recently (the later lesson on a
- * tie), or the next lesson when every part of it is done. With no progress, the first unfinished
- * lesson of the course.
+ * The unit the learner is on: the unit Continue points into (`resumeLesson`, R-100), so an Al-Kitaab
+ * learner's new words come from their chapter, not from the first unfinished unit of Alif Baa, and a
+ * replayed old part does not move them. Null when every part is done.
  */
-export function currentLesson(progress: Progress): CourseLesson | null {
-  let at = '';
-  let k = -1;
-  ALL_LESSONS.forEach((l, i) => {
-    const ids = partsOf(l).map((p) => p.id as string);
-    for (const [part, r] of Object.entries(progress[l.id] ?? {}))
-      if (ids.includes(part) && r && r.at >= at) {
-        at = r.at;
-        k = i;
-      }
-  });
-  if (k < 0) return nextNode(progress)?.lesson ?? null;
-  const lesson = ALL_LESSONS[k];
-  const complete = partsOf(lesson).every((p) => progress[lesson.id]?.[p.id]);
-  return complete ? (ALL_LESSONS[k + 1] ?? null) : lesson;
-}
+export const currentLesson = (progress: Progress): CourseLesson | null => resumeLesson(progress);
 
 /** The lessons Today writes from: those with progress, else the current unit. */
 function todayLessons(progress: Progress): CourseLesson[] {

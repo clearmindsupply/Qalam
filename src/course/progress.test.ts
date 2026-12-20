@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { gradedCount } from '../exercises/run';
 import { findLesson, lessonPart } from '.';
-import { loadProgress, partResult, partsDone, PROGRESS_KEY, recordPart, resetProgress } from './progress';
+import { firstFinish, loadProgress, partResult, partsDone, PROGRESS_KEY, recordPart, resetProgress } from './progress';
 import type { WordsPartId } from './types';
 
 /** A New words part's graded count as the course builds it now. */
@@ -19,9 +19,56 @@ describe('course progress', () => {
     recordPart('m1-l1', 'written', 4, 6, new Date('2026-11-23T10:00:00Z'));
     recordPart('m1-l1', 'written', 2, 6, new Date('2026-11-24T10:00:00Z'));
     const p = loadProgress();
-    expect(p['m1-l1']?.written).toEqual({ best: 4, total: 6, at: '2026-11-24T10:00:00.000Z' });
+    expect(p['m1-l1']?.written).toEqual({ best: 4, total: 6, at: '2026-11-24T10:00:00.000Z', first: '2026-11-23T10:00:00.000Z' });
     recordPart('m1-l1', 'drag', 5, 5);
     expect(partsDone(loadProgress(), 'm1-l1')).toBe(2);
+  });
+
+  it('keeps the first finish through every replay; only the last finish moves (R-101 F-2)', () => {
+    recordPart('ab-u1', 'written', 3, 7, new Date('2026-12-01T10:00:00Z'));
+    expect(loadProgress()['ab-u1']?.written).toEqual({
+      best: 3,
+      total: 7,
+      at: '2026-12-01T10:00:00.000Z',
+      first: '2026-12-01T10:00:00.000Z',
+    });
+    recordPart('ab-u1', 'written', 7, 7, new Date('2026-12-15T10:00:00Z'));
+    recordPart('ab-u1', 'written', 5, 7, new Date('2026-12-19T10:00:00Z'));
+    const r = loadProgress()['ab-u1'].written!;
+    expect(r).toEqual({ best: 7, total: 7, at: '2026-12-19T10:00:00.000Z', first: '2026-12-01T10:00:00.000Z' });
+    expect(firstFinish(r)).toBe('2026-12-01T10:00:00.000Z');
+    // A part whose content changed starts its best over, but it was still first finished then.
+    recordPart('ab-u1', 'written', 2, 9, new Date('2026-12-20T10:00:00Z'));
+    expect(loadProgress()['ab-u1']?.written).toMatchObject({ best: 2, total: 9, first: '2026-12-01T10:00:00.000Z' });
+  });
+
+  it('loads progress saved before first finishes were kept, and counts from its last finish (R-101 F-2 migration)', () => {
+    const at = '2026-12-05T10:00:00.000Z';
+    // A file from before TO-48: no `first` anywhere. It loads as it was, nothing dropped.
+    localStorage.setItem(
+      PROGRESS_KEY,
+      JSON.stringify({ 'ab-u1': { written: { best: 3, total: 7, at } }, 'ak1-c2': { drag: { best: 4, total: 8, at } } }),
+    );
+    const old = loadProgress();
+    expect(old).toEqual({ 'ab-u1': { written: { best: 3, total: 7, at } }, 'ak1-c2': { drag: { best: 4, total: 8, at } } });
+    expect(firstFinish(old['ab-u1'].written!)).toBe(at);
+    // Its first replay keeps the old finish as the first one, so the replay does not count as new progress.
+    recordPart('ab-u1', 'written', 6, 7, new Date('2026-12-19T10:00:00Z'));
+    expect(loadProgress()['ab-u1']?.written).toEqual({ best: 6, total: 7, at: '2026-12-19T10:00:00.000Z', first: at });
+    // An unsound first finish (not a date, or after the last finish) is left out; the record stays.
+    localStorage.setItem(
+      PROGRESS_KEY,
+      JSON.stringify({
+        'ab-u1': { written: { best: 3, total: 7, at, first: 'last week' } },
+        'ab-u2': { written: { best: 3, total: 7, at, first: '2026-12-09T10:00:00.000Z' } },
+        'ab-u3': { written: { best: 3, total: 7, at, first: '2026-12-01T10:00:00.000Z' } },
+      }),
+    );
+    expect(loadProgress()).toEqual({
+      'ab-u1': { written: { best: 3, total: 7, at } },
+      'ab-u2': { written: { best: 3, total: 7, at } },
+      'ab-u3': { written: { best: 3, total: 7, at, first: '2026-12-01T10:00:00.000Z' } },
+    });
   });
 
   it("starts the best over when a part's total changes, since the part itself changed (R-44 F5)", () => {

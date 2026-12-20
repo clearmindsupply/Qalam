@@ -55,7 +55,12 @@ describe('progress backup', () => {
     expect(b.format).toBe('qalam-progress');
     expect(b.version).toBe(BACKUP_VERSION);
     expect(b.saved).toBe('2026-12-06T12:00:00.000Z');
-    expect(b.progress['m1-l1']?.['words-1']).toEqual({ best: 9, total: M1_WORDS, at: '2026-12-01T10:00:00.000Z' });
+    expect(b.progress['m1-l1']?.['words-1']).toEqual({
+      best: 9,
+      total: M1_WORDS,
+      at: '2026-12-01T10:00:00.000Z',
+      first: '2026-12-01T10:00:00.000Z',
+    });
     expect(b.review).toEqual({ [CHOOSE]: { step: 2, due: 5, misses: 1 } });
     expect(b.settings.nibSize).toBe(12);
     expect(b.claude).toEqual({ model: 'claude-opus-5-5', effort: 'high', workspaceId: 'wrkspc_1' });
@@ -144,6 +149,36 @@ describe('progress backup', () => {
     expect(r.backup.app).toBe('unknown');
     expect(r.backup.saved).toBe('');
     expect(({} as Record<string, unknown>).written).toBeUndefined();
+  });
+
+  it("carries each part's first finish, and a file from before first finishes loads with its last finishes (R-101 F-2)", () => {
+    const good = JSON.parse(serializeBackup(makeBackup())) as Record<string, unknown>;
+    const [day1, day5] = ['2026-12-01T10:00:00.000Z', '2026-12-05T10:00:00.000Z'];
+    const r = parseBackup(
+      JSON.stringify({
+        ...good,
+        progress: {
+          'ab-u3': {
+            written: { best: 3, total: 3, at: day5, first: day1 }, // kept
+            drag: { best: 2, total: 2, at: day1, first: day5 }, // a first finish after the last one: left out
+            listen: { best: 2, total: 2, at: day1, first: 'soon' }, // not a date: left out
+            together: { best: 2, total: 2, at: day5 }, // a file from before TO-48
+          },
+        },
+      }),
+    );
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.backup.progress).toEqual({
+      'ab-u3': {
+        written: { best: 3, total: 3, at: day5, first: day1 },
+        drag: { best: 2, total: 2, at: day1 },
+        listen: { best: 2, total: 2, at: day1 },
+        together: { best: 2, total: 2, at: day5 },
+      },
+    });
+    // Nothing in the record is counted as left out: only the unsound first finish goes.
+    expect(r.skipped).toBe(0);
   });
 
   it('settings outside what the Settings screen offers, and unsafe Claude options, fall back', () => {

@@ -1,5 +1,5 @@
 import type { Exercise, WriteExercise } from '../exercises/types';
-import { nextNode } from '../screens/path';
+import { resumeLesson, resumeLessons } from '../screens/path';
 import { ALL_LESSONS, findLesson, MODULES, partsOf } from '.';
 import { asMode, studiedLessons, writablesOf } from './drills';
 import type { Progress } from './progress';
@@ -91,13 +91,13 @@ export interface KeepState {
 
 const isLetter = (text: string) => [...text].length === 1;
 
-/** The lessons studied, or the lesson holding the next node, with the session's own lesson always in. */
+/** The lessons studied, or the unit Continue points into, with the session's own lesson always in. */
 function scope(progress: Progress, focus?: string): CourseLesson[] {
   const lessons = studiedLessons(progress);
   const f = focus ? findLesson(focus)?.lesson : undefined;
   if (f && !lessons.includes(f)) lessons.push(f);
   if (lessons.length) return lessons;
-  return [nextNode(progress)?.lesson ?? ALL_LESSONS[0]];
+  return [resumeLesson(progress) ?? ALL_LESSONS[0]];
 }
 
 /** Everything these lessons ask to be written, once per text, each with the first lesson that has it. */
@@ -149,24 +149,28 @@ function wordsDone(progress: Progress): Set<string> {
   return out;
 }
 
-/** New words from the next node's lesson onward, in course order, not met yet, and writable where they are taught. */
+/**
+ * New words not met yet, and writable where they are taught, in the order Continue looks through the
+ * units (R-100): from the unit Continue points into, on through the rest of its module, then the
+ * modules after it. Modules before it are left out, so an Al-Kitaab learner is never given Alif Baa
+ * words as new, however much of Alif Baa is left. Units before the start in that order are complete,
+ * so their words are already met.
+ */
 export function newWordPool(progress: Progress, seen: readonly string[]): NewWord[] {
-  const start = nextNode(progress)?.lesson;
-  if (!start) return [];
+  const order = resumeLessons(progress);
+  const k = order.findIndex((x) => x.lesson === resumeLesson(progress));
+  if (k < 0) return [];
+  const from = MODULES.indexOf(order[k].module);
   const skip = new Set([...seen, ...wordsDone(progress)]);
   const out: NewWord[] = [];
-  let on = false;
-  for (const m of MODULES)
-    for (const l of m.lessons) {
-      if (l.id === start.id) on = true;
-      if (!on) continue;
-      const taught = taughtLetters(l, m);
-      for (const key of lessonWords(l, m)) {
-        if (skip.has(key) || !writable(key, taught)) continue;
-        skip.add(key);
-        out.push({ key, taught });
-      }
+  for (const { module: m, lesson: l } of order.slice(k).filter((x) => MODULES.indexOf(x.module) >= from)) {
+    const taught = taughtLetters(l, m);
+    for (const key of lessonWords(l, m)) {
+      if (skip.has(key) || !writable(key, taught)) continue;
+      skip.add(key);
+      out.push({ key, taught });
     }
+  }
   return out;
 }
 
@@ -242,14 +246,16 @@ export function nextSlot(s: KeepState): KeepSlot {
   const retry = s.retries.findIndex((r) => r.at <= index);
   const recall = s.recalls.findIndex((r) => r.at <= index);
   const dueAt = s.due.findIndex((ex) => !cooling(s, ex.text));
+  // A new word from the current unit can be a text just practised there (R-100): it waits out the cooldown too.
+  const fresh = s.sinceNew >= NEW_EVERY - 1 ? s.newWords.findIndex((w) => !cooling(s, copyOf(w.key).text)) : -1;
   if (retry >= 0) {
     const [r] = s.retries.splice(retry, 1);
     slot = { kind: 'retry', items: [r.ex], text: textOf(r.ex), index };
   } else if (recall >= 0) {
     const [r] = s.recalls.splice(recall, 1);
     slot = { kind: 'recall', items: [r.ex], text: r.ex.text, index };
-  } else if (s.sinceNew >= NEW_EVERY - 1 && s.newWords.length) {
-    const w = s.newWords.shift()!;
+  } else if (fresh >= 0) {
+    const [w] = s.newWords.splice(fresh, 1);
     const copy = copyOf(w.key);
     s.recalls.push({ ex: recallOf(w.key, w.taught), at: index + RECALL_GAP });
     slot = { kind: 'new', items: [introOf(w.key), copy], text: copy.text, index, newKey: w.key };
