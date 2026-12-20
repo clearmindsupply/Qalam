@@ -13,10 +13,12 @@ import { normalize, taughtLetters } from './words';
  * the addressee and the speaker apart. Each added answer keeps its English, so a drill made from
  * the item keeps it (R-70).
  *
- * The meaning of an item is its model's English, and the answers that say it. A Listen and answer
- * item's short and yes-or-no answers ("Hard.", "Twenty years.") say something else, and their
- * Arabic agrees with the question they answer (صعب for القرار, صعبة for الحياة), so they are not
- * pooled (R-70).
+ * Every text the course accepts with an English goes into the pool under that English: each writing
+ * item's model, and each answer that names an English, a Listen and answer item's short and
+ * yes-or-no answers included. So "Hard." holds both صعب (the answer to هل القرار سهل, ak1-c12) and
+ * صعبة (to كيف الحياة في الغربة, ak2-l6), each agreeing with the question it answers. What keeps
+ * صعبة off the item about القرار is the Listen and answer guard below (suitsPrompt, R-96): such an
+ * item takes only answers made of its own words.
  *
  * Built once, when MODULES are assembled. It adds answers and changes nothing else, so review keys
  * (title or mode, audio, text) stay as they were. It leaves alone:
@@ -33,15 +35,6 @@ export type Answer = NonNullable<WriteExercise['answers']>[number];
 
 /** The English an item or answer says, as compared here: as written, with runs of spaces made one. */
 export const meaningOf = (en: string) => en.trim().replace(/\s+/g, ' ');
-
-/** What an item accepts for its own meaning: the model, then each answer that says the model's English (R-70). */
-export function sameMeaningOf(ex: WriteExercise): Answer[] {
-  if (!ex.en) return [];
-  const en = meaningOf(ex.en);
-  const out: Answer[] = [{ text: ex.text, say: ex.say, keys: ex.keys, en: ex.en }];
-  for (const a of ex.answers ?? []) if (a.en !== undefined && meaningOf(a.en) === en) out.push(a);
-  return out;
-}
 
 /** Everything an item accepts, each with the English it says: the model, then every answer that names its English. */
 export function acceptedOf(ex: WriteExercise): Answer[] {
@@ -96,9 +89,9 @@ const readable = (text: string, taught: Set<string> | null) => !taught || [...te
 
 /**
  * Every text the course accepts for each English, in course order, each once: the model of every
- * writing item and the answers that say the model's English, dictation included (it accepts what it
- * plays, so its text says its English). An answer must name its VOCAB keys, so
- * explanations still work.
+ * writing item, dictation included (it accepts what it plays, so its text says its English), and
+ * every answer that names an English, under that English (acceptedOf). An answer must name its
+ * VOCAB keys, so explanations still work.
  */
 export function meaningPool(modules: readonly CourseModule[]): Map<string, Answer[]> {
   const pool = new Map<string, Answer[]>();
