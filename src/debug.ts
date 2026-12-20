@@ -1,7 +1,9 @@
 import { MODULES } from './course';
 import { bitsText, explain, explainText } from './exercises/explain';
 import { arabic, ARABIC_LETTER_NAMES } from './script/arabic';
-import { drawText, layoutLine } from './writing/layout';
+import { boundaryPolicy, expectationFor, inkCounts, wordBoundary } from './writing/boundary';
+import { bodyCentreline, flowLine, inPadSlot, padLine } from './writing/flowLine';
+import { drawText, layoutLine, textBox, textWidth } from './writing/layout';
 import { inkShape, RECOGNIZE, rankScope, recognize, scopeFor } from './writing/recognize';
 import { missDeps, recognizeMiss } from './writing/recognizeRun';
 import { buildModelsIdle, buildWordModel, cachedModel, clearWordModels, wordModels } from './writing/wordModel';
@@ -35,6 +37,11 @@ export function installDebug() {
     explain,
     explainText,
     bitsText,
+    // The flow line's word-boundary rules and line geometry, for probes that replay pen strokes (TO-42A).
+    boundary: { wordBoundary, expectationFor, boundaryPolicy, inkCounts },
+    flow: { flowLine, inPadSlot, bodyCentreline, padLine },
+    textWidth,
+    textBox,
     /** Ordered skeleton paths of the model text at pad scale, one array per connected part. */
     skeletonStrokes(text: string, w: number, h: number) {
       const L = layoutLine(w, h, text, arabic);

@@ -34,6 +34,18 @@ import { bh, bw, unionAll as union0, type Box } from '../core/geom';
  * can pass as the word, so a pass never ends a word at the pause. There, after the rest a check would
  * take, ink under the floor that passes cues Check word instead, so a small short word is never a
  * silent dead end (R-91).
+ *
+ * TO-42A (40A-01, 40C-01): a short stroke written within the word's reach belongs to that word when it
+ * raises the score by 2 points (1 while the ink before it passes no possible word), even if not by the
+ * join margin. The piece after
+ * a non-joining letter (the final alif of هذا and جدا, the ي of جريدة, the م of يستخدم) is a small share
+ * of the word, so it raises the score by only 4 to 8 points and was taken as the next word. The reach is
+ * the widest possible word's print width, scaled by the room a hand takes against print (1.3, as
+ * FLOW_ROOM), measured from where the word began; the stroke must be no wider than 0.85 em (the last ت of
+ * والمستشفيات at 1.3x is 0.78 em). On every
+ * course word pair written at 0.8x, 1x and 1.3x (1368) and a sample at 390, the next word's first stroke
+ * after a right word raised the score by at most 1.5 points, and a right word always passes, so no
+ * right word takes it (TO-42A report).
  */
 
 /** One pen stroke as the pad sees it. Times in ms on one clock (PointerEvent.timeStamp). */
@@ -66,6 +78,8 @@ export interface PadLine {
 export interface WordExpectation {
   /** Narrowest possible word's centreline width, ems at the pad's font size: the size floor (R-87) */
   minWidthEm: number;
+  /** Widest possible word's print width, ems: the word's reach (TO-42A). Without it there is no reach rule. */
+  widthEm?: number;
   /** Most dot marks any possible word has: its dots plus its dot-sized parts such as hamza */
   marks: number;
   /** Most body parts any possible word has, marks not counted */
@@ -87,6 +101,10 @@ export interface WordExpectation {
    * and judges nothing (R-91). Without it only the size floor decides.
    */
   passes?: (count: number) => boolean;
+  /** Each live target's shape score for the first `count` strokes, in target order (TO-42A item J) */
+  scoreEach?: (count: number) => readonly number[];
+  /** Whether the first `count` strokes pass each live target, in target order (TO-42A item J) */
+  passEach?: (count: number) => readonly boolean[];
 }
 
 /** One possible target as the pad's model draws it at the line's size. */
@@ -110,6 +128,17 @@ export interface BoundaryPolicy {
   gapEm: number;
   /** It joins the word only if the best score with it beats the best score without it by this many points */
   joinMargin: number;
+  /**
+   * A short stroke within the word's reach joins it if it raises the best score by this many points
+   * (TO-42A): the last piece of a word after a non-joining letter
+   */
+  reachMargin: number;
+  /** The same while the ink before it passes no possible word: a right word always passes, so this is never a right word's next stroke */
+  reachMarginOpen: number;
+  /** The word's reach: the widest possible word's print width times this, from where the word began */
+  reachRoom: number;
+  /** A stroke no wider than this many ems counts as short for the reach rule */
+  shortEm: number;
   /** Body strokes whose spans along the line come within this many ems are one part of the ink */
   partJoinEm: number;
   /** Ink narrower than this share of the narrowest possible word is too small to judge */
@@ -145,6 +174,11 @@ export const PAUSE_MS: Record<PauseSetting, number> = { short: 700, normal: 1200
  */
 export const GAP_EM = 0.25;
 export const JOIN_MARGIN = 8;
+/** The reach rule's margins (ink that passes a possible word, and ink that passes none), its room and its short-stroke width (TO-42A item A). */
+export const REACH_MARGIN = 2;
+export const REACH_MARGIN_OPEN = 1;
+export const REACH_ROOM = 1.3;
+export const SHORT_EM = 0.85;
 
 export function boundaryPolicy(pause: PauseSetting = 'normal'): BoundaryPolicy {
   const pauseMs = PAUSE_MS[pause];
@@ -153,6 +187,10 @@ export function boundaryPolicy(pause: PauseSetting = 'normal'): BoundaryPolicy {
     dotGraceMs: Math.round(pauseMs * 0.75),
     gapEm: GAP_EM,
     joinMargin: JOIN_MARGIN,
+    reachMargin: REACH_MARGIN,
+    reachMarginOpen: REACH_MARGIN_OPEN,
+    reachRoom: REACH_ROOM,
+    shortEm: SHORT_EM,
     partJoinEm: 0.08,
     minWidthShare: 0.6,
     minBodyEm: 0.25,
@@ -204,6 +242,7 @@ export function expectationFor(
 ): WordExpectation {
   return {
     minWidthEm: Math.min(...targets.map((t) => t.centreEm)),
+    widthEm: Math.max(...targets.map((t) => (t.mains.length ? bw(unionAll([...t.mains])) / t.fontSize : 0))),
     marks: Math.max(
       ...targets.map(
         (t) => t.dotCount + t.mains.filter((b) => isMarkBox(b, t.fontSize, policy)).reduce((n, b) => n + markWeight(b, t.fontSize), 0),
@@ -262,6 +301,37 @@ export function splittable(strokes: readonly PenStroke[], line: PadLine, p: Boun
  */
 const beyond = (s: Box, b: Box, dir: PadLine['dir']) => (dir === 'rtl' ? b.x0 - s.x1 : s.x0 - b.x1);
 
+/**
+ * Is stroke `s` a short stroke within the reach of the word begun by the ink `before` (TO-42A)? It is no
+ * wider than `shortEm`, and its far edge lies within the widest possible word's print width, times
+ * `reachRoom`, of where that ink began (its right edge in Arabic).
+ */
+export function withinReach(before: readonly PenStroke[], s: PenStroke, line: PadLine, p: BoundaryPolicy, expect?: WordExpectation) {
+  if (!expect?.widthEm || !before.length || bw(s.box) > p.shortEm * line.em) return false;
+  const b = unionAll(before.map((x) => x.box));
+  const reach = p.reachRoom * expect.widthEm * line.em;
+  return line.dir === 'rtl' ? s.box.x0 >= b.x1 - reach : s.box.x1 <= b.x0 + reach;
+}
+
+/**
+ * TO-42A item J (40C-02, 40C-03): with several live targets (an item whose answers start with different
+ * words), the best score of the ink A can come from another answer's word that A happens to look like
+ * (عند, written as the start of عندي, scores 97 as غدا), which hides the rise the stroke gives the word
+ * being written. So while A passes no live target, a stroke also joins when it raises one target's own
+ * score by the join margin, or by the reach margin within the word's reach. Ink that passes a target may
+ * be a whole word, so it keeps R-75's best-score test alone, and a word right on its own never takes the
+ * next word's first stroke this way. With one target this is R-75's test itself.
+ */
+function joinsOwnTarget(j: number, reach: boolean, policy: BoundaryPolicy, expect?: WordExpectation): boolean {
+  if (!expect?.scoreEach || !expect.passEach || expect.passEach(j).some(Boolean)) return false;
+  const without = expect.scoreEach(j),
+    withS = expect.scoreEach(j + 1);
+  return without.some((a, i) => {
+    const rise = withS[i] - a;
+    return rise >= policy.joinMargin || (reach && rise >= policy.reachMarginOpen);
+  });
+}
+
 export function wordBoundary(
   strokes: readonly PenStroke[],
   now: number,
@@ -286,7 +356,14 @@ export function wordBoundary(
       if (s.start.y < top || s.start.y > bottom) continue;
       if (beyond(s.box, unionAll(before.map((b) => b.box)), line.dir) <= policy.gapEm * line.em) continue;
       if (!splittable(before, line, policy, expect)) continue;
-      if (score(j + 1) - score(j) < policy.joinMargin) return { kind: 'finish', reason: 'next-word', count: j };
+      const gain = score(j + 1) - score(j);
+      if (gain >= policy.joinMargin) continue;
+      // A short stroke within the word's reach that raises the score is the word's last piece (TO-42A).
+      const reach = withinReach(before, s, line, policy, expect);
+      const open = expect?.passes?.(j) !== true;
+      if (reach && gain >= (open ? policy.reachMarginOpen : policy.reachMargin)) continue;
+      if (joinsOwnTarget(j, reach, policy, expect)) continue;
+      return { kind: 'finish', reason: 'next-word', count: j };
     }
   }
 
