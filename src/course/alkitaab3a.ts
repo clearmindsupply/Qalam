@@ -58,7 +58,7 @@ const mostProductive = S('He is the most productive of the writers.', 'هو', '�
 const easyStyle = S('The novel has an easy style.', 'الرواية', 'سهلة|nom', 'الأسلوب');
 const deepIdeas = S('She is a writer with deep ideas.', 'هي', 'كاتبة', 'عميقة|nom', 'الأفكار');
 const mayTakeYears = joinArticle(
-  S('A writer may write a novel over several years.', 'قد', 'يكتب', 'الكاتب', 'رواية', 'في', 'عدة', 'سنوات'),
+  S('A writer may write a novel over several years.', 'قد', 'يكتب', 'الكاتب', 'رواية', 'في', 'عدة|gen', 'سنوات'),
 );
 const youngerThanMe = S('She is younger than me.', 'هي', 'أصغر', 'مني', 'سنا');
 const twentyStories = S('I have read twenty short stories.', 'قرأت', 'عشرين', 'قصة', 'قصيرة');
@@ -79,7 +79,7 @@ const l1: CourseLesson = {
   id: 'ak3-l1',
   number: 1,
   title: 'Writers and their books',
-  titleAr: 'الكتّاب وكتبهم',
+  titleAr: 'الأدباء وكتبهم',
   goal: 'Talk about writers, novels and prizes, say what has happened with قد and لقد and what may happen with قد, compare with أشهر and أكثر إنتاجا, and describe with phrases such as سهلة الأسلوب.',
   dialogue: [
     line(

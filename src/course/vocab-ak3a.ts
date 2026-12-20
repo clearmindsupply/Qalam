@@ -71,6 +71,8 @@ export const VOCAB_AK3A: Record<string, VocabEntry> = {
   بلدها: { voc: 'بَلَدِها', tr: 'baladihā', en: 'her country' },
   يكتب: { voc: 'يَكْتُب', tr: 'yaktub', en: 'he writes' },
   عدة: { voc: 'عِدَّة', tr: 'ʿidda', en: 'several' },
+  // First term of an idafa (في عدة سنوات), genitive, the tāʾ marbūṭa read (40C-09, TO-41D IV&V F1).
+  'عدة|gen': { voc: 'عِدَّةِ', tr: 'ʿiddati', en: 'several' },
   سنوات: { voc: 'سَنَوات', tr: 'sanawāt', en: 'years' },
   سأكتب: { voc: 'سَأَكْتُب', tr: 'sa-aktub', en: 'I will write' },
   قصيرا: { voc: 'قَصِيرًا', tr: 'qaṣīran', en: 'short (as an object)' },
