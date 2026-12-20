@@ -896,6 +896,46 @@ for (const [W, H] of SIZES) {
       }
     });
 
+    // The cue's side of the same residual (R-91; TO-30 IV&V round 2, R2-1): the first stroke of لا or ما
+    // at 0.75x is under the floor and passes as the whole word, so after a look longer than the pause
+    // Check word is cued, and pressing it sets the word from that one stroke. The rest of the word,
+    // written after, is left as unchecked ink for the next check. 12 of the 88 slow-writer runs.
+    test('R-91 (stated residual): the first stroke of لا or ما at 0.75x with a 2.5 s look cues Check word, which sets the word from that stroke', async ({
+      page,
+    }) => {
+      test.setTimeout(120_000);
+      for (const key of ['la', 'ma'] as const) {
+        const w = RESIDUAL[key].w;
+        const at = `${w} 0.75x, first stroke, 2500 ms look`;
+        await openFresh(page, RESIDUAL[key].route, RESIDUAL[key].skip);
+        const c = await penSession(page);
+        const { before, after } = await lookSplit(page, key, 0.75);
+        expect(before.length, at).toBe(1);
+        await writePadPaths(page, c, before);
+        await page.waitForTimeout(2500);
+        const check = page.getByRole('button', { name: 'Check word' });
+        await expect(check, at).toHaveClass(/is-cued/);
+        const r = await rec(page);
+        expect(r.cues.length, at).toBe(1);
+        expect(r.cues[0] - r.ups.at(-1)!, at).toBeGreaterThan(PAUSE.normal - 5);
+        expect(r.sets, at).toEqual([]);
+        expect(await tries(page), at).toBe('0 answering');
+        await expect(page.locator('.checkbar-live'), at).toHaveText('Tap Check word to check this word.');
+        await check.click();
+        expect((await nextSet(page, 0)).word, at).toBe(w);
+        await expect(bar(page), at).not.toHaveAttribute('data-state', 'wrong');
+        await expect(page.locator('.aword').nth(0), at).toHaveClass(/is-set/);
+        // The rest of the word comes after it is set: unchecked ink, not part of the word.
+        await page.waitForTimeout(450);
+        await writePadPaths(page, c, after);
+        await expect(check, at).toBeEnabled();
+        expect(
+          (await rec(page)).sets.map((x) => x.word),
+          at,
+        ).toEqual([w]);
+      }
+    });
+
     test('AF-3, RT-14: a miss in place, the retry by pen right with no XP, decided once at the end, and back in review', async ({
       page,
     }) => {
@@ -1527,7 +1567,7 @@ test.describe('outside a lesson, with the default settings (IV&V F-2)', () => {
   test('Today: a sentence is written with no Check press and earns its XP', async ({ page }) => {
     await openStudied(page, '');
     // Today's items are drawn in an order seeded by the date: its first sentence, written from memory.
-    const items = todaySet(STUDIED as never, {} as never, new Date())!.exercises;
+    const items = todaySet(STUDIED, {}, new Date())!.exercises;
     const at = items.findIndex((ex) => ex.kind === 'write' && ex.text.includes(' '));
     expect(at).toBeGreaterThanOrEqual(0);
     const item = items[at];
