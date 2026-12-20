@@ -155,6 +155,14 @@ Version 0.2.0: the full course on a path, New words in every lesson, and a Windo
   - In lesson 8, Lina says in the conversation that she translates articles, as a Listen and answer item asks, and Write about it asks about her brother once. Lesson 9's Write about it keeps the words to use: "give a reason with رغبة, احتراما or حرصا, and say what people began to do with بدأ, أخذ or شرع."
   - The Arabic titles of lessons 1, 8, 9 and 10 now name the same topic as the English titles.
   - Listen and write items whose sentences changed play the new form, so Review treats them as new items.
+- In every module, a verb after لن or أن is said with its fatha inside a sentence, as Part Three already said it: لَنْ أُسافِرَ في الصَّيْف, أُرِيد أَنْ أَزُورَ عائِلَتِي, أَتَمَنّى أَنْ أَجِدَ شَقَّة, أُرِيد أَنْ أَشْتَرِيَ هَدِيَّة. At the end of a sentence it keeps its pausal form, so the question in Part Two lesson 3 now ends مَاذا تُرِيدُ أَنْ تَشْتَرِي؟. What you write does not change. The Copy and Trace transliterations show it too (ufaḍḍil an askuna fī bayt).
+- A word bank tile tapped on its own says the word as it is said alone, such as عِدَّة, يُطَبِّق, أَسَّسَتْ, بَطَلَة and أَيْن. The sentence played after Check keeps the vowel the sentence gives the word.
+- Copy and Trace transliterations keep the article's a after a word whose tāʾ marbūṭa is said in pause (as-sāʿa as-sādisa, aṭ-ṭāqa ash-shamsiyya), instead of mixing two readings, and drop the a of alladhī after a vowel, as for any article: ṣadīqī lladhī yaskun fī l-qāhira.
+- Al-Kitaab Part One says the first word of an idafa with its vowel, so its tāʾ marbūṭa is heard as t: عائِلَةُ أَبِي, عائِلَةُ أُمِّي, جامِعَةُ القاهِرَة, في كُلِّيَّةِ التِّجارَة and أَلْعَب كُرَةَ القَدَم, and a number before its noun: سَبْعَةُ أَعْمام, خَمْسَةُ أَوْلاد. The transliteration says it too: ʿāʾilatu abī kabīra.
+- Part One no longer teaches a word as new twice: طلاب, كبيرة, هذه, السنة, أسافر and أدرس are New words only in the earlier lesson that teaches them. Six New words parts changed size (chapter 2 part 3, chapter 3 part 4, chapter 5 part 4, chapter 8 part 4, chapter 12 part 4 and chapter 13 part 2), so their best scores start over; redo them once. The other New words parts keep theirs.
+- كثير now reads "many, a lot (masculine)" and كاتب "writer (man)", beside كثيرة and كاتبة.
+- Part Three lesson 7's Write about it has cues of its own, about you: say what some people want without taking a side, how often elections are held where you live with تقام, that a topic is not easy with ليس, and that there is no doubt about something with لا شك. It no longer hands you Lina's job as yours.
+- Listen and write items and Practice dictations whose sentences changed play the new form, so Review treats them as new items.
 
 ## [0.1.0] - 2026-11-23
 
