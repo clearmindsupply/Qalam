@@ -12,6 +12,7 @@ import { arabic, ARABIC_LETTER_NAMES } from '../script/arabic';
 import {
   boundaryPolicy,
   expectationFor,
+  STARTS_TRIED,
   wordBoundary,
   type Hover,
   type PenStroke,
@@ -754,12 +755,18 @@ export function WritingExercise({
   /**
    * For each live target, whether these strokes fit a start of its word (ScriptConfig.starts) with a shape
    * score at least the whole word's: ink that may be a word still being written (TO-42A fix round 1, F-1).
-   * Longest start first; asked only at a next-word split, and scored once per start through the cache.
+   * Only for targets they pass, and only the first STARTS_TRIED starts, longest first; asked only at a
+   * next-word split, and scored once per start through the cache.
    */
   const unfinishedFor = (strokes: Stroke[]): boolean[] => {
     const whole = shapeScoresFor(strokes);
-    return sentenceView(candidates, wordsRef.current).targets.map((tg, i) =>
-      script.starts(tg.text).some((start) => shapeOf(scoreTarget(strokes, { text: start })?.result) >= whole[i]),
+    return sentenceView(candidates, wordsRef.current).targets.map(
+      (tg, i) =>
+        !!scoreTarget(strokes, tg)?.ok &&
+        script
+          .starts(tg.text)
+          .slice(0, STARTS_TRIED)
+          .some((start) => shapeOf(scoreTarget(strokes, { text: start })?.result) >= whole[i]),
     );
   };
   /** Whether these strokes pass each live target, in target order. */

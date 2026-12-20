@@ -112,9 +112,10 @@ export interface WordExpectation {
   /** Whether the first `count` strokes pass each live target, in target order (TO-42A item J) */
   passEach?: (count: number) => readonly boolean[];
   /**
-   * Whether the first `count` strokes fit a start of each live target (ScriptConfig.starts: هذ of هذا,
-   * آد of آدم) with a shape score at least the whole word's, in target order: ink that may still be
-   * unfinished (TO-42A fix round 1, F-1). Without it the next-word split does not ask.
+   * For each live target the first `count` strokes pass, whether they fit one of its first STARTS_TRIED
+   * starts (ScriptConfig.starts: هذ of هذا, آد of آدم) with a shape score at least the whole word's, in
+   * target order (false for a target they do not pass): ink that may still be unfinished (TO-42A fix
+   * round 1, F-1). Asked only at the next-word split. Without it the split does not ask.
    */
   unfinishedEach?: (count: number) => readonly boolean[];
 }
@@ -191,6 +192,13 @@ export const REACH_MARGIN = 2;
 export const REACH_MARGIN_OPEN = 1;
 export const REACH_ROOM = 1.3;
 export const SHORT_EM = 0.85;
+/**
+ * How many starts of a word are tried, longest first, to tell whether ink that passes may be unfinished
+ * (TO-42A fix round 1, F-1). Each is a full scorer fit, 30 to 90 ms on a busy test host, so a whole long
+ * word would cost up to ten. Inside every course word written at 0.8x, 1x and 1.3x at both sizes, the
+ * start that fitted was always the first, the word without its last letter.
+ */
+export const STARTS_TRIED = 3;
 
 export function boundaryPolicy(pause: PauseSetting = 'normal'): BoundaryPolicy {
   const pauseMs = PAUSE_MS[pause];

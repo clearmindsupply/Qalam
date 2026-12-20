@@ -110,13 +110,16 @@ async function installReplay(page: Page) {
         ),
         scoreEach: (c: number) => each(ink.slice(0, c)),
         passEach: (c: number) => passEach(ink.slice(0, c)),
-        // As WritingExercise.partScoresFor: each target's word with its last pieces left off (fix round 1, F-1).
-        partScoreEach: (c: number) =>
-          o.targets.map((t) => {
-            const ps: string[] = q.arabic.pieces(t);
-            let best = 0;
-            for (let k = ps.length - 1; k >= 1; k--) best = Math.max(best, shape(scored(ink.slice(0, c), ps.slice(0, k).join(''))));
-            return best;
+        // As WritingExercise.unfinishedFor (fix round 1, F-1): for a target the ink passes, whether it fits
+        // one of the first STARTS_TRIED starts of the word as well as the word.
+        unfinishedEach: (c: number) =>
+          o.targets.map((t: string) => {
+            const ss = ink.slice(0, c);
+            const whole = shape(scored(ss, t));
+            return (
+              (scored(ss, t)?.score ?? 0) >= 60 &&
+              (q.arabic.starts(t) as string[]).slice(0, q.boundary.STARTS_TRIED).some((st) => shape(scored(ss, st)) >= whole)
+            );
           }),
       });
       const pens = (ink: S[]) =>
