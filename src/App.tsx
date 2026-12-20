@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { findSet } from './content/sample';
-import { findLesson, isPart, nextAfter, partLabel, partSet } from './course';
+import { findLesson, isPart, nextAfter, partLabel, partSet, unitLabelOf } from './course';
 import { drillSet, findDrill, type DrillId } from './course/drills';
 import { completesUnit } from './course/badges';
 import { queueCelebration } from './course/celebrations';
@@ -139,7 +139,13 @@ function Screen() {
     if (found && part === 'compose' && isPart(part, found.lesson)) return <Compose key={route} lessonId={lessonId} go={go} />;
     if (found && part && isPart(part, found.lesson)) {
       const next = nextAfter(lessonId, part);
-      const nextLabel = next ? (next.lessonId === lessonId ? `Next: ${partLabel(found.lesson, next.part)}` : `Next lesson`) : undefined;
+      // Into another lesson: "Next chapter", "Next unit" or "Next lesson", as that lesson's module names it (40B-14).
+      const nextModule = next ? findLesson(next.lessonId)?.module : undefined;
+      const nextLabel = next
+        ? next.lessonId === lessonId
+          ? `Next: ${partLabel(found.lesson, next.part)}`
+          : `Next ${nextModule ? unitLabelOf(nextModule).toLowerCase() : 'lesson'}`
+        : undefined;
       return (
         <Runner
           key={route}

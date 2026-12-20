@@ -245,7 +245,8 @@ describe('course lessons', () => {
     expect(nextAfter(ALL_LESSONS.at(-1)!.id, 'compose')).toBeNull();
     expect(partSet(findLesson('m1-l1')!.lesson, 'listen').title).toBe('Greetings: Listen and write');
     expect(partSet(findLesson('m1-l1')!.lesson, 'words-1').title).toBe('Greetings: New words 1');
-    expect(partSet(findLesson('m1-l5')!.lesson, 'words-1').title).toBe("What's this?: New words");
+    // A title that ends in "?" takes no colon (40A-27).
+    expect(partSet(findLesson('m1-l5')!.lesson, 'words-1').title).toBe("What's this? New words");
   });
 
   it('a lesson number is the number in its Arabic title (Alif Baa and Al-Kitaab Part One only)', () => {

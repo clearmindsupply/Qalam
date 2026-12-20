@@ -1,8 +1,18 @@
 import { expect, test, type Page } from '@playwright/test';
-import { ALL_LESSONS, MODULES } from '../../src/course';
+import { ALL_LESSONS, MODULES, taughtWords } from '../../src/course';
 import { gradedCount } from '../../src/exercises/run';
-import { nodeAriaLabel, nodeId, pathNodes, toggleId, trackLabel, unitBtnId, unitName, type NodeState } from '../../src/screens/path';
-import { FAKE_SPEECH, open, finishWith } from './helpers';
+import {
+  nodeAriaLabel,
+  nodeId,
+  pathNodes,
+  shortOf,
+  toggleId,
+  trackLabel,
+  unitBtnId,
+  unitName,
+  type NodeState,
+} from '../../src/screens/path';
+import { FAKE_SPEECH, open, finishWith, penDrag, penStroke } from './helpers';
 
 /** The Course tab path: banners, unit rows, one node per part, the next node, keyboard and focus. */
 
@@ -61,7 +71,11 @@ test('every unit has one node per part, named for its unit, part, and state', as
       const nodes = pathNodes(l);
       const unit = page.locator('.path-unit', { has: page.locator(`#${unitBtnId(l.id)}`) });
       await expect(unit.getByRole('heading', { level: 3 })).toHaveAccessibleName(`${unitName(m, l)} ${l.title}`);
-      await expect(unit.locator('.path-unit-meta')).toHaveText(`${l.words.length} words, 0 of ${nodes.length} parts`);
+      // Only words the unit's New words parts teach are counted; a unit without them shows no count (40A-14).
+      const taught = taughtWords(l).length;
+      await expect(unit.locator('.path-unit-meta')).toHaveText(
+        taught ? `${taught} ${taught === 1 ? 'word' : 'words'}, 0 of ${nodes.length} parts` : `0 of ${nodes.length} parts`,
+      );
       const toolbar = unit.getByRole('toolbar', { name: trackLabel(m, l), exact: true });
       await expect(toolbar.locator('.path-node')).toHaveCount(nodes.length);
       await expect(toolbar.locator('.path-node-label')).toHaveText(nodes.map((n) => n.label));
@@ -208,7 +222,7 @@ test('a finished part shows as done on the path, with focus back on its node', a
   await expect(node).toHaveAttribute('aria-label', nodeAriaLabel(m, lesson, listen, 'done'));
   await expect(page.locator('.path-node-item', { has: node })).toHaveClass(/is-done/);
   const unit = page.locator('.path-unit', { has: node });
-  await expect(unit.locator('.path-unit-meta')).toHaveText(`${lesson.words.length} words, 1 of ${pathNodes(lesson).length} parts`);
+  await expect(unit.locator('.path-unit-meta')).toHaveText(`${taughtWords(lesson).length} words, 1 of ${pathNodes(lesson).length} parts`);
   await expect(page.locator(`#${toggleId(m.id)} .path-module-count`)).toHaveText(
     `1 of ${m.lessons.reduce((n, l) => n + pathNodes(l).length, 0)} parts`,
   );
@@ -312,4 +326,161 @@ test('the path fits the window: 10 nodes on one line, a 56px hit area, and no si
   expect(box.x).toBeGreaterThanOrEqual(frame.x);
   expect(box.x + box.width).toBeLessThanOrEqual(frame.x + frame.width);
   expect(await sideways(page)).toBe(0);
+});
+
+/** One finished part with its real total (New words records with another total are dropped on load, R-44 F6). */
+const finished = (lessonId: string, part: string, at: string) => {
+  const lesson = ALL_LESSONS.find((l) => l.id === lessonId)!;
+  return { best: 1, total: gradedCount(lesson.parts[part as 'written'] ?? []) || 1, at };
+};
+
+test('Continue picks up where each kind of learner left off: Alif Baa, First conversations, Al-Kitaab (40B-09)', async ({ page }) => {
+  const day = (d: number) => `2026-12-${String(d).padStart(2, '0')}T10:00:00.000Z`;
+  const ab2 = pathNodes(ALL_LESSONS.find((l) => l.id === 'ab-u2')!).map((n) => n.part);
+  const learners: { name: string; progress: Progress; at: [string, string, string] }[] = [
+    {
+      name: 'Alif Baa',
+      progress: { ...allDone(['ab-u1']), 'ab-u2': { [ab2[0]]: finished('ab-u2', ab2[0], day(19)) } },
+      at: ['ab', 'ab-u2', ab2[1]],
+    },
+    {
+      name: 'First conversations',
+      progress: { 'm1-l1': { written: finished('m1-l1', 'written', day(18)) }, 'm1-l2': { drag: finished('m1-l2', 'drag', day(19)) } },
+      at: ['m1', 'm1-l2', 'listen'],
+    },
+    {
+      // The walkthrough's learner: chapter 1, then chapter 2 Drag and drop, with all of Alif Baa still open.
+      name: 'Al-Kitaab',
+      progress: { ...allDone(['ak1-c1']), 'ak1-c2': { drag: finished('ak1-c2', 'drag', day(19)) } },
+      at: ['ak1', 'ak1-c2', 'listen'],
+    },
+  ];
+  for (const { name, progress, at } of learners) {
+    await openWith(page, progress);
+    const m = MODULES.find((x) => x.id === at[0])!;
+    const lesson = m.lessons.find((l) => l.id === at[1])!;
+    const node = pathNodes(lesson).find((n) => n.part === at[2])!;
+    await expect(page.locator('.path-next .continue-label'), name).toHaveText('Pick up where you left off');
+    await expect(page.locator('.path-next .continue-what'), name).toHaveText(`${unitName(m, lesson)}, ${lesson.title}: ${node.label}`);
+    // The path agrees: that module is open, its chip has the dot, and its node is the one up next.
+    await expect(page.locator(`#${toggleId(m.id)}`), name).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('.chip', { has: page.locator('.path-chip-dot') }), name).toHaveText(shortOf(m));
+    await expect(page.locator('[aria-current="step"]'), name).toHaveCount(1);
+    await expect(page.locator(`#${nodeId(lesson.id, node.part)}`), name).toHaveAttribute('aria-current', 'step');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(page, name).toHaveURL(new RegExp(`#/course/${lesson.id}/${node.part}$`));
+  }
+});
+
+test('at 390x844 a row with more parts than fit fades at its edge, starts at its next part, and scrolls by pen (40B-17)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const ak1 = MODULES.find((m) => m.id === 'ak1')!;
+  await openWith(page, { ...allDone(['ak1-c1']), 'ak1-c2': { drag: finished('ak1-c2', 'drag', '2026-12-19T10:00:00.000Z') } });
+  const row = (id: string) =>
+    page.getByRole('toolbar', {
+      name: trackLabel(
+        ak1,
+        ak1.lessons.find((l) => l.id === id)!,
+      ),
+      exact: true,
+    });
+  const state = (id: string) =>
+    row(id).evaluate((el) => ({
+      left: el.scrollLeft,
+      room: el.scrollWidth - el.clientWidth,
+      cls: el.className,
+      mask: getComputedStyle(el).maskImage || getComputedStyle(el).webkitMaskImage,
+    }));
+
+  // A row that has not started: at its start, faded on the right only.
+  const c3 = row('ak1-c3');
+  await c3.scrollIntoViewIfNeeded();
+  const s = await state('ak1-c3');
+  expect(s.room).toBeGreaterThan(0);
+  expect(s.left).toBe(0);
+  expect(s.cls).toContain('has-more-right');
+  expect(s.cls).not.toContain('has-more-left');
+  expect(s.mask).toContain('linear-gradient');
+
+  // The row Continue points into starts with its next part, and the part done before it, in view.
+  const c2 = row('ak1-c2');
+  const [next, before, frame] = await Promise.all([
+    page.locator(`#${nodeId('ak1-c2', 'listen')}`).boundingBox(),
+    page.locator(`#${nodeId('ak1-c2', 'drag')}`).boundingBox(),
+    c2.boundingBox(),
+  ]);
+  for (const b of [next!, before!]) {
+    expect(b.x).toBeGreaterThanOrEqual(frame!.x);
+    expect(b.x + b.width).toBeLessThanOrEqual(frame!.x + frame!.width);
+  }
+  expect((await state('ak1-c2')).cls).toContain('has-more-left');
+
+  const cdp = await page.context().newCDPSession(page);
+
+  // Pen: a drag along the row scrolls it and opens nothing; a tap still opens the part.
+  const c4 = row('ak1-c4');
+  await c4.scrollIntoViewIfNeeded();
+  const first = c4.locator('.path-node').first();
+  const [fx, fy] = await (async () => {
+    const b = (await first.boundingBox())!;
+    return [b.x + b.width / 2, b.y + b.height / 2];
+  })();
+  const url = page.url();
+  await penDrag(cdp, [fx + 200, fy], [fx + 20, fy]);
+  await expect.poll(async () => (await state('ak1-c4')).left).toBeGreaterThan(100);
+  await page.waitForTimeout(200);
+  expect(page.url()).toBe(url);
+  const tap = c4.locator('.path-node').nth(5);
+  const t = (await tap.boundingBox())!;
+  await penStroke(cdp, [
+    [t.x + t.width / 2, t.y + t.height / 2],
+    [t.x + t.width / 2 + 1, t.y + t.height / 2],
+  ]);
+  await expect(page).toHaveURL(new RegExp(`#/course/ak1-c4/${pathNodes(ak1.lessons[3])[5].part}$`));
+});
+
+test('at 1368x912 every row fits, so none fades (40B-17)', async ({ page }) => {
+  await page.setViewportSize({ width: 1368, height: 912 });
+  await openWith(page, allDone(['ak1-c1']));
+  await openAllModules(page);
+  const faded = await page
+    .locator('.path-track')
+    .evaluateAll((els) =>
+      els.filter((e) => /has-more/.test(e.className) || e.scrollWidth > e.clientWidth).map((e) => e.getAttribute('aria-label')),
+    );
+  expect(faded).toEqual([]);
+});
+
+test.describe('with a touch screen', () => {
+  test.use({ hasTouch: true });
+
+  test('at 390x844 a finger swipe scrolls a path row, never the page, and the left edge fades in (40B-17)', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const ak1 = MODULES.find((m) => m.id === 'ak1')!;
+    await openWith(page, allDone(['ak1-c1']));
+    const row = page.getByRole('toolbar', { name: trackLabel(ak1, ak1.lessons[2]), exact: true });
+    await row.scrollIntoViewIfNeeded();
+    const state = () => row.evaluate((el) => ({ left: el.scrollLeft, room: el.scrollWidth - el.clientWidth, cls: el.className }));
+    const s0 = await state();
+    expect(s0.room).toBeGreaterThan(0);
+    expect(s0.left).toBe(0);
+    const box = (await row.boundingBox())!;
+    const [x0, y0] = [box.x + box.width * 0.8, box.y + 30];
+    const pageY = await page.evaluate(() => window.scrollY);
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y: y0 }] });
+    for (let i = 1; i <= 12; i++) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 - i * 15, y: y0 }] });
+      await page.waitForTimeout(16);
+    }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect.poll(async () => (await state()).left).toBeGreaterThan(40);
+    await expect.poll(async () => (await state()).cls).toContain('has-more-left');
+    expect(await sideways(page)).toBe(0);
+    expect(await page.evaluate(() => window.scrollY)).toBe(pageY);
+    // A swipe opens nothing.
+    await expect(page).toHaveURL(/#\/?$/);
+  });
 });

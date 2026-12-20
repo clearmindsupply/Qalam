@@ -1,6 +1,16 @@
-import { useEffect, useState, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
 import { scrollBehavior } from '../core/motion';
-import { MODULES } from '../course';
+import { MODULES, taughtWords, titled } from '../course';
 import { useProgress, type Progress } from '../course/progress';
 import type { CourseLesson, CourseModule } from '../course/types';
 import { Icon, Mixed } from '../exercises/ui';
@@ -9,11 +19,11 @@ import {
   doneIn,
   isDone,
   loadOpen,
-  nextNode,
   nodeAriaLabel,
   nodeId,
   pathNodes,
   rememberFocus,
+  resumeNode,
   saveOpen,
   shortOf,
   takeFocus,
@@ -92,7 +102,8 @@ type FocusRequest = { id: string; scroll: 'center' | 'start' | 'none' };
  */
 export function CoursePath({ go, review }: { go: (route: string) => void; review: ReactNode }) {
   const progress = useProgress();
-  const next = nextNode(progress);
+  // Where the learner left off (40B-09): the Continue card, the Up next node and the chip dot all point here.
+  const next = resumeNode(progress);
   const started = anyDone(progress);
 
   const [open, setOpen] = useState<string[]>(() => loadOpen() ?? (next ? [next.module.id] : []));
@@ -235,7 +246,7 @@ function NextCard({
       <div className="continue-text">
         <span className="continue-label">{started ? 'Pick up where you left off' : 'Start here'}</span>
         <span className="continue-what">
-          <Mixed text={`${unitName(module, lesson)}, ${lesson.title}: ${node.label}`} />
+          <Mixed text={`${unitName(module, lesson)}, ${titled(lesson.title, node.label)}`} />
         </span>
       </div>
       <div className="path-next-actions">
@@ -330,6 +341,89 @@ interface UnitProps {
   justDone: { lessonId: string; part: string } | null;
 }
 
+/** A pen that moves this far sideways on a row scrolls it, and the tap under it does not open a part. */
+const PEN_DRAG = 8;
+
+/**
+ * A row that holds more parts than fit (40B-17): it fades at the edge that has more, it starts
+ * scrolled so its next part is in view, and a pen dragged along it scrolls it. Touch scrolls it
+ * natively; a browser that pans for the pen itself cancels the pointer, which ends the drag here.
+ */
+function useTrackScroll(nextId: string | undefined) {
+  const ref = useRef<HTMLOListElement>(null);
+  const [more, setMore] = useState({ left: false, right: false });
+  const drag = useRef<{ id: number; x: number; left: number; moved: boolean } | null>(null);
+  const swallow = useRef(false);
+
+  const measure = useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    const left = el.scrollLeft > 1;
+    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
+    setMore((m) => (m.left === left && m.right === right ? m : { left, right }));
+  }, []);
+
+  // The next part in view, with the part before it for context, when it starts off the right edge.
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const node = nextId ? document.getElementById(nextId)?.closest('li') : null;
+    if (el && node) {
+      const t = el.getBoundingClientRect();
+      const r = node.getBoundingClientRect();
+      if (r.right > t.right) el.scrollLeft += r.left - t.left - r.width;
+    }
+    measure();
+  }, [nextId, measure]);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [measure]);
+
+  const end = (e: PointerEvent<HTMLOListElement>) => {
+    const d = drag.current;
+    if (d?.id !== e.pointerId) return;
+    drag.current = null;
+    if (d.moved) {
+      swallow.current = true;
+      // The click that follows this pointerup, if any, comes in this task; a later tap is a new one.
+      window.setTimeout(() => (swallow.current = false), 0);
+    }
+  };
+
+  const props = {
+    ref,
+    onScroll: measure,
+    onPointerDown: (e: PointerEvent<HTMLOListElement>) => {
+      if (e.pointerType === 'pen') drag.current = { id: e.pointerId, x: e.clientX, left: e.currentTarget.scrollLeft, moved: false };
+    },
+    onPointerMove: (e: PointerEvent<HTMLOListElement>) => {
+      const d = drag.current;
+      if (d?.id !== e.pointerId) return;
+      const dx = e.clientX - d.x;
+      if (!d.moved && Math.abs(dx) < PEN_DRAG) return;
+      if (!d.moved) {
+        d.moved = true;
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+      }
+      e.currentTarget.scrollLeft = d.left - dx;
+    },
+    onPointerUp: end,
+    onPointerCancel: end,
+    onClickCapture: (e: MouseEvent) => {
+      if (!swallow.current) return;
+      swallow.current = false;
+      e.preventDefault();
+      e.stopPropagation();
+    },
+  };
+  const edge = `${more.left ? 'has-more-left' : ''} ${more.right ? 'has-more-right' : ''}`.trim();
+  return { props, edge };
+}
+
 function PathUnit({ module: m, lesson: l, progress, next, started, roved, onRove, go, justDone }: UnitProps) {
   const nodes = pathNodes(l);
   const done = nodes.filter((n) => isDone(progress, l.id, n.part)).length;
@@ -337,8 +431,11 @@ function PathUnit({ module: m, lesson: l, progress, next, started, roved, onRove
   const nextPart = next?.lesson.id === l.id ? next.node.part : undefined;
   // Roving tabindex: the node last focused in this row, else the next node if it is here, else the first.
   const stop = nodes.some((n) => n.part === roved) ? roved : (nextPart ?? nodes[0]?.part);
-  const words = `${l.words.length} ${l.words.length === 1 ? 'word' : 'words'}`;
+  // Only the words the unit's New words parts teach (40A-14); a unit without them shows no count.
+  const taught = taughtWords(l).length;
+  const words = taught ? `${taught} ${taught === 1 ? 'word' : 'words'}, ` : '';
   const unit = unitName(m, l);
+  const track = useTrackScroll(nextPart ? nodeId(l.id, nextPart) : undefined);
 
   const onTrackKey = (e: KeyboardEvent<HTMLOListElement>) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
@@ -381,10 +478,16 @@ function PathUnit({ module: m, lesson: l, progress, next, started, roved, onRove
           {l.titleAr}
         </span>
         <p className="path-unit-meta">
-          {allDone ? `${words}, all ${nodes.length} parts done` : `${words}, ${done} of ${nodes.length} parts`}
+          {allDone ? `${words}${words ? 'all' : 'All'} ${nodes.length} parts done` : `${words}${done} of ${nodes.length} parts`}
         </p>
       </header>
-      <ol className="path-track" role="toolbar" aria-label={trackLabel(m, l)} onKeyDown={onTrackKey}>
+      <ol
+        {...track.props}
+        className={`path-track ${track.edge}`.trim()}
+        role="toolbar"
+        aria-label={trackLabel(m, l)}
+        onKeyDown={onTrackKey}
+      >
         {nodes.map((n) => {
           const isNext = n.part === nextPart;
           const state: NodeState = isDone(progress, l.id, n.part) ? 'done' : isNext ? 'next' : 'not started';

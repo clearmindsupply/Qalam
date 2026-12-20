@@ -98,8 +98,29 @@ export function isPart(p: string, lesson?: CourseLesson): p is PartId {
 /** The label a part goes by in this lesson ("New words 2", "Write"). */
 export const partLabel = (lesson: CourseLesson, part: PartId): string => partsOf(lesson).find((p) => p.id === part)?.label ?? part;
 
+/**
+ * A lesson title and a part label as one heading: "Food and drink: New words 2". A title that ends
+ * in its own mark keeps it and takes no colon: "Where are you from? New words 2" (40A-27).
+ */
+export const titled = (title: string, label: string): string => (/[?!.]$/.test(title.trim()) ? `${title} ${label}` : `${title}: ${label}`);
+
+/** The heading of one part of a lesson: its title and the part's label, joined by `titled`. */
+export const partTitle = (lesson: CourseLesson, part: PartId): string => titled(lesson.title, partLabel(lesson, part));
+
 export function partSet(lesson: CourseLesson, part: PartId): ExerciseSet {
-  return { id: `${lesson.id}-${part}`, title: `${lesson.title}: ${partLabel(lesson, part)}`, exercises: lesson.parts[part] ?? [] };
+  return { id: `${lesson.id}-${part}`, title: partTitle(lesson, part), exercises: lesson.parts[part] ?? [] };
+}
+
+/**
+ * The words a lesson teaches (40A-14): those its New words parts check, in the order the lesson lists
+ * them, once each. A lesson without a New words part teaches none, whatever its `words` list holds
+ * (a letters unit's words may use letters it has not taught yet, so they get no part there).
+ */
+export function taughtWords(lesson: CourseLesson): string[] {
+  const checked = new Set<string>();
+  for (const p of partsOf(lesson))
+    if (isWordsPartId(p.id)) for (const ex of lesson.parts[p.id] ?? []) if (ex.kind === 'choose') checked.add(ex.key);
+  return [...new Set(lesson.words)].filter((k) => checked.has(k));
 }
 
 /** The part after this one in the lesson, or the next lesson's first part. */

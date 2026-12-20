@@ -2941,6 +2941,25 @@ input[role='switch']:checked::before {
   overscroll-behavior-x: contain;
 }
 
+/*
+ * 40B-17: a row with more parts than fit fades at the edge that has more, so it reads as a row that
+ * scrolls. CoursePath sets the classes from the scroll position; a row that fits has neither.
+ */
+.path-track.has-more-right {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent);
+}
+
+.path-track.has-more-left {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 56px);
+  mask-image: linear-gradient(to right, transparent, #000 56px);
+}
+
+.path-track.has-more-left.has-more-right {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 56px, #000 calc(100% - 56px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 56px, #000 calc(100% - 56px), transparent);
+}
+
 .path-node-item {
   flex: none;
   width: clamp(64px, 10%, 80px);

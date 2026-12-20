@@ -1,11 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Exercise } from '../exercises/types';
 import { ALL_LESSONS, MODULES, partsOf } from '../course';
+import type { Progress } from '../course/progress';
 import type { CourseLesson, CourseModule, PartId } from '../course/types';
 import {
   FOCUS_KEY,
+  lastDone,
   loadOpen,
   nextNode,
+  resumeNode,
   nodeAriaLabel,
   OPEN_KEY,
   pathNodes,
@@ -130,6 +133,66 @@ describe('next node', () => {
   it('is nothing when every part is done', () => {
     const all = Object.fromEntries(ALL_LESSONS.map((l) => [l.id, Object.fromEntries(partsOf(l).map((p) => [p.id, done]))]));
     expect(nextNode(all)).toBeNull();
+  });
+});
+
+describe('where Continue picks up (40B-09)', () => {
+  const on = (day: number) => ({ best: 1, total: 1, at: `2026-12-${String(day).padStart(2, '0')}T10:00:00.000Z` });
+  const unit = (id: string) => ALL_LESSONS.find((l) => l.id === id)!;
+  const parts = (id: string) => pathNodes(unit(id)).map((n) => n.part);
+  const allOf = (id: string, day: number) => Object.fromEntries(parts(id).map((p) => [p, on(day)]));
+  const where = (p: Progress) => {
+    const n = resumeNode(p);
+    return n && [n.module.id, n.lesson.id, n.node.part];
+  };
+
+  it('keeps an Al-Kitaab learner in Al-Kitaab: chapter 1 done, then chapter 2 Drag and drop', () => {
+    const p = { 'ak1-c1': allOf('ak1-c1', 18), 'ak1-c2': { drag: on(19) } };
+    expect(where(p)).toEqual(['ak1', 'ak1-c2', 'listen']);
+    // The first unfinished part of the course is still Alif Baa unit 1, which is what Continue used to open.
+    expect(nextNode(p)!.lesson.id).toBe(ALL_LESSONS[0].id);
+  });
+
+  it('keeps an Alif Baa learner on the part after the one just finished', () => {
+    const [first, second] = parts('ab-u2');
+    expect(where({ 'ab-u1': allOf('ab-u1', 18), 'ab-u2': { [first]: on(19) } })).toEqual(['ab', 'ab-u2', second]);
+  });
+
+  it('keeps a First conversations learner in First conversations, skipping parts already done', () => {
+    const p = { 'm1-l1': { written: on(18) }, 'm1-l2': { drag: on(19), listen: on(17) } };
+    expect(where(p)).toEqual(['m1', 'm1-l2', 'together']);
+  });
+
+  it('goes back to the open parts of the same unit before leaving it', () => {
+    expect(where({ 'ak1-c2': { compose: on(19) } })).toEqual(['ak1', 'ak1-c2', parts('ak1-c2')[0]]);
+    const [w1, w2] = parts('m1-l3');
+    expect(where({ 'm1-l3': { ...allOf('m1-l3', 18), [w2]: on(19), [w1]: undefined } })).toEqual(['m1', 'm1-l3', w1]);
+  });
+
+  it('moves on to the next unit of the module once a unit is done, then back to its earlier units', () => {
+    expect(where({ 'ak1-c2': allOf('ak1-c2', 19) })).toEqual(['ak1', 'ak1-c3', parts('ak1-c3')[0]]);
+    expect(where({ 'ak1-c13': allOf('ak1-c13', 19) })).toEqual(['ak1', 'ak1-c1', parts('ak1-c1')[0]]);
+  });
+
+  it('leaves a module only when it is complete: for the modules after it, then the course from the start', () => {
+    const ak1 = Object.fromEntries(MODULES[2].lessons.map((l) => [l.id, allOf(l.id, 19)]));
+    expect(where(ak1)).toEqual(['ak2', 'ak2-l1', parts('ak2-l1')[0]]);
+    const last = MODULES.at(-1)!;
+    const tail = Object.fromEntries(last.lessons.map((l) => [l.id, allOf(l.id, 19)]));
+    expect(where(tail)).toEqual(['ab', ALL_LESSONS[0].id, parts(ALL_LESSONS[0].id)[0]]);
+  });
+
+  it('follows the latest finish, not course order; a tie goes to the later part; a part the unit lacks is ignored', () => {
+    expect(where({ 'ak1-c5': { written: on(10) }, 'm1-l3': { drag: on(12) } })).toEqual(['m1', 'm1-l3', 'listen']);
+    expect(where({ 'm1-l3': { drag: on(12) }, 'ak1-c5': { written: on(12) } })).toEqual(['ak1', 'ak1-c5', 'drag']);
+    expect(where({ 'ak1-c4': { 'words-9': on(30) }, 'm1-l2': { written: on(5) } })).toEqual(['m1', 'm1-l2', 'drag']);
+    expect(lastDone({ 'ak1-c4': { 'words-9': on(30) } })).toBeNull();
+  });
+
+  it('starts at the first part of the course with nothing done, and is nothing with everything done', () => {
+    expect(where({})).toEqual(['ab', ALL_LESSONS[0].id, parts(ALL_LESSONS[0].id)[0]]);
+    const all = Object.fromEntries(ALL_LESSONS.map((l) => [l.id, allOf(l.id, 1)]));
+    expect(resumeNode(all)).toBeNull();
   });
 });
 

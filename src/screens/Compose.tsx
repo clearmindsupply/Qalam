@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { MODELS, useClaude } from '../ai/claude';
 import { sayNow } from '../audio/speech';
-import { findLesson, nextAfter, partLabel } from '../course';
+import { findLesson, nextAfter, partLabel, partTitle, unitLabelOf } from '../course';
 import { getSettings } from '../core/settings';
 import { recordPart } from '../course/progress';
 import { rewardCompose } from '../course/rewards';
@@ -32,10 +32,11 @@ export function Compose({ lessonId, go }: { lessonId: string; go: (route: string
   if (!found || task?.kind !== 'compose') return null;
   const { lesson } = found;
   const back = () => go(`course/${lessonId}`);
-  const title = `${lesson.title}: ${partLabel(lesson, 'compose')}`;
+  const title = partTitle(lesson, 'compose');
 
   if (done !== null) {
     const next = nextAfter(lessonId, 'compose');
+    const nextModule = next ? findLesson(next.lessonId)?.module : undefined;
     return (
       <div className="runner compose">
         <header className="runner-top">
@@ -67,7 +68,11 @@ export function Compose({ lessonId, go }: { lessonId: string; go: (route: string
           primary={
             next
               ? {
-                  label: next.lessonId === lessonId ? `Next: ${partLabel(lesson, next.part)}` : 'Next lesson',
+                  // "Next chapter" in Al-Kitaab Part One: the next lesson named as its module names it (40B-14).
+                  label:
+                    next.lessonId === lessonId
+                      ? `Next: ${partLabel(lesson, next.part)}`
+                      : `Next ${nextModule ? unitLabelOf(nextModule).toLowerCase() : 'lesson'}`,
                   run: () => go(next.lessonId === lessonId ? `course/${lessonId}/${next.part}` : `course/${next.lessonId}`),
                 }
               : { label: 'Continue', run: back }

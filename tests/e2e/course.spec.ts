@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ALL_LESSONS, findLesson, MODULES, partsOf } from '../../src/course';
+import { ALL_LESSONS, findLesson, MODULES, partsOf, taughtWords } from '../../src/course';
 import { pathNodes } from '../../src/screens/path';
 import { FAKE_SPEECH, inkPixels, open, penSession, spoken, utterances, writeOnPad, finishWith, checkWordsByHand } from './helpers';
 
@@ -291,9 +291,10 @@ test('finishing a part marks it done on the lesson and on the path', async ({ pa
 
   await page.getByRole('button', { name: 'Course' }).click();
   const lesson = ALL_LESSONS.find((l) => l.id === 'm1-l3')!;
-  await page.getByRole('button', { name: /^Module 2: First conversations/ }).click();
+  // The module the learner just worked in is open: Continue picks up there (40B-09).
+  await expect(page.getByRole('button', { name: /^Module 2: First conversations/ })).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('.path-unit', { hasText: 'Do you speak Arabic?' }).locator('.path-unit-meta')).toHaveText(
-    `${lesson.words.length} words, 1 of ${pathNodes(lesson).length} parts`,
+    `${taughtWords(lesson).length} words, 1 of ${pathNodes(lesson).length} parts`,
   );
 });
 
@@ -318,4 +319,52 @@ test('All together leads to Write about it, and the last letters unit leads to t
   await finishWith(page, 'Next lesson');
   await expect(page).toHaveURL(/#\/course\/m1-l1$/);
   await expect(page.getByRole('heading', { name: 'Greetings', level: 1 })).toBeVisible();
+});
+
+test('the lesson page names its unit as its module does, and lists only the words the unit teaches (40B-14, 40A-14)', async ({ page }) => {
+  for (const [id, where, next] of [
+    ['ak1-c1', 'Module 3, chapter 1 of 13', 'Next: chapter 2, '],
+    ['ab-u1', 'Module 1, unit 1 of 10', 'Next: unit 2, '],
+    ['m1-l1', 'Module 2, lesson 1 of 5', 'Next: lesson 2, '],
+  ] as const) {
+    const { module, lesson } = findLesson(id)!;
+    await open(page, `course/${id}`);
+    await expect(page.locator('.lesson-where'), id).toHaveText(where);
+    await expect(page.locator('.lesson-where'), id).toHaveText(new RegExp(`${module.unitLabel!.toLowerCase()} ${lesson.number} of`));
+    await expect(page.locator('.lesson-foot'), id).toContainText(next);
+    const taught = taughtWords(lesson);
+    if (taught.length) {
+      await expect(page.getByRole('heading', { name: 'New words', level: 2 }), id).toBeVisible();
+      await expect(page.locator('.words .word'), id).toHaveCount(taught.length);
+    } else {
+      // Alif Baa unit 1 has no New words part: no list of words it never teaches.
+      await expect(page.getByRole('heading', { name: 'New words', level: 2 }), id).toHaveCount(0);
+      await expect(page.locator('.words'), id).toHaveCount(0);
+    }
+  }
+  expect(taughtWords(findLesson('ab-u1')!.lesson)).toEqual([]);
+  expect(findLesson('ab-u1')!.lesson.words.length).toBeGreaterThan(0);
+});
+
+test('a part summary reads cleanly after a title that ends in "?", and the last part of a unit leads to the next unit (40A-27, 40B-14)', async ({
+  page,
+}) => {
+  await open(page, 'course/m1-l4/words-2');
+  for (let guard = 0; guard < 80 && (await page.locator('.done').count()) === 0; guard++) {
+    if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click();
+    else await page.getByRole('button', { name: 'Skip', exact: true }).first().click();
+  }
+  await expect(page.getByRole('heading', { name: 'Where are you from? New words 2 complete' })).toBeVisible();
+  await expect(page.locator('.done-title')).not.toContainText('?:');
+
+  // Alif Baa calls its lessons units: the last part of unit 1 offers the next unit.
+  await open(page, 'course/ab-u1/together');
+  while ((await page.locator('.done').count()) === 0) {
+    const skip = page.getByRole('button', { name: 'Skip' });
+    if (await skip.count()) await skip.first().click();
+    else await page.getByRole('button', { name: 'Continue' }).click();
+  }
+  await finishWith(page, 'Next unit');
+  await expect(page).toHaveURL(/#\/course\/ab-u2$/);
+  await expect(page.locator('.lesson-where')).toHaveText('Module 1, unit 2 of 10');
 });

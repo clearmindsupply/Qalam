@@ -80,6 +80,60 @@ export function nextNode(progress: Progress): NextNode | null {
   return null;
 }
 
+/** The first part not done in this lesson, among these nodes, or null. */
+const firstOpen = (progress: Progress, module: CourseModule, lesson: CourseLesson, nodes = pathNodes(lesson)): NextNode | null => {
+  const node = nodes.find((n) => !isDone(progress, lesson.id, n.part));
+  return node ? { module, lesson, node } : null;
+};
+
+/**
+ * The part finished most recently: the latest `at` among parts the course still has, the later part
+ * in course order on a tie. Null when nothing is done.
+ */
+export function lastDone(progress: Progress): NextNode | null {
+  let best: NextNode | null = null;
+  let at = '';
+  for (const module of MODULES)
+    for (const lesson of module.lessons)
+      for (const node of pathNodes(lesson)) {
+        const r = progress[lesson.id]?.[node.part];
+        if (r && r.at >= at) {
+          at = r.at;
+          best = { module, lesson, node };
+        }
+      }
+  return best;
+}
+
+/**
+ * Where "Pick up where you left off" goes (40B-09): the first part not done after the part finished
+ * most recently, in its own unit, then the rest of that unit, then the units after it in the same
+ * module, then the units before it. A learner who works in Al-Kitaab stays in Al-Kitaab, however
+ * much of Alif Baa is left. Only when that module is complete does it move on: to the modules after
+ * it, then the course from the start. With nothing done, the first part of the course.
+ */
+export function resumeNode(progress: Progress): NextNode | null {
+  const last = lastDone(progress);
+  if (!last) return nextNode(progress);
+  const { module, lesson, node } = last;
+  const nodes = pathNodes(lesson);
+  const i = nodes.findIndex((n) => n.part === node.part);
+  const inUnit = firstOpen(progress, module, lesson, [...nodes.slice(i + 1), ...nodes.slice(0, i)]);
+  if (inUnit) return inUnit;
+  const k = module.lessons.indexOf(lesson);
+  for (const l of [...module.lessons.slice(k + 1), ...module.lessons.slice(0, k)]) {
+    const n = firstOpen(progress, module, l);
+    if (n) return n;
+  }
+  const j = MODULES.indexOf(module);
+  for (const m of [...MODULES.slice(j + 1), ...MODULES.slice(0, j)])
+    for (const l of m.lessons) {
+      const n = firstOpen(progress, m, l);
+      if (n) return n;
+    }
+  return null;
+}
+
 /** True when any part of any lesson is done. */
 export const anyDone = (progress: Progress) => ALL_LESSONS.some((l) => doneIn(progress, l) > 0);
 

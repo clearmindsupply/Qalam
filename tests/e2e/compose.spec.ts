@@ -75,7 +75,8 @@ test('without a key: write, compare with the lesson, mark each sentence, and the
   await expect(page.getByRole('radio', { name: 'I wrote this' }).first()).toHaveAttribute('aria-checked', 'true');
   await finish.click();
 
-  await expect(page.getByRole('heading', { name: 'Where are you from?: Write about it complete' })).toBeVisible();
+  // A title that ends in "?" takes no colon after it (40A-27).
+  await expect(page.getByRole('heading', { name: 'Where are you from? Write about it complete' })).toBeVisible();
   await expect(page.locator('.done')).toContainText(`You wrote 2 of the lesson's ${task.cues.length} sentences.`);
   // Recorded as done with the self-mark; nothing went to review.
   expect((await stored(page, 'qalam.course.v1'))['m1-l4'].compose).toMatchObject({ best: 2, total: task.cues.length });
@@ -210,4 +211,32 @@ test('with a key: Claude reads the page with the free-write request, then the le
   await expect(page.locator('.done')).toContainText(`You wrote ${task.cues.length} of the lesson's ${task.cues.length} sentences.`);
   expect((await stored(page, 'qalam.course.v1'))['m1-l4'].compose).toMatchObject({ best: task.cues.length, total: task.cues.length });
   expect(await stored(page, 'qalam.review.v1')).toBeNull();
+});
+
+test("Write about it gives a plain task line, not the goal's grammar, and speaks nothing on opening (40B-13)", async ({ page }) => {
+  // Chapter 3's goal plans "use plurals such as أولاد and بنات, and say whose by putting two nouns together".
+  await open(page, 'course/ak1-c3/compose');
+  const prompt = page.locator('.compose-prompt');
+  await expect(prompt).toHaveText('Write 3 or 4 sentences in Arabic: name the people in your extended family.');
+  await expect(prompt).toHaveText(taskOf('ak1-c3').prompt);
+  await page.waitForTimeout(1500);
+  expect(await spoken(page)).toEqual([]);
+  // Every chapter's task line, as shown: no grammar terms.
+  for (const m of MODULES.filter((x) => x.focus === 'conversation'))
+    for (const l of m.lessons) {
+      const p = taskOf(l.id).prompt;
+      expect(p, l.id).not.toMatch(
+        /\b(plurals?|nouns?|verbs?|participles?|tense|passive|dual|subjunctive|imperative|idafa|nisba|adjectives?|pronouns?|use|review)\b/i,
+      );
+    }
+  // Claude is told the same plain task, and the next lesson after a chapter is the next chapter (40B-14).
+  await open(page, 'course/ak1-c1/compose');
+  await writeALine(page);
+  await page.getByRole('button', { name: 'Done', exact: true }).click();
+  for (const g of await page.getByRole('radiogroup').filter({ hasText: 'Not yet' }).all())
+    await g.getByRole('radio', { name: 'Not yet' }).click();
+  await page.getByRole('button', { name: 'Finish' }).click();
+  await expect(page.getByRole('heading', { name: 'Who you are, where you live: Write about it complete' })).toBeVisible();
+  await finishWith(page, 'Next chapter');
+  await expect(page).toHaveURL(/#\/course\/ak1-c2$/);
 });

@@ -57,7 +57,93 @@ export function topicOf(goal: string): string {
   return text.charAt(0).toLowerCase() + text.slice(1);
 }
 
-const composePrompt = (lesson: Pick<CourseLesson, 'goal'>) => `Write 3 or 4 sentences in Arabic: ${topicOf(lesson.goal)}.`;
+/**
+ * Grammar terms a goal uses to plan the lesson, which a learner's task line leaves out (40B-13):
+ * "use plurals such as ...", "with the passive", "verbs of forms III and VI", "nisba adjectives".
+ */
+const GRAMMAR =
+  /\b(plurals?|nouns?|verbs?|participles?|tenses?|passive|dual|subjunctive|imperative|idafa|case endings?|nisba|adjectives?|pronouns?|suffix(es)?|negations?|defective|hollow|doubled|four-letter|sisters|number forms?|circumstance|subject|masculine|feminine|roots?|forms? [IVX]+|a whole kind|phrases)\b/i;
+
+/** A clause that only tells the learner which grammar to use: "use ...", "review ...". */
+const GRAMMAR_ONLY = /^(and |then )?(use|review)\b/i;
+
+/** A piece of a split list that goes on the clause before it: an Arabic word, or "and" or "then" and one. */
+const CONTINUES = /^((and|or|then)\s+)?[\u0600-\u06FF]/;
+
+/** The verbs a goal's clauses open with: a piece that opens with none goes on the clause before it. */
+const OPENS =
+  /^((and|then)\s+)?(say|talk|describe|ask|name|give|tell|compare|explain|weigh|report|invite|plan|wish|open|narrate|add|shop|greet|introduce|handle|confirm|answer|count|write|use|review|match|deny|stress)\b/i;
+
+/** Words a kept clause may not end on, since what they introduce has gone ("say whose"). */
+const DANGLING = /\b(whose|what|who|which|how|why|where|when|to|a|an|the|and|or|with)$/i;
+
+/** The head of a clause before a "with ...", "such as ..." or "by ..." tail that names grammar or Arabic forms. */
+const TAIL = /\s+(with|such as|by|after|like)\s+/i;
+
+const ARABIC = /[\u0600-\u06FF]/;
+
+/**
+ * One clause of a task, in plain words: the clause as it is when it names no grammar; its head
+ * when only a tail ("with the dual", "with أن and a verb") does and the head says something on its
+ * own; else nothing.
+ */
+function plainClause(clause: string): string {
+  if (GRAMMAR_ONLY.test(clause)) return '';
+  if (!GRAMMAR.test(clause)) return clause;
+  const m = TAIL.exec(clause);
+  if (!m) return '';
+  const head = clause.slice(0, m.index);
+  const tail = clause.slice(m.index);
+  const words = head.replace(/^(and|then)\s+/i, '').split(/\s+/);
+  if (GRAMMAR.test(head) || !(GRAMMAR.test(tail) || ARABIC.test(tail)) || words.length < 4 || DANGLING.test(head)) return '';
+  return head;
+}
+
+/**
+ * A task as a learner reads it (40B-13): its clauses without the grammar terms the lesson plan uses.
+ * An Arabic example after a colon goes ("say what you have with عندي: عندي امتحان"); a clause that
+ * names grammar goes, or keeps only what it asks the learner to say; the list keeps its closing
+ * "and". Arabic words the learner is asked to use ("with لأن") stay.
+ */
+export function plainTask(task: string): string {
+  const text = task.replace(/:\s+[\u0600-\u06FF][^;:]*$/, '');
+  const raw = text.split(/(;\s+|,\s+)/);
+  // Pieces that carry on an Arabic list ("مثل, كـ and كما") join the clause they belong to.
+  const clauses: { sep: string; text: string }[] = [];
+  for (let i = 0; i < raw.length; i += 2) {
+    const piece = raw[i];
+    const sep = i ? raw[i - 1] : '';
+    if (clauses.length && CONTINUES.test(piece)) clauses[clauses.length - 1].text += sep + piece;
+    else clauses.push({ sep, text: piece });
+  }
+  // A dropped clause takes the pieces of its own list with it: those with no verb of their own
+  // ("a negation", "and “what”", "after لن").
+  const kept: { sep: string; text: string }[] = [];
+  let dropped = false;
+  let lostAnd = false;
+  for (const c of clauses) {
+    if (dropped && !OPENS.test(c.text)) {
+      lostAnd ||= /^and /i.test(c.text);
+      continue;
+    }
+    const plain = plainClause(c.text);
+    dropped = !plain;
+    if (dropped) {
+      lostAnd ||= /^and /i.test(c.text);
+      continue;
+    }
+    kept.push({ sep: c.sep, text: plain });
+  }
+  // The closing "and" moves to the new last clause when that clause is one of the list's own tasks.
+  const last = kept.length - 1;
+  if (lostAnd && last > 0 && OPENS.test(kept[last].text) && !/^and /i.test(kept[last].text)) kept[last].text = `and ${kept[last].text}`;
+  const out = kept.map((c, i) => (i ? c.sep : '') + c.text).join('');
+  return out.charAt(0).toLowerCase() + out.slice(1);
+}
+
+/** The instruction for a lesson's Write about it: its own task or its goal, in plain words (40B-13). */
+export const composePrompt = (lesson: Pick<CourseLesson, 'goal' | 'writeAbout'>) =>
+  `Write 3 or 4 sentences in Arabic: ${plainTask(lesson.writeAbout?.task ?? topicOf(lesson.goal))}.`;
 
 /** A trailing note such as "(to a man)" or "(a woman speaking)", kept apart so it stays at the end. */
 function splitHint(en: string): [string, string] {
@@ -167,7 +253,7 @@ function rank(c: Candidate): number {
  */
 export function composeOf(lesson: CourseLesson, earlier: ReadonlySet<string> = new Set()): ComposeExercise | null {
   const own = lesson.writeAbout;
-  const prompt = own?.task ? `Write 3 or 4 sentences in Arabic: ${own.task}.` : composePrompt(lesson);
+  const prompt = composePrompt(lesson);
   if (own?.cues) return { kind: 'compose', prompt, cues: own.cues };
   const ranked = sentencesOf(lesson, earlier).sort((a, b) => rank(a) - rank(b) || a.order - b.order);
   const picked: Candidate[] = [];

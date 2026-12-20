@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { sayNow } from '../audio/speech';
 import { speakAsync, stopSpeaking, useVoices } from '../audio/tts';
-import { findLesson, partsOf } from '../course';
+import { findLesson, partsOf, taughtWords, unitLabelOf } from '../course';
 import { useProgress } from '../course/progress';
 import { entry, written } from '../course/vocab';
 import { gradedCount } from '../exercises/run';
@@ -69,6 +69,10 @@ export function LessonOverview({ lessonId, go }: { lessonId: string; go: (route:
 
   const index = module.lessons.indexOf(lesson);
   const nextLesson = module.lessons[index + 1];
+  // What the module calls a lesson, from its own data: "unit" in Alif Baa, "chapter" in Al-Kitaab Part One (40B-14).
+  const unit = unitLabelOf(module).toLowerCase();
+  // Only the words this lesson's New words parts teach; none, and the section is left out (40A-14).
+  const words = taughtWords(lesson);
 
   return (
     <div className="lesson">
@@ -77,7 +81,7 @@ export function LessonOverview({ lessonId, go }: { lessonId: string; go: (route:
           {Icon.close()} Course
         </button>
         <span className="lesson-where">
-          Module {module.number}, lesson {lesson.number} of {module.lessons.length}
+          Module {module.number}, {unit} {lesson.number} of {module.lessons.length}
         </span>
         <StatsBar mode="auto" />
       </header>
@@ -141,33 +145,35 @@ export function LessonOverview({ lessonId, go }: { lessonId: string; go: (route:
         </ol>
       </section>
 
-      <section className="lesson-sec" aria-labelledby="words-h">
-        <div className="sec-head">
-          <h2 id="words-h">New words</h2>
-        </div>
-        <ul className="words">
-          {lesson.words.map((key) => {
-            const e = entry(key);
-            return (
-              <li key={key} className="word">
-                <button
-                  type="button"
-                  className="word-btn"
-                  onClick={() => sayNow(written(key), e.voc)}
-                  disabled={noVoice}
-                  aria-label={`Hear ${e.tr}, ${e.en}`}
-                >
-                  <span className="word-ar" lang="ar" dir="rtl">
-                    {e.voc}
-                  </span>
-                  <span className="word-tr">{e.tr}</span>
-                  <span className="word-en">{e.en}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
+      {words.length > 0 && (
+        <section className="lesson-sec" aria-labelledby="words-h">
+          <div className="sec-head">
+            <h2 id="words-h">New words</h2>
+          </div>
+          <ul className="words">
+            {words.map((key) => {
+              const e = entry(key);
+              return (
+                <li key={key} className="word">
+                  <button
+                    type="button"
+                    className="word-btn"
+                    onClick={() => sayNow(written(key), e.voc)}
+                    disabled={noVoice}
+                    aria-label={`Hear ${e.tr}, ${e.en}`}
+                  >
+                    <span className="word-ar" lang="ar" dir="rtl">
+                      {e.voc}
+                    </span>
+                    <span className="word-tr">{e.tr}</span>
+                    <span className="word-en">{e.en}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       <section className="lesson-sec" aria-labelledby="parts-h">
         <div className="sec-head">
@@ -206,7 +212,7 @@ export function LessonOverview({ lessonId, go }: { lessonId: string; go: (route:
       {nextLesson && (
         <footer className="lesson-foot">
           <button type="button" className="btn btn-quiet" onClick={() => go(`course/${nextLesson.id}`)}>
-            Next: lesson {nextLesson.number}, <Mixed text={nextLesson.title} />
+            Next: {unit} {nextLesson.number}, <Mixed text={nextLesson.title} />
           </button>
         </footer>
       )}

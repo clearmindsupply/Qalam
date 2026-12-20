@@ -33,8 +33,9 @@ Two tabs, Course and Practice, styled as tabs on a notebook sheet. Arrow keys mo
 
 - Course is a path: a banner for each module that opens and closes, a row for each unit, lesson, or chapter with one circle per part, finished parts in green, and the next part marked Up next. Nothing is locked.
 - Tab moves between rows; the arrow keys, Home, and End move along a row. After a part, the Course tab puts focus back on the circle you opened.
-- **Start** (or Continue) on the card at the top opens the next part on the path straight away; Show on path scrolls to it. Chips jump to a module.
-- **The lesson page**: tap a unit's title on the path (for example "Chapter 4 Food and drink") to open its overview, with the conversation, the new words, and every part with your best score. Start and the circles skip this page and go straight to a part; Back to lesson returns to it.
+- **Start** (or Continue) on the card at the top opens the next part on the path straight away; Show on path scrolls to it. Chips jump to a module. "Pick up where you left off" means it: the next part after the one you finished last, in the module you were working in, so an Al-Kitaab learner stays in Al-Kitaab; only when that module is complete does it move on to the next module (`resumeNode` in `src/screens/path.ts`).
+- On a phone, a row with more parts than fit fades at the edge that has more and starts scrolled to its next part. It scrolls with a finger swipe or a pen drag; a pen tap still opens a part.
+- **The lesson page**: tap a unit's title on the path (for example "Chapter 4 Food and drink") to open its overview ("Module 3, chapter 4 of 13", in the module's own word for a lesson), with the conversation, the words its New words parts teach (none in a unit without New words), and every part with your best score. Start and the circles skip this page and go straight to a part; Back to lesson returns to it.
 
 ### Modules
 
@@ -81,7 +82,7 @@ Two tabs, Course and Practice, styled as tabs on a notebook sheet. Arrow keys mo
 `src/course/compose.ts`, `src/screens/Compose.tsx`
 
 - The last part of every conversation lesson, a circle on the path like the others. Letters units do not have it. It asks for 3 or 4 sentences of your own on the lesson's topic, the way the book's written work ends in a short paragraph.
-- The task is built from the lesson: its goal as the instruction ("Write 3 or 4 sentences in Arabic: introduce yourself, say where you are from, ..."), and 3 or 4 cues from the lesson's own sentences ("Say you live in Chicago.", "Ask “Where are you from?” (to a man)"). When the goal asks you to ask something, a question from the lesson is among the cues, if the lesson writes one.
+- The task is built from the lesson: its goal, or the task the lesson words itself, as the instruction ("Write 3 or 4 sentences in Arabic: say who you are, where you are from, ..."), in plain words: clauses that only name grammar ("use plurals such as ...", "with the passive") are left out, while the words it asks you to use ("with لأن") stay (`plainTask`). Nothing is read aloud. Then 3 or 4 cues from the lesson's own sentences ("Say you live in Chicago.", "Ask “Where are you from?” (to a man)"). When the goal asks you to ask something, a question from the lesson is among the cues, if the lesson writes one.
 - You write on the same ruled page as Free write. With a Claude API key, Check with Claude reads the page, corrects it, and marks each mistake, as Free write does. Without a key, tap Done.
 - Either way, the lesson's own sentence for each cue is then shown, vowelled and with a speaker button, and you mark each one "I wrote this" or "Not yet". Finish records the part as done with that count ("Wrote 3 of 4 sentences" on the lesson page). It is not scored by the pad and nothing goes to Review.
 

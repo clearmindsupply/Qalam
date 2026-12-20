@@ -3,7 +3,7 @@ import { isGraded } from '../exercises/run';
 import type { ComposeExercise } from '../exercises/types';
 import { ALL_LESSONS, MODULES, partsOf } from '.';
 import { joinArticle, S, vocOf } from './build';
-import { composeOf, cueOf, MAX_CUES, MIN_CUES, topicOf } from './compose';
+import { composeOf, cueOf, MAX_CUES, MIN_CUES, plainTask, topicOf } from './compose';
 import { isKnownItem, itemKey, loadReview, recordResult } from './review';
 import type { CourseLesson } from './types';
 import { normalize } from './words';
@@ -145,7 +145,9 @@ describe('Write about it as a lesson words it (TO-44)', () => {
       const l = lesson(id);
       const t = taskOf(l)!;
       expect(t.cues, id).toEqual(l.writeAbout!.cues);
-      expect(t.prompt, id).toBe(`Write 3 or 4 sentences in Arabic: ${l.writeAbout!.task ?? topicOf(l.goal)}.`);
+      expect(t.prompt, id).toBe(`Write 3 or 4 sentences in Arabic: ${plainTask(l.writeAbout!.task ?? topicOf(l.goal))}.`);
+      // A task the lesson words itself is already plain: it stands as written.
+      if (l.writeAbout!.task) expect(t.prompt, id).toBe(`Write 3 or 4 sentences in Arabic: ${l.writeAbout!.task}.`);
     }
     // A lesson without its own keeps the cues compose.ts chooses.
     const m1l1 = lesson('m1-l1');
@@ -182,6 +184,60 @@ describe('Write about it as a lesson words it (TO-44)', () => {
     expect(c11.map((c) => c.cue)).toContain('Say who a woman you know is, with التي.');
     expect(c11.find((c) => c.cue.includes('التي'))!.ar).toBe('الطالبة التي تسكن معي');
     expect(c11.find((c) => c.cue.includes('الذي'))!.ar).toContain('الذي');
+  });
+});
+
+describe('the task line in plain words (40B-13)', () => {
+  /** Grammar terms of the goals: none reaches a learner's task line. */
+  const JARGON =
+    /\b(plurals?|nouns?|verbs?|participles?|tenses?|passive|dual|subjunctive|imperative|idafa|case endings?|nisba|adjectives?|pronouns?|suffix(es)?|negations?|hollow|doubled|four-letter|sisters|number forms?|circumstance|masculine|feminine|roots?|forms? [IVX]+|phrases|use|review)\b/i;
+  const prompts = conversation.map((l) => [l.id, taskOf(l)!.prompt] as const);
+
+  it('names no grammar in any lesson, and reads as one sentence', () => {
+    for (const [id, p] of prompts) {
+      expect(p, id).not.toMatch(JARGON);
+      expect(p, id).toMatch(/^Write 3 or 4 sentences in Arabic: [a-z][^:]*?(: [a-z][^:]*)?\.$/);
+      // No list left hanging: no doubled separators, no clause ending in "with", "whose" or "and".
+      expect(p, id).not.toMatch(/,\s*,|;\s*;|\b(with|whose|and|or|the|a)\.$/);
+    }
+  });
+
+  it('keeps what the learner is to say, and drops the grammar the goal plans', () => {
+    const line = (id: string) => prompts.find(([x]) => x === id)![1];
+    // The walkthrough's chapter 7: the example after the colon goes; the word to use stays.
+    expect(line('ak1-c7')).toBe(
+      'Write 3 or 4 sentences in Arabic: say who is the oldest or youngest in your family with أكبر and أصغر, talk about exams and the final high school exam, and say what you have with عندي.',
+    );
+    // "use plurals such as أولاد and بنات" and "say whose by putting two nouns together" go.
+    expect(line('ak1-c3')).toBe('Write 3 or 4 sentences in Arabic: name the people in your extended family.');
+    // A clause keeps what it asks for when only its tail names grammar.
+    expect(line('ak1-c10')).toContain('say what you want or prefer to do,');
+    expect(line('ak2-l5')).toBe(
+      'Write 3 or 4 sentences in Arabic: give your opinion, describe how someone looks, and talk about two people.',
+    );
+    // A dropped clause takes its own list with it ("a negation, and “what”").
+    expect(line('ak2-l9')).not.toMatch(/negation|what"/);
+    // Lessons whose goals name no grammar and give no example after a colon are unchanged.
+    const plain = (x: CourseLesson) => !x.writeAbout?.task && !JARGON.test(topicOf(x.goal)) && !/:\s+[\u0600-\u06FF]/.test(topicOf(x.goal));
+    expect(conversation.filter(plain).length).toBeGreaterThanOrEqual(12);
+    for (const l of conversation.filter(plain))
+      expect(taskOf(l)!.prompt, l.id).toBe(`Write 3 or 4 sentences in Arabic: ${topicOf(l.goal)}.`);
+  });
+
+  it('cleans a task clause by clause', () => {
+    expect(plainTask('say what you eat, and use plurals such as أولاد and بنات')).toBe('say what you eat');
+    expect(plainTask('talk about two people with the dual, and describe states with active participles such as حائر, غاضب and متأكد')).toBe(
+      'talk about two people',
+    );
+    expect(plainTask('give your opinion, use verbs with و in the root, and say where you live')).toBe(
+      'give your opinion, and say where you live',
+    );
+    expect(plainTask('say what you have with عندي: عندي امتحان')).toBe('say what you have with عندي');
+    expect(
+      plainTask(
+        'talk about what young people worry about, do in their free time and hope for, and use the present tense after أن, after لن and after لم',
+      ),
+    ).toBe('talk about what young people worry about, do in their free time and hope for');
   });
 });
 
