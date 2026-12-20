@@ -632,7 +632,14 @@ describe('intro card examples (TO-22 F-1)', () => {
     // TO-41 (40A-26) took the sentence أنا من أمريكا out of m1-l4's words, so that card is gone, not bare.
     const removed = ['m1-l4|أنا من أمريكا|أَنا مِنْ أَمْرِيكا'];
     expect(removed.every((k) => !now.has(k))).toBe(true);
-    const lost = EXAMPLES_5FDB6E3.filter((k) => !removed.includes(k) && !now.get(k)?.example);
+    // TO-41 (R-93) re-vowelled four vocab.ts entries: those cards are named by their new vowelled form.
+    const revowelled: Record<string, string> = {
+      'm1-l3|قليلا|قَليلًا': 'm1-l3|قليلا|قَلِيلًا',
+      'ak1-c5|درجة الحرارة|دَرَجَةُ الحَرارَة': 'ak1-c5|درجة الحرارة|دَرَجَة الحَرارَة',
+      'ak1-c6|وقت الفراغ|وَقْتِ الفَراغ': 'ak1-c6|وقت الفراغ|وَقْت الفَراغ',
+      'ak1-c12|السنة القادمة|السَّنَةَ القادِمَة': 'ak1-c12|السنة القادمة|السَّنَة القادِمَة',
+    };
+    const lost = EXAMPLES_5FDB6E3.map((k) => revowelled[k] ?? k).filter((k) => !removed.includes(k) && !now.get(k)?.example);
     expect(lost).toEqual([]);
     // The card that lost it: نظمت|pass in ak2-l7, whose sentence now reads نُظِّمَتِ الرِّحْلَة.
     const card = [...now.entries()].find(([k]) => k.startsWith('ak2-l7|نظمت|'))?.[1];

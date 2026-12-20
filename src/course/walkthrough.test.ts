@@ -82,7 +82,7 @@ describe('40A-04 (BLOCKER): Build a sentence accepts every correct English order
     'أَنا طالِبٌ أَيْضًا': ['i am a student too', 'i too am a student'],
     'اِسْمي سامِي': ['my name is sami', 'sami is my name'],
     'هَلْ تَتَكَلَّمُ العَرَبِيَّة؟': ['do you speak arabic'],
-    'أَتَكَلَّمُ العَرَبِيَّة قَليلًا': ['i speak arabic a little', 'i speak a little arabic'],
+    'أَتَكَلَّمُ العَرَبِيَّة قَلِيلًا': ['i speak arabic a little', 'i speak a little arabic'],
     'أَنا مِنْ أَمْرِيكا': ['i am from america'],
     'مِنْ أَيْنَ أَنْتِ؟': ['where are you from'],
     'هَلْ هٰذَا بَيْت؟': ['is this a house'],
@@ -98,7 +98,7 @@ describe('40A-04 (BLOCKER): Build a sentence accepts every correct English order
     .filter((ex): ex is WordBankExercise => ex.kind === 'wordbank' && ex.answerLang === 'en');
   const orders = (ex: WordBankExercise) => ex.answers.map((a) => a.join(' ').toLowerCase());
 
-  it('accepts "I speak a little Arabic" for أَتَكَلَّمُ العَرَبِيَّة قَليلًا', () => {
+  it('accepts "I speak a little Arabic" for أَتَكَلَّمُ العَرَبِيَّة قَلِيلًا', () => {
     const ex = banks('m1-l3', 'together').find((b) => b.promptLang === 'ar')!;
     expect(orders(ex)).toContain('i speak a little arabic');
   });
@@ -395,5 +395,21 @@ describe('40A-22: a present-tense verb meets the article with its ending', () =>
     // Outside Letters and sounds and First conversations: ak2-l8's يَصُومُ النّاس مِنَ الفَجْر ..., which was
     // already joined for مِنَ ال and now also gives يصوم its ending (a dictation and the word bank with its sentence).
     expect(changed.filter((c) => !/^(ab|m1) /.test(c))).toEqual(['ak2 ak2-l8 drag 3', 'ak2 ak2-l8 together 5']);
+  });
+});
+
+describe('R-93: vocab.ts fixes proposed by the Part One seat (TO-41B)', () => {
+  it('citation forms without a case vowel, full vowelling, one verb gloss style, distinct glosses', () => {
+    expect(entry('درجة الحرارة').voc).toBe('دَرَجَة الحَرارَة');
+    expect(entry('وقت الفراغ').voc).toBe('وَقْت الفَراغ');
+    expect(entry('السنة القادمة').voc).toBe('السَّنَة القادِمَة');
+    expect(entry('قليلا').voc).toBe('قَلِيلًا');
+    expect(entry('أفهم قليلا').voc).toBe('أَفْهَمُ قَلِيلًا');
+    expect(entry('والسباحة').tr).toBe('wa-s-sibāḥa');
+    for (const k of ['أزور', 'أبقى', 'أسافر', 'أدرس']) expect(entry(k).en, k).toMatch(/^I [a-z]+$/);
+    expect(entry('الماضية').en).not.toMatch(/^last \(with a feminine word\)$/);
+    // A verb now glossed "I study" still takes the ending its particle asks for.
+    expect(vocOf(joinArticle({ en: '', keys: ['لم', 'أدرس', 'الأدب'] }))).toBe('لَمْ أَدْرُسِ الأَدَب');
+    expect(vocOf(joinArticle({ en: '', keys: ['أن', 'أدرس', 'العربية'] }))).toBe('أَنْ أَدْرُسَ العَرَبِيَّة');
   });
 });

@@ -285,12 +285,12 @@ const understanding: CourseLesson = {
       tr: 'marḥaban. hal tatakallamu l-ʿarabiyya?',
       en: 'Hi. Do you speak Arabic?',
     },
-    { speaker: 'Adam', gender: 'm', voc: 'نَعَم، قَليلًا. أَنا طالِب.', tr: 'naʿam, qalīlan. anā ṭālib.', en: "Yes, a little. I'm a student." },
+    { speaker: 'Adam', gender: 'm', voc: 'نَعَم، قَلِيلًا. أَنا طالِب.', tr: 'naʿam, qalīlan. anā ṭālib.', en: "Yes, a little. I'm a student." },
     { speaker: 'Layla', gender: 'f', voc: 'هَلْ تَفْهَمُ العَرَبِيَّة؟', tr: 'hal tafhamu l-ʿarabiyya?', en: 'Do you understand Arabic?' },
     {
       speaker: 'Adam',
       gender: 'm',
-      voc: 'أَفْهَمُ قَليلًا. أَتَكَلَّمُ الإِنْجِلِيزِيَّة.',
+      voc: 'أَفْهَمُ قَلِيلًا. أَتَكَلَّمُ الإِنْجِلِيزِيَّة.',
       tr: 'afhamu qalīlan. atakallamu l-injilīziyya.',
       en: 'I understand a little. I speak English.',
     },
@@ -353,7 +353,7 @@ const understanding: CourseLesson = {
       recall(speakArabicLittle),
       match(['أفهم', 'تفهم', 'أتكلم', 'تتكلم']),
       dictate(dontUnderstand),
-      orAlso(toEnglish('أَتَكَلَّمُ العَرَبِيَّة قَليلًا', ['I', 'speak', 'Arabic', 'a', 'little'], ['English', 'understand', 'you']), [
+      orAlso(toEnglish('أَتَكَلَّمُ العَرَبِيَّة قَلِيلًا', ['I', 'speak', 'Arabic', 'a', 'little'], ['English', 'understand', 'you']), [
         'I',
         'speak',
         'a',

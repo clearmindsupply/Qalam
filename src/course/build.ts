@@ -26,8 +26,8 @@ export const S = (en: string, ...keys: string[]): Sentence => ({ en, keys });
  *   عَنِ ال, and a verb's -تْ ال becomes -تِ ال (R-45 O-1);
  * - a present-tense verb in its citation form, which drops its ending, gets that ending back:
  *   أَتَكَلَّم العَرَبِيَّة becomes أَتَكَلَّمُ العَرَبِيَّة, as the dialogue says it (TO-41, 40A-22).
- *   After لَنْ, أَنْ or كَيْ the ending is a fatha; after لَمْ the verb ends in sukun, so it takes
- *   the helping kasra.
+ *   After لَنْ, أَنْ, كَيْ, لِكَيْ or حَتّى the ending is a fatha; after لَمْ the verb ends in sukun,
+ *   so it takes the helping kasra.
  * Only the vowel at the junction changes, word for word, so each word can still be spoken on its
  * own. Used where a content order has approved it.
  */
@@ -40,8 +40,9 @@ const KASRA = '\u0650';
 const MARKS = /[\u064B-\u0652\u0670]/g;
 
 /**
- * A present-tense verb, by its gloss: "I speak", "you speak (to a man)", "he works". A gloss such
- * as "(I) study" marks a form used after another word (أن, لن, لم), whose ending this cannot know.
+ * A present-tense verb, by its gloss: "I speak", "you speak (to a man)", "he works". A gloss that
+ * starts with a bracket, such as "(to) leave (I)", is left alone. The word before the verb decides
+ * a fatha or kasra ending (see joinArticle).
  */
 const PRESENT_GLOSS = /^(I|you|he|she|we|they) [a-z]/;
 /** A final long vowel: the word already ends in a vowel. */
@@ -62,7 +63,7 @@ function joined(vocs: string[], keys: string[]): string[] {
     const bareEnd = !/[\u064B-\u0650\u0652]$/.test(w);
     if (!bareEnd || LONG_END.test(letters) || FIVE_VERB_END.test(letters) || !PRESENT_GLOSS.test(entry(keys[i]).en)) return w;
     const before = (vocs[i - 1] ?? '').replace(MARKS, '');
-    const vowel = before === 'لم' ? KASRA : ['لن', 'أن', 'كي'].includes(before) ? FATHA : DAMMA;
+    const vowel = before === 'لم' ? KASRA : ['لن', 'أن', 'كي', 'لكي', 'حتى'].includes(before) ? FATHA : DAMMA;
     return w + vowel;
   });
 }
