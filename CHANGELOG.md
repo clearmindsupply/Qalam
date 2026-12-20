@@ -125,6 +125,17 @@ Version 0.2.0: the full course on a path, New words in every lesson, and a Windo
 - The lesson page names each lesson the way its module does: "Module 3, chapter 1 of 13" and "Next: chapter 2" in Al-Kitaab Part One, "unit" in Alif Baa, "lesson" in First conversations. After a unit's last part the button says "Next chapter", "Next unit" or "Next lesson" to match.
 - Past the daily goal, the goal pill and the goal drawer show the day's XP on its own, such as "247 XP today", never "247 of 60 XP".
 - On a phone, a path row with more parts than fit fades at the edge that has more, and starts scrolled so its next part is in view. Swipe it with a finger, or drag it with the pen; a pen tap still opens a part.
+- Al-Kitaab Part Three, after the second walkthrough:
+  - Write from memory and Listen and answer accept the words a lesson teaches as equal: أصبح or صار ("The old school became a museum."), بدأ, أخذ or شرع ("People began to cooperate more."), and أفضل beside أحسن ("We're waiting for a better future.").
+  - "She is younger than me." accepts هي أصغر مني, without سنا, and offers Done.
+  - Listen and answer takes more natural answers: قرأت هذه الرواية مرتين without قد or with لقد, and قرأتها مرتين; سأكتب لك ملخصا as Rana says it; أسلوبها سهل; the lawyer's view as the conversation words it; كانت تحكي لنا ونحن في الفراش.
+  - The tāʾ marbūṭa of an idafa is read inside a sentence: بِجائِزَةِ نُوبِل, حَلْقَةِ اليَوْم, بَطَلَةَ القَرْيَة, قَطْرَةِ مَاء, لِخِدْمَةِ النّاس, كُرَةَ القَدَم, سَهْلَةُ الأُسْلُوب, عَمِيقَةُ الأَفْكار.
+  - A verb after أن or لن takes its ending: أَنْ أُصْبِحَ مُحامِيًا, لَنْ أَتْرُكَ بَلَدِي, أَنْ نُقَدِّمَ حَلْقَة, أَنْ يُطَبِّقَ القانُون. The object of يستخدم is وَسائِلَ التَّواصُل. A present verb meets the article with its ending, as in يَكْتُبُ الشَّباب and نَزْرَعُ الأَشْجار, and أَسَّسَتِ امْرَأَةٌ الجامِعَة runs on.
+  - Nothing is asked before you meet it: the conversations now use محاميا, the women students at some universities, a grandmother's proverbs, the old city of Fez and ننتظر before items ask for them, and lesson 4 no longer dictates يقال, which lesson 7 teaches.
+  - Glosses read naturally ("he applies", "we wait for"), and قليلا reads "few" in "there were few women judges".
+  - In lesson 8, Lina says in the conversation that she translates articles, as a Listen and answer item asks, and Write about it asks about her brother once. Lesson 9's Write about it keeps the words to use: "give a reason with رغبة, احتراما or حرصا, and say what people began to do with بدأ, أخذ or شرع."
+  - The Arabic titles of lessons 1, 8, 9 and 10 say what the English titles say.
+  - Listen and write items whose sentences changed play the new form, so Review treats them as new items.
 
 ## [0.1.0] - 2026-11-23
 
