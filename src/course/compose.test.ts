@@ -137,10 +137,8 @@ describe('Write about it', () => {
 describe('Write about it as a lesson words it (TO-44)', () => {
   // TO-41C adds ak1-c3 (R-101 F-5) and every Part Two lesson (40C-20).
   const PART_TWO = ['ak2-l1', 'ak2-l2', 'ak2-l3', 'ak2-l4', 'ak2-l5', 'ak2-l6', 'ak2-l7', 'ak2-l8', 'ak2-l9', 'ak2-l10'];
-  // TO-41D gives ak3-l8 and ak3-l9 their own Write about it (R-102). The two orders merge separately, so
-  // Part Three counts here once its data has them: exactly these two, or none before TO-41D lands.
-  const PART_THREE = ['ak3-l8', 'ak3-l9'];
-  const ak3Own = ALL_LESSONS.filter((l) => l.id.startsWith('ak3-') && l.writeAbout).map((l) => l.id);
+  // TO-41D gives ak3-l8 and ak3-l9 their own Write about it (R-102), and TO-41E ak3-l7 (TO-41D IV&V F3).
+  const PART_THREE = ['ak3-l7', 'ak3-l8', 'ak3-l9'];
   const AUTHORED = [
     'm1-l2',
     'm1-l4',
@@ -154,13 +152,20 @@ describe('Write about it as a lesson words it (TO-44)', () => {
     'ak1-c11',
     'ak1-c12',
     ...PART_TWO,
-    ...ak3Own,
+    ...PART_THREE,
   ];
   const lesson = (id: string) => ALL_LESSONS.find((l) => l.id === id)!;
   const arabicWords = (s: string) => (s.match(/[\u0621-\u064A\u0640]+/g) ?? []).map((w) => normalize(w));
 
-  it('counts Part Three lessons as authored only as TO-41D wrote them', () => {
-    expect([[], PART_THREE]).toContainEqual(ak3Own);
+  it('ak3-l7 cues are about the learner, not a character: Lina’s job is no longer handed over (TO-41D IV&V F3)', () => {
+    const cues = taskOf(lesson('ak3-l7'))!.cues;
+    expect(cues.map((c) => c.ar)).not.toContain('عملي أن أصف المواقف');
+    expect(cues.map((c) => c.cue)).toEqual([
+      'Say what some people want, without taking a side.',
+      'Say how often elections are held where you live, with تقام.',
+      'Say a topic is not easy, with ليس.',
+      'Say there is no doubt about something, with لا شك.',
+    ]);
   });
 
   it('uses the cues and task a lesson sets, for each lesson the walkthroughs named (40A-10, 40A-18, 40B-13, TO-41B F-2)', () => {

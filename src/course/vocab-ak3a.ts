@@ -20,7 +20,7 @@ export const VOCAB_AK3A: Record<string, VocabEntry> = {
   روايتها: { voc: 'رِوايَتُها', tr: 'riwāyatuhā', en: 'her novel' },
   روائية: { voc: 'رِوائِيَّة', tr: 'riwāʾiyya', en: 'novelist (woman)' },
   وروائي: { voc: 'وَرِوائِيّ', tr: 'wa-riwāʾī', en: 'and a novelist' },
-  كاتب: { voc: 'كاتِب', tr: 'kātib', en: 'writer' },
+  كاتب: { voc: 'كاتِب', tr: 'kātib', en: 'writer (man)' },
   الكاتب: { voc: 'الكاتِب', tr: 'al-kātib', en: 'the writer' },
   كاتبة: { voc: 'كاتِبَة', tr: 'kātiba', en: 'writer (woman)' },
   // Written like الكتاب "the book"; |writers marks the plural of كاتب.
@@ -242,7 +242,7 @@ export const VOCAB_AK3A: Record<string, VocabEntry> = {
 
   // Part Three, lesson 5: a new generation
   الشباب: { voc: 'الشَّباب', tr: 'ash-shabāb', en: 'young people' },
-  كثير: { voc: 'كَثِير', tr: 'kathīr', en: 'many, a lot' },
+  كثير: { voc: 'كَثِير', tr: 'kathīr', en: 'many, a lot (masculine)' },
   يبحثون: { voc: 'يَبْحَثُون', tr: 'yabḥathūn', en: 'they look for' },
   يريدون: { voc: 'يُرِيدُون', tr: 'yurīdūn', en: 'they want' },
   يهاجروا: { voc: 'يُهاجِرُوا', tr: 'yuhājirū', en: 'they emigrate (after أن)' },

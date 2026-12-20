@@ -564,7 +564,7 @@ const l3: CourseLesson = {
       dictate(sellerBroughtRug),
       dictate(birthdayTomorrow),
       respond(
-        { voc: 'مَاذا تُرِيدُ أَنْ تَشْتَرِيَ؟', en: 'What do you want to buy? (to a man)' },
+        { voc: 'مَاذا تُرِيدُ أَنْ تَشْتَرِي؟', en: 'What do you want to buy? (to a man)' },
         'Answer that you want to buy a gift for your mother.',
         [
           buyGiftMother,

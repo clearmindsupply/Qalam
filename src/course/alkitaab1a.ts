@@ -7,8 +7,10 @@ import {
   joinArticle,
   match,
   recall,
+  rekeyed,
   respond,
   S,
+  said,
   toArabic,
   toEnglish,
   trace,
@@ -29,10 +31,10 @@ import { written } from './vocab';
 /**
  * Another way to write the sentence that says the same English (TO-41B, R-70): the subject pronoun
  * where the verb already shows who, the other natural word order, or a form the chapter teaches as
- * equal (سوف beside سـ). It keeps the model's English and joining vowel, so a drill made from the
- * item keeps it too.
+ * equal (سوف beside سـ). It keeps the model's English, joining vowel and said() vowels (rekeyed), so a
+ * drill made from the item keeps them too.
  */
-const sameAs = (s: Sentence, keys: string[]) => ({ text: keys.map(written).join(' '), say: vocOf({ ...s, keys }), keys, en: s.en });
+const sameAs = (s: Sentence, keys: string[]) => ({ text: keys.map(written).join(' '), say: vocOf(rekeyed(s, keys)), keys, en: s.en });
 
 /** Write from memory, also accepting the other natural forms listed, each a list of vocabulary keys. */
 export function recallAlso(s: Sentence, ...others: string[][]): WriteExercise {
@@ -56,7 +58,11 @@ const line = (speaker: 'Omar' | 'Mona', voc: string, tr: string, en: string): Di
 // Full sentences, written word by word.
 const studentLiveWashington = S("I'm an Egyptian student and I live in Washington.", 'أنا', 'طالب', 'مصري', 'وأسكن', 'في', 'واشنطن');
 const brotherBankCalifornia = S('My brother works at a bank in California.', 'أخي', 'يعمل', 'في', 'بنك', 'في', 'كاليفورنيا');
-const familiesBigSmall = S("My father's family is big and my mother's family is small.", 'عائلة', 'أبي', 'كبيرة', 'وعائلة', 'أمي', 'صغيرة');
+// The first term of an idafa that ends in ة takes its case vowel, so its t is heard (TO-41E, as 40C-09).
+const familiesBigSmall = said(
+  S("My father's family is big and my mother's family is small.", 'عائلة', 'أبي', 'كبيرة', 'وعائلة', 'أمي', 'صغيرة'),
+  'عائِلَةُ أَبِي كَبِيرَة وَعائِلَةُ أُمِّي صَغِيرَة',
+);
 const coffeeNotTea = joinArticle(
   S("I drink coffee every day, but I don't drink tea.", 'أشرب', 'القهوة', 'كل', 'يوم', 'لكن', 'لا', 'أشرب', 'الشاي'),
 );
@@ -101,17 +107,18 @@ const haveSiblings = S('I have brothers and sisters.', 'عندي', 'إخوة');
 const cleanHouseAlone = joinArticle(S('I clean the house alone.', 'أنظف', 'البيت', 'وحدي'));
 const washClothes = joinArticle(S('I wash the clothes.', 'أغسل', 'الملابس'));
 
-const fathersFamilyBig = S("My father's family is big.", 'عائلة', 'أبي', 'كبيرة');
-const mothersFamilySmall = S("My mother's family is small.", 'عائلة', 'أمي', 'صغيرة');
+// Idafa with a first term in ة, and numbers before their noun, said with the case vowel (TO-41E).
+const fathersFamilyBig = said(S("My father's family is big.", 'عائلة', 'أبي', 'كبيرة'), 'عائِلَةُ أَبِي كَبِيرَة');
+const mothersFamilySmall = said(S("My mother's family is small.", 'عائلة', 'أمي', 'صغيرة'), 'عائِلَةُ أُمِّي صَغِيرَة');
 const uncleEngineer = S('My uncle is an engineer.', 'عمي', 'مهندس');
 const cousinStudent = S('My cousin is a student.', 'ابن', 'عمي', 'طالب');
 const grandfatherHouseOld = S("My grandfather's house is old.", 'بيت', 'جدي', 'قديم');
-const cairoUniBig = S('Cairo University is big.', 'جامعة', 'القاهرة', 'كبيرة');
-const sevenUncles = S('I have seven uncles.', 'عندي', 'سبعة', 'أعمام');
+const cairoUniBig = said(S('Cairo University is big.', 'جامعة', 'القاهرة', 'كبيرة'), 'جامِعَةُ القاهِرَة كَبِيرَة');
+const sevenUncles = said(S('I have seven uncles.', 'عندي', 'سبعة', 'أعمام'), 'عِنْدِي سَبْعَةُ أَعْمام');
 const auntProfessor = S('My aunt is a professor.', 'خالتي', 'أستاذة');
 const uncleMarried = S("My uncle (my mother's brother) is married.", 'خالي', 'متزوج');
 const hisWifeProfessor = S('His wife is a professor.', 'زوجته', 'أستاذة');
-const fiveChildren = S('He has five children.', 'عنده', 'خمسة', 'أولاد');
+const fiveChildren = said(S('He has five children.', 'عنده', 'خمسة', 'أولاد'), 'عِنْدَه خَمْسَةُ أَوْلاد');
 const uncleDaughtersStudents = S("My uncle's daughters are students.", 'بنات', 'عمي', 'طالبات');
 const auntsCairo = S("I have aunts (my father's sisters) in Cairo.", 'عندي', 'عمات', 'في', 'القاهرة');
 const auntHouseBig = S("My aunt's house is big.", 'بيت', 'عمتي', 'كبير');
@@ -332,7 +339,6 @@ const ch2: CourseLesson = {
     'يسكنون',
     'نحن',
     'أنتم',
-    'طلاب',
     'مهندسون',
     'أستاذة',
     'مع',
@@ -460,7 +466,6 @@ const ch3: CourseLesson = {
   ],
   words: [
     'عائلة',
-    'كبيرة',
     'عمي',
     'خالي',
     'عمتي',
@@ -494,10 +499,10 @@ const ch3: CourseLesson = {
     ],
     drag: [
       match(['عمي', 'خالي', 'عمتي', 'خالتي', 'جدي']),
-      toArabic("My father's family is big.", ['عائلة', 'أبي', 'كبيرة'], ['أمي', 'صغيرة']),
+      toArabic("My father's family is big.", fathersFamilyBig, ['أمي', 'صغيرة']),
       toArabic("My grandfather's house is old.", ['بيت', 'جدي', 'قديم'], ['البيت', 'جديد']),
       toEnglish('اِبْنُ عَمِّي طالِب', ['My', 'cousin', 'is', 'a', 'student'], ['uncle', 'professor', 'house']),
-      toArabic('I have seven uncles.', ['عندي', 'سبعة', 'أعمام'], ['عمي', 'واحد']),
+      toArabic('I have seven uncles.', sevenUncles, ['عمي', 'واحد']),
       match(['أولاد', 'بنات', 'عمات', 'طالبات', 'متزوج']),
       toArabic("My uncle's daughters are students.", ['بنات', 'عمي', 'طالبات'], ['أولاد', 'طلاب']),
       buildWord('خالتي', ['ح', 'ة']),
@@ -513,7 +518,7 @@ const ch3: CourseLesson = {
         "Answer no, in a full sentence: your mother's family is small.",
         [
           mothersFamilySmall,
-          S("No, my mother's family is small.", 'لا', 'عائلة', 'أمي', 'صغيرة'),
+          said(S("No, my mother's family is small.", 'لا', 'عائلة', 'أمي', 'صغيرة'), 'لا عائِلَةُ أُمِّي صَغِيرَة'),
           S("It's small.", 'هي', 'صغيرة'),
           S("No, it's small.", 'لا', 'هي', 'صغيرة'),
         ],
@@ -775,7 +780,6 @@ const ch5: CourseLesson = {
     'إحدى عشرة',
     'خمس عشرة',
     'خمس وعشرون',
-    'هذه',
     'ذلك',
     'تلك',
   ],

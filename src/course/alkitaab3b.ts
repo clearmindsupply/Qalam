@@ -407,6 +407,15 @@ const l7: CourseLesson = {
     'يهتمون',
     'أصف',
   ],
+  // Cues the learner answers about their own world, one idea each, none a character's own line (TO-41D IV&V F3).
+  writeAbout: {
+    cues: [
+      cue('Say what some people want, without taking a side.', separateReligion),
+      cue('Say how often elections are held where you live, with تقام.', electionsFourYears),
+      cue('Say a topic is not easy, with ليس.', topicNotEasy),
+      cue('Say there is no doubt about something, with لا شك.', noDoubt),
+    ],
+  },
   parts: {
     written: [
       copy(saidYouthPolitics),

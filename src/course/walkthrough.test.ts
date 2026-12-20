@@ -363,7 +363,7 @@ describe('40A-22: a present-tense verb meets the article with its ending', () =>
     expect(vocOf({ en: '', keys: ['أتكلم', 'العربية'] })).toBe('أَتَكَلَّم العَرَبِيَّة');
   });
 
-  it('across the course, audio changes only by a vowel at an article junction, and outside these modules in one sentence', () => {
+  it('across the course, audio changes only by a vowel at an article junction or by the subjunctive, and outside these modules in a known set', () => {
     const changed: string[] = [];
     const tileKeys = (ex: WordBankExercise) =>
       ex.tiles.slice(0, ex.answers[0].length).map((t) => (typeof t === 'string' ? '' : (t.key ?? '')));
@@ -382,29 +382,55 @@ describe('40A-22: a present-tense verb meets the article with its ending', () =>
           const plain = a.keys.map((k) => entry(k).voc).join(' ');
           // Unchanged, or set by hand (40A-09's word banks): not the joining rule's doing.
           if (a.say === old || a.say === plain || a.say !== vocOf(joinArticle({ en: '', keys: a.keys }))) continue;
-          // Changed: word for word, the new form differs only by one short vowel at the end of a word before ال.
+          // Changed: word for word, each new form differs by one short vowel at the end of a word, either
+          // before ال (the junction), or on a verb after لَنْ or أَنْ inside the sentence (the subjunctive,
+          // R-107, TO-41E), as a fatha.
           const [ow, nw] = [old.split(' '), a.say.split(' ')];
           expect(nw.length, where).toBe(ow.length);
+          let junction = false;
           nw.forEach((w, i) => {
             if (w === ow[i]) return;
-            expect(nw[i + 1]?.replace(MARKS, '').startsWith('ال'), `${where} ${w}`).toBe(true);
             expect(w.slice(0, -1), `${where} ${w}`).toBe(ow[i]);
             expect(w.at(-1), `${where} ${w}`).toMatch(/[\u064E-\u0650]/);
+            if (nw[i + 1]?.replace(MARKS, '').startsWith('ال')) junction = true;
+            else {
+              expect(['أَنْ', 'لَنْ'], `${where} ${w}`).toContain(nw[i - 1]);
+              expect(w.at(-1), `${where} ${w}`).toBe('\u064E');
+              expect(i, `${where} ${w}`).toBeLessThan(nw.length - 1);
+            }
           });
-          changed.push(`${m.id} ${where}`);
+          if (junction) changed.push(`${m.id} ${where}`);
         }
       }
     expect(changed.length).toBeGreaterThan(5);
     // Outside Letters and sounds, First conversations and Part One (whose verb and article junctions TO-44
-    // marked, R-95): Part Two, whose junctions TO-41C marked from TO-44's list (ak2-l8's يَصُومُ النّاس مِنَ
-    // الفَجْر ... among them), and Part Three, where يستفيد and the verbs TO-41C added to the list join the
-    // article in sentences already marked (ak3-l4's يَسْتَفِيدُ الطُّلّاب).
+    // marked, R-95): exactly the items whose junctions TO-41C marked in Part Two from TO-44's list (ak2-l8's
+    // يَصُومُ النّاس مِنَ الفَجْر ... among them), and the Part Three sentences where يستفيد and the verbs
+    // TO-41C added to the list join the article (ak3-l4's يَسْتَفِيدُ الطُّلّاب), as of b79f34a (TO-41C IV&V
+    // F-6). The subjunctive rule (TO-41E) adds none: a verb after أن before the article was joined already.
     const outside = [...new Set(changed.filter((c) => !/^(ab|m1|ak1) /.test(c)))];
-    expect(outside.every((c) => /^ak[23] /.test(c))).toBe(true);
     expect(outside).toEqual(
-      expect.arrayContaining(['ak2 ak2-l8 drag 3', 'ak2 ak2-l8 together 5', 'ak2 ak2-l2 written 4', 'ak2 ak2-l9 listen 1']),
+      [
+        ...['l2 written 4', 'l2 listen 2', 'l2 listen 6', 'l2 together 5', 'l3 written 2', 'l3 written 6', 'l3 listen 6'],
+        ...['l3 together 3', 'l4 together 7', 'l6 written 1', 'l6 together 9', 'l7 listen 3', 'l8 written 1', 'l8 written 6'],
+        ...['l8 drag 3', 'l8 listen 4', 'l8 together 1', 'l8 together 5', 'l9 written 1', 'l9 written 6', 'l9 written 7'],
+        ...['l9 drag 6', 'l9 listen 1', 'l9 listen 4', 'l9 together 1', 'l9 together 3', 'l9 together 4', 'l10 listen 1'],
+        ...['l10 listen 2', 'l10 together 4', 'l10 together 8'],
+      ]
+        .map((c) => `ak2 ak2-${c}`)
+        .concat(
+          [
+            ...['l1 drag 3', 'l1 listen 1', 'l1 listen 3', 'l2 written 5', 'l2 listen 6', 'l2 together 1', 'l2 together 8'],
+            ...['l4 written 3', 'l4 drag 2', 'l4 listen 4', 'l4 listen 5', 'l4 listen 7', 'l4 together 2', 'l4 together 8'],
+            ...['l5 drag 3', 'l5 listen 1', 'l5 listen 5', 'l5 together 3', 'l5 together 5', 'l6 written 4', 'l6 written 5'],
+            ...['l6 written 6', 'l6 drag 6', 'l6 listen 3', 'l6 listen 5', 'l6 listen 7', 'l6 together 5', 'l6 together 8'],
+            ...['l7 written 3', 'l7 written 7', 'l7 drag 6', 'l7 listen 1', 'l7 listen 4', 'l8 written 3', 'l8 drag 3'],
+            ...['l8 listen 5', 'l8 together 7', 'l9 written 5', 'l9 drag 3', 'l9 listen 4', 'l9 together 4', 'l9 together 7'],
+            ...['l10 written 3', 'l10 written 5', 'l10 drag 2', 'l10 drag 4', 'l10 listen 4', 'l10 listen 5', 'l10 listen 6'],
+            ...['l10 together 4', 'l10 together 8'],
+          ].map((c) => `ak3 ak3-${c}`),
+        ),
     );
-    expect(changed.some((c) => /^ak3 ak3-l4 /.test(c))).toBe(true);
     expect(changed.filter((c) => /^ak1 /.test(c)).length).toBeGreaterThan(40);
   });
 });

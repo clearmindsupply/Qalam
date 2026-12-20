@@ -1,4 +1,4 @@
-import { buildWord, copy, cue, dictate, joinArticle, match, recall, respond, S, toArabic, toEnglish, trace } from './build';
+import { buildWord, copy, cue, dictate, joinArticle, match, recall, respond, S, said, toArabic, toEnglish, trace } from './build';
 import { bankAlso, likeEgyptianFood, recallAlso } from './alkitaab1a';
 import type { CourseLesson, DialogueLine } from './types';
 
@@ -23,15 +23,10 @@ const line = (speaker: 'Omar' | 'Mona', voc: string, tr: string, en: string): Di
 // Full sentences, written word by word.
 const freeTimeReading = joinArticle(S('In my free time I like reading and swimming.', 'في', 'وقت الفراغ', 'أحب', 'القراءة', 'والسباحة'));
 const cairoMostBeautiful = S('Cairo is the most beautiful city in the world.', 'القاهرة', 'أجمل', 'مدينة', 'في', 'العالم');
-const studiedBusinessCairo = S(
-  'I studied business at Cairo University last year.',
-  'درست',
-  'التجارة',
-  'في',
-  'جامعة',
-  'القاهرة',
-  'السنة',
-  'الماضية',
+// The first term of an idafa that ends in ة takes its case vowel, so its t is heard (TO-41E, as 40C-09).
+const studiedBusinessCairo = said(
+  S('I studied business at Cairo University last year.', 'درست', 'التجارة', 'في', 'جامعة', 'القاهرة', 'السنة', 'الماضية'),
+  'دَرَسْتُ التِّجارَة في جامِعَةِ القاهِرَة السَّنَة الماضِيَة',
 );
 const wakeSixWork = joinArticle(
   S('I wake up at six in the morning and go to work.', 'أستيقظ', 'الساعة', 'السادسة', 'صباحا', 'وأذهب', 'إلى', 'العمل'),
@@ -61,7 +56,7 @@ const becauseTravel = joinArticle(S('Because I like travel.', 'لأني', 'أح�
 const workCompany = S('I work at a company.', 'أعمل', 'في', 'شركة');
 const likeMusic = joinArticle(S('I like music.', 'أحب', 'الموسيقى'));
 const readTwoHours = S('I read for two hours every day.', 'أقرأ', 'ساعتين', 'كل', 'يوم');
-const playSoccer = S('I play soccer.', 'ألعب', 'كرة القدم');
+const playSoccer = said(S('I play soccer.', 'ألعب', 'كرة القدم'), 'أَلْعَب كُرَةَ القَدَم');
 const watchFilms = joinArticle(S('I watch films in my free time.', 'أشاهد', 'الأفلام', 'في', 'وقت الفراغ'));
 const likeCooking = joinArticle(S('I like cooking.', 'أحب', 'الطبخ'));
 const cousinTA = S('My cousin is a teaching assistant.', 'ابن', 'عمي', 'معيد');
@@ -81,6 +76,10 @@ const importantExam = S('It is an important exam.', 'هو', 'امتحان', 'م�
 const goodGrades = S('I have good grades.', 'عندي', 'درجات', 'جيدة');
 
 const studiedBusiness = S('I studied business.', 'درست', 'التجارة');
+const businessSchool = said(
+  S('My brother studied at the business school.', 'درس|past', 'أخي', 'في', 'كلية', 'التجارة'),
+  'دَرَسَ أَخِي في كُلِّيَّةِ التِّجارَة',
+);
 const brotherStudied = S('My brother studied business.', 'درس|past', 'أخي', 'التجارة');
 const didntStudyLit = S("I didn't study literature.", 'ما|not', 'درست', 'الأدب');
 const graduatedUni = joinArticle(S('I graduated from the university.', 'تخرجت', 'من', 'الجامعة'));
@@ -525,7 +524,6 @@ const ch8: CourseLesson = {
     'وظيفة',
     'المستقبل',
     'فرنسا',
-    'السنة',
     'الماضية',
   ],
   parts: {
@@ -547,7 +545,7 @@ const ch8: CourseLesson = {
       bankAlso(toArabic("I didn't travel last year.", noTravelLastYear, ['الأخيرة', 'درست']), ['السنة', 'الماضية', 'ما|not', 'سافرت']),
       match(['درست', 'أدرس', 'الدراسة']),
       toEnglish('عَمِلْتُ في بَنْك', ['I', 'worked', 'at', 'a', 'bank'], ['studied', 'company', 'he']),
-      bankAlso(toArabic('My brother studied at the business school.', ['درس|past', 'أخي', 'في', 'كلية', 'التجارة'], ['درست', 'الأدب']), [
+      bankAlso(toArabic('My brother studied at the business school.', businessSchool, ['درست', 'الأدب']), [
         'أخي',
         'درس|past',
         'في',
@@ -1130,7 +1128,6 @@ const ch12: CourseLesson = {
     'ستبقى',
     'سوف',
     'لن',
-    'أسافر',
     'أترك',
     'سنتين',
     'السنة القادمة',
@@ -1282,7 +1279,6 @@ const ch13: CourseLesson = {
     'لم',
     'أجد',
     'أرجع',
-    'أدرس',
     'وجدت',
     'بقيت',
     'تعلمت',

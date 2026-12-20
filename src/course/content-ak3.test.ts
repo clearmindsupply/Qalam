@@ -328,7 +328,7 @@ describe('40C-19 and 40C-25: nothing is asked before it is taught or met', () =>
   });
 });
 
-describe('40C-20 and R-101 F-5: Write about it in ak3-l8 and ak3-l9', () => {
+describe('40C-20 and R-101 F-5: Write about it in ak3-l7, ak3-l8 and ak3-l9', () => {
   const taskOf = (id: string) => lesson(id).parts.compose![0] as ComposeExercise;
   const arabicWords = (s: string) => (s.match(/[\u0621-\u064A\u0640]+/g) ?? []).map((w) => normalize(w));
 
@@ -342,7 +342,7 @@ describe('40C-20 and R-101 F-5: Write about it in ak3-l8 and ak3-l9', () => {
   });
 
   it("every authored cue is plain, one idea, for anyone to say, with one of the lesson's own sentences as its model", () => {
-    for (const id of ['ak3-l8', 'ak3-l9']) {
+    for (const id of ['ak3-l7', 'ak3-l8', 'ak3-l9']) {
       const l = lesson(id);
       const own = new Set(
         Object.values(l.parts)
