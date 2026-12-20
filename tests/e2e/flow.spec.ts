@@ -1,6 +1,9 @@
 import { expect, test, type CDPSession, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { findLesson, lessonPart } from '../../src/course';
 import { todaySet } from '../../src/course/today';
+import type { WriteExercise } from '../../src/exercises/types';
+import { splitWords } from '../../src/writing/sentence';
 import {
   FAKE_SPEECH,
   flowGeom,
@@ -128,6 +131,29 @@ const HARAKAT = /[ً-ْٰ]/g;
 async function skipTo(page: Page, n: number) {
   for (let i = 0; i < n; i++) await bar(page).getByRole('button', { name: 'Skip', exact: true }).click();
 }
+
+/** A lesson part's write item chosen by its own text or prompt, from the course data, never by its position. */
+function itemOf(route: string, pick: (ex: WriteExercise) => boolean): { at: number; ex: WriteExercise } {
+  const [, lessonId, part] = route.split('/');
+  const found = findLesson(lessonId);
+  const items = found ? (lessonPart(found.lesson, part) ?? []) : [];
+  const at = items.findIndex((ex) => ex.kind === 'write' && pick(ex));
+  if (at < 0) throw new Error(`${route}: no write item found`);
+  return { at, ex: items[at] as WriteExercise };
+}
+const withText = (text: string) => (ex: WriteExercise) => ex.text === text;
+const withPrompt = (prompt: string) => (ex: WriteExercise) => ex.prompt === prompt;
+/** How many items to skip to reach that item. */
+const itemAt = (route: string, pick: (ex: WriteExercise) => boolean) => itemOf(route, pick).at;
+/**
+ * What the first word of an item is checked against: the first word of its text and of every
+ * accepted answer. The pause waits longer while any of them has marks still unwritten (boundary.ts),
+ * so a pin on the promised wait needs an item whose only first word is the pinned word.
+ */
+const firstTargets = (route: string, text: string) => {
+  const { ex } = itemOf(route, withText(text));
+  return [...new Set([ex.text, ...(ex.answers ?? []).map((a) => a.text)].map((t) => splitWords(t)[0]))];
+};
 
 /** Where a typed word's print sits, read from its canvas: the rightmost inked column and the ink rows, pad px. */
 const printInk = (page: Page, w: string) =>
@@ -672,27 +698,34 @@ for (const [W, H] of SIZES) {
     // the pause never checks a word under the floor; if it passes, Check word is cued instead. The
     // shortest course words at three hand sizes, by the pause and at the next word's first stroke, on the
     // default Normal pause. The second word is written as a hand writes it (handOrder), 0.39F to the left.
+    // Each item is found by its Arabic text, and its first word is checked against the pinned word
+    // alone, so the wait promised is P as when the pins were measured (TO-47). Since the answer pool
+    // (TO-44), the copy items "لا أفهم" and "لم أسافر إلى مصر" also take أنا, whose hamza and dot keep
+    // the grace on, so لا is pinned on the same sentence written from dictation in the same lesson,
+    // and لم on the chapter's dictation "لم أجد عملا في القاهرة".
     const SHORT = [
-      // IV&V P2: copy "لا أفهم". At 0.75x the skeleton ink of لا is under the floor at both sizes.
-      { w: 'لا', next: 'أفهم', route: 'course/m1-l3/written', skip: 3, underFloorAt: [0.75] },
+      // IV&V P2: "لا أفهم". At 0.75x the skeleton ink of لا is under the floor at both sizes.
+      { w: 'لا', next: 'أفهم', route: 'course/m1-l3/together', text: 'لا أفهم', underFloorAt: [0.75] },
       // IV&V B2: "ما اسمك", from memory.
-      { w: 'ما', next: 'اسمك', route: 'course/m1-l2/written', skip: 5, underFloorAt: [] },
-      { w: 'لم', next: 'أسافر', route: 'course/ak1-c13/written', skip: 2, underFloorAt: [] },
-      { w: 'أنا', next: 'من', route: 'course/m1-l4/listen', skip: 0, underFloorAt: [] },
+      { w: 'ما', next: 'اسمك', route: 'course/m1-l2/written', text: 'ما اسمك', underFloorAt: [] },
+      { w: 'لم', next: 'أجد', route: 'course/ak1-c13/listen', text: 'لم أجد عملا في القاهرة', underFloorAt: [] },
+      { w: 'أنا', next: 'من', route: 'course/m1-l4/listen', text: 'أنا من مصر', underFloorAt: [] },
       // The skeleton ink of لقد drops a piece of the ق, so at 0.75x it is under the floor too.
-      { w: 'لقد', next: 'فازت', route: 'course/ak3-l1/written', skip: 0, underFloorAt: [0.75] },
-      { w: 'في', next: 'وقت', route: 'course/ak1-c6/written', skip: 0, underFloorAt: [] },
+      { w: 'لقد', next: 'فازت', route: 'course/ak3-l1/written', text: 'لقد فازت روايتها بجائزة كبيرة', underFloorAt: [0.75] },
+      { w: 'في', next: 'وقت', route: 'course/ak1-c6/written', text: 'في وقت الفراغ أحب القراءة والسباحة', underFloorAt: [] },
     ];
     for (const s of SHORT)
       test(`R-87, R-90, R-91, IV&V F-1: ${s.w} at 0.75x, 1x and 1.3x is set right by the pause${s.underFloorAt.length ? ' (under the floor: by the cued Check word)' : ''} and by the next word's first stroke`, async ({
         page,
       }) => {
         test.setTimeout(150_000);
+        expect(firstTargets(s.route, s.text), `${s.route} "${s.text}": word 1 is checked against ${s.w} alone`).toEqual([s.w]);
+        const skip = itemAt(s.route, withText(s.text));
         for (const scale of [0.75, 1, 1.3])
           for (const how of ['pause', 'next'] as const) {
             const at = `${s.w} ${scale}x by ${how}`;
             const under = s.underFloorAt.includes(scale);
-            await openFresh(page, s.route, s.skip);
+            await openFresh(page, s.route, skip);
             const c = await penSession(page);
             const g = await flowGeom(page);
             const floor = Number(await page.locator('.flow-layer').getAttribute('data-floor'));
@@ -777,7 +810,7 @@ for (const [W, H] of SIZES) {
 
     test('R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right', async ({ page }) => {
       await open(page, 'course/m1-l5/listen');
-      await skipTo(page, 4);
+      await skipTo(page, itemAt('course/m1-l5/listen', withPrompt('Answer no: this is a book.')));
       await expect(page.locator('.ex-sub')).toContainText('Answer no');
       const c = await penSession(page);
       const g = await flowGeom(page);
@@ -811,14 +844,26 @@ for (const [W, H] of SIZES) {
     // pending) is checked at the pause once the part already written is over the floor. In 18 of these
     // 20 runs (10 here at each size) the part passes as the word and is set, the rest left as unchecked
     // ink; in 2 (لقد) it is a miss. The Long pause covers a look up to its pause (2 s), and up to 3.5 s
-    // while marks or parts are pending.
+    // while marks or parts are pending. The items are the SHORT pins' items, found by their Arabic text,
+    // each with the pinned word as its only first word, so the promised wait is P (TO-47).
     const RESIDUAL = {
-      la: { w: 'لا', route: 'course/m1-l3/written', skip: 3, split: (k: Pt[][]) => [k.slice(0, 1), k.slice(1)] },
-      ma: { w: 'ما', route: 'course/m1-l2/written', skip: 5, split: (k: Pt[][]) => [k.slice(0, 1), k.slice(1)] },
-      lam: { w: 'لم', route: 'course/ak1-c13/written', skip: 2, split: (k: Pt[][]) => [k.slice(0, -1), k.slice(-1)] },
-      ana: { w: 'أنا', route: 'course/m1-l4/listen', skip: 0, split: null },
-      laqad: { w: 'لقد', route: 'course/ak3-l1/written', skip: 0, split: (k: Pt[][]) => [k.slice(0, -1), k.slice(-1)] },
+      la: { w: 'لا', route: 'course/m1-l3/together', text: 'لا أفهم', split: (k: Pt[][]) => [k.slice(0, 1), k.slice(1)] },
+      ma: { w: 'ما', route: 'course/m1-l2/written', text: 'ما اسمك', split: (k: Pt[][]) => [k.slice(0, 1), k.slice(1)] },
+      lam: { w: 'لم', route: 'course/ak1-c13/listen', text: 'لم أجد عملا في القاهرة', split: (k: Pt[][]) => [k.slice(0, -1), k.slice(-1)] },
+      ana: { w: 'أنا', route: 'course/m1-l4/listen', text: 'أنا من مصر', split: null },
+      laqad: {
+        w: 'لقد',
+        route: 'course/ak3-l1/written',
+        text: 'لقد فازت روايتها بجائزة كبيرة',
+        split: (k: Pt[][]) => [k.slice(0, -1), k.slice(-1)],
+      },
     } as const;
+    /** Open a RESIDUAL item afresh, after checking that its first word is checked against the pinned word alone. */
+    async function openResidual(page: Page, key: keyof typeof RESIDUAL) {
+      const r = RESIDUAL[key];
+      expect(firstTargets(r.route, r.text), `${r.route} "${r.text}": word 1 is checked against ${r.w} alone`).toEqual([r.w]);
+      await openFresh(page, r.route, itemAt(r.route, withText(r.text)));
+    }
     const RESIDUAL_RUNS: [keyof typeof RESIDUAL, number, number, 'set' | 'miss'][] = [
       ['la', 1, 1500, 'set'],
       ['la', 1, 2500, 'set'],
@@ -845,8 +890,7 @@ for (const [W, H] of SIZES) {
       return { before, after: [...after, ...ink.dots] };
     }
     async function lookAndRest(page: Page, key: keyof typeof RESIDUAL, scale: number, look: number) {
-      const r = RESIDUAL[key];
-      await openFresh(page, r.route, r.skip);
+      await openResidual(page, key);
       const c = await penSession(page);
       const { before, after } = await lookSplit(page, key, scale);
       const box = (await page.locator('.pad').boundingBox())!;
@@ -907,7 +951,7 @@ for (const [W, H] of SIZES) {
       for (const key of ['la', 'ma'] as const) {
         const w = RESIDUAL[key].w;
         const at = `${w} 0.75x, first stroke, 2500 ms look`;
-        await openFresh(page, RESIDUAL[key].route, RESIDUAL[key].skip);
+        await openResidual(page, key);
         const c = await penSession(page);
         const { before, after } = await lookSplit(page, key, 0.75);
         expect(before.length, at).toBe(1);
@@ -1226,6 +1270,16 @@ for (const [W, H] of SIZES) {
       expect(after.xp).toBeGreaterThan(t0.xp);
     });
 
+    test('AF-6: the Hint puts a note after the quoted answer, never inside it', async ({ page }) => {
+      // The note is not part of what is said. A speaker tag goes where the prompt already says who
+      // answers (the test above); any other note follows the closing quote.
+      const route = 'course/m1-l1/listen';
+      await open(page, route);
+      await skipTo(page, itemAt(route, withPrompt('Reply to the greeting: and upon you peace.')));
+      await page.getByRole('button', { name: 'Hint' }).click();
+      await expect(page.locator('.hint-line')).toHaveText('One answer:“And upon you peace.” (the reply to hello)');
+    });
+
     test('AF-6: writing on past a full answer goes on to the longer one, which finishes by itself', async ({ page }) => {
       await withSettings(page, { checkPause: 'short' });
       await open(page, 'course/m1-l2/listen');
@@ -1243,12 +1297,12 @@ for (const [W, H] of SIZES) {
 
     test('AF-6: items that used to stop at a shorter answer wait for Done (m1-l5 نعم, m1-l1 بخير)', async ({ page }) => {
       await withSettings(page, { checkPause: 'short' });
-      for (const [route, skip, first, answer] of [
-        ['course/m1-l5/listen', 3, 'نعم', 'Answer yes: this is a book.'],
-        ['course/m1-l1/listen', 3, 'بخير', 'Answer that you are fine.'],
+      for (const [route, first, answer] of [
+        ['course/m1-l5/listen', 'نعم', 'Answer yes: this is a book.'],
+        ['course/m1-l1/listen', 'بخير', 'Answer that you are fine.'],
       ] as const) {
         await open(page, route);
-        await skipTo(page, skip);
+        await skipTo(page, itemAt(route, withPrompt(answer)));
         await expect(page.locator('.ex-sub')).toHaveText(answer);
         const c = await penSession(page);
         await writeAndSet(page, c, [first]);
