@@ -1,4 +1,6 @@
 import { expect, test, type CDPSession, type Page } from '@playwright/test';
+import { findLesson, lessonPart, MODULES } from '../../src/course';
+import { scopeFor } from '../../src/writing/recognize';
 import { FAKE_SPEECH, flowGeom, lineInk, open, penSession, writeLineWord, writeOnPad, writePadPaths, type Pt } from './helpers';
 
 /**
@@ -148,6 +150,23 @@ async function scribbleOnLine(page: Page, c: CDPSession) {
   await writePadPaths(page, c, [pts]);
 }
 
+/**
+ * The word written for من in m1-l4's "أنا من مصر": أين, a word of m1-l4, the lesson that teaches
+ * من and مصر, so it stays in the item's lesson scope while that lesson teaches it. These tests wrote
+ * شاي until the TO-40A content fixes (1e3c77e) left Alif Baa unit 5's word list with taught words
+ * only, dropping من فضلك: from then no lesson that teaches this item's words has شاي, so it is
+ * rightly outside the scope the recognizer names from (TO-47).
+ */
+const OTHER = 'أين';
+const OTHER_ROW = 'أَيْن (ayn), “where”.';
+test('the word written for من is in the lesson scope of "أنا من مصر", and is not one of its targets', () => {
+  const ex = (lessonPart(findLesson('m1-l4')!.lesson, 'listen') ?? []).find((e) => e.kind === 'write' && e.text === 'أنا من مصر');
+  expect(ex?.kind).toBe('write');
+  const targets = ex?.kind === 'write' ? [ex.text, ...(ex.answers ?? []).map((a) => a.text)] : [];
+  expect(targets).toEqual(['أنا من مصر']);
+  expect(scopeFor(targets, MODULES).lesson).toContain(OTHER);
+});
+
 /** Open m1-l4's New words practice at "Write the word for: Alexandria" (a single word, written whole). */
 async function toAlexandria(page: Page) {
   await open(page, 'course/m1-l4/words-2');
@@ -172,22 +191,22 @@ for (const [W, H] of SIZES) {
       const c = await penSession(page);
       const t0 = await today(page);
       await writeAndSet(page, c, ['أنا']);
-      // Word 2 is من; the learner writes شاي, a word of the lessons that teach this item.
-      await writeLineWord(page, c, 'شاي');
+      // Word 2 is من; the learner writes أين, a word of the lesson that teaches this item.
+      await writeLineWord(page, c, OTHER);
       await expect(bar(page)).toHaveAttribute('data-state', 'wrong');
       const before = await storage(page);
       expect(await page.locator('.ex-write').getAttribute('data-tries')).toBe('1 wrong');
       await expect(row(page)).toBeVisible({ timeout: 15_000 });
       expect(await settled(page)).toBe('named');
       await expect(row(page).locator('.slip-label')).toHaveText('You wrote');
-      await expect(row(page).locator('.slip-body')).toHaveText('شَاي (shāy), “tea”.');
+      await expect(row(page).locator('.slip-body')).toHaveText(OTHER_ROW);
       // Between the Answer row and the Why row, and read out by the live region.
       expect(await page.locator('.slip-row').evaluateAll((rs) => rs.map((r) => r.className.replace('slip-row ', '')))).toEqual([
         'is-answer',
         'is-yours',
         'is-why',
       ]);
-      await expect(live(page)).toContainText('You wrote: شَاي (shāy), “tea”.');
+      await expect(live(page)).toContainText(`You wrote: ${OTHER_ROW}`);
       // Never the missed word.
       expect(await namedWord(page)).not.toBe('من');
       await expect(page.locator('.slip-row.is-answer')).toContainText('Word 2 is ');
@@ -262,10 +281,10 @@ test.describe('at 1368x912', () => {
     await open(page, 'course/m1-l4/listen');
     const c = await penSession(page);
     await writeAndSet(page, c, ['أنا']);
-    // شاي, then مصر started past the gap at once: the miss shows at مصر's pen-up (R-75), and the
+    // أين, then مصر started past the gap at once: the miss shows at مصر's pen-up (R-75), and the
     // strokes after it land inside the settle time, so they are held and the miss stays on show.
     const g = await flowGeom(page);
-    const ink = await lineInk(page, 'شاي', g.F, g.nextRight, g.baseline, 1.05);
+    const ink = await lineInk(page, OTHER, g.F, g.nextRight, g.baseline, 1.05);
     const left = Math.min(...[...ink.bodies, ...ink.dots].flat().map((p) => p[0]));
     const next = await lineInk(page, 'مصر', g.F, left - 0.5 * g.F, g.baseline, 1.05);
     const nx = Math.min(...next.bodies.flat().map((p) => p[0]));
@@ -276,7 +295,7 @@ test.describe('at 1368x912', () => {
     await writePadPaths(page, c, [...ink.bodies, ...ink.dots, ...next.bodies, tap(nx - 0.3 * g.F), tap(nx - 0.5 * g.F)]);
     await expect(bar(page)).toHaveAttribute('data-state', 'wrong');
     expect(await settled(page)).toBe('named');
-    await expect(row(page).locator('.slip-body')).toHaveText('شَاي (shāy), “tea”.');
+    await expect(row(page).locator('.slip-body')).toHaveText(OTHER_ROW);
     const w = await rec(page);
     const miss = w.miss.at(-1)!;
     // The miss showed mid-word, so the run waited for the pen to rest: it began paused, in the handler
@@ -333,7 +352,7 @@ test.describe('at 1368x912', () => {
     await open(page, 'course/m1-l4/listen');
     const c = await penSession(page);
     await writeAndSet(page, c, ['أنا']);
-    await writeLineWord(page, c, 'شاي');
+    await writeLineWord(page, c, OTHER);
     expect(await settled(page)).toBe('named');
     await timing(page, 'flow 1368x912, first miss of the item');
     // Every model of the scope is built by now, so the retry's run is three scorer calls.

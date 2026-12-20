@@ -125,8 +125,6 @@ async function installInk(page: Page) {
   );
 }
 
-const hash = (t: string) => [...t].reduce((a, c) => (a * 31 + c.codePointAt(0)!) % 2147483647, 7);
-
 /** One write item, and the first-word targets its ink is scored against and misses. */
 interface Item {
   lesson: string;
@@ -137,20 +135,97 @@ interface Item {
   exclude: string[];
 }
 
-/** One write item (not trace) from every 6th lesson across the course, picked by a hash of the lesson id. */
-function items(): Item[] {
-  const lessons = MODULES.flatMap((m) => m.lessons);
-  const out: Item[] = [];
-  for (let i = 2; i < lessons.length; i += 6) {
-    const l = lessons[i];
-    const pool = Object.values(l.parts)
-      .flat()
-      .filter((e): e is WriteExercise => !!e && e.kind === 'write' && e.mode !== 'trace');
-    const ex = pool[hash(l.id) % pool.length];
-    const targets = [ex.text, ...(ex.answers ?? []).map((a) => a.text)];
-    out.push({ lesson: l.id, ex, targets, exclude: [...new Set(targets.map((t) => splitWords(t)[0]))] });
-  }
-  return out;
+/** A write item (not trace) named by its lesson and Arabic text, and by one of its answers where the lesson has two items with that text. */
+interface Pin {
+  lesson: string;
+  text: string;
+  answer?: string;
+}
+
+function itemOf(p: Pin): Item {
+  const l = MODULES.flatMap((m) => m.lessons).find((x) => x.id === p.lesson);
+  const ex = Object.values(l?.parts ?? {})
+    .flat()
+    .find(
+      (e): e is WriteExercise =>
+        !!e &&
+        e.kind === 'write' &&
+        e.mode !== 'trace' &&
+        e.text === p.text &&
+        (p.answer === undefined || !!e.answers?.some((a) => a.text === p.answer)),
+    );
+  if (!ex) throw new Error(`${p.lesson}: no write item "${p.text}"`);
+  const targets = [ex.text, ...(ex.answers ?? []).map((a) => a.text)];
+  return { lesson: p.lesson, ex, targets, exclude: [...new Set(targets.map((t) => splitWords(t)[0]))] };
+}
+
+/**
+ * The sample: one write item (not trace) from every 6th lesson across the course, the item a hash of
+ * the lesson id picked when this test was measured (TO-31, TO-32). Each is named by its lesson and
+ * Arabic text, so items added to or moved within a lesson do not change which item is sampled (TO-47).
+ */
+const SAMPLE: Pin[] = [
+  { lesson: 'ab-u3', text: 'حبيب' },
+  { lesson: 'ab-u9', text: 'جميلة' },
+  { lesson: 'm1-l5', text: 'هذا' },
+  { lesson: 'ak1-c6', text: 'هوايتي' },
+  { lesson: 'ak1-c12', text: 'سأدرس العربية في القاهرة' },
+  { lesson: 'ak2-l5', text: 'ضحكنا كثيرا', answer: 'نعم ضحكنا كثيرا' },
+  { lesson: 'ak3-l1', text: 'أكثر' },
+  { lesson: 'ak3-l7', text: 'استطلاع' },
+];
+const items = (): Item[] => SAMPLE.map(itemOf);
+
+/**
+ * Fixed examples, one item from each module, each with a word of its lesson scope written as a miss.
+ * They are run on their own, not looked up among the sample's words, whose draw follows each scope's
+ * size and order (TO-47). m1-l5's هذا had جدا until the TO-40A fixes (40A-06) took شكرا جدا out of
+ * Alif Baa unit 10, the other lesson that teaches هذا, so جدا left the item's scope; باب stands in for
+ * it, a word of m1-l5 of the same kind (three letters in two parts, a short word).
+ */
+const FIXED: (Pin & { ink: string })[] = [
+  { lesson: 'ab-u3', text: 'حبيب', ink: 'حب' },
+  { lesson: 'm1-l5', text: 'هذا', ink: 'باب' },
+  { lesson: 'ak1-c12', text: 'سأدرس العربية في القاهرة', ink: 'مبروك' },
+  { lesson: 'ak2-l5', text: 'ضحكنا كثيرا', answer: 'نعم ضحكنا كثيرا', ink: 'طويلة' },
+  { lesson: 'ak3-l7', text: 'استطلاع', ink: 'المشاركة' },
+];
+
+/**
+ * The medium ink of one word (the sample's seed for it), recognized as a miss on one item with the
+ * item's own scope, as the sample does: whether the word is in that scope, its best score against the
+ * item's first-word targets, and the word named.
+ */
+async function recognizeOne(page: Page, it: Item, ink: string) {
+  return page.evaluate(
+    async ({ it, ink, PAD }) => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const q = (window as any).__qalam;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const synth = (window as any).__ink.synth as (t: string, seed: number) => unknown[];
+      const hash = (t: string) => [...t].reduce((a, c) => (a * 31 + c.codePointAt(0)!) % 2147483647, 7);
+      const layout = q.layoutLine(PAD.w, PAD.h, 'باب', q.arabic);
+      const strokes = synth(ink, hash(ink));
+      const score = (t: string) =>
+        q.scoreWriting({
+          strokes,
+          text: t,
+          layout: q.layoutLine(PAD.w, PAD.h, t, q.arabic),
+          script: q.arabic,
+          mode: 'recall',
+          passScore: 60,
+        })?.score ?? 0;
+      const scope = q.scopeFor(it.targets);
+      const r = await q.recognizeMiss({ strokes, targets: it.targets, exclude: it.exclude, layout, mode: 'recall', passScore: 60 }).result;
+      return {
+        inScope: (scope.lesson as string[]).includes(ink) && !it.exclude.includes(ink),
+        missScore: Math.max(...it.exclude.map(score)),
+        named: r.word as string | null,
+        best: `${r.best?.text} ${r.best?.score}, ${r.runnerUp?.text} ${r.runnerUp?.score}`,
+      };
+    },
+    { it: { targets: it.targets, exclude: it.exclude }, ink, PAD },
+  );
 }
 
 /** What one run on one ink gave. */
@@ -330,7 +405,7 @@ test.describe('recognizer on synthetic ink (AF-9)', () => {
   });
   test.afterAll(() => page?.close());
 
-  test('ink of a lesson word, scored as a miss against a different target, names that word and no other', () => {
+  test('ink of a lesson word, scored as a miss against a different target, names that word and no other', async () => {
     expect(rows).toHaveLength(list.length * 3);
     for (const r of rows) {
       expect(r.missScore, `${r.ink} must miss the item's targets`).toBeLessThan(60);
@@ -346,9 +421,14 @@ test.describe('recognizer on synthetic ink (AF-9)', () => {
     console.log(`Named ${named} of ${rows.length} (${((100 * named) / rows.length).toFixed(1)}%), every one right.`);
     // The spike's medium coverage at shortlist 3 was 88.2%; this sample of 24 is held to at least half.
     expect(named).toBeGreaterThanOrEqual(rows.length / 2);
-    // Fixed examples from the sample, one from each module.
-    const named1 = (ink: string) => rows.find((r) => r.ink === ink)?.named;
-    for (const w of ['حب', 'جدا', 'مبروك', 'طويلة', 'المشاركة']) expect(named1(w)).toBe(w);
+    // Fixed examples, one item from each module (FIXED).
+    for (const f of FIXED) {
+      const at = `${f.lesson} "${f.text}": ink of ${f.ink}`;
+      const r = await recognizeOne(page, itemOf(f), f.ink);
+      expect(r.inScope, `${at} is a word of the item's lesson scope and not one of its targets`).toBe(true);
+      expect(r.missScore, `${at} misses the item's targets`).toBeLessThan(60);
+      expect(r.named, `${at} (${r.best})`).toBe(f.ink);
+    }
   });
 
   test('ink of a word removed from the scope names nothing', () => {
@@ -499,12 +579,17 @@ test.describe('recognizer on synthetic ink (AF-9)', () => {
   });
 
   test('the explain row names the written word only when the recognizer is confident', async () => {
-    // From the sample: a course word and a letter named, and an ink the recognizer was not sure of.
-    const word = rows.find((r) => r.ink === 'جدا' && r.named === 'جدا')!;
-    const letter = rows.find((r) => r.ink === 'ح' && r.named === 'ح')!;
-    const silent = rows.find((r) => r.ink === 'ليلى' && r.named === null)!;
-    expect(word && letter && silent).toBeTruthy();
-    const it = (lesson: string) => list.find((x) => x.lesson === lesson)!;
+    // A course word and a letter the recognizer names, and an ink it is not sure of, each on an item
+    // found by its lesson and Arabic text (TO-47).
+    const cases = [
+      { it: itemOf(FIXED[1]), ink: 'باب' },
+      { it: itemOf({ lesson: 'ab-u3', text: 'حبيب' }), ink: 'ح' },
+      { it: itemOf({ lesson: 'm1-l5', text: 'هذا' }), ink: 'ليلى' },
+    ];
+    const named: (string | null)[] = [];
+    for (const c of cases) named.push((await recognizeOne(page, c.it, c.ink)).named);
+    expect(named).toEqual(['باب', 'ح', null]);
+    const [word] = cases;
     const res = await page.evaluate(
       ({ cases }) => {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -517,16 +602,16 @@ test.describe('recognizer on synthetic ink (AF-9)', () => {
         });
       },
       {
-        cases: [word, letter, silent]
-          .map((r) => ({ ex: it(r.lesson).ex, target: it(r.lesson).exclude[0], wrote: r.named }))
+        cases: cases
+          .map((c, i) => ({ ex: c.it.ex, target: c.it.exclude[0], wrote: named[i] }))
           .concat(
             // Even if a caller passed the missed target itself, the row is not shown.
-            [{ ex: it(word.lesson).ex, target: it(word.lesson).exclude[0], wrote: it(word.lesson).exclude[0] }],
+            [{ ex: word.it.ex, target: word.it.exclude[0], wrote: word.it.exclude[0] }],
           ),
       },
     );
     console.log(res.join('\n'));
-    expect(res[0]).toMatch(/You wrote: \S+ \(jiddan\), “very”\. Why:/);
+    expect(res[0]).toMatch(/You wrote: \S+ \(bāb\), “door”\. Why:/);
     expect(res[1]).toContain('You wrote: ح (ḥāʾ). Why:');
     expect(res[2]).not.toContain('You wrote');
     expect(res[3]).not.toContain('You wrote');
