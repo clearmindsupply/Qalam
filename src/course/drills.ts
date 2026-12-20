@@ -115,7 +115,13 @@ const heardAs = new WeakMap<WriteExercise, string>();
 
 const DEFAULT_DICTATION = 'Write what you hear.';
 const ownDictation = (ex: WriteExercise) => (ex.title === 'Listen and write' && ex.prompt !== DEFAULT_DICTATION ? ex.prompt : undefined);
-const sameEn = (a?: string, b?: string) => a !== undefined && a.trim() === b?.trim();
+/**
+ * Whether two English meanings are the same for a drill: trimmed, and with a final full stop ignored,
+ * so a New words phrase ("I don't understand") and the sentence that says it ("I don't understand.")
+ * are one meaning (TO-44 IV&V F1).
+ */
+const enOf = (en: string) => en.trim().replace(/\.$/, '');
+export const sameEn = (a?: string, b?: string) => a !== undefined && b !== undefined && enOf(a) === enOf(b);
 
 /**
  * Every distinct thing these lessons ask to be written, once each: the first item with that text.
@@ -202,9 +208,9 @@ export function asMode(ex: WriteExercise, id: 'trace' | 'copy' | 'recall' | 'dic
   // Other right answers stay with the item when they say its English: a recall cue in English can name
   // more than one word (R-44 F3), and أنا أسكن في واشنطن says "I live in Washington." too. A short or
   // yes-or-no answer to a Listen and answer question (في واشنطن) says something else, so it stays
-  // behind (R-70), as does any answer that does not say what it means. Dictation accepts only the
-  // sentence it plays (A3.4 AF-7).
-  const kept = id === 'dictation' ? [] : (ex.answers ?? []).filter((a) => a.en !== undefined && a.en === ex.en);
+  // behind (R-70), as does any answer that does not say what it means. A final full stop does not
+  // change the meaning (sameEn). Dictation accepts only the sentence it plays (A3.4 AF-7).
+  const kept = id === 'dictation' ? [] : (ex.answers ?? []).filter((a) => sameEn(a.en, ex.en));
   const answers = kept.length ? kept : undefined;
   const base = {
     kind: 'write' as const,

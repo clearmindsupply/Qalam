@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { gradedCount } from '../exercises/run';
 import { findLesson, MODULES } from '.';
 import { dictate, recall, S } from './build';
-import { asMode, defaultScope, DRILLS, drillPool, drillSet, isScope, scopeLessons, studiedLessons, writablesOf } from './drills';
+import { asMode, defaultScope, DRILLS, drillPool, drillSet, isScope, sameEn, scopeLessons, studiedLessons, writablesOf } from './drills';
+import { startKeep } from './keep';
+import { todaySet } from './today';
 import { PROGRESS_KEY } from './progress';
 import type { WriteExercise } from '../exercises/types';
 import type { CourseLesson } from './types';
@@ -118,7 +120,8 @@ describe('practice drills', () => {
       expect(asMode(kept, id).answers?.map((a) => a.text)).toEqual(['سوف أسافر إلى مصر']);
     expect(asMode(kept, 'dictation').answers).toBeUndefined();
     // In the course: every answer a lesson item gives for its English reaches the drill item for its text,
-    // in the whole course, in each module, and in each lesson.
+    // in the whole course, in each module, and in each lesson. A final full stop does not change the
+    // English: the New words phrase لا أفهم says "I don't understand", its sentences "I don't understand." (F1).
     const scopes = [
       MODULES.flatMap((m) => m.lessons),
       ...MODULES.map((m) => m.lessons),
@@ -132,7 +135,7 @@ describe('practice drills', () => {
             if (ex.kind !== 'write' || !ex.en) continue;
             const d = drills.get(ex.text)!;
             const has = asMode(d, 'recall').answers?.map((a) => a.text) ?? [];
-            for (const a of ex.answers ?? []) if (a.en === d.en) expect(has, `${l.id} ${ex.text}: ${a.text}`).toContain(a.text);
+            for (const a of ex.answers ?? []) if (sameEn(a.en, d.en)) expect(has, `${l.id} ${ex.text}: ${a.text}`).toContain(a.text);
           }
     }
     // The cases the Part One seat measured (TO-41B LIMITS): سوف, and the man's form where the English names neither.
@@ -145,6 +148,26 @@ describe('practice drills', () => {
     expect(recallOf('سأسافر إلى مصر')).toContain('سوف أسافر إلى مصر');
     expect(recallOf('الطالبة التي تسكن معي')).toContain('الطالب الذي يسكن معي');
     expect(recallOf('أشرب القهوة كل يوم')).toEqual(expect.arrayContaining(['أنا أشرب القهوة كل يوم', 'كل يوم أشرب القهوة']));
+    // لا أفهم: the drill item is the New words phrase, "I don't understand" with no full stop; the lessons'
+    // أنا لا أفهم says "I don't understand." (TO-44 IV&V F1). Practice, Today and Keep writing all take it.
+    expect(recallOf('لا أفهم')).toEqual(['أنا لا أفهم']);
+    const m1l3 = { 'm1-l3': { written: { best: 1, total: 1, at: '2026-12-01T00:00:00.000Z' } } };
+    for (const scope of ['all', 'm1', 'm1-l3']) {
+      const practice = drillPool('recall', scope).find((ex): ex is WriteExercise => ex.kind === 'write' && ex.text === 'لا أفهم')!;
+      expect(practice.prompt, scope).toBe("Write in Arabic: “I don't understand”");
+      expect(
+        practice.answers?.map((a) => a.text),
+        scope,
+      ).toEqual(['أنا لا أفهم']);
+    }
+    // Today writes from the studied lessons through writablesOf and asMode: on a day its session asks لا أفهم
+    // from memory, that item takes أنا لا أفهم. Keep writing draws from its studied pool the same way.
+    const todayItem = Array.from({ length: 60 }, (_, d) => todaySet(m1l3, {}, new Date(2026, 11, 1 + d))?.exercises ?? [])
+      .flat()
+      .find((ex): ex is WriteExercise => ex.kind === 'write' && ex.text === 'لا أفهم' && ex.mode === 'recall' && !ex.title);
+    expect(todayItem?.answers?.map((a) => a.text)).toEqual(['أنا لا أفهم']);
+    const keep = startKeep({ progress: m1l3, review: {}, seen: [], day: '2026-12-07', sessions: 0, hasVoice: true }).studied;
+    expect(asMode(keep.find((x) => x.ex.text === 'لا أفهم')!.ex, 'recall').answers?.map((a) => a.text)).toEqual(['أنا لا أفهم']);
   });
 
   it('a dictation drill keeps the wording that tells the letter و from the word واو (40A-11)', () => {

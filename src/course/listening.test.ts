@@ -4,7 +4,7 @@ import type { ChooseExercise, Exercise, WriteExercise } from '../exercises/types
 import { splitWords } from '../writing/sentence';
 import { MODULES } from '.';
 import { dictate, joinArticle, respond, S, vocOf } from './build';
-import { asMode, writablesOf } from './drills';
+import { asMode, sameEn, writablesOf } from './drills';
 import { VOCAB, written } from './vocab';
 
 /**
@@ -27,6 +27,7 @@ import { VOCAB, written } from './vocab';
  * 6. A trace, copy or recall item that asMode makes (drills, Today, Keep writing) accepts only answers
  *    that say its English: its prompt states one sentence, and a short or yes-or-no answer to a
  *    Listen and answer question (في واشنطن for "I live in Washington.") is not that sentence (R-70).
+ *    A final full stop does not change the English: "I don't understand" is "I don't understand." (sameEn).
  */
 
 // ---------- helpers ----------
@@ -138,7 +139,9 @@ function heardProblems(ex: ChooseExercise): string[] {
 /** Check 6: an item asked from its English accepts only answers that say that English. */
 function englishProblems(ex: WriteExercise): string[] {
   if (isDictation(ex) || isRespond(ex) || ex.audio) return [];
-  return (ex.answers ?? []).filter((a) => a.en !== ex.en).map((a) => `“${ex.en}” also accepts “${a.text}” (“${a.en ?? 'no English'}”)`);
+  return (ex.answers ?? [])
+    .filter((a) => !sameEn(a.en, ex.en))
+    .map((a) => `“${ex.en}” also accepts “${a.text}” (“${a.en ?? 'no English'}”)`);
 }
 
 function problems(ex: Exercise): string[][] {
@@ -300,6 +303,11 @@ describe('each listening check fails on a broken copy', () => {
         [],
       );
     }
+    // The same English with or without a final full stop says the same thing; any other change of words does not (F1).
+    const made = asMode(r, 'recall');
+    const [kept] = made.answers!;
+    expect(englishProblems({ ...made, en: 'I live in Washington' })).toEqual([]);
+    expect(englishProblems({ ...made, en: 'I live in Washington', answers: [{ ...kept, en: 'I live in Chicago.' }] })).not.toEqual([]);
   });
 
   it('5. a heard check whose right option is not what it plays', () => {
