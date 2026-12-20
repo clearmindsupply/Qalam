@@ -27,7 +27,7 @@ export const VOCAB_AK1B: Record<string, VocabEntry> = {
   الأخيرة: { voc: 'الأَخِيرَة', tr: 'al-akhīra', en: 'final (with a feminine word)' },
   الامتحان: { voc: 'الامْتِحان', tr: 'al-imtiḥān', en: 'the exam' },
   درجات: { voc: 'دَرَجات', tr: 'darajāt', en: 'grades, marks' },
-  مهم: { voc: 'مُهِمّ', tr: 'muhimm', en: 'important' },
+  مهم: { voc: 'مُهِمّ', tr: 'muhimm', en: 'important (masculine)' },
   جدتي: { voc: 'جَدَّتِي', tr: 'jaddatī', en: 'my grandmother' },
   أذاكر: { voc: 'أُذاكِر', tr: 'udhākir', en: 'I study (for exams)' },
 

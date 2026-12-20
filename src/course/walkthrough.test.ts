@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Exercise, WordBankExercise, WriteExercise } from '../exercises/types';
-import { MODULES, partsOf } from '.';
+import { AS_WRITTEN, MODULES, partsOf } from '.';
 import { joinArticle, vocOf } from './build';
 import { describe as oldLetterWording, letterPhrase as letterPrompt } from './letters';
 import type { CourseLesson, CourseModule } from './types';
@@ -367,7 +367,8 @@ describe('40A-22: a present-tense verb meets the article with its ending', () =>
     const changed: string[] = [];
     const tileKeys = (ex: WordBankExercise) =>
       ex.tiles.slice(0, ex.answers[0].length).map((t) => (typeof t === 'string' ? '' : (t.key ?? '')));
-    for (const m of MODULES)
+    // The course as written: the answer pool (TO-44) carries a sentence's own vowels to other items.
+    for (const m of AS_WRITTEN)
       for (const { where, ex } of inOrder([m])) {
         const said =
           ex.kind === 'write'
@@ -394,9 +395,16 @@ describe('40A-22: a present-tense verb meets the article with its ending', () =>
         }
       }
     expect(changed.length).toBeGreaterThan(5);
-    // Outside Letters and sounds and First conversations: ak2-l8's يَصُومُ النّاس مِنَ الفَجْر ..., which was
-    // already joined for مِنَ ال and now also gives يصوم its ending (a dictation and the word bank with its sentence).
-    expect(changed.filter((c) => !/^(ab|m1) /.test(c))).toEqual(['ak2 ak2-l8 drag 3', 'ak2 ak2-l8 together 5']);
+    // Outside Letters and sounds, First conversations and Part One (whose verb and article junctions TO-44
+    // marked, R-95): ak2-l8's يَصُومُ النّاس مِنَ الفَجْر ..., which was already joined for مِنَ ال and also
+    // gives يصوم its ending, and ak3-l4's يَسْتَفِيدُ الطُّلاب, once يستفيد is a listed present verb (R-95).
+    expect([...new Set(changed.filter((c) => !/^(ab|m1|ak1) /.test(c)))]).toEqual([
+      'ak2 ak2-l8 drag 3',
+      'ak2 ak2-l8 together 5',
+      ...[...new Set(changed.filter((c) => /^ak3 /.test(c)))],
+    ]);
+    expect(changed.some((c) => /^ak3 ak3-l4 /.test(c))).toBe(true);
+    expect(changed.filter((c) => /^ak1 /.test(c)).length).toBeGreaterThan(40);
   });
 });
 
@@ -456,7 +464,8 @@ describe('Fix round 1, F-1: sentences keep their case vowel, the New words card 
       'write|Listen and write|دَرَجَةُ الحَرارَة في الشِّتاء إِحْدى عَشْرَة|درجة الحرارة في الشتاء إحدى عشرة',
       'write|Listen and write|دَرَجَةُ الحَرارَة في الرَّبِيع عِشْرُون|درجة الحرارة في الربيع عشرون',
       'write|recall|دَرَجَةُ الحَرارَة|درجة الحرارة',
-      'write|Listen and write|في وَقْتِ الفَراغ أُحِبّ القِراءَة وَالسِّباحَة|في وقت الفراغ أحب القراءة والسباحة',
+      // TO-44 (R-95) marked this sentence's verb and article junction, so أحب now says أُحِبُّ; وَقْتِ keeps its kasra.
+      'write|Listen and write|في وَقْتِ الفَراغ أُحِبُّ القِراءَة وَالسِّباحَة|في وقت الفراغ أحب القراءة والسباحة',
       'write|recall|وَقْتِ الفَراغ|وقت الفراغ',
       'write|Listen and write|السَّنَةَ القادِمَة سَأُسافِر إِلى مِصْر إِنْ شاءَ اللّٰه|السنة القادمة سأسافر إلى مصر إن شاء الله',
       'write|recall|السَّنَةَ القادِمَة|السنة القادمة',

@@ -57,28 +57,33 @@ const line = (speaker: 'Omar' | 'Mona', voc: string, tr: string, en: string): Di
 const studentLiveWashington = S("I'm an Egyptian student and I live in Washington.", 'أنا', 'طالب', 'مصري', 'وأسكن', 'في', 'واشنطن');
 const brotherBankCalifornia = S('My brother works at a bank in California.', 'أخي', 'يعمل', 'في', 'بنك', 'في', 'كاليفورنيا');
 const familiesBigSmall = S("My father's family is big and my mother's family is small.", 'عائلة', 'أبي', 'كبيرة', 'وعائلة', 'أمي', 'صغيرة');
-const coffeeNotTea = S("I drink coffee every day, but I don't drink tea.", 'أشرب', 'القهوة', 'كل', 'يوم', 'لكن', 'لا', 'أشرب', 'الشاي');
-const noSummerHot = S("I don't like summer because the weather is very hot.", 'لا', 'أحب', 'الصيف', 'لأن', 'الجو', 'حار', 'جدا');
+const coffeeNotTea = joinArticle(
+  S("I drink coffee every day, but I don't drink tea.", 'أشرب', 'القهوة', 'كل', 'يوم', 'لكن', 'لا', 'أشرب', 'الشاي'),
+);
+const noSummerHot = joinArticle(
+  S("I don't like summer because the weather is very hot.", 'لا', 'أحب', 'الصيف', 'لأن', 'الجو', 'حار', 'جدا'),
+);
 
 const egyptianStudent = S("I'm an Egyptian student.", 'أنا', 'طالب', 'مصري');
 const imAmericanF = S("I'm American. (a woman speaking)", 'أنا', 'أمريكية');
 const imAmericanM = S("I'm American. (a man speaking)", 'أنا', 'أمريكي');
 const liveChicago = S('I live in Chicago.', 'أسكن', 'في', 'شيكاغو');
 const liveWashington = S('I live in Washington.', 'أسكن', 'في', 'واشنطن');
-const whereLiveM = S('Where do you live? (to a man)', 'أين', 'تسكن');
+/** أَيْنَ keeps its fatha inside the sentence (أين|q), as the dialogue says it (40A-09, R-95). */
+const whereLiveM = S('Where do you live? (to a man)', 'أين|q', 'تسكن');
 const sheEgyptian = S('She is Egyptian.', 'هي', 'مصرية');
 const heAmerican = S('He is American.', 'هو', 'أمريكي');
 const uniBig = S('The university is big.', 'الجامعة', 'كبيرة');
 const whoAreYouM = S('Who are you? (to a man)', 'من|who', 'أنت');
 const yesStudentF = S("Yes, I'm a student. (a woman speaking)", 'نعم', 'أنا', 'طالبة');
 const whatStudyF = S('What do you study? (to a woman)', 'ماذا', 'تدرسين');
-const studyArabic = S('I study Arabic.', 'أدرس', 'العربية');
-const studyAmericanHistory = S('I study American history at the university.', 'أدرس', 'التاريخ', 'الأمريكي', 'في', 'الجامعة');
+const studyArabic = joinArticle(S('I study Arabic.', 'أدرس', 'العربية'));
+const studyAmericanHistory = joinArticle(S('I study American history at the university.', 'أدرس', 'التاريخ', 'الأمريكي', 'في', 'الجامعة'));
 const classmateMoroccan = S('My classmate (a woman) is Moroccan.', 'زميلتي', 'مغربية');
 const heMoroccan = S('He is Moroccan.', 'هو', 'مغربي');
 const herNameLayla = S('Her name is Layla.', 'اسمها', 'ليلى');
 const liveBeautifulStreet = S('I live on a beautiful street.', 'أسكن', 'في', 'شارع', 'جميل');
-const studyArabicUni = S('I study Arabic at the university.', 'أدرس', 'العربية', 'في', 'الجامعة');
+const studyArabicUni = joinArticle(S('I study Arabic at the university.', 'أدرس', 'العربية', 'في', 'الجامعة'));
 
 const liveAlone = S('I live alone.', 'أسكن', 'وحدي');
 const fatherEngineer = S('My father is an engineer.', 'أبي', 'مهندس');
@@ -93,8 +98,8 @@ const theyWorkUni = S('They work at the university.', 'هم', 'يعملون', '�
 const theyEngineers = S('They are engineers.', 'هم', 'مهندسون');
 const youPlStudents = S('You (plural) are students.', 'أنتم', 'طلاب');
 const haveSiblings = S('I have brothers and sisters.', 'عندي', 'إخوة');
-const cleanHouseAlone = S('I clean the house alone.', 'أنظف', 'البيت', 'وحدي');
-const washClothes = S('I wash the clothes.', 'أغسل', 'الملابس');
+const cleanHouseAlone = joinArticle(S('I clean the house alone.', 'أنظف', 'البيت', 'وحدي'));
+const washClothes = joinArticle(S('I wash the clothes.', 'أغسل', 'الملابس'));
 
 const fathersFamilyBig = S("My father's family is big.", 'عائلة', 'أبي', 'كبيرة');
 const mothersFamilySmall = S("My mother's family is small.", 'عائلة', 'أمي', 'صغيرة');
@@ -113,32 +118,32 @@ const auntHouseBig = S("My aunt's house is big.", 'بيت', 'عمتي', 'كبي�
 const thisCousinF = S("This is my cousin (my uncle's daughter).", 'هذه', 'بنت', 'خالي');
 const cousinsGrandfatherHouse = S("My uncle's children live in my grandfather's house.", 'أولاد', 'عمي', 'يسكنون', 'في', 'بيت', 'جدي');
 
-const drinkTea = S('I drink tea.', 'أشرب', 'الشاي');
-const noCoffee = S("I don't drink coffee.", 'لا', 'أشرب', 'القهوة');
+const drinkTea = joinArticle(S('I drink tea.', 'أشرب', 'الشاي'));
+const noCoffee = joinArticle(S("I don't drink coffee.", 'لا', 'أشرب', 'القهوة'));
 const whatEatM = S('What do you eat? (to a man)', 'ماذا', 'تأكل');
-const heEatsBread = S('He eats bread.', 'هو', 'يأكل', 'الخبز');
+const heEatsBread = joinArticle(S('He eats bread.', 'هو', 'يأكل', 'الخبز'));
 /** Also written in chapter 6 (alkitaab1b.ts). */
-export const likeEgyptianFood = S('I like Egyptian food.', 'أحب', 'الأكل', 'المصري');
-const weLikeFalafel = S('We like falafel.', 'نحن', 'نحب', 'الفلافل');
-const coffeeEveryDay = S('I drink coffee every day.', 'أشرب', 'القهوة', 'كل', 'يوم');
-const eatFalafel = S('I eat falafel.', 'آكل', 'الفلافل');
-const lunchRestaurant = S('I eat lunch at a restaurant every day.', 'آكل', 'الغداء', 'في', 'مطعم', 'كل', 'يوم');
+export const likeEgyptianFood = joinArticle(S('I like Egyptian food.', 'أحب', 'الأكل', 'المصري'));
+const weLikeFalafel = joinArticle(S('We like falafel.', 'نحن', 'نحب', 'الفلافل'));
+const coffeeEveryDay = joinArticle(S('I drink coffee every day.', 'أشرب', 'القهوة', 'كل', 'يوم'));
+const eatFalafel = joinArticle(S('I eat falafel.', 'آكل', 'الفلافل'));
+const lunchRestaurant = joinArticle(S('I eat lunch at a restaurant every day.', 'آكل', 'الغداء', 'في', 'مطعم', 'كل', 'يوم'));
 const whatLunchF = S('What do you eat for lunch? (to a woman)', 'ماذا', 'تأكلين', 'على', 'الغداء');
-const eatHummusBread = S('I eat hummus with bread.', 'آكل', 'الحمص', 'مع', 'الخبز');
-const likeHummus = S('I like hummus.', 'أحب', 'الحمص');
-const heNoRice = S("He doesn't eat rice.", 'هو', 'لا', 'يأكل', 'الأرز');
-const cookChicken = S('I cook chicken every day.', 'أطبخ', 'الدجاج', 'كل', 'يوم');
+const eatHummusBread = joinArticle(S('I eat hummus with bread.', 'آكل', 'الحمص', 'مع', 'الخبز'));
+const likeHummus = joinArticle(S('I like hummus.', 'أحب', 'الحمص'));
+const heNoRice = joinArticle(S("He doesn't eat rice.", 'هو', 'لا', 'يأكل', 'الأرز'));
+const cookChicken = joinArticle(S('I cook chicken every day.', 'أطبخ', 'الدجاج', 'كل', 'يوم'));
 const dontRememberName = S("I don't remember his name.", 'لا', 'أتذكر', 'اسمه');
 const hisNameSami = S('His name is Sami.', 'اسمه', 'سامي');
 const knowHimUni = joinArticle(S('I know him from the university.', 'أعرفه', 'من', 'الجامعة'));
 
 const hotToday = S('The weather is hot today.', 'الجو', 'حار', 'اليوم');
 const winterVeryCold = S('Winter is very cold.', 'الشتاء', 'بارد', 'جدا');
-const noSummer = S("I don't like summer.", 'لا', 'أحب', 'الصيف');
+const noSummer = joinArticle(S("I don't like summer.", 'لا', 'أحب', 'الصيف'));
 const beautifulCity = S('This is a beautiful city.', 'هذه', 'مدينة', 'جميلة');
 const beautifulHouse = S('This is a beautiful house.', 'هذا', 'بيت', 'جميل');
 const tempThirty = S('The temperature is thirty.', 'درجة الحرارة', 'ثلاثون');
-const likeWinter = S('I like winter.', 'أحب', 'الشتاء');
+const likeWinter = joinArticle(S('I like winter.', 'أحب', 'الشتاء'));
 const coldToday = S('The weather is cold today.', 'الجو', 'بارد', 'اليوم');
 const thisCityBeautiful = S('This city is beautiful.', 'هذه', 'المدينة', 'جميلة');
 const thatHouseOld = S('That house is old.', 'ذلك', 'البيت', 'قديم');
@@ -148,10 +153,10 @@ const coldInWinter = S('The weather is cold in winter.', 'الجو', 'بارد',
 const autumnMild = S('The weather in autumn is mild.', 'الجو', 'في', 'الخريف', 'معتدل');
 const springTwenty = S('The temperature in spring is twenty.', 'درجة الحرارة', 'في', 'الربيع', 'عشرون');
 const desertFifty = S('The temperature in the desert is fifty.', 'درجة الحرارة', 'في', 'الصحراء', 'خمسون');
-const likeSnow = S('I like snow.', 'أحب', 'الثلج');
-const noRain = S("I don't like rain.", 'لا', 'أحب', 'المطر');
+const likeSnow = joinArticle(S('I like snow.', 'أحب', 'الثلج'));
+const noRain = joinArticle(S("I don't like rain.", 'لا', 'أحب', 'المطر'));
 const somethingCold = S('Would you like something cold to drink? (to a man)', 'تشرب', 'شيئا', 'باردا');
-const teaInWinter = S('I drink tea in winter.', 'أشرب', 'الشاي', 'شتاء');
+const teaInWinter = joinArticle(S('I drink tea in winter.', 'أشرب', 'الشاي', 'شتاء'));
 const winterEleven = S('The temperature in winter is eleven.', 'درجة الحرارة', 'في', 'الشتاء', 'إحدى عشرة');
 const autumnFifteen = S('The temperature in autumn is fifteen.', 'درجة الحرارة', 'في', 'الخريف', 'خمس عشرة');
 const todayTwentyFive = S('The temperature today is twenty-five.', 'درجة الحرارة', 'اليوم', 'خمس وعشرون');
@@ -225,7 +230,7 @@ const ch1: CourseLesson = {
       toArabic("I'm an Egyptian student.", ['أنا', 'طالب', 'مصري'], ['مصرية', 'طالبة']),
       toArabic('She is American.', ['هي', 'أمريكية'], ['هو', 'أمريكي']),
       toEnglish('أَسْكُنُ في واشِنْطُن', ['I', 'live', 'in', 'Washington'], ['Chicago', 'you', 'where']),
-      toArabic('Where do you live? (to a man)', ['أين', 'تسكن'], ['تسكنين', 'من']),
+      toArabic('Where do you live? (to a man)', ['أين|q', 'تسكن'], ['تسكنين', 'من']),
       match(['مغربي', 'مغربية', 'زميلتي', 'التاريخ', 'شارع']),
       toEnglish('أَدْرُسُ التّارِيخَ الأَمْرِيكِيّ', ['I', 'study', 'American', 'history'], ['Arabic', 'live', 'the']),
       buildWord('مصرية', ['ص', 'ب']),
@@ -248,7 +253,7 @@ const ch1: CourseLesson = {
       ]),
       respond({ voc: 'مَاذا تَدْرُسِين؟', en: 'What do you study? (to a woman)' }, 'Answer as Mona: you study Arabic.', [
         studyArabic,
-        S('I study Arabic.', 'أنا', 'أدرس', 'العربية'),
+        joinArticle(S('I study Arabic.', 'أنا', 'أدرس', 'العربية')),
         S('Arabic.', 'العربية'),
       ]),
     ],
@@ -381,9 +386,9 @@ const ch2: CourseLesson = {
       ]),
       respond({ voc: 'مَنْ يُنَظِّفُ البَيْت؟', en: 'Who cleans the house?' }, 'Answer that you clean the house alone.', [
         cleanHouseAlone,
-        S('I clean the house.', 'أنظف', 'البيت'),
-        S('I clean the house alone.', 'أنا', 'أنظف', 'البيت', 'وحدي'),
-        S('I clean the house.', 'أنا', 'أنظف', 'البيت'),
+        joinArticle(S('I clean the house.', 'أنظف', 'البيت')),
+        joinArticle(S('I clean the house alone.', 'أنا', 'أنظف', 'البيت', 'وحدي')),
+        joinArticle(S('I clean the house.', 'أنا', 'أنظف', 'البيت')),
         S('I do, alone.', 'أنا', 'وحدي'),
       ]),
     ],
@@ -617,10 +622,17 @@ const ch4: CourseLesson = {
     ],
     drag: [
       match(['آكل', 'أشرب', 'أحب', 'الخبز', 'القهوة']),
-      toArabic("I don't drink coffee.", ['لا', 'أشرب', 'القهوة'], ['الشاي', 'آكل']),
-      bankAlso(toArabic('We like falafel.', ['نحن', 'نحب', 'الفلافل'], ['أحب', 'الخبز']), ['نحب', 'الفلافل']),
+      toArabic("I don't drink coffee.", joinArticle(S("I don't drink coffee.", 'لا', 'أشرب', 'القهوة')), ['الشاي', 'آكل']),
+      bankAlso(toArabic('We like falafel.', joinArticle(S('We like falafel.', 'نحن', 'نحب', 'الفلافل')), ['أحب', 'الخبز']), [
+        'نحب',
+        'الفلافل',
+      ]),
       toEnglish('يَأْكُلُ الخُبْز', ['He', 'eats', 'bread'], ['drinks', 'tea', 'I']),
-      bankAlso(toArabic("He doesn't eat rice.", ['هو', 'لا', 'يأكل', 'الأرز'], ['آكل', 'الخبز']), ['لا', 'يأكل', 'الأرز']),
+      bankAlso(toArabic("He doesn't eat rice.", joinArticle(S("He doesn't eat rice.", 'هو', 'لا', 'يأكل', 'الأرز')), ['آكل', 'الخبز']), [
+        'لا',
+        'يأكل',
+        'الأرز',
+      ]),
       match(['الأرز', 'الدجاج', 'الحمص', 'الغداء', 'أطبخ']),
       toEnglish('اِسْمُهُ سامِي', ['His', 'name', 'is', 'Sami'], ['her', 'my', 'Omar']),
       toArabic('What do you eat? (to a man)', ['ماذا', 'تأكل'], ['تشرب', 'آكل']),
@@ -633,24 +645,24 @@ const ch4: CourseLesson = {
       dictate(likeHummus),
       respond({ voc: 'مَاذا تَشْرَب؟', en: 'What do you drink? (to a man)' }, 'Say what you drink: tea.', [
         drinkTea,
-        S('I drink tea.', 'أنا', 'أشرب', 'الشاي'),
+        joinArticle(S('I drink tea.', 'أنا', 'أشرب', 'الشاي')),
         S('Tea.', 'الشاي'),
         S('Tea.', 'شاي'),
       ]),
       respond({ voc: 'هَلْ تَشْرَبُ القَهْوَة؟', en: 'Do you drink coffee? (to a man)' }, "Answer no, in a full sentence: you don't drink coffee.", [
         noCoffee,
-        S("I don't drink coffee.", 'أنا', 'لا', 'أشرب', 'القهوة'),
-        S("No, I don't drink coffee.", 'لا', 'لا', 'أشرب', 'القهوة'),
-        S("No, I don't drink coffee.", 'لا', 'أنا', 'لا', 'أشرب', 'القهوة'),
+        joinArticle(S("I don't drink coffee.", 'أنا', 'لا', 'أشرب', 'القهوة')),
+        joinArticle(S("No, I don't drink coffee.", 'لا', 'لا', 'أشرب', 'القهوة')),
+        joinArticle(S("No, I don't drink coffee.", 'لا', 'أنا', 'لا', 'أشرب', 'القهوة')),
       ]),
       respond(
         { voc: 'مَاذا تَأْكُلِينَ عَلى الغَداء؟', en: 'What do you eat for lunch? (to a woman)' },
         'Answer as Mona: you eat hummus with bread.',
         [
           eatHummusBread,
-          S('I eat hummus.', 'آكل', 'الحمص'),
-          S('I eat hummus with bread.', 'أنا', 'آكل', 'الحمص', 'مع', 'الخبز'),
-          S('I eat hummus.', 'أنا', 'آكل', 'الحمص'),
+          joinArticle(S('I eat hummus.', 'آكل', 'الحمص')),
+          joinArticle(S('I eat hummus with bread.', 'أنا', 'آكل', 'الحمص', 'مع', 'الخبز')),
+          joinArticle(S('I eat hummus.', 'أنا', 'آكل', 'الحمص')),
           S('Hummus with bread.', 'الحمص', 'مع', 'الخبز'),
         ],
       ),
@@ -664,9 +676,9 @@ const ch4: CourseLesson = {
         'Answer yes, in a full sentence: you like Egyptian food.',
         [
           likeEgyptianFood,
-          S('Yes, I like Egyptian food.', 'نعم', 'أحب', 'الأكل', 'المصري'),
-          S('I like Egyptian food.', 'أنا', 'أحب', 'الأكل', 'المصري'),
-          S('Yes, I like Egyptian food.', 'نعم', 'أنا', 'أحب', 'الأكل', 'المصري'),
+          joinArticle(S('Yes, I like Egyptian food.', 'نعم', 'أحب', 'الأكل', 'المصري')),
+          joinArticle(S('I like Egyptian food.', 'أنا', 'أحب', 'الأكل', 'المصري')),
+          joinArticle(S('Yes, I like Egyptian food.', 'نعم', 'أنا', 'أحب', 'الأكل', 'المصري')),
         ],
       ),
       dictate(lunchRestaurant),
@@ -802,21 +814,21 @@ const ch5: CourseLesson = {
       ]),
       respond({ voc: 'هَلْ تُحِبُّ الصَّيْف؟', en: 'Do you like summer? (to a man)' }, "Answer no, in a full sentence: you don't like summer.", [
         noSummer,
-        S("I don't like summer.", 'أنا', 'لا', 'أحب', 'الصيف'),
-        S("No, I don't like summer.", 'لا', 'لا', 'أحب', 'الصيف'),
-        S("No, I don't like summer.", 'لا', 'أنا', 'لا', 'أحب', 'الصيف'),
+        joinArticle(S("I don't like summer.", 'أنا', 'لا', 'أحب', 'الصيف')),
+        joinArticle(S("No, I don't like summer.", 'لا', 'لا', 'أحب', 'الصيف')),
+        joinArticle(S("No, I don't like summer.", 'لا', 'أنا', 'لا', 'أحب', 'الصيف')),
       ]),
       respond({ voc: 'هَلْ تُحِبُّ المَطَر؟', en: 'Do you like rain? (to a man)' }, "Answer no, in a full sentence: you don't like rain.", [
         noRain,
-        S("I don't like rain.", 'أنا', 'لا', 'أحب', 'المطر'),
-        S("No, I don't like rain.", 'لا', 'لا', 'أحب', 'المطر'),
-        S("No, I don't like rain.", 'لا', 'أنا', 'لا', 'أحب', 'المطر'),
+        joinArticle(S("I don't like rain.", 'أنا', 'لا', 'أحب', 'المطر')),
+        joinArticle(S("No, I don't like rain.", 'لا', 'لا', 'أحب', 'المطر')),
+        joinArticle(S("No, I don't like rain.", 'لا', 'أنا', 'لا', 'أحب', 'المطر')),
       ]),
     ],
     together: [
       dictate(noSummerHot),
       recall(winterVeryCold),
-      toArabic('I drink tea.', ['أشرب', 'الشاي'], ['آكل', 'القهوة']),
+      toArabic('I drink tea.', joinArticle(S('I drink tea.', 'أشرب', 'الشاي')), ['آكل', 'القهوة']),
       respond({ voc: 'ما دَرَجَةُ الحَرارَة؟', en: 'What is the temperature?' }, 'Answer that the temperature is thirty.', [
         tempThirty,
         S('Thirty.', 'ثلاثون'),

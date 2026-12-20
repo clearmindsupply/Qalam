@@ -52,9 +52,11 @@ const PRESENT_VERBS = new Set(
     'أدرس تدرس يدرس تدرس|she أذاكر أستيقظ أذهب نذهب أتناول نتناول أزور أسافر سأسافر سأدرس سأترك سأكتب سنسمع سيتزوج ' +
     'يقول أشعر أعرف أظن ألعب أشاهد أقرأ يقرأ أستعمل أنام أعود أفضل أفكر يفكر نفكر أجد يجد أشتاق أعتقد أنظف أغسل ' +
     'أطبخ أتذكر يسمح أحتاج نحتاج ألبس يرد تتصل يهاجر يصوم يحتفل نتبادل أساعد يشارك يصل يكتب أتطوع أتواصل يتعلم ' +
-    'يختار|pass يبرمج أترجم ندفع يركز نحضر نركب أفصل نزرع'
+    'يختار|pass يبرمج أترجم ندفع يركز نحضر نركب أفصل نزرع يستفيد'
   ).split(' '),
 );
+/** Whether a VOCAB key is a present-tense verb the joining rule gives its ending before the article. */
+export const isPresentVerb = (key: string) => PRESENT_VERBS.has(key);
 /** Those addressed to "you": after لا they can be a prohibition (لا تَشْرَبْ) or a plain no (لا تَشْرَبُ), so they are left as they are. */
 const SECOND_PERSON = new Set(['تفهم', 'تتكلم', 'تسكن', 'تأكل', 'تشرب', 'تدرس', 'تتصل']);
 /** The particles, by key, before which a present verb takes the subjunctive fatha; after لم it ends in sukun. */

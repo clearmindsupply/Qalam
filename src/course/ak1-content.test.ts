@@ -288,8 +288,10 @@ describe('40B-05: no word is asked from memory or by ear before New words introd
     const known = taught(l);
     const knownWritten = taughtWritten(l);
     const ok = (w: string) => NAMES.has(w) || knownWritten.has(w) || (w.startsWith('و') && knownWritten.has(w.slice(1)));
+    // A twin that means the same is the same word in a sentence: أين|q is أين with its fatha (TO-44, R-95).
+    const twin = (k: string) => [...known].some((t) => written(t) === written(k) && VOCAB[t]?.en === VOCAB[k]?.en);
     const okKey = (k: string) =>
-      known.has(k) || NAMES.has(written(k)) || (written(k).startsWith('و') && knownWritten.has(written(k).slice(1)));
+      known.has(k) || twin(k) || NAMES.has(written(k)) || (written(k).startsWith('و') && knownWritten.has(written(k).slice(1)));
     switch (ex.kind) {
       case 'write':
         // Copy and trace show the model; a Listen and answer item asks only for its model.

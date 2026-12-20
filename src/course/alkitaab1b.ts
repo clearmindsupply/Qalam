@@ -21,7 +21,7 @@ const line = (speaker: 'Omar' | 'Mona', voc: string, tr: string, en: string): Di
 
 // Sentences, built from vocabulary so the written and spoken forms match word for word.
 // Full sentences, written word by word.
-const freeTimeReading = S('In my free time I like reading and swimming.', 'في', 'وقت الفراغ', 'أحب', 'القراءة', 'والسباحة');
+const freeTimeReading = joinArticle(S('In my free time I like reading and swimming.', 'في', 'وقت الفراغ', 'أحب', 'القراءة', 'والسباحة'));
 const cairoMostBeautiful = S('Cairo is the most beautiful city in the world.', 'القاهرة', 'أجمل', 'مدينة', 'في', 'العالم');
 const studiedBusinessCairo = S(
   'I studied business at Cairo University last year.',
@@ -33,7 +33,9 @@ const studiedBusinessCairo = S(
   'السنة',
   'الماضية',
 );
-const wakeSixWork = S('I wake up at six in the morning and go to work.', 'أستيقظ', 'الساعة', 'السادسة', 'صباحا', 'وأذهب', 'إلى', 'العمل');
+const wakeSixWork = joinArticle(
+  S('I wake up at six in the morning and go to work.', 'أستيقظ', 'الساعة', 'السادسة', 'صباحا', 'وأذهب', 'إلى', 'العمل'),
+);
 const ifNiceSea = S('If the weather is nice, we go to the sea.', 'إذا', 'كان', 'الجو', 'جميلا', 'نذهب', 'إلى', 'البحر');
 const friendCairoStudent = S('My friend who lives in Cairo is a student.', 'صديقي', 'الذي', 'يسكن', 'في', 'القاهرة', 'طالب');
 const nextYearEgypt = S('Next year I will travel to Egypt, God willing.', 'السنة القادمة', 'سأسافر', 'إلى', 'مصر', 'إن شاء الله');
@@ -50,18 +52,18 @@ const stayLifeBeautiful = S(
 );
 
 // Chapters 6 to 13
-const likeReading = S('I like reading.', 'أحب', 'القراءة');
+const likeReading = joinArticle(S('I like reading.', 'أحب', 'القراءة'));
 const hobbySwimming = S('My hobby is swimming.', 'هوايتي', 'السباحة');
 const twoSisters = S('I have two sisters.', 'عندي', 'أختان');
 const twoStudents = S('They (two) are students.', 'هما', 'طالبان');
-const whyArabicM = S('Why do you study Arabic? (to a man)', 'لماذا', 'تدرس', 'العربية');
-const becauseTravel = S('Because I like travel.', 'لأني', 'أحب', 'السفر');
+const whyArabicM = joinArticle(S('Why do you study Arabic? (to a man)', 'لماذا', 'تدرس', 'العربية'));
+const becauseTravel = joinArticle(S('Because I like travel.', 'لأني', 'أحب', 'السفر'));
 const workCompany = S('I work at a company.', 'أعمل', 'في', 'شركة');
-const likeMusic = S('I like music.', 'أحب', 'الموسيقى');
+const likeMusic = joinArticle(S('I like music.', 'أحب', 'الموسيقى'));
 const readTwoHours = S('I read for two hours every day.', 'أقرأ', 'ساعتين', 'كل', 'يوم');
 const playSoccer = S('I play soccer.', 'ألعب', 'كرة القدم');
-const watchFilms = S('I watch films in my free time.', 'أشاهد', 'الأفلام', 'في', 'وقت الفراغ');
-const likeCooking = S('I like cooking.', 'أحب', 'الطبخ');
+const watchFilms = joinArticle(S('I watch films in my free time.', 'أشاهد', 'الأفلام', 'في', 'وقت الفراغ'));
+const likeCooking = joinArticle(S('I like cooking.', 'أحب', 'الطبخ'));
 const cousinTA = S('My cousin is a teaching assistant.', 'ابن', 'عمي', 'معيد');
 const heIsTA = S('He is a teaching assistant.', 'هو', 'معيد');
 
@@ -87,24 +89,24 @@ const workedBank = S('I worked at a bank.', 'عملت', 'في', 'بنك');
 const noTravelLastYear = S("I didn't travel last year.", 'ما|not', 'سافرت', 'السنة', 'الماضية');
 const wantJobFuture = S('I want a good job in the future.', 'أريد', 'وظيفة', 'جيدة', 'في', 'المستقبل');
 const cousinEngineering = S('My cousin studied engineering.', 'درس|past', 'ابن', 'عمي', 'الهندسة');
-const sisterMedicine = S('My sister studies medicine.', 'أختي', 'تدرس|she', 'الطب');
+const sisterMedicine = joinArticle(S('My sister studies medicine.', 'أختي', 'تدرس|she', 'الطب'));
 const majorEconomics = S('My major is economics.', 'تخصصي', 'الاقتصاد');
-const useDictionary = S('I use the dictionary every day.', 'أستعمل', 'القاموس', 'كل', 'يوم');
+const useDictionary = joinArticle(S('I use the dictionary every day.', 'أستعمل', 'القاموس', 'كل', 'يوم'));
 const didntReadBook = S("I didn't read the book.", 'ما|not', 'قرأت', 'الكتاب');
 const studyImportant = S('Studying is important.', 'الدراسة', 'مهمة');
 
-const wakeSix = S('I wake up at six.', 'أستيقظ', 'الساعة', 'السادسة');
-const wakeSeven = S('I wake up at seven.', 'أستيقظ', 'الساعة', 'السابعة');
-const breakfastEveryDay = S('I have breakfast every day.', 'أتناول', 'الفطور', 'كل', 'يوم');
+const wakeSix = joinArticle(S('I wake up at six.', 'أستيقظ', 'الساعة', 'السادسة'));
+const wakeSeven = joinArticle(S('I wake up at seven.', 'أستيقظ', 'الساعة', 'السابعة'));
+const breakfastEveryDay = joinArticle(S('I have breakfast every day.', 'أتناول', 'الفطور', 'كل', 'يوم'));
 const workEvening = S('I go to work in the evening.', 'أذهب', 'إلى', 'العمل', 'مساء');
 const goUni = S('I go to the university.', 'أذهب', 'إلى', 'الجامعة');
 const firstLesson = S('This is the first lesson.', 'هذا', 'هو', 'الدرس', 'الأول');
 const secondLesson = S('This is the second lesson.', 'هذا', 'هو', 'الدرس', 'الثاني');
-const sleepNine = S('I sleep at nine in the evening.', 'أنام', 'الساعة', 'التاسعة', 'مساء');
+const sleepNine = joinArticle(S('I sleep at nine in the evening.', 'أنام', 'الساعة', 'التاسعة', 'مساء'));
 const homeAtSeven = S('I come back home at seven.', 'أعود', 'إلى', 'البيت', 'الساعة', 'السابعة');
-const dinnerEight = S('I have dinner at eight.', 'أتناول', 'العشاء', 'الساعة', 'الثامنة');
+const dinnerEight = joinArticle(S('I have dinner at eight.', 'أتناول', 'العشاء', 'الساعة', 'الثامنة'));
 const alwaysHungry = S("I'm always hungry in the morning. (a man speaking)", 'أنا', 'جائع', 'دائما', 'صباحا');
-const wakeSevenThirty = S('I wake up at half past seven.', 'أستيقظ', 'الساعة', 'السابعة', 'والنصف');
+const wakeSevenThirty = joinArticle(S('I wake up at half past seven.', 'أستيقظ', 'الساعة', 'السابعة', 'والنصف'));
 const usuallyWorkMorning = S('I usually go to work in the morning.', 'عادة', 'أذهب', 'إلى', 'العمل', 'صباحا');
 
 const houseBigger = joinArticle(S('The house is bigger than the apartment.', 'البيت', 'أكبر', 'من', 'الشقة'));
@@ -128,12 +130,12 @@ const friendFSays = S('My friend (a man) says thank you.', 'يقول', 'صديق
 const feelHappy = S('I feel happy sometimes.', 'أشعر', 'بالسعادة', 'أحيانا');
 const studentWithMe = S('the student who lives with me', 'الطالبة', 'التي', 'تسكن|she', 'معي');
 const friendLivesHere = S('my friend who lives here', 'صديقي', 'الذي', 'يسكن', 'هنا');
-const studentStudiesArabic = S('the student who studies Arabic', 'الطالب', 'الذي', 'يدرس', 'العربية');
+const studentStudiesArabic = joinArticle(S('the student who studies Arabic', 'الطالب', 'الذي', 'يدرس', 'العربية'));
 const shyStudentWithMe = S('The student who lives with me is shy.', 'الطالب', 'الذي', 'يسكن', 'معي', 'خجول');
 const shyLittle = S("I'm a little shy. (a man speaking)", 'أنا', 'خجول', 'قليلا');
 const feelShyPeople = S('I feel shy with people.', 'أشعر', 'بالخجل', 'مع', 'الناس');
 const friendshipImportant = S('Friendship is important.', 'الصداقة', 'مهمة');
-const classmateFrench = S('I have a classmate who speaks French.', 'عندي', 'زميل', 'يتكلم', 'الفرنسية');
+const classmateFrench = joinArticle(S('I have a classmate who speaks French.', 'عندي', 'زميل', 'يتكلم', 'الفرنسية'));
 const friendFCairo = S('My friend lives in Cairo. (a woman)', 'صديقتي', 'تسكن|she', 'في', 'القاهرة');
 const friendWithMeSaid = S('My friend who lives with me said thank you.', 'صديقي', 'الذي', 'يسكن', 'معي', 'قال', 'شكرا');
 
@@ -141,7 +143,7 @@ const travelEgypt = S('I will travel to Egypt.', 'سأسافر', 'إلى', 'مص
 const willWorkCairo = S('I will work in Cairo.', 'سوف', 'أعمل', 'في', 'القاهرة');
 const wontTravelSummer = S("I won't travel in the summer.", 'لن', 'أسافر', 'في', 'الصيف');
 const decisionHard = S('The decision is hard.', 'القرار', 'صعب');
-const willStudyArabicCairo = S('I will study Arabic in Cairo.', 'سأدرس', 'العربية', 'في', 'القاهرة');
+const willStudyArabicCairo = joinArticle(S('I will study Arabic in Cairo.', 'سأدرس', 'العربية', 'في', 'القاهرة'));
 const haveScholarship = S('I have a scholarship.', 'عندي', 'منحة');
 const leaveJobTwoYears = S('I will leave my job for two years.', 'سأترك', 'عملي', 'سنتين');
 const familyWillStay = S('My family will stay in California.', 'ستبقى', 'عائلتي', 'في', 'كاليفورنيا');
@@ -155,7 +157,7 @@ const decidedStay = S('I decided to stay here.', 'قررت', 'أن', 'أبقى',
 const didntTravelEgypt = S("I didn't travel to Egypt.", 'لم', 'أسافر', 'إلى', 'مصر');
 const thinkLifeBeautifulShort = S('I think that life is beautiful.', 'أظن', 'أن|that', 'الحياة', 'جميلة');
 const knowWorkHard = S('I know that the work is hard.', 'أعرف', 'أن|that', 'العمل', 'صعب');
-const didntStudyLitLam = S("I didn't study literature.", 'لم', 'أدرس', 'الأدب');
+const didntStudyLitLam = joinArticle(S("I didn't study literature.", 'لم', 'أدرس', 'الأدب'));
 const saidCold = S('He said that the weather is cold.', 'قال', 'إن', 'الجو', 'بارد');
 const didntFindWork = S("I didn't find work in Cairo.", 'لم', 'أجد', 'عملا', 'في', 'القاهرة');
 const believeLifeEasy = S('I believe that life here is easy.', 'أعتقد', 'أن|that', 'الحياة', 'هنا', 'سهلة');
@@ -255,12 +257,14 @@ const ch6: CourseLesson = {
     drag: [
       match(['القراءة', 'الرياضة', 'السباحة', 'السفر', 'الموسيقى']),
       match(['الرسم', 'الطبخ', 'الأفلام', 'كرة القدم', 'معيد']),
-      bankAlso(toArabic('I like to travel in my free time.', ['أحب', 'السفر', 'في', 'وقت الفراغ'], ['القراءة', 'لماذا']), [
-        'في',
-        'وقت الفراغ',
-        'أحب',
-        'السفر',
-      ]),
+      bankAlso(
+        toArabic(
+          'I like to travel in my free time.',
+          joinArticle(S('I like to travel in my free time.', 'أحب', 'السفر', 'في', 'وقت الفراغ')),
+          ['القراءة', 'لماذا'],
+        ),
+        ['في', 'وقت الفراغ', 'أحب', 'السفر'],
+      ),
       toArabic('They (two) are students.', ['هما', 'طالبان'], ['هم', 'طلاب']),
       toEnglish('عِنْدِي أُخْتان', ['I', 'have', 'two', 'sisters'], ['brothers', 'one', 'my']),
       bankAlso(toArabic('I read for two hours every day.', ['أقرأ', 'ساعتين', 'كل', 'يوم'], ['ألعب', 'أختان']), [
@@ -269,7 +273,10 @@ const ch6: CourseLesson = {
         'أقرأ',
         'ساعتين',
       ]),
-      toArabic('Why do you study Arabic? (to a man)', ['لماذا', 'تدرس', 'العربية'], ['لأني', 'أين']),
+      toArabic('Why do you study Arabic? (to a man)', joinArticle(S('Why do you study Arabic? (to a man)', 'لماذا', 'تدرس', 'العربية')), [
+        'لأني',
+        'أين',
+      ]),
       buildWord('هوايتي', ['ح', 'ة']),
     ],
     listen: [
@@ -279,12 +286,12 @@ const ch6: CourseLesson = {
       dictate(readTwoHours),
       respond({ voc: 'مَاذا تُحِبُّ في وَقْتِ الفَراغ؟', en: 'What do you like in your free time? (to a man)' }, 'Answer that you like reading.', [
         likeReading,
-        S('I like reading.', 'أنا', 'أحب', 'القراءة'),
+        joinArticle(S('I like reading.', 'أنا', 'أحب', 'القراءة')),
         S('Reading.', 'القراءة'),
-        S('I like reading in my free time.', 'أحب', 'القراءة', 'في', 'وقت الفراغ'),
-        S('In my free time I like reading.', 'في', 'وقت الفراغ', 'أحب', 'القراءة'),
-        S('In my free time I like reading.', 'أنا', 'في', 'وقت الفراغ', 'أحب', 'القراءة'),
-        S('I like reading in my free time.', 'أنا', 'أحب', 'القراءة', 'في', 'وقت الفراغ'),
+        joinArticle(S('I like reading in my free time.', 'أحب', 'القراءة', 'في', 'وقت الفراغ')),
+        joinArticle(S('In my free time I like reading.', 'في', 'وقت الفراغ', 'أحب', 'القراءة')),
+        joinArticle(S('In my free time I like reading.', 'أنا', 'في', 'وقت الفراغ', 'أحب', 'القراءة')),
+        joinArticle(S('I like reading in my free time.', 'أنا', 'أحب', 'القراءة', 'في', 'وقت الفراغ')),
       ]),
       respond(
         { voc: 'مَاذا يَعْمَلُ ابْنُ عَمِّك؟', en: 'What does your cousin do? (to a man)' },
@@ -293,8 +300,8 @@ const ch6: CourseLesson = {
       ),
       respond({ voc: 'لِماذا تَدْرُسُ العَرَبِيَّة؟', en: 'Why do you study Arabic? (to a man)' }, 'Answer that it is because you like travel.', [
         becauseTravel,
-        S('I study Arabic because I like travel.', 'أدرس', 'العربية', 'لأني', 'أحب', 'السفر'),
-        S('I study Arabic because I like travel.', 'أنا', 'أدرس', 'العربية', 'لأني', 'أحب', 'السفر'),
+        joinArticle(S('I study Arabic because I like travel.', 'أدرس', 'العربية', 'لأني', 'أحب', 'السفر')),
+        joinArticle(S('I study Arabic because I like travel.', 'أنا', 'أدرس', 'العربية', 'لأني', 'أحب', 'السفر')),
       ]),
     ],
     together: [
@@ -426,7 +433,7 @@ const ch7: CourseLesson = {
     together: [
       dictate(cairoMostBeautiful),
       recall(cairoBiggestShort),
-      toArabic('I like reading.', ['أحب', 'القراءة'], ['السباحة', 'أشرب']),
+      toArabic('I like reading.', joinArticle(S('I like reading.', 'أحب', 'القراءة')), ['السباحة', 'أشرب']),
       respond({ voc: 'مَتى الامْتِحان؟', en: 'When is the exam?' }, 'Answer that you have the final high school exam tomorrow.', [
         generalExamTomorrow,
         examTomorrow,
@@ -682,16 +689,20 @@ const ch9: CourseLesson = {
     ],
     drag: [
       match(['السادسة', 'السابعة', 'الثامنة', 'صباحا', 'مساء']),
-      toArabic('I wake up at seven.', ['أستيقظ', 'الساعة', 'السابعة'], ['السادسة', 'أذهب']),
+      toArabic('I wake up at seven.', joinArticle(S('I wake up at seven.', 'أستيقظ', 'الساعة', 'السابعة')), ['السادسة', 'أذهب']),
       toArabic('This is the first lesson.', ['هذا', 'هو', 'الدرس', 'الأول'], ['الثاني', 'هذه']),
       toEnglish('أَذْهَبُ إِلى العَمَلِ مَساءً', ['I', 'go', 'to', 'work', 'in', 'the', 'evening'], ['morning', 'university']),
-      bankAlso(toArabic('I have breakfast every day.', ['أتناول', 'الفطور', 'كل', 'يوم'], ['أذهب', 'اليوم']), [
-        'كل',
-        'يوم',
-        'أتناول',
-        'الفطور',
+      bankAlso(
+        toArabic('I have breakfast every day.', joinArticle(S('I have breakfast every day.', 'أتناول', 'الفطور', 'كل', 'يوم')), [
+          'أذهب',
+          'اليوم',
+        ]),
+        ['كل', 'يوم', 'أتناول', 'الفطور'],
+      ),
+      toArabic('I wake up at half past seven.', joinArticle(S('I wake up at half past seven.', 'أستيقظ', 'الساعة', 'السابعة', 'والنصف')), [
+        'الثامنة',
+        'أنام',
       ]),
-      toArabic('I wake up at half past seven.', ['أستيقظ', 'الساعة', 'السابعة', 'والنصف'], ['الثامنة', 'أنام']),
       buildWord('الساعة', ['ص', 'غ']),
     ],
     listen: [
@@ -700,7 +711,7 @@ const ch9: CourseLesson = {
       dictate(usuallyWorkMorning),
       respond({ voc: 'مَتى تَسْتَيْقِظ؟', en: 'When do you wake up? (to a man)' }, 'Answer that you wake up at six.', [
         wakeSix,
-        S('I wake up at six.', 'أنا', 'أستيقظ', 'الساعة', 'السادسة'),
+        joinArticle(S('I wake up at six.', 'أنا', 'أستيقظ', 'الساعة', 'السادسة')),
         S('At six.', 'الساعة', 'السادسة'),
       ]),
       respond({ voc: 'مَتى تَذْهَبُ إِلى العَمَل؟', en: 'When do you go to work? (to a man)' }, 'Answer that you go to work in the evening.', [
@@ -711,8 +722,8 @@ const ch9: CourseLesson = {
       respond({ voc: 'مَتى تَعُودُ إِلى البَيْت؟', en: 'When do you come back home? (to a man)' }, 'Answer that you come back home at seven.', [
         homeAtSeven,
         S('I come back home at seven.', 'أنا', 'أعود', 'إلى', 'البيت', 'الساعة', 'السابعة'),
-        S('I come back at seven.', 'أعود', 'الساعة', 'السابعة'),
-        S('I come back at seven.', 'أنا', 'أعود', 'الساعة', 'السابعة'),
+        joinArticle(S('I come back at seven.', 'أعود', 'الساعة', 'السابعة')),
+        joinArticle(S('I come back at seven.', 'أنا', 'أعود', 'الساعة', 'السابعة')),
         S('At seven.', 'الساعة', 'السابعة'),
       ]),
     ],
@@ -858,15 +869,15 @@ const ch10: CourseLesson = {
         [
           preferHouse,
           S('I prefer to live in a house.', 'أنا', 'أفضل', 'أن', 'أسكن', 'في', 'بيت'),
-          S('I prefer the house.', 'أفضل', 'البيت'),
-          S('I prefer the house.', 'أنا', 'أفضل', 'البيت'),
+          joinArticle(S('I prefer the house.', 'أفضل', 'البيت')),
+          joinArticle(S('I prefer the house.', 'أنا', 'أفضل', 'البيت')),
         ],
       ),
     ],
     together: [
       dictate(ifNiceSea),
       recall(houseRoomier),
-      toArabic('I wake up at six.', ['أستيقظ', 'الساعة', 'السادسة'], ['الثامنة', 'أذهب']),
+      toArabic('I wake up at six.', joinArticle(S('I wake up at six.', 'أستيقظ', 'الساعة', 'السادسة')), ['الثامنة', 'أذهب']),
       respond({ voc: 'هَلْ هٰذا أَحْسَن؟', en: 'Is this better?' }, 'Answer yes: this is better.', [
         S('Yes, this is better.', 'نعم', 'هذا', 'أحسن'),
         thisBetter,
@@ -973,7 +984,11 @@ const ch11: CourseLesson = {
     drag: [
       match(['الذي', 'التي', 'قال', 'قالت', 'أحيانا']),
       toArabic('This is the student who lives with me.', ['هذه', 'هي', 'الطالبة', 'التي', 'تسكن|she', 'معي'], ['الذي', 'يسكن']),
-      toArabic('I know the student who studies Arabic.', ['أعرف', 'الطالب', 'الذي', 'يدرس', 'العربية'], ['التي', 'تدرس']),
+      toArabic(
+        'I know the student who studies Arabic.',
+        joinArticle(S('I know the student who studies Arabic.', 'أعرف', 'الطالب', 'الذي', 'يدرس', 'العربية')),
+        ['التي', 'تدرس'],
+      ),
       toEnglish('قالَتْ أُمِّي شُكْرًا', ['My', 'mother', 'said', 'thank', 'you'], ['father', 'says', 'sorry']),
       bankAlso(toArabic('I feel happy sometimes.', ['أشعر', 'بالسعادة', 'أحيانا'], ['يقول', 'كل']), ['أحيانا', 'أشعر', 'بالسعادة']),
       bankAlso(toArabic('My friend talks a lot.', ['صديقي', 'يتكلم', 'كثيرا'], ['يقول', 'قليلا']), ['يتكلم', 'صديقي', 'كثيرا']),
@@ -1187,7 +1202,11 @@ const ch12: CourseLesson = {
     together: [
       dictate(nextYearEgypt),
       recallAlso(travelEgypt, ['أنا', 'سأسافر', 'إلى', 'مصر'], ['سوف', 'أسافر', 'إلى', 'مصر'], ['أنا', 'سوف', 'أسافر', 'إلى', 'مصر']),
-      toArabic('I know the student who studies Arabic.', ['أعرف', 'الطالب', 'الذي', 'يدرس', 'العربية'], ['التي', 'أدرس']),
+      toArabic(
+        'I know the student who studies Arabic.',
+        joinArticle(S('I know the student who studies Arabic.', 'أعرف', 'الطالب', 'الذي', 'يدرس', 'العربية')),
+        ['التي', 'أدرس'],
+      ),
       // Not لا صعب: لا straight before an indefinite word can read "there is nothing hard" (as in لا مستحيل).
       respond({ voc: 'هَلِ القَرارُ سَهْل؟', en: 'Is the decision easy?' }, 'Answer no: the decision is hard.', [
         decisionHard,
