@@ -5,6 +5,7 @@ import { MODULE_AK2 } from './alkitaab2';
 import { MODULE_AK3 } from './alkitaab3';
 import { MODULE_1 } from './module1';
 import { withCompose, writtenIn } from './compose';
+import { withMeaningPool } from './pool';
 import { PARTS, type CourseLesson, type CourseModule, type PartId, type UnitLabel } from './types';
 import { isWordsPartId, withWords, WORDS_NOTE, wordsPartId, wordsPartLabel } from './words';
 
@@ -34,8 +35,14 @@ const BOOKS: CourseModule[] = [MODULE_AB, MODULE_1, MODULE_AK1, MODULE_AK2, MODU
 
 const written = new Set<string>();
 
-/** Every module, assembled. Screens, drills, and review read only this. */
-export const MODULES: CourseModule[] = BOOKS.map((m) => assemble(m, written));
+/** Every module assembled as its authors wrote it, before the answer pool: what pool.test.ts compares with. */
+export const AS_WRITTEN: CourseModule[] = BOOKS.map((m) => assemble(m, written));
+
+/**
+ * Every module, assembled. Screens, drills, and review read only this. Each writing item takes
+ * every answer the course accepts for its English, wherever it is accepted (pool.ts, TO-44).
+ */
+export const MODULES: CourseModule[] = withMeaningPool(AS_WRITTEN);
 
 export const ALL_LESSONS: CourseLesson[] = MODULES.flatMap((m) => m.lessons);
 

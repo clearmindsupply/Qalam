@@ -110,23 +110,48 @@ function exercisesIn(scope: DrillScope, progress?: Progress): Exercise[] {
   return scopeLessons(scope, progress).flatMap((l) => Object.values(l.parts).flat());
 }
 
+/** A dictation's own wording, carried to the item kept for its text so drills ask it the same way (40A-11). */
+const heardAs = new WeakMap<WriteExercise, string>();
+
+const DEFAULT_DICTATION = 'Write what you hear.';
+const ownDictation = (ex: WriteExercise) => (ex.title === 'Listen and write' && ex.prompt !== DEFAULT_DICTATION ? ex.prompt : undefined);
+const sameEn = (a?: string, b?: string) => a !== undefined && a.trim() === b?.trim();
+
 /**
- * Every distinct thing these lessons ask to be written, once each. A New words word is copied
- * before it is recalled, and only its recall lists the other words its English also names, so
- * those answers are kept with the first item (R-44 F3).
+ * Every distinct thing these lessons ask to be written, once each: the first item with that text.
+ * A later item with the same text adds the answers that say the kept item's English (R-93), so
+ * Practice, Today and Keep writing accept what the lessons accept, wherever in the lessons an
+ * answer is listed (a sentence first dictated, then asked from memory with its other forms). A
+ * New words word is copied before it is recalled, and only its recall lists the other words its
+ * English also names, so those are kept too (R-44 F3). A dictation's own wording ("Write the
+ * letter's name you hear, spelled out as a word.") goes with the item, so a drill tells the letter
+ * و from the word واو that sounds the same (40A-11).
  */
 export function writablesOf(lessons: CourseLesson[]): WriteExercise[] {
   const seen = new Map<string, WriteExercise>();
+  const wording = new Map<string, string>();
   /** For each word, the words whose New words recall accepts it, so it accepts them back (R-50) */
   const back = new Map<string, NonNullable<WriteExercise['answers']>>();
   for (const l of lessons)
     for (const [part, exercises] of Object.entries(l.parts))
       for (const ex of exercises) {
         if (ex.kind !== 'write' || !ex.en) continue;
+        const own = ownDictation(ex);
+        if (own && !wording.has(ex.text)) wording.set(ex.text, own);
         const kept = seen.get(ex.text);
         if (!kept) seen.set(ex.text, ex);
         else if (isWordsPartId(part) && ex.mode === 'recall' && ex.answers?.length && !kept.answers?.length)
           seen.set(ex.text, { ...kept, answers: ex.answers });
+        else {
+          const has = new Set([kept.text, ...(kept.answers ?? []).map((a) => a.text)]);
+          const more: NonNullable<WriteExercise['answers']> = [];
+          for (const a of ex.answers ?? [])
+            if (sameEn(a.en, kept.en) && !has.has(a.text)) {
+              has.add(a.text);
+              more.push(a);
+            }
+          if (more.length) seen.set(ex.text, { ...kept, answers: [...(kept.answers ?? []), ...more] });
+        }
         if (isWordsPartId(part) && ex.mode === 'recall')
           for (const a of ex.answers ?? [])
             back.set(a.text, [...(back.get(a.text) ?? []), { text: ex.text, say: ex.say, keys: ex.keys, en: ex.en }]);
@@ -145,12 +170,29 @@ export function writablesOf(lessons: CourseLesson[]): WriteExercise[] {
       }
     if (add.length) seen.set(text, { ...ex, answers: [...(ex.answers ?? []), ...add] });
   }
-  return [...seen.values()];
+  const out = [...seen.values()];
+  for (const ex of out) {
+    const own = wording.get(ex.text);
+    if (own) heardAs.set(ex, own);
+  }
+  return out;
 }
 
 const writables = (scope: DrillScope, progress?: Progress) => writablesOf(scopeLessons(scope, progress));
 
 const isLetter = (text: string) => [...text].length === 1;
+
+/**
+ * What a dictation made from an item asks: the item's own wording where a lesson gave it one, else
+ * "Write the letter you hear." or "Write the number you hear." for one character, as the lessons
+ * say it, else "Write what you hear." (40A-11).
+ */
+function heardPrompt(ex: WriteExercise): string {
+  const own = ownDictation(ex) ?? heardAs.get(ex);
+  if (own) return own;
+  if (isLetter(ex.text)) return /[\u0660-\u0669]/.test(ex.text) ? 'Write the number you hear.' : 'Write the letter you hear.';
+  return DEFAULT_DICTATION;
+}
 
 /**
  * A writing item of the course, asked in another mode: traced, copied, written from memory, or from
@@ -187,7 +229,7 @@ export function asMode(ex: WriteExercise, id: 'trace' | 'copy' | 'recall' | 'dic
         ...base,
         mode: 'recall',
         title: 'Listen and write',
-        prompt: 'Write what you hear.',
+        prompt: heardPrompt(ex),
         audio: ex.say,
         reveal: ex.say && ex.en ? { ar: ex.say, en: ex.en } : undefined,
       };

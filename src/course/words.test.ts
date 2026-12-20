@@ -102,8 +102,20 @@ describe('New words parts in every lesson (AC-2)', () => {
         ).toEqual(groupWords(lessonWords(l, m), WORDS_PER_PART, (k) => entry(k).en).flat());
         expect(parts.flatMap((p) => p.words).sort(), l.id).toEqual([...lessonWords(l, m)].sort());
         for (const p of parts) expect(p.words.length, `${l.id} ${p.id}`).toBeLessThanOrEqual(WORDS_PER_PART);
-        // The assembled lesson carries exactly what the generator builds.
-        for (const p of parts) expect(l.parts[p.id], `${l.id} ${p.id}`).toEqual(p.exercises);
+        // The assembled lesson carries exactly what the generator builds, plus, after the generator's
+        // own answers, those the course accepts for the same English elsewhere (pool.ts, TO-44).
+        for (const p of parts) {
+          const got = l.parts[p.id];
+          expect(got.length, `${l.id} ${p.id}`).toBe(p.exercises.length);
+          got.forEach((ex, i) => {
+            const want = p.exercises[i];
+            if (ex.kind !== 'write' || want.kind !== 'write') return expect(ex, `${l.id} ${p.id} ${i}`).toEqual(want);
+            const { answers: more, ...rest } = ex;
+            const { answers: own, ...wanted } = want;
+            expect(rest, `${l.id} ${p.id} ${i}`).toEqual(wanted);
+            expect((more ?? []).slice(0, (own ?? []).length), `${l.id} ${p.id} ${i}`).toEqual(own ?? []);
+          });
+        }
       }
   });
 

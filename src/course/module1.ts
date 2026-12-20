@@ -112,42 +112,8 @@ const orAlso = (ex: WordBankExercise, ...orders: string[][]): WordBankExercise =
 /** A word bank whose spoken answer takes the vowels the dialogue uses, where its tiles are citation forms (40A-09). */
 const sayingAs = (ex: WordBankExercise, answerSay: string): WordBankExercise => ({ ...ex, answerSay });
 
-type Answer = NonNullable<WriteExercise['answers']>[number];
-
-/**
- * Write from memory accepts every answer the module accepts for the same English anywhere else
- * (40A-03): a recall item shows only its English, so a sentence that says exactly that English,
- * which a Listen and answer item or another item already accepts, is right here too. The answers
- * keep their English, so drills made from the item keep them as well (R-70).
- */
-function acceptSameEnglish(lessons: CourseLesson[]): CourseLesson[] {
-  const byEnglish = new Map<string, Answer[]>();
-  const add = (a: Answer) => {
-    if (!a.en || !a.keys?.length) return;
-    const list = byEnglish.get(a.en) ?? [];
-    if (!list.some((b) => b.text === a.text)) list.push(a);
-    byEnglish.set(a.en, list);
-  };
-  for (const l of lessons)
-    for (const exs of Object.values(l.parts))
-      for (const ex of exs ?? [])
-        if (ex.kind === 'write') {
-          add({ text: ex.text, say: ex.say, keys: ex.keys, en: ex.en });
-          for (const a of ex.answers ?? []) add(a);
-        }
-  const widen = (ex: WriteExercise): WriteExercise => {
-    if (ex.mode !== 'recall' || ex.audio || !ex.en) return ex;
-    const have = new Set([ex.text, ...(ex.answers ?? []).map((a) => a.text)]);
-    const more = (byEnglish.get(ex.en) ?? []).filter((a) => !have.has(a.text));
-    return more.length ? { ...ex, answers: [...(ex.answers ?? []), ...more] } : ex;
-  };
-  return lessons.map((l) => ({
-    ...l,
-    parts: Object.fromEntries(
-      Object.entries(l.parts).map(([part, exs]) => [part, exs?.map((ex) => (ex.kind === 'write' ? widen(ex) : ex))]),
-    ) as CourseLesson['parts'],
-  }));
-}
+// Write from memory accepts every answer the course accepts for the same English anywhere else
+// (40A-03): the course-wide pool does this for every item (pool.ts, TO-44).
 
 const greetings: CourseLesson = {
   id: 'm1-l1',
@@ -511,5 +477,5 @@ export const MODULE_1: CourseModule = {
   focus: 'conversation',
   title: 'First conversations',
   summary: 'Greet people, trade names, say where you are from, and ask about the things around you.',
-  lessons: acceptSameEnglish([greetings, names, understanding, whereFrom, whatsThis]),
+  lessons: [greetings, names, understanding, whereFrom, whatsThis],
 };

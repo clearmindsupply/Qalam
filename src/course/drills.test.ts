@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { gradedCount } from '../exercises/run';
 import { findLesson, MODULES } from '.';
-import { asMode, defaultScope, DRILLS, drillPool, drillSet, isScope, scopeLessons, studiedLessons } from './drills';
+import { dictate, recall, S } from './build';
+import { asMode, defaultScope, DRILLS, drillPool, drillSet, isScope, scopeLessons, studiedLessons, writablesOf } from './drills';
 import { PROGRESS_KEY } from './progress';
 import type { WriteExercise } from '../exercises/types';
+import type { CourseLesson } from './types';
 
 describe('practice drills', () => {
   it('every drill has material in the whole course and in each module that teaches it', () => {
@@ -88,6 +90,79 @@ describe('practice drills', () => {
     expect(asMode(live, 'recall').answers?.map((a) => a.text)).toEqual(['أنا أسكن في واشنطن']);
     expect(asMode(live, 'copy').answers?.map((a) => a.text)).toEqual(['أنا أسكن في واشنطن']);
     expect(asMode(live, 'dictation').answers).toBeUndefined();
+  });
+
+  it('Practice, Today and Keep writing accept what the lessons accept for the same text (R-93)', () => {
+    // A sentence first dictated, then asked from memory with its other forms: the drill item keeps the first
+    // item and takes the later one's answers that say its English, and only those.
+    const lesson = (id: string, parts: Partial<CourseLesson['parts']>): CourseLesson => ({
+      id,
+      number: 1,
+      title: id,
+      titleAr: '',
+      goal: '',
+      dialogue: [],
+      words: [],
+      parts: { written: [], drag: [], listen: [], together: [], ...parts },
+    });
+    const travel = S('I will travel to Egypt.', 'سأسافر', 'إلى', 'مصر');
+    const asked = recall(travel);
+    asked.answers = [
+      { text: 'سوف أسافر إلى مصر', en: 'I will travel to Egypt.' },
+      { text: 'إلى مصر', en: 'To Egypt.' },
+    ];
+    const [kept] = writablesOf([lesson('a', { listen: [dictate(travel)] }), lesson('b', { together: [asked] })]);
+    expect(kept.title).toBe('Listen and write');
+    expect(kept.answers?.map((a) => a.text)).toEqual(['سوف أسافر إلى مصر']);
+    for (const id of ['trace', 'copy', 'recall'] as const)
+      expect(asMode(kept, id).answers?.map((a) => a.text)).toEqual(['سوف أسافر إلى مصر']);
+    expect(asMode(kept, 'dictation').answers).toBeUndefined();
+    // In the course: every answer a lesson item gives for its English reaches the drill item for its text,
+    // in the whole course, in each module, and in each lesson.
+    const scopes = [
+      MODULES.flatMap((m) => m.lessons),
+      ...MODULES.map((m) => m.lessons),
+      ...MODULES.flatMap((m) => m.lessons.map((l) => [l])),
+    ];
+    for (const lessons of scopes) {
+      const drills = new Map(writablesOf(lessons).map((ex) => [ex.text, ex]));
+      for (const l of lessons)
+        for (const exs of Object.values(l.parts))
+          for (const ex of exs) {
+            if (ex.kind !== 'write' || !ex.en) continue;
+            const d = drills.get(ex.text)!;
+            const has = asMode(d, 'recall').answers?.map((a) => a.text) ?? [];
+            for (const a of ex.answers ?? []) if (a.en === d.en) expect(has, `${l.id} ${ex.text}: ${a.text}`).toContain(a.text);
+          }
+    }
+    // The cases the Part One seat measured (TO-41B LIMITS): سوف, and the man's form where the English names neither.
+    const all = writablesOf(MODULES.flatMap((m) => m.lessons));
+    const recallOf = (text: string) =>
+      asMode(
+        all.find((x) => x.text === text)!,
+        'recall',
+      ).answers?.map((a) => a.text) ?? [];
+    expect(recallOf('سأسافر إلى مصر')).toContain('سوف أسافر إلى مصر');
+    expect(recallOf('الطالبة التي تسكن معي')).toContain('الطالب الذي يسكن معي');
+    expect(recallOf('أشرب القهوة كل يوم')).toEqual(expect.arrayContaining(['أنا أشرب القهوة كل يوم', 'كل يوم أشرب القهوة']));
+  });
+
+  it('a dictation drill keeps the wording that tells the letter و from the word واو (40A-11)', () => {
+    const dictation = drillPool('dictation', 'ab').filter((ex): ex is WriteExercise => ex.kind === 'write');
+    const ask = (text: string) => dictation.find((x) => x.text === text)!;
+    expect(ask('و').audio).toBe(ask('واو').audio);
+    expect(ask('و').prompt).toBe('Write the letter you hear.');
+    expect(ask('واو').prompt).toBe("Write the letter's name you hear, spelled out as a word.");
+    expect(ask('يا').prompt).toBe('Write the word you hear. It is said before a name to call someone.');
+    expect(ask('٤').prompt).toBe('Write the number you hear.');
+    // No two dictation drills play the same sound with the same words and want different things.
+    const all = drillPool('dictation', 'all').filter((ex): ex is WriteExercise => ex.kind === 'write');
+    const seen = new Map<string, string>();
+    for (const ex of all) {
+      const k = `${ex.audio}|${ex.prompt}`;
+      expect(seen.get(k) ?? ex.text, k).toBe(ex.text);
+      seen.set(k, ex.text);
+    }
   });
 
   it('dictation plays the vowelled form and hides the text', () => {
