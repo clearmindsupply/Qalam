@@ -39,6 +39,7 @@ import { buildModelsIdle, idleSlice, type LayoutFor, type Slice } from '../writi
 import { explain, explainText } from './explain';
 import { ExplainSlip } from './ExplainSlip';
 import { FlowLayer, type Cue, type Fade, type TypedWord } from './FlowLayer';
+import { hintText } from './hint';
 import { useLater } from './later';
 import {
   answer,
@@ -1558,7 +1559,7 @@ export function WritingExercise({
             {ex.hint && hintOpen && (
               <p className="hint-line" id={hintId} aria-live="polite">
                 <span className="hint-label">One answer:</span>
-                {`“${ex.hint}”`}
+                {hintText(ex.hint, ex.prompt)}
               </p>
             )}
           </div>

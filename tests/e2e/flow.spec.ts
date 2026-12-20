@@ -1226,6 +1226,16 @@ for (const [W, H] of SIZES) {
       expect(after.xp).toBeGreaterThan(t0.xp);
     });
 
+    test('AF-6: the Hint puts a note after the quoted answer, never inside it', async ({ page }) => {
+      // The note is not part of what is said. A speaker tag goes where the prompt already says who
+      // answers (the test above); any other note follows the closing quote.
+      await open(page, 'course/m1-l1/listen');
+      await skipTo(page, 4);
+      await expect(page.locator('.ex-sub')).toHaveText('Reply to the greeting: and upon you peace.');
+      await page.getByRole('button', { name: 'Hint' }).click();
+      await expect(page.locator('.hint-line')).toHaveText('One answer:“And upon you peace.” (the reply to hello)');
+    });
+
     test('AF-6: writing on past a full answer goes on to the longer one, which finishes by itself', async ({ page }) => {
       await withSettings(page, { checkPause: 'short' });
       await open(page, 'course/m1-l2/listen');

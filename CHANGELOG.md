@@ -117,6 +117,7 @@ Version 0.2.0: the full course on a path, New words in every lesson, and a Windo
 - Practice, Today and Keep writing accept أنا لا أفهم for "I don't understand", as First conversations lesson 3 does.
 - Chapter 12's Listen and answer "Answer no, in a full sentence: you won't travel in the summer." accepts لن أسافر صيفا and أنا لن أسافر صيفا, as the chapter's Write from memory does.
 - Write about it in Al-Kitaab Part One chapter 11 has cues of its own, and one asks for a sentence with التي ("Say who a woman you know is, with التي."). The others ask about a friend with الذي, what someone said with قال or قالت, and when you feel shy.
+- The Hint shows only what is said inside the quotes. A note such as "(to a man)" or "(the reply to hello)" comes after the closing quote, and "(a man speaking)" is left out when the prompt already says who answers, as in "Answer as a man, yes: you are a student."
 
 ## [0.1.0] - 2026-11-23
 
