@@ -1072,7 +1072,14 @@ const ch12: CourseLesson = {
       copy(willWorkCairo),
       copy(leaveJobTwoYears),
       copy(familyWillStay),
-      recallAlso(wontTravelSummer, ['أنا', 'لن', 'أسافر', 'في', 'الصيف'], ['في', 'الصيف', 'لن', 'أسافر']),
+      // صيفا, taught in chapter 5, says "in the summer" too (TO-41B IV&V F-1).
+      recallAlso(
+        wontTravelSummer,
+        ['أنا', 'لن', 'أسافر', 'في', 'الصيف'],
+        ['في', 'الصيف', 'لن', 'أسافر'],
+        ['لن', 'أسافر', 'صيفا'],
+        ['أنا', 'لن', 'أسافر', 'صيفا'],
+      ),
       recall(bigChance),
     ],
     drag: [

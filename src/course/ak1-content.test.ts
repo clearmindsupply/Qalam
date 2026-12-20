@@ -138,19 +138,28 @@ describe('40B-02 (BLOCKER): forms the chapter teaches as equal count everywhere 
     return out;
   }
 
-  /** صيفا and شتاء say "in summer", "in winter" as في الصيف and في الشتاء do. */
-  function seasonProblems(ex: Exercise): string[] {
+  /**
+   * صيفا and شتاء say "in summer", "in winter" as في الصيف and في الشتاء do, both ways: where one is
+   * asked, the other counts once the learner has been taught it (chapter 5 teaches both).
+   */
+  function seasonProblems(ex: Exercise, l: CourseLesson): string[] {
     if (!isRecall(ex) || !ex.keys) return [];
+    const known = taught(l);
+    const keys = ex.keys;
     const out: string[] = [];
     const answers = [ex.text, ...(ex.answers ?? []).map((a) => a.text)].map((t) => t.split(' '));
+    const need = (want: string[]) => {
+      if (!has(answers, want)) out.push(`“${ex.en}” takes “${ex.text}” but not “${want.join(' ')}”`);
+    };
     for (const [adverb, season] of [
       ['صيفا', 'الصيف'],
       ['شتاء', 'الشتاء'],
     ]) {
-      const i = ex.keys.indexOf(adverb);
-      if (i < 0 || ex.prompt.includes(adverb)) continue;
-      const want = [...ex.keys.slice(0, i), 'في', season, ...ex.keys.slice(i + 1)].map(written);
-      if (!has(answers, want)) out.push(`“${ex.en}” takes “${ex.text}” but not “${want.join(' ')}”`);
+      if (ex.prompt.includes(adverb)) continue;
+      const i = keys.indexOf(adverb);
+      if (i >= 0 && known.has(season)) need([...keys.slice(0, i), 'في', season, ...keys.slice(i + 1)].map(written));
+      const j = keys.findIndex((k, n) => k === 'في' && keys[n + 1] === season);
+      if (j >= 0 && known.has(adverb)) need([...keys.slice(0, j), adverb, ...keys.slice(j + 2)].map(written));
     }
     return out;
   }
@@ -167,8 +176,8 @@ describe('40B-02 (BLOCKER): forms the chapter teaches as equal count everywhere 
     expect(found).toEqual([]);
   });
 
-  it('chapter 5 accepts في الصيف and في الشتاء where it asks for "in summer", "in winter"', () => {
-    const found = AK1.lessons.flatMap((l) => items(l).flatMap(({ ex, where }) => seasonProblems(ex).map((p) => `${where}: ${p}`)));
+  it('في الصيف and صيفا (في الشتاء and شتاء) count for each other wherever one is asked for "in summer" ("in winter")', () => {
+    const found = AK1.lessons.flatMap((l) => items(l).flatMap(({ ex, where }) => seasonProblems(ex, l).map((p) => `${where}: ${p}`)));
     expect(found).toEqual([]);
   });
 
@@ -189,8 +198,20 @@ describe('40B-02 (BLOCKER): forms the chapter teaches as equal count everywhere 
     expect(nextYearProblems(bank)).toEqual([]);
     expect(nextYearProblems({ ...bank, answers: [bank.answers[0]] })).not.toEqual([]);
     const hot: WriteExercise = { kind: 'write', mode: 'recall', text: 'الجو حار صيفا', prompt: '', en: '', keys: ['الجو', 'حار', 'صيفا'] };
-    expect(seasonProblems(hot)).not.toEqual([]);
-    expect(seasonProblems({ ...hot, answers: [{ text: 'الجو حار في الصيف' }] })).toEqual([]);
+    expect(seasonProblems(hot, lesson(5))).not.toEqual([]);
+    expect(seasonProblems({ ...hot, answers: [{ text: 'الجو حار في الصيف' }] }, lesson(5))).toEqual([]);
+    // The other way (TO-41B IV&V F-1): "I won't travel in the summer." as it stood at ee37491.
+    const summer: WriteExercise = {
+      kind: 'write',
+      mode: 'recall',
+      text: 'لن أسافر في الصيف',
+      prompt: '',
+      en: "I won't travel in the summer.",
+      keys: ['لن', 'أسافر', 'في', 'الصيف'],
+      answers: [{ text: 'أنا لن أسافر في الصيف' }, { text: 'في الصيف لن أسافر' }],
+    };
+    expect(seasonProblems(summer, lesson(12))).not.toEqual([]);
+    expect(seasonProblems({ ...summer, answers: [...summer.answers!, { text: 'لن أسافر صيفا' }] }, lesson(12))).toEqual([]);
   });
 });
 
