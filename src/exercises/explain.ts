@@ -1,9 +1,10 @@
 import { describe, LETTER_SOUNDS } from '../course/letters';
-import { entry, VOCAB, written } from '../course/vocab';
+import { entry, VOCAB, written, type VocabEntry } from '../course/vocab';
 import { ARABIC_LETTER_NAMES } from '../script/arabicNames';
 import type { ScriptConfig } from '../script/types';
 import type { ScoreResult } from '../writing/scorer';
 import { splitWords } from '../writing/sentence';
+import { quoteEn, wordEntry } from './hint';
 import type { BuildExercise, ChooseExercise, ChooseVariant, Exercise, MatchExercise, WordBankExercise, WriteExercise } from './types';
 
 /**
@@ -68,7 +69,8 @@ const isLetter = (t: string) => [...t].length === 1;
 
 const ar = (text: string, say?: string, tr?: string, slow = false): Bit => ({ ar: text, say, speak: true, tr, ...(slow ? { slow } : {}) });
 const arPlain = (text: string): Bit => ({ ar: text });
-const quoted = (en: string) => `“${en}”`;
+/** English in quotes, with a note at its end after the closing quote, as the Hint shows it (R-104). */
+const quoted = (en: string, prompt?: string) => quoteEn(en, prompt);
 
 /** The first letter where two words differ, in reading order, spaces skipped; nothing when one runs out first. */
 export function firstLetterDiff(a: string, b: string, script: ScriptConfig): { index: number; a: string; b: string } | null {
@@ -161,6 +163,21 @@ function trOf(text: string, keys?: string[]): string | undefined {
 }
 
 const keyEntry = (key?: string) => (key && key in VOCAB ? entry(key) : undefined);
+
+/** The item's phrase key (a key of several words) that covers this word, when the word has no entry of its own. */
+function phraseOf(ex: WriteExercise, word: string): VocabEntry | undefined {
+  for (const c of [ex, ...(ex.answers ?? [])]) {
+    if (!c.keys?.length) continue;
+    const words = splitWords(c.text);
+    let i = 0;
+    for (const k of c.keys) {
+      const n = splitWords(written(k)).length;
+      if (n > 1 && words.slice(i, i + n).join(' ') === written(k) && words.slice(i, i + n).includes(word) && k in VOCAB) return entry(k);
+      i += n;
+    }
+  }
+  return undefined;
+}
 const named = (ch: string) => letterName(ch);
 
 /** `({tr})` with its space, or nothing. */
@@ -288,10 +305,27 @@ function buildRows(ex: BuildExercise, letters: (string | null)[]): ExplainRow[] 
   return rows;
 }
 
+/**
+ * The scorer's dot count, worded for the slip: "This word has 1 dot. Your ink has 6 dots." rather than
+ * "You wrote 6", which reads as a second You wrote row under the recognizer's (TO-32 IV&V F-1).
+ */
+export function inkDots(hint: string): string {
+  return hint.replace(
+    / You wrote (\d+)\.$/,
+    (_, n: string) => ` Your ink has ${n === '0' ? 'no dots' : `${n} ${n === '1' ? 'dot' : 'dots'}`}.`,
+  );
+}
+
 /** The Why row of a pen item, from the scorer's flags (addendum 3.6). */
 function penWhy(given: Extract<Given, { kind: 'write' }>, script: ScriptConfig): Bit[] {
   const r = given.result;
   const bits: Bit[] = [];
+  // Ink the recognizer names as another course word is a different word, not a dot slip (40B-08, 40C-26):
+  // no dot count, no dot map, no stroke hints.
+  if (given.wrote && given.wrote !== given.target.text)
+    return [
+      `That is a different word. ${given.retried ? 'Compare it with the green model.' : 'Compare it with the green model and try again.'}`,
+    ];
   /** After the dot map the next hint starts its own line too (run on at 760 px and under). */
   let afterMap = false;
   const add = (...b: Bit[]) => {
@@ -307,12 +341,12 @@ function penWhy(given: Extract<Given, { kind: 'write' }>, script: ScriptConfig):
       add('Yours looks more like ', arPlain(c), ` (${[name, sound].filter(Boolean).join(', ')}), with ${dotsShort(c, script)}.`);
     } else if (r.dots && !r.dots.ok && h === r.dots.hint && h.startsWith('This word has')) {
       const map = dotMap(given.target.text, script);
-      add(h);
+      add(inkDots(h));
       if (map.length) {
         bits.push(' ', { br: true }, { dotMap: ['Dots: ', ...map, '.'] });
         afterMap = true;
       }
-    } else add(h);
+    } else add(inkDots(h));
   }
   if (!bits.length && r.score < (given.passScore ?? 60))
     add(given.retried ? 'Compare with the green model.' : 'Compare with the green model and try again.');
@@ -356,15 +390,24 @@ function writeRows(ex: WriteExercise, given: Extract<Given, { kind: 'write' }>, 
   const t = given.target;
   const why = penWhy(given, script);
   if (given.word !== undefined) {
-    // A word of a sentence: its own Answer row.
+    // A word of a sentence: its own Answer row, with the word's transliteration and meaning, or the
+    // phrase's when only the phrase is in VOCAB (40A-24).
     const k = given.word;
-    const key = t.keys?.[0];
-    const e = keyEntry(key);
-    const say = t.say ?? t.text;
+    const e = wordEntry(t.text, t.keys?.[0], t.say);
+    const phrase = e ? undefined : phraseOf(ex, t.text);
+    const say = t.say ?? e?.voc ?? t.text;
+    const vowelled = t.say ?? e?.voc;
     rows.push({
       mark: 'answer',
       label: 'Answer',
-      bits: [`Word ${k + 1} is `, ar(say, t.say, e?.tr), ...trBits(e?.tr), ...(e ? [', ', quoted(e.en)] : []), '.'],
+      bits: [
+        `Word ${k + 1} is `,
+        ar(say, vowelled, e?.tr),
+        ...trBits(e?.tr),
+        ...(e ? [', ', quoted(e.en)] : []),
+        ...(phrase ? [', part of ', arPlain(phrase.voc), ...trBits(phrase.tr), ', ', quoted(phrase.en)] : []),
+        '.',
+      ],
     });
   } else {
     const letter = isLetter(t.text);
@@ -374,15 +417,15 @@ function writeRows(ex: WriteExercise, given: Extract<Given, { kind: 'write' }>, 
     let bits: Bit[];
     if (ex.reveal) {
       const listenWrite = ex.audio === ex.say;
-      bits = ['You heard ', ar(ex.reveal.ar, ex.reveal.ar, tr, listenWrite), `, ${quoted(ex.reveal.en)}.`];
+      bits = ['You heard ', ar(ex.reveal.ar, ex.reveal.ar, tr, listenWrite), `, ${quoted(ex.reveal.en, ex.prompt)}.`];
       if (listenWrite && letter) bits.push(' It is written ', arPlain(t.text), '.');
-      if (!listenWrite) bits.push(' One answer is ', arPlain(say), ...trBits(tr), ...(en ? [', ', quoted(en)] : []), '.');
+      if (!listenWrite) bits.push(' One answer is ', arPlain(say), ...trBits(tr), ...(en ? [', ', quoted(en, ex.prompt)] : []), '.');
     } else if (letter) {
       bits = [ar(t.text, t.say), ...(en ? [` is ${en}.`] : ['.']), ` ${dotsSentence(t.text, script)}`];
     } else if (ex.mode === 'recall') {
-      bits = [...(en ? [quoted(en), ' is '] : []), ar(say, t.say, tr), ...trBits(tr), '.'];
+      bits = [...(en ? [quoted(en, ex.prompt), ' is '] : []), ar(say, t.say, tr), ...trBits(tr), '.'];
     } else {
-      bits = [ar(say, t.say, tr), ...trBits(tr), ...(en ? [' means ', quoted(en)] : []), '.'];
+      bits = [ar(say, t.say, tr), ...trBits(tr), ...(en ? [' means ', quoted(en, ex.prompt)] : []), '.'];
     }
     rows.push({ mark: 'answer', label: 'Answer', bits });
   }
