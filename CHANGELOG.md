@@ -71,6 +71,7 @@ Version 0.2.0: the full course on a path, New words in every lesson, and a Windo
 
 ### Fixed
 
+- On a phone, the Course tab's Review card keeps "5 items you missed are due." on one or two readable lines, with Review now on its own row under it. At 390 px the text was squeezed to one word a line and the button covered it.
 - Today's 2 new words are now always words you have not met. A word whose New words part you finished is never offered as new; when your unit has none left, they come from the next units of the same module. When fewer than 2 are left, Today shows what is left and its card says so, for example "No other new words are left in Al-Kitaab Part One." In Letters and sounds, a later unit's words wait until you reach that unit, since they use letters you have not learned yet.
 - In a window 760 px wide or less, the answer line of a long sentence no longer shows a stray green line when it wraps to two rows.
 - In a sentence, the writing line stays whole and in place while a wrong word's explanation shows. In a narrow window a long explanation scrolls inside the bar instead.

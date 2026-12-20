@@ -192,6 +192,50 @@ test('Practice opens on what the learner has studied, and a lesson can be picked
   await expect(page).toHaveURL(/#\/practice\/m1$/);
 });
 
+test("the Course tab's Review card keeps its text readable, and Review now clear of it, on a phone (R-106)", async ({ page }) => {
+  const due = drillPool('words', 'all').slice(0, 5);
+  const review = Object.fromEntries(due.map((ex) => [itemKey(ex), { step: 1, due: Date.now() - 60_000, misses: 1 }]));
+  for (const [w, h] of [
+    [390, 844],
+    [360, 780],
+    [1368, 912],
+  ]) {
+    await page.setViewportSize({ width: w, height: h });
+    await openWith(page, '', { 'ak1-c2': whole('ak1-c2') }, review);
+    const card = page.locator('.review-card');
+    await expect(card).toContainText('5 items you missed are due.');
+    const m = await card.evaluate((el) => {
+      const box = (s: string) => el.querySelector(s)!.getBoundingClientRect();
+      const what = el.querySelector('.review-what')!;
+      const [c, text, btn, w] = [el.getBoundingClientRect(), box('.review-text'), box('.btn'), what.getBoundingClientRect()];
+      const lineHeight = parseFloat(getComputedStyle(what).lineHeight);
+      // The glyphs as laid out, which can spill past their box when it is squeezed.
+      const range = document.createRange();
+      range.selectNodeContents(el.querySelector('.review-text')!);
+      const glyphs = [...range.getClientRects(), text];
+      const hits = (r: DOMRect) => !(btn.right <= r.left || btn.left >= r.right || btn.bottom <= r.top || btn.top >= r.bottom);
+      return {
+        overlap: glyphs.some(hits),
+        inside: btn.left >= c.left && btn.right <= c.right && btn.bottom <= c.bottom,
+        lines: Math.round(w.height / lineHeight),
+        textWidth: w.width,
+        cardWidth: c.width,
+        below: btn.top >= text.bottom,
+        clipped: what.scrollWidth > what.clientWidth || el.scrollWidth > el.clientWidth,
+      };
+    });
+    const where = `${w}x${h} ${JSON.stringify(m)}`;
+    expect(m.overlap, where).toBe(false);
+    expect(m.inside, where).toBe(true);
+    expect(m.clipped, where).toBe(false);
+    // Readable: the sentence takes at most two lines, not one word a line.
+    expect(m.lines, where).toBeLessThanOrEqual(2);
+    // On a phone the button takes its own row under the text; on the Surface it stays beside it.
+    expect(m.below, where).toBe(w < 640);
+    expect(await sideways(page), where).toBe(0);
+  }
+});
+
 test('Home has one h1, the app name, and no sideways scroll on a phone', async ({ page }) => {
   await open(page);
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);

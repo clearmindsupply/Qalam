@@ -2409,9 +2409,17 @@ input[role='switch']:checked::before {
   color: var(--ink);
 }
 
+.review-card .btn {
+  flex: none;
+}
+
+/* On a phone, Review now takes its own row under the text, as Start today does (R-106). */
 @media (max-width: 640px) {
   .review-card {
     flex-wrap: wrap;
+  }
+  .review-card .btn {
+    flex: 1 1 100%;
   }
 }
 
