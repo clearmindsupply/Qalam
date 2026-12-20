@@ -565,12 +565,16 @@ export function WritingExercise({
 
   // The recognizer ranks the words of the lessons that teach this item's words, so their models are
   // built in idle time as the item opens, one word per idle slice (TO-31 wiring, step 1). A slice
-  // waits while the pen is down, a word sweeps into print or the line lifts, or the pad has no layout
-  // yet. Without them the first miss builds the models itself, one per macrotask, and names nothing
-  // for a few seconds.
+  // waits while the pen is down, a word sweeps into print or the line lifts, the item is answered
+  // right (its XP pop and the goal's burst play then), or the pad has no layout yet. Without the
+  // models the first miss builds them itself, one per macrotask, and names nothing for a few seconds.
   useEffect(() => {
     const busy = () =>
-      !!pad.current?.penDown() || typedRef.current.some((x) => x.phase !== 'set') || !(multi ? Lref.current.w : layout.current);
+      !!pad.current?.penDown() ||
+      typedRef.current.some((x) => x.phase !== 'set') ||
+      attemptRef.current?.ok === true ||
+      sentRef.current.done ||
+      !(multi ? Lref.current.w : layout.current);
     const slice: Slice = (fn) => {
       let stop = () => {};
       const tick = () => {
