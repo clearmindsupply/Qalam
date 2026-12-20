@@ -1,5 +1,21 @@
-import { buildWord, copy, dictate, joinArticle, match, recall, respond, S, toArabic, toEnglish, trace } from './build';
+import type { WordBankExercise, WriteExercise } from '../exercises/types';
+import {
+  buildWord,
+  copy,
+  dictate,
+  joinArticle,
+  match,
+  recall,
+  respond,
+  S,
+  toArabic,
+  toEnglish,
+  trace,
+  vocOf,
+  type Sentence,
+} from './build';
 import type { CourseLesson, DialogueLine } from './types';
+import { written } from './vocab';
 
 /**
  * Following Al-Kitaab Part One (third edition), chapters 1 to 5: the same topics and grammar in
@@ -8,6 +24,24 @@ import type { CourseLesson, DialogueLine } from './types';
  * are in alkitaab1b.ts, and alkitaab1.ts joins the two into the module.
  * The conversations, characters, and exercises are original to Qalam, not taken from the book.
  */
+
+/**
+ * Another way to write the sentence that says the same English (TO-41B, R-70): the subject pronoun
+ * where the verb already shows who, the other natural word order, or a form the chapter teaches as
+ * equal (سوف beside سـ). It keeps the model's English and joining vowel, so a drill made from the
+ * item keeps it too.
+ */
+const sameAs = (s: Sentence, keys: string[]) => ({ text: keys.map(written).join(' '), say: vocOf({ ...s, keys }), keys, en: s.en });
+
+/** Write from memory, also accepting the other natural forms listed, each a list of vocabulary keys. */
+export function recallAlso(s: Sentence, ...others: string[][]): WriteExercise {
+  return { ...recall(s), answers: others.map((keys) => sameAs(s, keys)) };
+}
+
+/** A word bank that also accepts these other orders of its tiles (or the answer without its pronoun). */
+export function bankAlso(bank: WordBankExercise, ...others: string[][]): WordBankExercise {
+  return { ...bank, answers: [...bank.answers, ...others.map((keys) => keys.map(written))] };
+}
 
 const line = (speaker: 'Omar' | 'Mona', voc: string, tr: string, en: string): DialogueLine => ({
   speaker,
@@ -43,6 +77,7 @@ const classmateMoroccan = S('My classmate (a woman) is Moroccan.', 'زميلتي
 const heMoroccan = S('He is Moroccan.', 'هو', 'مغربي');
 const herNameLayla = S('Her name is Layla.', 'اسمها', 'ليلى');
 const liveBeautifulStreet = S('I live on a beautiful street.', 'أسكن', 'في', 'شارع', 'جميل');
+const studyArabicUni = S('I study Arabic at the university.', 'أدرس', 'العربية', 'في', 'الجامعة');
 
 const liveAlone = S('I live alone.', 'أسكن', 'وحدي');
 const fatherEngineer = S('My father is an engineer.', 'أبي', 'مهندس');
@@ -114,7 +149,8 @@ const springTwenty = S('The temperature in spring is twenty.', 'درجة الح�
 const desertFifty = S('The temperature in the desert is fifty.', 'درجة الحرارة', 'في', 'الصحراء', 'خمسون');
 const likeSnow = S('I like snow.', 'أحب', 'الثلج');
 const noRain = S("I don't like rain.", 'لا', 'أحب', 'المطر');
-const somethingCold = S('Will you drink something cold? (to a man)', 'تشرب', 'شيئا', 'باردا');
+const somethingCold = S('Would you like something cold to drink? (to a man)', 'تشرب', 'شيئا', 'باردا');
+const teaInWinter = S('I drink tea in winter.', 'أشرب', 'الشاي', 'شتاء');
 const winterEleven = S('The temperature in winter is eleven.', 'درجة الحرارة', 'في', 'الشتاء', 'إحدى عشرة');
 const autumnFifteen = S('The temperature in autumn is fifteen.', 'درجة الحرارة', 'في', 'الخريف', 'خمس عشرة');
 const todayTwentyFive = S('The temperature today is twenty-five.', 'درجة الحرارة', 'اليوم', 'خمس وعشرون');
@@ -124,7 +160,7 @@ const ch1: CourseLesson = {
   number: 1,
   title: 'Who you are, where you live',
   titleAr: 'الدرس الأول',
-  goal: 'Introduce yourself, say where you are from, where you live, and what you study, and use the masculine and feminine of nisba adjectives such as مصري and مصرية.',
+  goal: 'Say who you are, where you are from (مصري or مصرية), where you live, and what you study.',
   dialogue: [
     line('Mona', 'مَرْحَبًا، أَنا مُنى. مَنْ أَنْتَ؟', 'marḥaban, anā Munā. man anta?', "Hi, I'm Mona. Who are you?"),
     line('Omar', 'أَنا عُمَر. أَنا طالِبٌ مِصْرِيّ.', 'anā ʿUmar. anā ṭālibun miṣrī.', "I'm Omar. I'm an Egyptian student."),
@@ -159,8 +195,11 @@ const ch1: CourseLesson = {
     'مغربية',
     'جامعة',
     'الجامعة',
+    'كبيرة',
     'من|who',
+    'أنت',
     'ماذا',
+    'أدرس',
     'تدرسين',
     'التاريخ',
     'الأمريكي',
@@ -226,7 +265,8 @@ const ch1: CourseLesson = {
       recall(herNameLayla),
       dictate(uniBig),
       toArabic('Her name is Layla.', ['اسمها', 'ليلى'], ['اسمي', 'سامي']),
-      recall(liveBeautifulStreet),
+      recallAlso(liveBeautifulStreet, ['أنا', 'أسكن', 'في', 'شارع', 'جميل']),
+      recallAlso(studyArabicUni, ['أنا', 'أدرس', 'العربية', 'في', 'الجامعة']),
       match(['هو', 'هي', 'مصرية', 'أمريكي']),
       toEnglish('هِيَ طالِبَةٌ مِصْرِيَّة', ['She', 'is', 'an', 'Egyptian', 'student'], ['American', 'he']),
     ],
@@ -238,7 +278,7 @@ const ch2: CourseLesson = {
   number: 2,
   title: 'On my own',
   titleAr: 'الدرس الثاني',
-  goal: 'Talk about living alone or with others and who does the housework, use the subject pronouns, and say "they work" and "we are" with plural forms.',
+  goal: 'Say whether you live alone or with others, what the people in your family do, and who does the housework.',
   dialogue: [
     line('Omar', 'هَلْ تَسْكُنِينَ مَعَ عائِلَتِك؟', 'hal taskunīna maʿa ʿāʾilatik?', 'Do you live with your family?'),
     line(
@@ -295,12 +335,12 @@ const ch2: CourseLesson = {
       copy(weStudents),
       recall(sisterStudent),
       recall(oneBrother),
-      recall(washClothes),
+      recallAlso(washClothes, ['أنا', 'أغسل', 'الملابس']),
     ],
     drag: [
       match(['أبي', 'أمي', 'أختي', 'وحدي', 'نحن']),
-      toArabic('My brother works at a bank.', ['أخي', 'يعمل', 'في', 'بنك'], ['أعمل', 'أختي']),
-      toArabic('They live in California.', ['هم', 'يسكنون', 'في', 'كاليفورنيا'], ['نحن', 'أسكن']),
+      bankAlso(toArabic('My brother works at a bank.', ['أخي', 'يعمل', 'في', 'بنك'], ['أعمل', 'أختي']), ['يعمل', 'أخي', 'في', 'بنك']),
+      bankAlso(toArabic('They live in California.', ['هم', 'يسكنون', 'في', 'كاليفورنيا'], ['نحن', 'أسكن']), ['يسكنون', 'في', 'كاليفورنيا']),
       toEnglish('نَحْنُ طُلّاب', ['We', 'are', 'students'], ['They', 'student', 'I']),
       toArabic('They are engineers.', ['هم', 'مهندسون'], ['نحن', 'مهندس']),
       match(['أنتم', 'يعملون', 'مهندسون', 'الملابس', 'إخوة']),
@@ -337,7 +377,7 @@ const ch2: CourseLesson = {
     ],
     together: [
       dictate(brotherBankCalifornia),
-      recall(theyLiveCalifornia),
+      recallAlso(theyLiveCalifornia, ['يسكنون', 'في', 'كاليفورنيا']),
       toArabic("I'm an Egyptian student.", ['أنا', 'طالب', 'مصري'], ['نحن', 'طلاب']),
       respond({ voc: 'مَاذا تَعْمَلُ أُمُّك؟', en: 'What does your mother do? (to a man)' }, 'Answer that your mother is a professor.', [
         motherProfessor,
@@ -348,7 +388,7 @@ const ch2: CourseLesson = {
       recall(youPlStudents),
       dictate(theyEngineers),
       match(['هم', 'نحن', 'هو', 'هي']),
-      recall(liveChicago),
+      recallAlso(liveChicago, ['أنا', 'أسكن', 'في', 'شيكاغو']),
     ],
   },
 };
@@ -358,7 +398,7 @@ const ch3: CourseLesson = {
   number: 3,
   title: "My father's family",
   titleAr: 'الدرس الثالث',
-  goal: "Name the people in your extended family, use plurals such as أولاد and بنات, and join nouns with idafa: عائلة أبي, my father's family.",
+  goal: "Name the people in your extended family, use plurals such as أولاد and بنات, and say whose by putting two nouns together: عائلة أبي, my father's family.",
   dialogue: [
     line('Mona', 'هَلْ عائِلَتُكَ كَبِيرَة؟', 'hal ʿāʾilatuka kabīra?', 'Is your family big?'),
     line(
@@ -476,12 +516,15 @@ const ch3: CourseLesson = {
         theyLiveCalifornia,
         S('They live in California.', 'يسكنون', 'في', 'كاليفورنيا'),
         S('My family is in California.', 'عائلتي', 'في', 'كاليفورنيا'),
+        S('My family lives in California.', 'عائلتي', 'تسكن|she', 'في', 'كاليفورنيا'),
         S('In California.', 'في', 'كاليفورنيا'),
       ]),
       dictate(cousinsGrandfatherHouse),
-      recall(auntHouseBig),
+      // "My aunt" is عمتي or خالتي: the English names neither side, so both count (40B-01).
+      recallAlso(auntHouseBig, ['بيت', 'خالتي', 'كبير']),
       dictate(cousinStudent),
-      recall(thisCousinF),
+      // "My uncle" is عمي or خالي: both count (40B-01).
+      recallAlso(thisCousinF, ['هذه', 'بنت', 'عمي']),
       dictate(uncleDaughtersStudents),
       match(['ابن', 'بنت', 'قديم', 'سبعة']),
       recall(fatherEngineer),
@@ -494,7 +537,7 @@ const ch4: CourseLesson = {
   number: 4,
   title: 'Food and drink',
   titleAr: 'الدرس الرابع',
-  goal: 'Say what you eat, drink, and cook, talk about Arab dishes, remember people by name, conjugate the present tense, and make it negative with لا.',
+  goal: 'Say what you eat, drink, and cook, name some Arab dishes, and say what you do not eat or drink with لا.',
   dialogue: [
     line('Omar', 'مَاذا تَأْكُلِين؟', 'mādhā taʾkulīn?', 'What are you eating?'),
     line('Mona', 'آكُلُ الفَلافِل. أُحِبُّ الأَكْلَ المِصْرِيّ!', 'ākulu l-falāfil. uḥibbu l-akla l-miṣrī!', "I'm eating falafel. I love Egyptian food!"),
@@ -532,6 +575,7 @@ const ch4: CourseLesson = {
     'نحب',
     'أطبخ',
     'الأكل',
+    'المصري',
     'الغداء',
     'الخبز',
     'الفلافل',
@@ -556,15 +600,15 @@ const ch4: CourseLesson = {
       copy(likeEgyptianFood),
       copy(dontRememberName),
       recall(whatEatM),
-      recall(heEatsBread),
-      recall(cookChicken),
+      recallAlso(heEatsBread, ['يأكل', 'الخبز']),
+      recallAlso(cookChicken, ['أنا', 'أطبخ', 'الدجاج', 'كل', 'يوم'], ['كل', 'يوم', 'أطبخ', 'الدجاج']),
     ],
     drag: [
       match(['آكل', 'أشرب', 'أحب', 'الخبز', 'القهوة']),
       toArabic("I don't drink coffee.", ['لا', 'أشرب', 'القهوة'], ['الشاي', 'آكل']),
-      toArabic('We like falafel.', ['نحن', 'نحب', 'الفلافل'], ['أحب', 'الخبز']),
+      bankAlso(toArabic('We like falafel.', ['نحن', 'نحب', 'الفلافل'], ['أحب', 'الخبز']), ['نحب', 'الفلافل']),
       toEnglish('يَأْكُلُ الخُبْز', ['He', 'eats', 'bread'], ['drinks', 'tea', 'I']),
-      toArabic("He doesn't eat rice.", ['هو', 'لا', 'يأكل', 'الأرز'], ['آكل', 'الخبز']),
+      bankAlso(toArabic("He doesn't eat rice.", ['هو', 'لا', 'يأكل', 'الأرز'], ['آكل', 'الخبز']), ['لا', 'يأكل', 'الأرز']),
       match(['الأرز', 'الدجاج', 'الحمص', 'الغداء', 'أطبخ']),
       toEnglish('اِسْمُهُ سامِي', ['His', 'name', 'is', 'Sami'], ['her', 'my', 'Omar']),
       toArabic('What do you eat? (to a man)', ['ماذا', 'تأكل'], ['تشرب', 'آكل']),
@@ -601,7 +645,7 @@ const ch4: CourseLesson = {
     ],
     together: [
       dictate(coffeeNotTea),
-      recall(coffeeEveryDay),
+      recallAlso(coffeeEveryDay, ['أنا', 'أشرب', 'القهوة', 'كل', 'يوم'], ['كل', 'يوم', 'أشرب', 'القهوة']),
       toArabic('I live in Washington.', ['أسكن', 'في', 'واشنطن'], ['تسكن', 'شيكاغو']),
       respond(
         { voc: 'هَلْ تُحِبُّ الأَكْلَ المِصْرِيّ؟', en: 'Do you like Egyptian food? (to a man)' },
@@ -621,7 +665,7 @@ const ch4: CourseLesson = {
         S("He's Sami.", 'هو', 'سامي'),
       ]),
       dictate(knowHimUni),
-      recall(heNoRice),
+      recallAlso(heNoRice, ['لا', 'يأكل', 'الأرز']),
       match(['مطعم', 'يوم', 'كل', 'الأكل']),
       recall(motherProfessor),
     ],
@@ -633,7 +677,7 @@ const ch5: CourseLesson = {
   number: 5,
   title: 'Hot summers, cold winters',
   titleAr: 'الدرس الخامس',
-  goal: 'Talk about the weather and the four seasons, point things out with هذا and هذه and ذلك and تلك, give temperatures from eleven to fifty, and say when with صيفا and شتاء.',
+  goal: 'Talk about the weather and the seasons, say what you like and do not like and why with لأن, and say when you do something with صيفا or شتاء.',
   dialogue: [
     line('Mona', 'الجَوُّ حارٌّ جِدًّا اليَوْم!', 'al-jawwu ḥārrun jiddan l-yawm!', "It's very hot today!"),
     line('Omar', 'نَعَم، دَرَجَةُ الحَرارَةِ أَرْبَعُون.', 'naʿam, darajatu l-ḥarārati arbaʿūn.', 'Yes, the temperature is forty.'),
@@ -674,11 +718,16 @@ const ch5: CourseLesson = {
     'شتاء',
     'الثلج',
     'المطر',
+    'الصحراء',
+    'لأن',
+    'شيئا',
+    'باردا',
     'درجة الحرارة',
     'عشرون',
     'ثلاثون',
     'أربعون',
     'خمسون',
+    'إحدى عشرة',
     'خمس عشرة',
     'خمس وعشرون',
     'هذه',
@@ -694,15 +743,20 @@ const ch5: CourseLesson = {
       copy(thisCityBeautiful),
       copy(tempThirty),
       copy(autumnFifteen),
-      recall(noSummer),
+      recallAlso(noSummer, ['أنا', 'لا', 'أحب', 'الصيف']),
       recall(beautifulHouse),
-      recall(coldInWinter),
+      // في الشتاء says "in winter" as well as شتاء does (40B-02).
+      recallAlso(coldInWinter, ['الجو', 'بارد', 'في', 'الشتاء'], ['الجو', 'في', 'الشتاء', 'بارد'], ['في', 'الشتاء', 'الجو', 'بارد']),
     ],
     drag: [
       match(['حار', 'بارد', 'الصيف', 'الشتاء', 'اليوم']),
       match(['عشرون', 'ثلاثون', 'أربعون', 'خمسون', 'سبعة'], 'Match the numbers.'),
       match(['إحدى عشرة', 'خمس عشرة', 'خمس وعشرون', 'خمسون'], 'Match the temperatures.'),
-      toArabic('The weather is cold today.', ['الجو', 'بارد', 'اليوم'], ['حار', 'الصيف']),
+      bankAlso(
+        toArabic('The weather is cold today.', ['الجو', 'بارد', 'اليوم'], ['حار', 'الصيف']),
+        ['اليوم', 'الجو', 'بارد'],
+        ['الجو', 'اليوم', 'بارد'],
+      ),
       toArabic('This is a beautiful city.', ['هذه', 'مدينة', 'جميلة'], ['هذا', 'جميل']),
       toArabic('That university is big.', ['تلك', 'الجامعة', 'كبيرة'], ['ذلك', 'كبير']),
       match(['الربيع', 'الخريف', 'الثلج', 'المطر', 'الصحراء']),
@@ -751,10 +805,17 @@ const ch5: CourseLesson = {
         'Answer that the temperature today is twenty-five.',
         [todayTwentyFive, S('Twenty-five.', 'خمس وعشرون'), S('The temperature is twenty-five.', 'درجة الحرارة', 'خمس وعشرون')],
       ),
-      recall(hotInSummer),
-      recall(somethingCold),
+      recallAlso(hotInSummer, ['الجو', 'حار', 'في', 'الصيف'], ['الجو', 'في', 'الصيف', 'حار'], ['في', 'الصيف', 'الجو', 'حار']),
+      recallAlso(somethingCold, ['هل', 'تشرب', 'شيئا', 'باردا']),
       recall(thatUniBig),
-      recall(likeSnow),
+      recallAlso(likeSnow, ['أنا', 'أحب', 'الثلج']),
+      recallAlso(
+        teaInWinter,
+        ['أنا', 'أشرب', 'الشاي', 'شتاء'],
+        ['أشرب', 'الشاي', 'في', 'الشتاء'],
+        ['أنا', 'أشرب', 'الشاي', 'في', 'الشتاء'],
+        ['في', 'الشتاء', 'أشرب', 'الشاي'],
+      ),
       match(['هذا', 'هذه', 'ذلك', 'تلك']),
       recall(fathersFamilyBig),
     ],

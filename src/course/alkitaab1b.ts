@@ -1,5 +1,5 @@
 import { buildWord, copy, dictate, joinArticle, match, recall, respond, S, toArabic, toEnglish, trace } from './build';
-import { likeEgyptianFood } from './alkitaab1a';
+import { bankAlso, likeEgyptianFood, recallAlso } from './alkitaab1a';
 import type { CourseLesson, DialogueLine } from './types';
 
 /**
@@ -119,11 +119,12 @@ const visitFamily = S('I want to visit my family.', 'أريد', 'أن', 'أزو�
 const thisBetter = S('This is better.', 'هذا', 'أحسن');
 const arabicEasier = joinArticle(S('Arabic is easier than French.', 'العربية', 'أسهل', 'من', 'الفرنسية'));
 const wantTravel = S('I want to travel.', 'أريد', 'أن', 'أسافر');
-const ifTravelVisit = S('If I travel, I visit my family.', 'إذا', 'سافرت', 'أزور', 'عائلتي');
+const ifTravelVisit = S('I visit my family if I travel.', 'إذا', 'سافرت', 'أزور', 'عائلتي');
+const familyHouseBigger = joinArticle(S("My family's house is bigger than the apartment.", 'بيت', 'عائلتي', 'أكبر', 'من', 'الشقة'));
 
 const motherSaidThanks = S('My mother said thank you.', 'قالت', 'أمي', 'شكرا');
 const friendSaidThanks = S('My friend said thank you.', 'قال', 'صديقي', 'شكرا');
-const friendFSays = S('My friend says thank you.', 'يقول', 'صديقي', 'شكرا');
+const friendFSays = S('My friend (a man) says thank you.', 'يقول', 'صديقي', 'شكرا');
 const feelHappy = S('I feel happy sometimes.', 'أشعر', 'بالسعادة', 'أحيانا');
 const studentWithMe = S('the student who lives with me', 'الطالبة', 'التي', 'تسكن|she', 'معي');
 const friendLivesHere = S('my friend who lives here', 'صديقي', 'الذي', 'يسكن', 'هنا');
@@ -134,6 +135,7 @@ const feelShyPeople = S('I feel shy with people.', 'أشعر', 'بالخجل', '
 const friendshipImportant = S('Friendship is important.', 'الصداقة', 'مهمة');
 const classmateFrench = S('I have a classmate who speaks French.', 'عندي', 'زميل', 'يتكلم', 'الفرنسية');
 const friendFCairo = S('My friend lives in Cairo. (a woman)', 'صديقتي', 'تسكن|she', 'في', 'القاهرة');
+const friendWithMeSaid = S('My friend who lives with me said thank you.', 'صديقي', 'الذي', 'يسكن', 'معي', 'قال', 'شكرا');
 
 const travelEgypt = S('I will travel to Egypt.', 'سأسافر', 'إلى', 'مصر');
 const willWorkCairo = S('I will work in Cairo.', 'سوف', 'أعمل', 'في', 'القاهرة');
@@ -161,13 +163,14 @@ const missCountry = S('I miss my country.', 'أشتاق', 'إلى', 'بلدي');
 const didntGoBack = S("I didn't go back to Egypt.", 'لم', 'أرجع', 'إلى', 'مصر');
 const learnedALot = S('I learned a lot here.', 'تعلمت', 'كثيرا', 'هنا');
 const stayedAfterUni = S('I stayed here after university.', 'بقيت', 'هنا', 'بعد', 'الجامعة');
+const friendSaidEasy = S('My friend said that life here is easy.', 'قال', 'صديقي', 'إن', 'الحياة', 'هنا', 'سهلة');
 
 const ch6: CourseLesson = {
   id: 'ak1-c6',
   number: 6,
   title: 'Free time',
   titleAr: 'الدرس السادس',
-  goal: 'Talk about hobbies with verbal nouns such as القراءة, count two of something with the dual, ask and answer why, and say what a teaching assistant (معيد) does.',
+  goal: 'Talk about your hobbies (القراءة and السباحة), say two of something (أختان and ساعتين), ask and answer why, and say what a teaching assistant (معيد) does.',
   dialogue: [
     line('Mona', 'مَاذا تَفْعَلُ في وَقْتِ الفَراغ؟', 'mādhā tafʿalu fī waqti l-farāgh?', 'What do you do in your free time?'),
     line(
@@ -219,6 +222,7 @@ const ch6: CourseLesson = {
     'أشاهد',
     'معيد',
     'لماذا',
+    'تدرس',
     'لأني',
     'أن',
     'أختان',
@@ -236,15 +240,25 @@ const ch6: CourseLesson = {
       copy(cousinTA),
       copy(twoSisters),
       recall(whyArabicM),
-      recall(playSoccer),
+      recallAlso(playSoccer, ['أنا', 'ألعب', 'كرة القدم']),
     ],
     drag: [
       match(['القراءة', 'الرياضة', 'السباحة', 'السفر', 'الموسيقى']),
       match(['الرسم', 'الطبخ', 'الأفلام', 'كرة القدم', 'معيد']),
-      toArabic('I like to travel in my free time.', ['أحب', 'السفر', 'في', 'وقت الفراغ'], ['القراءة', 'لماذا']),
+      bankAlso(toArabic('I like to travel in my free time.', ['أحب', 'السفر', 'في', 'وقت الفراغ'], ['القراءة', 'لماذا']), [
+        'في',
+        'وقت الفراغ',
+        'أحب',
+        'السفر',
+      ]),
       toArabic('They (two) are students.', ['هما', 'طالبان'], ['هم', 'طلاب']),
       toEnglish('عِنْدِي أُخْتان', ['I', 'have', 'two', 'sisters'], ['brothers', 'one', 'my']),
-      toArabic('I read for two hours every day.', ['أقرأ', 'ساعتين', 'كل', 'يوم'], ['ألعب', 'أختان']),
+      bankAlso(toArabic('I read for two hours every day.', ['أقرأ', 'ساعتين', 'كل', 'يوم'], ['ألعب', 'أختان']), [
+        'كل',
+        'يوم',
+        'أقرأ',
+        'ساعتين',
+      ]),
       toArabic('Why do you study Arabic? (to a man)', ['لماذا', 'تدرس', 'العربية'], ['لأني', 'أين']),
       buildWord('هوايتي', ['ح', 'ة']),
     ],
@@ -282,9 +296,9 @@ const ch6: CourseLesson = {
         S('Two sisters.', 'أختان'),
       ]),
       dictate(becauseTravel),
-      match(['أختان', 'أخوان', 'طالبان', 'هما']),
-      recall(likeCooking),
-      recall(likeEgyptianFood),
+      match(['أختان', 'ساعتين', 'طالبان', 'هما']),
+      recallAlso(likeCooking, ['أنا', 'أحب', 'الطبخ']),
+      recallAlso(likeEgyptianFood, ['أنا', 'أحب', 'الأكل', 'المصري']),
     ],
   },
 };
@@ -294,7 +308,7 @@ const ch7: CourseLesson = {
   number: 7,
   title: 'The oldest and the youngest',
   titleAr: 'الدرس السابع',
-  goal: 'Say who is oldest, youngest, or most important with the superlative, talk about the final high school exam, and say what someone has with عند first: عندي امتحان.',
+  goal: 'Say who is the oldest or youngest in your family with أكبر and أصغر, talk about exams and the final high school exam, and say what you have with عندي: عندي امتحان.',
   dialogue: [
     line('Omar', 'هَلْ أَنْتِ أَكْبَرُ إِخْوَتِكِ؟', 'hal anti akbaru ikhwatiki?', 'Are you the oldest of your brothers and sisters?'),
     line(
@@ -307,7 +321,7 @@ const ch7: CourseLesson = {
       'Omar',
       'أَنا أَكْبَرُ إِخْوَتِي. أَخِي الصَّغِيرُ في السَّنَةِ الأَخِيرَةِ مِنَ المَدْرَسَة.',
       'anā akbaru ikhwatī. akhī ṣ-ṣaghīru fī s-sanati l-akhīrati mina l-madrasa.',
-      "I'm the oldest of my brothers and sisters. My little brother is in his last year of school.",
+      "I'm the oldest of my brothers and sisters. My little brother is in his final year of school.",
     ),
     line('Mona', 'هَلْ عِنْدَهُ امْتِحاناتٌ كَثِيرَة؟', 'hal ʿindahu mtiḥānātun kathīra?', 'Does he have a lot of exams?'),
     line(
@@ -347,10 +361,12 @@ const ch7: CourseLesson = {
     'إخوتي',
     'العالم',
     'المدرسة',
+    'السنة',
     'الأخيرة',
     'امتحان',
     'الثانوية العامة',
     'درجات',
+    'جيدة',
     'مهم',
     'غدا',
     'أذاكر',
@@ -371,9 +387,10 @@ const ch7: CourseLesson = {
     drag: [
       match(['أكبر', 'أصغر', 'أجمل', 'أهم', 'أعلى']),
       toArabic("I'm the oldest of my brothers and sisters.", ['أنا', 'أكبر', 'إخوتي'], ['أصغر', 'أخي']),
-      toArabic('I have an exam tomorrow.', ['عندي', 'امتحان', 'غدا'], ['اليوم', 'درس']),
+      bankAlso(toArabic('I have an exam tomorrow.', ['عندي', 'امتحان', 'غدا'], ['اليوم', 'درس']), ['غدا', 'عندي', 'امتحان']),
       toEnglish('القاهِرَةُ أَكْبَرُ مَدِينَةٍ في مِصْر', ['Cairo', 'is', 'the', 'biggest', 'city', 'in', 'Egypt'], ['smallest', 'world']),
-      toArabic('It is the last year.', ['هي', 'السنة', 'الأخيرة'], ['هو', 'الماضية']),
+      // الأخيرة is the final one; السنة الماضية, last year, the one just gone, comes in chapter 8 (40B-07).
+      toArabic('It is the final year.', ['هي', 'السنة', 'الأخيرة'], ['هو', 'المدرسة']),
       toEnglish('هُوَ أَذْكى طالِبٍ في المَدْرَسَة', ['He', 'is', 'the', 'smartest', 'student', 'in', 'the', 'school'], ['oldest', 'university']),
       buildWord('إخوتي', ['ح', 'ث']),
     ],
@@ -403,6 +420,7 @@ const ch7: CourseLesson = {
       respond({ voc: 'مَتى الامْتِحان؟', en: 'When is the exam?' }, 'Answer that you have the final high school exam tomorrow.', [
         generalExamTomorrow,
         examTomorrow,
+        S('The exam is tomorrow.', 'الامتحان', 'غدا'),
         S('Tomorrow.', 'غدا'),
       ]),
       dictate(hardestExam),
@@ -418,7 +436,7 @@ const ch8: CourseLesson = {
   number: 8,
   title: 'What I studied',
   titleAr: 'الدرس الثامن',
-  goal: 'Talk about what you studied, your major, and your plans for the future with the past tense, and make it negative with ما.',
+  goal: 'Say what you studied, what you did not do with ما, and what you want in the future.',
   dialogue: [
     line('Mona', 'مَاذا دَرَسْتَ في الجامِعَة؟', 'mādhā darasta fī l-jāmiʿa?', 'What did you study at university?'),
     line(
@@ -466,9 +484,11 @@ const ch8: CourseLesson = {
     'التجارة',
     'الأدب',
     'الدراسة',
+    'مهمة',
     'الاقتصاد',
     'الهندسة',
     'الطب',
+    'تدرس|she',
     'كلية',
     'تخصصي',
     'القاموس',
@@ -487,17 +507,30 @@ const ch8: CourseLesson = {
       copy(majorEconomics),
       copy(graduatedUni),
       copy(useDictionary),
-      recall(didntStudyLit),
-      recall(noTravelLastYear),
+      recallAlso(didntStudyLit, ['أنا', 'ما|not', 'درست', 'الأدب']),
+      recallAlso(noTravelLastYear, ['أنا', 'ما|not', 'سافرت', 'السنة', 'الماضية'], ['السنة', 'الماضية', 'ما|not', 'سافرت']),
     ],
     drag: [
       match(['درست', 'عملت', 'سافرت', 'تخرجت', 'قرأت']),
       match(['الأدب', 'الاقتصاد', 'الهندسة', 'الطب', 'المستقبل']),
       toArabic("I didn't study literature.", ['ما|not', 'درست', 'الأدب'], ['التجارة', 'سافرت']),
+      // Last year is السنة الماضية, not الأخيرة, the final one (40B-07).
+      bankAlso(toArabic("I didn't travel last year.", noTravelLastYear, ['الأخيرة', 'درست']), ['السنة', 'الماضية', 'ما|not', 'سافرت']),
       match(['درست', 'أدرس', 'الدراسة']),
       toEnglish('عَمِلْتُ في بَنْك', ['I', 'worked', 'at', 'a', 'bank'], ['studied', 'company', 'he']),
-      toArabic('My brother studied at the business school.', ['درس|past', 'أخي', 'في', 'كلية', 'التجارة'], ['درست', 'الأدب']),
-      toArabic('My cousin studied engineering.', ['درس|past', 'ابن', 'عمي', 'الهندسة'], ['درست', 'الطب']),
+      bankAlso(toArabic('My brother studied at the business school.', ['درس|past', 'أخي', 'في', 'كلية', 'التجارة'], ['درست', 'الأدب']), [
+        'أخي',
+        'درس|past',
+        'في',
+        'كلية',
+        'التجارة',
+      ]),
+      bankAlso(toArabic('My cousin studied engineering.', ['درس|past', 'ابن', 'عمي', 'الهندسة'], ['درست', 'الطب']), [
+        'ابن',
+        'عمي',
+        'درس|past',
+        'الهندسة',
+      ]),
       buildWord('سافرت', ['ص', 'ث']),
     ],
     listen: [
@@ -526,7 +559,7 @@ const ch8: CourseLesson = {
     ],
     together: [
       dictate(studiedBusinessCairo),
-      recall(workedBank),
+      recallAlso(workedBank, ['أنا', 'عملت', 'في', 'بنك']),
       toArabic("I'm the youngest of my brothers and sisters.", ['أنا', 'أصغر', 'إخوتي'], ['أكبر', 'أنت']),
       respond({ voc: 'أَيْنَ عَمِلْت؟', en: 'Where did you work? (to a man)' }, 'Answer in a full sentence: you worked at a bank.', [
         workedBank,
@@ -534,7 +567,17 @@ const ch8: CourseLesson = {
       ]),
       dictate(didntReadBook),
       match(['التجارة', 'كلية', 'فرنسا', 'السنة']),
-      recall(cousinEngineering),
+      // "My cousin" is the son of any uncle or aunt (chapter 3), and the subject may come first (40B-01, 40B-04).
+      recallAlso(
+        cousinEngineering,
+        ['ابن', 'عمي', 'درس|past', 'الهندسة'],
+        ['درس|past', 'ابن', 'خالي', 'الهندسة'],
+        ['ابن', 'خالي', 'درس|past', 'الهندسة'],
+        ['درس|past', 'ابن', 'عمتي', 'الهندسة'],
+        ['ابن', 'عمتي', 'درس|past', 'الهندسة'],
+        ['درس|past', 'ابن', 'خالتي', 'الهندسة'],
+        ['ابن', 'خالتي', 'درس|past', 'الهندسة'],
+      ),
       recall(becauseTravel),
     ],
   },
@@ -545,7 +588,7 @@ const ch9: CourseLesson = {
   number: 9,
   title: 'My day',
   titleAr: 'الدرس التاسع',
-  goal: 'Describe your day hour by hour with الساعة and the ordinals, say first and second, and say how often with عادة and دائما.',
+  goal: 'Describe your day hour by hour with الساعة, and say how often you do things with عادة and كل يوم.',
   dialogue: [
     line('Omar', 'مَتى تَسْتَيْقِظِينَ كُلَّ يَوْم؟', 'matā tastayqiẓīna kulla yawm?', 'When do you wake up every day?'),
     line('Mona', 'أَسْتَيْقِظُ السّاعَةَ السّادِسَة.', 'astayqiẓu s-sāʿata s-sādisa.', 'I wake up at six.'),
@@ -586,7 +629,7 @@ const ch9: CourseLesson = {
     'السابعة',
     'الثامنة',
     'التاسعة',
-    'النصف',
+    'والنصف',
     'صباحا',
     'مساء',
     'عادة',
@@ -605,15 +648,20 @@ const ch9: CourseLesson = {
       copy(firstLesson),
       copy(homeAtSeven),
       copy(dinnerEight),
-      recall(goUni),
-      recall(alwaysHungry),
+      recallAlso(goUni, ['أنا', 'أذهب', 'إلى', 'الجامعة']),
+      recallAlso(alwaysHungry, ['أنا', 'دائما', 'جائع', 'صباحا']),
     ],
     drag: [
       match(['السادسة', 'السابعة', 'الثامنة', 'صباحا', 'مساء']),
       toArabic('I wake up at seven.', ['أستيقظ', 'الساعة', 'السابعة'], ['السادسة', 'أذهب']),
       toArabic('This is the first lesson.', ['هذا', 'هو', 'الدرس', 'الأول'], ['الثاني', 'هذه']),
       toEnglish('أَذْهَبُ إِلى العَمَلِ مَساءً', ['I', 'go', 'to', 'work', 'in', 'the', 'evening'], ['morning', 'university']),
-      toArabic('I have breakfast every day.', ['أتناول', 'الفطور', 'كل', 'يوم'], ['أذهب', 'اليوم']),
+      bankAlso(toArabic('I have breakfast every day.', ['أتناول', 'الفطور', 'كل', 'يوم'], ['أذهب', 'اليوم']), [
+        'كل',
+        'يوم',
+        'أتناول',
+        'الفطور',
+      ]),
       toArabic('I wake up at half past seven.', ['أستيقظ', 'الساعة', 'السابعة', 'والنصف'], ['الثامنة', 'أنام']),
       buildWord('الساعة', ['ص', 'غ']),
     ],
@@ -641,7 +689,7 @@ const ch9: CourseLesson = {
     ],
     together: [
       dictate(wakeSixWork),
-      recall(wakeSevenThirty),
+      recallAlso(wakeSevenThirty, ['أنا', 'أستيقظ', 'الساعة', 'السابعة', 'والنصف']),
       toArabic('I studied business.', ['درست', 'التجارة'], ['ما|not', 'الأدب']),
       respond({ voc: 'هَلْ هٰذا هُوَ الدَّرْسُ الأَوَّل؟', en: 'Is this the first lesson?' }, 'Answer no: this is the second lesson.', [
         secondLesson,
@@ -655,7 +703,7 @@ const ch9: CourseLesson = {
       ]),
       dictate(firstLesson),
       match(['أنام', 'أعود', 'عادة', 'دائما', 'العشاء']),
-      recall(traveledFrance),
+      recallAlso(traveledFrance, ['أنا', 'سافرت', 'إلى', 'فرنسا']),
     ],
   },
 };
@@ -665,7 +713,7 @@ const ch10: CourseLesson = {
   number: 10,
   title: 'Where the family lives',
   titleAr: 'الدرس العاشر',
-  goal: 'Describe a family home room by room, compare with أكبر من and أقرب, say what you want or prefer with أن and a verb, and say what happens if with إذا and لو.',
+  goal: "Describe your family's home and compare it with أكبر من, say what you want or prefer to do with أن and a verb, and say what happens if with إذا.",
   dialogue: [
     line('Mona', 'هَلْ تَسْكُنُ عائِلَتُكَ في بَيْتٍ كَبِير؟', 'hal taskunu ʿāʾilatuka fī baytin kabīr?', 'Does your family live in a big house?'),
     line(
@@ -715,6 +763,7 @@ const ch10: CourseLesson = {
     'أقرب',
     'أفضل',
     'أزور',
+    'أسافر',
     'لو',
     'كان',
     'جميلا',
@@ -731,7 +780,7 @@ const ch10: CourseLesson = {
       copy(kitchenBigger),
       copy(preferHouse),
       recall(gardenSmall),
-      recall(ifTravelVisit),
+      recallAlso(ifTravelVisit, ['أزور', 'عائلتي', 'إذا', 'سافرت']),
     ],
     drag: [
       match(['أحسن', 'أسهل', 'أوسع', 'أقرب', 'البحر']),
@@ -740,7 +789,10 @@ const ch10: CourseLesson = {
       toArabic('I want to visit my family.', ['أريد', 'أن', 'أزور', 'عائلتي'], ['أسكن', 'أمي']),
       toEnglish('العَرَبِيَّةُ أَسْهَلُ مِنَ الفَرَنْسِيَّة', ['Arabic', 'is', 'easier', 'than', 'French'], ['harder', 'English']),
       toEnglish('لَوْ كانَتْ عِنْدِي حَدِيقَةٌ لَكُنْتُ سَعِيدًا', ['If', 'I', 'had', 'a', 'garden', 'I', 'would', 'be', 'happy'], ['house', 'sad']),
-      toArabic('If the weather is nice, we go to the sea.', ['إذا', 'كان', 'الجو', 'جميلا', 'نذهب', 'إلى', 'البحر'], ['بارد', 'أذهب']),
+      bankAlso(
+        toArabic('If the weather is nice, we go to the sea.', ['إذا', 'كان', 'الجو', 'جميلا', 'نذهب', 'إلى', 'البحر'], ['بارد', 'أذهب']),
+        ['نذهب', 'إلى', 'البحر', 'إذا', 'كان', 'الجو', 'جميلا'],
+      ),
       buildWord('الشقة', ['ق', 'ث']),
     ],
     listen: [
@@ -785,7 +837,8 @@ const ch10: CourseLesson = {
       ]),
       dictate(arabicEasier),
       match(['الشقة', 'غرف', 'كان', 'نذهب']),
-      recall(wantTravel),
+      recallAlso(wantTravel, ['أنا', 'أريد', 'أن', 'أسافر']),
+      recall(familyHouseBigger),
       recall(cairoBiggestShort),
     ],
   },
@@ -796,7 +849,7 @@ const ch11: CourseLesson = {
   number: 11,
   title: 'Friends',
   titleAr: 'الدرس الحادي عشر',
-  goal: 'Describe people with الذي and التي, report what someone said with قال and يقول, and talk about friends and feeling shy.',
+  goal: 'Describe people with الذي and التي, say what someone said with قال, and talk about your friends and feeling shy.',
   dialogue: [
     line(
       'Mona',
@@ -855,10 +908,11 @@ const ch11: CourseLesson = {
     'قالت',
     'يقول',
     'يتكلم',
+    'يدرس',
     'كثيرا',
     'أشعر',
     'بالسعادة',
-    'الخجل',
+    'بالخجل',
     'خجول',
     'أحيانا',
     'يسكن',
@@ -875,16 +929,16 @@ const ch11: CourseLesson = {
       copy(motherSaidThanks),
       copy(shyLittle),
       copy(classmateFrench),
-      recall(friendFSays),
-      recall(feelShyPeople),
+      recallAlso(friendFSays, ['صديقي', 'يقول', 'شكرا']),
+      recallAlso(feelShyPeople, ['أنا', 'أشعر', 'بالخجل', 'مع', 'الناس']),
     ],
     drag: [
       match(['الذي', 'التي', 'قال', 'قالت', 'أحيانا']),
       toArabic('This is the student who lives with me.', ['هذه', 'هي', 'الطالبة', 'التي', 'تسكن|she', 'معي'], ['الذي', 'يسكن']),
       toArabic('I know the student who studies Arabic.', ['أعرف', 'الطالب', 'الذي', 'يدرس', 'العربية'], ['التي', 'تدرس']),
       toEnglish('قالَتْ أُمِّي شُكْرًا', ['My', 'mother', 'said', 'thank', 'you'], ['father', 'says', 'sorry']),
-      toArabic('I feel happy sometimes.', ['أشعر', 'بالسعادة', 'أحيانا'], ['يقول', 'كل']),
-      toArabic('My friend talks a lot.', ['صديقي', 'يتكلم', 'كثيرا'], ['يقول', 'قليلا']),
+      bankAlso(toArabic('I feel happy sometimes.', ['أشعر', 'بالسعادة', 'أحيانا'], ['يقول', 'كل']), ['أحيانا', 'أشعر', 'بالسعادة']),
+      bankAlso(toArabic('My friend talks a lot.', ['صديقي', 'يتكلم', 'كثيرا'], ['يقول', 'قليلا']), ['يتكلم', 'صديقي', 'كثيرا']),
       toArabic('I have friends in Cairo.', ['عندي', 'أصدقاء', 'في', 'القاهرة'], ['صديقي', 'معي']),
       buildWord('صديقتي', ['ض', 'ة']),
     ],
@@ -918,7 +972,8 @@ const ch11: CourseLesson = {
     ],
     together: [
       dictate(friendCairoStudent),
-      recall(studentWithMe),
+      // "The student" is الطالب or الطالبة: the English names neither, so both count (40B-01).
+      recallAlso(studentWithMe, ['الطالب', 'الذي', 'يسكن', 'معي']),
       toArabic('I want to visit my family.', ['أريد', 'أن', 'أزور', 'عائلتي'], ['أسافر', 'الشقة']),
       respond({ voc: 'كَيْفَ تَشْعُر؟', en: 'How do you feel? (to a man)' }, 'Answer as a man: you feel happy sometimes.', [
         feelHappy,
@@ -934,8 +989,14 @@ const ch11: CourseLesson = {
       ]),
       dictate(friendSaidThanks),
       match(['أصدقاء', 'زميل', 'الناس', 'معي']),
+      recallAlso(
+        friendWithMeSaid,
+        ['قال', 'صديقي', 'الذي', 'يسكن', 'معي', 'شكرا'],
+        ['صديقتي', 'التي', 'تسكن|she', 'معي', 'قالت', 'شكرا'],
+        ['قالت', 'صديقتي', 'التي', 'تسكن|she', 'معي', 'شكرا'],
+      ),
       recall(friendshipImportant),
-      recall(wakeSix),
+      recallAlso(wakeSix, ['أنا', 'أستيقظ', 'الساعة', 'السادسة']),
     ],
   },
 };
@@ -945,7 +1006,7 @@ const ch12: CourseLesson = {
   number: 12,
   title: 'A big decision',
   titleAr: 'الدرس الثاني عشر',
-  goal: 'Talk through a hard decision and your plans with the future, سـ and سوف, say what will not happen with لن, and say for how long: سنتين.',
+  goal: 'Talk about your plans: say what you will do with سـ or سوف, and what you will not do with لن.',
   dialogue: [
     line('Omar', 'مَاذا سَتَفْعَلِينَ بَعْدَ التَّخَرُّج؟', 'mādhā sa-tafʿalīna baʿda t-takharruj?', 'What will you do after you graduate?'),
     line(
@@ -1011,16 +1072,21 @@ const ch12: CourseLesson = {
       copy(willWorkCairo),
       copy(leaveJobTwoYears),
       copy(familyWillStay),
-      recall(wontTravelSummer),
+      recallAlso(wontTravelSummer, ['أنا', 'لن', 'أسافر', 'في', 'الصيف'], ['في', 'الصيف', 'لن', 'أسافر']),
       recall(bigChance),
     ],
     drag: [
       match(['سأسافر', 'سأدرس', 'لن', 'منحة', 'صعب']),
       match(['فرصة', 'سنتين', 'مبروك', 'أفكر']),
-      toArabic('I will travel to Egypt next year.', ['سأسافر', 'إلى', 'مصر', 'السنة القادمة'], ['سافرت', 'لن']),
+      bankAlso(toArabic('I will travel to Egypt next year.', ['سأسافر', 'إلى', 'مصر', 'السنة القادمة'], ['سافرت', 'لن']), [
+        'السنة القادمة',
+        'سأسافر',
+        'إلى',
+        'مصر',
+      ]),
       toArabic("I won't leave my family.", ['لن', 'أترك', 'عائلتي'], ['سأترك', 'أسافر']),
       toEnglish('سَوْفَ أَعْمَلُ في القاهِرَة', ['I', 'will', 'work', 'in', 'Cairo'], ['worked', 'study', 'Egypt']),
-      toArabic('The decision is hard.', ['القرار', 'صعب'], ['جميل', 'الحياة']),
+      toArabic('The decision is hard.', ['القرار', 'صعب'], ['جميل', 'كبير']),
       buildWord('منحة', ['ج', 'خ']),
     ],
     listen: [
@@ -1039,6 +1105,11 @@ const ch12: CourseLesson = {
           S('Next year I will travel to Egypt.', 'أنا', 'السنة القادمة', 'سأسافر', 'إلى', 'مصر'),
           S('I will travel to Egypt.', 'أنا', 'سوف', 'أسافر', 'إلى', 'مصر'),
           S('I will travel to Egypt next year.', 'أنا', 'سأسافر', 'إلى', 'مصر', 'السنة القادمة'),
+          // سوف beside سـ wherever سـ is accepted (40B-02).
+          S('I will travel to Egypt next year.', 'سوف', 'أسافر', 'إلى', 'مصر', 'السنة القادمة'),
+          S('Next year I will travel to Egypt.', 'السنة القادمة', 'سوف', 'أسافر', 'إلى', 'مصر'),
+          S('Next year I will travel to Egypt.', 'أنا', 'السنة القادمة', 'سوف', 'أسافر', 'إلى', 'مصر'),
+          S('I will travel to Egypt next year.', 'أنا', 'سوف', 'أسافر', 'إلى', 'مصر', 'السنة القادمة'),
         ],
       ),
       respond(
@@ -1059,7 +1130,7 @@ const ch12: CourseLesson = {
     ],
     together: [
       dictate(nextYearEgypt),
-      recall(travelEgypt),
+      recallAlso(travelEgypt, ['أنا', 'سأسافر', 'إلى', 'مصر'], ['سوف', 'أسافر', 'إلى', 'مصر'], ['أنا', 'سوف', 'أسافر', 'إلى', 'مصر']),
       toArabic('I know the student who studies Arabic.', ['أعرف', 'الطالب', 'الذي', 'يدرس', 'العربية'], ['التي', 'أدرس']),
       // Not لا صعب: لا straight before an indefinite word can read "there is nothing hard" (as in لا مستحيل).
       respond({ voc: 'هَلِ القَرارُ سَهْل؟', en: 'Is the decision easy?' }, 'Answer no: the decision is hard.', [
@@ -1071,7 +1142,7 @@ const ch12: CourseLesson = {
       ]),
       dictate(thinkingDecision),
       match(['سوف', 'القرار', 'السنة القادمة', 'خائفة']),
-      recall(wontLeaveFamily),
+      recallAlso(wontLeaveFamily, ['أنا', 'لن', 'أترك', 'عائلتي']),
       recall(houseBigger),
     ],
   },
@@ -1082,7 +1153,7 @@ const ch13: CourseLesson = {
   number: 13,
   title: 'Why I stayed',
   titleAr: 'الدرس الثالث عشر',
-  goal: 'Explain why you stayed: negate the past with لم, say what you think or believe with أنّ, and what someone said with إنّ.',
+  goal: 'Explain why you stayed: say what you did not do with لم, what you think or believe with أنّ, and what someone said with إنّ.',
   dialogue: [
     line(
       'Mona',
@@ -1139,17 +1210,20 @@ const ch13: CourseLesson = {
     'الحياة',
     'سهلة',
     'هنا',
+    'عملا',
+    'بعد',
   ],
   parts: {
     written: [
       copy(stayLifeBeautiful),
+      // Before قررت أن أبقى هنا, so the New words card for إن takes this, its own example, not أن (40B-06).
+      copy(saidCold),
       trace(decidedStay),
       copy(didntTravelEgypt),
       copy(thinkLifeBeautifulShort),
-      copy(saidCold),
       copy(missCountry),
-      recall(knowWorkHard),
-      recall(didntGoBack),
+      recallAlso(knowWorkHard, ['أنا', 'أعرف', 'أن|that', 'العمل', 'صعب']),
+      recallAlso(didntGoBack, ['أنا', 'لم', 'أرجع', 'إلى', 'مصر']),
     ],
     drag: [
       match(['لم', 'لن', 'هنا', 'الحياة', 'أظن']),
@@ -1192,8 +1266,13 @@ const ch13: CourseLesson = {
     ],
     together: [
       dictate(stayLifeBeautiful),
-      recall(thinkLifeBeautifulShort),
-      toArabic('I will travel to Egypt next year.', ['سأسافر', 'إلى', 'مصر', 'السنة القادمة'], ['لم', 'أسافر']),
+      recallAlso(thinkLifeBeautifulShort, ['أنا', 'أظن', 'أن|that', 'الحياة', 'جميلة']),
+      bankAlso(toArabic('I will travel to Egypt next year.', ['سأسافر', 'إلى', 'مصر', 'السنة القادمة'], ['لم', 'أسافر']), [
+        'السنة القادمة',
+        'سأسافر',
+        'إلى',
+        'مصر',
+      ]),
       respond({ voc: 'مَاذا قَرَّرْت؟', en: 'What did you decide? (to a man)' }, 'Answer that you decided to stay here.', [
         decidedStay,
         S('I decided to stay here.', 'أنا', 'قررت', 'أن', 'أبقى', 'هنا'),
@@ -1202,7 +1281,13 @@ const ch13: CourseLesson = {
       dictate(stayedAfterUni),
       dictate(learnedALot),
       match(['أشتاق', 'الغربة', 'بلدي', 'أعتقد']),
-      recall(studiedBusiness),
+      recallAlso(
+        friendSaidEasy,
+        ['صديقي', 'قال', 'إن', 'الحياة', 'هنا', 'سهلة'],
+        ['قالت', 'صديقتي', 'إن', 'الحياة', 'هنا', 'سهلة'],
+        ['صديقتي', 'قالت', 'إن', 'الحياة', 'هنا', 'سهلة'],
+      ),
+      recallAlso(studiedBusiness, ['أنا', 'درست', 'التجارة']),
     ],
   },
 };
