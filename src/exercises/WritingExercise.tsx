@@ -72,6 +72,9 @@ const TITLES = { trace: 'Trace', copy: 'Copy', recall: 'Write from memory' } as 
  */
 const WROTE_REST = 300;
 
+/** F-7 (TO-27): px of a letter's or a word's pad kept in view while a result shows. */
+const PAD_IN_VIEW = 240;
+
 /** Render runs of Arabic inside an English hint in the Naskh face. */
 function withArabic(text: string) {
   return text.split(/([؀-ۿ]+)/).map((part, i) =>
@@ -1384,17 +1387,25 @@ export function WritingExercise({
 
   // R-71 (1): in a sentence the writing line stays whole and in place in W1, W2 and S. Where a long
   // slip would bring the bar over the line (phone widths, with the re-queue note and a two-row answer
-  // line), the slip scrolls inside the bar instead of the line moving.
+  // line), the slip scrolls inside the bar instead of the line moving. F-7 (TO-27) for a letter or a
+  // word: at least 240 px of the pad stays in view; a slip made taller, as by the You wrote row at
+  // phone widths, scrolls inside the bar for the rest.
   useLayoutEffect(() => {
     const el = root.current;
-    if (!multi || !el || !(w1 || w2 || sState)) return;
+    if (!el || !(w1 || w2 || sState)) return;
     const padEl = el.querySelector<HTMLElement>('.pad'),
+      bodyEl = el.querySelector<HTMLElement>('.write-body'),
       barEl = el.querySelector<HTMLElement>('.checkbar'),
       slip = barEl?.querySelector<HTMLElement>('.slip');
-    if (!padEl || !barEl || !slip) return;
+    if (!padEl || !bodyEl || !barEl || !slip) return;
     slip.style.maxHeight = '';
     slip.style.overflowY = '';
-    const over = Math.ceil(padEl.getBoundingClientRect().bottom - barEl.getBoundingClientRect().top);
+    const p = padEl.getBoundingClientRect(),
+      b = bodyEl.getBoundingClientRect(),
+      c = barEl.getBoundingClientRect();
+    const over = multi
+      ? Math.ceil(p.bottom - c.top)
+      : Math.ceil(PAD_IN_VIEW - (Math.min(p.bottom, b.bottom, c.top) - Math.max(p.top, b.top)));
     if (over > 0) {
       slip.style.maxHeight = `${Math.max(72, slip.offsetHeight - over)}px`;
       slip.style.overflowY = 'auto';

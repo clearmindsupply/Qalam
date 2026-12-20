@@ -148,6 +148,19 @@ async function scribbleOnLine(page: Page, c: CDPSession) {
   await writePadPaths(page, c, [pts]);
 }
 
+/** Open m1-l4's New words practice at "Write the word for: Alexandria" (a single word, written whole). */
+async function toAlexandria(page: Page) {
+  await open(page, 'course/m1-l4/words-2');
+  for (let guard = 0; guard < 40; guard++) {
+    const sub = (await page.locator('.ex-write .ex-sub').count()) ? await page.locator('.ex-write .ex-sub').textContent() : '';
+    if (sub === 'Write the word for: Alexandria') break;
+    if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click();
+    else await bar(page).getByRole('button', { name: 'Skip', exact: true }).click();
+  }
+  await expect(page.locator('.ex-write .ex-sub')).toHaveText('Write the word for: Alexandria');
+  await expect(page.locator('.pad.is-flow')).toHaveCount(0);
+}
+
 for (const [W, H] of SIZES) {
   test.describe(`at ${W}x${H}`, () => {
     test.beforeEach(async ({ page }) => {
@@ -341,16 +354,8 @@ test.describe('at 1368x912', () => {
   test('AF-9: a single word names the word written; the pen starting the retry clears it, and a scribble names nothing', async ({
     page,
   }) => {
-    await open(page, 'course/m1-l4/words-2');
+    await toAlexandria(page);
     const c = await penSession(page);
-    for (let guard = 0; guard < 40; guard++) {
-      const sub = (await page.locator('.ex-write .ex-sub').count()) ? await page.locator('.ex-write .ex-sub').textContent() : '';
-      if (sub === 'Write the word for: Alexandria') break;
-      if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click();
-      else await bar(page).getByRole('button', { name: 'Skip', exact: true }).click();
-    }
-    await expect(page.locator('.ex-write .ex-sub')).toHaveText('Write the word for: Alexandria');
-    await expect(page.locator('.pad.is-flow')).toHaveCount(0);
     const t0 = await today(page);
     // القاهرة for الإسكندرية: both are taught in this lesson.
     await writeOnPad(page, c, 'القاهرة');
@@ -385,4 +390,31 @@ test.describe('at 1368x912', () => {
     // Retries earn nothing, named or not.
     expect(await today(page)).toEqual({ xp: t0.xp, items: t0.items + 1 });
   });
+});
+
+test('F-7 at 390x844: a single word with the You wrote row keeps 240 px of pad in view, and the slip scrolls inside the bar', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await toAlexandria(page);
+  const c = await penSession(page);
+  await writeOnPad(page, c, 'القاهرة');
+  await page.getByRole('button', { name: 'Check', exact: true }).click();
+  expect(await settled(page)).toBe('named');
+  await expect(row(page)).toBeVisible();
+  const view = await page.evaluate(() => {
+    const p = document.querySelector('.pad')!.getBoundingClientRect();
+    const b = document.querySelector('.write-body')!.getBoundingClientRect();
+    const c = document.querySelector('.checkbar')!.getBoundingClientRect();
+    const slip = document.querySelector<HTMLElement>('.checkbar .slip')!;
+    return {
+      pad: Math.round(Math.min(p.bottom, b.bottom, c.top) - Math.max(p.top, b.top)),
+      scrolls: slip.scrollHeight > slip.clientHeight && getComputedStyle(slip).overflowY === 'auto',
+    };
+  });
+  expect(view.pad).toBeGreaterThanOrEqual(240);
+  expect(view.scrolls).toBe(true);
+  // The Why row is still there, below the fold of the slip.
+  await page.locator('.slip-row.is-why .slip-body').scrollIntoViewIfNeeded();
+  await expect(page.locator('.slip-row.is-why .slip-body')).toBeInViewport();
 });
