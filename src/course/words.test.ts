@@ -154,14 +154,15 @@ describe('New words parts in every lesson (AC-2)', () => {
           const exs = part.exercises;
           const where = `${l.id} ${part.id}`;
           const n = part.words.length;
-          // One intro card per word, in word order, spoken from the stored vowelled form.
+          // One intro card per word, in word order, spoken from the stored vowelled form, or the
+          // citation form where the entry has one (TO-41 fix round 1, F-1).
           expect(
             intros(exs).map((x) => x.word),
             where,
           ).toEqual(part.words.map(written));
           intros(exs).forEach((x, i) => {
             const e = entry(part.words[i]);
-            expect([x.say, x.tr, x.en], where).toEqual([e.voc, e.tr, e.en]);
+            expect([x.say, x.tr, x.en], where).toEqual([e.cite?.voc ?? e.voc, e.cite?.tr ?? e.tr, e.en]);
           });
           // Each word: its card, then a copy item for that word straight after.
           const head = exs.slice(0, 2 * n);
@@ -629,7 +630,17 @@ describe('intro card examples (TO-22 F-1)', () => {
       for (const [part, exs] of Object.entries(l.parts))
         if (part.startsWith('words-')) for (const ex of exs) if (ex.kind === 'intro') now.set(`${l.id}|${ex.word}|${ex.say ?? ''}`, ex);
     expect(EXAMPLES_5FDB6E3.length).toBe(726);
-    const lost = EXAMPLES_5FDB6E3.filter((k) => !now.get(k)?.example);
+    // TO-41 (40A-26) took the sentence أنا من أمريكا out of m1-l4's words, so that card is gone, not bare.
+    const removed = ['m1-l4|أنا من أمريكا|أَنا مِنْ أَمْرِيكا'];
+    expect(removed.every((k) => !now.has(k))).toBe(true);
+    // TO-41 (R-93) re-vowelled four vocab.ts entries: those cards are named by their new vowelled form.
+    const revowelled: Record<string, string> = {
+      'm1-l3|قليلا|قَليلًا': 'm1-l3|قليلا|قَلِيلًا',
+      'ak1-c5|درجة الحرارة|دَرَجَةُ الحَرارَة': 'ak1-c5|درجة الحرارة|دَرَجَة الحَرارَة',
+      'ak1-c6|وقت الفراغ|وَقْتِ الفَراغ': 'ak1-c6|وقت الفراغ|وَقْت الفَراغ',
+      'ak1-c12|السنة القادمة|السَّنَةَ القادِمَة': 'ak1-c12|السنة القادمة|السَّنَة القادِمَة',
+    };
+    const lost = EXAMPLES_5FDB6E3.map((k) => revowelled[k] ?? k).filter((k) => !removed.includes(k) && !now.get(k)?.example);
     expect(lost).toEqual([]);
     // The card that lost it: نظمت|pass in ak2-l7, whose sentence now reads نُظِّمَتِ الرِّحْلَة.
     const card = [...now.entries()].find(([k]) => k.startsWith('ak2-l7|نظمت|'))?.[1];

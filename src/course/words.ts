@@ -106,22 +106,28 @@ const readable = (text: string, taught: Set<string> | null) =>
 const usable = (k: string, taught: Set<string> | null) => k in VOCAB && readable(written(k), taught);
 
 /**
+ * A meaning without its gender note: جميل "beautiful" and جميلة "beautiful (feminine)" both
+ * answer "Which word means 'beautiful'?", so they never share a check (TO-41, 40A-16).
+ */
+export const sense = (en: string) => en.replace(/\s*\((?:feminine|masculine|man|woman|a man|a woman|men|women)\)\s*$/, '');
+
+/**
  * Up to `n` wrong options for a word, taken in the order given: never the word itself or a key
  * outside VOCAB, and never a word with the same consonant skeleton as the word or an option
- * already taken, or a meaning already on offer, so no question has two right answers.
- * `checkable` and `distractors` both pick through this one rule.
+ * already taken, or a meaning already on offer (gender notes aside), so no question has two
+ * right answers. `checkable` and `distractors` both pick through this one rule.
  */
 function pickDistinct(key: string, candidates: Iterable<string>, n: number): string[] {
   const picked: string[] = [];
   const skeletons = new Set([skeleton(key)]);
-  const meanings = new Set([entry(key).en]);
+  const meanings = new Set([sense(entry(key).en)]);
   for (const c of candidates) {
     if (c === key || !(c in VOCAB)) continue;
     const sk = skeleton(c);
-    if (!sk || skeletons.has(sk) || meanings.has(VOCAB[c].en)) continue;
+    if (!sk || skeletons.has(sk) || meanings.has(sense(VOCAB[c].en))) continue;
     picked.push(c);
     skeletons.add(sk);
-    meanings.add(VOCAB[c].en);
+    meanings.add(sense(VOCAB[c].en));
     if (picked.length === n) break;
   }
   return picked;
@@ -233,11 +239,16 @@ function unjoined(words: string[]): string[] {
   });
 }
 
+/** A sentence's words without the short vowel a word ends in before the article: أَتَكَلَّمُ العَرَبِيَّة reads أَتَكَلَّم العَرَبِيَّة, as its key has it. */
+function bareBeforeArticle(words: string[]): string[] {
+  return words.map((w, i) => (words[i + 1]?.replace(HARAKAT, '').startsWith('ال') ? w.replace(/[\u064E-\u0650]$/, '') : w));
+}
+
 /** Whether a vowelled sentence holds this exact vowelled word or phrase, before or after the joining vowel. */
 function saysWord(say: string, voc: string): boolean {
   const words = VOWELLED_WORD(say).split(' ');
   const needle = ` ${VOWELLED_WORD(voc)} `;
-  return ` ${words.join(' ')} `.includes(needle) || ` ${unjoined(words).join(' ')} `.includes(needle);
+  return [words, unjoined(words), bareBeforeArticle(words)].some((ws) => ` ${ws.join(' ')} `.includes(needle));
 }
 
 /**
@@ -265,9 +276,11 @@ export function exampleFor(key: string, sentences: Sentence[]): IntroExercise['e
 
 // ---------- exercises ----------
 
+/** The card shows and speaks a word's citation form where its entry has one (TO-41 fix round 1, F-1). */
 export function introOf(key: string, example?: IntroExercise['example']): IntroExercise {
   const e = entry(key);
-  const ex: IntroExercise = { kind: 'intro', word: written(key), say: e.voc, tr: e.tr, en: e.en };
+  const form = e.cite ?? e;
+  const ex: IntroExercise = { kind: 'intro', word: written(key), say: form.voc, tr: form.tr, en: e.en };
   if (example) ex.example = example;
   return ex;
 }
@@ -331,22 +344,27 @@ export function chooseOf(key: string, variant: ChooseVariant, tiers: string[][],
 }
 
 /**
- * Where distractors come from for a lesson: its own words, earlier lessons, later lessons, all
- * vocabulary. In a letters module every tier keeps only words written in letters taught by this
- * lesson (R-30).
+ * Where distractors come from for one New words part: the words met so far in this lesson (this
+ * part and the ones before it), earlier lessons, the lesson's later New words parts, later
+ * lessons, all vocabulary. Words already met come first, so a check offers a word not yet shown
+ * only when the met ones run out (TO-41, 40A-17). In a letters module every tier keeps only words
+ * written in letters taught by this lesson (R-30). `met` defaults to every New words word of the
+ * lesson.
  */
-function distractorTiers(lesson: CourseLesson, module: CourseModule): string[][] {
+export function distractorTiers(lesson: CourseLesson, module: CourseModule, met?: string[]): string[][] {
   const taught = taughtLetters(lesson, module);
   const i = module.lessons.findIndex((l) => l.id === lesson.id);
   const known = (l: CourseLesson) => l.words.filter((k) => k in VOCAB && readable(written(k), taught));
   const words = (ls: CourseLesson[]) => [...new Set(ls.flatMap(known))];
   const own = lessonWords(lesson, module);
+  const seen = met ?? own;
+  const ahead = own.filter((k) => !seen.includes(k));
   const earlier = words(module.lessons.slice(0, Math.max(0, i))).filter((k) => !own.includes(k));
   const later = words(module.lessons.slice(i + 1)).filter((k) => !own.includes(k) && !earlier.includes(k));
   const rest = Object.keys(VOCAB).filter(
     (k) => !own.includes(k) && !earlier.includes(k) && !later.includes(k) && readable(written(k), taught),
   );
-  return [own, earlier, later, rest];
+  return [seen, earlier, ahead, later, rest];
 }
 
 /** Up to four pairs from the group, with distinct Arabic and distinct English; none if fewer than two fit. */
@@ -442,9 +460,13 @@ export function wordsParts(lesson: CourseLesson, module: CourseModule): WordsPar
   // An example sentence is shown on the card, so in a letters module it must be readable too (R-30).
   const taught = taughtLetters(lesson, module);
   const sentences = sentencesOf(lesson).filter((s) => readable(s.ar, taught));
-  const tiers = distractorTiers(lesson, module);
+  // One set of tiers for the lesson; each part moves the words it has met to the front (40A-17).
+  const [, earlier, , later, rest] = distractorTiers(lesson, module);
   return groups.map((group, gi) => {
     const id = wordsPartId(gi + 1);
+    const met = groups.slice(0, gi + 1).flat();
+    const ahead = groups.slice(gi + 1).flat();
+    const tiers = [met, earlier, ahead, later, rest];
     const seed = (what: string) => `${lesson.id}|${id}|${what}`;
     const exercises: Exercise[] = [];
     // Each word: its card, then copy it while it is shown (R-33).

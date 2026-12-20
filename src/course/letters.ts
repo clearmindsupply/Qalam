@@ -67,22 +67,68 @@ const NUMBER_WORDS: Record<string, string> = {
   '9': 'nine',
 };
 
+/** Names ARABIC_LETTER_NAMES does not have, for the prompts here (spoken as LETTER_NAMES_AR says). */
+const MORE_NAMES: Record<string, string> = {
+  ة: 'tāʾ marbūṭa',
+  ى: 'alif maqṣūra',
+  ء: 'hamza',
+};
+
+/**
+ * How a letter's sound reads after its name in a prompt: "Trace ʿayn, a sound from the throat."
+ * LETTER_SOUNDS stays as the match labels have it (a match's pairs name it in review), so the
+ * prompts take their own wording (TO-41, 40A-12).
+ */
+const SOUND_PHRASES: Record<string, string> = {
+  ث: 'th as in think',
+  ح: 'a breathy h',
+  ذ: 'th as in this',
+  ر: 'a rolled r',
+  ص: 'a heavy s',
+  ض: 'a heavy d',
+  ط: 'a heavy t',
+  ظ: 'a heavy th',
+  ع: 'a sound from the throat',
+  غ: 'a gh like a French r',
+  ق: 'a q from deep in the throat',
+  و: 'w or long u',
+  ي: 'y or long i',
+  ة: 'a at the end of a word',
+  ى: 'long a at the end of a word',
+  ء: 'a catch in the throat',
+};
+
 const nameOf = (ch: string) => ARABIC_LETTER_NAMES[ch] ?? (DIGITS[ch] ? `the number ${DIGITS[ch]}` : ch);
 const soundOf = (ch: string) => LETTER_SOUNDS[ch] ?? '';
 const spoken = (ch: string) => LETTER_NAMES_AR[ch];
+
+/**
+ * The older wording, "ʿayn, the ʿayn, from the throat sound". Kept as it was: explain.ts falls back
+ * to it for an item with no English, and explain.test.ts holds it fixed (R-55 F-11). Letter items
+ * use letterPhrase.
+ */
 export const describe = (ch: string) =>
   DIGITS[ch] ? `${NUMBER_WORDS[DIGITS[ch]]} (${DIGITS[ch]})` : `${nameOf(ch)}, the ${soundOf(ch)} sound`;
 
+/**
+ * A letter's name and sound as a plain phrase for prompts and English: "ʿayn, a sound from the
+ * throat", "alif maqṣūra, long a at the end of a word", "five (5)" (TO-41, 40A-12).
+ */
+export const letterPhrase = (ch: string) =>
+  DIGITS[ch]
+    ? `${NUMBER_WORDS[DIGITS[ch]]} (${DIGITS[ch]})`
+    : `${ARABIC_LETTER_NAMES[ch] ?? MORE_NAMES[ch] ?? ch}, ${SOUND_PHRASES[ch] ?? `the ${soundOf(ch)} sound`}`;
+
 export function traceLetter(ch: string): WriteExercise {
-  return { kind: 'write', mode: 'trace', text: ch, prompt: `Trace ${describe(ch)}.`, say: spoken(ch), en: describe(ch) };
+  return { kind: 'write', mode: 'trace', text: ch, prompt: `Trace ${letterPhrase(ch)}.`, say: spoken(ch), en: letterPhrase(ch) };
 }
 
 export function copyLetter(ch: string): WriteExercise {
-  return { kind: 'write', mode: 'copy', text: ch, prompt: `Copy ${describe(ch)}.`, say: spoken(ch), en: describe(ch) };
+  return { kind: 'write', mode: 'copy', text: ch, prompt: `Copy ${letterPhrase(ch)}.`, say: spoken(ch), en: letterPhrase(ch) };
 }
 
 export function recallLetter(ch: string): WriteExercise {
-  return { kind: 'write', mode: 'recall', text: ch, prompt: `Write ${describe(ch)}.`, say: spoken(ch), en: describe(ch) };
+  return { kind: 'write', mode: 'recall', text: ch, prompt: `Write ${letterPhrase(ch)}.`, say: spoken(ch), en: letterPhrase(ch) };
 }
 
 /** Hear a letter's name (or a number), write it. */
@@ -96,8 +142,8 @@ export function dictateLetter(ch: string): WriteExercise {
     prompt: DIGITS[ch] ? 'Write the number you hear.' : 'Write the letter you hear.',
     audio: name,
     say: name,
-    en: describe(ch),
-    reveal: { ar: name, en: describe(ch) },
+    en: letterPhrase(ch),
+    reveal: { ar: name, en: letterPhrase(ch) },
   };
 }
 

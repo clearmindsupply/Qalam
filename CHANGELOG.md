@@ -66,6 +66,7 @@ Version 0.2.0: the full course on a path, New words in every lesson, and a Windo
 - An item that accepts a short answer, such as نعم for "Are you a student?", no longer ends as soon as the short answer is written: it waits for Done, or for the rest of a longer answer.
 - Each word set in a sentence follows the Speak what you choose and write setting. With it off, or with no Arabic voice, a short chime confirms the word instead.
 - Listen and write in Practice, Today and Keep writing accepts only the sentence it plays. Write from memory, Trace and Copy made from a Listen and answer item accept only answers that say the same English, so "I live in Washington." accepts أنا أسكن في واشنطن but not في واشنطن.
+- Letters and sounds: each unit's word list on the path and the lesson page shows only the words it teaches. Units 5, 9 and 10 add a match that pairs words with their sound, for shadda, the silent lām before sun letters, and tanwīn, and unit 4 adds one for the numerals 1, 5, 6 and 9. New words in units 7, 8 and 10 and in First conversations lesson 4 now hold other words, so their progress starts over: redo them.
 
 ### Fixed
 
@@ -88,6 +89,23 @@ Version 0.2.0: the full course on a path, New words in every lesson, and a Windo
 - The New words card for إنّ shows قال إن الجو بارد as its example, not a sentence with أنْ. الأخيرة is now "final", apart from الماضية, "last": chapter 7 asks for "the final year", and chapter 8 adds "I didn't travel last year." with الأخيرة as the wrong tile.
 - Write about it in Al-Kitaab Part One gives each chapter a plain instruction with no grammar terms, and its cues cover it: chapter 11 has a cue with قال, chapter 13 one with إنّ, and chapter 1 no longer suggests both Washington and Chicago as where you live. Five new Write from memory sentences carry these cues.
 - Al-Kitaab Part One glosses: كرة القدم is "soccer" and is spoken kurat al-qadam, أترك "I leave", أرجع "I go back", بالخجل "with shyness", and الثانوية العامة "the general secondary certificate (Egypt)". "Will you drink something cold?" now reads "Would you like something cold to drink?". "When is the exam?" also accepts الامتحان غدا, and "Where does your family live?" accepts عائلتي تسكن في كاليفورنيا.
+- Letters and sounds and First conversations, from an independent walkthrough of both modules:
+  - "Hello, Layla." in unit 10 accepts مرحبا and السلام عليكم as well as أهلا, with or without يا, and the unit teaches أهلا in New words first.
+  - Write from memory accepts a sentence the course accepts for the same English elsewhere, such as أنا أتكلم العربية قليلا for "I speak Arabic a little."
+  - Building an English sentence from tiles accepts other correct orders, such as "I speak a little Arabic".
+  - "Thanks very much." is شكرا جزيلا, taught in unit 10's New words. شكرا جدا is no longer asked for.
+  - Nothing is asked from memory before it is shown: unit 8 teaches كيف حالك, نعم and بخير in New words, and unit 10 teaches أهلا and شكرا جزيلا.
+  - Unit 7 practises lām-alif: it traces لا and writes and hears طلاب, and both are New words.
+  - "Where are you from?" is said and shown as مِنْ أَيْنَ أَنْتَ (min ayna anta) everywhere, and كَيْفَ حالُك keeps its fatha in the word banks.
+  - A present-tense verb before the article is spoken with its ending, as the conversations say it: هَلْ تَتَكَلَّمُ العَرَبِيَّة, أَتَكَلَّمُ الإِنْجِلِيزِيَّة.
+  - English that gives no gender accepts a woman's answer too ("The student is tall.", "I'm a student too."), and English that wants a man's words says so ("a tall student (a man)").
+  - Unit 1 Listen and write says whether to write the letter or the word, since the letter wāw and the word واو sound the same.
+  - Letter prompts read plainly: "Trace ʿayn, a sound from the throat.", "Trace alif maqṣūra, long a at the end of a word."
+  - New words checks take wrong options from words you have already met, and never offer two that mean the same, such as جميل and جميلة.
+  - "Answer no: this is a book." no longer takes لا alone, and "Is this a new book?" takes هو answers, as unit 9 does.
+  - The conversations: in unit 2 Karim meets Nadia and in unit 4 his professor, Salma, since he and Huda already met in unit 1; units 1, 3, 8 and 10 have small fixes to a translation and to vowels.
+  - Lesson 1 calls وعليكم السلام "And hello to you.", and lesson 4 no longer teaches the sentence أنا من أمريكا as a word.
+- Vocabulary: قليلا is fully vowelled (قَلِيلًا); the New words cards for درجة الحرارة, وقت الفراغ and السنة القادمة show them without a case ending, while sentences keep the ending the conversations give them; أزور, أبقى, أسافر and أدرس read "I visit", "I stay", "I travel", "I study"; الماضية (last, the one just gone) and الساعة (the hour) have clearer meanings; and والسباحة is transliterated wa-s-sibāḥa.
 
 ## [0.1.0] - 2026-11-23
 

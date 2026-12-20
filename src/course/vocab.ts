@@ -19,6 +19,12 @@ export interface VocabEntry {
   voc: string;
   tr: string;
   en: string;
+  /**
+   * The citation form, where `voc` carries the case vowel every sentence of the course gives the
+   * phrase (دَرَجَةُ الحَرارَة). Only the New words card shows and speaks it; sentences, checks and
+   * recall keep `voc` (TO-41 fix round 1, F-1). Written tr first: vocab.test.ts reads `key: { voc:` as a key.
+   */
+  cite?: { tr: string; voc: string };
 }
 
 /**
@@ -77,8 +83,8 @@ export const VOCAB: Record<string, VocabEntry> = {
   تفهم: { voc: 'تَفْهَم', tr: 'tafham', en: 'you understand (to a man)' },
   العربية: { voc: 'العَرَبِيَّة', tr: 'al-ʿarabiyya', en: 'Arabic' },
   أفهم: { voc: 'أَفْهَم', tr: 'afham', en: 'I understand' },
-  قليلا: { voc: 'قَليلًا', tr: 'qalīlan', en: 'a little' },
-  'أفهم قليلا': { voc: 'أَفْهَمُ قَليلًا', tr: 'afhamu qalīlan', en: 'I understand a little' },
+  قليلا: { voc: 'قَلِيلًا', tr: 'qalīlan', en: 'a little' },
+  'أفهم قليلا': { voc: 'أَفْهَمُ قَلِيلًا', tr: 'afhamu qalīlan', en: 'I understand a little' },
   لا: { voc: 'لا', tr: 'lā', en: 'no; not' },
   'لا أفهم': { voc: 'لا أَفْهَم', tr: 'lā afham', en: "I don't understand" },
   تتكلم: { voc: 'تَتَكَلَّم', tr: 'tatakallam', en: 'you speak (to a man)' },
@@ -91,6 +97,8 @@ export const VOCAB: Record<string, VocabEntry> = {
   // Lesson 4: where from
   من: { voc: 'مِنْ', tr: 'min', en: 'from' },
   أين: { voc: 'أَيْن', tr: 'ayn', en: 'where' },
+  // أين never changes its ending: inside a sentence it is أَيْنَ, as in مِنْ أَيْنَ أَنْتَ (TO-41, 40A-09).
+  'أين|q': { voc: 'أَيْنَ', tr: 'ayna', en: 'where' },
   'من أين أنت': { voc: 'مِنْ أَيْنَ أَنْتَ', tr: 'min ayna anta', en: 'where are you from? (to a man)' },
   'من أين أنت|f': { voc: 'مِنْ أَيْنَ أَنْتِ', tr: 'min ayna anti', en: 'where are you from? (to a woman)' },
   أمريكا: { voc: 'أَمْرِيكا', tr: 'amrīkā', en: 'America' },
@@ -221,6 +229,9 @@ export const VOCAB: Record<string, VocabEntry> = {
   لكن: { voc: 'لٰكِنْ', tr: 'lākin', en: 'but' },
   هذه: { voc: 'هٰذِهِ', tr: 'hādhihi', en: 'this (for a feminine word)' },
   الطاولة: { voc: 'الطّاوِلَة', tr: 'aṭ-ṭāwila', en: 'the table' },
+  // شكرا جزيلا is the standard way to say thanks very much (TO-41, 40A-06).
+  جزيلا: { voc: 'جَزِيلًا', tr: 'jazīlan', en: 'very much (after thanks)' },
+  'شكرا جزيلا': { voc: 'شُكْرًا جَزِيلًا', tr: 'shukran jazīlan', en: 'thanks very much' },
 
   // Al-Kitaab Part One, chapter 1: who you are and where you live
   أسكن: { voc: 'أَسْكُن', tr: 'askun', en: 'I live' },
@@ -295,7 +306,12 @@ export const VOCAB: Record<string, VocabEntry> = {
   اليوم: { voc: 'اليَوْم', tr: 'al-yawm', en: 'today' },
   الصيف: { voc: 'الصَّيْف', tr: 'aṣ-ṣayf', en: 'summer' },
   الشتاء: { voc: 'الشِّتاء', tr: 'ash-shitāʾ', en: 'winter' },
-  'درجة الحرارة': { voc: 'دَرَجَةُ الحَرارَة', tr: 'darajatu l-ḥarāra', en: 'the temperature' },
+  'درجة الحرارة': {
+    voc: 'دَرَجَةُ الحَرارَة',
+    tr: 'darajatu l-ḥarāra',
+    en: 'the temperature',
+    cite: { tr: 'darajat al-ḥarāra', voc: 'دَرَجَة الحَرارَة' },
+  },
   عشرون: { voc: 'عِشْرُون', tr: 'ʿishrūn', en: 'twenty' },
   ثلاثون: { voc: 'ثَلاثُون', tr: 'thalāthūn', en: 'thirty' },
   أربعون: { voc: 'أَرْبَعُون', tr: 'arbaʿūn', en: 'forty' },
@@ -306,7 +322,7 @@ export const VOCAB: Record<string, VocabEntry> = {
   السباحة: { voc: 'السِّباحَة', tr: 'as-sibāḥa', en: 'swimming' },
   السفر: { voc: 'السَّفَر', tr: 'as-safar', en: 'travel' },
   الموسيقى: { voc: 'المُوسِيقى', tr: 'al-mūsīqā', en: 'music' },
-  'وقت الفراغ': { voc: 'وَقْتِ الفَراغ', tr: 'waqti l-farāgh', en: 'free time' },
+  'وقت الفراغ': { voc: 'وَقْتِ الفَراغ', tr: 'waqti l-farāgh', en: 'free time', cite: { tr: 'waqt al-farāgh', voc: 'وَقْت الفَراغ' } },
   هوايتي: { voc: 'هِوايَتِي', tr: 'hiwāyatī', en: 'my hobby' },
   لماذا: { voc: 'لِماذا', tr: 'limādhā', en: 'why' },
   لأني: { voc: 'لِأَنِّي', tr: 'li-annī', en: 'because I' },
@@ -342,7 +358,7 @@ export const VOCAB: Record<string, VocabEntry> = {
   كلية: { voc: 'كُلِّيَّة', tr: 'kulliyya', en: 'college, faculty' },
   فرنسا: { voc: 'فَرَنْسا', tr: 'faransā', en: 'France' },
   السنة: { voc: 'السَّنَة', tr: 'as-sana', en: 'the year' },
-  الماضية: { voc: 'الماضِيَة', tr: 'al-māḍiya', en: 'last (with a feminine word)' },
+  الماضية: { voc: 'الماضِيَة', tr: 'al-māḍiya', en: 'last, the one just gone (with a feminine word)' },
 
   // Al-Kitaab Part One, chapter 9: the daily routine and ordinals
   أستيقظ: { voc: 'أَسْتَيْقِظ', tr: 'astayqiẓ', en: 'I wake up' },
@@ -350,7 +366,7 @@ export const VOCAB: Record<string, VocabEntry> = {
   أتناول: { voc: 'أَتَناوَل', tr: 'atanāwal', en: 'I have (a meal)' },
   الفطور: { voc: 'الفُطُور', tr: 'al-fuṭūr', en: 'breakfast' },
   العمل: { voc: 'العَمَل', tr: 'al-ʿamal', en: 'work' },
-  الساعة: { voc: 'السّاعَة', tr: 'as-sāʿa', en: "at ... o'clock" },
+  الساعة: { voc: 'السّاعَة', tr: 'as-sāʿa', en: "the hour; at ... o'clock with an ordinal" },
   السادسة: { voc: 'السّادِسَة', tr: 'as-sādisa', en: "six (o'clock)" },
   السابعة: { voc: 'السّابِعَة', tr: 'as-sābiʿa', en: "seven (o'clock)" },
   الثامنة: { voc: 'الثّامِنَة', tr: 'ath-thāmina', en: "eight (o'clock)" },
@@ -365,7 +381,7 @@ export const VOCAB: Record<string, VocabEntry> = {
   أحسن: { voc: 'أَحْسَن', tr: 'aḥsan', en: 'better' },
   أسهل: { voc: 'أَسْهَل', tr: 'ashal', en: 'easier' },
   الشقة: { voc: 'الشَّقَّة', tr: 'ash-shaqqa', en: 'the apartment' },
-  أزور: { voc: 'أَزُور', tr: 'azūr', en: '(to) visit (I)' },
+  أزور: { voc: 'أَزُور', tr: 'azūr', en: 'I visit' },
   كان: { voc: 'كانَ', tr: 'kāna', en: 'was, is (after if)' },
   جميلا: { voc: 'جَمِيلًا', tr: 'jamīlan', en: 'nice (after كان)' },
   نذهب: { voc: 'نَذْهَب', tr: 'nadhhab', en: 'we go' },
@@ -380,7 +396,7 @@ export const VOCAB: Record<string, VocabEntry> = {
   قالت: { voc: 'قالَتْ', tr: 'qālat', en: 'she said' },
   يقول: { voc: 'يَقُول', tr: 'yaqūl', en: 'he says' },
   أشعر: { voc: 'أَشْعُر', tr: 'ashʿur', en: 'I feel' },
-  بالسعادة: { voc: 'بِالسَّعادَة', tr: 'bi-s-saʿāda', en: 'happy (I feel happy)' },
+  بالسعادة: { voc: 'بِالسَّعادَة', tr: 'bi-s-saʿāda', en: 'with happiness (in "I feel happy")' },
   أحيانا: { voc: 'أَحْيانًا', tr: 'aḥyānan', en: 'sometimes' },
   يسكن: { voc: 'يَسْكُن', tr: 'yaskun', en: 'he lives' },
   'تسكن|she': { voc: 'تَسْكُن', tr: 'taskun', en: 'she lives' },
@@ -393,19 +409,24 @@ export const VOCAB: Record<string, VocabEntry> = {
   سأدرس: { voc: 'سَأَدْرُس', tr: 'sa-adrus', en: 'I will study' },
   سوف: { voc: 'سَوْفَ', tr: 'sawfa', en: 'will' },
   لن: { voc: 'لَنْ', tr: 'lan', en: 'will not' },
-  أسافر: { voc: 'أُسافِر', tr: 'usāfir', en: '(I) travel' },
+  أسافر: { voc: 'أُسافِر', tr: 'usāfir', en: 'I travel' },
   القرار: { voc: 'القَرار', tr: 'al-qarār', en: 'the decision' },
   صعب: { voc: 'صَعْب', tr: 'ṣaʿb', en: 'hard, difficult' },
   منحة: { voc: 'مِنْحَة', tr: 'minḥa', en: 'scholarship' },
-  'السنة القادمة': { voc: 'السَّنَةَ القادِمَة', tr: 'as-sanata l-qādima', en: 'next year' },
+  'السنة القادمة': {
+    voc: 'السَّنَةَ القادِمَة',
+    tr: 'as-sanata l-qādima',
+    en: 'next year',
+    cite: { tr: 'as-sana al-qādima', voc: 'السَّنَة القادِمَة' },
+  },
 
   // Al-Kitaab Part One, chapter 13: لم and saying that
   لم: { voc: 'لَمْ', tr: 'lam', en: 'did not' },
-  أدرس: { voc: 'أَدْرُس', tr: 'adrus', en: '(I) study' },
+  أدرس: { voc: 'أَدْرُس', tr: 'adrus', en: 'I study' },
   'أن|that': { voc: 'أَنَّ', tr: 'anna', en: 'that' },
   إن: { voc: 'إِنَّ', tr: 'inna', en: 'that (after قال)' },
   قررت: { voc: 'قَرَّرْتُ', tr: 'qarrartu', en: 'I decided' },
-  أبقى: { voc: 'أَبْقى', tr: 'abqā', en: '(to) stay (I)' },
+  أبقى: { voc: 'أَبْقى', tr: 'abqā', en: 'I stay' },
   هنا: { voc: 'هُنا', tr: 'hunā', en: 'here' },
   أظن: { voc: 'أَظُنّ', tr: 'aẓunn', en: 'I think' },
   الحياة: { voc: 'الحَياة', tr: 'al-ḥayāh', en: 'life' },
@@ -414,7 +435,7 @@ export const VOCAB: Record<string, VocabEntry> = {
   وأسكن: { voc: 'وَأَسْكُن', tr: 'wa-askun', en: 'and I live' },
   وعائلة: { voc: 'وَعائِلَة', tr: 'wa-ʿāʾila', en: 'and the family of' },
   لأن: { voc: 'لِأَنَّ', tr: 'li-anna', en: 'because' },
-  والسباحة: { voc: 'وَالسِّباحَة', tr: 'was-sibāḥa', en: 'and swimming' },
+  والسباحة: { voc: 'وَالسِّباحَة', tr: 'wa-s-sibāḥa', en: 'and swimming' },
   وأذهب: { voc: 'وَأَذْهَب', tr: 'wa-adhhab', en: 'and I go' },
 
   // Vocabulary files (vocab-*.ts) are spread in here, one line each.

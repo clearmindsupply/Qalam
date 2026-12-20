@@ -20,29 +20,69 @@ export interface Sentence {
 export const S = (en: string, ...keys: string[]): Sentence => ({ en, keys });
 
 /**
- * The sentence with the joining vowel where a word ending in sukun meets the article, as full
- * vowelling has it: مِنْ ال becomes مِنَ ال, عَنْ ال becomes عَنِ ال, and a verb's -تْ ال becomes
- * -تِ ال. Only the vowel at the junction changes, word for word, so each word can still be spoken
- * on its own. Used where a content order has approved it (R-45 O-1).
+ * The sentence with the joining vowel where a word meets the article, as full vowelling has it,
+ * so the voice runs into the article instead of stopping on a bare consonant:
+ * - a word ending in sukun takes the helping vowel: مِنْ ال becomes مِنَ ال, عَنْ ال becomes
+ *   عَنِ ال, and a verb's -تْ ال becomes -تِ ال (R-45 O-1);
+ * - a present-tense verb in its citation form, which drops its ending, gets that ending back:
+ *   أَتَكَلَّم العَرَبِيَّة becomes أَتَكَلَّمُ العَرَبِيَّة, as the dialogue says it (TO-41, 40A-22).
+ *   After لَنْ, أَنْ, كَيْ, لِكَيْ or حَتّى the ending is a fatha; after لَمْ the verb ends in sukun,
+ *   so it takes the helping kasra. A verb addressed to "you" after لا is left as it is: it can be a
+ *   prohibition or a plain no. The verbs are listed by key (PRESENT_VERBS).
+ * Only the vowel at the junction changes, word for word, so each word can still be spoken on its
+ * own. Used where a content order has approved it.
  */
 export const joinArticle = (s: Sentence): Sentence => ({ ...s, join: true });
 
 const SUKUN = '\u0652';
+const FATHA = '\u064E';
+const DAMMA = '\u064F';
+const KASRA = '\u0650';
 const MARKS = /[\u064B-\u0652\u0670]/g;
 
-function joined(vocs: string[]): string[] {
+/**
+ * The present-tense verbs whose citation form drops the ending, by VOCAB key: an explicit list, so a
+ * past verb (استمر), a verb with an object pronoun (أدعوك), a word that only looks like a verb
+ * (عنده) or a particle (أنّ) is never given a verb ending (TO-41 fix round 1, F-3). Add a key here
+ * when a joinArticle sentence puts a new present verb before the article.
+ */
+const PRESENT_VERBS = new Set(
+  (
+    'أفهم تفهم أتكلم تتكلم يتكلم أريد يريد أسكن تسكن يسكن نسكن تسكن|she أعمل يعمل آكل تأكل يأكل أشرب تشرب أحب نحب ' +
+    'أدرس تدرس يدرس تدرس|she أذاكر أستيقظ أذهب نذهب أتناول نتناول أزور أسافر سأسافر سأدرس سأترك سأكتب سنسمع سيتزوج ' +
+    'يقول أشعر أعرف أظن ألعب أشاهد أقرأ يقرأ أستعمل أنام أعود أفضل أفكر يفكر نفكر أجد يجد أشتاق أعتقد أنظف أغسل ' +
+    'أطبخ أتذكر يسمح أحتاج نحتاج ألبس يرد تتصل يهاجر يصوم يحتفل نتبادل أساعد يشارك يصل يكتب أتطوع أتواصل يتعلم ' +
+    'يختار|pass يبرمج أترجم ندفع يركز نحضر نركب أفصل نزرع'
+  ).split(' '),
+);
+/** Those addressed to "you": after لا they can be a prohibition (لا تَشْرَبْ) or a plain no (لا تَشْرَبُ), so they are left as they are. */
+const SECOND_PERSON = new Set(['تفهم', 'تتكلم', 'تسكن', 'تأكل', 'تشرب', 'تدرس', 'تتصل']);
+/** The particles, by key, before which a present verb takes the subjunctive fatha; after لم it ends in sukun. */
+const SUBJUNCTIVE_AFTER = new Set(['لن', 'أن', 'كي', 'لكي', 'حتى']);
+
+/** Whether a vowelled word ends in a bare consonant: no short vowel, tanwīn or sukun after its last letter (a shadda may be there). */
+const endsBare = (w: string) => !/[\u064B-\u0650\u0652]/.test(/[\u064B-\u0652]*$/.exec(w)![0]);
+
+function joined(vocs: string[], keys: string[]): string[] {
   return vocs.map((w, i) => {
     const next = vocs[i + 1]?.replace(MARKS, '');
-    if (!next?.startsWith('ال') || !w.endsWith(SUKUN)) return w;
-    const stem = w.slice(0, -1);
-    return stem + (stem.replace(MARKS, '') === 'من' ? '\u064E' : '\u0650');
+    if (!next?.startsWith('ال')) return w;
+    if (w.endsWith(SUKUN)) {
+      const stem = w.slice(0, -1);
+      return stem + (stem.replace(MARKS, '') === 'من' ? FATHA : KASRA);
+    }
+    // A present verb in its citation form gets its ending back; nothing else with a bare end changes.
+    if (!PRESENT_VERBS.has(keys[i]) || !endsBare(w)) return w;
+    const before = keys[i - 1];
+    if (before === 'لا' && SECOND_PERSON.has(keys[i])) return w;
+    return w + (before === 'لم' ? KASRA : SUBJUNCTIVE_AFTER.has(before) ? FATHA : DAMMA);
   });
 }
 
 const textOf = (s: Sentence) => s.keys.map(written).join(' ');
 export const vocOf = (s: Sentence) => {
   const vocs = s.keys.map((k) => entry(k).voc);
-  return (s.join ? joined(vocs) : vocs).join(' ');
+  return (s.join ? joined(vocs, s.keys) : vocs).join(' ');
 };
 const trOf = (s: Sentence) => s.keys.map((k) => entry(k).tr).join(' ');
 
