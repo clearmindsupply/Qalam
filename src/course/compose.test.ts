@@ -135,7 +135,22 @@ describe('Write about it', () => {
 });
 
 describe('Write about it as a lesson words it (TO-44)', () => {
-  const AUTHORED = ['m1-l2', 'm1-l4', 'ak1-c2', 'ak1-c5', 'ak1-c6', 'ak1-c8', 'ak1-c9', 'ak1-c10', 'ak1-c11', 'ak1-c12'];
+  // TO-41C adds ak1-c3 (R-101 F-5) and every Part Two lesson (40C-20).
+  const PART_TWO = ['ak2-l1', 'ak2-l2', 'ak2-l3', 'ak2-l4', 'ak2-l5', 'ak2-l6', 'ak2-l7', 'ak2-l8', 'ak2-l9', 'ak2-l10'];
+  const AUTHORED = [
+    'm1-l2',
+    'm1-l4',
+    'ak1-c2',
+    'ak1-c3',
+    'ak1-c5',
+    'ak1-c6',
+    'ak1-c8',
+    'ak1-c9',
+    'ak1-c10',
+    'ak1-c11',
+    'ak1-c12',
+    ...PART_TWO,
+  ];
   const lesson = (id: string) => ALL_LESSONS.find((l) => l.id === id)!;
   const arabicWords = (s: string) => (s.match(/[\u0621-\u064A\u0640]+/g) ?? []).map((w) => normalize(w));
 
@@ -179,10 +194,11 @@ describe('Write about it as a lesson words it (TO-44)', () => {
       'Ask a man where he is from.',
     ]);
     expect(taskOf(lesson('m1-l2'))!.cues.map((c) => c.en)).not.toContain("Yes, I'm a student. (a woman speaking)");
-    // ak1-c11's goal names الذي and التي: one cue asks for التي, with the chapter's own التي sentence (TO-44 IV&V F3).
+    // ak1-c11's goal names الذي and التي: one cue asks for التي, with the chapter's own التي sentence (TO-44 IV&V F3),
+    // a full sentence since TO-41C (R-102).
     const c11 = taskOf(lesson('ak1-c11'))!.cues;
     expect(c11.map((c) => c.cue)).toContain('Say who a woman you know is, with التي.');
-    expect(c11.find((c) => c.cue.includes('التي'))!.ar).toBe('الطالبة التي تسكن معي');
+    expect(c11.find((c) => c.cue.includes('التي'))!.ar).toBe('هي الطالبة التي تسكن معي');
     expect(c11.find((c) => c.cue.includes('الذي'))!.ar).toContain('الذي');
   });
 });
@@ -208,10 +224,14 @@ describe('the task line in plain words (40B-13)', () => {
     expect(line('ak1-c7')).toBe(
       'Write 3 or 4 sentences in Arabic: say who is the oldest or youngest in your family with أكبر and أصغر, talk about exams and the final high school exam, and say what you have with عندي.',
     );
-    // "use plurals such as أولاد and بنات" and "say whose by putting two nouns together" go.
-    expect(line('ak1-c3')).toBe('Write 3 or 4 sentences in Arabic: name the people in your extended family.');
+    // "use plurals such as أولاد and بنات" and "say whose by putting two nouns together" go from a goal; ak1-c3
+    // words its own task line, so it keeps both (R-101 F-5).
+    expect(plainTask(topicOf(ALL_LESSONS.find((x) => x.id === 'ak1-c3')!.goal))).toBe('name the people in your extended family');
+    expect(line('ak1-c3')).toBe(
+      'Write 3 or 4 sentences in Arabic: name the people in your extended family, say how many children someone has with أولاد or بنات, and say whose someone or something is, as in عائلة أبي.',
+    );
     // A clause keeps what it asks for when only its tail names grammar.
-    expect(line('ak1-c10')).toContain('say what you want or prefer to do,');
+    expect(line('ak1-c10')).toContain('say what you want or prefer to do with أن,');
     expect(line('ak2-l5')).toBe(
       'Write 3 or 4 sentences in Arabic: give your opinion, describe how someone looks, and talk about two people.',
     );

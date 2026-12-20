@@ -1,4 +1,4 @@
-import { buildWord, copy, dictate, joinArticle, match, recall, respond, S, toArabic, toEnglish, trace } from './build';
+import { buildWord, copy, cue, dictate, joinArticle, match, recall, respond, said, S, toArabic, toEnglish, trace } from './build';
 import type { CourseLesson, DialogueLine } from './types';
 
 /**
@@ -22,9 +22,8 @@ const line = (speaker: 'Yusuf' | 'Nadia', voc: string, tr: string, en: string): 
 });
 
 // Lesson 6: migration
-const someEmigrate = joinArticle(
-  S('Some people emigrate because of war or poverty.', 'يهاجر', 'بعض', 'الناس', 'بسبب', 'الحرب', 'أو', 'الفقر'),
-);
+// بعض is taught nowhere, so the sentence leaves it out; أو is taught in this lesson (40C-08).
+const someEmigrate = joinArticle(S('People emigrate because of war or poverty.', 'يهاجر', 'الناس', 'بسبب', 'الحرب', 'أو', 'الفقر'));
 const grandfatherLeft = S(
   "My grandfather left the village because he didn't find work.",
   'ترك',
@@ -38,32 +37,43 @@ const grandfatherLeft = S(
 const uncleTwentyYears = S('My uncle lived in Canada for twenty years.', 'عاش', 'عمي', 'في', 'كندا', 'عشرين', 'عاما');
 const thousandsEveryYear = S('Thousands of people emigrate every year.', 'يهاجر', 'آلاف', 'الناس', 'كل', 'عام');
 const grandfatherGaveHouse = S('My grandfather gave my father his house in the village.', 'أعطى', 'جدي', 'أبي', 'بيته', 'في', 'القرية');
-const thousandInVillage = S('A thousand people live in the village.', 'يسكن', 'في', 'القرية', 'ألف', 'شخص');
+// Made of words taught by now, where شخص is taught nowhere (40C-08).
+const thousandHouses = S('There are a thousand houses in the village.', 'في', 'القرية', 'ألف', 'بيت');
 const hundredsOfStudents = S('Hundreds of students emigrate every year.', 'يهاجر', 'مئات', 'الطلاب', 'كل', 'عام');
-const choseBecauseUni = S('Because the university there is excellent.', 'لأن', 'الجامعة', 'هناك', 'ممتازة');
+// هناك is taught nowhere, so the answer leaves it out (40C-08).
+const choseBecauseUni = S('Because the university is excellent.', 'لأن', 'الجامعة', 'ممتازة');
 const missHomeland = S('I miss the homeland.', 'أشتاق', 'إلى', 'الوطن');
 const lifeAwayHard = S('Life away from home is hard.', 'الحياة', 'في', 'الغربة', 'صعبة');
 const reasonsMany = S('The reasons for migration are many.', 'أسباب', 'الهجرة', 'كثيرة');
 const unemploymentHigh = S('Unemployment is high in the village.', 'البطالة', 'عالية', 'في', 'القرية');
 const havePassport = S('I have a passport.', 'عندي', 'جواز سفر');
 const haveVisa = S('I have a visa.', 'عندي', 'تأشيرة');
-const hundredBooks = S('I have a hundred books.', 'عندي', 'مئة', 'كتاب');
+// A number ending in tāʾ marbūṭa before its noun is an idafa too: its ة is heard as t (40C-09).
+const hundredBooks = said(S('I have a hundred books.', 'عندي', 'مئة', 'كتاب'), 'عِنْدِي مِئَةُ كِتَاب');
 const lovedBoston = joinArticle(S('I loved Boston from the first day.', 'أحببت', 'بوسطن', 'من', 'اليوم', 'الأول'));
 const grandfatherKeptWorking = S('My grandfather kept on working.', 'استمر', 'جدي', 'في', 'العمل');
 const heEmigratedCanada = S('He emigrated to Canada.', 'هاجر', 'إلى', 'كندا');
 
 // Lesson 7: travel
-const bornTangier = S('Ibn Battuta was born in the city of Tangier.', 'ولد|pass', 'ابن', 'بطوطة', 'في', 'مدينة', 'طنجة');
-const fourCitiesTenDays = S('We visited four cities in ten days.', 'زرنا', 'أربع', 'مدن', 'في', 'عشرة', 'أيام');
+// The first term of an idafa keeps its case vowel, so its tāʾ marbūṭa is heard as t (40C-09).
+const bornTangier = said(
+  S('Ibn Battuta was born in the city of Tangier.', 'ولد|pass', 'ابن', 'بطوطة', 'في', 'مدينة', 'طنجة'),
+  'وُلِدَ اِبْن بَطُّوطَة في مَدِينَةِ طَنْجَة',
+);
+const fourCitiesTenDays = said(
+  S('We visited four cities in ten days.', 'زرنا', 'أربع', 'مدن', 'في', 'عشرة', 'أيام'),
+  'زُرْنا أَرْبَع مُدُن في عَشَرَةِ أَيّام',
+);
 const translatedMany = S('The book was translated into many languages.', 'ترجم|pass', 'الكتاب', 'إلى', 'لغات', 'كثيرة');
-const readManyCountries = S('The book is read in many countries today.', 'يقرأ|pass', 'الكتاب', 'في', 'بلاد', 'كثيرة', 'اليوم');
+// مدن, taught in this lesson, where بلاد is taught nowhere (40C-08).
+const readManyCities = joinArticle(S('The book is read in many cities today.', 'يقرأ|pass', 'الكتاب', 'في', 'مدن', 'كثيرة', 'اليوم'));
 const flewSixHours = S('We flew for six hours.', 'سافرنا', 'بالطائرة', 'ست', 'ساعات');
 const bornAmman = S('I was born in Amman.', 'ولدت', 'في', 'عمان');
 const writtenFez = S('The book was written in Fez.', 'كتب|pass', 'الكتاب', 'في', 'فاس');
 const threeLanguages = S('I speak three languages.', 'أتكلم', 'ثلاث', 'لغات');
 const tripTenHours = S('The trip is ten hours.', 'الرحلة', 'عشر', 'ساعات');
 const tripOrganized = joinArticle(S('The trip was well organized.', 'نظمت|pass', 'الرحلة', 'جيدا'));
-const mapMorocco = S('I have a map of Morocco.', 'عندي', 'خريطة', 'المغرب');
+const mapMorocco = said(S('I have a map of Morocco.', 'عندي', 'خريطة', 'المغرب'), 'عِنْدِي خَرِيطَةُ المَغْرِب');
 const boughtCopy = joinArticle(S('I bought a copy of the book.', 'اشتريت', 'نسخة', 'من', 'الكتاب'));
 const ticketAndBag = S('I bought a ticket and a small bag.', 'اشتريت', 'تذكرة', 'وحقيبة', 'صغيرة');
 const niceHotel = S('This is a nice hotel.', 'هذا', 'فندق', 'جميل');
@@ -71,67 +81,67 @@ const planeBig = S('The plane is big.', 'الطائرة', 'كبيرة');
 const visitedFourCities = S('We visited four cities.', 'زرنا', 'أربع', 'مدن');
 
 // Lesson 8: holidays and celebrations
-const exchangeSweets = S('We exchange sweets with the neighbors on the holiday.', 'نتبادل', 'الحلويات', 'مع', 'الجيران', 'في', 'العيد');
+const exchangeSweets = joinArticle(
+  S('We exchange sweets with the neighbors on the holiday.', 'نتبادل', 'الحلويات', 'مع', 'الجيران', 'في', 'العيد'),
+);
 const helpMotherKitchen = S('I help my mother in the kitchen before the holiday.', 'أساعد', 'أمي', 'في', 'المطبخ', 'قبل', 'العيد');
 const fastDawnSunset = joinArticle(S('People fast from dawn until sunset.', 'يصوم', 'الناس', 'من', 'الفجر', 'إلى', 'غروب', 'الشمس'));
 const cookiesKnownJordan = S('Holiday cookies are well known in Jordan.', 'كعك', 'العيد', 'معروف', 'في', 'الأردن');
-const celebrateThreeDays = S('People celebrate the holiday for three days.', 'يحتفل', 'الناس', 'بالعيد', 'ثلاثة', 'أيام');
+const celebrateThreeDays = said(
+  S('People celebrate the holiday for three days.', 'يحتفل', 'الناس', 'بالعيد', 'ثلاثة', 'أيام'),
+  'يَحْتَفِلُ النّاس بِالعِيد ثَلاثَةَ أَيّام',
+);
 const amazighNewYear = S('The Amazigh new year is in January.', 'رأس السنة', 'الأمازيغية', 'في', 'يناير');
 const fastingToday = S("I'm fasting today. (a man speaking)", 'أنا', 'صائم', 'اليوم');
 const happyHolidays = S('Happy holidays! (to a man)', 'كل عام وأنت بخير');
 const famousRestaurant = S('This is a famous restaurant.', 'هذا', 'مطعم', 'مشهور');
 const niceGift = S('This is a beautiful gift.', 'هذه', 'هدية', 'جميلة');
-const iftarTogether = S('We have iftar together.', 'نتناول', 'الإفطار', 'معا');
+const iftarTogether = joinArticle(S('We have iftar together.', 'نتناول', 'الإفطار', 'معا'));
 const brotherTakesPart = S('My brother takes part in the celebration.', 'يشارك', 'أخي', 'في', 'الاحتفال');
 const goingUniversity = S("I'm going to the university. (a man speaking)", 'أنا', 'ذاهب', 'إلى', 'الجامعة');
 const fastingSummerHard = S('Fasting in the summer is hard.', 'الصيام', 'في', 'الصيف', 'صعب');
 const easterSpring = S('Easter is in the spring.', 'عيد الفصح', 'في', 'الربيع');
-const fastInRamadan = S('People fast in Ramadan.', 'يصوم', 'الناس', 'في', 'رمضان');
+const fastInRamadan = joinArticle(S('People fast in Ramadan.', 'يصوم', 'الناس', 'في', 'رمضان'));
 
 // Lesson 9: journalism and media
-const stillReadsPaper = S('My grandfather still reads the newspaper every morning.', 'ما زال', 'جدي', 'يقرأ', 'الجريدة', 'كل', 'صباح');
-const newsOnPhone = S('I read the news on my phone every day.', 'أقرأ', 'الأخبار', 'على', 'هاتفي', 'كل', 'يوم');
-const newsReachesPeople = S('The news reaches people quickly.', 'يصل', 'الخبر', 'إلى', 'الناس', 'بسرعة');
+const stillReadsPaper = joinArticle(
+  S('My grandfather still reads the newspaper every morning.', 'ما زال', 'جدي', 'يقرأ', 'الجريدة', 'كل', 'صباح'),
+);
+const newsOnPhone = joinArticle(S('I read the news on my phone every day.', 'أقرأ', 'الأخبار', 'على', 'هاتفي', 'كل', 'يوم'));
+const newsReachesPeople = joinArticle(S('The news reaches people quickly.', 'يصل', 'الخبر', 'إلى', 'الناس', 'بسرعة'));
 const sisterJournalist = S('My sister became a journalist at a big newspaper.', 'أصبحت', 'أختي', 'صحفية', 'في', 'جريدة', 'كبيرة');
 const libraryMidnight = S('The library is open until midnight.', 'المكتبة', 'مفتوحة', 'حتى', 'منتصف الليل');
 const newsImportant = S('This news is important.', 'هذا', 'الخبر', 'مهم');
 const notPolitical = S('This is not political news.', 'هذا', 'ليس', 'خبرا', 'سياسيا');
 const internshipPaper = S('I have an internship at a newspaper.', 'عندي', 'تدريب', 'في', 'جريدة');
 const whatLovelyNews = S('What lovely news!', 'ما أجمل', 'هذا', 'الخبر');
-const studyMedia = S('I study media at the university.', 'أدرس', 'الإعلام', 'في', 'الجامعة');
+const studyMedia = joinArticle(S('I study media at the university.', 'أدرس', 'الإعلام', 'في', 'الجامعة'));
 const didntReadPaper = S("I didn't read the newspaper today.", 'ما|not', 'قرأت', 'الجريدة', 'اليوم');
 const journalismHard = S('Journalism is hard work.', 'الصحافة', 'عمل', 'صعب');
 const dontUnderstandWhat = S("I don't understand what he says.", 'لا', 'أفهم', 'ما', 'يقول');
 const brotherStillStudent = S('My brother is still a student.', 'ما زال', 'أخي', 'طالبا');
 const editorBusy = S('The editor in chief is busy.', 'رئيس التحرير', 'مشغول');
-const newsOnPhoneShort = S('I read the news on my phone.', 'أقرأ', 'الأخبار', 'على', 'هاتفي');
+const newsOnPhoneShort = joinArticle(S('I read the news on my phone.', 'أقرأ', 'الأخبار', 'على', 'هاتفي'));
+// ما as a question, as the goal says (40C-14).
+const whatNews = S("What's the news?", 'ما', 'الخبر');
 
 // Lesson 10: education and universities
-const acceptedCairo = S(
-  "I was accepted into the master's program at Cairo University.",
-  'قبلت|pass',
-  'في',
-  'برنامج',
-  'الماجستير',
-  'في',
-  'جامعة',
-  'القاهرة',
+// جامعةِ القاهرة: the first term of an idafa keeps its case vowel, so its tāʾ marbūṭa is heard as t (40C-09).
+const acceptedCairo = said(
+  S("I was accepted into the master's program at Cairo University.", 'قبلت|pass', 'في', 'برنامج', 'الماجستير', 'في', 'جامعة', 'القاهرة'),
+  'قُبِلْتُ في بَرْنامَج الماجِسْتِير في جامِعَةِ القاهِرَة',
 );
 const fatherThinksEducation = S('My father thinks that education is very important.', 'يرى', 'أبي', 'أن|that', 'التعليم', 'مهم', 'جدا');
-const arabicTaughtMany = S(
-  'Arabic is taught at many universities in America.',
-  'تدرس|pass',
-  'العربية',
-  'في',
-  'جامعات',
-  'كثيرة',
-  'في',
-  'أمريكا',
+const arabicTaughtMany = joinArticle(
+  S('Arabic is taught at many universities in America.', 'تدرس|pass', 'العربية', 'في', 'جامعات', 'كثيرة', 'في', 'أمريكا'),
 );
-const wantDoctorate = S('I want to study for a doctorate in Boston.', 'أريد', 'أن', 'أدرس', 'الدكتوراه', 'في', 'بوسطن');
+const wantDoctorate = joinArticle(S('I want to study for a doctorate in Boston.', 'أريد', 'أن', 'أدرس', 'الدكتوراه', 'في', 'بوسطن'));
 const wishAbroad = S('I wish I could study at a university abroad.', 'ليتني', 'أدرس', 'في', 'جامعة', 'في', 'الخارج');
 const professorExperience = S('My professor is a man of long experience.', 'أستاذي', 'رجل', 'ذو', 'خبرة', 'طويلة');
-const cairoUniHistory = S('Cairo University has a long history.', 'جامعة', 'القاهرة', 'ذات', 'تاريخ', 'طويل');
+const cairoUniHistory = said(
+  S('Cairo University has a long history.', 'جامعة', 'القاهرة', 'ذات', 'تاريخ', 'طويل'),
+  'جامِعَةُ القاهِرَة ذَات تارِيخ طَوِيل',
+);
 const tuitionExpensive = S('Tuition is expensive.', 'الرسوم الدراسية', 'غالية');
 const campusBeautiful = S('The campus is very beautiful.', 'الحرم الجامعي', 'جميل', 'جدا');
 const examsEnded = joinArticle(S('The exams ended last week.', 'انتهت', 'الامتحانات', 'الأسبوع', 'الماضي'));
@@ -139,14 +149,24 @@ const classesEndFour = S('Classes end at four.', 'تنتهي', 'المحاضرا
 const seeProfessor = S('I will see the professor tomorrow.', 'سأرى', 'الأستاذ', 'غدا');
 const sawCampus = S('I saw the lecture hall.', 'رأيت', 'القاعة');
 const programTaught = S("The master's program is taught in Arabic.", 'يدرس|pass', 'برنامج', 'الماجستير', 'بالعربية');
-const acceptedCairoShort = S('I was accepted at Cairo University.', 'قبلت|pass', 'في', 'جامعة', 'القاهرة');
+const acceptedCairoShort = said(S('I was accepted at Cairo University.', 'قبلت|pass', 'في', 'جامعة', 'القاهرة'), 'قُبِلْتُ في جامِعَةِ القاهِرَة');
 
 const l6: CourseLesson = {
   id: 'ak2-l6',
   number: 6,
-  title: 'Leaving home',
+  // The English title says what the Arabic one does (40C-25).
+  title: 'Why people emigrate',
   titleAr: 'لماذا يهاجر الناس',
-  goal: 'Say why people move abroad and what life away from home is like, give years and large numbers with مئة and ألف, and use doubled verbs such as أحببت and استمررت.',
+  goal: 'Say why people move abroad and what life away from home is like, give large numbers with مئة and ألف, and use doubled verbs such as أحببت and استمررت.',
+  // The learner's own reasons and family, not Yusuf's (40C-20).
+  writeAbout: {
+    cues: [
+      cue('Say why people emigrate.', someEmigrate),
+      cue('Say what life away from home is like.', lifeAwayHard),
+      cue('Say how many people or things there are, with مئة or ألف.', thousandHouses),
+      cue('Say how long someone in your family lived somewhere.', uncleTwentyYears),
+    ],
+  },
   dialogue: [
     line(
       'Nadia',
@@ -226,6 +246,10 @@ const l6: CourseLesson = {
     'استمر',
     'استمررت',
     'أحببت',
+    // Asked for in Listen and write, Drag and drop and All together, so taught here (40C-08).
+    'عالية',
+    'عاش',
+    'أو',
   ],
   parts: {
     written: [
@@ -252,11 +276,11 @@ const l6: CourseLesson = {
       dictate(hundredsOfStudents),
       respond(
         { voc: 'لِماذا اخْتَرْتَ بُوسْطُن؟', en: 'Why did you choose Boston? (to a man)' },
-        'Answer that you chose it because the university there is excellent.',
+        'Answer that you chose it because the university is excellent.',
         [
           choseBecauseUni,
-          S('I chose Boston because the university there is excellent.', 'اخترت', 'بوسطن', 'لأن', 'الجامعة', 'هناك', 'ممتازة'),
-          S('I chose Boston because the university there is excellent.', 'أنا', 'اخترت', 'بوسطن', 'لأن', 'الجامعة', 'هناك', 'ممتازة'),
+          S('I chose Boston because the university is excellent.', 'اخترت', 'بوسطن', 'لأن', 'الجامعة', 'ممتازة'),
+          S('I chose Boston because the university is excellent.', 'أنا', 'اخترت', 'بوسطن', 'لأن', 'الجامعة', 'ممتازة'),
         ],
       ),
       respond(
@@ -290,9 +314,9 @@ const l6: CourseLesson = {
       ),
       dictate(grandfatherGaveHouse),
       match(['أعطى', 'اختار', 'ترك', 'أحببت']),
-      recall(thousandInVillage),
+      recall(thousandHouses),
       copy(grandfatherKeptWorking),
-      recall(S('I study Arabic at the university.', 'أدرس', 'العربية', 'في', 'الجامعة')),
+      recall(joinArticle(S('I study Arabic at the university.', 'أدرس', 'العربية', 'في', 'الجامعة'))),
     ],
   },
 };
@@ -300,9 +324,21 @@ const l6: CourseLesson = {
 const l7: CourseLesson = {
   id: 'ak2-l7',
   number: 7,
-  title: 'On the road',
+  // The English title says what the Arabic one does (40C-25).
+  title: 'Long journeys',
   titleAr: 'رحلات بعيدة',
   goal: 'Tell the story of a trip, say what was done with the passive (وُلِدَ, كُتِبَ, يُقْرَأُ), count things with the right number form, and use feminine plurals such as لغات and ساعات.',
+  // A task line that keeps what to write and the numbers to use (R-101 F-5), and cues about the
+  // learner's own trip (40C-20).
+  writeAbout: {
+    task: 'tell the story of a trip, say where someone was born or where a book was written, and count things with ثلاث, أربع or عشر',
+    cues: [
+      cue('Say what you visited, and for how many days.', fourCitiesTenDays),
+      cue('Say how long a trip took, with عشر or another number.', tripTenHours),
+      cue('Say where someone was born or where a book was written.', bornTangier),
+      cue('Say how many languages you speak, with ثلاث or another number.', threeLanguages),
+    ],
+  },
   dialogue: [
     line(
       'Yusuf',
@@ -358,14 +394,12 @@ const l7: CourseLesson = {
     'زرنا',
     'مدن',
     'أيام',
-    'كم',
     'ثلاث',
     'أربع',
     'عشرة',
     'عشر',
     'ساعات',
     'لغات',
-    'ولدت',
     'ولد|pass',
     'كتب|pass',
     'ترجم|pass',
@@ -379,6 +413,9 @@ const l7: CourseLesson = {
     'نسخة',
     'المغرب',
     'طنجة',
+    // Asked for in Listen and write 4, so taught here (40C-08). ولدت is taught in Lesson 2 and كم in Lesson 1 (40C-17).
+    'سافرنا',
+    'ست',
   ],
   parts: {
     written: [
@@ -389,11 +426,11 @@ const l7: CourseLesson = {
       copy(writtenFez),
       recall(tripTenHours),
       recall(niceHotel),
-      recall(tripOrganized),
+      recall(tripOrganized, undefined, [joinArticle(S('The trip was well organized.', 'الرحلة', 'نظمت|pass', 'جيدا'))]),
     ],
     drag: [
       match(['رحلة', 'الطائرة', 'فندق', 'حقيبة', 'تذكرة']),
-      toArabic('We visited four cities in ten days.', ['زرنا', 'أربع', 'مدن', 'في', 'عشرة', 'أيام'], ['أربعة', 'عشر']),
+      toArabic('We visited four cities in ten days.', fourCitiesTenDays, ['أربعة', 'عشر']),
       toArabic('I speak three languages.', ['أتكلم', 'ثلاث', 'لغات'], ['ثلاثة', 'لغة']),
       toEnglish('تُرْجِمَ الكِتابُ إِلى لُغاتٍ كَثِيرَة', ['The', 'book', 'was', 'translated', 'into', 'many', 'languages'], ['wrote', 'one']),
       toArabic('The book was written in Fez.', ['كتب|pass', 'الكتاب', 'في', 'فاس'], ['طنجة', 'يقرأ|pass']),
@@ -403,7 +440,7 @@ const l7: CourseLesson = {
     listen: [
       dictate(boughtCopy),
       dictate(tripTenHours),
-      dictate(readManyCountries),
+      dictate(readManyCities),
       dictate(flewSixHours),
       respond({ voc: 'أَيْنَ وُلِدْتَ؟', en: 'Where were you born? (to a man)' }, 'Answer that you were born in Amman.', [
         bornAmman,
@@ -424,8 +461,8 @@ const l7: CourseLesson = {
     ],
     together: [
       dictate(fourCitiesTenDays),
-      recall(translatedMany),
-      toArabic('Ibn Battuta was born in the city of Tangier.', ['ولد|pass', 'ابن', 'بطوطة', 'في', 'مدينة', 'طنجة'], ['ولدت', 'فاس']),
+      recall(translatedMany, undefined, [S('The book was translated into many languages.', 'الكتاب', 'ترجم|pass', 'إلى', 'لغات', 'كثيرة')]),
+      toArabic('Ibn Battuta was born in the city of Tangier.', bornTangier, ['ولدت', 'فاس']),
       respond({ voc: 'كَمْ مَدِينَةً زُرْتُم؟', en: 'How many cities did you all visit?' }, 'Answer for the group: we visited four cities.', [
         visitedFourCities,
         S('We visited four cities.', 'نحن', 'زرنا', 'أربع', 'مدن'),
@@ -445,6 +482,15 @@ const l8: CourseLesson = {
   title: 'Holidays and feasts',
   titleAr: 'أيام العيد',
   goal: 'Describe how people mark Ramadan, Eid, Easter, and the Amazigh new year, use participles such as صائم and معروف, and use verbs of forms III and VI such as أساعد and نتبادل.',
+  // No cue fixes the writer as a man (40C-20).
+  writeAbout: {
+    cues: [
+      cue('Say how people mark a holiday you know.', exchangeSweets),
+      cue('Say when a holiday is.', easterSpring),
+      cue('Say how you help before a holiday.', helpMotherKitchen),
+      cue('Say how long people celebrate a holiday.', celebrateThreeDays),
+    ],
+  },
   dialogue: [
     line(
       'Nadia',
@@ -536,6 +582,12 @@ const l8: CourseLesson = {
     'الحلويات',
     'الكعك',
     'أمازيغي',
+    // Asked for in Drag and drop, Listen and write and All together, so taught here (40C-08).
+    'الفجر',
+    'غروب',
+    'قبل',
+    'الطعام',
+    'يناير',
   ],
   parts: {
     written: [
@@ -544,8 +596,8 @@ const l8: CourseLesson = {
       copy(happyHolidays),
       copy(famousRestaurant),
       copy(niceGift),
-      recall(iftarTogether),
-      recall(brotherTakesPart),
+      recall(iftarTogether, undefined, [joinArticle(S('We have iftar together.', 'نحن', 'نتناول', 'الإفطار', 'معا'))]),
+      recall(brotherTakesPart, undefined, [S('My brother takes part in the celebration.', 'أخي', 'يشارك', 'في', 'الاحتفال')]),
     ],
     drag: [
       match(['رمضان', 'الصيام', 'العيد', 'الجيران', 'هدية']),
@@ -576,8 +628,10 @@ const l8: CourseLesson = {
         S('To the university.', 'إلى', 'الجامعة'),
         S('Going to the university. (a man speaking)', 'ذاهب', 'إلى', 'الجامعة'),
       ]),
+      // Saying the greeting back is a reply too (40C-07).
       respond({ voc: 'عِيدٌ سَعِيد!', en: 'Happy Eid! (said to a man)' }, 'Answer the greeting: wish him happy holidays back.', [
         happyHolidays,
+        said(S('Happy Eid!', 'عيد', 'سعيد'), 'عِيدٌ سَعِيد'),
       ]),
     ],
     together: [
@@ -602,6 +656,14 @@ const l9: CourseLesson = {
   title: 'In the news',
   titleAr: 'أخبار اليوم',
   goal: 'Talk about newspapers, news sites, and how news travels, use verbs with و or ي in the root (وصل, يصل), say "still" and "became" with ما زال and أصبح, and use ما as a question, a negation, and "what".',
+  writeAbout: {
+    cues: [
+      cue('Say where you read the news.', newsOnPhone),
+      cue('Say what someone still does, with ما زال.', stillReadsPaper),
+      cue('Say what someone became, with أصبح or صار.', sisterJournalist),
+      cue('Ask what the news is, with ما.', whatNews),
+    ],
+  },
   dialogue: [
     line(
       'Yusuf',
@@ -691,6 +753,11 @@ const l9: CourseLesson = {
     'ما أجمل',
     'المكتبة',
     'مفتوحة',
+    // Asked for in Drag and drop, Listen and write and All together, so taught here (40C-08).
+    'صحفية',
+    'بسرعة',
+    'حتى',
+    'منتصف الليل',
   ],
   parts: {
     written: [
@@ -700,7 +767,8 @@ const l9: CourseLesson = {
       copy(internshipPaper),
       copy(whatLovelyNews),
       recall(studyMedia),
-      recall(didntReadPaper),
+      // لم with the jussive is the course's other "didn't" (40C-04).
+      recall(didntReadPaper, undefined, [joinArticle(S("I didn't read the newspaper today.", 'لم', 'أقرأ', 'الجريدة', 'اليوم'))]),
     ],
     drag: [
       match(['جريدة', 'خبر', 'موقع', 'مراسل', 'العنوان']),
@@ -708,7 +776,7 @@ const l9: CourseLesson = {
       toArabic('My sister became a journalist at a big newspaper.', ['أصبحت', 'أختي', 'صحفية', 'في', 'جريدة', 'كبيرة'], ['أصبح', 'صغيرة']),
       toEnglish('رَئِيسُ تَحْرِيرِ الجَرِيدَةِ مَشْغُول', ['The', 'editor', 'in', 'chief', 'of', 'the', 'newspaper', 'is', 'busy'], ['reporter', 'open']),
       toArabic("I don't understand what he says.", ['لا', 'أفهم', 'ما', 'يقول'], ['ماذا', 'قال']),
-      toArabic('The news reaches people quickly.', ['يصل', 'الخبر', 'إلى', 'الناس', 'بسرعة'], ['وصل', 'الأخبار']),
+      toArabic('The news reaches people quickly.', newsReachesPeople, ['وصل', 'الأخبار']),
       buildWord('موقع', ['ف', 'غ']),
     ],
     listen: [
@@ -717,7 +785,7 @@ const l9: CourseLesson = {
       dictate(libraryMidnight),
       respond({ voc: 'أَيْنَ تَقْرَأُ الأَخْبار؟', en: 'Where do you read the news? (to a man)' }, 'Answer that you read the news on your phone.', [
         newsOnPhoneShort,
-        S('I read the news on my phone.', 'أنا', 'أقرأ', 'الأخبار', 'على', 'هاتفي'),
+        joinArticle(S('I read the news on my phone.', 'أنا', 'أقرأ', 'الأخبار', 'على', 'هاتفي')),
         S('On my phone.', 'على', 'هاتفي'),
       ]),
       respond({ voc: 'هَلْ هٰذا خَبَرٌ سِياسِيّ؟', en: 'Is this political news?' }, 'Answer no, in a full sentence: it is not political news.', [
@@ -743,19 +811,24 @@ const l9: CourseLesson = {
     ],
     together: [
       dictate(newsReachesPeople),
-      recall(sisterJournalist),
-      toArabic("I don't watch television.", ['لا', 'أشاهد', 'التلفزيون'], ['لن', 'أقرأ']),
+      // أصبح and صار are taught as equal, and the subject may come first (40C-04).
+      recall(sisterJournalist, undefined, [
+        S('My sister became a journalist at a big newspaper.', 'صارت', 'أختي', 'صحفية', 'في', 'جريدة', 'كبيرة'),
+        S('My sister became a journalist at a big newspaper.', 'أختي', 'أصبحت', 'صحفية', 'في', 'جريدة', 'كبيرة'),
+        S('My sister became a journalist at a big newspaper.', 'أختي', 'صارت', 'صحفية', 'في', 'جريدة', 'كبيرة'),
+      ]),
+      toArabic("I don't watch television.", joinArticle(S("I don't watch television.", 'لا', 'أشاهد', 'التلفزيون')), ['لن', 'أقرأ']),
       respond({ voc: 'مَاذا تَدْرُسُ في الجامِعَة؟', en: 'What do you study at the university? (to a man)' }, 'Answer that you study media.', [
         studyMedia,
-        S('I study media.', 'أدرس', 'الإعلام'),
-        S('I study media at the university.', 'أنا', 'أدرس', 'الإعلام', 'في', 'الجامعة'),
-        S('I study media.', 'أنا', 'أدرس', 'الإعلام'),
+        joinArticle(S('I study media.', 'أدرس', 'الإعلام')),
+        joinArticle(S('I study media at the university.', 'أنا', 'أدرس', 'الإعلام', 'في', 'الجامعة')),
+        joinArticle(S('I study media.', 'أنا', 'أدرس', 'الإعلام')),
         S('Media.', 'الإعلام'),
       ]),
       dictate(editorBusy),
       copy(dontUnderstandWhat),
       match(['الإعلام', 'الصحافة', 'التلفزيون', 'تعليق']),
-      recall(exchangeSweets),
+      recall(whatNews),
     ],
   },
 };
@@ -766,6 +839,14 @@ const l10: CourseLesson = {
   title: 'University today',
   titleAr: 'الجامعة اليوم',
   goal: 'Talk about applying to university, programs, and studying online, describe with ذو and ذات, use إنّ and its sisters such as لعلّ and ليت, and say what you saw and think with رأى and يرى.',
+  writeAbout: {
+    cues: [
+      cue('Say where you would like to study.', wantDoctorate),
+      cue('Say what a person or a place has, with ذو or ذات.', professorExperience),
+      cue('Say what you saw, with رأى.', sawCampus),
+      cue('Say what someone thinks, with يرى.', fatherThinksEducation),
+    ],
+  },
   dialogue: [
     line(
       'Nadia',
@@ -849,7 +930,6 @@ const l10: CourseLesson = {
     'القاعة',
     'الحرم الجامعي',
     'الرسوم الدراسية',
-    'غالية',
     'منح',
     'خبرة',
     'تاريخ',
@@ -866,6 +946,9 @@ const l10: CourseLesson = {
     'انتهت',
     'لعل',
     'ليت',
+    // Asked for in Write and Listen and write, so taught here (40C-08). غالية is taught in Lesson 1 (40C-17).
+    'الأسبوع',
+    'الرابعة',
   ],
   parts: {
     written: [
@@ -874,7 +957,8 @@ const l10: CourseLesson = {
       copy(campusBeautiful),
       copy(examsEnded),
       copy(classesEndFour),
-      recall(seeProfessor),
+      // سوف with the verb counts wherever سـ does, as in Part One (40B-02).
+      recall(seeProfessor, undefined, [S('I will see the professor tomorrow.', 'سوف', 'أرى', 'الأستاذ', 'غدا')]),
       recall(cairoUniHistory),
     ],
     drag: [
@@ -897,8 +981,8 @@ const l10: CourseLesson = {
       dictate(sawCampus),
       respond({ voc: 'أَيْنَ قُبِلْتَ؟', en: 'Where were you accepted? (to a man)' }, 'Answer that you were accepted at Cairo University.', [
         acceptedCairoShort,
-        S('At Cairo University.', 'في', 'جامعة', 'القاهرة'),
-        S('I was accepted at Cairo University.', 'أنا', 'قبلت|pass', 'في', 'جامعة', 'القاهرة'),
+        said(S('At Cairo University.', 'في', 'جامعة', 'القاهرة'), 'في جامِعَةِ القاهِرَة'),
+        said(S('I was accepted at Cairo University.', 'أنا', 'قبلت|pass', 'في', 'جامعة', 'القاهرة'), 'أَنا قُبِلْتُ في جامِعَةِ القاهِرَة'),
       ]),
       respond({ voc: 'مَتى تَنْتَهِي المُحاضَرات؟', en: 'When do classes end?' }, "Answer that classes end at four o'clock.", [
         classesEndFour,
@@ -923,14 +1007,16 @@ const l10: CourseLesson = {
     ],
     together: [
       dictate(wishAbroad),
-      recall(fatherThinksEducation),
+      recall(fatherThinksEducation, undefined, [
+        S('My father thinks that education is very important.', 'أبي', 'يرى', 'أن|that', 'التعليم', 'مهم', 'جدا'),
+      ]),
       toArabic('I think that studying online is easy.', ['أرى', 'أن|that', 'التعليم', 'عن بعد', 'سهل'], ['رأيت', 'صعب']),
       respond(
         { voc: 'مَاذا تُرِيدُ أَنْ تَدْرُسَ بَعْدَ الماجِسْتِير؟', en: "What do you want to study after the master's? (to a man)" },
         'Answer that you want to study for a doctorate in Boston.',
         [
           wantDoctorate,
-          S('I want to study for a doctorate in Boston.', 'أنا', 'أريد', 'أن', 'أدرس', 'الدكتوراه', 'في', 'بوسطن'),
+          joinArticle(S('I want to study for a doctorate in Boston.', 'أنا', 'أريد', 'أن', 'أدرس', 'الدكتوراه', 'في', 'بوسطن')),
           S('A doctorate in Boston.', 'الدكتوراه', 'في', 'بوسطن'),
         ],
       ),

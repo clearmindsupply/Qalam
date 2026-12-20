@@ -3,7 +3,7 @@ import { LETTER_NAMES_AR } from '../audio/speech';
 import type { ChooseExercise, Exercise, WriteExercise } from '../exercises/types';
 import { splitWords } from '../writing/sentence';
 import { MODULES } from '.';
-import { dictate, joinArticle, respond, S, vocOf } from './build';
+import { dictate, joinArticle, respond, S, saidForms, vocOf } from './build';
 import { asMode, sameEn, writablesOf } from './drills';
 import { VOCAB, written } from './vocab';
 
@@ -15,7 +15,8 @@ import { VOCAB, written } from './vocab';
  *
  * 1. A dictation, or any item that plays its own text, says exactly that text: its audio's words,
  *    vowel marks removed, are the text's words; where the item has VOCAB keys, the audio is the keys'
- *    vowelled forms, with or without the joining vowel before the article (joinArticle). A single
+ *    vowelled forms, with or without the joining vowel before the article (joinArticle), or a form
+ *    said() checked word by word, with the endings connected speech gives (TO-41C). A single
  *    letter or numeral plays its name.
  * 2. A dictation (Listen and write) carries no other answers: it accepts only what it plays.
  * 3. A Listen and answer item has a Hint, a prompt, no em dash, and a prompt that says what to answer:
@@ -58,7 +59,9 @@ function audioProblems(ex: WriteExercise): string[] {
   if (ex.keys?.length && ex.keys.every((k) => k in VOCAB)) {
     const plain = words(vocOf({ en: '', keys: ex.keys }));
     const joined = words(vocOf(joinArticle({ en: '', keys: ex.keys })));
-    if (!same(heard, plain) && !same(heard, joined)) return [`plays “${audio}”, not its words' vowelled forms “${plain.join(' ')}”`];
+    const connected = saidForms().has(heard.join(' '));
+    if (!same(heard, plain) && !same(heard, joined) && !connected)
+      return [`plays “${audio}”, not its words' vowelled forms “${plain.join(' ')}”`];
   }
   return [];
 }
@@ -238,6 +241,11 @@ describe('each listening check fails on a broken copy', () => {
     expect(fromAlex.audio).toContain('مِنَ ال');
     expect(audioProblems(fromAlex)).toEqual([]);
     expect(audioProblems({ ...fromAlex, audio: fromAlex.audio!.replace('مِنَ', 'مِنِ') })).not.toEqual([]);
+    // A sentence said with its case endings (TO-41C, ak2-l4) passes as said() checked it; another ending fails.
+    const cased = write('ak2-l4 listen', isDictation);
+    expect(cased.audio).toBe('نُرْسِلُ الدَّعْوَةَ في شَهْرِ مايُو');
+    expect(audioProblems(cased)).toEqual([]);
+    expect(audioProblems({ ...cased, audio: cased.audio!.replace('نُرْسِلُ', 'نُرْسِلَ') })).not.toEqual([]);
     const letter = write('ab-u2 listen', (x) => isDictation(x) && isLetter(x.text));
     expect(audioProblems(letter)).toEqual([]);
     expect(

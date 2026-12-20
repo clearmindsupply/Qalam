@@ -697,7 +697,17 @@ describe('intro card examples (TO-22 F-1)', () => {
         if (part.startsWith('words-')) for (const ex of exs) if (ex.kind === 'intro') now.set(`${l.id}|${ex.word}|${ex.say ?? ''}`, ex);
     expect(EXAMPLES_5FDB6E3.length).toBe(726);
     // TO-41 (40A-26) took the sentence أنا من أمريكا out of m1-l4's words, so that card is gone, not bare.
-    const removed = ['m1-l4|أنا من أمريكا|أَنا مِنْ أَمْرِيكا'];
+    // TO-41C (40C-17) took out of Part Two's lists the words an earlier lesson already teaches, so those cards are gone too.
+    const removed = [
+      'm1-l4|أنا من أمريكا|أَنا مِنْ أَمْرِيكا',
+      'ak2-l1|أجد|أَجِد',
+      'ak2-l1|بعد|بَعْدَ',
+      'ak2-l2|أصدقائي|أَصْدِقائِي',
+      'ak2-l3|أفضل|أُفَضِّل',
+      'ak2-l3|تعلمت|تَعَلَّمْتُ',
+      'ak2-l7|ولدت|وُلِدْتُ',
+      'ak2-l10|غالية|غالِيَة',
+    ];
     expect(removed.every((k) => !now.has(k))).toBe(true);
     // TO-41 (R-93) re-vowelled four vocab.ts entries: those cards are named by their new vowelled form.
     const revowelled: Record<string, string> = {

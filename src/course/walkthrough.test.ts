@@ -396,13 +396,14 @@ describe('40A-22: a present-tense verb meets the article with its ending', () =>
       }
     expect(changed.length).toBeGreaterThan(5);
     // Outside Letters and sounds, First conversations and Part One (whose verb and article junctions TO-44
-    // marked, R-95): ak2-l8's يَصُومُ النّاس مِنَ الفَجْر ..., which was already joined for مِنَ ال and also
-    // gives يصوم its ending, and ak3-l4's يَسْتَفِيدُ الطُّلاب, once يستفيد is a listed present verb (R-95).
-    expect([...new Set(changed.filter((c) => !/^(ab|m1|ak1) /.test(c)))]).toEqual([
-      'ak2 ak2-l8 drag 3',
-      'ak2 ak2-l8 together 5',
-      ...[...new Set(changed.filter((c) => /^ak3 /.test(c)))],
-    ]);
+    // marked, R-95): Part Two, whose junctions TO-41C marked from TO-44's list (ak2-l8's يَصُومُ النّاس مِنَ
+    // الفَجْر ... among them), and Part Three, where يستفيد and the verbs TO-41C added to the list join the
+    // article in sentences already marked (ak3-l4's يَسْتَفِيدُ الطُّلّاب).
+    const outside = [...new Set(changed.filter((c) => !/^(ab|m1|ak1) /.test(c)))];
+    expect(outside.every((c) => /^ak[23] /.test(c))).toBe(true);
+    expect(outside).toEqual(
+      expect.arrayContaining(['ak2 ak2-l8 drag 3', 'ak2 ak2-l8 together 5', 'ak2 ak2-l2 written 4', 'ak2 ak2-l9 listen 1']),
+    );
     expect(changed.some((c) => /^ak3 ak3-l4 /.test(c))).toBe(true);
     expect(changed.filter((c) => /^ak1 /.test(c)).length).toBeGreaterThan(40);
   });
