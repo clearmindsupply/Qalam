@@ -2,7 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { reducedMotion } from '../core/motion';
 import { confettiLater } from '../screens/confetti';
 import { flushThen, isCelebrating, useCountUp } from '../screens/Celebrate';
-import { FanBurst } from '../screens/StatsBar';
+import { FanBurst, goalName, goalText } from '../screens/StatsBar';
 import { Mixed } from './ui';
 
 /**
@@ -121,7 +121,8 @@ export function CompleteScreen(p: CompleteProps) {
     return () => window.removeEventListener('keydown', onKey);
   }, [primary]);
 
-  const goalLabel = crossed || after >= goal ? `Daily goal met: ${after} of ${goal} XP today` : `Daily goal: ${after} of ${goal} XP today`;
+  // The stats bar's own words for the goal (R-100), so the summary never says "252 of 60 XP".
+  const goalLabel = goalName(after, goal);
 
   return (
     <div className="done">
@@ -161,7 +162,7 @@ export function CompleteScreen(p: CompleteProps) {
               <div className="goal-fill" style={{ ['--from' as string]: pct(before), ['--to' as string]: pct(after) }} />
             </div>
             <span className="done-goal-num">
-              {crossed ? `Goal met: ${after} of ${goal} XP` : `${after} of ${goal} XP`}
+              {goalText(after, goal)}
               {crossed && (
                 <span className="goal-check" aria-hidden="true">
                   <FanBurst />
