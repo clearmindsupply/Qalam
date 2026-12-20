@@ -359,7 +359,73 @@ for (const how of ['the OS setting', 'Settings, Motion, Reduced'] as const) {
     await page.waitForTimeout(100);
     expect(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length)).toBe(0);
     // The drawer shows its final values at once, and goes without moving.
-    await expect(page.locator('.goal-drawer .drawer-num')).toContainText(`${await dayXp(page)} of 60`);
+    // 58 XP before, so the answer meets the goal: the day's XP stands alone, never "N of 60" (40B-15).
+    const xp = await dayXp(page);
+    await expect(page.locator('.goal-drawer .drawer-num')).toHaveText(xp >= 60 ? `${xp} XP` : `${xp} of 60 XP`);
     for (const i of await page.locator('.drawer-burst i').all()) await expect(i).toBeHidden();
   });
 }
+
+/** Match every pair of ab-u2's first Drag and drop item, right first time: one grant, so the goal drawer opens. */
+async function matchAll(page: Page) {
+  const ex = partSet(findLesson('ab-u2')!.lesson, 'drag').exercises[0] as MatchExercise;
+  const a = (t: string) => page.locator('.match-card[lang="ar"]', { hasText: new RegExp(`^${t}$`) });
+  const b = (t: string) => page.locator('.match-card[lang="en"]', { hasText: new RegExp(`^${t}$`) });
+  for (const p of ex.pairs) {
+    await a(p.a).click();
+    await b(p.b).click();
+  }
+  await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'correct');
+}
+
+for (const [w, h] of [
+  [390, 844],
+  [1368, 912],
+] as const) {
+  test(`at ${w}x${h} the goal drawer stops short of the item counter, which stays in view (40A-27)`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await openAt(page, 'course/ab-u2/drag', 40);
+    await matchAll(page);
+    await expect(page.locator('.goal-drawer')).toBeVisible();
+    // Sample while the drawer is open: never over the counter, and the counter is the topmost thing at its centre.
+    for (let i = 0; i < 6; i++) {
+      const r = await page.evaluate(() => {
+        const box = (s: string) => document.querySelector(s)?.getBoundingClientRect() ?? null;
+        const counter = box('.runner-count')!;
+        const drawer = box('.goal-drawer');
+        const hit = document.elementFromPoint(counter.left + counter.width / 2, counter.top + counter.height / 2);
+        return { counter, drawer, top: !!hit?.closest('.runner-count'), text: document.querySelector('.runner-count')!.textContent };
+      });
+      expect(r.drawer, 'drawer open').not.toBeNull();
+      expect(r.drawer!.left).toBeGreaterThanOrEqual(r.counter.right);
+      expect(r.top, 'counter on top').toBe(true);
+      expect(r.text).toMatch(/^\d+\/\d+$/);
+      await page.waitForTimeout(150);
+    }
+    // The drawer still says the day's XP against the goal.
+    await expect(page.locator('.goal-drawer .drawer-num')).toHaveText(new RegExp(`^${await dayXp(page)} of 60`));
+  });
+}
+
+test('past the goal the stats bar and the drawer show the day\'s XP without "of 60" (40B-15)', async ({ page }) => {
+  await page.setViewportSize({ width: 1368, height: 912 });
+  await openAt(page, '', 247);
+  const pill = page.locator('.tabs-row .pill-goal');
+  await expect(pill).toHaveAttribute('aria-label', 'Daily goal met: 247 XP today');
+  await expect(pill.locator('.pill-text')).toHaveText('247 XP today');
+  await expect(page.locator('body')).not.toContainText(/\b\d+ of 60 XP/);
+
+  // In a lesson: the compact pill, and the drawer after a grant, read the day's XP alone.
+  await openAt(page, 'course/ab-u2/drag', 100);
+  await expect(page.locator('.runner-top .pill-goal .pill-text')).toHaveText('100 XP today');
+  await matchAll(page);
+  const xp = await dayXp(page);
+  expect(xp).toBeGreaterThan(100);
+  await expect(page.locator('.goal-drawer .drawer-num')).toHaveText(`${xp} XP`);
+  await expect(page.locator('.runner-top')).not.toContainText(/ of 60/);
+
+  // Below the goal nothing changes: "40 of 60 XP".
+  await openAt(page, '', 40);
+  await expect(page.locator('.tabs-row .pill-goal .pill-text')).toHaveText('40 of 60 XP');
+  await expect(page.locator('.tabs-row .pill-goal')).toHaveAttribute('aria-label', 'Daily goal: 40 of 60 XP today');
+});

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { formatTime } from '../exercises/CompleteScreen';
-import { goalName, streakName } from './StatsBar';
+import { goalName, goalText, streakName } from './StatsBar';
 import { LOOKS, sealPath } from './Seal';
 
 describe('the seal (gamify spec 4.4)', () => {
@@ -36,7 +36,16 @@ describe('stats bar and complete screen words (gamify spec 3.7, 5.1)', () => {
     expect(streakName({ ...s, current: 1 })).toBe('Streak: 1 day. Today counts.');
     expect(streakName({ ...s, current: 0 })).toBe('No streak yet. Earn 10 XP today to start one.');
     expect(goalName(40, 60)).toBe('Daily goal: 40 of 60 XP today');
-    expect(goalName(72, 60)).toBe('Daily goal met: 72 of 60 XP today');
+    // Past the goal the day's XP stands alone, never "72 of 60" (40B-15).
+    expect(goalName(72, 60)).toBe('Daily goal met: 72 XP today');
+    expect(goalName(60, 60)).toBe('Daily goal met: 60 XP today');
+    expect(goalText(40, 60)).toBe('40 of 60 XP');
+    expect(goalText(60, 60)).toBe('60 XP today');
+    expect(goalText(247, 60)).toBe('247 XP today');
+    for (const xp of [61, 120, 247, 999]) {
+      expect(goalText(xp, 60)).not.toMatch(/ of 60/);
+      expect(goalName(xp, 60)).not.toMatch(/ of 60/);
+    }
   });
 
   it('formats time as m:ss, and h:mm:ss from an hour', () => {

@@ -5540,6 +5540,15 @@ input[role='switch']:checked::before {
   display: none;
 }
 
+/* Beside the item counter at phone width the drawer is narrow: the number and the check, no bar (40A-27). */
+.goal-drawer.is-narrow .goal-bar {
+  display: none;
+}
+
+.goal-drawer.is-narrow .goal-drawer-face {
+  justify-content: center;
+}
+
 .drawer-check {
   position: relative;
   display: inline-grid;

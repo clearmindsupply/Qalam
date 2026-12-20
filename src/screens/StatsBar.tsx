@@ -72,8 +72,15 @@ export function streakName(s: StreakState): string {
   return s.todayCounted ? `Streak: ${days(s.current)}. Today counts.` : `Streak: ${days(s.current)}. Earn 10 XP today to keep it.`;
 }
 
+/**
+ * The goal in words. Once it is met the day's XP stands alone, never "247 of 60 XP" (40B-15):
+ * "Daily goal met: 247 XP today".
+ */
 export const goalName = (xp: number, goal: number) =>
-  xp >= goal ? `Daily goal met: ${xp} of ${goal} XP today` : `Daily goal: ${xp} of ${goal} XP today`;
+  xp >= goal ? `Daily goal met: ${xp} XP today` : `Daily goal: ${xp} of ${goal} XP today`;
+
+/** The goal pill's text: "40 of 60 XP" on the way, "247 XP today" once met (40B-15). The ring's check says it is met. */
+export const goalText = (xp: number, goal: number) => (xp >= goal ? `${xp} XP today` : `${xp} of ${goal} XP`);
 
 /** Everything the bar shows, worked out once. */
 export function useProgressStats() {
@@ -140,6 +147,8 @@ function GoalDrawer({ ev, nav }: { ev: DrawerEvent; nav: React.RefObject<HTMLEle
   const [box, setBox] = useState<{ right: number; top: number; width: number; pill: number } | null>(null);
   /** Under 300 px the label and the unit go, as at 760 px and under */
   const tight = !!box && box.width < 300;
+  /** Under 190 px the bar goes too, so the number fits beside the counter at phone width (40A-27) */
+  const narrow = !!box && box.width < 190;
   const [burst, setBurst] = useState<{ left: number; top: number } | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const shownRef = useRef(0);
@@ -197,9 +206,10 @@ function GoalDrawer({ ev, nav }: { ev: DrawerEvent; nav: React.RefObject<HTMLEle
       if (!T || !G) return;
       const t = T.getBoundingClientRect(),
         g = G.getBoundingClientRect();
-      // In a lesson the drawer may cover the right end of the lesson bar. In Keep writing it stops
-      // short of the session counter, so the counter and its XP float stay in view (IV&V UI F-4).
-      const counter = T.querySelector('.keep-xp');
+      // The drawer stops short of the counter, so it stays in view: the item counter in a lesson
+      // (40A-27), the session counter and its XP float in Keep writing (IV&V UI F-4). With no
+      // counter it may cover the right end of the lesson bar.
+      const counter = T.querySelector('.runner-count, .keep-xp');
       const B = T.querySelector('.progress');
       const bl = counter ? counter.getBoundingClientRect().right + 8 : B ? B.getBoundingClientRect().left : t.left;
       setBox({ right: t.right - g.right, top: g.top - t.top, width: Math.min(380, Math.max(g.width, g.right - bl)), pill: g.width });
@@ -234,7 +244,7 @@ function GoalDrawer({ ev, nav }: { ev: DrawerEvent; nav: React.RefObject<HTMLEle
     <>
       <div
         ref={ref}
-        className={`goal-drawer ${open.closing ? 'is-closing' : ''} ${tight ? 'is-tight' : ''}`}
+        className={`goal-drawer ${open.closing ? 'is-closing' : ''} ${tight ? 'is-tight' : ''} ${narrow ? 'is-narrow' : ''}`}
         style={style}
         aria-hidden="true"
       >
@@ -249,9 +259,16 @@ function GoalDrawer({ ev, nav }: { ev: DrawerEvent; nav: React.RefObject<HTMLEle
               />
             </span>
           </span>
+          {/* Past the goal the day's XP stands alone, with its unit at every width (40B-15). */}
           <span className="drawer-num">
-            {shown} of {open.goal}
-            <span className="drawer-unit"> XP</span>
+            {shown >= open.goal ? (
+              `${shown} XP`
+            ) : (
+              <>
+                {shown} of {open.goal}
+                <span className="drawer-unit"> XP</span>
+              </>
+            )}
           </span>
           {open.crossed && <span className="drawer-check">{CHECK}</span>}
         </div>
@@ -293,7 +310,7 @@ export function StatsBar({
       >
         <GoalRing xp={xp} goal={goal} />
         <span className="pill-text" aria-hidden="true">
-          {xp} of {goal} XP
+          {goalText(xp, goal)}
         </span>
       </button>
       {mode !== 'compact' && (

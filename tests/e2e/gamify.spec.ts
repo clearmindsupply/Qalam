@@ -259,7 +259,7 @@ test('at 390 by 844, a long streak, a met 120 XP goal, level 22 and 24 badges fi
   await page.reload();
   await ready(page);
   await expect(page.getByRole('button', { name: 'Streak: 365 days. Today counts.' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Daily goal met: 130 of 120 XP today' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Daily goal met: 130 XP today' })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Level 22, \d+ XP to level 23$/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Badges: 24 earned, new' })).toBeVisible();
   await expect(page.locator('.home-stats-narrow .pill-level .pill-narrow')).toBeVisible();
