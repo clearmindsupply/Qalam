@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { sfx } from '../audio/sfx';
-import { sayChoice } from '../audio/speech';
+import { sayChoice, sayClosing } from '../audio/speech';
 import { shuffle } from '../core/geom';
 import { reducedMotion } from '../core/motion';
 import { useDragEngine } from '../dnd/useDragEngine';
@@ -140,10 +140,27 @@ export function WordBank({
       if (ok && r && r.xp > 0 && r.pop !== false) setPop(true);
     }
     // Then say the Arabic sentence of this exercise, so the learner hears the right answer.
-    later(() => sayChoice(sentence, vowelled), 450);
+    closeLater(450);
   };
 
-  const finish = () => onDone(reported(tries));
+  /**
+   * The sentence is the item's closing line: Continue pressed before it is due speaks it at once, and
+   * leaving the item never cuts it off (40C-23).
+   */
+  const closingDue = useRef<(() => void) | null>(null);
+  const closeLater = (ms: number) => {
+    const fire = () => {
+      if (closingDue.current !== fire) return;
+      closingDue.current = null;
+      sayClosing(sentence, vowelled);
+    };
+    closingDue.current = fire;
+    later(fire, ms);
+  };
+  const finish = () => {
+    closingDue.current?.();
+    onDone(reported(tries));
+  };
   const tryAgain = () => {
     setTries((t) => retry(t));
     setAnswer([]);
@@ -164,7 +181,7 @@ export function WordBank({
     }
     setAnswer(ids);
     setTries((t) => showAnswer(t));
-    later(() => sayChoice(sentence, vowelled), 300);
+    closeLater(300);
   };
 
   const actions: BarAction[] = w1

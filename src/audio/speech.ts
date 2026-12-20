@@ -1,6 +1,6 @@
 import { getSettings } from '../core/settings';
 import { VOCALIZED } from '../content/vocalized';
-import { speak, type SpeakOptions } from './tts';
+import { speak, speakToEnd, stopSpeaking, type SpeakOptions } from './tts';
 
 /**
  * Decides what the voice should actually say for a piece of text, so it matches what is
@@ -96,4 +96,46 @@ export function sayChoice(text: string, vocalized?: string): boolean {
 export function sayNow(text: string, vocalized?: string, opts: SpeakOptions = {}): boolean {
   const u = speechFor(text, vocalized);
   return u ? speak(u.text, u.lang, opts) : false;
+}
+
+/** An item's closing line while it plays: the whole sentence after its last word, or a built sentence after Check. */
+let closing: Promise<void> | null = null;
+
+/**
+ * Speak an item's closing line, if spoken feedback is on (40A-25, 40C-23). Leaving the item does not
+ * cut it off (stopItemSpeech), and the next item's own audio waits for it (afterClosing), so a learner
+ * who presses Continue at once still hears the whole sentence. Returns whether it was spoken.
+ */
+export function sayClosing(text: string, vocalized?: string): boolean {
+  if (!getSettings().speakTiles) return false;
+  const u = speechFor(text, vocalized);
+  const done = u ? speakToEnd(u.text, u.lang) : null;
+  if (!done) return false;
+  const mine: Promise<void> = done.then(() => {
+    if (closing === mine) closing = null;
+  });
+  closing = mine;
+  return true;
+}
+
+/** Run `fn` after `ms`, and not before a closing line still playing has finished. Returns a cancel. */
+export function afterClosing(fn: () => void, ms: number): () => void {
+  let live = true;
+  const t = setTimeout(() => {
+    const c = closing;
+    if (!c) fn();
+    else
+      void c.then(() => {
+        if (live) fn();
+      });
+  }, ms);
+  return () => {
+    live = false;
+    clearTimeout(t);
+  };
+}
+
+/** Stop what an item was saying as it closes, unless that is a closing line, which plays on. */
+export function stopItemSpeech() {
+  if (!closing) stopSpeaking();
 }

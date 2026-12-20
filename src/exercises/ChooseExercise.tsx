@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { sfx } from '../audio/sfx';
-import { sayChoice, sayNow } from '../audio/speech';
-import { stopSpeaking, useVoices } from '../audio/tts';
+import { afterClosing, sayChoice, sayNow, stopItemSpeech } from '../audio/speech';
+import { useVoices } from '../audio/tts';
 import { reducedMotion } from '../core/motion';
 import { arabic as script } from '../script/arabic';
 import { explain, explainText } from './explain';
@@ -66,10 +66,10 @@ export function ChooseExercise({
   // A hearing item plays as it opens, or as soon as a voice turns up.
   useEffect(() => {
     if (asked !== 'heard') return;
-    const t = setTimeout(play, 350);
+    const stop = afterClosing(play, 350);
     return () => {
-      clearTimeout(t);
-      stopSpeaking();
+      stop();
+      stopItemSpeech();
     };
   }, [asked, play]);
 
