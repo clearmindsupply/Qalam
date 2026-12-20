@@ -129,12 +129,12 @@ Version 0.2.0: the full course on a path, New words in every lesson, and a Windo
   - Write from memory and Listen and answer accept the words a lesson teaches as equal: أصبح or صار ("The old school became a museum."), بدأ, أخذ or شرع ("People began to cooperate more."), and أفضل beside أحسن ("We're waiting for a better future.").
   - "She is younger than me." accepts هي أصغر مني, without سنا, and offers Done.
   - Listen and answer takes more natural answers: قرأت هذه الرواية مرتين without قد or with لقد, and قرأتها مرتين; سأكتب لك ملخصا as Rana says it; أسلوبها سهل; the lawyer's view as the conversation words it; كانت تحكي لنا ونحن في الفراش.
-  - The tāʾ marbūṭa of an idafa is read inside a sentence: بِجائِزَةِ نُوبِل, حَلْقَةِ اليَوْم, بَطَلَةَ القَرْيَة, قَطْرَةِ مَاء, لِخِدْمَةِ النّاس, كُرَةَ القَدَم, سَهْلَةُ الأُسْلُوب, عَمِيقَةُ الأَفْكار.
+  - The tāʾ marbūṭa of an idafa is read inside a sentence: بِجائِزَةِ نُوبِل, حَلْقَةِ اليَوْم, بَطَلَةَ القَرْيَة, قَطْرَةِ مَاء, لِخِدْمَةِ النّاس, كُرَةَ القَدَم, سَهْلَةُ الأُسْلُوب, عَمِيقَةُ الأَفْكار, في عِدَّةِ سَنَوات.
   - A verb after أن or لن takes its ending: أَنْ أُصْبِحَ مُحامِيًا, لَنْ أَتْرُكَ بَلَدِي, أَنْ نُقَدِّمَ حَلْقَة, أَنْ يُطَبِّقَ القانُون. The object of يستخدم is وَسائِلَ التَّواصُل. A present verb meets the article with its ending, as in يَكْتُبُ الشَّباب and نَزْرَعُ الأَشْجار, and أَسَّسَتِ امْرَأَةٌ الجامِعَة runs on.
   - Nothing is asked before you meet it: the conversations now use محاميا, the women students at some universities, a grandmother's proverbs, the old city of Fez and ننتظر before items ask for them, and lesson 4 no longer dictates يقال, which lesson 7 teaches.
   - Glosses read naturally ("he applies", "we wait for"), and قليلا reads "few" in "there were few women judges".
   - In lesson 8, Lina says in the conversation that she translates articles, as a Listen and answer item asks, and Write about it asks about her brother once. Lesson 9's Write about it keeps the words to use: "give a reason with رغبة, احتراما or حرصا, and say what people began to do with بدأ, أخذ or شرع."
-  - The Arabic titles of lessons 1, 8, 9 and 10 say what the English titles say.
+  - The Arabic titles of lessons 1, 8, 9 and 10 now name the same topic as the English titles.
   - Listen and write items whose sentences changed play the new form, so Review treats them as new items.
 
 ## [0.1.0] - 2026-11-23
