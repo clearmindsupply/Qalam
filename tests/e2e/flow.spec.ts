@@ -1574,9 +1574,14 @@ test.describe('outside a lesson, with the default settings (IV&V F-2)', () => {
     const words = item.kind === 'write' ? item.text.split(' ') : [];
     await page.getByRole('button', { name: 'Start today' }).click();
     await expect(page).toHaveURL(/#\/today$/);
+    // A skipped item goes to the back of the session and the count stays where it is, so each Skip
+    // waits for the item on screen to be replaced (the runner keys its main element by item). On
+    // dates whose first sentence was not first, the old wait on the count could never be met.
+    await expect(page.locator('.runner-count')).toHaveText(`0/${items.length}`);
     for (let i = 0; i < at; i++) {
-      await expect(page.locator('.runner-count')).toHaveText(`${i}/${items.length}`);
-      await page.getByRole('button', { name: 'Skip' }).first().click();
+      const shown = await page.locator('.runner-main').elementHandle();
+      await page.getByRole('button', { name: 'Skip', exact: true }).click();
+      await page.waitForFunction((el) => !el?.isConnected, shown);
     }
     await expect(page.locator('.pad.is-flow')).toBeVisible();
     await expect(page.locator('.aword')).toHaveCount(words.length);
