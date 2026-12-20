@@ -1,7 +1,8 @@
-import { buildWord, copy, dictate, match, recall, respond, S, toArabic, toEnglish, trace, type Sentence } from './build';
+import type { MatchExercise, WriteExercise } from '../exercises/types';
+import { buildWord, copy, dictate, match, recall, respond, S, toArabic, toEnglish, trace, vocOf, type Sentence } from './build';
 import { copyLetter, dictateLetter, matchDigits, matchSounds, recallLetter, traceLetter } from './letters';
 import type { CourseLesson, CourseModule, DialogueLine } from './types';
-import { entry } from './vocab';
+import { entry, written } from './vocab';
 
 /**
  * Letters and sounds, in the order the Alif Baa textbook (third edition) teaches them:
@@ -18,20 +19,46 @@ const W = (key: string): Sentence => S(entry(key).en, key);
 /** Write a word from its meaning and sound. */
 const recallW = (key: string) => recall(W(key), `Write ${entry(key).tr}: “${entry(key).en}”.`);
 
-const line = (speaker: 'Karim' | 'Huda', voc: string, tr: string, en: string): DialogueLine => ({
+/**
+ * Other answers a writing item also accepts, each with its English, so a drill made from the item
+ * keeps those that say the same thing (R-70).
+ */
+const accepting = (ex: WriteExercise, ...others: Sentence[]): WriteExercise => ({
+  ...ex,
+  answers: [...(ex.answers ?? []), ...others.map((a) => ({ text: a.keys.map(written).join(' '), say: vocOf(a), keys: a.keys, en: a.en }))],
+});
+
+/**
+ * Words shown with their vowel marks, matched to their transliteration, so a mark the pen does not
+ * write (shadda, the sun letters, tanwīn) is read and heard (TO-41, 40A-13).
+ */
+const matchMarks = (keys: string[], prompt: string): MatchExercise => ({
+  kind: 'match',
+  prompt,
+  aLang: 'ar',
+  bLang: 'en',
+  pairs: keys.map((k) => ({ a: entry(k).voc, b: entry(k).tr, say: entry(k).voc })),
+});
+
+/** Karim and Huda, the unit's two friends, and the people they meet. */
+const CAST = { Karim: 'm', Huda: 'f', Nadia: 'f', Salma: 'f' } as const;
+const line = (speaker: keyof typeof CAST, voc: string, tr: string, en: string): DialogueLine => ({
   speaker,
-  gender: speaker === 'Karim' ? 'm' : 'f',
+  gender: CAST[speaker],
   voc,
   tr,
   en,
 });
+
+/** يا, the word said before a name, with an English that reads well in a prompt (40A-12). */
+const YA = S('yā (said before a name)', 'يا');
 
 const u1: CourseLesson = {
   id: 'ab-u1',
   number: 1,
   title: 'Sounds, script, ا و ي',
   titleAr: 'الوحدة الأولى',
-  goal: 'Hear and write the three long vowels, alif, wāw, and yāʾ, match them to ā, ū, and ī in transliteration, see that yāʾ joins the alif after it in يا while wāw and alif never join the next letter, and greet someone and give your name.',
+  goal: 'Hear and write the three long vowels, alif, wāw, and yāʾ, match them to ā, ū, and ī in transliteration, see that yāʾ joins the alif after it in يا while wāw and alif never join the next letter, and follow a first greeting in the conversation.',
   letters: ['ا', 'و', 'ي'],
   dialogue: [
     line('Karim', 'السَّلامُ عَلَيْكُم.', 'as-salāmu ʿalaykum.', 'Hello. (peace be upon you)'),
@@ -40,13 +67,22 @@ const u1: CourseLesson = {
     line('Huda', 'اِسْمِي هُدى. مَرْحَبًا يا كَرِيم!', 'ismī Hudā. marḥaban yā Karīm!', 'My name is Huda. Hi, Karim!'),
     line('Karim', 'كَيْفَ حالُكِ يا هُدى؟', 'kayfa ḥāluki yā Hudā?', 'How are you, Huda?'),
     line('Huda', 'بِخَيْر، شُكْرًا. وَأَنْتَ؟', 'bi-khayr, shukran. wa-anta?', 'Fine, thanks. And you?'),
-    line('Karim', 'الحَمْدُ لِلّه.', 'al-ḥamdu lillāh.', 'Fine, thank God.'),
+    line('Karim', 'الحَمْدُ لِلّه.', 'al-ḥamdu lillāh.', 'Thank God.'),
   ],
-  words: ['السلام عليكم', 'وعليكم السلام', 'مرحبا', 'اسمي', 'ما اسمك|f', 'كيف حالك|f', 'بخير', 'شكرا', 'وأنت', 'الحمد لله', 'يا', 'واو'],
+  // Only the words the unit teaches (40A-14): the greetings use letters taught later, so they stay in the conversation (R-30).
+  words: ['يا', 'واو'],
   parts: {
     // A lone alif is copied and written from memory, not traced: the scorer test's synthetic pen
     // leaves no ink when it traces a single alif at pad size (tests/e2e/course-writing.spec.ts).
-    written: [traceLetter('و'), traceLetter('ي'), trace(W('يا')), copyLetter('ا'), copyLetter('و'), copy(W('يا')), recallLetter('ي')],
+    written: [
+      traceLetter('و'),
+      traceLetter('ي'),
+      { ...trace(YA), prompt: 'Trace yā, the word said before a name.' },
+      copyLetter('ا'),
+      copyLetter('و'),
+      { ...copy(YA), prompt: 'Copy yā, the word said before a name.' },
+      recallLetter('ي'),
+    ],
     drag: [
       matchSounds(['ا', 'و', 'ي'], 'Match each long vowel to its sound.'),
       match(
@@ -67,11 +103,18 @@ const u1: CourseLesson = {
       buildWord('يا', ['و']),
       buildWord('واو', ['ي']),
     ],
-    listen: [dictateLetter('ا'), dictateLetter('و'), dictateLetter('ي'), dictate(W('يا')), dictate(W('واو'))],
+    // The letter و and the word واو sound the same, and the letter ي and the word يا nearly so: the prompt says which is wanted (40A-11).
+    listen: [
+      dictateLetter('ا'),
+      dictateLetter('و'),
+      dictateLetter('ي'),
+      { ...dictate(YA), prompt: 'Write the word you hear. It is said before a name to call someone.' },
+      { ...dictate(W('واو')), prompt: "Write the letter's name you hear, spelled out as a word." },
+    ],
     together: [
       recallLetter('ا'),
       recallLetter('و'),
-      recallW('يا'),
+      recall(YA, 'Write yā, the word said before a name.'),
       copy(W('واو')),
       matchSounds(['ي', 'ا', 'و'], 'Match each long vowel to its sound again.'),
     ],
@@ -86,13 +129,14 @@ const u2: CourseLesson = {
   goal: 'Write bāʾ, tāʾ, and thāʾ, the three letters shaped like a dish, and join them to the long vowels in your first words.',
   letters: ['ب', 'ت', 'ث'],
   dialogue: [
+    // Karim meets Nadia: he and Huda already traded names in unit 1 (40A-21).
     line('Karim', 'أَهْلًا!', 'ahlan!', 'Hi!'),
-    line('Huda', 'أَهْلًا وَسَهْلًا.', 'ahlan wa-sahlan.', 'Welcome.'),
+    line('Nadia', 'أَهْلًا وَسَهْلًا.', 'ahlan wa-sahlan.', 'Welcome.'),
     line('Karim', 'أَنا كَرِيم.', 'anā Karīm.', "I'm Karim."),
-    line('Huda', 'أَنا هُدى. تَشَرَّفْنا.', 'anā Hudā. tasharrafnā.', "I'm Huda. Nice to meet you."),
+    line('Nadia', 'أَنا نادِيَة. تَشَرَّفْنا.', 'anā Nādiya. tasharrafnā.', "I'm Nadia. Nice to meet you."),
     line('Karim', 'تَشَرَّفْنا.', 'tasharrafnā.', 'Nice to meet you.'),
   ],
-  words: ['باب', 'بيت', 'بابا', 'توت', 'ثوب', 'بيوت', 'تشرفنا'],
+  words: ['باب', 'بيت', 'بابا', 'توت', 'ثوب', 'بيوت'],
   parts: {
     written: [traceLetter('ب'), traceLetter('ت'), copyLetter('ث'), copyLetter('ي'), copy(W('باب')), copy(W('بيت')), recallW('توت')],
     drag: [
@@ -115,11 +159,11 @@ const u3: CourseLesson = {
   letters: ['ج', 'ح', 'خ'],
   dialogue: [
     line('Huda', 'صَباحُ الخَيْر!', 'ṣabāḥu l-khayr!', 'Good morning!'),
-    line('Karim', 'صَباحُ النّور! كَيْفَ الحالُ؟', 'ṣabāḥu n-nūr! kayfa l-ḥāl?', 'Good morning! How are things?'),
+    line('Karim', 'صَباحُ النّور! كَيْفَ الحَال؟', 'ṣabāḥu n-nūr! kayfa l-ḥāl?', 'Good morning! How are things?'),
     line('Huda', 'الحَمْدُ لِلّه، بِخَيْر. وَأَنْتَ؟', 'al-ḥamdu lillāh, bi-khayr. wa-anta?', 'Thank God, fine. And you?'),
     line('Karim', 'الحَمْدُ لِلّه.', 'al-ḥamdu lillāh.', 'Thank God.'),
   ],
-  words: ['حوت', 'تاج', 'جيب', 'خوخ', 'حب', 'بحث', 'حبيب', 'صباح الخير', 'صباح النور'],
+  words: ['حوت', 'تاج', 'جيب', 'خوخ', 'حب', 'بحث', 'حبيب'],
   parts: {
     written: [traceLetter('ج'), traceLetter('ح'), copyLetter('خ'), copy(W('تاج')), copy(W('حوت')), recallW('خوخ'), recallW('حبيب')],
     drag: [
@@ -141,12 +185,13 @@ const u4: CourseLesson = {
   goal: 'Write hamza on alif, the numerals, and dāl, dhāl, rāʾ, zāy, which never join the letter after them. Address a teacher politely.',
   letters: ['ء', 'أ', 'إ', 'د', 'ذ', 'ر', 'ز', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'],
   dialogue: [
+    // Karim meets his professor; Huda is his friend from unit 1, not his teacher (40A-21).
     line('Karim', 'مَساءُ الخَيْر يا أُسْتاذَة.', 'masāʾu l-khayr yā ustādha.', 'Good evening, professor.'),
-    line('Huda', 'مَساءُ النّور. ما اسْمُك؟', 'masāʾu n-nūr. mā smuk?', "Good evening. What's your name?"),
+    line('Salma', 'مَساءُ النّور. ما اسْمُك؟', 'masāʾu n-nūr. mā smuk?', "Good evening. What's your name?"),
     line('Karim', 'اِسْمي كَرِيم. أَنا طالِبٌ جَدِيد.', 'ismī Karīm. anā ṭālibun jadīd.', "My name is Karim. I'm a new student."),
-    line('Huda', 'أَهْلًا وَسَهْلًا يا كَرِيم.', 'ahlan wa-sahlan yā Karīm.', 'Welcome, Karim.'),
+    line('Salma', 'أَهْلًا وَسَهْلًا يا كَرِيم.', 'ahlan wa-sahlan yā Karīm.', 'Welcome, Karim.'),
   ],
-  words: ['أب', 'أخ', 'أخت', 'خبز', 'زيت', 'ورد', 'جديد', 'دار', 'بريد', 'إذا', 'مساء الخير', 'مساء النور', 'أستاذ', 'أستاذة'],
+  words: ['أب', 'أخ', 'أخت', 'خبز', 'زيت', 'ورد', 'جديد', 'دار', 'بريد', 'إذا'],
   parts: {
     written: [
       traceLetter('د'),
@@ -175,6 +220,8 @@ const u4: CourseLesson = {
       buildWord('ورد', ['ز', 'ذ']),
       dictate(W('خبز')),
       match(['جديد', 'دار', 'بريد', 'حبيب']),
+      // The numerals the other items leave out (40A-13).
+      matchDigits(['١', '٥', '٦', '٩']),
     ],
   },
 };
@@ -184,7 +231,7 @@ const u5: CourseLesson = {
   number: 5,
   title: 'Shadda, س ش ص ض',
   titleAr: 'الوحدة الخامسة',
-  goal: 'Write sīn and shīn, and the heavy ṣād and ḍād. Ask for something politely and say goodbye.',
+  goal: 'Write sīn and shīn, and the heavy ṣād and ḍād, and read shadda, the mark that doubles a letter. Ask for something politely and say goodbye.',
   letters: ['س', 'ش', 'ص', 'ض'],
   dialogue: [
     line('Huda', 'أُرِيدُ شايًا مِنْ فَضْلِك.', 'urīdu shāyan min faḍlik.', "I'd like tea, please."),
@@ -193,7 +240,7 @@ const u5: CourseLesson = {
     line('Karim', 'عَفْوًا. مَعَ السَّلامَة!', 'ʿafwan. maʿa s-salāma!', "You're welcome. Goodbye!"),
     line('Huda', 'مَعَ السَّلامَة.', 'maʿa s-salāma.', 'Goodbye.'),
   ],
-  words: ['شاي', 'صباح', 'درس', 'سرير', 'أبيض', 'أخضر', 'أريد', 'صحيح', 'سبت', 'جد', 'من فضلك', 'تفضل', 'تفضلي', 'مع السلامة'],
+  words: ['شاي', 'صباح', 'درس', 'سرير', 'أبيض', 'أخضر', 'أريد', 'صحيح', 'سبت', 'جد'],
   parts: {
     written: [
       traceLetter('س'),
@@ -210,6 +257,7 @@ const u5: CourseLesson = {
       buildWord('سرير', ['ش', 'ز']),
       buildWord('صحيح', ['ض', 'خ']),
       match(['شاي', 'صباح', 'درس', 'أبيض', 'أخضر']),
+      matchMarks(['جد', 'حب', 'درس', 'سرير'], 'Match each word to its sound. Shadda, the small mark like a w, doubles a letter.'),
     ],
     listen: [dictateLetter('ش'), dictateLetter('ض'), dictate(W('سبت')), dictate(W('أبيض')), dictate(W('أخضر'))],
     together: [recallLetter('ص'), recallW('جد'), buildWord('شاي', ['س', 'ث']), dictate(W('صحيح')), match(['أريد', 'سرير', 'جديد', 'خبز'])],
@@ -229,7 +277,7 @@ const u6: CourseLesson = {
     line('Karim', 'تَفَضَّلِي.', 'tafaḍḍalī.', 'Here you go.'),
     line('Huda', 'شُكْرًا. القَهْوَةُ العَرَبِيَّةُ طَيِّبَة.', 'shukran. al-qahwatu l-ʿarabiyyatu ṭayyiba.', 'Thanks. Arabic coffee is good.'),
   ],
-  words: ['عربي', 'عربية', 'سعيد', 'سعيدة', 'صغير', 'صغيرة', 'بعيد', 'بغداد', 'بطة', 'حظ', 'قهوة'],
+  words: ['عربي', 'عربية', 'سعيد', 'سعيدة', 'صغير', 'صغيرة', 'بعيد', 'بغداد', 'بطة', 'حظ'],
   parts: {
     written: [
       traceLetter('ع'),
@@ -266,17 +314,21 @@ const u7: CourseLesson = {
     line('Huda', 'بِالتَّوْفِيق!', 'bi-t-tawfīq!', 'Good luck!'),
     line('Karim', 'شُكْرًا. إِنْ شاءَ اللّٰه سَيَكُونُ سَهْلًا.', 'shukran. in shāʾa llāh sa-yakūnu sahlan.', 'Thanks. God willing, it will be easy.'),
   ],
-  words: ['كتاب', 'كلب', 'قلب', 'فيل', 'طالب', 'طالبة', 'طويل', 'صديق', 'فطور', 'كبير', 'شكرا', 'إن شاء الله', 'بالتوفيق'],
+  // لا and طلاب carry lām-alif, which the goal promises (40A-08).
+  words: ['كتاب', 'كلب', 'قلب', 'فيل', 'طالب', 'طالبة', 'طويل', 'صديق', 'فطور', 'كبير', 'شكرا', 'بالتوفيق', 'لا', 'طلاب'],
   parts: {
     written: [
       traceLetter('ف'),
       traceLetter('ق'),
       copyLetter('ك'),
       copyLetter('ل'),
+      { ...trace(W('لا')), prompt: 'Trace lā (no). Lām and alif join in one shape, lām-alif.' },
       copy(W('كتاب')),
-      copy(S('a tall student', 'طالب', 'طويل')),
+      copy(W('طلاب')),
+      copy(S('a tall student (a man)', 'طالب', 'طويل')),
       recallW('قلب'),
-      recall(S('a new friend', 'صديق', 'جديد')),
+      // The English names the gender the Arabic has (40A-10).
+      recall(S('a new friend (a man)', 'صديق', 'جديد')),
     ],
     drag: [
       matchSounds(['ف', 'ق', 'ك', 'ل', 'غ']),
@@ -285,7 +337,14 @@ const u7: CourseLesson = {
       match(['كتاب', 'كلب', 'قلب', 'فيل', 'فطور']),
       toArabic('a big book', ['كتاب', 'كبير'], ['صغير', 'قلب']),
     ],
-    listen: [dictateLetter('ق'), dictateLetter('ك'), dictate(W('طالبة')), dictate(W('صديق')), dictate(S('a tall student', 'طالب', 'طويل'))],
+    listen: [
+      dictateLetter('ق'),
+      dictateLetter('ك'),
+      dictate(W('طالبة')),
+      dictate(W('صديق')),
+      dictate(S('a tall student (a man)', 'طالب', 'طويل')),
+      dictate(W('طلاب')),
+    ],
     together: [
       recallLetter('ل'),
       recallW('فطور'),
@@ -306,11 +365,12 @@ const u8: CourseLesson = {
   letters: ['م', 'ن', 'ه', 'ئ', 'ؤ', 'آ'],
   dialogue: [
     line('Huda', 'كَيْفَ حالُكَ اليَوْم؟', 'kayfa ḥāluka l-yawm?', 'How are you today?'),
-    line('Karim', 'أَنا تَعْبانٌ قَلِيلًا، وَجَوْعانٌ جِدًّا!', 'anā taʿbānun qalīlan, wa-jawʿānun jiddan!', "I'm a little tired, and very hungry!"),
+    line('Karim', 'أَنا تَعْبانٌ قَلِيلًا، وَجَوْعانُ جِدًّا!', 'anā taʿbānun qalīlan, wa-jawʿānu jiddan!', "I'm a little tired, and very hungry!"),
     line('Huda', 'وَأَنا مَشْغُولَةٌ جِدًّا اليَوْم.', 'wa-anā mashghūlatun jiddan l-yawm.', "And I'm very busy today."),
     line('Karim', 'هَيّا نَأْكُلُ الفُطُور.', 'hayyā naʾkulu l-fuṭūr.', "Let's eat breakfast."),
   ],
-  words: ['قلم', 'مدينة', 'تعبان', 'جوعان', 'مشغول', 'ممتاز', 'سؤال', 'ماء', 'آسف', 'مهندس', 'جدا'],
+  // كيف حالك and نعم are written from memory in this unit, and بخير is dictated, so it teaches them first (40A-07).
+  words: ['قلم', 'مدينة', 'تعبان', 'جوعان', 'مشغول', 'ممتاز', 'سؤال', 'ماء', 'آسف', 'مهندس', 'جدا', 'كيف حالك', 'نعم', 'بخير'],
   parts: {
     written: [
       traceLetter('م'),
@@ -370,7 +430,8 @@ const u9: CourseLesson = {
       copy(S('the sun', 'الشمس')),
       copy(S('the moon', 'القمر')),
       copy(S('The house is big.', 'البيت', 'كبير')),
-      recall(S('The student is tall.', 'الطالب', 'طويل')),
+      // The English gives no gender, so a woman student counts too (40A-10).
+      accepting(recall(S('The student is tall.', 'الطالب', 'طويل')), S('The student is tall.', 'الطالبة', 'طويلة')),
       recall(S('She is beautiful.', 'هي', 'جميلة')),
     ],
     drag: [
@@ -379,6 +440,7 @@ const u9: CourseLesson = {
       toArabic('The girl is short.', ['البنت', 'قصيرة'], ['الولد', 'قصير']),
       toEnglish('الكِتابُ جَدِيد', ['The', 'book', 'is', 'new'], ['house', 'old', 'a']),
       buildWord('الشمس', ['ص', 'ث']),
+      matchMarks(['الشمس', 'القمر', 'الطالب', 'البيت'], 'Match each word to its sound. Before a sun letter, the lām of al- is silent.'),
     ],
     listen: [
       dictate(S('the moon', 'القمر')),
@@ -406,22 +468,23 @@ const u10: CourseLesson = {
   number: 10,
   title: 'ى, dagger alif, tanwīn',
   titleAr: 'الوحدة العاشرة',
-  goal: 'Write alif maqṣūra, read the small dagger alif in هٰذا and لٰكِن, and write longer sentences.',
+  goal: 'Write alif maqṣūra, read the small dagger alif in هٰذا and لٰكِن, hear tanwīn, the -an at the end of words like شُكْرًا, and write longer sentences.',
   letters: ['ى'],
   dialogue: [
     line('Huda', 'خَطُّكَ جَمِيلٌ جِدًّا!', 'khaṭṭuka jamīlun jiddan!', 'Your handwriting is very beautiful!'),
     line('Karim', 'شُكْرًا! أَكْتُبُ كُلَّ يَوْم.', 'shukran! aktubu kulla yawm.', 'Thanks! I write every day.'),
-    line('Huda', 'بِالقَلَمِ أَوْ عَلى الكُومْبْيُوتَر؟', 'bi-l-qalami aw ʿalā l-kombyūtar?', 'With a pen or on the computer?'),
+    line('Huda', 'بِالقَلَمِ أَوْ عَلى الحاسُوب؟', 'bi-l-qalami aw ʿalā l-ḥāsūb?', 'With a pen or on the computer?'),
     line('Karim', 'بِالقَلَم، طَبْعًا!', 'bi-l-qalam, ṭabʿan!', 'With a pen, of course!'),
   ],
-  words: ['على', 'إلى', 'مستشفى', 'ليلى', 'هذا', 'هذه', 'لكن', 'الطاولة'],
+  // أهلا and شكرا جزيلا are written from memory in this unit, so it teaches them first (40A-02, 40A-06).
+  words: ['على', 'إلى', 'مستشفى', 'ليلى', 'هذا', 'هذه', 'لكن', 'الطاولة', 'أهلا', 'شكرا جزيلا'],
   parts: {
     written: [
       traceLetter('ى'),
       copy(W('على')),
       copy(W('مستشفى')),
       copy(S('This is a new book.', 'هذا', 'كتاب', 'جديد')),
-      recall(S('Thanks very much.', 'شكرا', 'جدا')),
+      recall(S('Thanks very much.', 'شكرا', 'جزيلا')),
       recall(S('This is a beautiful city.', 'هذه', 'مدينة', 'جميلة')),
     ],
     drag: [
@@ -430,18 +493,30 @@ const u10: CourseLesson = {
       toArabic('This is a new book.', ['هذا', 'كتاب', 'جديد'], ['هذه', 'قديم']),
       toEnglish('هٰذِهِ مَدِينَةٌ جَمِيلَة', ['This', 'is', 'a', 'beautiful', 'city'], ['house', 'big', 'the']),
       buildWord('ليلى', ['ي', 'ن']),
+      matchMarks(['شكرا', 'أهلا', 'جدا', 'عفوا'], 'Match each word to its sound. Tanwīn, two marks over the final alif, says -an.'),
     ],
     listen: [
       dictate(W('إلى')),
       dictate(S('The book is on the table.', 'الكتاب', 'على', 'الطاولة')),
-      dictate(S('Thanks very much.', 'شكرا', 'جدا')),
+      dictate(S('Thanks very much.', 'شكرا', 'جزيلا')),
+      // With هو as well, as unit 9's Listen and answer accepts it (40A-20).
       respond({ voc: 'هَلْ هٰذا كِتابٌ جَدِيد؟', en: 'Is this a new book?' }, 'Answer yes, in a full sentence: this is a new book.', [
         S('Yes, this is a new book.', 'نعم', 'هذا', 'كتاب', 'جديد'),
         S('This is a new book.', 'هذا', 'كتاب', 'جديد'),
+        S("Yes, it's a new book.", 'نعم', 'هو', 'كتاب', 'جديد'),
+        S("It's a new book.", 'هو', 'كتاب', 'جديد'),
       ]),
     ],
     together: [
-      recall(S('Hello, Layla.', 'أهلا', 'ليلى')),
+      // Any greeting the course glosses as hello or hi counts, with or without يا (40A-02).
+      accepting(
+        recall(S('Hello, Layla.', 'أهلا', 'ليلى')),
+        S('Hello, Layla.', 'مرحبا', 'ليلى'),
+        S('Hello, Layla.', 'السلام عليكم', 'ليلى'),
+        S('Hello, Layla.', 'أهلا', 'يا', 'ليلى'),
+        S('Hello, Layla.', 'مرحبا', 'يا', 'ليلى'),
+        S('Hello, Layla.', 'السلام عليكم', 'يا', 'ليلى'),
+      ),
       buildWord('على', ['غ', 'ي']),
       dictate(W('مستشفى')),
       match(['ليلى', 'على', 'إلى', 'هذا']),

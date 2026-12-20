@@ -629,7 +629,10 @@ describe('intro card examples (TO-22 F-1)', () => {
       for (const [part, exs] of Object.entries(l.parts))
         if (part.startsWith('words-')) for (const ex of exs) if (ex.kind === 'intro') now.set(`${l.id}|${ex.word}|${ex.say ?? ''}`, ex);
     expect(EXAMPLES_5FDB6E3.length).toBe(726);
-    const lost = EXAMPLES_5FDB6E3.filter((k) => !now.get(k)?.example);
+    // TO-41 (40A-26) took the sentence أنا من أمريكا out of m1-l4's words, so that card is gone, not bare.
+    const removed = ['m1-l4|أنا من أمريكا|أَنا مِنْ أَمْرِيكا'];
+    expect(removed.every((k) => !now.has(k))).toBe(true);
+    const lost = EXAMPLES_5FDB6E3.filter((k) => !removed.includes(k) && !now.get(k)?.example);
     expect(lost).toEqual([]);
     // The card that lost it: نظمت|pass in ak2-l7, whose sentence now reads نُظِّمَتِ الرِّحْلَة.
     const card = [...now.entries()].find(([k]) => k.startsWith('ak2-l7|نظمت|'))?.[1];

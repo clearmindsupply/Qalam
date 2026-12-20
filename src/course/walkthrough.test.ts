@@ -1,0 +1,399 @@
+import { describe, expect, it } from 'vitest';
+import type { Exercise, WordBankExercise, WriteExercise } from '../exercises/types';
+import { MODULES, partsOf } from '.';
+import { joinArticle, vocOf } from './build';
+import { describe as oldLetterWording, letterPhrase as letterPrompt } from './letters';
+import type { CourseLesson, CourseModule } from './types';
+import { entry, VOCAB } from './vocab';
+import { distractors, lessonWords, taughtLetters, wordsParts } from './words';
+
+/**
+ * The content findings of the TO-40A walkthrough (Letters and sounds and First conversations), as
+ * fixed by TO-41. Each block names its finding. The three BLOCKER blocks (40A-02, 40A-03, 40A-04)
+ * fail on the course data of 4347342 and pass on TO-41's.
+ */
+
+const AB = MODULES.find((m) => m.id === 'ab')!;
+const M1 = MODULES.find((m) => m.id === 'm1')!;
+const BOTH: CourseModule[] = [AB, M1];
+
+const lesson = (id: string): CourseLesson => BOTH.flatMap((m) => m.lessons).find((l) => l.id === id)!;
+const partItems = (id: string, part: string): Exercise[] => (lesson(id).parts as Record<string, Exercise[]>)[part] ?? [];
+const writes = (id: string, part: string) => partItems(id, part).filter((ex): ex is WriteExercise => ex.kind === 'write');
+const banks = (id: string, part: string) => partItems(id, part).filter((ex): ex is WordBankExercise => ex.kind === 'wordbank');
+const accepted = (ex: WriteExercise) => [ex.text, ...(ex.answers ?? []).map((a) => a.text)];
+const isMemory = (ex: WriteExercise) => ex.mode === 'recall' && !ex.audio && [...ex.text].length > 1;
+
+/** Every item of a module in the order a learner meets it: lesson by lesson, part by part. */
+function inOrder(modules: CourseModule[]): { where: string; ex: Exercise }[] {
+  return modules.flatMap((m) =>
+    m.lessons.flatMap((l) => partsOf(l).flatMap((p) => (l.parts[p.id] ?? []).map((ex, i) => ({ where: `${l.id} ${p.id} ${i + 1}`, ex })))),
+  );
+}
+
+describe('40A-02 (BLOCKER): "Hello, Layla." accepts the greetings the course teaches', () => {
+  const hello = writes('ab-u10', 'together').find((ex) => ex.en === 'Hello, Layla.')!;
+
+  it('accepts hello and hi in the words the course glosses that way, with or without يا', () => {
+    for (const t of ['أهلا ليلى', 'مرحبا ليلى', 'السلام عليكم ليلى', 'أهلا يا ليلى', 'مرحبا يا ليلى', 'السلام عليكم يا ليلى'])
+      expect(accepted(hello), t).toContain(t);
+    // Each answer keeps the item's English, so a drill made from it keeps it too (R-70).
+    expect(hello.answers!.every((a) => a.en === 'Hello, Layla.')).toBe(true);
+  });
+
+  it('teaches أهلا, its model word, in the unit New words, before All together', () => {
+    expect(lessonWords(lesson('ab-u10'), AB)).toContain('أهلا');
+  });
+});
+
+describe('40A-03 (BLOCKER): Write from memory accepts what the course accepts for the same English', () => {
+  /** Every sentence the course accepts anywhere, by its English. */
+  const byEnglish = new Map<string, Set<string>>();
+  for (const { ex } of inOrder(MODULES))
+    if (ex.kind === 'write')
+      for (const a of [{ text: ex.text, en: ex.en }, ...(ex.answers ?? [])])
+        if (a.en && [...a.text].length > 1) byEnglish.set(a.en, new Set([...(byEnglish.get(a.en) ?? []), a.text]));
+
+  /** A prompt that spells out the form wanted ("Write fuṭūr: “breakfast”.") asks for that form, not any with the English. */
+  const namesForm = (ex: WriteExercise) => !!ex.keys?.length && ex.prompt.includes(ex.keys.map((k) => entry(k).tr).join(' '));
+
+  it('every Write from memory item in both modules that shows only English accepts every such sentence', () => {
+    const missing: string[] = [];
+    for (const { where, ex } of inOrder(BOTH))
+      if (ex.kind === 'write' && isMemory(ex) && ex.en && !namesForm(ex))
+        for (const t of byEnglish.get(ex.en) ?? []) if (!accepted(ex).includes(t)) missing.push(`${where} “${ex.en}” refuses ${t}`);
+    expect(missing).toEqual([]);
+  });
+
+  it('covers the three items the walkthrough named', () => {
+    const memory = (id: string, part: string, en: string) => writes(id, part).find((ex) => isMemory(ex) && ex.en === en)!;
+    expect(accepted(memory('m1-l3', 'together', 'I speak Arabic a little.'))).toContain('أنا أتكلم العربية قليلا');
+    expect(accepted(memory('m1-l3', 'written', "Excuse me, I don't understand."))).toContain('عفوا أنا لا أفهم');
+    expect(accepted(memory('m1-l1', 'together', 'Fine, thank God.'))).toContain('الحمد لله بخير');
+  });
+});
+
+describe('40A-04 (BLOCKER): Build a sentence accepts every correct English order its tiles allow', () => {
+  /** Every English word bank of both modules, by its Arabic prompt, with each order judged correct English. */
+  const ORDERS: Record<string, string[]> = {
+    'الكِتابُ جَدِيد': ['the book is new'],
+    'هٰذِهِ مَدِينَةٌ جَمِيلَة': ['this is a beautiful city'],
+    'بِخَيْر، الحَمْدُ لِلّه': ['fine thank god', 'thank god fine'],
+    'أَنا طالِبٌ أَيْضًا': ['i am a student too', 'i too am a student'],
+    'اِسْمي سامِي': ['my name is sami', 'sami is my name'],
+    'هَلْ تَتَكَلَّمُ العَرَبِيَّة؟': ['do you speak arabic'],
+    'أَتَكَلَّمُ العَرَبِيَّة قَليلًا': ['i speak arabic a little', 'i speak a little arabic'],
+    'أَنا مِنْ أَمْرِيكا': ['i am from america'],
+    'مِنْ أَيْنَ أَنْتِ؟': ['where are you from'],
+    'هَلْ هٰذَا بَيْت؟': ['is this a house'],
+    'اِسْمي لَيْلى. أَنا مِنْ مِصْر.': [
+      'my name is layla i am from egypt',
+      'layla is my name i am from egypt',
+      'i am from egypt my name is layla',
+      'i am from egypt layla is my name',
+    ],
+  };
+  const english = inOrder(BOTH)
+    .map(({ ex }) => ex)
+    .filter((ex): ex is WordBankExercise => ex.kind === 'wordbank' && ex.answerLang === 'en');
+  const orders = (ex: WordBankExercise) => ex.answers.map((a) => a.join(' ').toLowerCase());
+
+  it('accepts "I speak a little Arabic" for أَتَكَلَّمُ العَرَبِيَّة قَليلًا', () => {
+    const ex = banks('m1-l3', 'together').find((b) => b.promptLang === 'ar')!;
+    expect(orders(ex)).toContain('i speak a little arabic');
+  });
+
+  it('every English word bank accepts exactly the orders judged correct, the first one still the model', () => {
+    expect(english.map((ex) => ex.prompt).sort()).toEqual(Object.keys(ORDERS).sort());
+    for (const ex of english) {
+      expect(orders(ex), ex.prompt).toEqual(ORDERS[ex.prompt]);
+      // Every accepted order uses only tiles on offer.
+      for (const a of ex.answers) for (const w of a) expect(ex.tiles, `${ex.prompt}: ${w}`).toContain(w);
+    }
+  });
+});
+
+describe('40A-06: شكرا جزيلا is taught and is the form asked for', () => {
+  it('unit 10 teaches it in New words and writes and dictates it', () => {
+    expect(lessonWords(lesson('ab-u10'), AB)).toContain('شكرا جزيلا');
+    const thanks = [...writes('ab-u10', 'written'), ...writes('ab-u10', 'listen')].filter((ex) => ex.en === 'Thanks very much.');
+    expect(thanks.map((ex) => ex.text)).toEqual(['شكرا جزيلا', 'شكرا جزيلا']);
+    expect(inOrder(BOTH).filter(({ ex }) => ex.kind === 'write' && accepted(ex).includes('شكرا جدا'))).toEqual([]);
+  });
+});
+
+describe('40A-07: nothing asks for a word the course has not shown first', () => {
+  const H = /[\u064B-\u0652\u0670\u0640]/g;
+  const norm = (s: string) => s.replace(H, '').replace(/[أإآ]/g, 'ا');
+  const split = (s: string) =>
+    s
+      .replace(/[.,!?؟،"“”()]/g, ' ')
+      .split(/\s+/)
+      .filter(Boolean)
+      .map(norm);
+
+  it('every written answer from memory or from sound has one accepted form made of words already on screen', () => {
+    const seen = new Set<string>();
+    const show = (t: string) => split(t).forEach((w) => seen.add(w));
+    const unseen: string[] = [];
+    for (const { where, ex } of inOrder(BOTH)) {
+      if (ex.kind === 'intro') show(ex.word);
+      else if (ex.kind === 'match') ex.pairs.forEach((p) => show(p.a));
+      else if (ex.kind === 'build') show(ex.word);
+      else if (ex.kind === 'wordbank') (ex.answerLang === 'ar' ? ex.answers.map((a) => a.join(' ')) : [ex.prompt]).forEach(show);
+      else if (ex.kind === 'write') {
+        if (ex.mode === 'recall' && [...ex.text].length > 1 && !accepted(ex).some((t) => split(t).every((w) => seen.has(w))))
+          unseen.push(`${where} ${ex.text}`);
+        show(ex.text);
+      }
+    }
+    expect(unseen).toEqual([]);
+  });
+});
+
+describe('40A-08: unit 7 practises lām-alif', () => {
+  it('traces لا, copies and dictates a word with it, and teaches لا in New words', () => {
+    const u7 = [...writes('ab-u7', 'written'), ...writes('ab-u7', 'listen')];
+    expect(u7.some((ex) => ex.mode === 'trace' && ex.text === 'لا')).toBe(true);
+    expect(u7.filter((ex) => ex.text === 'طلاب').map((ex) => ex.title ?? ex.mode)).toEqual(['copy', 'Listen and write']);
+    expect(lessonWords(lesson('ab-u7'), AB)).toEqual(expect.arrayContaining(['لا', 'طلاب']));
+  });
+});
+
+/** Every vowelled string the learner hears in a module's items. */
+function spoken(modules: CourseModule[]): { where: string; voc: string }[] {
+  const out: { where: string; voc: string }[] = [];
+  for (const { where, ex } of inOrder(modules)) {
+    if (ex.kind === 'write')
+      for (const v of [ex.say, ex.audio, ...(ex.answers ?? []).map((a) => a.say)]) if (v) out.push({ where, voc: v });
+    if (ex.kind === 'wordbank') for (const v of [ex.answerSay, ex.promptSay]) if (v) out.push({ where, voc: v });
+    if (ex.kind === 'intro' && ex.example?.say) out.push({ where, voc: ex.example.say });
+    if (ex.kind === 'compose') for (const c of ex.cues) if (c.say) out.push({ where, voc: c.say });
+  }
+  return out;
+}
+
+describe('40A-09: أين and كيف keep their fatha inside a sentence', () => {
+  it('no First conversations item says أَيْن or كَيْف before another word', () => {
+    expect(spoken([M1]).filter(({ voc }) => /(أَيْن|كَيْف)\s/.test(voc))).toEqual([]);
+    expect(writes('m1-l4', 'written').find((ex) => ex.mode === 'copy' && ex.text === 'من أين أنت')!.prompt).toContain('(min ayna anta)');
+  });
+});
+
+describe('40A-10: English that gives no gender accepts both, or says which', () => {
+  it('a student who is a woman counts where the English does not say', () => {
+    expect(accepted(writes('ab-u9', 'written').find((ex) => ex.en === 'The student is tall.')!)).toContain('الطالبة طويلة');
+    expect(accepted(writes('m1-l2', 'written').find((ex) => ex.en === "I'm a student too.")!)).toContain('أنا طالبة أيضا');
+  });
+
+  it('a man described or speaking is tagged where only his form counts', () => {
+    const ens = inOrder(BOTH).flatMap(({ ex }) => (ex.kind === 'write' ? [ex.en ?? ''] : []));
+    expect(ens).toEqual(expect.arrayContaining(['a tall student (a man)', 'a new friend (a man)', "Yes, I'm a student. (a man speaking)"]));
+    expect(ens).not.toEqual(expect.arrayContaining(['a tall student', 'a new friend', "Yes, I'm a student."]));
+  });
+});
+
+describe('40A-11: the letter and the word with the same sound are told apart', () => {
+  it('unit 1 Listen and write items that sound alike say different things to write', () => {
+    const listen = writes('ab-u1', 'listen');
+    const prompt = (text: string) => listen.find((ex) => ex.text === text)!.prompt;
+    expect(listen.find((ex) => ex.text === 'و')!.audio).toBe(listen.find((ex) => ex.text === 'واو')!.audio);
+    expect(prompt('و')).not.toBe(prompt('واو'));
+    expect(prompt('ي')).not.toBe(prompt('يا'));
+    expect(prompt('واو')).toMatch(/name/);
+    expect(prompt('يا')).toMatch(/word/);
+  });
+});
+
+describe('40A-12: letter prompts read as plain sentences', () => {
+  it('every letter has a name and no prompt doubles the sound', () => {
+    for (const ch of 'ابتثجحخدذرزسشصضطظعغفقكلمنهويةىء') {
+      const p = letterPrompt(ch);
+      expect(p, ch).not.toMatch(/,.*,.* sound$|, the .*, /);
+      expect(p.startsWith(ch), ch).toBe(false);
+    }
+    expect(letterPrompt('ع')).toBe('ʿayn, a sound from the throat');
+    // The letter items use the new wording; describe() keeps the old one for explain.ts (R-55 F-11).
+    const u6 = writes('ab-u6', 'written').find((ex) => ex.text === 'ع')!;
+    expect(u6.prompt).toBe('Trace ʿayn, a sound from the throat.');
+    expect(oldLetterWording('ى')).toBe('ى, the long a at the end of a word sound');
+    expect(letterPrompt('ى')).toBe('alif maqṣūra, long a at the end of a word');
+  });
+});
+
+describe('40A-13: titles and goals are practised', () => {
+  const matchesIn = (id: string) => (['drag', 'together'] as const).flatMap((p) => partItems(id, p)).filter((ex) => ex.kind === 'match');
+  const shown = (id: string) => matchesIn(id).flatMap((ex) => (ex.kind === 'match' ? ex.pairs.map((p) => p.a) : []));
+
+  it('unit 4 shows every numeral it teaches', () => {
+    const digits = new Set(
+      [...partsOf(lesson('ab-u4'))].flatMap((p) =>
+        (lesson('ab-u4').parts[p.id] ?? []).flatMap((ex) =>
+          ex.kind === 'match' ? ex.pairs.map((x) => x.a) : ex.kind === 'write' ? [ex.text] : [],
+        ),
+      ),
+    );
+    for (const d of '١٢٣٤٥٦٧٨٩') expect(digits.has(d), d).toBe(true);
+  });
+
+  it('units 5, 9 and 10 match words written with shadda, a sun letter and tanwīn to their sound', () => {
+    expect(shown('ab-u5')).toEqual(expect.arrayContaining(['جَدّ', 'حُبّ']));
+    expect(shown('ab-u9')).toEqual(expect.arrayContaining(['الشَّمْس', 'القَمَر']));
+    expect(shown('ab-u10')).toEqual(expect.arrayContaining(['شُكْرًا', 'أَهْلًا']));
+    expect(lesson('ab-u1').goal).not.toMatch(/give your name/);
+  });
+});
+
+describe('40A-14 (data): a unit lists only words it teaches', () => {
+  it('every word of a letters unit is written in letters taught by then', () => {
+    for (const l of AB.lessons) {
+      const taught = taughtLetters(l, AB)!;
+      for (const k of l.words)
+        for (const c of entry(k).voc.replace(/[\u064B-\u0652\u0670\s]/g, '')) expect(taught.has(c), `${l.id} ${k}: ${c}`).toBe(true);
+    }
+  });
+});
+
+describe('40A-16 and 40A-17: New words checks', () => {
+  const sense = (en: string) => en.replace(/\s*\((?:feminine|masculine|man|woman|a man|a woman|men|women)\)\s*$/, '');
+
+  it('no check in the course offers two words that mean the same, gender notes aside', () => {
+    const twice: string[] = [];
+    for (const m of MODULES)
+      for (const l of m.lessons)
+        for (const p of wordsParts(l, m))
+          for (const ex of p.exercises) {
+            if (ex.kind !== 'choose') continue;
+            const senses = ex.options.map((o) => sense(VOCAB[o.key!].en));
+            if (new Set(senses).size < senses.length) twice.push(`${l.id} ${p.id} ${ex.key}`);
+          }
+    expect(twice).toEqual([]);
+  });
+
+  it('a check offers a word from a later New words part only when the words met so far run out', () => {
+    let ahead = 0;
+    for (const m of MODULES)
+      for (const l of m.lessons) {
+        const parts = wordsParts(l, m);
+        const i = m.lessons.indexOf(l);
+        const earlier = [...new Set(m.lessons.slice(0, i).flatMap((x) => x.words.filter((k) => k in VOCAB)))];
+        parts.forEach((p, pi) => {
+          const met = parts.slice(0, pi + 1).flatMap((q) => q.words);
+          const later = new Set(parts.slice(pi + 1).flatMap((q) => q.words));
+          for (const ex of p.exercises)
+            if (ex.kind === 'choose' && ex.options.some((o) => o.key !== ex.key && later.has(o.key!))) {
+              ahead++;
+              expect(() => distractors(ex.key, [met, earlier], 'x'), `${l.id} ${p.id} ${ex.key}`).toThrow();
+            }
+        });
+      }
+    // Down from 569 checks at 4347342: only m1-l1's first part, whose four words include two that share a skeleton.
+    expect(ahead).toBeLessThanOrEqual(5);
+  });
+});
+
+describe('40A-19, 40A-20, 40A-21, 40A-26: wording, short answers, conversations, word lists', () => {
+  it('the reply greeting is not called plain hello', () => {
+    expect(writes('m1-l1', 'written')[0].en).toBe("And hello to you. I'm fine, thank God.");
+  });
+
+  it('a no answer says what this is, and هو answers count in both modules', () => {
+    const no = writes('m1-l5', 'listen').find((ex) => ex.title === 'Listen and answer' && ex.prompt.startsWith('Answer no'))!;
+    expect(accepted(no)).not.toContain('لا');
+    expect(accepted(no)).toContain('لا هو كتاب');
+    const u10 = writes('ab-u10', 'listen').find((ex) => ex.title === 'Listen and answer')!;
+    expect(accepted(u10)).toContain('نعم هو كتاب جديد');
+  });
+
+  it('the unit conversations are fixed', () => {
+    const lines = (id: string) => lesson(id).dialogue;
+    expect(lines('ab-u1').at(-1)!.en).toBe('Thank God.');
+    expect(
+      lines('ab-u3')
+        .map((d) => d.voc)
+        .join(' '),
+    ).not.toMatch(/الحالُ/);
+    expect(
+      lines('ab-u8')
+        .map((d) => d.voc)
+        .join(' '),
+    ).toMatch(/جَوْعانُ/);
+    expect(new Set(lines('ab-u4').map((d) => d.speaker))).toEqual(new Set(['Karim', 'Salma']));
+    expect(new Set(lines('ab-u2').map((d) => d.speaker))).toEqual(new Set(['Karim', 'Nadia']));
+    expect(
+      lines('ab-u10')
+        .map((d) => d.voc)
+        .join(' '),
+    ).not.toMatch(/\u0652[^\s\u064B-\u0652]*\u0652/);
+  });
+
+  it('no First conversations word list holds a sentence', () => {
+    expect(lesson('m1-l4').words).not.toContain('أنا من أمريكا');
+  });
+});
+
+describe('40A-22: a present-tense verb meets the article with its ending', () => {
+  const MARKS = /[\u064B-\u0652\u0670]/g;
+  /** The joining rule before TO-41: a final sukun only. */
+  const before = (keys: string[]) =>
+    keys
+      .map((k) => entry(k).voc)
+      .map((w, i, vocs) => {
+        const next = vocs[i + 1]?.replace(MARKS, '');
+        if (!next?.startsWith('ال') || !w.endsWith('\u0652')) return w;
+        const stem = w.slice(0, -1);
+        return stem + (stem.replace(MARKS, '') === 'من' ? '\u064E' : '\u0650');
+      })
+      .join(' ');
+
+  it('m1-l3 says تَتَكَلَّمُ العَرَبِيَّة and أَتَكَلَّمُ الإِنْجِلِيزِيَّة, as its conversation does', () => {
+    const dictated = writes('m1-l3', 'listen').find((ex) => ex.title === 'Listen and write' && ex.text === 'هل تتكلم العربية')!;
+    expect(dictated.audio).toBe('هَلْ تَتَكَلَّمُ العَرَبِيَّة');
+    expect(writes('m1-l3', 'written')[4].say).toBe('أَتَكَلَّمُ الإِنْجِلِيزِيَّة');
+    expect(banks('m1-l3', 'drag').find((b) => b.prompt === 'I speak English.')!.answerSay).toBe('أَتَكَلَّمُ الإِنْجِلِيزِيَّة');
+  });
+
+  it('the rule gives the ending a verb takes after لن, أن and لم, and leaves other words alone', () => {
+    expect(vocOf(joinArticle({ en: '', keys: ['لن', 'أتكلم', 'العربية'] }))).toBe('لَنْ أَتَكَلَّمَ العَرَبِيَّة');
+    expect(vocOf(joinArticle({ en: '', keys: ['لم', 'أتكلم', 'العربية'] }))).toBe('لَمْ أَتَكَلَّمِ العَرَبِيَّة');
+    expect(vocOf(joinArticle({ en: '', keys: ['كتاب', 'الطالب'] }))).toBe('كِتَاب الطّالِب');
+    expect(vocOf(joinArticle({ en: '', keys: ['يسكنون', 'القاهرة'] }))).toBe(before(['يسكنون', 'القاهرة']));
+    expect(vocOf({ en: '', keys: ['أتكلم', 'العربية'] })).toBe('أَتَكَلَّم العَرَبِيَّة');
+  });
+
+  it('across the course, audio changes only by a vowel at an article junction, and outside these modules in one sentence', () => {
+    const changed: string[] = [];
+    const tileKeys = (ex: WordBankExercise) =>
+      ex.tiles.slice(0, ex.answers[0].length).map((t) => (typeof t === 'string' ? '' : (t.key ?? '')));
+    for (const m of MODULES)
+      for (const { where, ex } of inOrder([m])) {
+        const said =
+          ex.kind === 'write'
+            ? [{ keys: ex.keys, say: ex.say }, ...(ex.answers ?? [])]
+            : ex.kind === 'wordbank' && ex.answerLang === 'ar'
+              ? [{ keys: tileKeys(ex), say: ex.answerSay }]
+              : [];
+        for (const a of said) {
+          if (!a.keys?.length || !a.keys.every((k) => k in VOCAB) || !a.say) continue;
+          const old = before(a.keys);
+          const plain = a.keys.map((k) => entry(k).voc).join(' ');
+          // Unchanged, or set by hand (40A-09's word banks): not the joining rule's doing.
+          if (a.say === old || a.say === plain || a.say !== vocOf(joinArticle({ en: '', keys: a.keys }))) continue;
+          // Changed: word for word, the new form differs only by one short vowel at the end of a word before ال.
+          const [ow, nw] = [old.split(' '), a.say.split(' ')];
+          expect(nw.length, where).toBe(ow.length);
+          nw.forEach((w, i) => {
+            if (w === ow[i]) return;
+            expect(nw[i + 1]?.replace(MARKS, '').startsWith('ال'), `${where} ${w}`).toBe(true);
+            expect(w.slice(0, -1), `${where} ${w}`).toBe(ow[i]);
+            expect(w.at(-1), `${where} ${w}`).toMatch(/[\u064E-\u0650]/);
+          });
+          changed.push(`${m.id} ${where}`);
+        }
+      }
+    expect(changed.length).toBeGreaterThan(5);
+    // Outside Letters and sounds and First conversations: ak2-l8's يَصُومُ النّاس مِنَ الفَجْر ..., which was
+    // already joined for مِنَ ال and now also gives يصوم its ending (a dictation and the word bank with its sentence).
+    expect(changed.filter((c) => !/^(ab|m1) /.test(c))).toEqual(['ak2 ak2-l8 drag 3', 'ak2 ak2-l8 together 5']);
+  });
+});

@@ -91,6 +91,8 @@ export const VOCAB: Record<string, VocabEntry> = {
   // Lesson 4: where from
   من: { voc: 'مِنْ', tr: 'min', en: 'from' },
   أين: { voc: 'أَيْن', tr: 'ayn', en: 'where' },
+  // أين never changes its ending: inside a sentence it is أَيْنَ, as in مِنْ أَيْنَ أَنْتَ (TO-41, 40A-09).
+  'أين|q': { voc: 'أَيْنَ', tr: 'ayna', en: 'where' },
   'من أين أنت': { voc: 'مِنْ أَيْنَ أَنْتَ', tr: 'min ayna anta', en: 'where are you from? (to a man)' },
   'من أين أنت|f': { voc: 'مِنْ أَيْنَ أَنْتِ', tr: 'min ayna anti', en: 'where are you from? (to a woman)' },
   أمريكا: { voc: 'أَمْرِيكا', tr: 'amrīkā', en: 'America' },
@@ -221,6 +223,9 @@ export const VOCAB: Record<string, VocabEntry> = {
   لكن: { voc: 'لٰكِنْ', tr: 'lākin', en: 'but' },
   هذه: { voc: 'هٰذِهِ', tr: 'hādhihi', en: 'this (for a feminine word)' },
   الطاولة: { voc: 'الطّاوِلَة', tr: 'aṭ-ṭāwila', en: 'the table' },
+  // شكرا جزيلا is the standard way to say thanks very much (TO-41, 40A-06).
+  جزيلا: { voc: 'جَزِيلًا', tr: 'jazīlan', en: 'very much (after thanks)' },
+  'شكرا جزيلا': { voc: 'شُكْرًا جَزِيلًا', tr: 'shukran jazīlan', en: 'thanks very much' },
 
   // Al-Kitaab Part One, chapter 1: who you are and where you live
   أسكن: { voc: 'أَسْكُن', tr: 'askun', en: 'I live' },

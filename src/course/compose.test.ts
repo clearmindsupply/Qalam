@@ -100,9 +100,10 @@ describe('Write about it', () => {
       const cues = taskOf(l)!.cues.map((c) => bare(c.ar));
       expect(new Set(cues).size, l.id).toBe(cues.length);
     }
+    // m1-l5's goal asks to confirm or correct: the correcting sentence is its cue, and the confirming one is left out (TO-41, 40A-18).
     const m1l5 = taskOf(ALL_LESSONS.find((l) => l.id === 'm1-l5')!)!.cues.map((c) => c.ar);
-    expect(m1l5).toContain('نعم هذا كتاب');
-    expect(m1l5).not.toContain('لا هذا كتاب');
+    expect(m1l5).toContain('لا هذا كتاب');
+    expect(m1l5).not.toContain('نعم هذا كتاب');
   });
 
   it('shows every model sentence with the joining vowel before the article, never a sukun (R-45 O-1)', () => {
