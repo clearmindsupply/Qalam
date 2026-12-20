@@ -1,13 +1,14 @@
 import { shuffle } from '../core/geom';
 import { isGraded } from '../exercises/run';
 import type { ChooseExercise, Exercise, ExerciseSet } from '../exercises/types';
-import { resumeLesson } from '../screens/path';
-import { ALL_LESSONS } from '.';
+import { resumeLesson, resumeLessons } from '../screens/path';
+import { ALL_LESSONS, partsOf } from '.';
 import { asMode, studiedLessons, writablesOf } from './drills';
+import { wordsDone } from './keep';
 import type { Progress } from './progress';
 import type { CourseLesson } from './types';
 import { itemKey, reviewSet, type ReviewState } from './review';
-import { seeded } from './words';
+import { isWordsPartId, seeded } from './words';
 
 /**
  * Today: one daily session that needs no choices. About 12 items, in this order:
@@ -15,9 +16,12 @@ import { seeded } from './words';
  * 1. up to 5 Review items that are due;
  * 2. writing from memory and from dictation, from the lessons the learner has studied (any part
  *    finished), or from the current unit before anything is finished;
- * 3. 2 New words checks from the current unit: the unit Continue points into (R-100), in the
- *    module the learner is moving forward in (the learner studies out of order, so this is not
- *    the first unfinished part of the course).
+ * 3. 2 New words checks of words the learner has not met: from New words parts not finished yet,
+ *    starting at the current unit, the unit Continue points into (R-100), and going on through the
+ *    rest of its module (R-106). A word whose New words part is finished, here or in another unit,
+ *    is never offered as new. In a letters module the units after the current one are left out,
+ *    since their words use letters not taught yet (R-30). When fewer than 2 such words remain, Today
+ *    shows what remains and its card says why.
  *
  * At least half the items are pen items: when Review and the checks leave too little room, the
  * last Review items that are not writing step aside first, then the checks. The same day always
@@ -69,28 +73,59 @@ function penItems(progress: Progress, rand: () => number, taken: Set<string>): E
   return out;
 }
 
-/** New words checks of the current unit, once per word, in a seeded order. Falls back to the latest studied lesson with checks. */
-function checks(progress: Progress, rand: () => number, taken: Set<string>): ChooseExercise[] {
-  const current = currentLesson(progress);
-  const candidates = [...(current ? [current] : []), ...studiedLessons(progress).reverse()];
-  for (const lesson of candidates) {
-    const seen = new Set<string>();
-    const pool: ChooseExercise[] = [];
-    for (const ex of Object.values(lesson.parts).flat())
-      if (ex.kind === 'choose' && !seen.has(ex.key) && !taken.has(itemKey(ex))) {
-        seen.add(ex.key);
-        pool.push(ex);
-      }
-    if (pool.length) return shuffle(pool, rand).slice(0, TODAY_CHECKS);
-  }
-  return [];
+/**
+ * Why Today has fewer than TODAY_CHECKS new words: `left` is how many unmet words remained to draw
+ * from. `module` is the title of the module they were drawn from (null when every part of the course
+ * is done); `letters` is set when the module's later units still have new words, but in letters not
+ * taught yet.
+ */
+export interface FewNewWords {
+  left: number;
+  module: string | null;
+  letters: boolean;
 }
 
-/** A Today session: its items in order, and how many came from each source. */
+/**
+ * New words checks for Today, once per word, each unit's in a seeded order: from New words parts not
+ * finished, from the current unit on through the rest of its module, in the order Continue looks
+ * through them (`resumeLessons`). Never a word checked in a finished New words part (`wordsDone`),
+ * nor an item Review already asks today. A letters module stops short of the units after the current
+ * one (R-30). `few` is set when fewer than TODAY_CHECKS remain.
+ */
+function checks(progress: Progress, rand: () => number, taken: Set<string>): { items: ChooseExercise[]; few: FewNewWords | null } {
+  const current = currentLesson(progress);
+  const order = resumeLessons(progress);
+  const k = order.findIndex((x) => x.lesson === current);
+  if (!current || k < 0) return { items: [], few: { left: 0, module: null, letters: false } };
+  const { module } = order[k];
+  const at = module.lessons.indexOf(current);
+  const met = wordsDone(progress);
+  const seen = new Set<string>();
+  const items: ChooseExercise[] = [];
+  let letters = false;
+  for (const { lesson } of order.slice(k).filter((x) => x.module === module)) {
+    const open = partsOf(lesson)
+      .filter((p) => isWordsPartId(p.id) && !progress[lesson.id]?.[p.id])
+      .flatMap((p) => lesson.parts[p.id] ?? [])
+      .filter((ex): ex is ChooseExercise => ex.kind === 'choose' && !met.has(ex.key) && !taken.has(itemKey(ex)));
+    // A later unit of a letters module: its words wait for its letters.
+    if (module.focus === 'letters' && module.lessons.indexOf(lesson) > at) {
+      letters ||= open.length > 0;
+      continue;
+    }
+    const pool = open.filter((ex) => !seen.has(ex.key) && seen.add(ex.key));
+    items.push(...shuffle(pool, rand));
+    if (items.length >= TODAY_CHECKS) return { items: items.slice(0, TODAY_CHECKS), few: null };
+  }
+  return { items, few: { left: items.length, module: module.title, letters } };
+}
+
+/** A Today session: its items in order, how many came from each source, and why it has fewer new words, if it does. */
 export interface TodaySession extends ExerciseSet {
   review: number;
   writing: number;
   checks: number;
+  few: FewNewWords | null;
 }
 
 /** Today's session, or null when there is nothing to draw from. `now` sets both the day and what Review has due. */
@@ -99,7 +134,7 @@ export function todaySet(progress: Progress, review: ReviewState, now: Date = ne
   const due = (reviewSet(review, now.getTime())?.exercises ?? []).filter(isGraded).slice(0, TODAY_REVIEW);
   const taken = new Set(due.map(itemKey));
   const pen = penItems(progress, rand, taken);
-  const words = checks(progress, rand, taken);
+  const { items: words, few } = checks(progress, rand, taken);
 
   const reviewItems = [...due];
   for (;;) {
@@ -110,7 +145,7 @@ export function todaySet(progress: Progress, review: ReviewState, now: Date = ne
     if (penCount >= other) {
       const exercises = [...reviewItems, ...writing, ...words];
       if (!exercises.length) return null;
-      return { id: 'today', title: 'Today', exercises, review: reviewItems.length, writing: writing.length, checks: words.length };
+      return { id: 'today', title: 'Today', exercises, review: reviewItems.length, writing: writing.length, checks: words.length, few };
     }
     // Too few pen items: the last Review item that is not writing steps aside, then a check.
     const k = reviewItems.map(isPen).lastIndexOf(false);
@@ -121,7 +156,22 @@ export function todaySet(progress: Progress, review: ReviewState, now: Date = ne
 
 const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-/** What the Today card says: "12 items, 8 with the pen: 2 to review, 8 to write from what you have studied, and 2 new words." */
+/**
+ * Why there are fewer new words, when the session shows every one that remains (R-106): "No other new
+ * words are left in Al-Kitaab Part One." When the pen rule held one back, nothing is said.
+ */
+function fewText(s: TodaySession): string {
+  const few = s.few;
+  if (few?.left !== s.checks) return '';
+  if (few.letters) return 'The next new words use letters you have not learned yet.';
+  const where = few.module ? ` in ${few.module}` : '';
+  return s.checks ? `No other new words are left${where}.` : `No new words are left${where}.`;
+}
+
+/**
+ * What the Today card says: "12 items, 8 with the pen: 2 to review, 8 to write from what you have
+ * studied, and 2 new words." With fewer new words left, a second sentence says so.
+ */
 export function todayText(s: TodaySession, studied: boolean): string {
   const pen = s.exercises.filter(isPen).length;
   const parts = [
@@ -130,5 +180,7 @@ export function todayText(s: TodaySession, studied: boolean): string {
     ...(s.checks ? [count(s.checks, 'new word')] : []),
   ];
   const list = parts.length > 1 ? `${parts.slice(0, -1).join(', ')}, and ${parts.at(-1)}` : parts[0];
-  return `${count(s.exercises.length, 'item')}, ${pen} with the pen: ${list}.`;
+  const text = `${count(s.exercises.length, 'item')}, ${pen} with the pen: ${list}.`;
+  const few = fewText(s);
+  return few ? `${text} ${few}` : text;
 }

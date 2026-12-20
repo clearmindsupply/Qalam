@@ -140,8 +140,8 @@ export function missesOf(review: ReviewState): Map<string, number> {
   return new Map([...sum].map(([t, s]) => [t, (s.recent ? 2 : 1) * Math.min(3, s.misses)]));
 }
 
-/** VOCAB keys checked in New words parts already finished. */
-function wordsDone(progress: Progress): Set<string> {
+/** VOCAB keys checked in New words parts already finished. Today's new words leave these out too. */
+export function wordsDone(progress: Progress): Set<string> {
   const out = new Set<string>();
   for (const l of ALL_LESSONS)
     for (const p of partsOf(l))

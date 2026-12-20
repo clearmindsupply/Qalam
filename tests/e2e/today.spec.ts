@@ -85,6 +85,70 @@ test('a new learner gets Today from the first unit, and can finish it', async ({
   await expect(page.locator('.review-card')).toContainText('due');
 });
 
+test("Today's new words never come from a finished New words part, and the card says when fewer are left (R-106)", async ({ page }) => {
+  const checksIn = (id: string, part: string) =>
+    (findLesson(id)!.lesson.parts[part as 'written'] ?? []).filter((ex) => ex.kind === 'choose');
+  const partsBut = (id: string, skip: string[]) => {
+    const all = whole(id);
+    for (const p of skip) delete all[p];
+    return all;
+  };
+  // TO-48 IV&V's learner: Alif Baa unit 1, chapters 1 and 2, and chapter 3's New words 1.
+  const progress: Progress = {
+    'ab-u1': whole('ab-u1'),
+    'ak1-c1': whole('ak1-c1'),
+    'ak1-c2': whole('ak1-c2'),
+    'ak1-c3': { 'words-1': whole('ak1-c3')['words-1'] },
+  };
+  const finished = new Set(checksIn('ak1-c3', 'words-1').map((ex) => ex.key));
+  const expected = todaySet(progress, {}, new Date())!;
+  const checks = expected.exercises.slice(expected.review + expected.writing);
+  expect(checks).toHaveLength(2);
+  for (const ex of checks) expect(ex.kind === 'choose' && !finished.has(ex.key), itemKey(ex)).toBe(true);
+
+  await openWith(page, '', progress);
+  await expect(page.locator('.today-what')).toHaveText(new RegExp(`^${expected.exercises.length} items, .*, and 2 new words\\.$`));
+  await page.getByRole('button', { name: 'Start today', exact: true }).click();
+  await expect(page.locator('.runner-count')).toHaveText(`0/${expected.exercises.length}`);
+  // Skip every item: each goes to review, so the queue shows what the session asked.
+  while ((await page.locator('.done').count()) === 0) {
+    const skip = page.getByRole('button', { name: 'Skip', exact: true });
+    if (await skip.count()) await skip.first().click();
+    else await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  }
+  const asked = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('qalam.review.v1') ?? '{}') as object));
+  const chosen = asked.filter((k) => k.startsWith('choose|'));
+  expect(chosen.sort()).toEqual(checks.map(itemKey).sort());
+  for (const k of chosen) expect(finished.has(k.slice(k.lastIndexOf('|') + 1)), k).toBe(false);
+
+  // Every New words part of First conversations done: none are left, and the card says so.
+  const m1 = ['m1-l1', 'm1-l2', 'm1-l3', 'm1-l4'];
+  const none: Progress = { ...Object.fromEntries(m1.map((id) => [id, whole(id)])), 'm1-l5': partsBut('m1-l5', ['together', 'compose']) };
+  let s = todaySet(none, {}, new Date())!;
+  expect(s.checks).toBe(0);
+  await openWith(page, '', none);
+  await expect(page.locator('.today-what')).toHaveText(
+    `${s.exercises.length} items, ${s.exercises.length} with the pen: ${s.writing} to write from what you have studied. No new words are left in First conversations.`,
+  );
+
+  // Lesson 5's New words open, with 5 of its 6 checks due in Review: the one left is shown, and the card says it is the last.
+  const one: Progress = { ...none, 'm1-l5': partsBut('m1-l5', ['words-1', 'together', 'compose']) };
+  const words = checksIn('m1-l5', 'words-1');
+  const review = Object.fromEntries(words.slice(0, 5).map((ex) => [itemKey(ex), { step: 1, due: Date.now() - 60_000, misses: 1 }]));
+  s = todaySet(one, review, new Date())!;
+  expect(s.exercises.slice(s.review + s.writing).map(itemKey)).toEqual([itemKey(words[5])]);
+  await openWith(page, '', one, review);
+  await expect(page.locator('.today-what')).toHaveText(/, and 1 new word\. No other new words are left in First conversations\.$/);
+  await page.getByRole('button', { name: 'Start today', exact: true }).click();
+  await expect(page.locator('.runner-count')).toHaveText(`0/${s.exercises.length}`);
+
+  // A new learner: unit 1 has no New words, and the next units' words use letters not taught yet.
+  await openWith(page, '', {});
+  await expect(page.locator('.today-what')).toHaveText(
+    / to write from this unit\. The next new words use letters you have not learned yet\.$/,
+  );
+});
+
 test('Practice opens on what the learner has studied, and a lesson can be picked within a module', async ({ page }) => {
   // Without progress there is nothing studied: the whole course is the default.
   await open(page, 'practice');

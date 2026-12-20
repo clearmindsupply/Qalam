@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Exercise } from '../exercises/types';
-import { ALL_LESSONS, findLesson, partsOf } from '.';
+import { ALL_LESSONS, findLesson, MODULES, partsOf } from '.';
 import { drillPool, writablesOf } from './drills';
+import { wordsDone } from './keep';
 import type { Progress } from './progress';
 import { itemKey, type ReviewState } from './review';
 import { currentLesson, dayKey, isPen, TODAY_CHECKS, TODAY_REVIEW, TODAY_SIZE, todaySet, todayText } from './today';
+import { isWordsPartId } from './words';
 
 const AT = '2026-12-01T00:00:00.000Z';
 const DAY = new Date('2026-12-06T09:00:00');
@@ -130,6 +132,163 @@ describe('Today', () => {
     checks = checksOf(ab);
     expect(checks).toHaveLength(TODAY_CHECKS);
     for (const ex of checks) expect(keysOf('ab-u2').has(itemKey(ex)), itemKey(ex)).toBe(true);
+  });
+
+  describe('new words (R-106)', () => {
+    /** The checks of one New words part, or of all of a lesson's. */
+    const checksIn = (id: string, part?: string) => {
+      const lesson = findLesson(id)!.lesson;
+      return partsOf(lesson)
+        .filter((p) => (part ? p.id === part : isWordsPartId(p.id)))
+        .flatMap((p) => lesson.parts[p.id] ?? [])
+        .filter((ex) => ex.kind === 'choose');
+    };
+    const keysIn = (id: string, part?: string) => new Set(checksIn(id, part).map((ex) => ex.key));
+    const checksOf = (progress: Progress, review: ReviewState = {}, day = DAY) =>
+      todaySet(progress, review, day)!.exercises.filter((ex) => ex.kind === 'choose');
+    const days = Array.from({ length: 20 }, (_, i) => new Date(2026, 11, 1 + i, 9));
+    /** Every New words part of a lesson finished, and nothing else of it. */
+    const wordsOnly = (id: string): [string, string[]] => [
+      id,
+      partsOf(findLesson(id)!.lesson)
+        .filter((p) => isWordsPartId(p.id))
+        .map((p) => p.id),
+    ];
+
+    it("never offers a word from a finished New words part: IV&V's learner, on any day", () => {
+      // Alif Baa unit 1, chapters 1 and 2, and chapter 3's New words 1 (TO-48 IV&V; عَمِّي came from New words 1).
+      const progress = progressOf([whole('ab-u1'), whole('ak1-c1'), whole('ak1-c2'), ['ak1-c3', ['words-1']]]);
+      const finished = keysIn('ak1-c3', 'words-1');
+      const open = new Set(['words-2', 'words-3', 'words-4'].flatMap((p) => [...keysIn('ak1-c3', p)]));
+      for (const day of days) {
+        const checks = checksOf(progress, {}, day);
+        expect(checks, day.toDateString()).toHaveLength(TODAY_CHECKS);
+        for (const ex of checks) {
+          expect(finished.has(ex.key), `${day.toDateString()} ${ex.key}`).toBe(false);
+          expect(open.has(ex.key), `${day.toDateString()} ${ex.key}`).toBe(true);
+        }
+      }
+    });
+
+    it('never offers a word from a finished New words part, in any unit with more than one', () => {
+      let cases = 0;
+      for (const m of MODULES)
+        for (const [i, lesson] of m.lessons.entries()) {
+          const words = partsOf(lesson).filter((p) => isWordsPartId(p.id));
+          if (words.length < 2) continue;
+          // The units before it done, and every New words part of it but the last.
+          const progress = progressOf([...m.lessons.slice(0, i).map((l) => whole(l.id)), [lesson.id, words.slice(0, -1).map((p) => p.id)]]);
+          expect(currentLesson(progress)?.id, lesson.id).toBe(lesson.id);
+          const met = wordsDone(progress);
+          for (const day of days.slice(0, 5)) {
+            const s = todaySet(progress, {}, day)!;
+            for (const ex of s.exercises)
+              if (ex.kind === 'choose') expect(met.has(ex.key), `${lesson.id} ${day.toDateString()} ${ex.key}`).toBe(false);
+            cases++;
+          }
+        }
+      expect(cases).toBeGreaterThan(150);
+    });
+
+    it('leaves out a word met in another unit: باب and بيت, finished in Alif Baa unit 2, are not new in lesson 5', () => {
+      const progress = progressOf([whole('ab-u2'), ...['m1-l1', 'm1-l2', 'm1-l3', 'm1-l4'].map(whole), ['m1-l5', ['written']]]);
+      expect(currentLesson(progress)?.id).toBe('m1-l5');
+      for (const day of days) for (const ex of checksOf(progress, {}, day)) expect(['باب', 'بيت']).not.toContain(ex.key);
+      // Without unit 2 finished they can be offered.
+      const fresh = progressOf([...['m1-l1', 'm1-l2', 'm1-l3', 'm1-l4'].map(whole), ['m1-l5', ['written']]]);
+      expect(days.some((day) => checksOf(fresh, {}, day).some((ex) => ['باب', 'بيت'].includes(ex.key)))).toBe(true);
+    });
+
+    it("goes on to the next unit of the module when the current unit's New words are done", () => {
+      // Chapter 3's New words all done, its Write still open: Continue stays in chapter 3.
+      const progress = progressOf([whole('ak1-c1'), whole('ak1-c2'), wordsOnly('ak1-c3')]);
+      expect(currentLesson(progress)?.id).toBe('ak1-c3');
+      const next = keysIn('ak1-c4');
+      for (const day of days) {
+        const s = todaySet(progress, {}, day)!;
+        const checks = s.exercises.filter((ex) => ex.kind === 'choose');
+        expect(checks).toHaveLength(TODAY_CHECKS);
+        for (const ex of checks) expect(next.has(ex.key), ex.key).toBe(true);
+        expect(s.few).toBeNull();
+        expect(todayText(s, true)).toMatch(/and 2 new words\.$/);
+      }
+    });
+
+    it('takes an Alif Baa learner back to an earlier unit with words left, never on to letters not taught yet', () => {
+      // Unit 3's New words open; unit 4's done and its Write done later, so Continue is in unit 4.
+      const at = (iso: string) => ({ best: 1, total: 1, at: iso });
+      const progress: Progress = {
+        ...progressOf([whole('ab-u1'), whole('ab-u2'), ['ab-u3', ['written']], wordsOnly('ab-u4')]),
+      };
+      progress['ab-u4'] = { ...progress['ab-u4'], written: at('2026-12-02T00:00:00.000Z') };
+      expect(currentLesson(progress)?.id).toBe('ab-u4');
+      const unit3 = keysIn('ab-u3');
+      for (const day of days) {
+        const checks = checksOf(progress, {}, day);
+        expect(checks).toHaveLength(TODAY_CHECKS);
+        for (const ex of checks) expect(unit3.has(ex.key), ex.key).toBe(true);
+      }
+    });
+
+    it('shows what remains when fewer than 2 are left, and the card says so plainly', () => {
+      const m1 = ['m1-l1', 'm1-l2', 'm1-l3', 'm1-l4', 'm1-l5'];
+      // Every New words part of First conversations done; lesson 5's All together and Write about it open.
+      const none = progressOf([
+        ...m1.slice(0, 4).map(whole),
+        [
+          'm1-l5',
+          partsOf(findLesson('m1-l5')!.lesson)
+            .map((p) => p.id)
+            .filter((p) => p !== 'together' && p !== 'compose'),
+        ],
+      ]);
+      expect(currentLesson(none)?.id).toBe('m1-l5');
+      let s = todaySet(none, {}, DAY)!;
+      expect(s.checks).toBe(0);
+      expect(s.few).toEqual({ left: 0, module: 'First conversations', letters: false });
+      expect(todayText(s, true)).toBe(
+        `${s.exercises.length} items, ${s.exercises.length} with the pen: ${s.writing} to write from what you have studied. No new words are left in First conversations.`,
+      );
+
+      // Lesson 5's New words open, but Review asks 5 of its 6 checks today: 1 new word is left.
+      const one = structuredClone(none);
+      delete one['m1-l5']['words-1'];
+      const words = checksIn('m1-l5', 'words-1');
+      expect(words).toHaveLength(6);
+      const review = dueOf(words.slice(0, 5));
+      s = todaySet(one, review, DAY)!;
+      expect(s.checks).toBe(1);
+      // Review's 5 come first; the new word is last.
+      expect(s.exercises.slice(s.review + s.writing).map(itemKey)).toEqual([itemKey(words[5])]);
+      expect(s.few).toEqual({ left: 1, module: 'First conversations', letters: false });
+      expect(todayText(s, true)).toMatch(/, and 1 new word\. No other new words are left in First conversations\.$/);
+
+      // Alif Baa unit 2's New words done, its Write open: unit 3's words use letters not taught yet.
+      const ab = progressOf([whole('ab-u1'), wordsOnly('ab-u2')]);
+      expect(currentLesson(ab)?.id).toBe('ab-u2');
+      s = todaySet(ab, {}, DAY)!;
+      expect(s.checks).toBe(0);
+      expect(s.few).toEqual({ left: 0, module: 'Letters and sounds', letters: true });
+      expect(todayText(s, true)).toMatch(/\. The next new words use letters you have not learned yet\.$/);
+
+      // A new learner: unit 1 has no New words, and unit 2's letters are not taught yet.
+      s = todaySet({}, {}, DAY)!;
+      expect(s.checks).toBe(0);
+      expect(s.few?.letters).toBe(true);
+      expect(todayText(s, false)).toMatch(
+        /^\d+ items, \d+ with the pen: \d+ to write from this unit\. The next new words use letters you have not learned yet\.$/,
+      );
+
+      // Every part done: no module to draw from.
+      s = todaySet(progressOf(ALL_LESSONS.map((l) => whole(l.id))), {}, DAY)!;
+      expect(s.checks).toBe(0);
+      expect(s.few).toEqual({ left: 0, module: null, letters: false });
+      expect(todayText(s, true)).toMatch(/\. No new words are left\.$/);
+
+      // When the pen rule held back a word that was left, the card does not say none are left.
+      const held = { ...todaySet(one, review, DAY)!, checks: 0 };
+      expect(todayText(held, true)).not.toMatch(/left/);
+    });
   });
 
   it('starts a new learner on the first unit', () => {
