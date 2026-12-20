@@ -1,4 +1,5 @@
-import { buildWord, copy, dictate, joinArticle, match, recall, respond, S, toArabic, toEnglish, trace } from './build';
+import { orAlso } from './alkitaab3a';
+import { buildWord, copy, cue, dictate, joinArticle, match, recall, respond, S, toArabic, toEnglish, trace } from './build';
 import type { CourseLesson, DialogueLine } from './types';
 
 /**
@@ -23,17 +24,18 @@ const line = (speaker: 'Faris' | 'Lina', voc: string, tr: string, en: string): D
 
 // Lesson 6: the Arabic language today
 const encourageReading = S('We must encourage children to read.', 'يجب', 'أن', 'نشجع', 'الأطفال', 'على', 'القراءة');
-const childrenManySchools = S('Children learn Arabic in many schools.', 'يتعلم', 'الأطفال', 'العربية', 'في', 'مدارس', 'كثيرة');
+const childrenManySchools = joinArticle(S('Children learn Arabic in many schools.', 'يتعلم', 'الأطفال', 'العربية', 'في', 'مدارس', 'كثيرة'));
 const needBoth = S('We need standard and colloquial Arabic together.', 'نحتاج', 'إلى', 'الفصحى', 'والعامية', 'معا');
 const languageChanged = joinArticle(S('The language has changed a great deal.', 'تغيرت', 'اللغة', 'تغيرا', 'كبيرا'));
-const dialectsDiffer = S('The dialects differ a great deal.', 'تختلف', 'اللهجات', 'اختلافا', 'كبيرا');
+// Says تَخْتَلِفُ اللَّهَجات once تختلف is in PRESENT_VERBS (TO-44 list, TO-41C).
+const dialectsDiffer = joinArticle(S('The dialects differ a great deal.', 'تختلف', 'اللهجات', 'اختلافا', 'كبيرا'));
 const fushaWontDie = S('Standard Arabic will not die.', 'لن', 'تموت', 'الفصحى');
-const youngLatin = S('Young people write in Latin letters.', 'يكتب', 'الشباب', 'بحروف', 'لاتينية');
+const youngLatin = joinArticle(S('Young people write in Latin letters.', 'يكتب', 'الشباب', 'بحروف', 'لاتينية'));
 const listenersSplit = S('The listeners split into two groups.', 'انقسم', 'المستمعون', 'إلى', 'قسمين');
 const fushaInDanger = S('Standard Arabic is in danger.', 'الفصحى', 'في', 'خطر');
-const sciencesFrench = S('Children study the sciences in French.', 'يدرس', 'الأطفال', 'العلوم', 'بالفرنسية');
+const sciencesFrench = joinArticle(S('Children study the sciences in French.', 'يدرس', 'الأطفال', 'العلوم', 'بالفرنسية'));
 const soTheyLove = S('So that they love standard Arabic.', 'كي', 'يحبوا', 'الفصحى');
-const speakLittleArabic = S('I speak a little Arabic.', 'أتكلم', 'العربية', 'قليلا');
+const speakLittleArabic = joinArticle(S('I speak a little Arabic.', 'أتكلم', 'العربية', 'قليلا'));
 
 // Lesson 7: religion and public life
 const saidYouthPolitics = S(
@@ -45,13 +47,14 @@ const saidYouthPolitics = S(
   'يهتمون',
   'بالسياسة',
 );
-const electionsFourYears = S('Elections are held every four years.', 'تقام', 'الانتخابات', 'كل', 'أربع', 'سنوات');
+// Says تُقامُ الانْتِخابات once تقام is in PRESENT_VERBS (TO-44 list, TO-41C).
+const electionsFourYears = joinArticle(S('Elections are held every four years.', 'تقام', 'الانتخابات', 'كل', 'أربع', 'سنوات'));
 const separateReligion = joinArticle(
   S('Some want religion kept separate from politics.', 'بعضهم', 'يريد', 'فصل|separate', 'الدين', 'عن', 'السياسة'),
 );
 const religionSource = S('Others see religion as a source of values.', 'يرى', 'آخرون', 'أن|that', 'الدين', 'مصدر', 'للقيم');
 const turnoutHigh = S('It was said that turnout was high.', 'قيل', 'إن', 'المشاركة', 'كانت', 'عالية');
-const mpsChosen = S('Members of parliament are chosen by election.', 'يختار|pass', 'النواب', 'بالانتخاب');
+const mpsChosen = joinArticle(S('Members of parliament are chosen by election.', 'يختار|pass', 'النواب', 'بالانتخاب'));
 const noDoubt = S('There is no doubt about that.', 'لا', 'شك', 'في', 'ذلك');
 const pictureNotSimple = joinArticle(S('The picture is not simple.', 'ليست', 'الصورة', 'بسيطة'));
 const topicNotEasy = S('The topic is not easy.', 'ليس', 'الموضوع', 'سهلا');
@@ -61,7 +64,8 @@ const someDontVote = S("Some young people don't vote.", 'بعض', 'الشباب'
 
 // Lesson 8: globalization
 const brotherProgrammer = S('My brother works as a programmer at a foreign company.', 'يعمل', 'أخي', 'مبرمجا', 'في', 'شركة', 'أجنبية');
-const companiesControl = S('Big companies control the market.', 'تسيطر', 'الشركات', 'الكبرى', 'على', 'السوق');
+// Says تُسَيْطِرُ الشَّرِكات once تسيطر is in PRESENT_VERBS (TO-44 list, TO-41C).
+const companiesControl = joinArticle(S('Big companies control the market.', 'تسيطر', 'الشركات', 'الكبرى', 'على', 'السوق'));
 const translateArticles = joinArticle(
   S('I translate articles from French into Arabic.', 'أترجم', 'مقالات', 'من', 'الفرنسية', 'إلى', 'العربية'),
 );
@@ -80,7 +84,7 @@ const tookPartToKnow = S('I took part in the initiative to get to know people.',
 const youthOrganize = S('Young people started organizing activities for children.', 'أخذ', 'الشباب', 'ينظمون', 'أنشطة', 'للأطفال');
 const noDifference = S('There is no difference between citizens before the law.', 'لا', 'فرق', 'بين', 'المواطنين', 'أمام', 'القانون');
 const amazighOfficial = S('Amazigh is an official language in Morocco.', 'الأمازيغية', 'لغة', 'رسمية', 'في', 'المغرب');
-const taxesRespect = S('We pay taxes out of respect for the law.', 'ندفع', 'الضرائب', 'احتراما', 'للقانون');
+const taxesRespect = joinArticle(S('We pay taxes out of respect for the law.', 'ندفع', 'الضرائب', 'احتراما', 'للقانون'));
 const rightsDuties = S('Citizens have rights and duties.', 'للمواطنين', 'حقوق', 'وواجبات');
 const peopleCooperate = S('People began to cooperate more.', 'شرع', 'الناس', 'يتعاونون', 'أكثر');
 const sharedIdentity = S('Some focus on a shared national identity.', 'بعضهم', 'يركز', 'على', 'الهوية', 'الوطنية', 'المشتركة');
@@ -95,21 +99,25 @@ const eachGroupLanguage = S(
   'في',
   'لغتها',
 );
-const attendMeetings = S('We attend the meetings out of care for the neighborhood.', 'نحضر', 'الاجتماعات', 'حرصا', 'على', 'الحي');
+const attendMeetings = joinArticle(
+  S('We attend the meetings out of care for the neighborhood.', 'نحضر', 'الاجتماعات', 'حرصا', 'على', 'الحي'),
+);
 
 // Lesson 10: the environment
-const saveEveryDrop = S('We must save every drop of water.', 'يجب', 'أن', 'نحافظ', 'على', 'كل', 'قطرة', 'ماء');
-const solarSpreading = S('Solar energy is spreading fast.', 'تنتشر', 'الطاقة', 'الشمسية', 'انتشارا', 'سريعا');
+// قَطْرَةِ ماء: the tāʾ marbūṭa of an idafa is read (40C-09).
+const saveEveryDrop = S('We must save every drop of water.', 'يجب', 'أن', 'نحافظ', 'على', 'كل', 'قطرة|gen', 'ماء');
+// Says تَنْتَشِرُ الطّاقَة once تنتشر is in PRESENT_VERBS (TO-44 list, TO-41C).
+const solarSpreading = joinArticle(S('Solar energy is spreading fast.', 'تنتشر', 'الطاقة', 'الشمسية', 'انتشارا', 'سريعا'));
 const beganPanels = S('We started putting solar panels on the roof.', 'بدأنا', 'نركب', 'ألواحا', 'شمسية', 'على', 'السطح');
 const pollutionCities = S('Pollution is a big problem in cities.', 'التلوث', 'مشكلة', 'كبيرة', 'في', 'المدن');
-const plantTrees = S('We plant trees out of care for the environment.', 'نزرع', 'الأشجار', 'حرصا', 'على', 'البيئة');
+const plantTrees = joinArticle(S('We plant trees out of care for the environment.', 'نزرع', 'الأشجار', 'حرصا', 'على', 'البيئة'));
 const tempRises = S('The temperature rises every year.', 'ترتفع', 'درجة الحرارة', 'كل', 'سنة');
-const sortWaste = S('I sort the waste at home.', 'أفصل', 'النفايات', 'في', 'البيت');
+const sortWaste = joinArticle(S('I sort the waste at home.', 'أفصل', 'النفايات', 'في', 'البيت'));
 const waterScarce = S('Water is scarce in the region.', 'المياه', 'قليلة', 'في', 'المنطقة');
 const recyclingImportant = S('Recycling is important.', 'إعادة التدوير', 'مهمة');
 const futureGenerations = S('We think of future generations.', 'نفكر', 'في', 'الأجيال', 'القادمة');
 const climateChanging = S('The climate is changing.', 'المناخ', 'يتغير');
-const treesInCities = S('We plant trees in the cities.', 'نزرع', 'الأشجار', 'في', 'المدن');
+const treesInCities = joinArticle(S('We plant trees in the cities.', 'نزرع', 'الأشجار', 'في', 'المدن'));
 
 const l6: CourseLesson = {
   id: 'ak3-l6',
@@ -234,7 +242,7 @@ const l6: CourseLesson = {
       toArabic('The language has changed a great deal.', languageChanged, ['اختلافا', 'اللهجات']),
       toArabic('so that they love standard Arabic', ['كي', 'يحبوا', 'الفصحى'], ['يحبون', 'العامية']),
       toEnglish('يَتَعَلَّمُ الأَطْفالُ في مَدارِسَ كَثِيرَةٍ لُغَتَيْن', ['Children', 'learn', 'two', 'languages', 'in', 'many', 'schools'], ['one', 'few']),
-      toArabic('Young people write in Latin letters.', ['يكتب', 'الشباب', 'بحروف', 'لاتينية'], ['الأطفال', 'العامية']),
+      toArabic('Young people write in Latin letters.', youngLatin, ['الأطفال', 'العامية']),
       buildWord('الفصحى', ['ض', 'خ']),
     ],
     listen: [
@@ -247,10 +255,11 @@ const l6: CourseLesson = {
         [
           fushaWontDie,
           S('No, standard Arabic will not die.', 'لا', 'لن', 'تموت', 'الفصحى'),
-          S('Standard Arabic will not die.', 'الفصحى', 'لن', 'تموت'),
-          S('No, standard Arabic will not die.', 'لا', 'الفصحى', 'لن', 'تموت'),
-          S('It will not die.', 'لن', 'تموت'),
-          S('No, it will not die.', 'لا', 'لن', 'تموت'),
+          // At the end of a sentence the verb is said in pause, تَمُوت.
+          S('Standard Arabic will not die.', 'الفصحى', 'لن', 'تموت|end'),
+          S('No, standard Arabic will not die.', 'لا', 'الفصحى', 'لن', 'تموت|end'),
+          S('It will not die.', 'لن', 'تموت|end'),
+          S('No, it will not die.', 'لا', 'لن', 'تموت|end'),
         ],
       ),
       respond(
@@ -273,7 +282,7 @@ const l6: CourseLesson = {
         'Answer yes, in a full sentence: the dialects differ a great deal.',
         [
           dialectsDiffer,
-          S('Yes, the dialects differ a great deal.', 'نعم', 'تختلف', 'اللهجات', 'اختلافا', 'كبيرا'),
+          joinArticle(S('Yes, the dialects differ a great deal.', 'نعم', 'تختلف', 'اللهجات', 'اختلافا', 'كبيرا')),
           S('The dialects differ a great deal.', 'اللهجات', 'تختلف', 'اختلافا', 'كبيرا'),
           S('Yes, the dialects differ a great deal.', 'نعم', 'اللهجات', 'تختلف', 'اختلافا', 'كبيرا'),
           S('They differ a great deal.', 'تختلف', 'اختلافا', 'كبيرا'),
@@ -414,7 +423,7 @@ const l7: CourseLesson = {
       toArabic('The topic is not easy.', ['ليس', 'الموضوع', 'سهلا'], ['ليست', 'بسيطة']),
       toEnglish('لا شَكَّ أَنَّ المَوْضُوعَ حَسّاس', ['There', 'is', 'no', 'doubt', 'that', 'the', 'topic', 'is', 'sensitive'], ['simple', 'easy']),
       toEnglish('تُقامُ الانْتِخاباتُ كُلَّ خَمْسِ سَنَوات', ['Elections', 'are', 'held', 'every', 'five', 'years'], ['four', 'chosen']),
-      toArabic('Members of parliament are chosen by election.', ['يختار|pass', 'النواب', 'بالانتخاب'], ['يقال', 'الدين']),
+      toArabic('Members of parliament are chosen by election.', mpsChosen, ['يقال', 'الدين']),
       buildWord('السياسة', ['ص', 'ش']),
     ],
     listen: [
@@ -471,7 +480,7 @@ const l8: CourseLesson = {
   id: 'ak3-l8',
   number: 8,
   title: 'A smaller world',
-  titleAr: 'العولمة في حياتنا',
+  titleAr: 'عالم أصغر',
   goal: 'Weigh what globalization brings and what it costs, and use four-letter verbs and the words made from them: ترجم and الترجمة, سيطر, برمج and مبرمج, and العولمة itself.',
   dialogue: [
     line(
@@ -494,9 +503,9 @@ const l8: CourseLesson = {
     ),
     line(
       'Lina',
-      'أَخِي يُبَرْمِجُ تَطْبِيقاتٍ لِشَرِكَةٍ أَجْنَبِيَّة، وَيَعْمَلُ مِنْ بَيْتِهِ في الرِّباط.',
-      'akhī yubarmiju taṭbīqātin li-sharikatin ajnabiyya, wa-yaʿmalu min baytihi fī r-ribāṭ.',
-      'My brother programs apps for a foreign company, and he works from his home in Rabat.',
+      'أَخِي يُبَرْمِجُ تَطْبِيقاتٍ لِشَرِكَةٍ أَجْنَبِيَّة، وَأَنا أُتَرْجِمُ مَقالاتٍ مِنَ الفَرَنْسِيَّةِ إِلى العَرَبِيَّة.',
+      'akhī yubarmiju taṭbīqātin li-sharikatin ajnabiyya, wa-anā utarjimu maqālātin mina l-faransiyyati ilā l-ʿarabiyya.',
+      'My brother programs apps for a foreign company, and I translate articles from French into Arabic.',
     ),
     line(
       'Faris',
@@ -570,6 +579,15 @@ const l8: CourseLesson = {
     'الاستهلاك',
     'نرى',
   ],
+  // One idea per cue, and Lina's brother once (40C-20).
+  writeAbout: {
+    cues: [
+      cue('Say what globalization brings, good and bad.', benefitsHarms),
+      cue('Say what someone in your family does for work.', brotherProgrammer),
+      cue('Say something that is the same in every city now.', sameShops),
+      cue('Say who controls the market.', companiesControl),
+    ],
+  },
   parts: {
     written: [
       copy(brotherProgrammer),
@@ -577,13 +595,13 @@ const l8: CourseLesson = {
       copy(companiesControl),
       copy(novelsTranslated),
       copy(benefitsHarms),
-      recall(programsApps),
+      orAlso(recall(programsApps), S('My brother programs apps.', 'أخي', 'يبرمج', 'تطبيقات')),
       recall(translationImportant),
     ],
     drag: [
       match(['العولمة', 'الثقافة', 'الترجمة', 'فوائد', 'العمال']),
       match(['ترجم', 'سيطر', 'برمج', 'خسر'], 'Match the verbs.'),
-      toArabic('Big companies control the market.', ['تسيطر', 'الشركات', 'الكبرى', 'على', 'السوق'], ['سيطر', 'المحلات']),
+      toArabic('Big companies control the market.', companiesControl, ['سيطر', 'المحلات']),
       toEnglish('لِلْعَوْلَمَةِ فَوائِدُ وَأَضْرار', ['Globalization', 'has', 'benefits', 'and', 'harms'], ['no', 'only']),
       toEnglish(
         'تُرْجِمَتْ رِواياتٌ عَرَبِيَّةٌ كَثِيرَةٌ إِلى لُغاتٍ أُخْرى',
@@ -629,7 +647,13 @@ const l8: CourseLesson = {
     ],
     together: [
       dictate(brotherProgrammer),
-      recall(smallVillage),
+      orAlso(
+        recall(smallVillage),
+        // صار and أصبح are taught as equal (ak2-l9), in either order (40C-04).
+        S('The world has become a small village.', 'صار', 'العالم', 'قرية', 'صغيرة'),
+        S('The world has become a small village.', 'العالم', 'أصبح', 'قرية', 'صغيرة'),
+        S('The world has become a small village.', 'العالم', 'صار', 'قرية', 'صغيرة'),
+      ),
       toArabic('Some workers lost their jobs.', ['خسر', 'بعض', 'العمال', 'أعمالهم'], ['ترجم', 'الشركات']),
       respond({ voc: 'هَلْ خَسِرَ العُمّالُ أَعْمالَهُم؟', en: 'Did the workers lose their jobs?' }, 'Answer that some workers lost their jobs.', [
         workersLost,
@@ -652,7 +676,7 @@ const l9: CourseLesson = {
   id: 'ak3-l9',
   number: 9,
   title: 'Citizens and neighbors',
-  titleAr: 'المواطنة والتنوع',
+  titleAr: 'مواطنون وجيران',
   goal: 'Talk about citizenship, rights and duties, and a mixed neighborhood from several points of view; give a reason with a noun such as رغبة, احتراما or حرصا; and say what people began to do with بدأ, أخذ or شرع and a present verb.',
   dialogue: [
     line(
@@ -736,6 +760,16 @@ const l9: CourseLesson = {
     'جماعة',
     'حرصا',
   ],
+  // A task line that keeps the words to use (R-101 F-5), and a cue for each of them.
+  writeAbout: {
+    task: 'talk about citizenship, its rights and duties and your neighborhood, give a reason with رغبة, احتراما or حرصا, and say what people began to do with بدأ, أخذ or شرع',
+    cues: [
+      cue('Say what rights and duties citizens have.', rightsDuties),
+      cue('Say why you took part in something, with رغبة.', tookPartToKnow),
+      cue('Say why people do something, with احتراما or حرصا.', taxesRespect),
+      cue('Say what people in your neighborhood began to do, with بدأ, أخذ or شرع.', neighborsBegan),
+    ],
+  },
   parts: {
     written: [
       copy(tookPartToKnow),
@@ -743,13 +777,22 @@ const l9: CourseLesson = {
       copy(neighborsBegan),
       copy(amazighOfficial),
       copy(taxesRespect),
-      recall(peopleCooperate),
-      recall(youthOrganize),
+      // The lesson teaches بدأ, أخذ and شرع as equal: each counts (40C-04).
+      orAlso(
+        recall(peopleCooperate),
+        S('People began to cooperate more.', 'بدأ', 'الناس', 'يتعاونون', 'أكثر'),
+        S('People began to cooperate more.', 'أخذ', 'الناس', 'يتعاونون', 'أكثر'),
+      ),
+      orAlso(
+        recall(youthOrganize),
+        S('Young people started organizing activities for children.', 'بدأ', 'الشباب', 'ينظمون', 'أنشطة', 'للأطفال'),
+        S('Young people started organizing activities for children.', 'شرع', 'الشباب', 'ينظمون', 'أنشطة', 'للأطفال'),
+      ),
     ],
     drag: [
       match(['المواطنة', 'حقوق', 'واجبات', 'المبادرة', 'الضرائب']),
       toEnglish('شارَكْتُ في المُبادَرَةِ رَغْبَةً في التَّعارُف', ['I', 'joined', 'the', 'initiative', 'to', 'meet', 'people'], ['out', 'law']),
-      toArabic('We pay taxes out of respect for the law.', ['ندفع', 'الضرائب', 'احتراما', 'للقانون'], ['حرصا', 'المواطنين']),
+      toArabic('We pay taxes out of respect for the law.', taxesRespect, ['حرصا', 'المواطنين']),
       toEnglish('بَدَأَ الجِيرانُ يَلْتَقُونَ كُلَّ شَهْر', ['The', 'neighbors', 'began', 'meeting', 'every', 'month'], ['week', 'stopped']),
       toArabic('People began to cooperate more.', ['شرع', 'الناس', 'يتعاونون', 'أكثر'], ['يلتقون', 'المواطنين']),
       toArabic(
@@ -776,7 +819,11 @@ const l9: CourseLesson = {
       respond(
         { voc: 'مَاذا بَدَأَ الجِيرانُ يَفْعَلُون؟', en: 'What did the neighbors begin to do?' },
         'Answer in a full sentence: the neighbors began meeting every month.',
-        [neighborsBegan],
+        [
+          neighborsBegan,
+          S('The neighbors began meeting every month.', 'أخذ', 'الجيران', 'يلتقون', 'كل', 'شهر'),
+          S('The neighbors began meeting every month.', 'شرع', 'الجيران', 'يلتقون', 'كل', 'شهر'),
+        ],
       ),
       respond(
         { voc: 'هَلْ هُناكَ فَرْقٌ بَيْنَ المُواطِنِينَ أَمامَ القانُون؟', en: 'Is there any difference between citizens before the law?' },
@@ -794,7 +841,7 @@ const l9: CourseLesson = {
         [
           taxesRespect,
           S('Out of respect for the law.', 'احتراما', 'للقانون'),
-          S('We pay taxes out of respect for the law.', 'نحن', 'ندفع', 'الضرائب', 'احتراما', 'للقانون'),
+          joinArticle(S('We pay taxes out of respect for the law.', 'نحن', 'ندفع', 'الضرائب', 'احتراما', 'للقانون')),
         ],
       ),
       recall(noDifference),
@@ -813,7 +860,7 @@ const l10: CourseLesson = {
   id: 'ak3-l10',
   number: 10,
   title: 'A greener future',
-  titleAr: 'من أجل بيئة أنظف',
+  titleAr: 'مستقبل أخضر',
   goal: 'Describe problems in the environment (water, heat, energy, waste) and what people and governments do about them, reviewing the grammar of lessons 6 to 9 on a new topic.',
   dialogue: [
     line(
@@ -925,9 +972,9 @@ const l10: CourseLesson = {
     ],
     drag: [
       match(['البيئة', 'التلوث', 'الطاقة', 'النفايات', 'المناخ']),
-      toArabic('Solar energy is spreading fast.', ['تنتشر', 'الطاقة', 'الشمسية', 'انتشارا', 'سريعا'], ['ترتفع', 'المياه']),
+      toArabic('Solar energy is spreading fast.', solarSpreading, ['ترتفع', 'المياه']),
       toEnglish('يَجِبُ أَنْ نُحافِظَ عَلى كُلِّ قَطْرَةِ مَاء', ['We', 'must', 'save', 'every', 'drop', 'of', 'water'], ['energy', 'waste']),
-      toArabic('I sort the waste at home.', ['أفصل', 'النفايات', 'في', 'البيت'], ['نزرع', 'السطح']),
+      toArabic('I sort the waste at home.', sortWaste, ['نزرع', 'السطح']),
       toEnglish(
         'بَدَأْنا نُرَكِّبُ أَلْواحًا شَمْسِيَّةً عَلى السَّطْح',
         ['We', 'started', 'putting', 'solar', 'panels', 'on', 'the', 'roof'],
@@ -943,7 +990,7 @@ const l10: CourseLesson = {
       respond(
         { voc: 'مَاذا تَفْعَلِينَ في البَيْتِ مِنْ أَجْلِ البِيئَة؟', en: 'What do you do at home for the environment? (to a woman)' },
         'Answer as Lina, in a full sentence: you sort the waste at home.',
-        [sortWaste, S('I sort the waste at home.', 'أنا', 'أفصل', 'النفايات', 'في', 'البيت')],
+        [sortWaste, joinArticle(S('I sort the waste at home.', 'أنا', 'أفصل', 'النفايات', 'في', 'البيت'))],
       ),
       respond({ voc: 'كَيْفَ تَنْتَشِرُ الطّاقَةُ الشَّمْسِيَّة؟', en: 'How is solar energy spreading?' }, 'Answer that it is spreading fast.', [
         solarSpreading,
@@ -951,7 +998,7 @@ const l10: CourseLesson = {
         S('Solar energy is spreading fast.', 'الطاقة', 'الشمسية', 'تنتشر', 'انتشارا', 'سريعا'),
         S('It is spreading fast.', 'تنتشر', 'انتشارا', 'سريعا'),
         S('Fast.', 'انتشارا', 'سريعا'),
-        S('Solar energy is spreading fast.', 'تنتشر', 'الطاقة', 'الشمسية', 'بسرعة'),
+        joinArticle(S('Solar energy is spreading fast.', 'تنتشر', 'الطاقة', 'الشمسية', 'بسرعة')),
         S('Solar energy is spreading fast.', 'الطاقة', 'الشمسية', 'تنتشر', 'بسرعة'),
         S('It is spreading fast.', 'تنتشر', 'بسرعة'),
       ]),
@@ -961,7 +1008,7 @@ const l10: CourseLesson = {
         [
           plantTrees,
           S('Out of care for the environment.', 'حرصا', 'على', 'البيئة'),
-          S('We plant trees out of care for the environment.', 'نحن', 'نزرع', 'الأشجار', 'حرصا', 'على', 'البيئة'),
+          joinArticle(S('We plant trees out of care for the environment.', 'نحن', 'نزرع', 'الأشجار', 'حرصا', 'على', 'البيئة')),
         ],
       ),
       respond(
@@ -980,7 +1027,11 @@ const l10: CourseLesson = {
       ),
       dictate(plantTrees),
       match(['قطرة', 'السطح', 'الأشجار', 'الخبراء']),
-      recall(neighborsBegan),
+      orAlso(
+        recall(neighborsBegan),
+        S('The neighbors began meeting every month.', 'أخذ', 'الجيران', 'يلتقون', 'كل', 'شهر'),
+        S('The neighbors began meeting every month.', 'شرع', 'الجيران', 'يلتقون', 'كل', 'شهر'),
+      ),
       toEnglish(
         'يَرى بَعْضُ الخُبَراءِ أَنَّ الحُكُوماتِ هِيَ المَسْؤُولَةُ الأُولى',
         ['Some', 'experts', 'think', 'governments', 'are', 'mainly', 'responsible'],
