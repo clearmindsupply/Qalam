@@ -135,7 +135,7 @@ describe('Write about it', () => {
 });
 
 describe('Write about it as a lesson words it (TO-44)', () => {
-  const AUTHORED = ['m1-l2', 'm1-l4', 'ak1-c2', 'ak1-c5', 'ak1-c6', 'ak1-c8', 'ak1-c9', 'ak1-c10', 'ak1-c12'];
+  const AUTHORED = ['m1-l2', 'm1-l4', 'ak1-c2', 'ak1-c5', 'ak1-c6', 'ak1-c8', 'ak1-c9', 'ak1-c10', 'ak1-c11', 'ak1-c12'];
   const lesson = (id: string) => ALL_LESSONS.find((l) => l.id === id)!;
   const arabicWords = (s: string) => (s.match(/[\u0621-\u064A\u0640]+/g) ?? []).map((w) => normalize(w));
 
@@ -177,6 +177,11 @@ describe('Write about it as a lesson words it (TO-44)', () => {
       'Ask a man where he is from.',
     ]);
     expect(taskOf(lesson('m1-l2'))!.cues.map((c) => c.en)).not.toContain("Yes, I'm a student. (a woman speaking)");
+    // ak1-c11's goal names الذي and التي: one cue asks for التي, with the chapter's own التي sentence (TO-44 IV&V F3).
+    const c11 = taskOf(lesson('ak1-c11'))!.cues;
+    expect(c11.map((c) => c.cue)).toContain('Say who a woman you know is, with التي.');
+    expect(c11.find((c) => c.cue.includes('التي'))!.ar).toBe('الطالبة التي تسكن معي');
+    expect(c11.find((c) => c.cue.includes('الذي'))!.ar).toContain('الذي');
   });
 });
 

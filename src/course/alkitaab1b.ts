@@ -899,6 +899,15 @@ const ch11: CourseLesson = {
   title: 'Friends',
   titleAr: 'الدرس الحادي عشر',
   goal: 'Describe people with الذي and التي, say what someone said with قال, and talk about your friends and feeling shy.',
+  // التي gets a cue of its own: the chosen sentences used الذي twice and never التي (TO-44 IV&V F3).
+  writeAbout: {
+    cues: [
+      cue('Say something about one of your friends, with الذي.', friendCairoStudent),
+      cue('Say who a woman you know is, with التي.', studentWithMe),
+      cue('Say what someone said, with قال or قالت.', friendSaidThanks),
+      cue('Say when you feel shy.', feelShyPeople),
+    ],
+  },
   dialogue: [
     line(
       'Mona',
