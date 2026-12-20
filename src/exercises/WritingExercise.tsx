@@ -753,21 +753,22 @@ export function WritingExercise({
   const shapeScoresFor = (strokes: Stroke[]): number[] =>
     sentenceView(candidates, wordsRef.current).targets.map((tg) => shapeOf(scoreTarget(strokes, tg)?.result));
   /**
-   * For each live target, whether these strokes fit a start of its word (ScriptConfig.starts) with a shape
-   * score at least the whole word's: ink that may be a word still being written (TO-42A fix round 1, F-1).
-   * Only for targets they pass, and only the first STARTS_TRIED starts, longest first; asked only at a
-   * next-word split, and scored once per start through the cache.
+   * May these strokes still be unfinished (TO-42A fix round 1, F-1): do they fit a start of some live
+   * target (its first STARTS_TRIED starts, longest first) at least as well as their best whole target?
+   * Targets are tried best first; asked only at a next-word split, and scored through the cache.
    */
-  const unfinishedFor = (strokes: Stroke[]): boolean[] => {
+  const unfinishedFor = (strokes: Stroke[]): boolean => {
     const whole = shapeScoresFor(strokes);
-    return sentenceView(candidates, wordsRef.current).targets.map(
-      (tg, i) =>
-        !!scoreTarget(strokes, tg)?.ok &&
+    const best = Math.max(0, ...whole);
+    return sentenceView(candidates, wordsRef.current)
+      .targets.map((tg, i) => ({ tg, s: whole[i] }))
+      .sort((x, y) => y.s - x.s)
+      .some(({ tg }) =>
         script
           .starts(tg.text)
           .slice(0, STARTS_TRIED)
-          .some((start) => shapeOf(scoreTarget(strokes, { text: start })?.result) >= whole[i]),
-    );
+          .some((start) => shapeOf(scoreTarget(strokes, { text: start })?.result) >= best),
+      );
   };
   /** Whether these strokes pass each live target, in target order. */
   const passesEachFor = (strokes: Stroke[]): boolean[] =>
@@ -884,7 +885,7 @@ export function WritingExercise({
       ),
       scoreEach: (count) => shapeScoresFor(ink.slice(0, count)),
       passEach: (count) => passesEachFor(ink.slice(0, count)),
-      unfinishedEach: (count) => unfinishedFor(ink.slice(0, count)),
+      unfinished: (count) => unfinishedFor(ink.slice(0, count)),
     };
     const b = wordBoundary(pens, now, padLine(FL, script), policy, exp, hover.current);
     if (b.kind === 'finish') {

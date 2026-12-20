@@ -48,10 +48,10 @@ import { bh, bw, unionAll as union0, type Box } from '../core/geom';
  * passes at a low 71, and the alif of أنا written at once 0.26F to 0.32F away raised it by 2.5 to 9.6
  * points, so the reach took it, and at 1.1x and 0.32F so did R-75's margin, on 5114e65 too. So ink that
  * passes a live target takes a stroke past the gap, by the margin or within the reach, only while it may
- * be unfinished: it fits a start of a word it passes (ScriptConfig.starts) at least as well as that word.
- * Ink that passes nothing keeps both rules as they were. On every course word pair at 0.8x, 1x and 1.3x
- * and both sizes, with the next word's first stroke 0.3F and 0.39F away, no right word takes it that
- * 5114e65 split off, and no right word is cut while written (TO-42A report, fix round 1).
+ * be unfinished: it fits a start of a live word (ScriptConfig.starts) at least as well as it fits any whole
+ * live word. Ink that passes nothing keeps both rules as they were. On every course word pair at 0.8x,
+ * 1x and 1.3x and both sizes, with the next word's first stroke 0.3F and 0.39F away, no right word takes
+ * it that 5114e65 split off, and no right word is cut while written (TO-42A report, fix round 1).
  */
 
 /** One pen stroke as the pad sees it. Times in ms on one clock (PointerEvent.timeStamp). */
@@ -112,12 +112,12 @@ export interface WordExpectation {
   /** Whether the first `count` strokes pass each live target, in target order (TO-42A item J) */
   passEach?: (count: number) => readonly boolean[];
   /**
-   * For each live target the first `count` strokes pass, whether they fit one of its first STARTS_TRIED
-   * starts (ScriptConfig.starts: هذ of هذا, آد of آدم) with a shape score at least the whole word's, in
-   * target order (false for a target they do not pass): ink that may still be unfinished (TO-42A fix
-   * round 1, F-1). Asked only at the next-word split. Without it the split does not ask.
+   * May the first `count` strokes still be unfinished: do they fit a start of some live target (one of its
+   * first STARTS_TRIED starts, ScriptConfig.starts: هذ of هذا, آد of آدم) with a shape score at least
+   * their best over the whole live targets? (TO-42A fix round 1, F-1.) Asked only at the next-word split,
+   * for ink that passes a live target. Without it the split does not ask.
    */
-  unfinishedEach?: (count: number) => readonly boolean[];
+  unfinished?: (count: number) => boolean;
 }
 
 /** One possible target as the pad's model draws it at the line's size. */
@@ -195,8 +195,8 @@ export const SHORT_EM = 0.85;
 /**
  * How many starts of a word are tried, longest first, to tell whether ink that passes may be unfinished
  * (TO-42A fix round 1, F-1). Each is a full scorer fit, 30 to 90 ms on a busy test host, so a whole long
- * word would cost up to ten. Inside every course word written at 0.8x, 1x and 1.3x at both sizes, the
- * start that fitted was always the first, the word without its last letter.
+ * word would cost up to ten. Inside every course sentence word written alone at 0.8x, 1x and 1.3x at both
+ * sizes, the start that fitted was always the first, the word without its last letter.
  */
 export const STARTS_TRIED = 3;
 
@@ -354,17 +354,15 @@ function joinsOwnTarget(j: number, reach: boolean, policy: BoundaryPolicy, expec
 
 /**
  * May the ink of the first `j` strokes, which passes a live target, still be unfinished (TO-42A fix round
- * 1, F-1)? It fits a start of a word it passes (ScriptConfig.starts) as well as that word. A whole word
- * fits itself better than any start of it (آدم 71, آد at most 42), and هذ fits هذ better than هذا. The
- * scorer fits ink to the model's box, so a stroke beyond a whole word can still raise its score (the alif
- * of أنا raised آدم's by 2.5 to 9.6 points); this asks what the ink is, not what the stroke does to it.
- * Without the starts' fits it is not asked (true).
+ * 1, F-1)? It fits a start of a live word (ScriptConfig.starts) at least as well as it fits any whole live
+ * word. A whole word fits itself better than any start of it (آدم 71, آد at most 42); هذ fits هذ better
+ * than هذا, and better than لا or ليس, other answers' first words it may pass (ak2-l9). The scorer fits ink
+ * to the model's box, so a stroke beyond a whole word can still raise its score (the alif of أنا raised
+ * آدم's by 2.5 to 9.6 points); this asks what the ink is, not what the stroke does to it. Without the
+ * expectation's answer it is not asked (true).
  */
 export function unfinished(j: number, expect?: WordExpectation): boolean {
-  if (!expect?.unfinishedEach) return true;
-  const each = expect.unfinishedEach(j),
-    pass = expect.passEach?.(j);
-  return each.some((u, i) => u && (!pass || pass[i]));
+  return expect?.unfinished ? expect.unfinished(j) : true;
 }
 
 export function wordBoundary(

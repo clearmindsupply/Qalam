@@ -110,17 +110,15 @@ async function installReplay(page: Page) {
         ),
         scoreEach: (c: number) => each(ink.slice(0, c)),
         passEach: (c: number) => passEach(ink.slice(0, c)),
-        // As WritingExercise.unfinishedFor (fix round 1, F-1): for a target the ink passes, whether it fits
-        // one of the first STARTS_TRIED starts of the word as well as the word.
-        unfinishedEach: (c: number) =>
-          o.targets.map((t: string) => {
-            const ss = ink.slice(0, c);
-            const whole = shape(scored(ss, t));
-            return (
-              (scored(ss, t)?.score ?? 0) >= 60 &&
-              (q.arabic.starts(t) as string[]).slice(0, q.boundary.STARTS_TRIED).some((st) => shape(scored(ss, st)) >= whole)
-            );
-          }),
+        // As WritingExercise.unfinishedFor (fix round 1, F-1): does the ink fit one of the first STARTS_TRIED
+        // starts of some target at least as well as its best whole target?
+        unfinished: (c: number) => {
+          const ss = ink.slice(0, c);
+          const best = Math.max(0, ...each(ss));
+          return o.targets.some((t: string) =>
+            (q.arabic.starts(t) as string[]).slice(0, q.boundary.STARTS_TRIED).some((st) => shape(scored(ss, st)) >= best),
+          );
+        },
       });
       const pens = (ink: S[]) =>
         ink.map((s, j) => ({
