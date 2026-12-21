@@ -20,9 +20,11 @@ export interface VocabEntry {
   tr: string;
   en: string;
   /**
-   * The citation form, where `voc` carries the case vowel every sentence of the course gives the
-   * phrase (دَرَجَةُ الحَرارَة). Only the New words card shows and speaks it; sentences, checks and
-   * recall keep `voc` (TO-41 fix round 1, F-1). Written tr first: vocab.test.ts reads `key: { voc:` as a key.
+   * The citation form, where `voc` carries the vowel every sentence of the course gives a phrase that
+   * is not an iḍāfa (السَّنَةَ القادِمَة, "next year" as a time). Only the New words card shows and speaks
+   * it; sentences, checks and recall keep `voc` (TO-41 fix round 1, F-1). A two-word iḍāfa has none: said
+   * on its own it reads its first term with its case vowel, on the card and in items alike (كُرَةُ القَدَم,
+   * دَرَجَةُ الحَرارَة; R-111 F-3). Written tr first: vocab.test.ts reads `key: { voc:` as a key.
    */
   cite?: { tr: string; voc: string };
 }
@@ -306,12 +308,8 @@ export const VOCAB: Record<string, VocabEntry> = {
   اليوم: { voc: 'اليَوْم', tr: 'al-yawm', en: 'today' },
   الصيف: { voc: 'الصَّيْف', tr: 'aṣ-ṣayf', en: 'summer' },
   الشتاء: { voc: 'الشِّتاء', tr: 'ash-shitāʾ', en: 'winter' },
-  'درجة الحرارة': {
-    voc: 'دَرَجَةُ الحَرارَة',
-    tr: 'darajatu l-ḥarāra',
-    en: 'the temperature',
-    cite: { tr: 'darajat al-ḥarāra', voc: 'دَرَجَة الحَرارَة' },
-  },
+  // A two-word iḍāfa said on its own reads its first term with its case vowel, on the card too (R-111 F-3).
+  'درجة الحرارة': { voc: 'دَرَجَةُ الحَرارَة', tr: 'darajatu l-ḥarāra', en: 'the temperature' },
   عشرون: { voc: 'عِشْرُون', tr: 'ʿishrūn', en: 'twenty' },
   ثلاثون: { voc: 'ثَلاثُون', tr: 'thalāthūn', en: 'thirty' },
   أربعون: { voc: 'أَرْبَعُون', tr: 'arbaʿūn', en: 'forty' },
@@ -322,7 +320,9 @@ export const VOCAB: Record<string, VocabEntry> = {
   السباحة: { voc: 'السِّباحَة', tr: 'as-sibāḥa', en: 'swimming' },
   السفر: { voc: 'السَّفَر', tr: 'as-safar', en: 'travel' },
   الموسيقى: { voc: 'المُوسِيقى', tr: 'al-mūsīqā', en: 'music' },
-  'وقت الفراغ': { voc: 'وَقْتِ الفَراغ', tr: 'waqti l-farāgh', en: 'free time', cite: { tr: 'waqt al-farāgh', voc: 'وَقْت الفَراغ' } },
+  // Said on its own with the case vowel of a phrase alone (R-111 F-3); after في a sentence uses its |gen twin.
+  'وقت الفراغ': { voc: 'وَقْتُ الفَراغ', tr: 'waqtu l-farāgh', en: 'free time' },
+  'وقت الفراغ|gen': { voc: 'وَقْتِ الفَراغ', tr: 'waqti l-farāgh', en: 'free time' },
   هوايتي: { voc: 'هِوايَتِي', tr: 'hiwāyatī', en: 'my hobby' },
   لماذا: { voc: 'لِماذا', tr: 'limādhā', en: 'why' },
   لأني: { voc: 'لِأَنِّي', tr: 'li-annī', en: 'because I' },

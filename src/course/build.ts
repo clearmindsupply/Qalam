@@ -77,6 +77,30 @@ export const isPresentVerb = (key: string) => PRESENT_VERBS.has(key);
 const SECOND_PERSON = new Set(['تفهم', 'تتكلم', 'تسكن', 'تأكل', 'تشرب', 'تدرس', 'تتصل']);
 /** The particles, by key, before which a present verb takes the subjunctive fatha; after لم it ends in sukun. */
 const SUBJUNCTIVE_AFTER = new Set(['لن', 'أن', 'كي', 'لكي', 'حتى']);
+/** The particles after which a verb is in the subjunctive or, after لم, the jussive: both drop the same final nūn. */
+const MOOD_AFTER = new Set([...SUBJUNCTIVE_AFTER, 'لم']);
+
+/**
+ * Whether a verb's person and number, as its gloss names them, is one of the five forms whose
+ * subjunctive and jussive drop the final nūn (R-111 F-2): "they ..." (men, or two), "you ... (to a
+ * woman)", "you ... (to a group)", "you two ...". After أَنْ, لَنْ or لَمْ these are said يُصَوِّتُوا,
+ * تَنْدَمِي, يَفْهَما, and written without the nūn, so the sentence needs that form's own key
+ * (يهاجروا "they emigrate (after أن)"). A form for women keeps its nūn (أَنْ يَكْتُبْنَ), and a verb for I,
+ * he, she, it or we keeps whatever its last letter is (أَنْ تَكُونَ, "it is"). Decided by the gloss, never
+ * by the ending.
+ */
+export function dropsNun(key: string): boolean {
+  const en = VOCAB[key]?.en ?? '';
+  if (/\((?:to )?women\)/.test(en)) return false;
+  return /^\(?(they|you two)\b/.test(en) || (/^\(?you\b/.test(en) && /\(to (a woman|a group|two)\b/.test(en));
+}
+
+/** Keys a verb list must not hold: the joining and subjunctive rules would put a vowel on a nūn the form drops. */
+export const verbListFaults = (keys: Iterable<string>): string[] => [...keys].filter(dropsNun);
+{
+  const faults = verbListFaults([...PRESENT_VERBS, ...LONG_PRESENT_VERBS]);
+  if (faults.length) throw new Error(`PRESENT_VERBS: ${faults.join(', ')} drop their nūn after لن and أن; give each mood its own key`);
+}
 
 /** Whether a vowelled word ends in a bare consonant: no short vowel, tanwīn or sukun after its last letter (a shadda may be there). */
 const endsBare = (w: string) => !/[\u064B-\u0650\u0652]/.test(/[\u064B-\u0652]*$/.exec(w)![0]);
@@ -87,10 +111,17 @@ const endsBare = (w: string) => !/[\u064B-\u0650\u0652]/.test(/[\u064B-\u0652]*$
  * لَنْ أُسافِر في الصَّيْف is said لَنْ أُسافِرَ في الصَّيْف and أُرِيد أَنْ أَزُور عائِلَتِي is said أُرِيد أَنْ
  * أَزُورَ عائِلَتِي, as Part Three's sentences say it. A verb that ends the sentence is said in pause,
  * as cited. Only that vowel changes, so the word can still be spoken on its own.
+ *
+ * Checked by the verb's person and number, not its last letter (R-111 F-2): after these particles or
+ * لَمْ, a verb for they, you to a woman, you to a group or two that still has its nūn (يصوتون) is the
+ * indicative, which no vowel can mend, so the sentence is refused where it is built.
  */
 function moods(vocs: string[], keys: string[]): string[] {
   return vocs.map((w, i) => {
-    if (i === vocs.length - 1 || !SUBJUNCTIVE_AFTER.has(keys[i - 1])) return w;
+    const [before, key] = [keys[i - 1], keys[i]];
+    if (MOOD_AFTER.has(before) && dropsNun(key) && written(key).endsWith('ن'))
+      throw new Error(`After ${before}, "${key}" (${entry(key).en}) drops its final nūn: use that form's own key, as يهاجروا is`);
+    if (i === vocs.length - 1 || !SUBJUNCTIVE_AFTER.has(before)) return w;
     if (PRESENT_VERBS.has(keys[i]) && endsBare(w)) return w + FATHA;
     if (LONG_PRESENT_VERBS.has(keys[i]) && /(\u0650ي|\u064Fو)$/.test(w)) return w + FATHA;
     return w;
@@ -268,6 +299,36 @@ export function trOf(s: Sentence): string {
       return before && article && /[aiuāīū]$/.test(before.tr) && !pausalTa(before.voc) ? w.tr.slice(1) : w.tr;
     })
     .join(' ');
+}
+
+/**
+ * The transliteration of a word bank's Arabic answer as it is spoken after Check: its answer keys (the
+ * tiles that build it, in order) read with the vowels of `answerSay`, so it follows what the learner
+ * hears (qad yaktubu l-kātib), not each tile's own transliteration side by side (R-111). Undefined when
+ * a tile has no key or the spoken sentence does not say those keys word for word.
+ */
+export function answerTr(ex: WordBankExercise): string | undefined {
+  if (ex.answerLang !== 'ar' || !ex.answerSay) return undefined;
+  const used = new Set<number>();
+  const keys: string[] = [];
+  for (const w of ex.answers[0] ?? []) {
+    const i = ex.tiles.findIndex((t, j) => !used.has(j) && typeof t !== 'string' && t.text === w && !!t.key && t.key in VOCAB);
+    if (i < 0) return undefined;
+    used.add(i);
+    keys.push((ex.tiles[i] as { key: string }).key);
+  }
+  const said = ex.answerSay.trim();
+  // A sentence that is one phrase of the vocabulary, said as that phrase (ما اسْمُك): the phrase's own.
+  const phrase = VOCAB[ex.answers[0].join(' ')];
+  if (phrase?.voc === said) return phrase.tr;
+  if (!keys.length) return undefined;
+  if (fits(keys, said.split(/\s+/))) return trOf({ en: '', keys, voc: said });
+  // A vowel said() cannot carry (the fatha on أَشْتَرِيَ) comes from the joining rules: read the keys as they do.
+  const built = [
+    { en: '', keys },
+    { en: '', keys, join: true },
+  ].find((s) => vocsOf(s).vocs.join(' ') === said);
+  return built && trOf(built);
 }
 
 type Heard = Sentence | { voc: string; en: string };

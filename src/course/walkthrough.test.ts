@@ -447,12 +447,18 @@ describe('R-93: vocab.ts fixes proposed by the Part One seat (TO-41B)', () => {
   });
 });
 
-describe('Fix round 1, F-1: sentences keep their case vowel, the New words card shows the citation form', () => {
-  /** The vowelled phrase every sentence said at 4347342, and the card's citation form. */
-  const PHRASES: Record<string, [string, string]> = {
-    'درجة الحرارة': ['دَرَجَةُ الحَرارَة', 'دَرَجَة الحَرارَة'],
-    'وقت الفراغ': ['وَقْتِ الفَراغ', 'وَقْت الفَراغ'],
-    'السنة القادمة': ['السَّنَةَ القادِمَة', 'السَّنَة القادِمَة'],
+describe('Fix round 1, F-1: sentences keep their case vowel; a phrase on its own is said as R-111 rules', () => {
+  /**
+   * The vowelled phrase every sentence said at 4347342, and the form the phrase has on its own: on the
+   * card and in its own items. R-111 F-3 (TO-41F) replaced TO-41's card ruling for an iḍāfa: on its own
+   * it reads its first term with its case vowel (دَرَجَةُ الحَرارَة, وَقْتُ الفَراغ), card included, and a
+   * sentence after في says وَقْتِ through the |gen twin. السنة القادمة is not an iḍāfa and keeps its card.
+   */
+  const PHRASES: Record<string, [string, string, string]> = {
+    // key: [in sentences, on its own in items, on the card]
+    'درجة الحرارة': ['دَرَجَةُ الحَرارَة', 'دَرَجَةُ الحَرارَة', 'دَرَجَةُ الحَرارَة'],
+    'وقت الفراغ': ['وَقْتِ الفَراغ', 'وَقْتُ الفَراغ', 'وَقْتُ الفَراغ'],
+    'السنة القادمة': ['السَّنَةَ القادِمَة', 'السَّنَةَ القادِمَة', 'السَّنَة القادِمَة'],
   };
 
   it('every spoken sentence with these phrases says them as at 4347342', () => {
@@ -467,7 +473,7 @@ describe('Fix round 1, F-1: sentences keep their case vowel, the New words card 
               : [];
         for (const a of said)
           for (const [k, [voc]] of Object.entries(PHRASES))
-            if (a.say && ` ${a.text} `.includes(` ${k} `)) {
+            if (a.say && a.text !== k && ` ${a.text} `.includes(` ${k} `)) {
               seen++;
               expect(a.say, `${where} ${a.text}`).toContain(voc);
             }
@@ -475,16 +481,16 @@ describe('Fix round 1, F-1: sentences keep their case vowel, the New words card 
     expect(seen).toBeGreaterThan(20);
   });
 
-  it('the card shows and speaks the citation form, and every other item keeps the vowelled one', () => {
-    for (const [k, [voc, cite]] of Object.entries(PHRASES)) {
-      expect(entry(k).voc).toBe(voc);
+  it('the card and the phrase’s own items say it as it is said on its own', () => {
+    for (const [k, [, alone, card]] of Object.entries(PHRASES)) {
+      expect(entry(k).voc).toBe(alone);
       const cards = inOrder(MODULES).filter(({ ex }) => ex.kind === 'intro' && ex.word === k);
       expect(cards.length, k).toBe(1);
-      expect(cards[0].ex.kind === 'intro' && cards[0].ex.say, k).toBe(cite);
+      expect(cards[0].ex.kind === 'intro' && cards[0].ex.say, k).toBe(card);
     }
   });
 
-  it('the nine review keys R-93 changed are back to their 4347342 values', () => {
+  it('the review keys R-93 changed are back to their 4347342 values, except the one R-111 changes', () => {
     const keys = new Set(inOrder(MODULES).map(({ ex }) => itemKey(ex)));
     for (const k of [
       'write|Listen and write|دَرَجَةُ الحَرارَة في الصَّحْراء خَمْسُون|درجة الحرارة في الصحراء خمسون',
@@ -493,7 +499,8 @@ describe('Fix round 1, F-1: sentences keep their case vowel, the New words card 
       'write|recall|دَرَجَةُ الحَرارَة|درجة الحرارة',
       // TO-44 (R-95) marked this sentence's verb and article junction, so أحب now says أُحِبُّ; وَقْتِ keeps its kasra.
       'write|Listen and write|في وَقْتِ الفَراغ أُحِبُّ القِراءَة وَالسِّباحَة|في وقت الفراغ أحب القراءة والسباحة',
-      'write|recall|وَقْتِ الفَراغ|وقت الفراغ',
+      // R-111 F-3: the phrase written from memory on its own is played وَقْتُ الفَراغ (it was وَقْتِ).
+      'write|recall|وَقْتُ الفَراغ|وقت الفراغ',
       'write|Listen and write|السَّنَةَ القادِمَة سَأُسافِر إِلى مِصْر إِنْ شاءَ اللّٰه|السنة القادمة سأسافر إلى مصر إن شاء الله',
       'write|recall|السَّنَةَ القادِمَة|السنة القادمة',
       'write|Listen and write|تَرْتَفِع دَرَجَةُ الحَرارَة كُلّ سَنَة|ترتفع درجة الحرارة كل سنة',

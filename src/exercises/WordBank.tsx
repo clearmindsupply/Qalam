@@ -3,16 +3,29 @@ import { sfx } from '../audio/sfx';
 import { sayChoice, sayClosing } from '../audio/speech';
 import { shuffle } from '../core/geom';
 import { reducedMotion } from '../core/motion';
+import { answerTr } from '../course/build';
 import { useDragEngine } from '../dnd/useDragEngine';
 import { useFlip } from '../dnd/useFlip';
 import { arabic as script } from '../script/arabic';
-import { explain, explainText } from './explain';
+import { explain, explainText, type ExplainRow } from './explain';
 import { ExplainSlip } from './ExplainSlip';
 import { useLater } from './later';
 import { answer as answerTry, canRetry, reported, retry, showAnswer, showsAnswerRow, startTries, type Reward, type Tries } from './tries';
 import type { WordBankExercise } from './types';
 import { CheckBar, SpeakButton, type BarAction } from './ui';
 import { RetryBanner, rewardWords, XpPop } from './XpPop';
+
+/**
+ * The Answer row's transliteration follows the sentence as it is spoken after Check (yaktubu l-kātib),
+ * built from that spoken sentence, not word by word (R-111). Only the transliteration changes.
+ */
+function spokenTr(rows: ExplainRow[], ex: WordBankExercise): ExplainRow[] {
+  const tr = answerTr(ex);
+  if (!tr) return rows;
+  return rows.map((r) =>
+    r.mark === 'answer' ? { ...r, bits: r.bits.map((b) => (typeof b === 'object' && 'tr' in b && b.tr ? { ...b, tr } : b)) } : r,
+  );
+}
 
 const norm = (s: string) =>
   s
@@ -201,7 +214,10 @@ export function WordBank({
     if (w1 || shownAnswer) line.current?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'instant' : 'auto' });
   }, [w1, shownAnswer]);
 
-  const rows = useMemo(() => (phase === 'wrong' ? explain(ex, { kind: 'wordbank', tiles: given }, script) : []), [ex, phase, given]);
+  const rows = useMemo(
+    () => (phase === 'wrong' ? spokenTr(explain(ex, { kind: 'wordbank', tiles: given }, script), ex) : []),
+    [ex, phase, given],
+  );
   const shownRows = rows.filter((r) => r.mark !== 'answer' || showsAnswerRow(tries));
 
   const dragging = dnd.dragging;

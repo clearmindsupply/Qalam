@@ -21,7 +21,9 @@ const line = (speaker: 'Omar' | 'Mona', voc: string, tr: string, en: string): Di
 
 // Sentences, built from vocabulary so the written and spoken forms match word for word.
 // Full sentences, written word by word.
-const freeTimeReading = joinArticle(S('In my free time I like reading and swimming.', 'في', 'وقت الفراغ', 'أحب', 'القراءة', 'والسباحة'));
+const freeTimeReading = joinArticle(
+  S('In my free time I like reading and swimming.', 'في', 'وقت الفراغ|gen', 'أحب', 'القراءة', 'والسباحة'),
+);
 const cairoMostBeautiful = S('Cairo is the most beautiful city in the world.', 'القاهرة', 'أجمل', 'مدينة', 'في', 'العالم');
 // The first term of an idafa that ends in ة takes its case vowel, so its t is heard (TO-41E, as 40C-09).
 const studiedBusinessCairo = said(
@@ -57,7 +59,7 @@ const workCompany = S('I work at a company.', 'أعمل', 'في', 'شركة');
 const likeMusic = joinArticle(S('I like music.', 'أحب', 'الموسيقى'));
 const readTwoHours = S('I read for two hours every day.', 'أقرأ', 'ساعتين', 'كل', 'يوم');
 const playSoccer = said(S('I play soccer.', 'ألعب', 'كرة القدم'), 'أَلْعَب كُرَةَ القَدَم');
-const watchFilms = joinArticle(S('I watch films in my free time.', 'أشاهد', 'الأفلام', 'في', 'وقت الفراغ'));
+const watchFilms = joinArticle(S('I watch films in my free time.', 'أشاهد', 'الأفلام', 'في', 'وقت الفراغ|gen'));
 const likeCooking = joinArticle(S('I like cooking.', 'أحب', 'الطبخ'));
 const cousinTA = S('My cousin is a teaching assistant.', 'ابن', 'عمي', 'معيد');
 const heIsTA = S('He is a teaching assistant.', 'هو', 'معيد');
@@ -130,7 +132,8 @@ const feelHappy = S('I feel happy sometimes.', 'أشعر', 'بالسعادة', '
 const studentWithMe = S('the student who lives with me', 'الطالبة', 'التي', 'تسكن|she', 'معي');
 // The full sentence with التي, the model of Listen and answer 4 and of the التي cue (R-102, TO-46 observation).
 const sheStudentWithMe = S("She's the student who lives with me.", 'هي', 'الطالبة', 'التي', 'تسكن|she', 'معي');
-const friendLivesHere = S('my friend who lives here', 'صديقي', 'الذي', 'يسكن', 'هنا');
+// Words this chapter teaches: هنا waits for chapter 13 (R-110, TO-41F D).
+const friendTalksALot = S('my friend who talks a lot', 'صديقي', 'الذي', 'يتكلم', 'كثيرا');
 const studentStudiesArabic = joinArticle(S('the student who studies Arabic', 'الطالب', 'الذي', 'يدرس', 'العربية'));
 const shyStudentWithMe = S('The student who lives with me is shy.', 'الطالب', 'الذي', 'يسكن', 'معي', 'خجول');
 const shyLittle = S("I'm a little shy. (a man speaking)", 'أنا', 'خجول', 'قليلا');
@@ -261,10 +264,10 @@ const ch6: CourseLesson = {
       bankAlso(
         toArabic(
           'I like to travel in my free time.',
-          joinArticle(S('I like to travel in my free time.', 'أحب', 'السفر', 'في', 'وقت الفراغ')),
+          joinArticle(S('I like to travel in my free time.', 'أحب', 'السفر', 'في', 'وقت الفراغ|gen')),
           ['القراءة', 'لماذا'],
         ),
-        ['في', 'وقت الفراغ', 'أحب', 'السفر'],
+        ['في', 'وقت الفراغ|gen', 'أحب', 'السفر'],
       ),
       toArabic('They (two) are students.', ['هما', 'طالبان'], ['هم', 'طلاب']),
       toEnglish('عِنْدِي أُخْتان', ['I', 'have', 'two', 'sisters'], ['brothers', 'one', 'my']),
@@ -289,10 +292,10 @@ const ch6: CourseLesson = {
         likeReading,
         joinArticle(S('I like reading.', 'أنا', 'أحب', 'القراءة')),
         S('Reading.', 'القراءة'),
-        joinArticle(S('I like reading in my free time.', 'أحب', 'القراءة', 'في', 'وقت الفراغ')),
-        joinArticle(S('In my free time I like reading.', 'في', 'وقت الفراغ', 'أحب', 'القراءة')),
-        joinArticle(S('In my free time I like reading.', 'أنا', 'في', 'وقت الفراغ', 'أحب', 'القراءة')),
-        joinArticle(S('I like reading in my free time.', 'أنا', 'أحب', 'القراءة', 'في', 'وقت الفراغ')),
+        joinArticle(S('I like reading in my free time.', 'أحب', 'القراءة', 'في', 'وقت الفراغ|gen')),
+        joinArticle(S('In my free time I like reading.', 'في', 'وقت الفراغ|gen', 'أحب', 'القراءة')),
+        joinArticle(S('In my free time I like reading.', 'أنا', 'في', 'وقت الفراغ|gen', 'أحب', 'القراءة')),
+        joinArticle(S('I like reading in my free time.', 'أنا', 'أحب', 'القراءة', 'في', 'وقت الفراغ|gen')),
       ]),
       respond(
         { voc: 'مَاذا يَعْمَلُ ابْنُ عَمِّك؟', en: 'What does your cousin do? (to a man)' },
@@ -427,8 +430,9 @@ const ch7: CourseLesson = {
         S('Yes, I study every day.', 'نعم', 'أذاكر', 'كل', 'يوم'),
         S('I study every day.', 'أنا', 'أذاكر', 'كل', 'يوم'),
         S('Yes, I study every day.', 'نعم', 'أنا', 'أذاكر', 'كل', 'يوم'),
-        S('Every day.', 'كل', 'يوم'),
-        S('Yes, every day.', 'نعم', 'كل', 'يوم'),
+        // Said on its own, the time phrase keeps the fatha the question gives it (R-111 F-3).
+        said(S('Every day.', 'كل', 'يوم'), 'كُلَّ يَوْم'),
+        said(S('Yes, every day.', 'نعم', 'كل', 'يوم'), 'نَعَم كُلَّ يَوْم'),
       ]),
     ],
     together: [
@@ -985,7 +989,7 @@ const ch11: CourseLesson = {
     written: [
       copy(friendCairoStudent),
       trace(feelHappy),
-      copy(friendLivesHere),
+      copy(friendTalksALot),
       copy(motherSaidThanks),
       copy(shyLittle),
       copy(classmateFrench),

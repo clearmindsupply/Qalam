@@ -442,3 +442,52 @@ describe('TO-41E: Part One teaches each word once, and reads the tāʾ marbūṭ
     expect(soccer.answers?.map((a) => [a.text, a.say])).toContainEqual(['أنا ألعب كرة القدم', 'أَنا أَلْعَب كُرَةَ القَدَم']);
   });
 });
+
+describe('R-110: Part One Copy and Trace items show only words taught by then, as Parts Two and Three do', () => {
+  const NAMES = new Set(['واشنطن', 'شيكاغو', 'كاليفورنيا', 'سامي', 'ليلى', 'القاهرة', 'مصر', 'فرنسا', 'أمريكا']);
+  /** Where each written form is first taught, in course order. */
+  const firstTaught = new Map<string, number>();
+  const ORDER = MODULES.flatMap((m) => m.lessons);
+  ORDER.forEach((l, i) => l.words.forEach((k) => firstTaught.has(written(k)) || firstTaught.set(written(k), i)));
+  /** Every Copy and Trace item of Part One, with the keys of the model it shows. */
+  const models = AK1.lessons.flatMap((l) =>
+    AUTHORED.flatMap((p) =>
+      l.parts[p].flatMap((ex, i) =>
+        ex.kind === 'write' && ex.mode !== 'recall' ? [{ l, where: `${l.id} ${p} ${i + 1}`, keys: ex.keys ?? [] }] : [],
+      ),
+    ),
+  );
+
+  it('every word a Copy or Trace item shows is taught by its chapter or before (the article on a taught word counts)', () => {
+    const untaught: string[] = [];
+    for (const { l, where, keys } of models) {
+      const known = taught(l);
+      const knownWritten = taughtWritten(l);
+      const ok = (k: string) => {
+        const w = written(k);
+        if (known.has(k) || knownWritten.has(w) || NAMES.has(w)) return true;
+        // و before a taught word, or the article on one (هذه المدينة after مدينة): Alif Baa teaches both.
+        return (w.startsWith('و') && knownWritten.has(w.slice(1))) || (w.startsWith('ال') && knownWritten.has(w.slice(2)));
+      };
+      for (const k of keys) if (!ok(k)) untaught.push(`${where}: ${k}`);
+    }
+    expect(models.length).toBeGreaterThan(70);
+    expect(untaught).toEqual([]);
+  });
+
+  it('no Part One writing item shows or asks for a word a later lesson teaches (the ak1-c11 هنا item R-110 named)', () => {
+    // By the item's own model; an answer the course also accepts (لم beside ما, 40C-04) is never shown.
+    const early: string[] = [];
+    for (const l of AK1.lessons)
+      for (const p of AUTHORED)
+        l.parts[p].forEach((ex, i) => {
+          if (ex.kind !== 'write') return;
+          for (const k of ex.keys ?? []) {
+            const at = firstTaught.get(written(k));
+            if (at !== undefined && at > ORDER.indexOf(l)) early.push(`${l.id} ${p} ${i + 1}: ${k}`);
+          }
+        });
+    expect(early).toEqual([]);
+    expect(lesson(11).parts.written[2]).toMatchObject({ mode: 'copy', text: 'صديقي الذي يتكلم كثيرا' });
+  });
+});
