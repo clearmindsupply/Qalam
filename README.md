@@ -36,7 +36,7 @@ The home screen has two tabs, Course and Practice, with Today at the top of both
 - Each lesson opens with a conversation between a man and a woman. Play it whole or a line at a time.
 - New words come first: a card for each word, a check on each one, then each word written from memory.
 - Then four parts: Write, Drag and drop, Listen and write, and All together.
-- Listen and answer prompts say in English what to answer. Every natural answer counts, short ones too unless the prompt asks for a full sentence, and Hint shows one answer in English.
+- Listen and answer prompts say in English what to answer. Every natural answer counts, short ones too unless the prompt asks for a full sentence, and Hint shows how one answer starts: its first Arabic word and how many words follow.
 - Conversation lessons close with Write about it: 3 or 4 sentences of your own on the topic.
 - Tap a unit's title to see its lesson page with your best score on each part.
 
@@ -143,7 +143,7 @@ Qalam bundles two typefaces in the single HTML file, both under the SIL Open Fon
 
 - The scorer, and the rules that decide when a word in a sentence is finished, are calibrated on synthetic strokes. They need real handwriting from the Surface pen to tune. Meanwhile the pass score and the pause before checking can be changed in Settings.
 - "You wrote" was tuned on synthetic strokes too, so on real handwriting it will name a word less often. Now and then it can name a shorter course word inside the one you wrote, such as جيب for حبيب.
-- In a sentence, a word started very close to the one before it is checked together with that word, as one word, and that counts as a miss. Leave a clear gap between words.
+- In a sentence, a word started very close to the one before it, less than about a quarter of the letters' size away, is checked together with that word, as one word, and that counts as a miss. Leave a clear gap between words.
 - Show me animates parts of the letter, not true stroke paths. Authored stroke-order data per letter would replace it.
 - Speech uses Edge's voices. The Arabic natural voices need an internet connection; offline speech needs an Arabic voice installed in Windows.
 - Free write, and Check with Claude in Write about it, need an internet connection and a Claude API key. Everything else works offline, apart from the natural voices above.

@@ -90,6 +90,28 @@ export function speakAsync(text: string, lang = 'ar', opts: SpeakOptions = {}): 
   });
 }
 
+/**
+ * Speak now, cutting off anything playing as speak() does, and resolve when the line has finished, or
+ * after the longest it could take (some voices never fire end events). Null when nothing can speak.
+ */
+export function speakToEnd(text: string, lang = 'ar', opts: SpeakOptions = {}): Promise<void> | null {
+  if (!supported()) return null;
+  const u = utterance(text, lang, opts);
+  if (!u) return null;
+  const done = new Promise<void>((resolve) => {
+    const timer = setTimeout(resolve, 2000 + text.length * 200);
+    const end = () => {
+      clearTimeout(timer);
+      resolve();
+    };
+    u.onend = end;
+    u.onerror = end;
+  });
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+  return done;
+}
+
 export function stopSpeaking() {
   if (supported()) speechSynthesis.cancel();
 }

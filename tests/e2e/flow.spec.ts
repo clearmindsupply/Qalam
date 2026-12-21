@@ -791,6 +791,151 @@ for (const [W, H] of SIZES) {
           }
       });
 
+    // TO-42A item A (40A-01, 40C-01): the piece after a letter that does not join (the final alif of هذا
+    // and جدا) is part of its word, at the font's own shape and spacing (the skeleton ink, R-72), with
+    // its dot written after the alif or before it, at 0.8x, 1x and 1.3x: set right on the first try by
+    // the pause, and by the next word's first stroke written 0.39F to its left at once.
+    const NONJOIN = [
+      { w: 'هذا', route: 'course/m1-l5/written', text: 'هذا كتاب' },
+      { w: 'جدا', route: 'course/ak1-c5/written', text: 'الشتاء بارد جدا' },
+    ];
+    for (const n of NONJOIN)
+      for (const order of ['dot after the alif', 'dot before the alif'] as const)
+        test(`TO-42A A, 40A-01: ${n.w} with the ${order}, at 0.8x, 1x and 1.3x, is one word, right on the first try`, async ({ page }) => {
+          test.setTimeout(240_000);
+          await withSettings(page, { checkPause: 'normal' });
+          const { ex } = itemOf(n.route, withText(n.text));
+          expect(ex.answers ?? [], `${n.route} "${n.text}" has one answer`).toEqual([]);
+          const words = splitWords(n.text);
+          const k = words.indexOf(n.w);
+          const next = words[k + 1];
+          const skip = itemAt(n.route, withText(n.text));
+          for (const scale of [0.8, 1, 1.3])
+            for (const how of ['pause', 'next'] as const) {
+              const at = `${n.w} ${order} ${scale}x by ${how}`;
+              await openFresh(page, n.route, skip);
+              const c = await penSession(page);
+              await writeAndSet(page, c, words.slice(0, k));
+              const g = await flowGeom(page);
+              const ink = await lineInk(page, n.w, g.F, g.nextRight, g.baseline, scale);
+              // lineInk gives the bodies right to left: the alif is the last body.
+              expect(ink.dots.length, at).toBe(1);
+              const paths =
+                order === 'dot after the alif'
+                  ? [...ink.bodies, ...ink.dots]
+                  : [...ink.bodies.slice(0, -1), ...ink.dots, ink.bodies.at(-1)!];
+              const left = boxOf(paths).x0;
+              const after = next ? await lineInk(page, next, g.F, left - 0.39 * g.F, g.baseline, 1.05) : null;
+              if (how === 'pause' || !after) {
+                const n0 = (await rec(page)).ups.length;
+                await writePadPaths(page, c, paths);
+                const set = await nextSet(page, k);
+                expect(set.word, at).toBe(n.w);
+                // Set by the pause, not at the alif's pen-up. A word cut before its alif is set at once,
+                // even where the rest passes as the word: on 5114e65, جد with its dot passes as جدا, is set
+                // 50 to 80 ms after the alif's pen-up and the alif is dropped (1x at both sizes).
+                expect(set.t - (await rec(page)).ups[n0 + paths.length - 1], at).toBeGreaterThan(PAUSE.normal / 2);
+                if (after) {
+                  await page.waitForTimeout(450);
+                  await writePadPaths(page, c, [...after.bodies, ...after.dots]);
+                }
+              } else {
+                const n0 = (await rec(page)).ups.length;
+                await writePadPaths(page, c, [...paths, ...after.bodies, ...after.dots]);
+                const set = await nextSet(page, k);
+                expect(set.word, at).toBe(n.w);
+                // Set at the pen-up of the next word's first stroke, not before it (the alif is not cut off).
+                expect(set.t, at).toBeGreaterThan((await rec(page)).ups[n0 + paths.length - 1]);
+              }
+              if (next) expect((await nextSet(page, k + 1)).word, at).toBe(next);
+              await expect(page.locator('.aword').nth(k), at).toHaveClass(/is-set/);
+              expect(
+                (await rec(page)).sets.map((x) => x.word),
+                at,
+              ).toEqual(words.slice(0, next ? k + 2 : k + 1));
+              await expect(bar(page), at).not.toHaveAttribute('data-state', 'wrong');
+            }
+        });
+
+    test('R-98: a stroke cancelled mid-word on the line is erased and never checked; the strokes before it stay', async ({ page }) => {
+      await withSettings(page, { checkPause: 'normal' });
+      await open(page, 'course/m1-l4/listen');
+      await page.evaluate(() =>
+        document.addEventListener('pointerdown', (e) => ((window as unknown as { __pid: number }).__pid = e.pointerId), true),
+      );
+      const c = await penSession(page);
+      const g = await flowGeom(page);
+      const ink = await lineInk(page, 'أنا', g.F, g.nextRight, g.baseline, 1.05);
+      const paths = handOrder(ink, g.F);
+      await writePadPaths(page, c, paths.slice(0, 1));
+      // A stroke 0.8F to the left, where the next word would start, taken by the system halfway (a palm, a gesture).
+      const x0 = boxOf(paths).x0 - 0.8 * g.F;
+      const stray: Pt[] = Array.from({ length: 10 }, (_, k): Pt => [x0 - k * 0.05 * g.F, g.baseline - 0.1 * g.F]);
+      await pen(c, 'mousePressed', [g.pad.x + stray[0][0], g.pad.y + stray[0][1]]);
+      for (const p of stray.slice(1, 6)) await pen(c, 'mouseMoved', [g.pad.x + p[0], g.pad.y + p[1]]);
+      await page.evaluate(() =>
+        document.querySelector('.pad')!.dispatchEvent(
+          new PointerEvent('pointercancel', {
+            pointerId: (window as unknown as { __pid: number }).__pid,
+            pointerType: 'pen',
+            bubbles: true,
+          }),
+        ),
+      );
+      await pen(c, 'mouseReleased', [g.pad.x + stray[5][0], g.pad.y + stray[5][1]]);
+      // Erased: no ink where it was; the stroke before it is still there; nothing was checked or set.
+      expect(await dryAlpha(page, boxOf([stray.slice(0, 6)]))).toBe(0);
+      expect(await dryAlpha(page, boxOf(paths.slice(0, 1)))).toBeGreaterThan(200);
+      expect((await rec(page)).sets).toEqual([]);
+      expect(await tries(page)).toBe('0 answering');
+      await expect(page.getByRole('button', { name: 'Check word' })).toBeEnabled();
+      // The word goes on from the stroke before it and is set right, on its first try.
+      await writePadPaths(page, c, paths.slice(1));
+      expect((await nextSet(page, 0)).word).toBe('أنا');
+      await expect(page.locator('.aword').nth(0)).toHaveClass(/is-set/);
+      await expect(bar(page)).not.toHaveAttribute('data-state', 'wrong');
+    });
+
+    // TO-42A item J (40C-02, 40C-03): items whose answers start with different words take every
+    // accepted answer, word by word, on the first try (answers.spec checks every such item course-wide).
+    const MULTI = [
+      // 40C-02: هذا was set as سوء, the first word of the shorter answer, and every later word missed.
+      { route: 'course/ak2-l5/together', text: 'هذا سوء تفاهم بسيط' },
+      // 40C-02: هذا was set as لا, the first word of another answer.
+      { route: 'course/ak2-l9/listen', text: 'هذا ليس خبرا سياسيا' },
+      // 40C-03: عندي missed 6 of 6, though it passes where it is the only answer.
+      { route: 'course/ak2-l1/listen', text: 'عندي سيارة' },
+      { route: 'course/ak2-l6/listen', text: 'عندي جواز سفر' },
+      { route: 'course/ak2-l6/listen', text: 'عندي تأشيرة' },
+    ];
+    for (const mi of MULTI)
+      test(`TO-42A J, 40C-02 and 40C-03: ${mi.route} "${mi.text}" takes every accepted answer, word by word`, async ({ page }) => {
+        test.setTimeout(300_000);
+        await withSettings(page, { checkPause: 'short' });
+        const { ex } = itemOf(mi.route, withText(mi.text));
+        const answers = [ex.text, ...(ex.answers ?? []).map((a) => a.text)];
+        expect(
+          new Set(answers.map((a) => splitWords(a)[0])).size,
+          `${mi.route} "${mi.text}": answers start with different words`,
+        ).toBeGreaterThan(1);
+        const skip = itemAt(mi.route, withText(mi.text));
+        for (const answer of answers) {
+          const words = splitWords(answer);
+          await openFresh(page, mi.route, skip);
+          const c = await penSession(page);
+          await writeAndSet(page, c, words);
+          // A full answer that a longer one starts with waits for Done.
+          if (await page.locator('.flow-done').count()) await page.locator('.flow-done').click();
+          await expect(bar(page), answer).toHaveAttribute('data-state', 'correct');
+          await expect(page.locator('.result-detail'), answer).toContainText('Every word right on the first try.');
+          expect(
+            (await rec(page)).sets.map((x) => x.word),
+            answer,
+          ).toEqual(words);
+          await expect(page.locator('.reveal-answer'), answer).toHaveText(`Answer: ${answer}`);
+        }
+      });
+
     test('R-91: with reduced motion the cue is a still ring on Check word, with no pulse', async ({ page }) => {
       await withSettings(page, { motion: 'reduced' });
       await open(page, 'course/m1-l3/written');
@@ -905,6 +1050,27 @@ for (const [W, H] of SIZES) {
         );
       return { seen, missed };
     }
+    test('R-104 concern 2 (TO-47 IV&V F-2): on the m1-l3 copy "لا أفهم", which also takes أنا, the first word waits P + 0.75P', async ({
+      page,
+    }) => {
+      // The pool (TO-44) gave this copy item أنا لا أفهم too, so word 1 is checked against لا and أنا, and
+      // أنا's hamza and dot keep the dot grace on while the ink of لا has no marks: 1200 + 900 ms on Normal.
+      const route = 'course/m1-l3/written';
+      expect(firstTargets(route, 'لا أفهم').sort()).toEqual(['أنا', 'لا'].sort());
+      await withSettings(page, { checkPause: 'normal' });
+      await open(page, route);
+      await skipTo(page, itemAt(route, withText('لا أفهم')));
+      await expect(page.locator('.pad.is-flow')).toBeVisible();
+      const c = await penSession(page);
+      const g = await flowGeom(page);
+      await writePadPaths(page, c, handOrder(await lineInk(page, 'لا', g.F, g.nextRight, g.baseline, 1), g.F));
+      const set = await nextSet(page, 0);
+      const up = (await rec(page)).ups.at(-1)!;
+      expect(set.word).toBe('لا');
+      expect(set.t - up).toBeGreaterThan(PAUSE.normal * 1.75 - 5);
+      expect(set.t - up).toBeLessThan(PAUSE.normal * 1.75 + 600);
+    });
+
     test('R-90 (stated residual): a look longer than the promised wait checks the part already written, on Normal', async ({ page }) => {
       test.setTimeout(180_000);
       for (const [key, scale, look, then] of RESIDUAL_RUNS) {
@@ -1020,6 +1186,9 @@ for (const [W, H] of SIZES) {
       await expect(bar(page)).toHaveAttribute('data-state', 'correct');
       await expect(page.locator('.result-title')).toHaveText('Sentence done');
       await expect(page.locator('.result-detail')).toContainText('2 of 3 words right on the first try.');
+      // 40C-21: the ring agrees with the count, never 100 beside it.
+      await expect(bar(page).locator('.score-ring')).toHaveText('67');
+      await expect(bar(page).locator('.score-ring')).toHaveAttribute('aria-label', '2 of 3 words right on the first try');
       await expect(page.locator('.xp-pop')).toHaveCount(0);
       expect(await today(page)).toEqual({ xp: t0.xp, items: t0.items + 1 });
       await bar(page).getByRole('button', { name: 'Continue' }).click();
@@ -1044,11 +1213,15 @@ for (const [W, H] of SIZES) {
       await writeLineWord(page, c, 'من', { dots: false });
       await expect(bar(page).locator('.checkbar-actions .btn')).toHaveText(['Show answer', 'Continue']);
       await expect(page.locator('.flow-cue.is-miss')).toBeVisible();
+      await expect(page.locator('.aword').nth(1)).not.toHaveClass(/is-shown/);
       await bar(page).getByRole('button', { name: 'Show answer' }).click();
-      await expect(bar(page).locator('.checkbar-actions .btn')).toHaveText(['Continue']);
+      // 40C-22: the missed word fills its slot in the answer line, and the one button says what it does.
+      await expect(bar(page).locator('.checkbar-actions .btn')).toHaveText(['Next word']);
+      await expect(page.locator('.aword').nth(1)).toHaveClass(/is-shown/);
+      await expect(page.locator('.aword').nth(1)).toHaveText('من');
       await expect(page.locator('.slip-row.is-answer')).toContainText('Word 2 is ');
       const before = (await rec(page)).sets.length;
-      await bar(page).getByRole('button', { name: 'Continue' }).click();
+      await bar(page).getByRole('button', { name: 'Next word' }).click();
       await expect(page.locator('.flow-set.is-skipped')).toBeAttached();
       const set = (await rec(page)).sets[before];
       expect(set).toMatchObject({ word: 'من', sweeping: false });
@@ -1229,7 +1402,9 @@ for (const [W, H] of SIZES) {
       await expect(page.getByRole('button', { name: 'Check word' })).toBeEnabled();
     });
 
-    test('AF-6: Hint shows one answer; Done finishes a full shorter answer, by Enter when there is no ink', async ({ page }) => {
+    test('AF-6, TO-42A E: Hint shows the first word of one answer and its length; Done finishes a full shorter answer, by Enter when there is no ink', async ({
+      page,
+    }) => {
       await withSettings(page, { checkPause: 'short' });
       // m1-l2, "Answer as a man, yes: you are a student." accepts نعم and نعم أنا طالب.
       await open(page, 'course/m1-l2/listen');
@@ -1239,8 +1414,14 @@ for (const [W, H] of SIZES) {
       await expect(hint).toHaveAttribute('aria-expanded', 'false');
       await hint.click();
       await expect(page.getByRole('button', { name: 'Hide hint' })).toHaveAttribute('aria-expanded', 'true');
-      await expect(page.locator('.hint-line')).toHaveText("One answer:“Yes, I'm a student.”");
+      // 40A-15: help the prompt does not give, the first Arabic word and how many words follow, never
+      // the prompt again in English.
+      await expect(page.locator('.hint-line')).toHaveText('One answer:نَعَم (naʿam) and 2 more words.');
       await expect(page.locator('.hint-label')).toHaveText('One answer:');
+      await expect(page.locator('.hint-line')).not.toContainText('student');
+      await expect(page.locator('.hint-line bdi[lang="ar"]')).toHaveText('نَعَم');
+      await page.locator('.hint-line').getByRole('button', { name: 'Hear naʿam' }).click();
+      await expect.poll(async () => (await spoken(page)).at(-1)?.text).toBe('نَعَم');
       await page.getByRole('button', { name: 'Hide hint' }).click();
       await expect(page.locator('.hint-line')).toHaveCount(0);
       await expect(hint).toHaveAttribute('aria-expanded', 'false');
@@ -1270,14 +1451,14 @@ for (const [W, H] of SIZES) {
       expect(after.xp).toBeGreaterThan(t0.xp);
     });
 
-    test('AF-6: the Hint puts a note after the quoted answer, never inside it', async ({ page }) => {
-      // The note is not part of what is said. A speaker tag goes where the prompt already says who
-      // answers (the test above); any other note follows the closing quote.
+    test('AF-6, TO-42A E: the Hint never repeats the prompt in English', async ({ page }) => {
+      // The Hint used to quote the model answer's English, which the prompt already gives (40A-15).
       const route = 'course/m1-l1/listen';
       await open(page, route);
       await skipTo(page, itemAt(route, withPrompt('Reply to the greeting: and upon you peace.')));
       await page.getByRole('button', { name: 'Hint' }).click();
-      await expect(page.locator('.hint-line')).toHaveText('One answer:“And upon you peace.” (the reply to hello)');
+      await expect(page.locator('.hint-line')).toHaveText(/^One answer:\S+ \([^)]+\) and \d+ more words?\.$/);
+      await expect(page.locator('.hint-line')).not.toContainText('peace');
     });
 
     test('AF-6: writing on past a full answer goes on to the longer one, which finishes by itself', async ({ page }) => {
@@ -1353,6 +1534,79 @@ for (const [W, H] of SIZES) {
   });
 }
 
+test('R-98: a stroke cancelled mid-word on a single word pad is erased and never scored; the strokes before it stay', async ({ page }) => {
+  await page.setViewportSize({ width: 1368, height: 912 });
+  const route = 'course/m1-l4/words-1';
+  const { at } = itemOf(route, (ex) => ex.text === 'من' && ex.mode === 'copy');
+  await open(page, route);
+  for (let i = 0; i < at; i++) {
+    if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click();
+    else await bar(page).getByRole('button', { name: 'Skip', exact: true }).click();
+  }
+  await expect(page.locator('.ex-write .pad:not(.is-flow)')).toBeVisible();
+  await page.evaluate(() =>
+    document.addEventListener('pointerdown', (e) => ((window as unknown as { __pid: number }).__pid = e.pointerId), true),
+  );
+  const c = await penSession(page);
+  const box = (await page.locator('.pad').boundingBox())!;
+  const sk = await skeletonPaths(page, 'من', box);
+  // The first part of the word: the strokes before the first long one after the start (fix round 1, F-5).
+  const k = sk.findIndex((p, i) => i > 0 && p.length >= 6);
+  expect(k, 'a stroke to cancel inside the word').toBeGreaterThan(0);
+  await writePadPaths(page, c, sk.slice(0, k));
+  const before = await padLayers(page);
+  // The word's next stroke, taken by the system halfway (a palm, a gesture).
+  const half = sk[k].slice(0, Math.ceil(sk[k].length / 2));
+  await pen(c, 'mousePressed', [box.x + half[0][0], box.y + half[0][1]]);
+  for (const p of half.slice(1)) await pen(c, 'mouseMoved', [box.x + p[0], box.y + p[1]]);
+  // It is on the pad as it is drawn.
+  await expect.poll(() => padLayers(page)).not.toEqual(before);
+  await page.evaluate(() =>
+    document
+      .querySelector('.pad')!
+      .dispatchEvent(
+        new PointerEvent('pointercancel', { pointerId: (window as unknown as { __pid: number }).__pid, pointerType: 'pen', bubbles: true }),
+      ),
+  );
+  await pen(c, 'mouseReleased', [box.x + half.at(-1)![0], box.y + half.at(-1)![1]]);
+  // Erased, and the strokes before it are exactly as they were, pixel for pixel, on every layer.
+  expect(await padLayers(page)).toEqual(before);
+  expect(await dryAlpha(page, boxOf(sk.slice(0, k)))).toBeGreaterThan(200);
+  // The word goes on: that stroke again, whole, then the rest. Checked, it is right on the first try.
+  await writePadPaths(page, c, sk.slice(k));
+  await page.getByRole('button', { name: 'Check', exact: true }).click();
+  await expect(bar(page)).toHaveAttribute('data-state', 'correct');
+  await expect(bar(page).getByRole('button', { name: 'Try again' })).toHaveCount(0);
+});
+
+/** A digest of the alpha of each of the pad's canvas layers, to tell whether any pixel changed. */
+const padLayers = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll<HTMLCanvasElement>('.pad > canvas')].map((c) => {
+      const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+      let h = 0,
+        n = 0;
+      for (let i = 3; i < d.length; i += 4)
+        if (d[i]) {
+          h = (h * 31 + d[i] + i) >>> 0;
+          n++;
+        }
+      return `${n}:${h}`;
+    }),
+  );
+
+/** The font's skeleton of a word as pen paths in pad px, laid out on the pad as the item lays it out. */
+async function skeletonPaths(page: Page, text: string, box: { width: number; height: number }) {
+  const sk = await page.evaluate(
+    ([t, w, h]) =>
+      (
+        window as unknown as { __qalam: { skeletonStrokes(t: string, w: number, h: number): { parts: { x: number; y: number }[][] } } }
+      ).__qalam.skeletonStrokes(t, w, h),
+    [text, Math.round(box.width), Math.round(box.height)] as [string, number, number],
+  );
+  return sk.parts.map((part) => part.filter((_, i) => i % 3 === 0 || part.length < 6).map(({ x, y }): Pt => [x, y]));
+}
+
 test('AF-5: the two settings sit under Grading, persist, travel in the progress file, and come back with it', async ({ page }) => {
   const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('qalam.settings.v1') ?? '{}'));
   await open(page, 'settings');
@@ -1421,6 +1675,127 @@ const SEVEN = ['درست', 'التجارة', 'في', 'جامعة', 'القاهر
 test.describe('at 1368x912', () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 1368, height: 912 });
+  });
+
+  test('TO-42A fix round 1, F-6: a done sentence with 1 of 2 words right on the first try shows 50 in the green of its bar', async ({
+    page,
+  }) => {
+    await withSettings(page, { checkPause: 'short' });
+    const route = 'course/m1-l5/written';
+    await openFresh(page, route, itemAt(route, withText('هذا كتاب')));
+    const c = await penSession(page);
+    await writeAndSet(page, c, ['هذا']);
+    // Word 2 without its dot: a miss. Then the retry, right.
+    await writeLineWord(page, c, 'كتاب', { dots: false });
+    await expect(bar(page)).toHaveAttribute('data-state', 'wrong');
+    const g = await flowGeom(page);
+    const right = await lineInk(page, 'كتاب', g.F, g.nextRight, g.baseline, 1.05);
+    await writePadPaths(page, c, [...right.bodies, ...right.dots]);
+    await expect(typedWord(page, 'كتاب')).toBeAttached({ timeout: 6000 });
+    await expect(bar(page)).toHaveAttribute('data-state', 'correct');
+    await expect(page.locator('.result-title')).toHaveText('Sentence done');
+    const ring = bar(page).locator('.score-ring');
+    await expect(ring).toHaveText('50');
+    await expect(ring).toHaveAttribute('aria-label', '1 of 2 words right on the first try');
+    // 50 is under the pass score of 60, but this is a done sentence: the ring is green like its bar, never red.
+    await expect(ring).toHaveClass(/is-good/);
+    await expect(ring).not.toHaveClass(/is-bad/);
+  });
+
+  // TO-42A fix round 2, N-1 (IV&V round 2): a right word written narrow, then the next word at once. The
+  // scorer scales ink to the model's box, so a narrow whole word fits its own start better than itself
+  // (أنا 90.5 whole, 94.5 as أن), and 44decd3's gate let it take the next word's strokes; 5114e65 split it.
+  const NARROW = [
+    { route: 'course/ak1-c10/written', text: 'الحديقة صغيرة' },
+    { route: 'course/ak2-l5/written', text: 'أنت على حق' },
+    { route: 'course/ak3-l9/written', text: 'أخذ الشباب ينظمون أنشطة للأطفال' },
+    { route: 'course/ak1-c1/written', text: 'أنا أمريكية' },
+  ];
+  for (const n of NARROW)
+    test(`TO-42A fix round 2, N-1: ${splitWords(n.text).slice(0, 2).join(' then ')}, the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves`, async ({
+      page,
+    }) => {
+      test.setTimeout(180_000);
+      await withSettings(page, { checkPause: 'normal' });
+      for (const gap of [0.26, 0.3]) {
+        const [w1, w2] = splitWords(n.text);
+        const at = `${w1} at 0.6 of its width, then ${w2} ${gap}F away`;
+        await openFresh(page, n.route, itemAt(n.route, withText(n.text)));
+        const c = await penSession(page);
+        const g = await flowGeom(page);
+        const a = await lineInk(page, w1, g.F, g.nextRight, g.baseline, 1);
+        // Squeezed to 0.6 of its width about its right edge, its height kept; the scorer passes it.
+        const pa = [...a.bodies, ...a.dots].map((q) => q.map(([x, y]): Pt => [g.nextRight - (g.nextRight - x) * 0.6, y]));
+        const b = await lineInk(page, w2, g.F, boxOf(pa).x0 - gap * g.F, g.baseline, 1);
+        // Word 2 as a hand writes it: its first body (the alif of أ), its small marks (the hamza), the rest, the
+        // dots. (With the hamza first, as lineInk orders it, أنا takes أمريكية's strokes on 5114e65 too: see the
+        // TO-42A report, fix round 2.)
+        const small = (q: Pt[]) => {
+          const bb = boxOf([q]);
+          return Math.max(bb.x1 - bb.x0, bb.y1 - bb.y0) < 0.3 * g.F;
+        };
+        const big = b.bodies.filter((q) => !small(q));
+        const n0 = (await rec(page)).ups.length;
+        await writePadPaths(page, c, [...pa, big[0], ...b.bodies.filter(small), ...big.slice(1), ...b.dots]);
+        const sets = async () => (await rec(page)).sets;
+        await expect.poll(async () => (await sets()).length, { message: `${at}: ${w1} is set`, timeout: 8000 }).toBeGreaterThan(0);
+        expect((await sets())[0].word, at).toBe(w1);
+        // Ended by the next word's first stroke, not before it.
+        expect((await sets())[0].t, at).toBeGreaterThan((await rec(page)).ups[n0 + pa.length]);
+        await expect.poll(async () => (await sets()).length, { message: `${at}: ${w2} is set`, timeout: 8000 }).toBeGreaterThan(1);
+        expect((await sets())[1].word, at).toBe(w2);
+        await expect(page.locator('.aword').nth(0), at).toHaveClass(/is-set/);
+        await expect(page.locator('.aword').nth(0), at).not.toHaveClass(/is-fixed/);
+        await expect(bar(page), at).not.toHaveAttribute('data-state', 'wrong');
+      }
+    });
+
+  test('TO-42A fix round 1, F-1: آدم then أنا at once, at 0.9x to 1.1x and word gaps of 0.26 to 0.32F, are two words, both right on the first try', async ({
+    page,
+  }) => {
+    test.setTimeout(360_000);
+    await withSettings(page, { checkPause: 'normal' });
+    // m1-l4 written 1 (copy); together 1 is the same sentence heard. The skeleton's آدم passes at a low 71,
+    // and أنا's alif, inside its reach, raised its score by 2.5 to 9.6 points, so the reach rule of
+    // f429328 took it and آدم missed (IV&V F-1). 5114e65 split them.
+    const route = 'course/m1-l4/written';
+    const text = 'مرحبا اسمي آدم أنا من أمريكا';
+    const skip = itemAt(route, withText(text));
+    for (const scale of [0.9, 1, 1.1])
+      for (const gap of [0.26, 0.28, 0.3, 0.32]) {
+        const at = `${scale}x, word gap ${gap}F`;
+        await openFresh(page, route, skip);
+        const c = await penSession(page);
+        await writeAndSet(page, c, ['مرحبا', 'اسمي']);
+        const g = await flowGeom(page);
+        const adam = await lineInk(page, 'آدم', g.F, g.nextRight, g.baseline, scale);
+        const pa = [...adam.bodies, ...adam.dots];
+        const ana = await lineInk(page, 'أنا', g.F, boxOf(pa).x0 - gap * g.F, g.baseline, scale);
+        // A hand's order for أنا: the alif, its hamza, the rest, then the dot.
+        const small = (q: Pt[]) => {
+          const b = boxOf([q]);
+          return Math.max(b.x1 - b.x0, b.y1 - b.y0) < 0.3 * g.F;
+        };
+        const big = ana.bodies.filter((q) => !small(q));
+        const n0 = (await rec(page)).ups.length;
+        await writePadPaths(page, c, [...pa, big[0], ...ana.bodies.filter(small), ...big.slice(1), ...ana.dots]);
+        const sets = async () => (await rec(page)).sets;
+        await expect.poll(async () => (await sets()).length, { message: `${at}: آدم is set`, timeout: 8000 }).toBeGreaterThan(2);
+        const set = (await sets())[2];
+        expect(set.word, at).toBe('آدم');
+        // Ended by أنا's first stroke, at its pen-up.
+        expect(set.t, at).toBeGreaterThan((await rec(page)).ups[n0 + pa.length]);
+        await expect.poll(async () => (await sets()).length, { message: `${at}: أنا is set`, timeout: 8000 }).toBeGreaterThan(3);
+        expect((await sets())[3].word, at).toBe('أنا');
+        await expect(page.locator('.aword').nth(2), at).toHaveClass(/is-set/);
+        await expect(page.locator('.aword').nth(3), at).toHaveClass(/is-set/);
+        await expect(page.locator('.aword').nth(2), at).not.toHaveClass(/is-fixed/);
+        expect(
+          (await rec(page)).sets.map((x) => x.word),
+          at,
+        ).toEqual(['مرحبا', 'اسمي', 'آدم', 'أنا']);
+        await expect(bar(page), at).not.toHaveAttribute('data-state', 'wrong');
+      }
   });
 
   test('line full: the typed words lift when the next word would not fit, the line starts again at the margin', async ({ page }) => {

@@ -17,6 +17,26 @@ const skeleton = (word: string) =>
     .replace(/ة/g, 'ه')
     .replace(/[اويءئؤ]/g, '');
 
+// Letters that join the letter after them (dual-joining), and tatweel. Any other letter (ا, د, ذ, ر, ز, و,
+// ة, ء and the hamza seats أ, إ, آ, ؤ) does not join the next.
+const JOINS_NEXT = /[بتثجحخسشصضطظعغفقكلمنهيئىـپچگکی]/;
+
+/**
+ * The last piece of one word and the piece before it, when the word has two pieces or more (a piece ends at
+ * a letter that does not join the next): هذا gives ا after هذ, جريدة ة after يد, يستخدم م after يستخد, آدم
+ * م after د, أنا نا after أ. Each piece looks the same alone as in the word. Harakat stay with their
+ * letter. Null for a word of one piece (من, في).
+ */
+const finalPiece = (word: string) => {
+  const letters = word.match(/.[\u064B-\u0652\u0670]*/gu) ?? [];
+  const ends = letters.map((l, i) => i === letters.length - 1 || !JOINS_NEXT.test(l[0]));
+  const starts = [0, ...ends.flatMap((e, i) => (e && i < letters.length - 1 ? [i + 1] : []))];
+  if (starts.length < 2) return null;
+  const last = starts[starts.length - 1],
+    prev = starts[starts.length - 2];
+  return { piece: letters.slice(last).join(''), before: letters.slice(prev, last).join('') };
+};
+
 export const arabic: ScriptConfig = {
   id: 'arabic',
   lang: 'ar',
@@ -63,6 +83,7 @@ export const arabic: ScriptConfig = {
   },
   normalize,
   skeleton,
+  finalPiece,
 };
 
 export { ARABIC_LETTER_NAMES } from './arabicNames';

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_LESSONS } from '../course';
-import { hintText } from './hint';
+import { splitWords } from '../writing/sentence';
+import { hintMore, hintStart, hintText } from './hint';
 
 describe('hintText', () => {
   it('quotes a hint with no note as it is', () => {
@@ -39,5 +40,39 @@ describe('hintText', () => {
             if (/\([^()]*\)\s*$/.test(quoted)) inside.push(`${l.id}: ${ex.prompt}`);
           }
     expect(inside).toEqual([]);
+  });
+});
+
+describe('hintStart (40A-15, 40C-24): the first word and the length, never the prompt again', () => {
+  it('gives the first word of the model answer, vowelled, with its transliteration, and how many words follow', () => {
+    expect(hintStart({ text: 'نعم أنا طالب', say: 'نَعَم أَنا طالِب', keys: ['نعم', 'أنا', 'طالب'] })).toEqual({
+      word: 'نعم',
+      say: 'نَعَم',
+      tr: 'naʿam',
+      more: 2,
+    });
+    expect(hintMore(2)).toBe(' and 2 more words');
+    expect(hintMore(1)).toBe(' and 1 more word');
+    expect(hintMore(0)).toBe('');
+  });
+
+  it('every hinted item in the course gets its model answer’s first word and length, with no English', () => {
+    let n = 0,
+      withTr = 0;
+    for (const l of ALL_LESSONS)
+      for (const exs of Object.values(l.parts))
+        for (const ex of exs ?? [])
+          if (ex.kind === 'write' && ex.hint) {
+            n++;
+            const h = hintStart(ex);
+            const words = splitWords(ex.text);
+            expect(h.word).toBe(words[0]);
+            expect(h.more).toBe(words.length - 1);
+            expect(h.say).toMatch(/[\u0621-\u064A]/);
+            if (h.tr) withTr++;
+          }
+    expect(n).toBeGreaterThan(100);
+    // A few first words have no VOCAB entry of their own (درجة, the negative ما): shown without one.
+    expect(withTr / n).toBeGreaterThan(0.9);
   });
 });

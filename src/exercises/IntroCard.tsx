@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { sayNow } from '../audio/speech';
-import { stopSpeaking } from '../audio/tts';
+import { afterClosing, sayNow, stopItemSpeech } from '../audio/speech';
 import type { IntroExercise } from './types';
 import { CheckBar, SpeakButton } from './ui';
 
@@ -37,10 +36,10 @@ export function IntroCard({
   // Focus the heading so a screen reader announces the new card, then say the word.
   useEffect(() => {
     heading.current?.focus();
-    const t = setTimeout(() => sayNow(ex.word, ex.say), 350);
+    const stop = afterClosing(() => sayNow(ex.word, ex.say), 350);
     return () => {
-      clearTimeout(t);
-      stopSpeaking();
+      stop();
+      stopItemSpeech();
     };
   }, [ex.word, ex.say]);
 

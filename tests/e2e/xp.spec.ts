@@ -465,3 +465,29 @@ test('past the goal the stats bar and the drawer show the day\'s XP without "of 
   await expect(page.locator('.tabs-row .pill-goal .pill-text')).toHaveText('40 of 60 XP');
   await expect(page.locator('.tabs-row .pill-goal')).toHaveAttribute('aria-label', 'Daily goal: 40 of 60 XP today');
 });
+
+test('the part summary says the goal as the stats bar does, past the goal and below it (R-100, TO-42A I)', async ({ page }) => {
+  await page.setViewportSize({ width: 1368, height: 912 });
+  const toSummary = async () => {
+    for (let guard = 0; guard < 80 && (await page.locator('.done').count()) === 0; guard++) {
+      if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click();
+      else await page.getByRole('button', { name: 'Skip', exact: true }).first().click();
+    }
+    await expect(page.locator('.done')).toBeVisible();
+  };
+  // Past the goal: "257 XP today", never "257 of 60 XP" (the part's finish bonus is in the day's XP).
+  await openAt(page, 'course/ab-u2/drag', 252);
+  await toSummary();
+  const past = await dayXp(page);
+  expect(past).toBeGreaterThanOrEqual(252);
+  await expect(page.locator('.done-goal-num')).toHaveText(`${past} XP today`);
+  await expect(page.locator('.done-goal .goal-bar')).toHaveAttribute('aria-label', `Daily goal met: ${past} XP today`);
+  await expect(page.locator('.done')).not.toContainText(/ of 60 XP/);
+  // Below the goal: "45 of 60 XP".
+  await openAt(page, 'course/ab-u2/drag', 40);
+  await toSummary();
+  const below = await dayXp(page);
+  expect(below).toBeLessThan(60);
+  await expect(page.locator('.done-goal-num')).toHaveText(`${below} of 60 XP`);
+  await expect(page.locator('.done-goal .goal-bar')).toHaveAttribute('aria-label', `Daily goal: ${below} of 60 XP today`);
+});

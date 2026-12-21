@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { FAKE_SPEECH, open, penSession, spoken, writeOnPad } from './helpers';
+import { FAKE_SPEECH, flowGeom, lineInk, open, penSession, spoken, writeOnPad, writePadPaths } from './helpers';
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(FAKE_SPEECH);
@@ -69,4 +69,78 @@ test('a word said after a check never talks over the next item, however soon Con
   const second = (await page.locator('.intro-voc').textContent())!;
   await page.clock.runFor(2000);
   expect((await spoken(page)).map((s) => s.text)).toEqual([second]);
+});
+
+/**
+ * A voice that takes 1.5 s per line and is cut off by cancel, like a real one, noting when each line
+ * starts and ends (40A-25 and 40C-23 need lines that last long enough to be cut off).
+ */
+const SLOW_SPEECH = `
+  window.__lines = [];
+  let current = null;
+  const end = (u) => { const l = window.__lines.find((x) => x.u === u); if (l && l.end === undefined) l.end = performance.now(); u.onend && u.onend(); };
+  Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: {
+    getVoices: () => [{ name: 'Microsoft Salma Online (Natural) - Arabic (Egypt)', lang: 'ar-EG', voiceURI: 'salma' }],
+    speak: (u) => {
+      if (current) { const c = current; current = null; end(c); }
+      current = u;
+      window.__lines.push({ u, text: u.text, start: performance.now() });
+      setTimeout(() => { if (current === u) { current = null; end(u); } }, 1500);
+    },
+    cancel() { if (current) { const c = current; current = null; end(c); } }, addEventListener() {}, removeEventListener() {},
+  } });
+`;
+const lines = (page: import('@playwright/test').Page) =>
+  page.evaluate(() =>
+    (window as unknown as { __lines: { text: string; start: number; end?: number }[] }).__lines.map(({ text, start, end }) => ({
+      text,
+      start,
+      end,
+    })),
+  );
+const BARE = /[\u064B-\u0652\u0670]/g;
+
+test('40A-25: Continue pressed just after the last word still gets the whole sentence spoken in full, before the next item plays', async ({
+  page,
+}) => {
+  await page.addInitScript(SLOW_SPEECH);
+  await page.addInitScript(() => localStorage.setItem('qalam.settings.v1', JSON.stringify({ checkPause: 'short' })));
+  await open(page, 'course/m1-l4/listen');
+  const c = await penSession(page);
+  for (const w of ['أنا', 'من', 'مصر']) {
+    const g = await flowGeom(page);
+    const ink = await lineInk(page, w, g.F, g.nextRight, g.baseline, 1.05);
+    await writePadPaths(page, c, [...ink.bodies, ...ink.dots]);
+    await expect(page.locator(`.flow-set[data-word="${w}"]`)).toBeAttached({ timeout: 8000 });
+  }
+  await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'correct');
+  // Continue at once, well before the sentence is due (1.1 s after the last word).
+  await page.locator('.checkbar').getByRole('button', { name: 'Continue' }).click();
+  await expect(page.locator('.ex-write .ex-sub')).not.toHaveText('');
+  await expect.poll(async () => (await lines(page)).map((l) => l.text.replace(BARE, '')), { timeout: 8000 }).toContain('أنا من مصر');
+  // The next item (Listen and write) plays its audio only once the sentence has finished.
+  await expect
+    .poll(async () => (await lines(page)).length, { timeout: 8000 })
+    .toBeGreaterThan((await lines(page)).findIndex((l) => l.text.replace(BARE, '') === 'أنا من مصر') + 1);
+  const all = await lines(page);
+  const i = all.findIndex((l) => l.text.replace(BARE, '') === 'أنا من مصر');
+  const sentence = all[i];
+  const next = all[i + 1];
+  expect(sentence.end! - sentence.start, 'the sentence was not cut off').toBeGreaterThanOrEqual(1400);
+  expect(next.start).toBeGreaterThanOrEqual(sentence.end! - 5);
+});
+
+test('40C-23: drag and drop, Continue pressed at once after Check still speaks the whole sentence', async ({ page }) => {
+  await page.addInitScript(SLOW_SPEECH);
+  await open(page, 'run/wordbank');
+  await page.locator('.bank').getByRole('button', { name: 'أنا', exact: true }).click();
+  await page.locator('.bank').getByRole('button', { name: 'طالب', exact: true }).click();
+  await page.getByRole('button', { name: 'Check' }).click();
+  await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'correct');
+  // Well inside the 450 ms before the sentence is due.
+  await page.locator('.checkbar').getByRole('button', { name: 'Continue' }).click();
+  await expect.poll(async () => (await lines(page)).map((l) => l.text), { timeout: 5000 }).toContain('أَنَا طَالِبٌ');
+  await expect.poll(async () => (await lines(page)).find((l) => l.text === 'أَنَا طَالِبٌ')?.end, { timeout: 5000 }).toBeDefined();
+  const s = (await lines(page)).find((l) => l.text === 'أَنَا طَالِبٌ')!;
+  expect(s.end! - s.start, 'the sentence was not cut off').toBeGreaterThanOrEqual(1400);
 });

@@ -162,7 +162,7 @@ group('pen templates and the Why row', () => {
       arabic,
     );
     expect(text(rows, 'answer')).toBe('“house” is بَيْت (bayt).');
-    expect(text(rows, 'why')).toBe('This word has 5 dots. You wrote 3. Dots: ب 1 below, ي 2 below, ت 2 above.');
+    expect(text(rows, 'why')).toBe('This word has 5 dots. Your ink has 3 dots. Dots: ب 1 below, ي 2 below, ت 2 above.');
     expect(explainText(rows)).not.toMatch(/You heard/);
     expect(bitsText(dotMap('بيت', arabic))).toBe('ب 1 below, ي 2 below, ت 2 above');
   });
@@ -293,6 +293,109 @@ group('You wrote (AF-9)', () => {
 
   it('plain copy: no em dash, no exclamation mark', () => {
     for (const w of ['كتاب', 'البيت', 'مكتبتنا']) expect(explainText(miss(w))).not.toMatch(/[—–!]/);
+  });
+});
+
+group('TO-42A: the slip under a named word, the dot count, sentence words and quoted English', () => {
+  const sentence: WriteExercise = {
+    kind: 'write',
+    mode: 'recall',
+    text: 'البيت كبير',
+    say: 'اَلْبَيْتُ كَبِير',
+    prompt: '',
+    en: 'The house is big.',
+    keys: ['البيت', 'كبير'],
+  };
+  const dots = { expected: 1, got: 6, ok: false, hint: 'This word has 1 dot. You wrote 6.' };
+  const target = { text: 'كبير', say: entry('كبير').voc, keys: ['كبير'] };
+
+  it('a dot count reads "Your ink has", never a second "You wrote" (TO-32 IV&V F-1)', () => {
+    const rows = explain(sentence, { kind: 'write', result: result({ dots, hints: [dots.hint] }), target, word: 1 }, arabic);
+    expect(text(rows, 'why')).toMatch(/^This word has 1 dot\. Your ink has 6 dots\. Dots: /);
+    expect(explainText(rows)).not.toMatch(/You wrote \d/);
+    const one = { ...dots, got: 1, hint: 'This letter has 2 dots above. You wrote 1.' };
+    const none = { ...dots, got: 0, hint: 'This word has 1 dot. You wrote 0.' };
+    expect(
+      text(explain(sentence, { kind: 'write', result: result({ dots: one, hints: [one.hint] }), target, word: 1 }, arabic), 'why'),
+    ).toBe('This letter has 2 dots above. Your ink has 1 dot.');
+    expect(
+      text(explain(sentence, { kind: 'write', result: result({ dots: none, hints: [none.hint] }), target, word: 1 }, arabic), 'why'),
+    ).toMatch(/^This word has 1 dot\. Your ink has no dots\./);
+  });
+
+  it('ink named as another course word gets no dot coaching (40B-08, 40C-26)', () => {
+    const r = result({ dots, hints: [dots.hint, 'Arabic is written right to left. Start this stroke on the right.'] });
+    const rows = explain(sentence, { kind: 'write', result: r, target, word: 1, wrote: 'كتاب' }, arabic);
+    expect(rows.map((x) => x.label)).toEqual(['Answer', 'You wrote', 'Why']);
+    expect(text(rows, 'why')).toBe('That is a different word. Compare it with the green model and try again.');
+    expect(explainText(rows)).not.toMatch(/dot/i);
+    const w2 = explain(sentence, { kind: 'write', result: r, target, word: 1, wrote: 'كتاب', retried: true }, arabic);
+    expect(text(w2, 'why')).toBe('That is a different word. Compare it with the green model.');
+    // Not named, or named as the target itself: the dot count stays.
+    for (const wrote of [null, 'كبير'])
+      expect(text(explain(sentence, { kind: 'write', result: r, target, word: 1, wrote }, arabic), 'why')).toMatch(/^This word has 1 dot/);
+    // A letter named as another letter keeps its look-alike advice: letters differ only in their dots.
+    const letter: WriteExercise = { kind: 'write', mode: 'copy', text: 'ث', prompt: '', en: describe('ث') };
+    const confused = result({ confusedWith: 'ت', hints: ['This looks more like ت (tāʾ). Check the dots.'] });
+    expect(text(explain(letter, { kind: 'write', result: confused, target: { text: 'ث' }, wrote: 'ت' }, arabic), 'why')).toBe(
+      'Yours looks more like ت (tāʾ, t), with 2 dots above.',
+    );
+  });
+
+  it('a sentence word without its own key gets its transliteration and meaning, or the phrase’s (40A-24)', () => {
+    const ex: WriteExercise = {
+      kind: 'write',
+      mode: 'recall',
+      text: 'وعليكم السلام أنا بخير الحمد لله',
+      say: 'وَعَلَيْكُمُ السَّلام أَنا بِخَيْر الحَمْدُ لِلّه',
+      prompt: 'Write what you hear.',
+      en: 'And hello to you. I’m fine, thank God.',
+      keys: ['وعليكم السلام', 'أنا', 'بخير', 'الحمد لله'],
+    };
+    const row = (word: number, text: string, say: string) =>
+      bitsText(explain(ex, { kind: 'write', result: result(), target: { text, say }, word }, arabic)[0].bits);
+    // وعليكم has its own entry: its transliteration and meaning.
+    expect(row(0, 'وعليكم', 'وَعَلَيْكُمُ')).toBe(`Word 1 is وَعَلَيْكُمُ (${entry('وعليكم').tr}), “${entry('وعليكم').en}”.`);
+    // الخير has none: the phrase it is part of.
+    const morning: WriteExercise = { kind: 'write', mode: 'copy', text: 'صباح الخير', say: 'صَباحُ الخَيْر', prompt: '', keys: ['صباح الخير'] };
+    const e = entry('صباح الخير');
+    expect(
+      bitsText(explain(morning, { kind: 'write', result: result(), target: { text: 'الخير', say: 'الخَيْر' }, word: 1 }, arabic)[0].bits),
+    ).toBe(`Word 2 is الخَيْر, part of ${e.voc} (${e.tr}), “${e.en}”.`);
+    // من is two words in VOCAB ("from", "who"): the sentence's vowels choose.
+    const who = bitsText(
+      explain(
+        { kind: 'write', mode: 'recall', text: 'من أنت', prompt: '' },
+        { kind: 'write', result: result(), target: { text: 'من', say: 'مَنْ' }, word: 0 },
+        arabic,
+      )[0].bits,
+    );
+    expect(who).toBe(`Word 1 is مَنْ (man), “who”.`);
+  });
+
+  it('the full stop follows the word, before its speaker button (40A-24)', () => {
+    const ex: WriteExercise = { kind: 'write', mode: 'recall', text: 'مكتبتنا جميلة', prompt: '' };
+    const rows = explain(ex, { kind: 'write', result: result(), target: { text: 'مكتبتنا' }, word: 0 }, arabic);
+    const html = renderToStaticMarkup(createElement(ExplainSlip, { rows }));
+    expect(html).toMatch(/<bdi lang="ar">مكتبتنا<\/bdi>\.<button/);
+    expect(html).not.toMatch(/<\/button>\./);
+  });
+
+  it('English is quoted with its note after the closing quote, and a speaker tag the prompt covers is left out (R-104)', () => {
+    const ex: WriteExercise = {
+      kind: 'write',
+      mode: 'recall',
+      text: 'نعم أنا طالب',
+      prompt: 'Answer as a man, yes: you are a student.',
+      audio: 'هَلْ أَنْتَ طالِب',
+      say: 'نَعَم أَنا طالِب',
+      en: "Yes, I'm a student. (a man speaking)",
+      reveal: { ar: 'هَلْ أَنْتَ طالِب', en: 'Are you a student? (to a man)' },
+    };
+    const rows = explain(ex, { kind: 'write', result: result(), target: { text: ex.text, say: ex.say } }, arabic);
+    expect(text(rows, 'answer')).toBe(
+      `You heard هَلْ أَنْتَ طالِب, “Are you a student?” (to a man). One answer is نَعَم أَنا طالِب, “Yes, I'm a student.”.`,
+    );
   });
 });
 

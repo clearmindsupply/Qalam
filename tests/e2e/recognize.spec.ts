@@ -745,3 +745,55 @@ test.describe('recognizer on synthetic ink (AF-9)', () => {
     expect(requests.filter((u) => !/^(file|data|blob):/.test(u))).toEqual([]);
   });
 });
+
+/**
+ * R-104 concern 1 (TO-47 IV&V F-1): the known false naming, pinned as a known failure. The medium ink
+ * of ألعب on ak1-c6 "هما طالبان", with ألعب taken out of the lesson scope, is named أحب (96 against
+ * أدرس 59), and the scorer would accept it as أحب (96). The test states what should happen; it fails
+ * today, so it is marked test.fail. TO-42A item B measured the wrong-word false accepts and shipped no
+ * gate: gate G1 met R-99's bar and was held for the PM, and R-113 adopts it for single-word pads in
+ * TO-42C. G1 does not fix this case (R-113 keeps it open), so it stays a known failure until a fix
+ * lands; then test.fail comes off and it passes.
+ */
+test('R-104 known failure: ink of ألعب, out of scope, is neither named nor accepted as أحب', async ({ page }) => {
+  test.fail(true, 'R-104: ألعب ink is named and accepted as أحب until a wrong-word fix lands (R-113 keeps it open)');
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await open(page);
+  await installInk(page);
+  const it = itemOf({ lesson: 'ak1-c6', text: 'هما طالبان' });
+  const r = await page.evaluate(
+    async ({ it, PAD }) => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const q = (window as any).__qalam;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const synth = (window as any).__ink.synth as (t: string, seed: number) => unknown[];
+      const hash = (t: string) => [...t].reduce((a, c) => (a * 31 + c.codePointAt(0)!) % 2147483647, 7);
+      const layout = q.layoutLine(PAD.w, PAD.h, 'باب', q.arabic);
+      const scope = q.scopeFor(it.targets);
+      const strokes = synth('ألعب', hash('ألعب'));
+      const out = { ...scope, lesson: (scope.lesson as string[]).filter((x) => x !== 'ألعب') };
+      const named = await q.recognizeMiss({
+        strokes,
+        targets: it.targets,
+        exclude: it.exclude,
+        layout,
+        mode: 'recall',
+        passScore: 60,
+        scope: out,
+      }).result;
+      const asAhibb = q.scoreWriting({
+        strokes,
+        text: 'أحب',
+        layout: q.layoutLine(PAD.w, PAD.h, 'أحب', q.arabic),
+        script: q.arabic,
+        mode: 'recall',
+        passScore: 60,
+      });
+      return { named: named?.word ?? null, score: asAhibb?.score ?? 0 };
+    },
+    { it: { targets: it.targets, exclude: it.exclude }, PAD },
+  );
+  expect(r.named).not.toBe('أحب');
+  expect(r.score).toBeLessThan(60);
+});
