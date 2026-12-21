@@ -225,6 +225,12 @@ test("Write about it gives a plain task line, not the goal's grammar, and speaks
   const lesson = findLesson('ak1-c3')!.lesson;
   const expected = composePrompt(lesson);
   expect(expected).toMatch(/^Write 3 or 4 sentences in Arabic: /);
+  // The line keeps its tasks (R-112 F-1): task text after the colon, in more than one clause, with the
+  // Arabic words it asks for, so a task line that lost its clauses fails here too, not only in compose.test.ts.
+  const tasks = expected.replace(/^Write 3 or 4 sentences in Arabic: /, '');
+  expect(tasks).toMatch(/^[a-z]\S*( \S+){4,}\.$/);
+  expect(tasks.split(/, /).length).toBeGreaterThanOrEqual(2);
+  expect(tasks).toMatch(/[\u0621-\u064A]/);
   expect(taskOf('ak1-c3').prompt).toBe(expected);
   await expect(prompt).toHaveText(expected);
   expect(expected).not.toMatch(GRAMMAR_TERMS);
