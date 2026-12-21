@@ -301,6 +301,36 @@ export function trOf(s: Sentence): string {
     .join(' ');
 }
 
+/**
+ * The transliteration of a word bank's Arabic answer as it is spoken after Check: its answer keys (the
+ * tiles that build it, in order) read with the vowels of `answerSay`, so it follows what the learner
+ * hears (qad yaktubu l-kātib), not each tile's own transliteration side by side (R-111). Undefined when
+ * a tile has no key or the spoken sentence does not say those keys word for word.
+ */
+export function answerTr(ex: WordBankExercise): string | undefined {
+  if (ex.answerLang !== 'ar' || !ex.answerSay) return undefined;
+  const used = new Set<number>();
+  const keys: string[] = [];
+  for (const w of ex.answers[0] ?? []) {
+    const i = ex.tiles.findIndex((t, j) => !used.has(j) && typeof t !== 'string' && t.text === w && !!t.key && t.key in VOCAB);
+    if (i < 0) return undefined;
+    used.add(i);
+    keys.push((ex.tiles[i] as { key: string }).key);
+  }
+  const said = ex.answerSay.trim();
+  // A sentence that is one phrase of the vocabulary, said as that phrase (ما اسْمُك): the phrase's own.
+  const phrase = VOCAB[ex.answers[0].join(' ')];
+  if (phrase?.voc === said) return phrase.tr;
+  if (!keys.length) return undefined;
+  if (fits(keys, said.split(/\s+/))) return trOf({ en: '', keys, voc: said });
+  // A vowel said() cannot carry (the fatha on أَشْتَرِيَ) comes from the joining rules: read the keys as they do.
+  const built = [
+    { en: '', keys },
+    { en: '', keys, join: true },
+  ].find((s) => vocsOf(s).vocs.join(' ') === said);
+  return built && trOf(built);
+}
+
 type Heard = Sentence | { voc: string; en: string };
 const heardOf = (h: Heard) => ('keys' in h ? { voc: vocOf(h), en: h.en } : h);
 
