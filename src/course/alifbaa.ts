@@ -269,7 +269,7 @@ const u6: CourseLesson = {
   number: 6,
   title: 'ة ط ظ ع غ',
   titleAr: 'الوحدة السادسة',
-  goal: 'Write tāʾ marbūṭa, the heavy ṭāʾ and ẓāʾ, and ʿayn and ghayn. Offer and accept coffee, and describe with adjectives.',
+  goal: 'Write tāʾ marbūṭa, the heavy ṭāʾ and ẓāʾ, and ʿayn and ghayn. Offer and accept coffee, and describe people and things with words like سعيد and صغير.',
   letters: ['ة', 'ط', 'ظ', 'ع', 'غ'],
   dialogue: [
     line('Karim', 'تَشْرَبِينَ قَهْوَة؟', 'tashrabīna qahwa?', 'Will you have coffee?'),
@@ -306,7 +306,7 @@ const u7: CourseLesson = {
   number: 7,
   title: 'ف ق ك ل',
   titleAr: 'الوحدة السابعة',
-  goal: 'Write fāʾ, qāf, kāf, and lām, and lām-alif. Write your first two-word phrases, and use everyday expressions with God.',
+  goal: 'Write fāʾ, qāf, kāf, and lām, and lām-alif. Put two words together, as in كتاب كبير, a big book, and use everyday expressions with God.',
   letters: ['ف', 'ق', 'ك', 'ل'],
   dialogue: [
     line('Huda', 'عِنْدَكَ امْتِحانٌ غَدًا؟', 'ʿindaka mtiḥānun ghadan?', 'Do you have an exam tomorrow?'),

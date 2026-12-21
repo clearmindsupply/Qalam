@@ -252,6 +252,17 @@ describe('the task line in plain words (40B-13)', () => {
     for (const l of letters) expect(lessonLine(l), l.id).toBe(l.goal);
   });
 
+  it('a letters unit’s subtitle says what it does in plain words: no "adjectives" or "phrases" (R-114)', () => {
+    // The marks a unit teaches (hamza, shadda, tanwīn) are its subject, not grammar, so they may be named.
+    const TERMS =
+      /\b(plurals?|nouns?|verbs?|participles?|tenses?|passive|dual|subjunctive|imperative|idafa|case endings?|nisba|adjectives?|pronouns?|suffix(es)?|negations?|phrases?)\b/i;
+    expect(letters.length).toBeGreaterThanOrEqual(10);
+    for (const l of letters) expect(lessonLine(l), l.id).not.toMatch(TERMS);
+    const line = (id: string) => lessonLine(letters.find((l) => l.id === id)!);
+    expect(line('ab-u6')).toContain('describe people and things with words like سعيد and صغير');
+    expect(line('ab-u7')).toContain('Put two words together, as in كتاب كبير, a big book');
+  });
+
   it('keeps what the learner is to say, and drops the grammar the goal plans', () => {
     const line = (id: string) => prompts.find(([x]) => x === id)![1];
     // The walkthrough's chapter 7: the example after the colon goes; the word to use stays.
