@@ -779,8 +779,12 @@ describe('TO-42A: the piece after a letter that does not join (item A) and sever
     // No clear answer for the ink's last run, or no live word of two pieces or more: R-75's margin.
     expect(lastPiece([hadh, alif], 1, LINE, boundaryPolicy(), passing(5, { piece: 70, before: 66 }, ALIF))).toBeNull();
     expect(lastPiece([hadh, alif], 1, LINE, boundaryPolicy(), passing(5, { piece: 96, before: 92 }, ALIF))).toBeNull();
-    // أنا's own last run نا fits نا at 96 and أ at 89: whole.
-    expect(lastPiece([hadh, alif], 1, LINE, boundaryPolicy(), passing(5, { piece: 96, before: 89 }, ALIF))).toBe('whole');
+    // A run that fits both pieces well is no clear answer: أنا's نا (96 as نا, 89 as أ), and the لا of أولاد
+    // stretched to 1.5 of its width (99 as د, 90 as لا), where the next stroke is its own د.
+    expect(lastPiece([hadh, alif], 1, LINE, boundaryPolicy(), passing(5, { piece: 96, before: 89 }, ALIF))).toBeNull();
+    expect(lastPiece([hadh, alif], 1, LINE, boundaryPolicy(), passing(5, { piece: 99, before: 90 }, ALIF))).toBeNull();
+    // آدم's م: 87 as م, 66 as د. Whole.
+    expect(lastPiece([hadh, alif], 1, LINE, boundaryPolicy(), passing(5, { piece: 87, before: 66 }, ALIF))).toBe('whole');
     expect(lastPiece([hadh, alif], 1, LINE, boundaryPolicy(), passing(5, null, null))).toBeNull();
     expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), passing(7.9, null, null))).toEqual(split);
     expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), passing(8, null, null)).kind).toBe('wait');

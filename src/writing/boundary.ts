@@ -203,7 +203,7 @@ export const SHORT_EM = 0.85;
 export const PIECE_FLOOR = 70;
 export const PIECE_MARGIN = 10;
 export const WHOLE_FLOOR = 80;
-export const WHOLE_MARGIN = 5;
+export const WHOLE_MARGIN = 10;
 
 export function boundaryPolicy(pause: PauseSetting = 'normal'): BoundaryPolicy {
   const pauseMs = PAUSE_MS[pause];
@@ -374,9 +374,11 @@ function joinsOwnTarget(j: number, reach: boolean, policy: BoundaryPolicy, expec
  *   (the alif of هذا).
  * - 'lacks': the word lacks its last piece, but the stroke does not fit it: R-75's margin decides.
  * - 'whole': the run is the last piece itself, by `wholeMargin` and with a fit of at least `wholeFloor` (آدم
- *   ends in م, أنا in نا): the word is whole, so the stroke is the next word's, even past R-75's margin (the
- *   alif of أنا raised آدم's score by 9.6 at 1.1x and 0.32F).
- * - null: no such target, no fits, or no clear answer: R-75's margin decides, as on 5114e65.
+ *   ends in م: 84 to 88 as م, 65 to 67 as د): the word is whole, so the stroke is the next word's, even past
+ *   R-75's margin (the alif of أنا raised آدم's score by 9.6 at 1.1x and 0.32F).
+ * - null: no such target, no fits, or no clear answer: R-75's margin decides, as on 5114e65. A run that fits
+ *   both pieces well is no clear answer: أنا's نا (96 as نا, 89 as أ), or the لا of أولاد stretched wide
+ *   (99 as د, 90 as لا), where the next stroke is the word's own د.
  */
 export function lastPiece(
   strokes: readonly PenStroke[],
@@ -461,7 +463,7 @@ export function wordBoundary(
         // Ink that passes a live target may be a whole word (fix round 2, R-118): R-75's margin alone,
         // except a short stroke within the reach, which the last-piece rule may decide: it joins when it
         // completes the word's last piece after a letter that does not join (the alif of هذا), and not
-        // when the ink already ends in that piece (the alif of أنا after آدم or after أنا).
+        // when the ink clearly ends in that piece already (the alif of أنا after آدم).
         const piece = reach ? lastPiece(strokes, j, line, policy, expect) : null;
         if (piece === 'completes' ? gain >= policy.reachMargin : piece !== 'whole' && gain >= policy.joinMargin) continue;
         return { kind: 'finish', reason: 'next-word', count: j };
