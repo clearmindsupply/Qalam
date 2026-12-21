@@ -767,6 +767,12 @@ describe('TO-42A: the piece after a letter that does not join (item A) and sever
     expect(lastPiece([hadh, alif], 1, LINE, boundaryPolicy(), passing(4.5, DHAL, ALIF))).toBe('completes');
     expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), passing(4.5, DHAL, ALIF)).kind).toBe('wait');
     expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), passing(1.9, DHAL, ALIF))).toEqual(split);
+    // It completes the piece by its fits, but the ink with it fails the word (أدرس squeezed, then في's ف):
+    // R-75's margin decides.
+    const failsWith = (rise: number): WordExpectation => ({ ...passing(rise, DHAL, ALIF), passes: (c) => c <= 1 });
+    expect(lastPiece([hadh, alif], 1, LINE, boundaryPolicy(), failsWith(6.2))).toBe('completes');
+    expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), failsWith(6.2))).toEqual(split);
+    expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), failsWith(8)).kind).toBe('wait');
     // The ink already ends in its piece (a whole word, however narrow): no join, even past R-75's margin
     // (آدم then أنا rose 9.6 at 1.1x and 0.32F).
     expect(lastPiece([hadh, alif], 1, LINE, boundaryPolicy(), passing(9.6, ALIF, ALIF))).toBe('whole');
