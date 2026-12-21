@@ -371,7 +371,11 @@ function joinsOwnTarget(j: number, reach: boolean, policy: BoundaryPolicy, expec
  * over no body stroke (a final ت written small).
  * - 'completes': the run is the piece before by `pieceMargin` (the ink ends in هذ), so the word lacks its
  *   last piece, and the stroke fits that piece by at least `pieceFloor` and better than the piece before
- *   (the alif of هذا). wordBoundary joins it only if the ink with it still passes.
+ *   (the alif of هذا), and it does not make that word fail where the ink without it passed it (أدرس
+ *   squeezed to 0.6 of its width reads as أدر, and في's ف fits س, but أدرس with it fails). For a target
+ *   the ink does not pass while it passes another live word, the stroke completes it also when it raises
+ *   that target's own score by the reach margin: the ink is that word unfinished (صديقي's first strokes
+ *   pass as لم, another answer's first word; item J, 40C-03). With one target this never applies.
  * - 'lacks': the word lacks its last piece, but the stroke does not fit it: R-75's margin decides.
  * - 'whole': the run is the last piece itself, by `wholeMargin` and with a fit of at least `wholeFloor` (آدم
  *   ends in م: 84 to 88 as م, 65 to 67 as د): the word is whole, so the stroke is the next word's, even past
@@ -396,6 +400,17 @@ export function lastPiece(
   if (fitL.every((f) => f === null)) return null;
   const lacking = fitL.map((l) => !!l && l.before - l.piece >= p.pieceMargin);
   const fitS = lacking.some(Boolean) ? expect.pieceFitEach([j]) : null;
+  // Does the stroke make target i fail where the ink without it passed it?
+  let pass: [readonly boolean[], readonly boolean[]] | null = null;
+  const passed = () => (pass ??= [expect.passEach!(j), expect.passEach!(j + 1)]);
+  const breaks = (i: number) => !!expect.passEach && passed()[0][i] === true && passed()[1][i] === false;
+  // Does target i, which the ink does not pass (it passes another live word: صديقي's first strokes pass
+  // as لم), grow by the stroke? Its own score rises by the reach margin (as item J's rule for ink that
+  // passes nothing).
+  const grows = (i: number) => {
+    if (!expect.passEach || !expect.scoreEach || passed()[0][i] !== false) return false;
+    return expect.scoreEach(j + 1)[i] - expect.scoreEach(j)[i] >= p.reachMargin;
+  };
   let completes = false,
     lacks = false,
     whole = true;
@@ -405,7 +420,7 @@ export function lastPiece(
       lacks = true;
       whole = false;
       const s = fitS?.[i];
-      if (s && s.piece >= p.pieceFloor && s.piece > s.before) completes = true;
+      if ((s && s.piece >= p.pieceFloor && s.piece > s.before && !breaks(i)) || grows(i)) completes = true;
     } else if (l.piece - l.before < p.wholeMargin || l.piece < p.wholeFloor) whole = false;
   });
   return completes ? 'completes' : lacks ? 'lacks' : whole ? 'whole' : null;
@@ -467,12 +482,10 @@ export function wordBoundary(
         // except a short stroke within the reach, which the last-piece rule may decide: it joins when it
         // completes the word's last piece after a letter that does not join (the alif of هذا), and not
         // when the ink clearly ends in that piece already (the alif of أنا after آدم). A stroke that
-        // completes the word leaves it passing: if the ink with it fails, R-75's margin decides (أدرس
-        // squeezed to 0.6 of its width reads as أدر, and في's ف fits س, but أدرس with it fails).
+        // completes a word does not make it fail where it passed (see lastPiece).
         // Under the reach margin every answer splits, so the rule is not asked (it costs scorer fits).
         const piece = reach && gain >= policy.reachMargin ? lastPiece(strokes, j, line, policy, expect) : null;
-        const completes = piece === 'completes' && expect?.passes?.(j + 1) === true;
-        if (completes ? gain >= policy.reachMargin : piece !== 'whole' && gain >= policy.joinMargin) continue;
+        if (piece === 'completes' ? gain >= policy.reachMargin : piece !== 'whole' && gain >= policy.joinMargin) continue;
         return { kind: 'finish', reason: 'next-word', count: j };
       }
       // Ink that passes no live word: R-75's margin, or a short stroke within the word's reach that raises

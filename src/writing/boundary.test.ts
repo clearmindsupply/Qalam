@@ -767,12 +767,27 @@ describe('TO-42A: the piece after a letter that does not join (item A) and sever
     expect(lastPiece([hadh, alif], 1, LINE, boundaryPolicy(), passing(4.5, DHAL, ALIF))).toBe('completes');
     expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), passing(4.5, DHAL, ALIF)).kind).toBe('wait');
     expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), passing(1.9, DHAL, ALIF))).toEqual(split);
-    // It completes the piece by its fits, but the ink with it fails the word (أدرس squeezed, then في's ف):
-    // R-75's margin decides.
-    const failsWith = (rise: number): WordExpectation => ({ ...passing(rise, DHAL, ALIF), passes: (c) => c <= 1 });
-    expect(lastPiece([hadh, alif], 1, LINE, boundaryPolicy(), failsWith(6.2))).toBe('completes');
+    // It completes the piece by its fits, but the word passed without it and fails with it (أدرس squeezed,
+    // then في's ف): not 'completes', so R-75's margin decides.
+    const failsWith = (rise: number): WordExpectation => ({ ...passing(rise, DHAL, ALIF), passEach: (c) => [c <= 1] });
+    expect(lastPiece([hadh, alif], 1, LINE, boundaryPolicy(), failsWith(6.2))).toBe('lacks');
     expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), failsWith(6.2))).toEqual(split);
     expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), failsWith(8)).kind).toBe('wait');
+    // A word that did not pass yet (صديقي's first strokes pass only as لم, another answer's word) may grow:
+    // by the stroke's fits, or by its own score rising 2 points or more when the stroke does not fit the piece.
+    const grows: WordExpectation = { ...passing(4.5, DHAL, ALIF), passEach: () => [false] };
+    expect(lastPiece([hadh, alif], 1, LINE, boundaryPolicy(), grows)).toBe('completes');
+    expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), grows).kind).toBe('wait');
+    const part = { piece: 62, before: 80 };
+    const growsBy = (rise: number): WordExpectation => ({
+      ...passing(4.5, DHAL, part),
+      passEach: () => [false],
+      scoreEach: (c) => [c <= 1 ? 65 : 65 + rise],
+    });
+    expect(lastPiece([hadh, alif], 1, LINE, boundaryPolicy(), growsBy(14))).toBe('completes');
+    expect(lastPiece([hadh, alif], 1, LINE, boundaryPolicy(), growsBy(1.9))).toBe('lacks');
+    // The same ink passing its own word: no growth rule, R-75's margin.
+    expect(lastPiece([hadh, alif], 1, LINE, boundaryPolicy(), { ...growsBy(14), passEach: () => [true] })).toBe('lacks');
     // The ink already ends in its piece (a whole word, however narrow): no join, even past R-75's margin
     // (آدم then أنا rose 9.6 at 1.1x and 0.32F).
     expect(lastPiece([hadh, alif], 1, LINE, boundaryPolicy(), passing(9.6, ALIF, ALIF))).toBe('whole');
