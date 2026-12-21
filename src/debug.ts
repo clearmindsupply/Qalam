@@ -1,7 +1,7 @@
 import { MODULES } from './course';
 import { bitsText, explain, explainText } from './exercises/explain';
 import { arabic, ARABIC_LETTER_NAMES } from './script/arabic';
-import { boundaryPolicy, expectationFor, inkCounts, wordBoundary, STARTS_TRIED } from './writing/boundary';
+import { boundaryPolicy, expectationFor, inkCounts, lastPiece, wordBoundary } from './writing/boundary';
 import { bodyCentreline, flowLine, inPadSlot, padLine } from './writing/flowLine';
 import { drawText, layoutLine, textBox, textWidth } from './writing/layout';
 import { inkShape, RECOGNIZE, rankScope, recognize, scopeFor } from './writing/recognize';
@@ -38,7 +38,7 @@ export function installDebug() {
     explainText,
     bitsText,
     // The flow line's word-boundary rules and line geometry, for probes that replay pen strokes (TO-42A).
-    boundary: { wordBoundary, expectationFor, boundaryPolicy, inkCounts, STARTS_TRIED },
+    boundary: { wordBoundary, expectationFor, boundaryPolicy, inkCounts, lastPiece },
     flow: { flowLine, inPadSlot, bodyCentreline, padLine },
     textWidth,
     textBox,

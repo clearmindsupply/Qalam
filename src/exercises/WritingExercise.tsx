@@ -12,7 +12,6 @@ import { arabic, ARABIC_LETTER_NAMES } from '../script/arabic';
 import {
   boundaryPolicy,
   expectationFor,
-  STARTS_TRIED,
   wordBoundary,
   type Hover,
   type PenStroke,
@@ -753,23 +752,17 @@ export function WritingExercise({
   const shapeScoresFor = (strokes: Stroke[]): number[] =>
     sentenceView(candidates, wordsRef.current).targets.map((tg) => shapeOf(scoreTarget(strokes, tg)?.result));
   /**
-   * May these strokes still be unfinished (TO-42A fix round 1, F-1): do they fit a start of some live
-   * target (its first STARTS_TRIED starts, longest first) at least as well as their best whole target?
-   * Targets are tried best first; asked only at a next-word split, and scored through the cache.
+   * How well these strokes fit the last piece of each live target and the piece before it
+   * (ScriptConfig.finalPiece: هذا's ا and هذ), in target order, or null for a target without such a piece
+   * (TO-42A fix round 2, R-118). Asked only at a next-word split, for ink that passes; scored through the cache.
    */
-  const unfinishedFor = (strokes: Stroke[]): boolean => {
-    const whole = shapeScoresFor(strokes);
-    const best = Math.max(0, ...whole);
-    return sentenceView(candidates, wordsRef.current)
-      .targets.map((tg, i) => ({ tg, s: whole[i] }))
-      .sort((x, y) => y.s - x.s)
-      .some(({ tg }) =>
-        script
-          .starts(tg.text)
-          .slice(0, STARTS_TRIED)
-          .some((start) => shapeOf(scoreTarget(strokes, { text: start })?.result) >= best),
-      );
-  };
+  const pieceFitsFor = (strokes: Stroke[]): ({ piece: number; before: number } | null)[] =>
+    sentenceView(candidates, wordsRef.current).targets.map((tg) => {
+      const f = script.finalPiece(tg.text);
+      if (!f) return null;
+      const fit = (text: string) => shapeOf(scoreTarget(strokes, { text })?.result);
+      return { piece: fit(f.piece), before: fit(f.before) };
+    });
   /** Whether these strokes pass each live target, in target order. */
   const passesEachFor = (strokes: Stroke[]): boolean[] =>
     sentenceView(candidates, wordsRef.current).targets.map((tg) => !!scoreTarget(strokes, tg)?.ok);
@@ -885,7 +878,7 @@ export function WritingExercise({
       ),
       scoreEach: (count) => shapeScoresFor(ink.slice(0, count)),
       passEach: (count) => passesEachFor(ink.slice(0, count)),
-      unfinished: (count) => unfinishedFor(ink.slice(0, count)),
+      pieceFitEach: (ks) => pieceFitsFor(ks.map((k) => ink[k])),
     };
     const b = wordBoundary(pens, now, padLine(FL, script), policy, exp, hover.current);
     if (b.kind === 'finish') {

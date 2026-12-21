@@ -1,19 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import { arabic } from './arabic';
 
-const ZWJ = '\u200D';
-
-describe('arabic.starts: the ways a word can be left unfinished (TO-42A fix round 1, F-1)', () => {
-  it('gives every start, longest first, a joining letter followed by a zero-width joiner so it keeps its form', () => {
-    expect(arabic.starts('هذا')).toEqual([`هذ`, `ه${ZWJ}`]);
-    expect(arabic.starts('آدم')).toEqual(['آد', 'آ']);
-    expect(arabic.starts('مدرسة')).toEqual([`مدرس${ZWJ}`, 'مدر', `مد`, `م${ZWJ}`]);
-    expect(arabic.starts('جدا')).toEqual(['جد', `ج${ZWJ}`]);
+describe('arabic.finalPiece: a one-letter last piece after a letter that does not join, and the piece before it (TO-42A fix round 2)', () => {
+  it('gives the last piece and the piece before it', () => {
+    expect(arabic.finalPiece('هذا')).toEqual({ piece: 'ا', before: 'هذ' });
+    expect(arabic.finalPiece('جدا')).toEqual({ piece: 'ا', before: 'جد' });
+    expect(arabic.finalPiece('بعيدا')).toEqual({ piece: 'ا', before: 'بعيد' });
+    expect(arabic.finalPiece('جريدة')).toEqual({ piece: 'ة', before: 'يد' });
+    expect(arabic.finalPiece('يستخدم')).toEqual({ piece: 'م', before: 'يستخد' });
+    expect(arabic.finalPiece('والمستشفيات')).toEqual({ piece: 'ت', before: 'لمستشفيا' });
+    expect(arabic.finalPiece('آدم')).toEqual({ piece: 'م', before: 'د' });
+    expect(arabic.finalPiece('أولاد')).toEqual({ piece: 'د', before: 'لا' });
   });
 
-  it('keeps harakat with their letter and gives nothing for one letter', () => {
-    expect(arabic.starts('مِنْ')).toEqual([`مِ${ZWJ}`]);
-    expect(arabic.starts('و')).toEqual([]);
-    expect(arabic.starts('لا')).toEqual([`ل${ZWJ}`]);
+  it('gives null when the last piece has two letters or more, or the word is one piece', () => {
+    expect(['أنا', 'الحديقة', 'أنت', 'أخذ', 'لا', 'من', 'و', 'زيد'].map(arabic.finalPiece)).toEqual(Array(8).fill(null));
+  });
+
+  it('keeps harakat with their letter', () => {
+    expect(arabic.finalPiece('هَذَا')).toEqual({ piece: 'ا', before: 'هَذَ' });
+    expect(arabic.finalPiece('دَرْسٌ')).toEqual({ piece: 'سٌ', before: 'رْ' });
   });
 });

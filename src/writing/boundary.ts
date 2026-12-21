@@ -35,23 +35,20 @@ import { bh, bw, unionAll as union0, type Box } from '../core/geom';
  * take, ink under the floor that passes cues Check word instead, so a small short word is never a
  * silent dead end (R-91).
  *
- * TO-42A (40A-01, 40C-01): a short stroke written within the word's reach belongs to that word when it
- * raises the score by 2 points (1 while the ink before it passes no possible word), even if not by the
- * join margin. The piece after a non-joining letter (the final alif of هذا and جدا, the ي of جريدة, the م
- * of يستخدم) is a small share of the word, so it raises the score by only 4 to 8 points and was taken as
- * the next word. The reach is the widest possible word's print width, scaled by the room a hand takes
- * against print (1.3, as FLOW_ROOM), measured from where the word began; the stroke must be no wider than
- * 0.85 em (the last ت of والمستشفيات at 1.3x is 0.78 em).
- *
- * TO-42A fix round 1 (IV&V F-1): a stroke after a right word does not always lift its score less than
- * that. The scorer fits ink to the model's box, so a stroke beyond a whole word can raise its score: آدم
- * passes at a low 71, and the alif of أنا written at once 0.26F to 0.32F away raised it by 2.5 to 9.6
- * points, so the reach took it, and at 1.1x and 0.32F so did R-75's margin, on 5114e65 too. So ink that
- * passes a live target takes a stroke past the gap, by the margin or within the reach, only while it may
- * be unfinished: it fits a start of a live word (ScriptConfig.starts) at least as well as it fits any whole
- * live word. Ink that passes nothing keeps both rules as they were. On every course word pair at 0.8x,
- * 1x and 1.3x and both sizes, with the next word's first stroke 0.3F and 0.39F away, no right word takes
- * it that 5114e65 split off, and no right word is cut while written (TO-42A report, fix round 1).
+ * TO-42A (40A-01, 40C-01): the piece after a letter that does not join (the final alif of هذا and جدا, the ة
+ * of جريدة, the م of يستخدم) is a small share of the word, so it raises the score by only 4 to 8 points, and
+ * R-75 took it as the next word. A short stroke (no wider than 0.85 em; the last ت of والمستشفيات at 1.3x is
+ * 0.78 em) within the word's reach (the widest possible word's print width times the room a hand takes
+ * against print, 1.3 as FLOW_ROOM, from where the word began) is weighed in two ways:
+ * - While the ink before it passes no possible word, it joins when it raises the score by 1 point.
+ * - Fix rounds 1 and 2 (IV&V F-1 and N-1, R-118): ink that passes may be a whole word. The scorer fits ink
+ *   to the model's box, so a stroke beyond a whole word can raise its score (the alif of أنا raised آدم's by
+ *   up to 9.6 points), and a whole word written narrow fits a start of itself better than itself. So ink
+ *   that passes keeps R-75's margin, and only the last-piece rule (`lastPiece`) may decide a short stroke
+ *   in its reach otherwise: the stroke joins when it completes the word's one-letter last piece, judged by
+ *   its own shape and by the shape of the ink's last run, and it does not when the ink already ends in that
+ *   piece. The measurement over every course word pair, at both sizes, 0.6 to 1.5 of the print's width and
+ *   0.8x to 1.3x, is in the TO-42A report (fix round 2).
  */
 
 /** One pen stroke as the pad sees it. Times in ms on one clock (PointerEvent.timeStamp). */
@@ -112,12 +109,13 @@ export interface WordExpectation {
   /** Whether the first `count` strokes pass each live target, in target order (TO-42A item J) */
   passEach?: (count: number) => readonly boolean[];
   /**
-   * May the first `count` strokes still be unfinished: do they fit a start of some live target (one of its
-   * first STARTS_TRIED starts, ScriptConfig.starts: هذ of هذا, آد of آدم) with a shape score at least
-   * their best over the whole live targets? (TO-42A fix round 1, F-1.) Asked only at the next-word split,
-   * for ink that passes a live target. Without it the split does not ask.
+   * How well the ink made of these unchecked strokes (by index) fits the last piece of each live target and
+   * the piece before it (ScriptConfig.finalPiece: هذا's ا and هذ), as shape scores, in target order; null for a
+   * target whose last piece is not one letter after a letter that does not join (TO-42A fix round 2,
+   * R-118). Asked only at the next-word split, for ink that passes a live target. Without it the split
+   * does not ask.
    */
-  unfinished?: (count: number) => boolean;
+  pieceFitEach?: (strokes: readonly number[]) => readonly ({ piece: number; before: number } | null)[];
 }
 
 /** One possible target as the pad's model draws it at the line's size. */
@@ -146,12 +144,19 @@ export interface BoundaryPolicy {
    * (TO-42A): the last piece of a word after a non-joining letter
    */
   reachMargin: number;
-  /** The same while the ink before it passes no possible word (ink that passes one takes a stroke only while it may be unfinished) */
+  /** The same while the ink before it passes no possible word (ink that passes one: see pieceFloor) */
   reachMarginOpen: number;
   /** The word's reach: the widest possible word's print width times this, from where the word began */
   reachRoom: number;
   /** A stroke no wider than this many ems counts as short for the reach rule */
   shortEm: number;
+  /**
+   * The last-piece rule (fix round 2): the ink's leftmost stroke counts as the letter before the last piece,
+   * or as the last piece itself, when it fits one by `pieceMargin` more than the other; a short stroke
+   * completes the piece when it fits it by at least `pieceFloor`, and better than the letter before
+   */
+  pieceFloor: number;
+  pieceMargin: number;
   /** Body strokes whose spans along the line come within this many ems are one part of the ink */
   partJoinEm: number;
   /** Ink narrower than this share of the narrowest possible word is too small to judge */
@@ -192,13 +197,9 @@ export const REACH_MARGIN = 2;
 export const REACH_MARGIN_OPEN = 1;
 export const REACH_ROOM = 1.3;
 export const SHORT_EM = 0.85;
-/**
- * How many starts of a word are tried, longest first, to tell whether ink that passes may be unfinished
- * (TO-42A fix round 1, F-1). Each is a full scorer fit, 30 to 90 ms on a busy test host, so a whole long
- * word would cost up to ten. Inside every course sentence word written alone at 0.8x, 1x and 1.3x at both
- * sizes, the start that fitted was always the first, the word without its last letter.
- */
-export const STARTS_TRIED = 3;
+/** The last-piece rule's values (TO-42A fix round 2): see `lastPiece` and the report's fix round 2. */
+export const PIECE_FLOOR = 70;
+export const PIECE_MARGIN = 10;
 
 export function boundaryPolicy(pause: PauseSetting = 'normal'): BoundaryPolicy {
   const pauseMs = PAUSE_MS[pause];
@@ -211,6 +212,8 @@ export function boundaryPolicy(pause: PauseSetting = 'normal'): BoundaryPolicy {
     reachMarginOpen: REACH_MARGIN_OPEN,
     reachRoom: REACH_ROOM,
     shortEm: SHORT_EM,
+    pieceFloor: PIECE_FLOOR,
+    pieceMargin: PIECE_MARGIN,
     partJoinEm: 0.08,
     minWidthShare: 0.6,
     minBodyEm: 0.25,
@@ -339,8 +342,8 @@ export function withinReach(before: readonly PenStroke[], s: PenStroke, line: Pa
  * (عند, written as the start of عندي, scores 97 as غدا), which hides the rise the stroke gives the word
  * being written. So while A passes no live target, a stroke also joins when it raises one target's own
  * score by the join margin, or by the reach margin within the word's reach. Ink that passes a target may
- * be a whole word, so it is left to R-75's best-score test and the reach, both only while it may be
- * unfinished, and never takes the next word's first stroke this way. With one target this is R-75's test.
+ * be a whole word, so it is left to R-75's best-score test and the last-piece rule. With one target this
+ * is R-75's test.
  */
 function joinsOwnTarget(j: number, reach: boolean, policy: BoundaryPolicy, expect?: WordExpectation): boolean {
   if (!expect?.scoreEach || !expect.passEach || expect.passEach(j).some(Boolean)) return false;
@@ -353,16 +356,71 @@ function joinsOwnTarget(j: number, reach: boolean, policy: BoundaryPolicy, expec
 }
 
 /**
- * May the ink of the first `j` strokes, which passes a live target, still be unfinished (TO-42A fix round
- * 1, F-1)? It fits a start of a live word (ScriptConfig.starts) at least as well as it fits any whole live
- * word. A whole word fits itself better than any start of it (آدم 71, آد at most 42); هذ fits هذ better
- * than هذا, and better than لا or ليس, other answers' first words it may pass (ak2-l9). The scorer fits ink
- * to the model's box, so a stroke beyond a whole word can still raise its score (the alif of أنا raised
- * آدم's by 2.5 to 9.6 points); this asks what the ink is, not what the stroke does to it. Without the
- * expectation's answer it is not asked (true).
+ * The last-piece rule (TO-42A fix round 2, R-118), for a short stroke `j` within the reach of ink that
+ * passes a live target whose last piece is one letter after a letter that does not join (هذا: ا after هذ).
+ * The ink's last run along the line is classified by itself, against the last piece and the piece before
+ * it, so a word squeezed or stretched is judged by its own shape. That run is the leftmost body stroke with
+ * every body stroke that touches it along the line (هذ written letter by letter is one run), or a small
+ * stroke over no body stroke (a final ت written small).
+ * - 'completes': the run is the piece before (the ink ends in هذ), so the word lacks its last piece, and the
+ *   stroke fits that piece by at least `pieceFloor` and better than the piece before (the alif of هذا).
+ * - 'lacks': the word lacks its piece, but the stroke does not fit it: R-75's margin decides, as before.
+ * - 'whole': the run is the last piece itself (آدم ends in م) and the stroke is not the piece before it
+ *   either (by `pieceFloor`): the word is whole and the stroke is the next word's, even past R-75's margin
+ *   (the alif of أنا raised آدم's score by 9.6 at 1.1x and 0.32F).
+ * - null: no such target, no fits, or no clear answer by `pieceMargin`: R-75's margin decides.
  */
-export function unfinished(j: number, expect?: WordExpectation): boolean {
-  return expect?.unfinished ? expect.unfinished(j) : true;
+export function lastPiece(
+  strokes: readonly PenStroke[],
+  j: number,
+  line: PadLine,
+  p: BoundaryPolicy,
+  expect?: WordExpectation,
+): 'completes' | 'lacks' | 'whole' | null {
+  if (!expect?.pieceFitEach) return null;
+  const run = lastRun(strokes.slice(0, j), line, p);
+  if (!run.length) return null;
+  const fitS = expect.pieceFitEach([j]);
+  if (fitS.every((f) => f === null)) return null;
+  const fitL = expect.pieceFitEach(run);
+  let completes = false,
+    lacks = false,
+    whole = true;
+  fitS.forEach((s, i) => {
+    const l = fitL[i];
+    if (!s || !l) return;
+    if (l.before - l.piece >= p.pieceMargin) {
+      lacks = true;
+      whole = false;
+      if (s.piece >= p.pieceFloor && s.piece > s.before) completes = true;
+    } else if (l.piece - l.before < p.pieceMargin || s.before >= p.pieceFloor) whole = false;
+  });
+  return completes ? 'completes' : lacks ? 'lacks' : whole ? 'whole' : null;
+}
+
+/** The ink's last run along the line, by index: see `lastPiece`. */
+function lastRun(strokes: readonly PenStroke[], line: PadLine, p: BoundaryPolicy): number[] {
+  const body = strokes.map((_, i) => i).filter((i) => !isDotMark(strokes[i], line, p));
+  const overlaps = (a: Box, b: Box) => a.x0 <= b.x1 && a.x1 >= b.x0;
+  const edge = (i: number) => (line.dir === 'rtl' ? strokes[i].box.x0 : -strokes[i].box.x1);
+  let first = -1;
+  strokes.forEach((x, i) => {
+    if (isDotMark(x, line, p) && body.some((k) => overlaps(x.box, strokes[k].box))) return;
+    if (first < 0 || edge(i) < edge(first)) first = i;
+  });
+  if (first < 0 || isDotMark(strokes[first], line, p)) return first < 0 ? [] : [first];
+  const run = [first];
+  let span = { ...strokes[first].box };
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const k of body)
+      if (!run.includes(k) && overlaps(strokes[k].box, span)) {
+        run.push(k);
+        span = unionAll([span, strokes[k].box]);
+        grew = true;
+      }
+  }
+  return run.sort((a, b) => a - b);
 }
 
 export function wordBoundary(
@@ -390,15 +448,20 @@ export function wordBoundary(
       if (beyond(s.box, unionAll(before.map((b) => b.box)), line.dir) <= policy.gapEm * line.em) continue;
       if (!splittable(before, line, policy, expect)) continue;
       const gain = score(j + 1) - score(j);
-      // Ink that passes a live target may be a whole word: a stroke past the gap joins it only while
-      // it may still be unfinished, by the margin or within the reach (TO-42A fix round 1, F-1).
-      const open = expect?.passes?.(j) !== true;
-      let grows: boolean | undefined;
-      const mayGrow = () => (grows ??= open || unfinished(j, expect));
-      if (gain >= policy.joinMargin && mayGrow()) continue;
-      // A short stroke within the word's reach that raises the score is the word's last piece (TO-42A).
       const reach = withinReach(before, s, line, policy, expect);
-      if (reach && gain >= (open ? policy.reachMarginOpen : policy.reachMargin) && mayGrow()) continue;
+      if (expect?.passes?.(j) === true) {
+        // Ink that passes a live target may be a whole word (fix round 2, R-118): R-75's margin alone,
+        // except a short stroke within the reach, which the last-piece rule may decide: it joins when it
+        // completes the word's last piece after a letter that does not join (the alif of هذا), and not
+        // when the ink already ends in that piece (the alif of أنا after آدم).
+        const piece = reach ? lastPiece(strokes, j, line, policy, expect) : null;
+        if (piece === 'completes' ? gain >= policy.reachMargin : piece !== 'whole' && gain >= policy.joinMargin) continue;
+        return { kind: 'finish', reason: 'next-word', count: j };
+      }
+      // Ink that passes no live word: R-75's margin, or a short stroke within the word's reach that raises
+      // the score by the open margin (TO-42A item A), or a rise of one target's own score (item J).
+      if (gain >= policy.joinMargin) continue;
+      if (reach && gain >= policy.reachMarginOpen) continue;
       if (joinsOwnTarget(j, reach, policy, expect)) continue;
       return { kind: 'finish', reason: 'next-word', count: j };
     }

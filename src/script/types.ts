@@ -33,12 +33,12 @@ export interface ScriptConfig {
   /** The consonant frame of one word, so look-alike words are never offered as options together */
   skeleton: (word: string) => string;
   /**
-   * Each way one word can be left unfinished, longest first: the word without its last letter, without
-   * its last two, and so on to its first letter, each as it looks inside the word (in Arabic a letter
-   * that joins the next keeps its joining form). The flow line asks whether ink fits a start of a word
-   * as well as the word itself (TO-42A fix round 1).
+   * The last piece of one word when it is a single letter after a letter that does not join the next, and
+   * the piece before it, each as it is written in the word (هذا: ا after هذ; جريدة: ة after يد; آدم: م
+   * after د), or null (أنا ends in نا, و is one piece). A hand writes that last letter as a stroke of its
+   * own, often a little apart (TO-42A fix round 2, R-118).
    */
-  starts: (word: string) => string[];
+  finalPiece: (word: string) => { piece: string; before: string } | null;
   /** Letters with dots: how many and on which side, for explanations; any other letter has none */
   letterDots: Record<string, [number, 'above' | 'below']>;
 }

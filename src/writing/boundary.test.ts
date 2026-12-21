@@ -8,12 +8,14 @@ import {
   JOIN_MARGIN,
   judgeable,
   PAUSE_MS,
+  PIECE_FLOOR,
+  PIECE_MARGIN,
   REACH_MARGIN,
   REACH_MARGIN_OPEN,
   REACH_ROOM,
   SHORT_EM,
+  lastPiece,
   splittable,
-  unfinished,
   withinReach,
   wordBoundary,
   type Boundary,
@@ -469,6 +471,8 @@ describe('TO-30: the settings and the flow line', () => {
         reachMarginOpen: 1,
         reachRoom: 1.3,
         shortEm: 0.85,
+        pieceFloor: PIECE_FLOOR,
+        pieceMargin: PIECE_MARGIN,
         partJoinEm: 0.08,
         minWidthShare: 0.6,
         minBodyEm: 0.25,
@@ -719,8 +723,11 @@ describe('TO-42A: the piece after a letter that does not join (item A) and sever
     // Ink that passes no word: 1 point is enough, under it is not.
     expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), expectOf([HADHA], byCount(0, 92.5, 93.5))).kind).toBe('wait');
     expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), expectOf([HADHA], byCount(0, 92.5, 93.4)))).toEqual(split);
-    // Ink that passes a word (it may be whole): 2 points.
-    const passing = (rise: number) => expectationFor([HADHA], boundaryPolicy(), byCount(0, 92.5, 92.5 + rise), () => true);
+    // Ink that passes a word (it may be whole): 2 points, when the stroke completes its last piece (fix round 2).
+    const passing = (rise: number): WordExpectation => ({
+      ...expectationFor([HADHA], boundaryPolicy(), byCount(0, 92.5, 92.5 + rise), () => true),
+      pieceFitEach: (ks) => [ks[0] === 0 ? { piece: 40, before: 90 } : { piece: 95, before: 30 }],
+    });
     expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), passing(2)).kind).toBe('wait');
     expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), passing(1.9))).toEqual(split);
     // Past 1.3 x 1.10 em from where the word began.
@@ -741,38 +748,48 @@ describe('TO-42A: the piece after a letter that does not join (item A) and sever
     });
   });
 
-  it('fix round 1, F-1: ink that passes and fits no start of its word as well as the word takes no stroke past the gap (آدم then أنا)', () => {
+  it('fix round 2, R-118: ink that passes takes a short stroke in its reach when the stroke completes its last piece', () => {
     const split = { kind: 'finish', reason: 'next-word', count: 1 };
-    // آدم's skeleton passes at 71; the alif of أنا, in its reach, raised it by 5.9 points (1x, 0.3F) and
-    // by 9.6 (past the join margin). آدم fits آد at most 42, so it is not unfinished.
-    const passing = (rise: number, open?: boolean): WordExpectation => ({
-      ...expectationFor([HADHA], boundaryPolicy(), byCount(0, 71, 71 + rise), () => true),
-      ...(open === undefined ? {} : { unfinished: () => open }),
+    type Fit = { piece: number; before: number } | null;
+    // Fits of the last piece (هذا: ا) and the piece before it (هذ), by stroke: hadh is the ink's last run,
+    // alif the new stroke.
+    const passing = (rise: number, hadh: Fit, al: Fit): WordExpectation => ({
+      ...expectationFor([HADHA], boundaryPolicy(), byCount(0, 92, 92 + rise), () => true),
+      pieceFitEach: (ks) => [ks[0] === 0 ? hadh : al],
     });
-    expect(withinReach([hadh], alif, LINE, boundaryPolicy(), passing(5.9))).toBe(true);
-    expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), passing(5.9, false))).toEqual(split);
-    expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), passing(9.6, false))).toEqual(split);
-    // Ink that fits a start as well as any whole word (هذ against هذ and هذا) may grow: the reach and the margin join.
-    expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), passing(5.9, true)).kind).toBe('wait');
-    expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), passing(9.6, true)).kind).toBe('wait');
-    // Not asked without the starts' fits (as f429328).
-    expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), passing(5.9)).kind).toBe('wait');
+    const DHAL = { piece: 40, before: 90 },
+      ALIF = { piece: 95, before: 35 };
+    // هذ then its alif: the ink ends in ذ and the stroke is an alif. It completes the piece; 2 points join it.
+    expect(lastPiece([hadh, alif], 1, LINE, boundaryPolicy(), passing(4.5, DHAL, ALIF))).toBe('completes');
+    expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), passing(4.5, DHAL, ALIF)).kind).toBe('wait');
+    expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), passing(1.9, DHAL, ALIF))).toEqual(split);
+    // The ink already ends in its piece (a whole word, however narrow): no join, even past R-75's margin
+    // (آدم then أنا rose 9.6 at 1.1x and 0.32F).
+    expect(lastPiece([hadh, alif], 1, LINE, boundaryPolicy(), passing(9.6, ALIF, ALIF))).toBe('whole');
+    expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), passing(9.6, ALIF, ALIF))).toEqual(split);
+    // The ink lacks its piece but the stroke does not fit it: R-75's margin decides, as on 5114e65.
+    const odd = { piece: 50, before: 45 };
+    expect(lastPiece([hadh, alif], 1, LINE, boundaryPolicy(), passing(5, DHAL, odd))).toBe('lacks');
+    expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), passing(7.9, DHAL, odd))).toEqual(split);
+    expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), passing(8, DHAL, odd)).kind).toBe('wait');
+    // No clear answer for the ink's last stroke, or no live word with a one-letter last piece (أنا): R-75's margin.
+    expect(lastPiece([hadh, alif], 1, LINE, boundaryPolicy(), passing(5, { piece: 70, before: 66 }, ALIF))).toBeNull();
+    expect(lastPiece([hadh, alif], 1, LINE, boundaryPolicy(), passing(5, null, null))).toBeNull();
+    expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), passing(7.9, null, null))).toEqual(split);
+    expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), passing(8, null, null)).kind).toBe('wait');
   });
 
-  it('fix round 1, F-1: ink that passes another answer’s word but fits a start of its own may grow; ink that passes none keeps both rules', () => {
-    // ak2-l9: هذ, the start of هذا, can pass لا or ليس; it fits هذ better than any whole word, so the alif joins it.
-    const exp = (pass: boolean, open: boolean, rise = 5.9): WordExpectation => ({
-      ...expectationFor([HADHA, HADHA], boundaryPolicy(), byCount(0, 71, 71 + rise), () => pass),
-      scoreEach: (c) => [byCount(0, 71, 71 + rise)(c), 0],
-      passEach: () => [false, pass],
-      unfinished: () => open,
+  it('fix round 2: a stroke past the reach, or wide, is R-75’s alone; ink that passes nothing keeps the open margin', () => {
+    const far = stroke(1.45, 0.01, 0.62, 700, 900);
+    const passing = (rise: number): WordExpectation => ({
+      ...expectationFor([HADHA], boundaryPolicy(), byCount(0, 92, 92 + rise), () => true),
+      pieceFitEach: (ks) => [ks[0] === 0 ? { piece: 40, before: 90 } : { piece: 95, before: 35 }],
     });
-    expect(unfinished(1, exp(true, true))).toBe(true);
-    expect(unfinished(1, { ...exp(true, true), unfinished: undefined })).toBe(true);
-    expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), exp(true, true)).kind).toBe('wait');
-    expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), exp(true, false))).toMatchObject({ kind: 'finish', count: 1 });
-    // Passing nothing: 1 point within the reach joins, unfinished or not.
-    expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), exp(false, false, 1)).kind).toBe('wait');
+    expect(wordBoundary([hadh, far], 900, LINE, boundaryPolicy(), passing(5))).toMatchObject({ kind: 'finish', count: 1 });
+    expect(wordBoundary([hadh, far], 900, LINE, boundaryPolicy(), passing(8)).kind).toBe('wait');
+    // Passing nothing: 1 point within the reach joins, whatever the piece fits say.
+    const open: WordExpectation = { ...expectOf([HADHA], byCount(0, 55, 56)), pieceFitEach: () => [{ piece: 95, before: 95 }] };
+    expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), open).kind).toBe('wait');
   });
 
   it('the reach is measured left to right too', () => {

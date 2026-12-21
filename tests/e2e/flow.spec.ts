@@ -1702,6 +1702,46 @@ test.describe('at 1368x912', () => {
     await expect(ring).not.toHaveClass(/is-bad/);
   });
 
+  // TO-42A fix round 2, N-1 (IV&V round 2): a right word written narrow, then the next word at once. The
+  // scorer scales ink to the model's box, so a narrow whole word fits its own start better than itself
+  // (أنا 90.5 whole, 94.5 as أن), and 44decd3's gate let it take the next word's strokes; 5114e65 split it.
+  const NARROW = [
+    { route: 'course/ak1-c10/written', text: 'الحديقة صغيرة' },
+    { route: 'course/ak2-l5/written', text: 'أنت على حق' },
+    { route: 'course/ak3-l9/written', text: 'أخذ الشباب ينظمون أنشطة للأطفال' },
+    { route: 'course/ak1-c1/written', text: 'أنا أمريكية' },
+  ];
+  for (const n of NARROW)
+    test(`TO-42A fix round 2, N-1: ${splitWords(n.text).slice(0, 2).join(' then ')}, the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves`, async ({
+      page,
+    }) => {
+      test.setTimeout(180_000);
+      await withSettings(page, { checkPause: 'normal' });
+      for (const gap of [0.26, 0.3]) {
+        const [w1, w2] = splitWords(n.text);
+        const at = `${w1} at 0.6 of its width, then ${w2} ${gap}F away`;
+        await openFresh(page, n.route, itemAt(n.route, withText(n.text)));
+        const c = await penSession(page);
+        const g = await flowGeom(page);
+        const a = await lineInk(page, w1, g.F, g.nextRight, g.baseline, 1);
+        // Squeezed to 0.6 of its width about its right edge, its height kept; the scorer passes it.
+        const pa = [...a.bodies, ...a.dots].map((q) => q.map(([x, y]): Pt => [g.nextRight - (g.nextRight - x) * 0.6, y]));
+        const b = await lineInk(page, w2, g.F, boxOf(pa).x0 - gap * g.F, g.baseline, 1);
+        const n0 = (await rec(page)).ups.length;
+        await writePadPaths(page, c, [...pa, ...b.bodies, ...b.dots]);
+        const sets = async () => (await rec(page)).sets;
+        await expect.poll(async () => (await sets()).length, { message: `${at}: ${w1} is set`, timeout: 8000 }).toBeGreaterThan(0);
+        expect((await sets())[0].word, at).toBe(w1);
+        // Ended by the next word's first stroke, not before it.
+        expect((await sets())[0].t, at).toBeGreaterThan((await rec(page)).ups[n0 + pa.length]);
+        await expect.poll(async () => (await sets()).length, { message: `${at}: ${w2} is set`, timeout: 8000 }).toBeGreaterThan(1);
+        expect((await sets())[1].word, at).toBe(w2);
+        await expect(page.locator('.aword').nth(0), at).toHaveClass(/is-set/);
+        await expect(page.locator('.aword').nth(0), at).not.toHaveClass(/is-fixed/);
+        await expect(bar(page), at).not.toHaveAttribute('data-state', 'wrong');
+      }
+    });
+
   test('TO-42A fix round 1, F-1: آدم then أنا at once, at 0.9x to 1.1x and word gaps of 0.26 to 0.32F, are two words, both right on the first try', async ({
     page,
   }) => {

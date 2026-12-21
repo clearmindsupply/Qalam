@@ -110,15 +110,14 @@ async function installReplay(page: Page) {
         ),
         scoreEach: (c: number) => each(ink.slice(0, c)),
         passEach: (c: number) => passEach(ink.slice(0, c)),
-        // As WritingExercise.unfinishedFor (fix round 1, F-1): does the ink fit one of the first STARTS_TRIED
-        // starts of some target at least as well as its best whole target?
-        unfinished: (c: number) => {
-          const ss = ink.slice(0, c);
-          const best = Math.max(0, ...each(ss));
-          return o.targets.some((t: string) =>
-            (q.arabic.starts(t) as string[]).slice(0, q.boundary.STARTS_TRIED).some((st) => shape(scored(ss, st)) >= best),
-          );
-        },
+        // As WritingExercise.pieceFitsFor (fix round 2, R-118): these strokes against each target's last
+        // piece and the piece before it.
+        pieceFitEach: (ks: number[]) =>
+          o.targets.map((t: string) => {
+            const f = q.arabic.finalPiece(t) as { piece: string; before: string } | null;
+            const ss = ks.map((k) => ink[k]);
+            return f && { piece: shape(scored(ss, f.piece)), before: shape(scored(ss, f.before)) };
+          }),
       });
       const pens = (ink: S[]) =>
         ink.map((s, j) => ({

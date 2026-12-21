@@ -17,21 +17,24 @@ const skeleton = (word: string) =>
     .replace(/ة/g, 'ه')
     .replace(/[اويءئؤ]/g, '');
 
-// Letters that join the letter after them (dual-joining), and tatweel. Any other letter (ا, د, ر, و, ة, ء
-// and the hamza seats أ, إ, آ, ؤ) does not join the next.
+// Letters that join the letter after them (dual-joining), and tatweel. Any other letter (ا, د, ذ, ر, ز, و,
+// ة, ء and the hamza seats أ, إ, آ, ؤ) does not join the next.
 const JOINS_NEXT = /[بتثجحخسشصضطظعغفقكلمنهيئىـپچگکی]/;
 
 /**
- * The starts of one word, longest first, each as it looks inside the word: a last letter that joins the
- * next is followed by a zero-width joiner (U+200D) so it keeps its joining form. مدرسة gives مدرس with a
- * medial س, then مدر, مد, م. Harakat stay with their letter.
+ * The last piece of one word when it is one letter after a letter that does not join the next, and the piece
+ * before it: هذا ends in ا after هذ, جريدة in ة after يد, يستخدم in م after يستخد, آدم in م after د. Each
+ * piece looks the same alone as in the word, since a piece starts and ends at letters that do not join.
+ * Harakat stay with their letter. Null for a word whose last piece has two letters or more (أنا: نا) or
+ * that is one piece.
  */
-const starts = (word: string) => {
+const finalPiece = (word: string) => {
   const letters = word.match(/.[\u064B-\u0652\u0670]*/gu) ?? [];
-  const out: string[] = [];
-  for (let k = letters.length - 1; k >= 1; k--)
-    out.push(letters.slice(0, k).join('') + (JOINS_NEXT.test(letters[k - 1][0]) ? '\u200D' : ''));
-  return out;
+  const n = letters.length;
+  if (n < 2 || JOINS_NEXT.test(letters[n - 2][0])) return null;
+  let k = n - 2;
+  while (k > 0 && JOINS_NEXT.test(letters[k - 1][0])) k--;
+  return { piece: letters[n - 1], before: letters.slice(k, n - 1).join('') };
 };
 
 export const arabic: ScriptConfig = {
@@ -80,7 +83,7 @@ export const arabic: ScriptConfig = {
   },
   normalize,
   skeleton,
-  starts,
+  finalPiece,
 };
 
 export { ARABIC_LETTER_NAMES } from './arabicNames';
