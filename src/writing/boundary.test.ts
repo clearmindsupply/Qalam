@@ -1104,18 +1104,18 @@ describe('TO-42D A (R3-1): a live word the ink does not pass has a say only when
   it('يسكنون written narrow, then في’s first stroke at 390 px (ak1-c3 together 4): عائلتي rises above it, but the ink ends in its ن', () => {
     // 0.6 of the width, 0.8x: هم 86.7, يسكنون 86.3 (the only word the ink passes), عائلتي 83.9 to 85.1 with the stroke,
     // يسكنون 82.8. The run fits يسكنون's ن at 93.9 (43.4 as يسكنو); the stroke fits عائلتي's ئلتي at 77.9.
-    const exp = (ailatiWas: number) =>
+    const exp = (ailatiWas: number, ailatiNow = 85.1) =>
       live({
         was: [86.7, 86.3, ailatiWas, 78.9],
-        now: [90.1, 82.8, 85.1, 76.7],
+        now: [90.1, 82.8, ailatiNow, 76.7],
         pass: [false, true, false, false],
         run: [null, { piece: 93.9, before: 43.4 }, { piece: 56.2, before: 81.9 }, null],
         fit: [null, { piece: 77.8, before: 63.1 }, { piece: 77.9, before: 77.0 }, null],
       });
     expect(lastPiece([word, next], 1, LINE, boundaryPolicy(), exp(83.9))).toBe('lacks');
     expect(wordBoundary([word, next], 900, LINE, boundaryPolicy(), exp(83.9))).toEqual(split);
-    // Were the ink likeliest as عائلتي, the stroke would complete عائلتي.
-    expect(lastPiece([word, next], 1, LINE, boundaryPolicy(), exp(87))).toBe('completes');
+    // Were the ink likeliest as عائلتي, and the stroke to lift it, the stroke would complete عائلتي.
+    expect(lastPiece([word, next], 1, LINE, boundaryPolicy(), exp(87, 91))).toBe('completes');
   });
 
   it('a lowering counts only by the reach margin: الدرس then الثاني’s alif at 390 px lowers الدرس by 0.7 only', () => {
@@ -1129,6 +1129,24 @@ describe('TO-42D A (R3-1): a live word the ink does not pass has a say only when
       });
     expect(lastPiece([word, next], 1, LINE, boundaryPolicy(), exp(87.2))).toBe('lacks');
     expect(lastPiece([word, next], 1, LINE, boundaryPolicy(), exp(85.9))).toBe('completes');
+  });
+
+  it('الموضوع written narrow, then سهلا’s first stroke (ak3-l7 listen 6): the stroke fits its ع but lowers it; the rise is سهلا’s', () => {
+    // 0.6 of the width, 1x, 0.26F. The ink passes الموضوع (86.7); its run fits ضو at 84.9 and ع at 61.1, and the stroke
+    // fits ع at 74.9 and ضو at 68.8. With the stroke الموضوع falls to 82.8 and سهلا, which the ink does not pass, rises
+    // from 84.3 to 91.2: the best score rises by 4.5, under R-75's 8, so the stroke is the next word's.
+    const exp = (mawduNow: number) =>
+      live({
+        was: [86.7, 84.3],
+        now: [mawduNow, 91.2],
+        pass: [true, false],
+        run: [{ piece: 61.1, before: 84.9 }, null],
+        fit: [{ piece: 74.9, before: 68.8 }, null],
+      });
+    expect(lastPiece([word, next], 1, LINE, boundaryPolicy(), exp(82.8))).toBe('lacks');
+    expect(wordBoundary([word, next], 900, LINE, boundaryPolicy(), exp(82.8))).toEqual(split);
+    // Had it lifted الموضوع by the reach margin, it would complete الموضوع.
+    expect(lastPiece([word, next], 1, LINE, boundaryPolicy(), exp(88.7))).toBe('completes');
   });
 
   it('a word the ink passes is whole only while it is the likeliest live word (الساعة at 1.2 of its width, 1.3x, ak1-c9 listen 4)', () => {

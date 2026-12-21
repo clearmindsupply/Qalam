@@ -398,7 +398,8 @@ function joinsOwnTarget(j: number, reach: boolean, policy: BoundaryPolicy, expec
  * over no body stroke (a final ت written small).
  * - 'completes': the run is the piece before by `pieceMargin` (the ink ends in هذ), so the word lacks its
  *   last piece, and the stroke fits that piece by at least `pieceFloor` and better than the piece before
- *   (the alif of هذا), and it does not make that word fail where the ink without it passed it (أدرس
+ *   (the alif of هذا), raises that word's own score by the reach margin (TO-42D: with several targets the
+ *   boundary's rise can come from another word), and it does not make that word fail where the ink without it passed it (أدرس
  *   squeezed to 0.6 of its width reads as أدر, and في's ف fits س, but أدرس with it fails). For a target
  *   the ink does not pass while it passes another live word, the stroke completes it also when it raises
  *   that target's own score by the reach margin: the ink is that word unfinished (صديقي's first strokes
@@ -474,6 +475,11 @@ export function lastPiece(
     if (!rivals.every((k) => now[i] >= now[k])) return false;
     return likeliest(i) || rivals.every((k) => was[k] - now[k] >= p.reachMargin);
   };
+  // A stroke completes target i only if it raises i's own score by the reach margin (TO-42D): with several live
+  // targets the rise the boundary weighs is the best score's, which can come from another word. الموضوع written
+  // narrow ends in ضو by the fits, and سهلا's first stroke fits its ع; but the stroke lowers الموضوع (86.7 to 82.8)
+  // and lifts سهلا (84.3 to 91.2). With one target the two rises are the same.
+  const rises = (i: number) => !expect.scoreEach || expect.scoreEach(j + 1)[i] - expect.scoreEach(j)[i] >= p.reachMargin;
   // Does target i, which the ink does not pass (it passes another live word: صديقي's first strokes pass
   // as لم), grow by the stroke? Its own score rises by the reach margin (as item J's rule for ink that
   // passes nothing), and the stroke makes it the better fit.
@@ -494,7 +500,7 @@ export function lastPiece(
       lacks = true;
       whole = false;
       const s = fitS?.[i];
-      const fits = !!s && s.piece >= p.pieceFloor && s.piece > s.before && !breaks(i) && (passes(i) || betterFit(i));
+      const fits = !!s && s.piece >= p.pieceFloor && s.piece > s.before && !breaks(i) && rises(i) && (passes(i) || betterFit(i));
       if (fits || grows(i)) completes = true;
     } else if (!passes(i) || !likeliest(i)) return;
     else if (l.piece - l.before < p.wholeMargin || l.piece < p.wholeFloor) whole = false;
