@@ -366,8 +366,9 @@ function joinsOwnTarget(j: number, reach: boolean, policy: BoundaryPolicy, expec
  * passes a live target of two pieces or more (ScriptConfig.finalPiece: هذا is هذ then ا, أنا is أ then نا).
  * The ink's last run along the line is classified by itself, against the last piece and the piece before
  * it, so a word squeezed or stretched is judged by its own shape. That run is the leftmost body stroke with
- * every body stroke that touches it along the line (هذ written letter by letter is one run), or a small
- * stroke over no body stroke (a final ت written small).
+ * every body stroke within `partJoinEm` of it along the line, one part of the ink as `inkCounts` counts it
+ * (هذ written letter by letter is one run, and so is بعيد drawn in two strokes that meet), or a small stroke
+ * over no body stroke (a final ت written small).
  * - 'completes': the run is the piece before by `pieceMargin` (the ink ends in هذ), so the word lacks its
  *   last piece, and the stroke fits that piece by at least `pieceFloor` and better than the piece before
  *   (the alif of هذا).
@@ -408,7 +409,7 @@ export function lastPiece(
 /** The ink's last run along the line, by index: see `lastPiece`. */
 function lastRun(strokes: readonly PenStroke[], line: PadLine, p: BoundaryPolicy): number[] {
   const body = strokes.map((_, i) => i).filter((i) => !isDotMark(strokes[i], line, p));
-  const overlaps = (a: Box, b: Box) => a.x0 <= b.x1 && a.x1 >= b.x0;
+  const overlaps = (a: Box, b: Box, room = 0) => a.x0 <= b.x1 + room && a.x1 >= b.x0 - room;
   const edge = (i: number) => (line.dir === 'rtl' ? strokes[i].box.x0 : -strokes[i].box.x1);
   let first = -1;
   strokes.forEach((x, i) => {
@@ -421,7 +422,7 @@ function lastRun(strokes: readonly PenStroke[], line: PadLine, p: BoundaryPolicy
   for (let grew = true; grew;) {
     grew = false;
     for (const k of body)
-      if (!run.includes(k) && overlaps(strokes[k].box, span)) {
+      if (!run.includes(k) && overlaps(strokes[k].box, span, p.partJoinEm * line.em)) {
         run.push(k);
         span = unionAll([span, strokes[k].box]);
         grew = true;

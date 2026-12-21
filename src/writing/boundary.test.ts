@@ -776,7 +776,7 @@ describe('TO-42A: the piece after a letter that does not join (item A) and sever
     expect(lastPiece([hadh, alif], 1, LINE, boundaryPolicy(), passing(5, DHAL, odd))).toBe('lacks');
     expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), passing(7.9, DHAL, odd))).toEqual(split);
     expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), passing(8, DHAL, odd)).kind).toBe('wait');
-    // No clear answer for the ink's last stroke, or no live word with a one-letter last piece (أنا): R-75's margin.
+    // No clear answer for the ink's last run, or no live word of two pieces or more: R-75's margin.
     expect(lastPiece([hadh, alif], 1, LINE, boundaryPolicy(), passing(5, { piece: 70, before: 66 }, ALIF))).toBeNull();
     expect(lastPiece([hadh, alif], 1, LINE, boundaryPolicy(), passing(5, { piece: 96, before: 92 }, ALIF))).toBeNull();
     // أنا's own last run نا fits نا at 96 and أ at 89: whole.
@@ -784,6 +784,32 @@ describe('TO-42A: the piece after a letter that does not join (item A) and sever
     expect(lastPiece([hadh, alif], 1, LINE, boundaryPolicy(), passing(5, null, null))).toBeNull();
     expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), passing(7.9, null, null))).toEqual(split);
     expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), passing(8, null, null)).kind).toBe('wait');
+  });
+
+  it('fix round 2: body strokes that meet within the part gap are one run (بعيد drawn in two strokes, then its alif)', () => {
+    // بع, then يد starting 0.005 em past it, then the alif 0.3 em further on, inside the reach. As runs: يد
+    // alone fits neither ا nor بعيد; بع with يد is بعيد. The alif raises the score by 6.4, under R-75's 8.
+    const ba = stroke(0, 0.5, 0.3, 0, 300);
+    const fits = (ks: readonly number[]) => {
+      const k = ks.join();
+      return [k === '0,1' ? { piece: 40, before: 88 } : k === '2' ? { piece: 100, before: 36 } : { piece: 39, before: 43 }];
+    };
+    const exp: WordExpectation = {
+      ...expectationFor([HADHA], boundaryPolicy(), byCount(0, 80, 90, 96.4), () => true),
+      pieceFitEach: fits,
+    };
+    const near = stroke(0.505, 0.3, 0.35, 350, 600);
+    const al = stroke(1.105, 0.01, 0.62, 700, 900);
+    expect(withinReach([ba, near], al, LINE, boundaryPolicy(), exp)).toBe(true);
+    expect(lastPiece([ba, near, al], 2, LINE, boundaryPolicy(), exp)).toBe('completes');
+    expect(wordBoundary([ba, near, al], 1000, LINE, boundaryPolicy(), exp).kind).toBe('wait');
+    // 0.1 em apart, past partJoinEm (0.08 em): two parts, the run is يد alone, with no clear answer, and
+    // R-75's margin splits.
+    const apart = stroke(0.6, 0.3, 0.35, 350, 600);
+    const al2 = stroke(1.2, 0.01, 0.62, 700, 900);
+    expect(withinReach([ba, apart], al2, LINE, boundaryPolicy(), exp)).toBe(true);
+    expect(lastPiece([ba, apart, al2], 2, LINE, boundaryPolicy(), exp)).toBeNull();
+    expect(wordBoundary([ba, apart, al2], 1000, LINE, boundaryPolicy(), exp)).toEqual({ kind: 'finish', reason: 'next-word', count: 2 });
   });
 
   it('fix round 2: a stroke past the reach, or wide, is R-75’s alone; ink that passes nothing keeps the open margin', () => {
