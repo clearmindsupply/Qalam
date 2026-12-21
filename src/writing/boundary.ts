@@ -390,19 +390,22 @@ export function lastPiece(
   if (!expect?.pieceFitEach) return null;
   const run = lastRun(strokes.slice(0, j), line, p);
   if (!run.length) return null;
-  const fitS = expect.pieceFitEach([j]);
-  if (fitS.every((f) => f === null)) return null;
+  // The run first: the stroke's own fits are asked only when some target lacks its piece (each fit is a
+  // scorer run, 30 to 90 ms at a pen-up).
   const fitL = expect.pieceFitEach(run);
+  if (fitL.every((f) => f === null)) return null;
+  const lacking = fitL.map((l) => !!l && l.before - l.piece >= p.pieceMargin);
+  const fitS = lacking.some(Boolean) ? expect.pieceFitEach([j]) : null;
   let completes = false,
     lacks = false,
     whole = true;
-  fitS.forEach((s, i) => {
-    const l = fitL[i];
-    if (!s || !l) return;
-    if (l.before - l.piece >= p.pieceMargin) {
+  fitL.forEach((l, i) => {
+    if (!l) return;
+    if (lacking[i]) {
       lacks = true;
       whole = false;
-      if (s.piece >= p.pieceFloor && s.piece > s.before) completes = true;
+      const s = fitS?.[i];
+      if (s && s.piece >= p.pieceFloor && s.piece > s.before) completes = true;
     } else if (l.piece - l.before < p.wholeMargin || l.piece < p.wholeFloor) whole = false;
   });
   return completes ? 'completes' : lacks ? 'lacks' : whole ? 'whole' : null;
@@ -464,7 +467,8 @@ export function wordBoundary(
         // except a short stroke within the reach, which the last-piece rule may decide: it joins when it
         // completes the word's last piece after a letter that does not join (the alif of هذا), and not
         // when the ink clearly ends in that piece already (the alif of أنا after آدم).
-        const piece = reach ? lastPiece(strokes, j, line, policy, expect) : null;
+        // Under the reach margin every answer splits, so the rule is not asked (it costs scorer fits).
+        const piece = reach && gain >= policy.reachMargin ? lastPiece(strokes, j, line, policy, expect) : null;
         if (piece === 'completes' ? gain >= policy.reachMargin : piece !== 'whole' && gain >= policy.joinMargin) continue;
         return { kind: 'finish', reason: 'next-word', count: j };
       }

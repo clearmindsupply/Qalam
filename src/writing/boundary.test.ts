@@ -790,6 +790,27 @@ describe('TO-42A: the piece after a letter that does not join (item A) and sever
     expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), passing(8, null, null)).kind).toBe('wait');
   });
 
+  it('fix round 2: the piece fits are asked only when they can change the answer (each is a scorer run)', () => {
+    const asked: string[] = [];
+    const exp = (rise: number, run: { piece: number; before: number }): WordExpectation => ({
+      ...expectationFor([HADHA], boundaryPolicy(), byCount(0, 92, 92 + rise), () => true),
+      pieceFitEach: (ks) => {
+        asked.push(ks.join());
+        return [ks[0] === 0 ? run : { piece: 95, before: 35 }];
+      },
+    });
+    // Under the reach margin of 2 every answer splits: nothing is asked.
+    expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), exp(1.9, { piece: 40, before: 90 })).kind).toBe('finish');
+    expect(asked).toEqual([]);
+    // The run is the word's last piece (whole): the stroke's own fits are not needed.
+    expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), exp(9.6, { piece: 87, before: 66 })).kind).toBe('finish');
+    expect(asked).toEqual(['0']);
+    // The run lacks the piece: then the stroke is asked too, and it completes the word.
+    asked.length = 0;
+    expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), exp(4.5, { piece: 40, before: 90 })).kind).toBe('wait');
+    expect(asked).toEqual(['0', '1']);
+  });
+
   it('fix round 2: body strokes that meet within the part gap are one run (بعيد drawn in two strokes, then its alif)', () => {
     // بع, then يد starting 0.005 em past it, then the alif 0.3 em further on, inside the reach. As runs: يد
     // alone fits neither ا nor بعيد; بع with يد is بعيد. The alif raises the score by 6.4, under R-75's 8.
