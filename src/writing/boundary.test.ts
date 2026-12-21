@@ -1084,6 +1084,23 @@ describe('TO-42D A (R3-1): a live word the ink does not pass has a say only when
     expect(lastPiece([word, next], 1, LINE, boundaryPolicy(), exp(93))).toBe('lacks');
   });
 
+  it('الدرس written narrow, then الثاني’s alif (ak1-c9 together 4): it reads as هذا with the alif, but the ink was likeliest as الدرس and هو rises too', () => {
+    // The trace at 0.6 of the width, 1x, 0.26F. Targets هذا, لا, هو, الدرس, الثاني; the ink passes هو and الدرس. Its
+    // last run (the squeezed س) fits هذا's هذ at 76.5 and ا at 31.3, and the alif fits ا at 100.
+    const exp = (huNow: number) =>
+      live({
+        was: [82.7, 60.9, 86.2, 88.3, 86.2],
+        now: [91.5, 62.5, huNow, 86.4, 83.5],
+        pass: [false, false, true, true, false],
+        run: [{ piece: 31.3, before: 76.5 }, null, null, { piece: 69.0, before: 81.9 }, { piece: 85.6, before: 92.0 }],
+        fit: [{ piece: 100, before: 41.6 }, null, null, { piece: 48.3, before: 73.6 }, { piece: 47.5, before: 37.5 }],
+      });
+    expect(lastPiece([word, next], 1, LINE, boundaryPolicy(), exp(87.6))).toBe('lacks');
+    expect(wordBoundary([word, next], 900, LINE, boundaryPolicy(), exp(87.6))).toEqual(split);
+    // Had the alif lowered هو as well as الدرس, it would be هذا's.
+    expect(lastPiece([word, next], 1, LINE, boundaryPolicy(), exp(85))).toBe('completes');
+  });
+
   it('a word the ink passes is whole only while it is the likeliest live word (الساعة at 1.2 of its width, 1.3x, ak1-c9 listen 4)', () => {
     // الساعة's first 5 strokes pass as أنا (68.4), and their last run fits نا at 91.4 and أ at 28.3, but they score
     // 82.2 as الساعة. Not whole: R-75's margin decides, and the 6th stroke (a rise of 8.9) joins, as on 5114e65.
