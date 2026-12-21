@@ -6,6 +6,7 @@ import type { ComposeExercise, Exercise, WriteExercise } from '../exercises/type
 import { splitWords } from '../writing/sentence';
 import { AS_WRITTEN, MODULES, partsOf } from '.';
 import { isPresentVerb } from './build';
+import { DRILLS, drillPool } from './drills';
 import type { CourseLesson, CourseModule } from './types';
 import { entry, VOCAB, written } from './vocab';
 import { VOCAB_AK3A } from './vocab-ak3a';
@@ -410,5 +411,65 @@ describe('TO-44 list, Part Three: verb and article junctions', () => {
   it('every key the Part Three sentences use is in VOCAB', () => {
     for (const { where, ex } of inOrder([AK3]))
       for (const { keys } of spoken(ex)) for (const k of keys) expect(VOCAB[k], `${where} ${k}`).toBeTruthy();
+  });
+});
+
+describe('R-121: أسلوبها on its own says its citation form, and each sentence the case its place needs', () => {
+  const MARKS = /[\u064B-\u0652\u0670]/g;
+  const bare = (w: string) => w.replace(/[.,!?؟،:]/g, '').replace(MARKS, '');
+  const same = (a: string, b: string) => a.normalize('NFD') === b.normalize('NFD');
+  /** Every vowelled string the course holds, with where: conversations, every item of both lesson sets, every Practice drill. */
+  function everyVowelled(): { where: string; s: string }[] {
+    const out: { where: string; s: string }[] = [];
+    const walk = (where: string, o: unknown): void => {
+      if (typeof o === 'string') {
+        if (/[\u064B-\u0652]/.test(o)) out.push({ where, s: o });
+      } else if (Array.isArray(o)) o.forEach((x) => walk(where, x));
+      else if (o && typeof o === 'object') Object.values(o).forEach((x) => walk(where, x));
+    };
+    for (const [set, mods] of [
+      ['', MODULES],
+      ['as written ', AS_WRITTEN],
+    ] as const)
+      for (const m of mods)
+        for (const l of m.lessons) {
+          l.dialogue.forEach((d, i) => walk(`${set}${l.id} dialogue ${i + 1}`, d.voc));
+          for (const p of partsOf(l)) (l.parts[p.id] ?? []).forEach((ex, i) => walk(`${set}${l.id} ${p.id} ${i + 1}`, ex));
+        }
+    for (const d of DRILLS) drillPool(d.id, 'all').forEach((ex, i) => walk(`${d.id} ${i + 1}`, ex));
+    return out;
+  }
+
+  it('its entry says the nominative, and the |acc twin, the same word, the accusative', () => {
+    expect(VOCAB['أسلوبها']).toEqual({ voc: 'أُسْلُوبُها', tr: 'uslūbuhā', en: 'her style' });
+    expect(VOCAB['أسلوبها|acc']).toEqual({ voc: 'أُسْلُوبَها', tr: 'uslūbahā', en: 'her style' });
+    expect(written('أسلوبها|acc')).toBe('أسلوبها');
+  });
+
+  it('ak3-l1 together 3 says أُسْلُوبُها سَهْل, and listen 3 keeps إِنَّ أُسْلُوبَها through the twin', () => {
+    const answer = write('ak3-l1', 'together', 3).answers!.find((a) => a.text === 'أسلوبها سهل')!;
+    expect(answer.keys).toEqual(['أسلوبها', 'سهل']);
+    expect(answer.say).toBe('أُسْلُوبُها سَهْل');
+    const critics = write('ak3-l1', 'listen', 3);
+    expect(critics.keys).toEqual(['يقول', 'النقاد', 'إن', 'أسلوبها|acc', 'جميل']);
+    expect(critics.audio).toBe('يَقُولُ النُّقّاد إِنَّ أُسْلُوبَها جَمِيل');
+  });
+
+  it('everywhere it is said, the word takes the case of its place: accusative after إنّ, genitive after في, else nominative', () => {
+    const found: string[] = [];
+    const wrong: string[] = [];
+    for (const { where, s } of everyVowelled()) {
+      const words = s.split(/\s+/);
+      words.forEach((w, i) => {
+        if (bare(w) !== 'أسلوبها') return;
+        const before = i > 0 ? bare(words[i - 1]) : '';
+        const want = before === 'إن' ? 'أُسْلُوبَها' : before === 'في' ? 'أُسْلُوبِها' : 'أُسْلُوبُها';
+        found.push(where);
+        if (!same(w.replace(/[.,!?؟،:]/g, ''), want)) wrong.push(`${where}: ${s}`);
+      });
+    }
+    expect(wrong).toEqual([]);
+    // The conversation, ak3-l1 listen 3 and together 3 in both lesson sets, and their Practice drills.
+    expect(found.length).toBeGreaterThan(10);
   });
 });

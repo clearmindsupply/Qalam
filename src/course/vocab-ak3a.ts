@@ -40,7 +40,9 @@ export const VOCAB_AK3A: Record<string, VocabEntry> = {
   أكثر: { voc: 'أَكْثَر', tr: 'akthar', en: 'more, most' },
   أسلوب: { voc: 'أُسْلُوب', tr: 'uslūb', en: 'style' },
   الأسلوب: { voc: 'الأُسْلُوب', tr: 'al-uslūb', en: 'the style' },
-  أسلوبها: { voc: 'أُسْلُوبَها', tr: 'uslūbahā', en: 'her style' },
+  // Said on its own in its citation form, the nominative (R-121); after إنّ a sentence uses its |acc twin.
+  أسلوبها: { voc: 'أُسْلُوبُها', tr: 'uslūbuhā', en: 'her style' },
+  'أسلوبها|acc': { voc: 'أُسْلُوبَها', tr: 'uslūbahā', en: 'her style' },
   عميقة: { voc: 'عَمِيقَة', tr: 'ʿamīqa', en: 'deep (feminine)' },
   // Before the noun it describes (عميقة الأفكار), nominative, the tāʾ marbūṭa read (40C-09).
   'عميقة|nom': { voc: 'عَمِيقَةُ', tr: 'ʿamīqatu', en: 'deep (feminine)' },

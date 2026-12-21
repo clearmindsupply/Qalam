@@ -64,7 +64,7 @@ const youngerThanMe = S('She is younger than me.', 'هي', 'أصغر', 'مني',
 const twentyStories = S('I have read twenty short stories.', 'قرأت', 'عشرين', 'قصة', 'قصيرة');
 const mahfouzKnown = S('Naguib Mahfouz is one of the best-known Arab writers.', 'نجيب محفوظ', 'من', 'أشهر', 'الكتاب|writers', 'العرب');
 const wonNobel = S('He won the Nobel Prize in literature.', 'فاز', 'بجائزة|gen', 'نوبل', 'للأدب');
-const criticsSay = joinArticle(S('The critics say her style is beautiful.', 'يقول', 'النقاد', 'إن', 'أسلوبها', 'جميل'));
+const criticsSay = joinArticle(S('The critics say her style is beautiful.', 'يقول', 'النقاد', 'إن', 'أسلوبها|acc', 'جميل'));
 const poetNovelist = S('He is a poet and a novelist.', 'هو', 'شاعر', 'وروائي');
 // Says تَكُونُ الحَلْقَة once تكون is in PRESENT_VERBS (TO-44 list, TO-41C).
 const episodeLong = joinArticle(S('The episode may be long.', 'قد', 'تكون', 'الحلقة', 'طويلة'));
