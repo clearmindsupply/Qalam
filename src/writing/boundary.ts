@@ -45,7 +45,7 @@ import { bh, bw, unionAll as union0, type Box } from '../core/geom';
  *   to the model's box, so a stroke beyond a whole word can raise its score (the alif of أنا raised آدم's by
  *   up to 9.6 points), and a whole word written narrow fits a start of itself better than itself. So ink
  *   that passes keeps R-75's margin, and only the last-piece rule (`lastPiece`) may decide a short stroke
- *   in its reach otherwise: the stroke joins when it completes the word's one-letter last piece, judged by
+ *   in its reach otherwise: the stroke joins when it completes the word's last piece, judged by
  *   its own shape and by the shape of the ink's last run, and it does not when the ink already ends in that
  *   piece. The measurement over every course word pair, at both sizes, 0.6 to 1.5 of the print's width and
  *   0.8x to 1.3x, is in the TO-42A report (fix round 2).
@@ -111,9 +111,8 @@ export interface WordExpectation {
   /**
    * How well the ink made of these unchecked strokes (by index) fits the last piece of each live target and
    * the piece before it (ScriptConfig.finalPiece: هذا's ا and هذ), as shape scores, in target order; null for a
-   * target whose last piece is not one letter after a letter that does not join (TO-42A fix round 2,
-   * R-118). Asked only at the next-word split, for ink that passes a live target. Without it the split
-   * does not ask.
+   * target of one piece (TO-42A fix round 2, R-118). Asked only at the next-word split, for ink that passes a
+   * live target. Without it the split does not ask.
    */
   pieceFitEach?: (strokes: readonly number[]) => readonly ({ piece: number; before: number } | null)[];
 }
@@ -151,12 +150,15 @@ export interface BoundaryPolicy {
   /** A stroke no wider than this many ems counts as short for the reach rule */
   shortEm: number;
   /**
-   * The last-piece rule (fix round 2): the ink's leftmost stroke counts as the letter before the last piece,
-   * or as the last piece itself, when it fits one by `pieceMargin` more than the other; a short stroke
-   * completes the piece when it fits it by at least `pieceFloor`, and better than the letter before
+   * The last-piece rule (fix round 2): the ink's last run counts as the piece before the last piece when it
+   * fits that by `pieceMargin` more than the last piece; a short stroke then completes the word when it fits
+   * the last piece by at least `pieceFloor`, and better than the piece before
    */
   pieceFloor: number;
   pieceMargin: number;
+  /** The run counts as the last piece itself when it fits it by at least `wholeFloor` and by `wholeMargin` more than the piece before */
+  wholeFloor: number;
+  wholeMargin: number;
   /** Body strokes whose spans along the line come within this many ems are one part of the ink */
   partJoinEm: number;
   /** Ink narrower than this share of the narrowest possible word is too small to judge */
@@ -200,6 +202,8 @@ export const SHORT_EM = 0.85;
 /** The last-piece rule's values (TO-42A fix round 2): see `lastPiece` and the report's fix round 2. */
 export const PIECE_FLOOR = 70;
 export const PIECE_MARGIN = 10;
+export const WHOLE_FLOOR = 80;
+export const WHOLE_MARGIN = 5;
 
 export function boundaryPolicy(pause: PauseSetting = 'normal'): BoundaryPolicy {
   const pauseMs = PAUSE_MS[pause];
@@ -214,6 +218,8 @@ export function boundaryPolicy(pause: PauseSetting = 'normal'): BoundaryPolicy {
     shortEm: SHORT_EM,
     pieceFloor: PIECE_FLOOR,
     pieceMargin: PIECE_MARGIN,
+    wholeFloor: WHOLE_FLOOR,
+    wholeMargin: WHOLE_MARGIN,
     partJoinEm: 0.08,
     minWidthShare: 0.6,
     minBodyEm: 0.25,
@@ -357,18 +363,19 @@ function joinsOwnTarget(j: number, reach: boolean, policy: BoundaryPolicy, expec
 
 /**
  * The last-piece rule (TO-42A fix round 2, R-118), for a short stroke `j` within the reach of ink that
- * passes a live target whose last piece is one letter after a letter that does not join (هذا: ا after هذ).
+ * passes a live target of two pieces or more (ScriptConfig.finalPiece: هذا is هذ then ا, أنا is أ then نا).
  * The ink's last run along the line is classified by itself, against the last piece and the piece before
  * it, so a word squeezed or stretched is judged by its own shape. That run is the leftmost body stroke with
  * every body stroke that touches it along the line (هذ written letter by letter is one run), or a small
  * stroke over no body stroke (a final ت written small).
- * - 'completes': the run is the piece before (the ink ends in هذ), so the word lacks its last piece, and the
- *   stroke fits that piece by at least `pieceFloor` and better than the piece before (the alif of هذا).
- * - 'lacks': the word lacks its piece, but the stroke does not fit it: R-75's margin decides, as before.
- * - 'whole': the run is the last piece itself (آدم ends in م) and the stroke is not the piece before it
- *   either (by `pieceFloor`): the word is whole and the stroke is the next word's, even past R-75's margin
- *   (the alif of أنا raised آدم's score by 9.6 at 1.1x and 0.32F).
- * - null: no such target, no fits, or no clear answer by `pieceMargin`: R-75's margin decides.
+ * - 'completes': the run is the piece before by `pieceMargin` (the ink ends in هذ), so the word lacks its
+ *   last piece, and the stroke fits that piece by at least `pieceFloor` and better than the piece before
+ *   (the alif of هذا).
+ * - 'lacks': the word lacks its last piece, but the stroke does not fit it: R-75's margin decides.
+ * - 'whole': the run is the last piece itself, by `wholeMargin` and with a fit of at least `wholeFloor` (آدم
+ *   ends in م, أنا in نا): the word is whole, so the stroke is the next word's, even past R-75's margin (the
+ *   alif of أنا raised آدم's score by 9.6 at 1.1x and 0.32F).
+ * - null: no such target, no fits, or no clear answer: R-75's margin decides, as on 5114e65.
  */
 export function lastPiece(
   strokes: readonly PenStroke[],
@@ -393,7 +400,7 @@ export function lastPiece(
       lacks = true;
       whole = false;
       if (s.piece >= p.pieceFloor && s.piece > s.before) completes = true;
-    } else if (l.piece - l.before < p.pieceMargin || s.before >= p.pieceFloor) whole = false;
+    } else if (l.piece - l.before < p.wholeMargin || l.piece < p.wholeFloor) whole = false;
   });
   return completes ? 'completes' : lacks ? 'lacks' : whole ? 'whole' : null;
 }
@@ -453,7 +460,7 @@ export function wordBoundary(
         // Ink that passes a live target may be a whole word (fix round 2, R-118): R-75's margin alone,
         // except a short stroke within the reach, which the last-piece rule may decide: it joins when it
         // completes the word's last piece after a letter that does not join (the alif of هذا), and not
-        // when the ink already ends in that piece (the alif of أنا after آدم).
+        // when the ink already ends in that piece (the alif of أنا after آدم or after أنا).
         const piece = reach ? lastPiece(strokes, j, line, policy, expect) : null;
         if (piece === 'completes' ? gain >= policy.reachMargin : piece !== 'whole' && gain >= policy.joinMargin) continue;
         return { kind: 'finish', reason: 'next-word', count: j };

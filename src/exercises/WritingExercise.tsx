@@ -753,7 +753,7 @@ export function WritingExercise({
     sentenceView(candidates, wordsRef.current).targets.map((tg) => shapeOf(scoreTarget(strokes, tg)?.result));
   /**
    * How well these strokes fit the last piece of each live target and the piece before it
-   * (ScriptConfig.finalPiece: هذا's ا and هذ), in target order, or null for a target without such a piece
+   * (ScriptConfig.finalPiece: هذا's ا and هذ), in target order, or null for a target of one piece
    * (TO-42A fix round 2, R-118). Asked only at a next-word split, for ink that passes; scored through the cache.
    */
   const pieceFitsFor = (strokes: Stroke[]): ({ piece: number; before: number } | null)[] =>

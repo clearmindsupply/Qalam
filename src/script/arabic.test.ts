@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { arabic } from './arabic';
 
-describe('arabic.finalPiece: a one-letter last piece after a letter that does not join, and the piece before it (TO-42A fix round 2)', () => {
+describe('arabic.finalPiece: the last piece of a word and the piece before it (TO-42A fix round 2)', () => {
   it('gives the last piece and the piece before it', () => {
     expect(arabic.finalPiece('هذا')).toEqual({ piece: 'ا', before: 'هذ' });
     expect(arabic.finalPiece('جدا')).toEqual({ piece: 'ا', before: 'جد' });
@@ -13,11 +13,15 @@ describe('arabic.finalPiece: a one-letter last piece after a letter that does no
     expect(arabic.finalPiece('أولاد')).toEqual({ piece: 'د', before: 'لا' });
   });
 
-  it('gives null when the last piece has two letters or more, or the word is one piece', () => {
-    expect(['أنا', 'الحديقة', 'أنت', 'أخذ', 'لا', 'من', 'و', 'زيد'].map(arabic.finalPiece)).toEqual(Array(8).fill(null));
+  it('gives a last piece of several letters too', () => {
+    expect(arabic.finalPiece('أنا')).toEqual({ piece: 'نا', before: 'أ' });
+    expect(arabic.finalPiece('الحديقة')).toEqual({ piece: 'يقة', before: 'لحد' });
+    expect(arabic.finalPiece('أنت')).toEqual({ piece: 'نت', before: 'أ' });
+    expect(arabic.finalPiece('أخذ')).toEqual({ piece: 'خذ', before: 'أ' });
   });
 
-  it('keeps harakat with their letter', () => {
+  it('gives null for a word of one piece, and keeps harakat with their letter', () => {
+    expect(['لا', 'من', 'و', 'في'].map(arabic.finalPiece)).toEqual([null, null, null, null]);
     expect(arabic.finalPiece('هَذَا')).toEqual({ piece: 'ا', before: 'هَذَ' });
     expect(arabic.finalPiece('دَرْسٌ')).toEqual({ piece: 'سٌ', before: 'رْ' });
   });

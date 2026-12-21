@@ -33,10 +33,10 @@ export interface ScriptConfig {
   /** The consonant frame of one word, so look-alike words are never offered as options together */
   skeleton: (word: string) => string;
   /**
-   * The last piece of one word when it is a single letter after a letter that does not join the next, and
-   * the piece before it, each as it is written in the word (هذا: ا after هذ; جريدة: ة after يد; آدم: م
-   * after د), or null (أنا ends in نا, و is one piece). A hand writes that last letter as a stroke of its
-   * own, often a little apart (TO-42A fix round 2, R-118).
+   * The last piece of one word and the piece before it, each as it is written in the word, when the word
+   * has two pieces or more (هذا: ا after هذ; آدم: م after د; أنا: نا after أ), or null for a word of one
+   * piece (من). A piece ends at a letter that does not join the next, so a hand writes the last piece as
+   * strokes of its own, often a little apart (TO-42A fix round 2, R-118).
    */
   finalPiece: (word: string) => { piece: string; before: string } | null;
   /** Letters with dots: how many and on which side, for explanations; any other letter has none */

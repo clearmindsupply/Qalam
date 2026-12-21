@@ -12,6 +12,8 @@ import {
   PIECE_MARGIN,
   REACH_MARGIN,
   REACH_MARGIN_OPEN,
+  WHOLE_FLOOR,
+  WHOLE_MARGIN,
   REACH_ROOM,
   SHORT_EM,
   lastPiece,
@@ -473,6 +475,8 @@ describe('TO-30: the settings and the flow line', () => {
         shortEm: 0.85,
         pieceFloor: PIECE_FLOOR,
         pieceMargin: PIECE_MARGIN,
+        wholeFloor: WHOLE_FLOOR,
+        wholeMargin: WHOLE_MARGIN,
         partJoinEm: 0.08,
         minWidthShare: 0.6,
         minBodyEm: 0.25,
@@ -774,6 +778,9 @@ describe('TO-42A: the piece after a letter that does not join (item A) and sever
     expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), passing(8, DHAL, odd)).kind).toBe('wait');
     // No clear answer for the ink's last stroke, or no live word with a one-letter last piece (أنا): R-75's margin.
     expect(lastPiece([hadh, alif], 1, LINE, boundaryPolicy(), passing(5, { piece: 70, before: 66 }, ALIF))).toBeNull();
+    expect(lastPiece([hadh, alif], 1, LINE, boundaryPolicy(), passing(5, { piece: 96, before: 92 }, ALIF))).toBeNull();
+    // أنا's own last run نا fits نا at 96 and أ at 89: whole.
+    expect(lastPiece([hadh, alif], 1, LINE, boundaryPolicy(), passing(5, { piece: 96, before: 89 }, ALIF))).toBe('whole');
     expect(lastPiece([hadh, alif], 1, LINE, boundaryPolicy(), passing(5, null, null))).toBeNull();
     expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), passing(7.9, null, null))).toEqual(split);
     expect(wordBoundary([hadh, alif], 900, LINE, boundaryPolicy(), passing(8, null, null)).kind).toBe('wait');

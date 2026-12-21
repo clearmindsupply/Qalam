@@ -1727,8 +1727,16 @@ test.describe('at 1368x912', () => {
         // Squeezed to 0.6 of its width about its right edge, its height kept; the scorer passes it.
         const pa = [...a.bodies, ...a.dots].map((q) => q.map(([x, y]): Pt => [g.nextRight - (g.nextRight - x) * 0.6, y]));
         const b = await lineInk(page, w2, g.F, boxOf(pa).x0 - gap * g.F, g.baseline, 1);
+        // Word 2 as a hand writes it: its first body (the alif of أ), its small marks (the hamza), the rest, the
+        // dots. (With the hamza first, as lineInk orders it, أنا takes أمريكية's strokes on 5114e65 too: see the
+        // TO-42A report, fix round 2.)
+        const small = (q: Pt[]) => {
+          const bb = boxOf([q]);
+          return Math.max(bb.x1 - bb.x0, bb.y1 - bb.y0) < 0.3 * g.F;
+        };
+        const big = b.bodies.filter((q) => !small(q));
         const n0 = (await rec(page)).ups.length;
-        await writePadPaths(page, c, [...pa, ...b.bodies, ...b.dots]);
+        await writePadPaths(page, c, [...pa, big[0], ...b.bodies.filter(small), ...big.slice(1), ...b.dots]);
         const sets = async () => (await rec(page)).sets;
         await expect.poll(async () => (await sets()).length, { message: `${at}: ${w1} is set`, timeout: 8000 }).toBeGreaterThan(0);
         expect((await sets())[0].word, at).toBe(w1);

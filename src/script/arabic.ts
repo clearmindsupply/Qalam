@@ -22,19 +22,19 @@ const skeleton = (word: string) =>
 const JOINS_NEXT = /[بتثجحخسشصضطظعغفقكلمنهيئىـپچگکی]/;
 
 /**
- * The last piece of one word when it is one letter after a letter that does not join the next, and the piece
- * before it: هذا ends in ا after هذ, جريدة in ة after يد, يستخدم in م after يستخد, آدم in م after د. Each
- * piece looks the same alone as in the word, since a piece starts and ends at letters that do not join.
- * Harakat stay with their letter. Null for a word whose last piece has two letters or more (أنا: نا) or
- * that is one piece.
+ * The last piece of one word and the piece before it, when the word has two pieces or more (a piece ends at
+ * a letter that does not join the next): هذا gives ا after هذ, جريدة ة after يد, يستخدم م after يستخد, آدم
+ * م after د, أنا نا after أ. Each piece looks the same alone as in the word. Harakat stay with their
+ * letter. Null for a word of one piece (من, في).
  */
 const finalPiece = (word: string) => {
   const letters = word.match(/.[\u064B-\u0652\u0670]*/gu) ?? [];
-  const n = letters.length;
-  if (n < 2 || JOINS_NEXT.test(letters[n - 2][0])) return null;
-  let k = n - 2;
-  while (k > 0 && JOINS_NEXT.test(letters[k - 1][0])) k--;
-  return { piece: letters[n - 1], before: letters.slice(k, n - 1).join('') };
+  const ends = letters.map((l, i) => i === letters.length - 1 || !JOINS_NEXT.test(l[0]));
+  const starts = [0, ...ends.flatMap((e, i) => (e && i < letters.length - 1 ? [i + 1] : []))];
+  if (starts.length < 2) return null;
+  const last = starts[starts.length - 1],
+    prev = starts[starts.length - 2];
+  return { piece: letters.slice(last).join(''), before: letters.slice(prev, last).join('') };
 };
 
 export const arabic: ScriptConfig = {
