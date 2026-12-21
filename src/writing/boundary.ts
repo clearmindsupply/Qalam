@@ -49,6 +49,10 @@ import { bh, bw, unionAll as union0, type Box } from '../core/geom';
  *   its own shape and by the shape of the ink's last run, and it does not when the ink already ends in that
  *   piece. The measurement over every course word pair, at both sizes, 0.6 to 1.5 of the print's width and
  *   0.8x to 1.3x, is in the TO-42A report (fix round 2).
+ * - TO-42D (R3-1): with several live targets (answers that start with different words), a live word the ink
+ *   does not pass may claim the stroke only when the stroke makes it the better fit than the words the ink
+ *   passes, and a word the ink passes is whole only while it is the likeliest word. The measurement over every
+ *   such position, at both sizes, at the same widths and scales, is in the TO-42D report.
  */
 
 /** One pen stroke as the pad sees it. Times in ms on one clock (PointerEvent.timeStamp). */
@@ -375,13 +379,18 @@ function joinsOwnTarget(j: number, reach: boolean, policy: BoundaryPolicy, expec
  *   squeezed to 0.6 of its width reads as أدر, and في's ف fits س, but أدرس with it fails). For a target
  *   the ink does not pass while it passes another live word, the stroke completes it also when it raises
  *   that target's own score by the reach margin: the ink is that word unfinished (صديقي's first strokes
- *   pass as لم, another answer's first word; item J, 40C-03). With one target this never applies.
+ *   pass as لم, another answer's first word; item J, 40C-03). Either way such a target has a say only when
+ *   the stroke makes it the better fit: with the stroke it scores at least as well as every live word the ink
+ *   passes, and none of those words already ends in its own last piece (by `wholeFloor`, and no worse than as
+ *   the piece before). أنا written narrow passes, and أفهم's alif lifts أفهم (47 to 65) but lifts أنا too (91 to
+ *   94): the alif is the next word's (TO-42D, R3-1). With one target this never applies.
  * - 'lacks': the word lacks its last piece, but the stroke does not fit it: R-75's margin decides.
  * - 'whole': for a live word the ink passes, the run is its last piece, by `wholeMargin` and with a fit of at
  *   least `wholeFloor`, and no word the ink passes says otherwise (آدم ends in م: 84 to 88 as م, 65 to 67 as
  *   د): the word is whole, so the stroke is the next word's, even past R-75's margin (the alif of أنا raised
  *   آدم's score by 9.6 at 1.1x and 0.32F). A word the ink does not pass has no say (قبلت's last run fits
- *   أنا's نا).
+ *   أنا's نا), nor does a word the ink passes while another live word scores better (الساعة's first strokes
+ *   pass as أنا and end like نا, but score better as الساعة; TO-42D, R3-1).
  * - null: no such target, no fits, or no clear answer: R-75's margin decides, as on 5114e65. A run that fits
  *   both pieces well is no clear answer: أنا's نا (96 as نا, 89 as أ), or the لا of أولاد stretched wide
  *   (99 as د, 90 as لا), where the next stroke is the word's own د.
@@ -406,15 +415,38 @@ export function lastPiece(
   let pass: [readonly boolean[], readonly boolean[]] | null = null;
   const passed = () => (pass ??= [expect.passEach!(j), expect.passEach!(j + 1)]);
   const breaks = (i: number) => !!expect.passEach && passed()[0][i] === true && passed()[1][i] === false;
-  // Does target i, which the ink does not pass (it passes another live word: صديقي's first strokes pass
-  // as لم), grow by the stroke? Its own score rises by the reach margin (as item J's rule for ink that
-  // passes nothing).
-  const grows = (i: number) => {
-    if (!expect.passEach || !expect.scoreEach || passed()[0][i] !== false) return false;
-    return expect.scoreEach(j + 1)[i] - expect.scoreEach(j)[i] >= p.reachMargin;
-  };
   // Only a word the ink passes can be whole: قبلت's last run fits أنا's نا, but the ink is not أنا.
   const passes = (i: number) => !expect.passEach || passed()[0][i] === true;
+  // TO-42D (R3-1): a live word the ink does not pass has a say only when the stroke makes it the better fit:
+  // with the stroke it scores at least as well as every word the ink passes, and none of those already ends in
+  // its own last piece. صديقي after لم: the third stroke lifts صديقي (64.8 to 78.9) above لم (76.3 to 67.4), and
+  // لم is one piece. أنا written narrow, then أفهم's alif: أفهم rises (47.3 to 64.5), but so does أنا (90.5 to 94.0).
+  // أنا written narrow, then سعيد's first stroke, where أشعر is live: أشعر rises above أنا (92.9 to 77.5), but the
+  // ink already ends in أنا's نا (95.1, against 89.8 as أ).
+  const betterFit = (i: number) => {
+    if (!expect.passEach) return false;
+    const rivals = passed()[0].flatMap((ok, k) => (ok && k !== i ? [k] : []));
+    if (!rivals.length) return true;
+    if (!expect.scoreEach) return false;
+    if (rivals.some((k) => !!fitL[k] && fitL[k].piece >= p.wholeFloor && fitL[k].piece >= fitL[k].before)) return false;
+    const now = expect.scoreEach(j + 1);
+    return rivals.every((k) => now[i] >= now[k]);
+  };
+  // Does target i, which the ink does not pass (it passes another live word: صديقي's first strokes pass
+  // as لم), grow by the stroke? Its own score rises by the reach margin (as item J's rule for ink that
+  // passes nothing), and the stroke makes it the better fit.
+  const grows = (i: number) => {
+    if (!expect.passEach || !expect.scoreEach || passed()[0][i] !== false) return false;
+    return expect.scoreEach(j + 1)[i] - expect.scoreEach(j)[i] >= p.reachMargin && betterFit(i);
+  };
+  // The same test for 'whole' (TO-42D, R3-1): a word the ink passes is judged whole only while it is the likeliest
+  // live word, by shape score without the stroke. الساعة's first 5 strokes, stretched to 1.2 of its width, pass as
+  // أنا (68.4) and their last run fits أنا's نا, but they score better as الساعة (82.2 against أنا's 68.4).
+  const likeliest = (i: number) => {
+    if (!expect.scoreEach) return true;
+    const was = expect.scoreEach(j);
+    return was.every((s) => was[i] >= s);
+  };
   let completes = false,
     lacks = false,
     whole = true,
@@ -425,8 +457,9 @@ export function lastPiece(
       lacks = true;
       whole = false;
       const s = fitS?.[i];
-      if ((s && s.piece >= p.pieceFloor && s.piece > s.before && !breaks(i)) || grows(i)) completes = true;
-    } else if (!passes(i)) return;
+      const fits = !!s && s.piece >= p.pieceFloor && s.piece > s.before && !breaks(i) && (passes(i) || betterFit(i));
+      if (fits || grows(i)) completes = true;
+    } else if (!passes(i) || !likeliest(i)) return;
     else if (l.piece - l.before < p.wholeMargin || l.piece < p.wholeFloor) whole = false;
     else wholeOf = true;
   });

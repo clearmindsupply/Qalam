@@ -1750,6 +1750,78 @@ test.describe('at 1368x912', () => {
       }
     });
 
+  // TO-42D A (R3-1, the TO-42A round 3 record): in items whose answers start with different words, a live word the
+  // ink did not pass could claim the next word's first stroke (item J's growth rule, and the fit clause of the
+  // last-piece rule), so a right word written narrow was checked with that stroke as the other answer's word and
+  // missed: أنا with أفهم's alif ("Word 1 is أَفْهَم"), الطالبة with طويلة's first stroke (checked as الطالب). 5114e65
+  // split them. Such a word now has a say only when the stroke makes it the better fit.
+  const RIVAL = [
+    { route: 'course/m1-l3/listen', item: 'أفهم قليلا', text: 'أنا أفهم قليلا', scales: [1, 1.3] },
+    { route: 'course/ab-u9/written', item: 'الطالب طويل', text: 'الطالبة طويلة', scales: [0.8] },
+  ];
+  for (const n of RIVAL)
+    test(`TO-42D A, R3-1: ${splitWords(n.text).slice(0, 2).join(' then ')} (other answers start with other words), the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves`, async ({
+      page,
+    }) => {
+      test.setTimeout(240_000);
+      await withSettings(page, { checkPause: 'normal' });
+      // The item by its text and by the answer written (m1-l3 has more than one item with the text أفهم قليلا).
+      const pick = (ex: WriteExercise) => ex.text === n.item && (ex.answers ?? []).some((x) => x.text === n.text);
+      const skip = itemAt(n.route, pick);
+      const { ex } = itemOf(n.route, pick);
+      const firsts = new Set([ex.text, ...(ex.answers ?? []).map((x) => x.text)].map((t) => splitWords(t)[0]));
+      expect(firsts.size, `${n.route}: answers start with different words`).toBeGreaterThan(1);
+      for (const scale of n.scales)
+        for (const gap of [0.26, 0.3]) {
+          const [w1, w2] = splitWords(n.text);
+          const at = `${scale}x, ${w1} at 0.6 of its width, then ${w2} ${gap}F away`;
+          await openFresh(page, n.route, skip);
+          const c = await penSession(page);
+          const g = await flowGeom(page);
+          const a = await lineInk(page, w1, g.F, g.nextRight, g.baseline, scale);
+          const pa = [...a.bodies, ...a.dots].map((q) => q.map(([x, y]): Pt => [g.nextRight - (g.nextRight - x) * 0.6, y]));
+          const b = await lineInk(page, w2, g.F, boxOf(pa).x0 - gap * g.F, g.baseline, scale);
+          const n0 = (await rec(page)).ups.length;
+          await writePadPaths(page, c, [...pa, ...handOrder(b, g.F)]);
+          const sets = async () => (await rec(page)).sets;
+          await expect.poll(async () => (await sets()).length, { message: `${at}: ${w1} is set`, timeout: 8000 }).toBeGreaterThan(0);
+          expect((await sets())[0].word, at).toBe(w1);
+          // Ended by the next word's first stroke, not before it.
+          expect((await sets())[0].t, at).toBeGreaterThan((await rec(page)).ups[n0 + pa.length]);
+          await expect.poll(async () => (await sets()).length, { message: `${at}: ${w2} is set`, timeout: 8000 }).toBeGreaterThan(1);
+          expect((await sets())[1].word, at).toBe(w2);
+          await expect(page.locator('.aword').nth(0), at).toHaveClass(/is-set/);
+          await expect(page.locator('.aword').nth(0), at).not.toHaveClass(/is-fixed/);
+          await expect(bar(page), at).not.toHaveAttribute('data-state', 'wrong');
+        }
+    });
+
+  test('TO-42D A, R3-1: الساعة stretched to 1.2 of its width at 1.3x (أنا and أستيقظ also possible) is one word, right on the first try', async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    await withSettings(page, { checkPause: 'normal' });
+    // ak1-c9 listen 4. الساعة's first 5 strokes pass as أنا (68.4), another answer's first word, and their last run
+    // fits أنا's نا, so the last-piece rule judged the ink a whole أنا and split its 6th stroke off, though R-75's
+    // margin joins it (a rise of 8.9) and the ink scores better as الساعة (82.2). A word the ink passes is now judged
+    // whole only while it is the likeliest live word.
+    const route = 'course/ak1-c9/listen';
+    const item = 'أستيقظ الساعة السادسة';
+    expect(firstTargets(route, item)).toEqual(expect.arrayContaining(['أستيقظ', 'أنا', 'الساعة']));
+    await openFresh(page, route, itemAt(route, withText(item)));
+    const c = await penSession(page);
+    const g = await flowGeom(page);
+    const a = await lineInk(page, 'الساعة', g.F, g.nextRight, g.baseline, 1.3);
+    const pa = [...a.bodies, ...a.dots].map((q) => q.map(([x, y]): Pt => [g.nextRight - (g.nextRight - x) * 1.2, y]));
+    await writePadPaths(page, c, pa);
+    const sets = async () => (await rec(page)).sets;
+    await expect.poll(async () => (await sets()).length, { message: 'الساعة is set', timeout: 8000 }).toBeGreaterThan(0);
+    expect((await sets()).map((x) => x.word)).toEqual(['الساعة']);
+    await expect(page.locator('.aword').nth(0)).toHaveClass(/is-set/);
+    await expect(page.locator('.aword').nth(0)).not.toHaveClass(/is-fixed/);
+    await expect(bar(page)).not.toHaveAttribute('data-state', 'wrong');
+  });
+
   test('TO-42A fix round 1, F-1: آدم then أنا at once, at 0.9x to 1.1x and word gaps of 0.26 to 0.32F, are two words, both right on the first try', async ({
     page,
   }) => {
