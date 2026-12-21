@@ -800,6 +800,13 @@ describe('TO-42A: the piece after a letter that does not join (item A) and sever
     // No clear answer for the ink's last run, or no live word of two pieces or more: R-75's margin.
     expect(lastPiece([hadh, alif], 1, LINE, boundaryPolicy(), passing(5, { piece: 70, before: 66 }, ALIF))).toBeNull();
     expect(lastPiece([hadh, alif], 1, LINE, boundaryPolicy(), passing(5, { piece: 96, before: 92 }, ALIF))).toBeNull();
+    // Only a word the ink passes can be whole: قبلت's last run fits أنا's نا, but the ink passes قبلت, not أنا.
+    expect(
+      lastPiece([hadh, alif], 1, LINE, boundaryPolicy(), { ...passing(9.6, { piece: 87, before: 66 }, ALIF), passEach: () => [false] }),
+    ).toBeNull();
+    expect(
+      lastPiece([hadh, alif], 1, LINE, boundaryPolicy(), { ...passing(9.6, { piece: 87, before: 66 }, ALIF), passEach: () => [true] }),
+    ).toBe('whole');
     // A run that fits both pieces well is no clear answer: أنا's نا (96 as نا, 89 as أ), and the لا of أولاد
     // stretched to 1.5 of its width (99 as د, 90 as لا), where the next stroke is its own د.
     expect(lastPiece([hadh, alif], 1, LINE, boundaryPolicy(), passing(5, { piece: 96, before: 89 }, ALIF))).toBeNull();

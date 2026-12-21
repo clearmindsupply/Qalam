@@ -377,9 +377,11 @@ function joinsOwnTarget(j: number, reach: boolean, policy: BoundaryPolicy, expec
  *   that target's own score by the reach margin: the ink is that word unfinished (صديقي's first strokes
  *   pass as لم, another answer's first word; item J, 40C-03). With one target this never applies.
  * - 'lacks': the word lacks its last piece, but the stroke does not fit it: R-75's margin decides.
- * - 'whole': the run is the last piece itself, by `wholeMargin` and with a fit of at least `wholeFloor` (آدم
- *   ends in م: 84 to 88 as م, 65 to 67 as د): the word is whole, so the stroke is the next word's, even past
- *   R-75's margin (the alif of أنا raised آدم's score by 9.6 at 1.1x and 0.32F).
+ * - 'whole': for a live word the ink passes, the run is its last piece, by `wholeMargin` and with a fit of at
+ *   least `wholeFloor`, and no word the ink passes says otherwise (آدم ends in م: 84 to 88 as م, 65 to 67 as
+ *   د): the word is whole, so the stroke is the next word's, even past R-75's margin (the alif of أنا raised
+ *   آدم's score by 9.6 at 1.1x and 0.32F). A word the ink does not pass has no say (قبلت's last run fits
+ *   أنا's نا).
  * - null: no such target, no fits, or no clear answer: R-75's margin decides, as on 5114e65. A run that fits
  *   both pieces well is no clear answer: أنا's نا (96 as نا, 89 as أ), or the لا of أولاد stretched wide
  *   (99 as د, 90 as لا), where the next stroke is the word's own د.
@@ -411,9 +413,12 @@ export function lastPiece(
     if (!expect.passEach || !expect.scoreEach || passed()[0][i] !== false) return false;
     return expect.scoreEach(j + 1)[i] - expect.scoreEach(j)[i] >= p.reachMargin;
   };
+  // Only a word the ink passes can be whole: قبلت's last run fits أنا's نا, but the ink is not أنا.
+  const passes = (i: number) => !expect.passEach || passed()[0][i] === true;
   let completes = false,
     lacks = false,
-    whole = true;
+    whole = true,
+    wholeOf = false;
   fitL.forEach((l, i) => {
     if (!l) return;
     if (lacking[i]) {
@@ -421,9 +426,11 @@ export function lastPiece(
       whole = false;
       const s = fitS?.[i];
       if ((s && s.piece >= p.pieceFloor && s.piece > s.before && !breaks(i)) || grows(i)) completes = true;
-    } else if (l.piece - l.before < p.wholeMargin || l.piece < p.wholeFloor) whole = false;
+    } else if (!passes(i)) return;
+    else if (l.piece - l.before < p.wholeMargin || l.piece < p.wholeFloor) whole = false;
+    else wholeOf = true;
   });
-  return completes ? 'completes' : lacks ? 'lacks' : whole ? 'whole' : null;
+  return completes ? 'completes' : lacks ? 'lacks' : whole && wholeOf ? 'whole' : null;
 }
 
 /** The ink's last run along the line, by index: see `lastPiece`. */
