@@ -132,7 +132,8 @@ const feelHappy = S('I feel happy sometimes.', 'أشعر', 'بالسعادة', '
 const studentWithMe = S('the student who lives with me', 'الطالبة', 'التي', 'تسكن|she', 'معي');
 // The full sentence with التي, the model of Listen and answer 4 and of the التي cue (R-102, TO-46 observation).
 const sheStudentWithMe = S("She's the student who lives with me.", 'هي', 'الطالبة', 'التي', 'تسكن|she', 'معي');
-const friendLivesHere = S('my friend who lives here', 'صديقي', 'الذي', 'يسكن', 'هنا');
+// Words this chapter teaches: هنا waits for chapter 13 (R-110, TO-41F D).
+const friendTalksALot = S('my friend who talks a lot', 'صديقي', 'الذي', 'يتكلم', 'كثيرا');
 const studentStudiesArabic = joinArticle(S('the student who studies Arabic', 'الطالب', 'الذي', 'يدرس', 'العربية'));
 const shyStudentWithMe = S('The student who lives with me is shy.', 'الطالب', 'الذي', 'يسكن', 'معي', 'خجول');
 const shyLittle = S("I'm a little shy. (a man speaking)", 'أنا', 'خجول', 'قليلا');
@@ -988,7 +989,7 @@ const ch11: CourseLesson = {
     written: [
       copy(friendCairoStudent),
       trace(feelHappy),
-      copy(friendLivesHere),
+      copy(friendTalksALot),
       copy(motherSaidThanks),
       copy(shyLittle),
       copy(classmateFrench),
