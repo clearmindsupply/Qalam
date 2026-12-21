@@ -214,7 +214,7 @@ describe('Today', () => {
       }
     });
 
-    it('takes an Alif Baa learner back to an earlier unit with words left, never on to letters not taught yet', () => {
+    it('takes an Alif Baa learner back to an earlier unit with words left, never on to a later unit (R-114)', () => {
       // Unit 3's New words open; unit 4's done and its Write done later, so Continue is in unit 4.
       const at = (iso: string) => ({ best: 1, total: 1, at: iso });
       const progress: Progress = {
@@ -293,7 +293,7 @@ describe('Today', () => {
       expect(s.few).toEqual({ left: 1, module: 'First conversations', letters: false });
       expect(todayText(s, true)).toMatch(/, and 1 new word\. No other new words are left in First conversations\.$/);
 
-      // Alif Baa unit 2's New words done, its Write open: unit 3's words use letters not taught yet.
+      // Alif Baa unit 2's New words done, its Write open: unit 3's words wait for unit 3 (R-114).
       const ab = progressOf([whole('ab-u1'), wordsOnly('ab-u2')]);
       expect(currentLesson(ab)?.id).toBe('ab-u2');
       s = todaySet(ab, {}, DAY)!;
@@ -301,7 +301,7 @@ describe('Today', () => {
       expect(s.few).toEqual({ left: 0, module: 'Letters and sounds', letters: true });
       expect(todayText(s, true)).toMatch(/\. The next new words come in a later unit\.$/);
 
-      // A new learner: unit 1 has no New words, and unit 2's letters are not taught yet.
+      // A new learner: unit 1 has no New words, and the later units' words wait for those units (R-114).
       s = todaySet({}, {}, DAY)!;
       expect(s.checks).toBe(0);
       expect(s.few?.letters).toBe(true);

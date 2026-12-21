@@ -142,7 +142,7 @@ test("Today's new words never come from a finished New words part, and the card 
   await page.getByRole('button', { name: 'Start today', exact: true }).click();
   await expect(page.locator('.runner-count')).toHaveText(`0/${s.exercises.length}`);
 
-  // A new learner: unit 1 has no New words, and the next units' words use letters not taught yet.
+  // A new learner: unit 1 has no New words, and the later units' words wait for those units (R-114).
   await openWith(page, '', {});
   await expect(page.locator('.today-what')).toHaveText(/ to write from this unit\. The next new words come in a later unit\.$/);
 });
