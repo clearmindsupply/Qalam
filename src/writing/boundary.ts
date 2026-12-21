@@ -404,9 +404,9 @@ function joinsOwnTarget(j: number, reach: boolean, policy: BoundaryPolicy, expec
  *   that target's own score by the reach margin: the ink is that word unfinished (صديقي's first strokes
  *   pass as لم, another answer's first word; item J, 40C-03). Either way such a target has a say only when
  *   the stroke makes it the better fit: with the stroke it scores at least as well as every live word the ink
- *   passes, the ink was likeliest as that target already or the stroke lowers each word the ink passes, and none
- *   of those words is whole already: the likeliest live word, its ink ending in its own last piece (by
- *   `wholeFloor`, and no worse than as the piece before). أنا written narrow passes, and أفهم's alif lifts أفهم (47 to 65) but lifts أنا too (91 to
+ *   passes, the ink was likeliest as that target already or the stroke lowers each word the ink passes by the
+ *   reach margin, and none of those words is whole already: its ink ends in its own last piece (by `wholeFloor`,
+ *   and no worse than as the piece before) and was at least as likely that word as the target. أنا written narrow passes, and أفهم's alif lifts أفهم (47 to 65) but lifts أنا too (91 to
  *   94): the alif is the next word's (TO-42D, R3-1). With one target this never applies.
  * - 'lacks': the word lacks its last piece, but the stroke does not fit it: R-75's margin decides.
  * - 'whole': for a live word the ink passes, the run is its last piece, by `wholeMargin` and with a fit of at
@@ -449,27 +449,30 @@ export function lastPiece(
   };
   // TO-42D (R3-1): a live word the ink does not pass has a say only when the stroke makes it the better fit than
   // every word the ink passes: with the stroke it scores at least as well as each of them, and either the ink was
-  // likeliest as that word already or the stroke lowers each of them (the round 3 record's two forms, together);
-  // and none of them is a whole word already (the likeliest live word, its ink ending in its own last piece).
+  // likeliest as that word already or the stroke lowers each of them by the reach margin (the round 3 record's two
+  // forms, together); and none of them is whole already (its ink ends in its own last piece, and the ink was at
+  // least as likely that word as the word that claims the stroke).
   // - صديقي after لم (40C-03): the third stroke lifts صديقي (64.8 to 78.9) above لم, and lowers لم (76.3 to 67.4).
   // - هذ, then its alif, where سوء is live (40C-02): the ink passes سوء and its last run fits سوء's ء, but it was
   //   likeliest as هذا (92.5 against 72.4), and the alif lifts هذا above سوء (97.0 against 74.5).
   // - أنا written narrow, then أفهم's alif: أفهم rises (47.3 to 64.5), but so does أنا (90.5 to 94.0).
   // - الدرس written narrow, then الثاني's alif, where هذا is live: the ink reads as هذا with the alif (82.7 to 91.5,
-  //   above الدرس's 86.4), but it was likeliest as الدرس (88.3), and هو, which it passes too, rises (86.2 to 87.6).
+  //   above الدرس's 86.4), but it was likeliest as الدرس (88.3), and هو, which it passes too, rises (86.2 to 87.6);
+  //   at 390 px الدرس falls by 0.7 only.
   // - أنا written narrow, then سعيد's first stroke, where أشعر is live: أشعر rises above أنا (92.9 against 77.5)
-  //   and أنا falls, but the ink was likeliest as أنا and ends in its نا (95.1, against 89.8 as أ).
+  //   and أنا falls, but the ink ends in أنا's نا (95.1, against 89.8 as أ) and was likelier as أنا (90.5 to 49.2).
+  //   So with يسكنون before في's first stroke, where عائلتي is live (at 390 px, 0.6 of the width, 0.8x).
   const betterFit = (i: number) => {
     if (!expect.passEach) return false;
     const rivals = passed()[0].flatMap((ok, k) => (ok && k !== i ? [k] : []));
     if (!rivals.length) return true;
     if (!expect.scoreEach) return false;
-    const whole = (k: number) => !!fitL[k] && fitL[k].piece >= p.wholeFloor && fitL[k].piece >= fitL[k].before && likeliest(k);
-    if (rivals.some(whole)) return false;
     const was = expect.scoreEach(j),
       now = expect.scoreEach(j + 1);
+    const whole = (k: number) => !!fitL[k] && fitL[k].piece >= p.wholeFloor && fitL[k].piece >= fitL[k].before && was[k] >= was[i];
+    if (rivals.some(whole)) return false;
     if (!rivals.every((k) => now[i] >= now[k])) return false;
-    return likeliest(i) || rivals.every((k) => now[k] < was[k]);
+    return likeliest(i) || rivals.every((k) => was[k] - now[k] >= p.reachMargin);
   };
   // Does target i, which the ink does not pass (it passes another live word: صديقي's first strokes pass
   // as لم), grow by the stroke? Its own score rises by the reach margin (as item J's rule for ink that
