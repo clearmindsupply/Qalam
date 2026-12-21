@@ -7,6 +7,7 @@ import {
   isDotMark,
   JOIN_MARGIN,
   judgeable,
+  PASS_SHARE,
   PAUSE_MS,
   PIECE_FLOOR,
   PIECE_MARGIN,
@@ -479,6 +480,7 @@ describe('TO-30: the settings and the flow line', () => {
         wholeMargin: WHOLE_MARGIN,
         partJoinEm: 0.08,
         minWidthShare: 0.6,
+        passShare: PASS_SHARE,
         minBodyEm: 0.25,
         bandEm: 0.5,
         dotEm: 0.3,
@@ -570,6 +572,28 @@ describe('TO-30 fix rounds 1 and 2: the centreline floor, and a pass at the next
       passing((n) => (asked.push(n), false)),
     );
     expect(asked).toEqual([2]);
+  });
+
+  it('TO-42D B: a pass makes ink splittable only when it spans 0.15 of the centreline of a word it passes (not a lone alif)', () => {
+    expect(PASS_SHARE).toBe(0.15);
+    // الفصحى in ak3-l6 listen 4, where لا and لن are also first words: its first stroke, a lone alif 0.006 em wide at
+    // 1.3x, passes as لا (75). The lam after it starts past the gap and lowers لا's score.
+    const FUSHA = target(2.769, 0, 3);
+    const alif = stroke(0, 0.006, 0.9, 0, 300);
+    const exp = (pass: boolean[], ts = [LA, FUSHA]): WordExpectation => ({
+      ...expectationFor(ts, boundaryPolicy(), byCount(0, 75.2, 64), () => pass.some(Boolean)),
+      passEach: () => pass,
+    });
+    expect(exp([true, false]).centreEms).toEqual([0.365, 2.769]);
+    expect(splittable([alif], LINE, boundaryPolicy(), exp([true, false]))).toBe(false);
+    const lam = stroke(0.006 + 0.27, 0.6, 0.9, 400, 700);
+    expect(wordBoundary([alif, lam], 700, LINE, boundaryPolicy(), exp([true, false])).kind).toBe('wait');
+    // A whole لا written small (0.5x, 0.12 em: a third of its centreline) still ends at the split (R-87 part 2).
+    expect(splittable([la(0.5)], LINE, boundaryPolicy(), exp([true, false]))).toBe(true);
+    expect(0.245 * 0.5).toBeGreaterThan(PASS_SHARE * 0.365);
+    // Any word it passes will do; without the per-target passes, the pass alone decides, as before.
+    expect(splittable([alif], LINE, boundaryPolicy(), exp([true, true], [LA, target(0.03, 0, 1)]))).toBe(true);
+    expect(splittable([alif], LINE, boundaryPolicy(), passing(yes, [LA, FUSHA]))).toBe(true);
   });
 
   it('R-90, R-91: a pass never finishes a word at the pause; after the rest a check would take, it cues Check word', () => {

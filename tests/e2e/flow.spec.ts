@@ -1822,6 +1822,43 @@ test.describe('at 1368x912', () => {
     await expect(bar(page)).not.toHaveAttribute('data-state', 'wrong');
   });
 
+  // TO-42D B (TO-42A F-3): in items that also take an answer starting with لا, the lone alif that starts ال passes as
+  // لا, and at 1.3x the lam starts past the gap and lowers لا's score, so the alif was set as لا and the word after it
+  // ("لا الفصحى", a word the learner did not write). Passing ink now ends at the split only when it spans 0.15 of the
+  // centreline of a word it passes; the alif spans under 0.06 of لا's.
+  const ALIF = [
+    { route: 'course/ak3-l6/listen', item: 'لن تموت الفصحى', w: 'الفصحى' },
+    { route: 'course/ak3-l7/listen', item: 'ليس الموضوع سهلا', w: 'الموضوع' },
+    { route: 'course/ak3-l10/listen', item: 'المياه قليلة في المنطقة', w: 'المياه' },
+  ];
+  test('TO-42D B, TO-42A F-3: الفصحى, الموضوع and المياه at 1.3x, begun with a lone alif where لا is also a first word, are one word each', async ({
+    page,
+  }) => {
+    test.setTimeout(150_000);
+    await withSettings(page, { checkPause: 'normal' });
+    for (const n of ALIF) {
+      // The item by its text and by an answer that starts with لا (each part has an earlier item with the text).
+      const pick = (ex: WriteExercise) => ex.text === n.item && (ex.answers ?? []).some((x) => splitWords(x.text)[0] === 'لا');
+      const { ex } = itemOf(n.route, pick);
+      const firsts = [ex.text, ...(ex.answers ?? []).map((x) => x.text)].map((t) => splitWords(t)[0]);
+      expect(firsts, n.w).toEqual(expect.arrayContaining(['لا', n.w]));
+      await openFresh(page, n.route, itemAt(n.route, pick));
+      const c = await penSession(page);
+      const g = await flowGeom(page);
+      const ink = await lineInk(page, n.w, g.F, g.nextRight, g.baseline, 1.3);
+      await writePadPaths(page, c, [...ink.bodies, ...ink.dots]);
+      const sets = async () => (await rec(page)).sets;
+      await expect.poll(async () => (await sets()).length, { message: `${n.w} is set`, timeout: 8000 }).toBeGreaterThan(0);
+      expect(
+        (await sets()).map((x) => x.word),
+        n.w,
+      ).toEqual([n.w]);
+      await expect(page.locator('.aword').nth(0), n.w).toHaveClass(/is-set/);
+      await expect(page.locator('.aword').nth(0), n.w).not.toHaveClass(/is-fixed/);
+      await expect(bar(page), n.w).not.toHaveAttribute('data-state', 'wrong');
+    }
+  });
+
   test('TO-42A fix round 1, F-1: آدم then أنا at once, at 0.9x to 1.1x and word gaps of 0.26 to 0.32F, are two words, both right on the first try', async ({
     page,
   }) => {

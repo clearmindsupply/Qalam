@@ -119,6 +119,8 @@ export interface WordExpectation {
    * live target. Without it the split does not ask.
    */
   pieceFitEach?: (strokes: readonly number[]) => readonly ({ piece: number; before: number } | null)[];
+  /** Each live target's centreline width, ems, in target order: with `passEach`, the pass share at the split (TO-42D B) */
+  centreEms?: readonly number[];
 }
 
 /** One possible target as the pad's model draws it at the line's size. */
@@ -167,6 +169,11 @@ export interface BoundaryPolicy {
   partJoinEm: number;
   /** Ink narrower than this share of the narrowest possible word is too small to judge */
   minWidthShare: number;
+  /**
+   * At the next-word split, ink under that floor that passes a live word counts as a word only if it spans at least
+   * this share of the centreline of a word it passes (TO-42D B): a lone alif, the first stroke of ال, passes as لا
+   */
+  passShare: number;
   /** And the longest stroke must reach this many ems (a lone dot or hamza is never a word) */
   minBodyEm: number;
   /** A next-word start must lie within the guide band widened by this many ems (on a pad taller than the line) */
@@ -203,6 +210,12 @@ export const REACH_MARGIN = 2;
 export const REACH_MARGIN_OPEN = 1;
 export const REACH_ROOM = 1.3;
 export const SHORT_EM = 0.85;
+/**
+ * The pass share (TO-42D B). The lone alif that starts ال spans 0.006 to 0.019 of the line's size and passes as لا,
+ * whose centreline is 0.32 to 0.37: under 0.06 of it. Every word of a course sentence written whole, at 0.6 of its
+ * width and 0.75x, spans at least 0.30 of its own centreline (لا, بلد, لقد; TO-42D report, item B).
+ */
+export const PASS_SHARE = 0.15;
 /** The last-piece rule's values (TO-42A fix round 2): see `lastPiece` and the report's fix round 2. */
 export const PIECE_FLOOR = 70;
 export const PIECE_MARGIN = 10;
@@ -226,6 +239,7 @@ export function boundaryPolicy(pause: PauseSetting = 'normal'): BoundaryPolicy {
     wholeMargin: WHOLE_MARGIN,
     partJoinEm: 0.08,
     minWidthShare: 0.6,
+    passShare: PASS_SHARE,
     minBodyEm: 0.25,
     bandEm: 0.5,
     dotEm: 0.3,
@@ -275,6 +289,7 @@ export function expectationFor(
 ): WordExpectation {
   return {
     minWidthEm: Math.min(...targets.map((t) => t.centreEm)),
+    centreEms: targets.map((t) => t.centreEm),
     widthEm: Math.max(...targets.map((t) => (t.mains.length ? bw(unionAll([...t.mains])) / t.fontSize : 0))),
     marks: Math.max(
       ...targets.map(
@@ -320,11 +335,19 @@ export function judgeable(strokes: readonly PenStroke[], line: PadLine, p: Bound
 
 /**
  * Can this ink, the first `strokes.length` unchecked strokes, be ended by the next word? It is big
- * enough, or it passes a live target (R-87 part 2 as narrowed by R-90: the next-word split only).
+ * enough, or it passes a live target (R-87 part 2 as narrowed by R-90: the next-word split only) and
+ * is not a sliver of the word it passes: at least `passShare` of that word's centreline (TO-42D B).
+ * The lone alif that starts الفصحى passes as لا, another answer's first word, and the lam after it
+ * lowers لا's score, so the alif was set as لا at 1.3x (TO-42A F-3).
  */
 export function splittable(strokes: readonly PenStroke[], line: PadLine, p: BoundaryPolicy, expect?: WordExpectation) {
   if (!strokes.length) return false;
-  return judgeable(strokes, line, p, expect) || expect?.passes?.(strokes.length) === true;
+  if (judgeable(strokes, line, p, expect)) return true;
+  if (expect?.passes?.(strokes.length) !== true) return false;
+  if (!expect.passEach || !expect.centreEms) return true;
+  const width = bw(unionAll(strokes.map((s) => s.box)));
+  const passed = expect.passEach(strokes.length);
+  return expect.centreEms.some((c, i) => passed[i] && width >= p.passShare * c * line.em);
 }
 
 /**
