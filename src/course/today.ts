@@ -16,12 +16,12 @@ import { isWordsPartId, seeded } from './words';
  * 1. up to 5 Review items that are due;
  * 2. writing from memory and from dictation, from the lessons the learner has studied (any part
  *    finished), or from the current unit before anything is finished;
- * 3. 2 New words checks of words the learner has not met: from New words parts not finished yet,
- *    starting at the current unit, the unit Continue points into (R-100), and going on through the
- *    rest of its module (R-106). A word whose New words part is finished, here or in another unit,
- *    is never offered as new. In a letters module the units after the current one are left out,
- *    since their words use letters not taught yet (R-30). When fewer than 2 such words remain, Today
- *    shows what remains and its card says why.
+ * 3. 2 New words checks: from New words parts not finished yet, starting at the current unit, the
+ *    unit Continue points into (R-100), and going on through the rest of its module (R-106). A word
+ *    whose New words part is finished, here or in another unit, is never offered as new. In a letters
+ *    module the units after the current one are left out (R-114), since each unit's words and wrong
+ *    options are chosen for the letters taught up to it (R-30). When fewer than 2 such words remain,
+ *    Today shows what remains and its card says why.
  *
  * At least half the items are pen items: when Review and the checks leave too little room, the
  * last Review items that are not writing step aside first, then the checks. The same day always
@@ -76,8 +76,8 @@ function penItems(progress: Progress, rand: () => number, taken: Set<string>): E
 /**
  * Why Today has fewer than TODAY_CHECKS new words: `left` is how many unmet words remained to draw
  * from. `module` is the title of the module they were drawn from (null when every part of the course
- * is done); `letters` is set when the module's later units still have new words, but in letters not
- * taught yet.
+ * is done); `letters` is set when, in a letters module, units after the current one still have new
+ * words, which Today leaves for those units.
  */
 export interface FewNewWords {
   left: number;
@@ -90,7 +90,7 @@ export interface FewNewWords {
  * finished, from the current unit on through the rest of its module, in the order Continue looks
  * through them (`resumeLessons`). Never a word checked in a finished New words part (`wordsDone`),
  * nor an item Review already asks today. A letters module stops short of the units after the current
- * one (R-30). `few` is set when fewer than TODAY_CHECKS remain.
+ * one (R-114). `few` is set when fewer than TODAY_CHECKS remain.
  */
 function checks(progress: Progress, rand: () => number, taken: Set<string>): { items: ChooseExercise[]; few: FewNewWords | null } {
   const current = currentLesson(progress);
@@ -108,7 +108,7 @@ function checks(progress: Progress, rand: () => number, taken: Set<string>): { i
       .filter((p) => isWordsPartId(p.id) && !progress[lesson.id]?.[p.id])
       .flatMap((p) => lesson.parts[p.id] ?? [])
       .filter((ex): ex is ChooseExercise => ex.kind === 'choose' && !met.has(ex.key) && !taken.has(itemKey(ex)));
-    // A later unit of a letters module: its words wait for its letters.
+    // A later unit of a letters module: its words wait for that unit (R-114).
     if (module.focus === 'letters' && module.lessons.indexOf(lesson) > at) {
       letters ||= open.length > 0;
       continue;
@@ -163,8 +163,9 @@ const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? on
 function fewText(s: TodaySession): string {
   const few = s.few;
   if (few?.left !== s.checks) return '';
-  // About the course, not the learner: someone who went ahead may already have written those letters (TO-49 IV&V F-2).
-  if (few.letters) return "The next new words come with a later unit's letters.";
+  // It names only where the words are, which holds in every case: a learner may have gone ahead and
+  // written a later unit's letters (TO-49 IV&V F-2), and a later unit may teach no letters, as unit 9 (F-3).
+  if (few.letters) return 'The next new words come in a later unit.';
   const where = few.module ? ` in ${few.module}` : '';
   return s.checks ? `No other new words are left${where}.` : `No new words are left${where}.`;
 }
