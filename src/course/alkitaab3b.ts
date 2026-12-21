@@ -1,5 +1,5 @@
 import { orAlso } from './alkitaab3a';
-import { buildWord, copy, cue, dictate, joinArticle, match, recall, respond, S, toArabic, toEnglish, trace } from './build';
+import { buildWord, copy, cue, dictate, joinArticle, match, recall, respond, S, said, toArabic, toEnglish, trace } from './build';
 import type { CourseLesson, DialogueLine } from './types';
 
 /**
@@ -667,7 +667,8 @@ const l8: CourseLesson = {
       respond({ voc: 'هَلْ خَسِرَ العُمّالُ أَعْمالَهُم؟', en: 'Did the workers lose their jobs?' }, 'Answer that some workers lost their jobs.', [
         workersLost,
         S('Some workers lost their jobs.', 'بعض', 'العمال', 'خسروا', 'أعمالهم'),
-        S('Some workers.', 'بعض', 'العمال'),
+        // Said on its own, as the subject of the full answer (R-111 F-3).
+        said(S('Some workers.', 'بعض', 'العمال'), 'بَعْضُ العُمّال'),
       ]),
       dictate(translateArticles),
       match(['المحلات', 'المصانع', 'روايات', 'الاستهلاك']),

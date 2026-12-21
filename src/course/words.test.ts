@@ -717,10 +717,11 @@ describe('intro card examples (TO-22 F-1)', () => {
     ];
     expect(removed.every((k) => !now.has(k))).toBe(true);
     // TO-41 (R-93) re-vowelled four vocab.ts entries: those cards are named by their new vowelled form.
+    // R-111 F-3 (TO-41F): a two-word iḍāfa said on its own reads its first term's case vowel, card included.
     const revowelled: Record<string, string> = {
       'm1-l3|قليلا|قَليلًا': 'm1-l3|قليلا|قَلِيلًا',
-      'ak1-c5|درجة الحرارة|دَرَجَةُ الحَرارَة': 'ak1-c5|درجة الحرارة|دَرَجَة الحَرارَة',
-      'ak1-c6|وقت الفراغ|وَقْتِ الفَراغ': 'ak1-c6|وقت الفراغ|وَقْت الفَراغ',
+      'ak1-c6|وقت الفراغ|وَقْتِ الفَراغ': 'ak1-c6|وقت الفراغ|وَقْتُ الفَراغ',
+      'ak1-c6|كرة القدم|كُرَة القَدَم': 'ak1-c6|كرة القدم|كُرَةُ القَدَم',
       'ak1-c12|السنة القادمة|السَّنَةَ القادِمَة': 'ak1-c12|السنة القادمة|السَّنَة القادِمَة',
     };
     const lost = EXAMPLES_5FDB6E3.map((k) => revowelled[k] ?? k).filter((k) => !removed.includes(k) && !now.get(k)?.example);

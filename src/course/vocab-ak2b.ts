@@ -161,7 +161,9 @@ export const VOCAB_AK2B: Record<string, VocabEntry> = {
   صحفية: { voc: 'صَحَفِيَّة', tr: 'ṣaḥafiyya', en: 'journalist (woman)' },
   بسرعة: { voc: 'بِسُرْعَة', tr: 'bi-surʿa', en: 'quickly' },
   حتى: { voc: 'حَتّى', tr: 'ḥattā', en: 'until' },
-  'منتصف الليل': { voc: 'مُنْتَصَفِ اللَّيْل', tr: 'muntaṣafi l-layl', en: 'midnight (after حتى)' },
+  // Said on its own with its first term's case vowel (R-111 F-3); after حتى a sentence uses its |gen twin.
+  'منتصف الليل': { voc: 'مُنْتَصَفُ اللَّيْل', tr: 'muntaṣafu l-layl', en: 'midnight' },
+  'منتصف الليل|gen': { voc: 'مُنْتَصَفِ اللَّيْل', tr: 'muntaṣafi l-layl', en: 'midnight' },
   عمل: { voc: 'عَمَل', tr: 'ʿamal', en: 'work, a job' },
   طالبا: { voc: 'طالِبًا', tr: 'ṭāliban', en: 'a student (after ما زال)' },
 

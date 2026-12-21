@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Exercise, WordBankExercise, WriteExercise } from '../exercises/types';
-import { MODULES } from '.';
+import { MODULES, partsOf } from '.';
+import { DRILLS, drillPool } from './drills';
 import { joinArticle, rekeyed, S, said, saidForms, sameWord, trOf, vocOf } from './build';
 import type { CourseLesson } from './types';
 import { VOCAB, written } from './vocab';
@@ -208,5 +209,123 @@ describe('TO-41C IV&V F-4: said() is as strict as its comment, and joinArticle o
     const family = said(S('', 'عائلة', 'أبي', 'كبيرة'), 'عائِلَةُ أَبِي كَبِيرَة');
     expect(vocOf(rekeyed(family, ['كبيرة', 'عائلة', 'أبي']))).toBe('كَبِيرَة عائِلَةُ أَبِي');
     expect(vocOf(rekeyed(S('', 'أسكن', 'هنا'), ['أنا', 'أسكن', 'هنا']))).toBe('أَنا أَسْكُن هُنا');
+  });
+});
+
+describe('R-111 F-3: a two-word iḍāfa said on its own reads its first term with its case vowel', () => {
+  /**
+   * Every vowelled string an exercise holds, spoken or shown, with where: every module and part, New
+   * words included (cards, copy, recall, checks, match pairs, tiles), and every Practice drill.
+   */
+  function everyVowelled(): { where: string; s: string }[] {
+    const out: { where: string; s: string }[] = [];
+    const walk = (where: string, o: unknown): void => {
+      if (typeof o === 'string') {
+        if (/[\u064B-\u0652]/.test(o)) out.push({ where, s: o });
+      } else if (Array.isArray(o)) o.forEach((x) => walk(where, x));
+      else if (o && typeof o === 'object') Object.values(o).forEach((x) => walk(where, x));
+    };
+    for (const l of ALL) for (const p of partsOf(l)) (l.parts[p.id] ?? []).forEach((ex, i) => walk(`${l.id} ${p.id} ${i + 1}`, ex));
+    for (const d of DRILLS) drillPool(d.id, 'all').forEach((ex, i) => walk(`${d.id} ${i + 1}`, ex));
+    return out;
+  }
+  const ALL_SAID = everyVowelled();
+  const same = (a: string, b: string) => a.normalize('NFD') === b.normalize('NFD');
+  /** The two words of a string said on its own as a two-word phrase, after an answer word نَعَم or لا if it has one. */
+  function alone(s: string): string[] | null {
+    let w = s
+      .replace(/[.,!?؟،:]/g, ' ')
+      .split(/\s+/)
+      .filter(Boolean);
+    if (w.length === 3 && ['نعم', 'لا'].includes(w[0].replace(MARKS, ''))) w = w.slice(1);
+    return w.length === 2 ? w : null;
+  }
+  /** No short vowel, tanwīn or sukun on the last letter, and not a long vowel, which takes none (في, أَبِي, ما). */
+  const bare = (w: string) => !/[\u064B-\u0650\u0652]/.test(/[\u064B-\u0652]*$/.exec(w)![0]) && !/[اىيو]$/.test(w);
+
+  /** The course's two-word iḍāfa vocabulary keys: on their own they say their entry, its first term in the nominative. */
+  const PHRASE_KEYS = [
+    'كرة القدم',
+    'درجة الحرارة',
+    'وقت الفراغ',
+    'منتصف الليل',
+    'غرفة نوم',
+    'عيد ميلاد',
+    'جواز سفر',
+    'سوء تفاهم',
+    'صاحب البيت',
+    'عيد الفصح',
+    'رأس السنة',
+    'رئيس التحرير',
+    'وسائل التواصل',
+    'إعادة التدوير',
+  ];
+  /**
+   * Short answers that are a two-word iḍāfa said on their own: the first term takes the case it has in
+   * the full answer to the question heard (كَمْ لُغَةً تَتَكَلَّم؟ ثَلاثَ لُغات, the object of أتكلم;
+   * هَلْ خَسِرَ العُمّالُ أَعْمالَهُم؟ بَعْضُ العُمّال, the subject; هَلْ تُذاكِرُ كُلَّ يَوْم؟ كُلَّ يَوْم, a time).
+   */
+  const ANSWERS: Record<string, string> = {
+    'ثلاث لغات': 'ثَلاثَ لُغات',
+    'أربع مدن': 'أَرْبَعَ مُدُن',
+    'بعض العمال': 'بَعْضُ العُمّال',
+    'كل يوم': 'كُلَّ يَوْم',
+  };
+
+  it('no phrase said on its own leaves its first term bare before a second term with the article', () => {
+    const wrong = new Set<string>();
+    for (const { where, s } of ALL_SAID) {
+      const w = alone(s);
+      if (!w) continue;
+      const [a, b] = w.map((x) => x.replace(MARKS, ''));
+      if (!a.startsWith('ال') && b.startsWith('ال') && bare(w[0])) wrong.add(`${s} (${where.split(' ')[0]})`);
+    }
+    expect([...wrong]).toEqual([]);
+  });
+
+  it('each iḍāfa key is said on its own as its entry, the first term in the nominative, on the card too', () => {
+    for (const k of PHRASE_KEYS) {
+      const e = VOCAB[k];
+      expect(e, k).toBeDefined();
+      expect(e.voc.split(' ')[0], k).toMatch(/\u064F\u0651?$/);
+      // No citation form apart: the card shows and speaks what the items say (this replaces TO-41's card ruling).
+      expect(e.cite, k).toBeUndefined();
+      const heard = ALL_SAID.filter(({ s }) => alone(s)?.join(' ').replace(MARKS, '') === k.replace(MARKS, ''));
+      expect(heard.length, k).toBeGreaterThan(0);
+      for (const { where, s } of heard) expect(same(alone(s)!.join(' '), e.voc), `${where}: ${s}`).toBe(true);
+    }
+  });
+
+  it('a short answer that is an iḍāfa says the case of its place in the full answer', () => {
+    for (const [text, voc] of Object.entries(ANSWERS)) {
+      const heard = ALL_SAID.filter(({ s }) => alone(s)?.join(' ').replace(MARKS, '') === text);
+      expect(heard.length, text).toBeGreaterThan(0);
+      for (const { where, s } of heard) expect(same(alone(s)!.join(' '), voc), `${where}: ${s}`).toBe(true);
+    }
+    expect(write('ak1-c7', 'listen', 6).answers?.map((a) => a.say)).toEqual(expect.arrayContaining(['كُلَّ يَوْم', 'نَعَم كُلَّ يَوْم']));
+  });
+
+  it('sentences keep the case their place gives the phrase, and a twin tile says the phrase on its own', () => {
+    expect(vocOf(S('', 'في', 'وقت الفراغ|gen'))).toBe(`في ${VOCAB['وقت الفراغ|gen'].voc}`);
+    expect(VOCAB['وقت الفراغ|gen'].voc.split(' ')[0]).toMatch(/\u0650$/);
+    expect(VOCAB['منتصف الليل|gen'].voc.split(' ')[0]).toMatch(/\u0650$/);
+    expect(trOf(S('', 'في', 'وقت الفراغ|gen'))).toBe('fī waqti l-farāgh');
+    expect(trOf(S('', 'وقت الفراغ'))).toBe('waqtu l-farāgh');
+    // The object of ألعب, said() in ak1-c6, and its reordered answer.
+    expect(write('ak1-c6', 'written', 8).say).toBe('أَلْعَب كُرَةَ القَدَم');
+    expect(trOf(said(S('', 'ألعب', 'كرة القدم'), 'أَلْعَب كُرَةَ القَدَم'))).toBe('alʿab kurata l-qadam');
+    // Every sentence with the twin says the genitive; its tile, tapped alone, says the phrase on its own.
+    let banks = 0;
+    for (const l of ALL)
+      for (const exs of Object.values(l.parts))
+        for (const ex of exs ?? []) {
+          if (ex.kind !== 'wordbank') continue;
+          const t = ex.tiles.find((x) => typeof x !== 'string' && (x.key === 'وقت الفراغ|gen' || x.key === 'منتصف الليل|gen'));
+          if (!t || typeof t === 'string') continue;
+          banks++;
+          expect(t.say).toBe(VOCAB[written(t.key!)].voc);
+          expect(ex.answerSay).toContain(VOCAB[t.key!].voc);
+        }
+    expect(banks).toBeGreaterThan(0);
   });
 });

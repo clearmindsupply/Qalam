@@ -110,7 +110,7 @@ const stillReadsPaper = joinArticle(
 const newsOnPhone = joinArticle(S('I read the news on my phone every day.', 'أقرأ', 'الأخبار', 'على', 'هاتفي', 'كل', 'يوم'));
 const newsReachesPeople = joinArticle(S('The news reaches people quickly.', 'يصل', 'الخبر', 'إلى', 'الناس', 'بسرعة'));
 const sisterJournalist = S('My sister became a journalist at a big newspaper.', 'أصبحت', 'أختي', 'صحفية', 'في', 'جريدة', 'كبيرة');
-const libraryMidnight = S('The library is open until midnight.', 'المكتبة', 'مفتوحة', 'حتى', 'منتصف الليل');
+const libraryMidnight = S('The library is open until midnight.', 'المكتبة', 'مفتوحة', 'حتى', 'منتصف الليل|gen');
 const newsImportant = S('This news is important.', 'هذا', 'الخبر', 'مهم');
 const notPolitical = S('This is not political news.', 'هذا', 'ليس', 'خبرا', 'سياسيا');
 const internshipPaper = S('I have an internship at a newspaper.', 'عندي', 'تدريب', 'في', 'جريدة');
@@ -451,7 +451,8 @@ const l7: CourseLesson = {
       ]),
       respond({ voc: 'كَمْ لُغَةً تَتَكَلَّم؟', en: 'How many languages do you speak? (to a man)' }, 'Answer that you speak three languages.', [
         threeLanguages,
-        S('Three languages.', 'ثلاث', 'لغات'),
+        // A short answer said on its own: the number takes the case it has in the full answer, the object of أتكلم (R-111 F-3).
+        said(S('Three languages.', 'ثلاث', 'لغات'), 'ثَلاثَ لُغات'),
         S('I speak three languages.', 'أنا', 'أتكلم', 'ثلاث', 'لغات'),
       ]),
       respond({ voc: 'أَيْنَ كُتِبَ الكِتاب؟', en: 'Where was the book written?' }, 'Answer that the book was written in Fez.', [
@@ -468,7 +469,8 @@ const l7: CourseLesson = {
       respond({ voc: 'كَمْ مَدِينَةً زُرْتُم؟', en: 'How many cities did you all visit?' }, 'Answer for the group: we visited four cities.', [
         visitedFourCities,
         S('We visited four cities.', 'نحن', 'زرنا', 'أربع', 'مدن'),
-        S('Four cities.', 'أربع', 'مدن'),
+        // Said on its own, as the object of زرنا in the full answer (R-111 F-3).
+        said(S('Four cities.', 'أربع', 'مدن'), 'أَرْبَعَ مُدُن'),
       ]),
       dictate(ticketAndBag),
       copy(planeBig),

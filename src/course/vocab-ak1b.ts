@@ -10,7 +10,8 @@ export const VOCAB_AK1B: Record<string, VocabEntry> = {
   معيد: { voc: 'مُعِيد', tr: 'muʿīd', en: 'teaching assistant (man)' },
   الرسم: { voc: 'الرَّسْم', tr: 'ar-rasm', en: 'drawing' },
   الطبخ: { voc: 'الطَّبْخ', tr: 'aṭ-ṭabkh', en: 'cooking' },
-  'كرة القدم': { voc: 'كُرَة القَدَم', tr: 'kurat al-qadam', en: 'soccer' },
+  // Said on its own with its first term's case vowel (R-111 F-3); as an object, said() or كرة القدم|acc gives كُرَةَ.
+  'كرة القدم': { voc: 'كُرَةُ القَدَم', tr: 'kuratu l-qadam', en: 'soccer' },
   ألعب: { voc: 'أَلْعَب', tr: 'alʿab', en: 'I play' },
   أشاهد: { voc: 'أُشاهِد', tr: 'ushāhid', en: 'I watch' },
   الأفلام: { voc: 'الأَفْلام', tr: 'al-aflām', en: 'films, movies' },
