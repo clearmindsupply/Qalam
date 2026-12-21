@@ -404,8 +404,8 @@ function joinsOwnTarget(j: number, reach: boolean, policy: BoundaryPolicy, expec
  *   that target's own score by the reach margin: the ink is that word unfinished (صديقي's first strokes
  *   pass as لم, another answer's first word; item J, 40C-03). Either way such a target has a say only when
  *   the stroke makes it the better fit: with the stroke it scores at least as well as every live word the ink
- *   passes, and none of those words already ends in its own last piece (by `wholeFloor`, and no worse than as
- *   the piece before). أنا written narrow passes, and أفهم's alif lifts أفهم (47 to 65) but lifts أنا too (91 to
+ *   passes, and none of those words is whole already: the likeliest live word, its ink ending in its own last
+ *   piece (by `wholeFloor`, and no worse than as the piece before). أنا written narrow passes, and أفهم's alif lifts أفهم (47 to 65) but lifts أنا too (91 to
  *   94): the alif is the next word's (TO-42D, R3-1). With one target this never applies.
  * - 'lacks': the word lacks its last piece, but the stroke does not fit it: R-75's margin decides.
  * - 'whole': for a live word the ink passes, the run is its last piece, by `wholeMargin` and with a fit of at
@@ -440,18 +440,27 @@ export function lastPiece(
   const breaks = (i: number) => !!expect.passEach && passed()[0][i] === true && passed()[1][i] === false;
   // Only a word the ink passes can be whole: قبلت's last run fits أنا's نا, but the ink is not أنا.
   const passes = (i: number) => !expect.passEach || passed()[0][i] === true;
+  // Is target i the likeliest live word for the ink without the stroke, by shape score (TO-42D, R3-1)?
+  const likeliest = (i: number) => {
+    if (!expect.scoreEach) return true;
+    const was = expect.scoreEach(j);
+    return was.every((s) => was[i] >= s);
+  };
   // TO-42D (R3-1): a live word the ink does not pass has a say only when the stroke makes it the better fit:
-  // with the stroke it scores at least as well as every word the ink passes, and none of those already ends in
-  // its own last piece. صديقي after لم: the third stroke lifts صديقي (64.8 to 78.9) above لم (76.3 to 67.4), and
-  // لم is one piece. أنا written narrow, then أفهم's alif: أفهم rises (47.3 to 64.5), but so does أنا (90.5 to 94.0).
-  // أنا written narrow, then سعيد's first stroke, where أشعر is live: أشعر rises above أنا (92.9 to 77.5), but the
-  // ink already ends in أنا's نا (95.1, against 89.8 as أ).
+  // with the stroke it scores at least as well as every word the ink passes, and none of those is a whole word
+  // already (the likeliest live word, its ink ending in its own last piece). صديقي after لم: the third stroke lifts
+  // صديقي (64.8 to 78.9) above لم (76.3 to 67.4), and لم is one piece. أنا written narrow, then أفهم's alif: أفهم
+  // rises (47.3 to 64.5), but so does أنا (90.5 to 94.0). أنا written narrow, then سعيد's first stroke, where أشعر is
+  // live: أشعر rises above أنا (92.9 to 77.5), but the ink was likeliest as أنا and ends in its نا (95.1, against
+  // 89.8 as أ). هذ, then its alif, where سوء is live (40C-02): the ink passes سوء and its last run fits سوء's ء, but
+  // it is likelier as هذا (92.5 to 72.4), so the alif completes هذا.
   const betterFit = (i: number) => {
     if (!expect.passEach) return false;
     const rivals = passed()[0].flatMap((ok, k) => (ok && k !== i ? [k] : []));
     if (!rivals.length) return true;
     if (!expect.scoreEach) return false;
-    if (rivals.some((k) => !!fitL[k] && fitL[k].piece >= p.wholeFloor && fitL[k].piece >= fitL[k].before)) return false;
+    const whole = (k: number) => !!fitL[k] && fitL[k].piece >= p.wholeFloor && fitL[k].piece >= fitL[k].before && likeliest(k);
+    if (rivals.some(whole)) return false;
     const now = expect.scoreEach(j + 1);
     return rivals.every((k) => now[i] >= now[k]);
   };
@@ -463,13 +472,8 @@ export function lastPiece(
     return expect.scoreEach(j + 1)[i] - expect.scoreEach(j)[i] >= p.reachMargin && betterFit(i);
   };
   // The same test for 'whole' (TO-42D, R3-1): a word the ink passes is judged whole only while it is the likeliest
-  // live word, by shape score without the stroke. الساعة's first 5 strokes, stretched to 1.2 of its width, pass as
-  // أنا (68.4) and their last run fits أنا's نا, but they score better as الساعة (82.2 against أنا's 68.4).
-  const likeliest = (i: number) => {
-    if (!expect.scoreEach) return true;
-    const was = expect.scoreEach(j);
-    return was.every((s) => was[i] >= s);
-  };
+  // live word. الساعة's first 5 strokes, stretched to 1.2 of its width, pass as أنا (68.4) and their last run fits
+  // أنا's نا, but they score better as الساعة (82.2 against أنا's 68.4).
   let completes = false,
     lacks = false,
     whole = true,

@@ -1061,6 +1061,29 @@ describe('TO-42D A (R3-1): a live word the ink does not pass has a say only when
     expect(lastPiece([word, next], 1, LINE, boundaryPolicy(), exp({ piece: 70, before: 89.8 }))).toBe('completes');
   });
 
+  it('هذ then its alif where سوء is live (40C-02): the ink passes سوء and ends like its ء, but is likelier as هذا, which the alif completes', () => {
+    // The trace at the font's width, 1x and 1.05x: هذا 92.5 to 97.0 (not passed: its dot is not written), سوء 72.4 to
+    // 74.5 (passed). The run fits هذا's ا at 48.3 and هذ at 85.3, and سوء's ء at 86.5 and سو at 71.3.
+    const exp = (sooWas: number) =>
+      live({
+        was: [92.5, sooWas],
+        now: [97.0, 74.5],
+        pass: [false, true],
+        run: [
+          { piece: 48.3, before: 85.3 },
+          { piece: 86.5, before: 71.3 },
+        ],
+        fit: [
+          { piece: 100, before: 40.8 },
+          { piece: 70, before: 26.7 },
+        ],
+      });
+    expect(lastPiece([word, next], 1, LINE, boundaryPolicy(), exp(72.4))).toBe('completes');
+    expect(wordBoundary([word, next], 900, LINE, boundaryPolicy(), exp(72.4)).kind).toBe('wait');
+    // Were the ink likelier as سوء, it would be a whole سوء, and the alif the next word's.
+    expect(lastPiece([word, next], 1, LINE, boundaryPolicy(), exp(93))).toBe('lacks');
+  });
+
   it('a word the ink passes is whole only while it is the likeliest live word (الساعة at 1.2 of its width, 1.3x, ak1-c9 listen 4)', () => {
     // الساعة's first 5 strokes pass as أنا (68.4), and their last run fits نا at 91.4 and أ at 28.3, but they score
     // 82.2 as الساعة. Not whole: R-75's margin decides, and the 6th stroke (a rise of 8.9) joins, as on 5114e65.
