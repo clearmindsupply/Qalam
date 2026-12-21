@@ -131,16 +131,39 @@ test("Today's new words never come from a finished New words part, and the card 
     `${s.exercises.length} items, ${s.exercises.length} with the pen: ${s.writing} to write from what you have studied. No new words are left in First conversations.`,
   );
 
-  // Lesson 5's New words open, with 5 of its 6 checks due in Review: the one left is shown, and the card says it is the last.
+  // Lesson 5's New words open, with 5 of its 6 words met in Alif Baa: the one left is shown, and the card says it is the last.
   const one: Progress = { ...none, 'm1-l5': partsBut('m1-l5', ['words-1', 'together', 'compose']) };
   const words = checksIn('m1-l5', 'words-1');
+  const met = Object.fromEntries(['ab-u2', 'ab-u7', 'ab-u8', 'ab-u10'].map((id) => [id, { 'words-1': whole(id)['words-1'] }]));
+  const lastOne: Progress = { ...one, ...met };
+  s = todaySet(lastOne, {}, new Date())!;
+  expect(s.exercises.slice(s.review + s.writing).map(itemKey)).toEqual(words.filter((ex) => ex.key === 'ما هذا').map(itemKey));
+  await openWith(page, '', lastOne);
+  await expect(page.locator('.today-what')).toHaveText(/, and 1 new word\. No other new words are left in First conversations\.$/);
+
+  // Lesson 5's New words open, with 5 of its 6 checks due in Review: the one not in Review is the new word. The 5 come
+  // back as new on a later day, so the card does not say that none are left (INT-3).
   const review = Object.fromEntries(words.slice(0, 5).map((ex) => [itemKey(ex), { step: 1, due: Date.now() - 60_000, misses: 1 }]));
   s = todaySet(one, review, new Date())!;
   expect(s.exercises.slice(s.review + s.writing).map(itemKey)).toEqual([itemKey(words[5])]);
   await openWith(page, '', one, review);
-  await expect(page.locator('.today-what')).toHaveText(/, and 1 new word\. No other new words are left in First conversations\.$/);
+  await expect(page.locator('.today-what')).toHaveText(/: 5 to review, \d+ to write from what you have studied, and 1 new word\.$/);
   await page.getByRole('button', { name: 'Start today', exact: true }).click();
   await expect(page.locator('.runner-count')).toHaveText(`0/${s.exercises.length}`);
+
+  // IV&V's learner in Alif Baa unit 8 (INT-3): its last 4 open words all due in Review. They are not new today, and the
+  // card does not send the learner to a later unit, since they come back as new in this unit.
+  const unit8: Progress = {
+    ...Object.fromEntries(['ab-u1', 'ab-u2', 'ab-u3', 'ab-u4', 'ab-u5', 'ab-u6', 'ab-u7'].map((id) => [id, whole(id)])),
+    'ab-u8': { 'words-1': whole('ab-u8')['words-1'], 'words-2': whole('ab-u8')['words-2'] },
+  };
+  const held = Object.fromEntries(
+    checksIn('ab-u8', 'words-3').map((ex) => [itemKey(ex), { step: 1, due: Date.now() - 60_000, misses: 1 }]),
+  );
+  s = todaySet(unit8, held, new Date())!;
+  expect([s.review, s.checks]).toEqual([4, 0]);
+  await openWith(page, '', unit8, held);
+  await expect(page.locator('.today-what')).toHaveText(/: 4 to review, and \d+ to write from what you have studied\.$/);
 
   // A new learner: unit 1 has no New words, and the later units' words wait for those units (R-114).
   await openWith(page, '', {});

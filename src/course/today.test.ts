@@ -280,18 +280,36 @@ describe('Today', () => {
         `${s.exercises.length} items, ${s.exercises.length} with the pen: ${s.writing} to write from what you have studied. No new words are left in First conversations.`,
       );
 
-      // Lesson 5's New words open, but Review asks 5 of its 6 checks today: 1 new word is left.
+      // Lesson 5's New words open, with 5 of its 6 words met in Alif Baa units 2, 7, 8 and 10: 1 new word is left.
       const one = structuredClone(none);
       delete one['m1-l5']['words-1'];
       const words = checksIn('m1-l5', 'words-1');
       expect(words).toHaveLength(6);
+      const lastOne: Progress = {
+        ...one,
+        ...progressOf([
+          ['ab-u2', ['words-1']],
+          ['ab-u7', ['words-1']],
+          ['ab-u8', ['words-1']],
+          ['ab-u10', ['words-1']],
+        ]),
+      };
+      expect(currentLesson(lastOne)?.id).toBe('m1-l5');
+      s = todaySet(lastOne, {}, DAY)!;
+      expect(s.checks).toBe(1);
+      expect(s.exercises.slice(s.review + s.writing).map(itemKey)).toEqual(words.filter((ex) => ex.key === 'ما هذا').map(itemKey));
+      expect(s.few).toEqual({ left: 1, module: 'First conversations', letters: false });
+      expect(todayText(s, true)).toMatch(/, and 1 new word\. No other new words are left in First conversations\.$/);
+
+      // Lesson 5's New words open, and Review asks 5 of its 6 checks today: those 5 come back as new on a later
+      // day, so they are left too, and the card does not say that none are (INT-3).
       const review = dueOf(words.slice(0, 5));
       s = todaySet(one, review, DAY)!;
       expect(s.checks).toBe(1);
       // Review's 5 come first; the new word is last.
       expect(s.exercises.slice(s.review + s.writing).map(itemKey)).toEqual([itemKey(words[5])]);
-      expect(s.few).toEqual({ left: 1, module: 'First conversations', letters: false });
-      expect(todayText(s, true)).toMatch(/, and 1 new word\. No other new words are left in First conversations\.$/);
+      expect(s.few).toEqual({ left: 6, module: 'First conversations', letters: false });
+      expect(todayText(s, true)).toMatch(/: 5 to review, \d+ to write from what you have studied, and 1 new word\.$/);
 
       // Alif Baa unit 2's New words done, its Write open: unit 3's words wait for unit 3 (R-114).
       const ab = progressOf([whole('ab-u1'), wordsOnly('ab-u2')]);
@@ -316,8 +334,72 @@ describe('Today', () => {
       expect(todayText(s, true)).toMatch(/\. No new words are left\.$/);
 
       // When the pen rule held back a word that was left, the card does not say none are left.
-      const held = { ...todaySet(one, review, DAY)!, checks: 0 };
+      const held = { ...todaySet(lastOne, {}, DAY)!, checks: 0 };
       expect(todayText(held, true)).not.toMatch(/left/);
+    });
+
+    it("counts the words Review holds today as left: IV&V's learner in Alif Baa unit 8, on day 1 and day 2 (INT-3)", () => {
+      // Units 1 to 7 done, unit 8's New words 1 and 2 done, New words 3 open, and its 4 checks missed earlier.
+      const progress = progressOf([
+        ...['ab-u1', 'ab-u2', 'ab-u3', 'ab-u4', 'ab-u5', 'ab-u6', 'ab-u7'].map(whole),
+        ['ab-u8', ['words-1', 'words-2']],
+      ]);
+      expect(currentLesson(progress)?.id).toBe('ab-u8');
+      const words = checksIn('ab-u8', 'words-3');
+      expect(words).toHaveLength(4);
+      const day1 = new Date('2026-12-21T09:00:00');
+      const day2 = new Date('2026-12-22T09:00:00');
+      const reviewAt = (step: number, due: number): ReviewState =>
+        Object.fromEntries(words.map((ex) => [itemKey(ex), { step, due, misses: 1 }]));
+
+      // Day 1: all 4 are due in Review, so none is new today. They are still left, in this unit.
+      let s = todaySet(progress, reviewAt(1, day1.getTime() - 3_600_000), day1)!;
+      expect([s.review, s.checks]).toEqual([4, 0]);
+      expect(s.few).toEqual({ left: 4, module: 'Letters and sounds', letters: true });
+      let text = todayText(s, true);
+      expect(text).toBe(
+        `${s.exercises.length} items, ${s.exercises.filter(isPen).length} with the pen: 4 to review, and ${s.writing} to write from what you have studied.`,
+      );
+      expect(text).not.toMatch(/later unit|left/);
+
+      // Day 1 with 3 of the 4 due: the fourth is the 1 new word, and the 3 in Review are still left.
+      s = todaySet(progress, Object.fromEntries(Object.entries(reviewAt(1, day1.getTime() - 3_600_000)).slice(0, 3)), day1)!;
+      expect([s.review, s.checks]).toEqual([3, 1]);
+      expect(s.few).toEqual({ left: 4, module: 'Letters and sounds', letters: true });
+      expect(todayText(s, true)).toMatch(/, and 1 new word\.$/);
+
+      // Answered right on day 1, the 4 are next due 3 days on. Day 2: they come back as new, from unit 8.
+      s = todaySet(progress, reviewAt(2, day1.getTime() + 3 * 86_400_000), day2)!;
+      expect([s.review, s.checks]).toEqual([0, 2]);
+      const unit8 = keysIn('ab-u8', 'words-3');
+      for (const ex of s.exercises.slice(s.writing)) expect(ex.kind === 'choose' && unit8.has(ex.key), itemKey(ex)).toBe(true);
+      expect(s.few).toBeNull();
+      text = todayText(s, true);
+      expect(text).toMatch(/, and 2 new words\.$/);
+      expect(text).not.toMatch(/later unit|left/);
+    });
+
+    it("says a later unit's words wait for it while Review holds the last of them today, never that none are left (INT-3)", () => {
+      // In order to unit 9, its New words done, its Write open; unit 10's New words all done but the last part,
+      // whose checks are all due in Review today. They come back as new when Continue reaches unit 10.
+      const u10 = partsOf(findLesson('ab-u10')!.lesson).filter((p) => isWordsPartId(p.id));
+      const last = u10.at(-1)!.id;
+      const words = checksIn('ab-u10', last);
+      expect(words.length).toBeGreaterThan(0);
+      expect(words.length).toBeLessThanOrEqual(TODAY_REVIEW);
+      const progress = progressOf([
+        ...['ab-u1', 'ab-u2', 'ab-u3', 'ab-u4', 'ab-u5', 'ab-u6', 'ab-u7', 'ab-u8'].map(whole),
+        wordsOnly('ab-u9'),
+        ['ab-u10', u10.slice(0, -1).map((p) => p.id)],
+      ]);
+      // Unit 9's last New words part is the frontier, finished after the rest.
+      const u9 = partsOf(findLesson('ab-u9')!.lesson).filter((p) => isWordsPartId(p.id));
+      progress['ab-u9'][u9.at(-1)!.id] = { ...done, at: '2026-12-02T00:00:00.000Z' };
+      expect(currentLesson(progress)?.id).toBe('ab-u9');
+      const s = todaySet(progress, dueOf(words), DAY)!;
+      expect(s.checks).toBe(0);
+      expect(s.few).toEqual({ left: 0, module: 'Letters and sounds', letters: true });
+      expect(todayText(s, true)).toMatch(/\. The next new words come in a later unit\.$/);
     });
   });
 

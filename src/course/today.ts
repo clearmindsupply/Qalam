@@ -74,10 +74,11 @@ function penItems(progress: Progress, rand: () => number, taken: Set<string>): E
 }
 
 /**
- * Why Today has fewer than TODAY_CHECKS new words: `left` is how many unmet words remained to draw
- * from. `module` is the title of the module they were drawn from (null when every part of the course
- * is done); `letters` is set when, in a letters module, units after the current one still have new
- * words, which Today leaves for those units.
+ * Why Today has fewer than TODAY_CHECKS new words: `left` is how many unmet words are left, those
+ * drawn today and those Review asks today, which come back as new on a later day (INT-3). `module`
+ * is the title of the module they were drawn from (null when every part of the course is done);
+ * `letters` is set when, in a letters module, units after the current one still have new words,
+ * which Today leaves for those units.
  */
 export interface FewNewWords {
   left: number;
@@ -90,7 +91,8 @@ export interface FewNewWords {
  * finished, from the current unit on through the rest of its module, in the order Continue looks
  * through them (`resumeLessons`). Never a word checked in a finished New words part (`wordsDone`),
  * nor an item Review already asks today. A letters module stops short of the units after the current
- * one (R-114). `few` is set when fewer than TODAY_CHECKS remain.
+ * one (R-114). `few` is set when fewer than TODAY_CHECKS remain; a word Review holds today still
+ * counts as left there, since its New words part is not finished (INT-3).
  */
 function checks(progress: Progress, rand: () => number, taken: Set<string>): { items: ChooseExercise[]; few: FewNewWords | null } {
   const current = currentLesson(progress);
@@ -102,22 +104,30 @@ function checks(progress: Progress, rand: () => number, taken: Set<string>): { i
   const met = wordsDone(progress);
   const seen = new Set<string>();
   const items: ChooseExercise[] = [];
+  // Unmet words Review asks today: not offered as new today, but still left (INT-3).
+  const held = new Set<string>();
   let letters = false;
   for (const { lesson } of order.slice(k).filter((x) => x.module === module)) {
-    const open = partsOf(lesson)
+    const unmet = partsOf(lesson)
       .filter((p) => isWordsPartId(p.id) && !progress[lesson.id]?.[p.id])
       .flatMap((p) => lesson.parts[p.id] ?? [])
-      .filter((ex): ex is ChooseExercise => ex.kind === 'choose' && !met.has(ex.key) && !taken.has(itemKey(ex)));
+      .filter((ex): ex is ChooseExercise => ex.kind === 'choose' && !met.has(ex.key));
     // A later unit of a letters module: its words wait for that unit (R-114).
     if (module.focus === 'letters' && module.lessons.indexOf(lesson) > at) {
-      letters ||= open.length > 0;
+      letters ||= unmet.length > 0;
       continue;
     }
+    const open = unmet.filter((ex) => {
+      if (!taken.has(itemKey(ex))) return true;
+      held.add(ex.key);
+      return false;
+    });
     const pool = open.filter((ex) => !seen.has(ex.key) && seen.add(ex.key));
     items.push(...shuffle(pool, rand));
     if (items.length >= TODAY_CHECKS) return { items: items.slice(0, TODAY_CHECKS), few: null };
   }
-  return { items, few: { left: items.length, module: module.title, letters } };
+  const waiting = [...held].filter((key) => !seen.has(key)).length;
+  return { items, few: { left: items.length + waiting, module: module.title, letters } };
 }
 
 /** A Today session: its items in order, how many came from each source, and why it has fewer new words, if it does. */
@@ -158,7 +168,8 @@ const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? on
 
 /**
  * Why there are fewer new words, when the session shows every one that remains (R-106): "No other new
- * words are left in Al-Kitaab Part One." When the pen rule held one back, nothing is said.
+ * words are left in Al-Kitaab Part One." When the pen rule held one back, or Review asks one today
+ * that will come back as new (INT-3), nothing is said.
  */
 function fewText(s: TodaySession): string {
   const few = s.few;
