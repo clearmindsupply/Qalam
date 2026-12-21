@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Exercise, WordBankExercise, WriteExercise } from '../exercises/types';
 import { MODULES, partsOf } from '.';
 import { DRILLS, drillPool } from './drills';
-import { joinArticle, rekeyed, S, said, saidForms, sameWord, trOf, vocOf } from './build';
+import { dropsNun, isPresentVerb, joinArticle, rekeyed, S, said, saidForms, sameWord, trOf, verbListFaults, vocOf } from './build';
 import type { CourseLesson } from './types';
 import { VOCAB, written } from './vocab';
 
@@ -327,5 +327,56 @@ describe('R-111 F-3: a two-word iḍāfa said on its own reads its first term wi
           expect(ex.answerSay).toContain(VOCAB[t.key!].voc);
         }
     expect(banks).toBeGreaterThan(0);
+  });
+});
+
+describe('R-111 F-2: the subjunctive check goes by the verb’s person and number, not its last letter', () => {
+  /** Each sentence an item says, with its keys: the model, its answers and a word bank's answer, every module. */
+  const sentences = ALL.flatMap((l) =>
+    Object.entries(l.parts).flatMap(([part, exs]) =>
+      (exs ?? []).flatMap((ex, i) => {
+        const where = `${l.id} ${part} ${i + 1}`;
+        if (ex.kind === 'write') return [ex.keys ?? [], ...(ex.answers ?? []).map((a) => a.keys ?? [])].map((keys) => ({ where, keys }));
+        if (ex.kind === 'wordbank' && ex.answerLang === 'ar')
+          return [{ where, keys: ex.tiles.slice(0, ex.answers[0].length).map((t) => (typeof t === 'string' ? '' : (t.key ?? ''))) }];
+        return [];
+      }),
+    ),
+  );
+  const AFTER = ['لن', 'أن', 'كي', 'لكي', 'حتى', 'لم'];
+
+  it('knows the five forms that drop their nūn from the gloss, whatever the word ends in', () => {
+    // they (men), they (two), you to a woman: each drops its nūn after أن, لن and لم.
+    for (const k of ['يصوتون', 'يفهمان', 'تدرسين', 'تسكنين', 'يهاجروا', 'يحبوا']) expect(dropsNun(k), k).toBe(true);
+    // تكون ends in ون but is "it, she is": its nūn is the root's and stays (أَنْ تَكُونَ).
+    for (const k of ['تكون', 'أسكن', 'يسكن', 'نسكن', 'تسكن|she', 'تفهم']) expect(dropsNun(k), k).toBe(false);
+    expect(vocOf(S('', 'يجب', 'أن', 'تكون', 'سهلة'))).toContain('أَنْ تَكُونَ');
+  });
+
+  it('refuses a they, you-to-a-woman or dual verb that kept its nūn after these particles, wherever it stands', () => {
+    expect(() => vocOf(S('', 'أريد', 'أن', 'يصوتون', 'في'))).toThrow(/nūn/);
+    expect(() => vocOf(S('', 'لن', 'يصوتون'))).toThrow(/nūn/);
+    expect(() => vocOf(S('', 'أريد', 'أن', 'تدرسين'))).toThrow(/nūn/);
+    expect(() => vocOf(S('', 'لن', 'يفهمان'))).toThrow(/nūn/);
+    expect(() => vocOf(S('', 'لم', 'يسكنون', 'هنا'))).toThrow(/nūn/);
+    // The forms without the nūn are what these sentences need, and a they verb elsewhere keeps it.
+    expect(vocOf(S('', 'يجب', 'أن', 'يهاجروا'))).toBe('يَجِب أَنْ يُهاجِرُوا');
+    expect(vocOf(S('', 'هم', 'يصوتون'))).toBe('هُم يُصَوِّتُون');
+  });
+
+  it('no verb list holds a nūn-dropping form, and the check would catch one (the IV&V’s يصوتون)', () => {
+    expect(Object.keys(VOCAB).filter(isPresentVerb).filter(dropsNun)).toEqual([]);
+    expect(verbListFaults(['أسكن', 'تكون', 'يصوتون'])).toEqual(['يصوتون']);
+  });
+
+  it('every such verb after لن, أن, كي, لكي, حتى or لم in the course is its form without the nūn', () => {
+    const seen: string[] = [];
+    for (const { where, keys } of sentences)
+      keys.forEach((k, i) => {
+        if (!AFTER.includes(keys[i - 1]) || !k || !dropsNun(k)) return;
+        seen.push(k);
+        expect(written(k), `${where}: ${keys.join(' ')}`).not.toMatch(/ن$/);
+      });
+    expect(new Set(seen).size).toBeGreaterThanOrEqual(3);
   });
 });
