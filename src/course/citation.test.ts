@@ -72,7 +72,7 @@ const PREP = 'A preposition is part of the written word, so the genitive after i
 const MANQUS = 'A noun ending in a weak yāʾ: without the article its nominative is said with -in.';
 const OWN = 'The last letters belong to the word itself, not to an attached pronoun or a case ending.';
 const WRITTEN =
-  'Its letters carry the case or mood (the tanwīn alif, a plural or dual in -īn or -ayn, a verb without its nūn): the citation form is another written word, so no twin key can give it and R-124 does not apply (R-128). Its card or tile teaches the form the lesson writes.';
+  'Its letters carry the case or mood (the tanwīn alif, a plural or dual in -īn or -ayn, a verb without its nūn, or a jussive that drops its long vowel, as أكن does): the citation form is another written word, so no twin key can give it and R-124 does not apply (R-128). Its card or tile teaches the form the lesson writes, and its meaning names the context that needs that form.';
 
 /**
  * Words whose own form the check reads as not cited, and why each stays as it is. Every key is one the
@@ -116,14 +116,16 @@ interface Alone {
   /** The vowelled form shown or spoken on its own */
   form: string;
   key?: string;
+  /** The English shown with it, on a card or a match pair */
+  en?: string;
 }
 
 /** Every place the course shows or speaks one word or phrase by itself: both lesson sets, every Practice drill, and the rows. */
 function alone(): Alone[] {
   const places: Alone[] = [];
   const used = new Set<string>();
-  const add = (kind: Kind, where: string, text: string, form: string | undefined, key?: string) => {
-    if (form) places.push({ kind, where, text, form, key });
+  const add = (kind: Kind, where: string, text: string, form: string | undefined, key?: string, en?: string) => {
+    if (form) places.push({ kind, where, text, form, key, en });
   };
   const collect = (o: unknown): void => {
     if (Array.isArray(o)) o.forEach(collect);
@@ -138,7 +140,7 @@ function alone(): Alone[] {
     collect(ex);
     switch (ex.kind) {
       case 'intro':
-        add('card', where, ex.word, ex.say);
+        add('card', where, ex.word, ex.say, undefined, ex.en);
         break;
       case 'write':
         if (ex.keys?.length === 1 && written(ex.keys[0]) === ex.text) {
@@ -153,7 +155,7 @@ function alone(): Alone[] {
         for (const o of ex.options) if ('say' in o && o.key) add('check', where, written(o.key), o.say, o.key);
         break;
       case 'match':
-        for (const p of ex.pairs) add('match', where, p.a, p.say);
+        for (const p of ex.pairs) add('match', where, p.a, p.say, undefined, p.b);
         break;
       case 'wordbank':
         for (const t of ex.tiles) if (typeof t !== 'string') add('tile', where, t.text, t.say, t.key);
@@ -183,12 +185,18 @@ function alone(): Alone[] {
   return places;
 }
 
-/** The keys a place may show: its own, or those its letters and form name (a card says `cite` where an entry has one). */
+/**
+ * The keys a place may show: its own, or those its letters and form name (a card says `cite` where an entry has one).
+ * A card or match pair also shows its English, so where that names one of them, that one is shown: the m1 card of
+ * قليلا, "a little", is not قليلا|few (TO-41H IV&V F-2). A pair whose English is not an entry's, such as a sound, keeps all.
+ */
 function keysOf(p: Alone): string[] {
   if (p.key) return [p.key];
   // Letters modules show tiles vowelled.
   const text = p.text.replace(MARKS, '');
-  return Object.keys(VOCAB).filter((k) => written(k) === text && (VOCAB[k].voc === p.form || VOCAB[k].cite?.voc === p.form));
+  const named = Object.keys(VOCAB).filter((k) => written(k) === text && (VOCAB[k].voc === p.form || VOCAB[k].cite?.voc === p.form));
+  const byEn = named.filter((k) => p.en !== undefined && VOCAB[k].en === p.en);
+  return byEn.length ? byEn : named;
 }
 
 /** Whether a place's word is a named exception: by its key, or for a twin said in its base form, by the base. */
@@ -246,6 +254,12 @@ describe('R-124: a word shown or said on its own takes its citation form, course
     for (const p of places) kinds.set(p.kind, (kinds.get(p.kind) ?? 0) + 1);
     for (const k of ['card', 'copy or recall', 'check', 'match', 'tile', 'build', 'list', 'row'] as const)
       expect(kinds.get(k), k).toBeGreaterThan(50);
+  });
+
+  it('a card names the one key whose English it shows (TO-41H IV&V F-2)', () => {
+    const cards = places.filter((p) => p.kind === 'card');
+    for (const p of cards) expect(keysOf(p), `${p.text} at ${p.where}`).toHaveLength(1);
+    expect(keysOf(cards.find((p) => p.text === 'قليلا')!)).toEqual(['قليلا']);
   });
 
   it('no word on its own is in a case or mood other than its citation form, but the named exceptions', () => {
@@ -353,5 +367,95 @@ describe('TO-41H: each listed word says its citation form on its own, and each s
       expect(n, key).toBeGreaterThan(0);
     }
     expect(wrong).toEqual([]);
+  });
+});
+
+/**
+ * R-128: a card or tile of a word whose letters carry its case or mood teaches the form the lesson writes, and its
+ * meaning names the context that needs that form: a parenthesis, such as "(as an object)" or "(after 11 to 99 or كم)",
+ * or the use itself, as "for two hours" does for ساعتين (the PM's ruling in R-129).
+ */
+const CONTEXT = /\((?:after|as|before|with)\b[^)]*\)/;
+const USE_NAMED: Record<string, string> = { ساعتين: 'for two hours', سنتين: 'for two years' };
+const namesContext = (k: string) => CONTEXT.test(VOCAB[k].en) || (k in USE_NAMED && VOCAB[k].en.includes(USE_NAMED[k]));
+const isWritten = (k: string) => ALLOWED[k] === WRITTEN || (!(k in ALLOWED) && ALLOWED[written(k)] === WRITTEN);
+
+/** A vowelled word that ends in the tanwīn alif, the -an of an accusative. */
+const inAn = (w: string) => /(?:\u064B\u0627|\u0627\u064B)$/.test(w.replace(PUNCT, '').replace(new RegExp(SHADDA, 'g'), ''));
+/** The written letters of a vowelled word, and the same without a one-letter و, ف, ل or ب in front. */
+const lettersOf = (w: string) => {
+  const b = w.replace(PUNCT, '').replace(MARKS, '');
+  return [b, b.replace(/^[وفلب]/, '')];
+};
+const TENS = ['عشرين', 'ثلاثين', 'أربعين', 'خمسين', 'ستين', 'سبعين', 'ثمانين', 'تسعين'];
+const KANA = /^(?:س)?(?:كان|كانت|كانوا|يكون|تكون|أكون|نكون)$/;
+
+/**
+ * TO-41I: the meanings this order gives a context, and for a context named by words, what every sentence that says the
+ * word has before it. Each gets the word said just before it (as vowelled), and every word before it.
+ */
+const CONTEXTS: [key: string, en: string, holds?: (prev: string, before: string[]) => boolean][] = [
+  ['شيئا', 'something (as an object)'],
+  ['رسالتين', 'two messages (as an object)'],
+  ['المواطنين', 'the citizens (after بين or كل)', (prev) => lettersOf(prev).some((l) => l === 'بين' || l === 'كل')],
+  ['كبيرا', 'big, great (after a word in -an)', (prev) => inAn(prev)],
+  ['قسمين', 'two parts, two groups (after a preposition)', (prev) => ['إلى', 'في', 'من', 'على', 'عن'].includes(lettersOf(prev)[0])],
+  [
+    'عاما',
+    'years (after 11 to 99 or كم)',
+    (prev) => lettersOf(prev).some((l) => l === 'كم' || TENS.includes(l) || l === 'عشر' || l === 'عشرة'),
+  ],
+  [
+    'جميلا',
+    'nice (after كان or a word in -an)',
+    (prev, before) => inAn(prev) || before.some((w) => lettersOf(w).some((l) => KANA.test(l))),
+  ],
+];
+
+describe('R-128: a card or tile whose letters carry the case or mood names, in its meaning, the context that needs it', () => {
+  const places = alone();
+
+  it('every such card and tile names its context', () => {
+    const bare = new Map<string, string>();
+    let cards = 0;
+    let tiles = 0;
+    for (const p of places) {
+      if (p.kind !== 'card' && p.kind !== 'tile') continue;
+      for (const k of keysOf(p).filter(isWritten)) {
+        if (p.kind === 'card') cards++;
+        else tiles++;
+        if (!namesContext(k) && !bare.has(`${k} ${p.kind}`))
+          bare.set(`${k} ${p.kind}`, `${k} “${VOCAB[k].en}”, ${p.kind} first at ${p.where}`);
+      }
+    }
+    expect(cards, 'cards').toBeGreaterThan(10);
+    expect(tiles, 'tiles').toBeGreaterThan(10);
+    expect([...bare.values()].sort()).toEqual([]);
+  });
+
+  it('each meaning this order gives is the entry’s, and the context it names holds in every sentence that says the word', () => {
+    const wrong: string[] = [];
+    for (const [key, en, holds] of CONTEXTS) {
+      expect(VOCAB[key]?.en, key).toBe(en);
+      expect(isWritten(key), key).toBe(true);
+      let n = 0;
+      for (const { where, say } of sentences()) {
+        const words = say.split(/\s+/);
+        words.forEach((w, i) => {
+          if (w.replace(PUNCT, '').replace(MARKS, '') !== key) return;
+          n++;
+          if (holds && !holds(words[i - 1] ?? '', words.slice(0, i))) wrong.push(`${key} “${en}” at ${where}: ${say}`);
+        });
+      }
+      expect(n, key).toBeGreaterThan(0);
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it('ساعتين and سنتين name their use, as R-129 rules', () => {
+    for (const [k, use] of Object.entries(USE_NAMED)) {
+      expect(isWritten(k), k).toBe(true);
+      expect(VOCAB[k].en, k).toContain(use);
+    }
   });
 });
