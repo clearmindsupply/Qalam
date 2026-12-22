@@ -277,6 +277,14 @@ export interface PadCheck {
   deps?: Partial<PadGateDeps>;
 }
 
+/** Parts of the app's deps a browser test has replaced (window.__qalam.stubPadGate), or null. */
+let stubbed: Partial<PadGateDeps> | null = null;
+
+/** Test hook: replace parts of the deps every later pad check uses (a slow recognizer, TO-42C F); null puts them back. */
+export function stubPadGate(deps: Partial<PadGateDeps> | null) {
+  stubbed = deps;
+}
+
 /** G1 as WritingExercise runs it at Check: the real scorer and model cache, the lesson scope of the item's texts. */
 export function gatePad(c: PadCheck): GateRun {
   const script = c.script ?? arabic;
@@ -299,6 +307,7 @@ export function gatePad(c: PadCheck): GateRun {
       const h = setTimeout(fn, ms);
       return () => clearTimeout(h);
     },
+    ...stubbed,
     ...c.deps,
   };
   const run = padGate(

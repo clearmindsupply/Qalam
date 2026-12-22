@@ -6,7 +6,7 @@ import { bodyCentreline, flowLine, inPadSlot, padLine } from './writing/flowLine
 import { drawText, layoutLine, textBox, textWidth } from './writing/layout';
 import { inkShape, RECOGNIZE, rankScope, recognize, scopeFor } from './writing/recognize';
 import { missDeps, recognizeMiss } from './writing/recognizeRun';
-import { gatePad, PAD_GATE_BUDGET, padGate, padGateLog, scopeBuildLog } from './writing/padGate';
+import { gatePad, PAD_GATE_BUDGET, padGate, padGateLog, scopeBuildLog, stubPadGate } from './writing/padGate';
 import { buildModelsIdle, buildWordModel, cachedModel, clearWordModels, wordModels } from './writing/wordModel';
 import { dotsIn, getRefInfo, scoreWriting, singleDotArea } from './writing/scorer';
 import { components, makeCanvas, readBitmap, thin } from './writing/raster';
@@ -41,6 +41,7 @@ export function installDebug() {
     gatePad,
     padGateLog,
     scopeBuildLog,
+    stubPadGate,
     explain,
     explainText,
     bitsText,
