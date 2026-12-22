@@ -70,7 +70,9 @@ export const VOCAB_AK3A: Record<string, VocabEntry> = {
   شاعر: { voc: 'شاعِر', tr: 'shāʿir', en: 'poet' },
   النقاد: { voc: 'النُّقّاد', tr: 'an-nuqqād', en: 'the critics' },
   مرتين: { voc: 'مَرَّتَيْن', tr: 'marratayn', en: 'twice' },
-  بلدها: { voc: 'بَلَدِها', tr: 'baladihā', en: 'her country' },
+  // Said on its own in its citation form, the nominative (R-124); a sentence that needs another case uses its |gen twin.
+  بلدها: { voc: 'بَلَدُها', tr: 'baladuhā', en: 'her country' },
+  'بلدها|gen': { voc: 'بَلَدِها', tr: 'baladihā', en: 'her country' },
   يكتب: { voc: 'يَكْتُب', tr: 'yaktub', en: 'he writes' },
   عدة: { voc: 'عِدَّة', tr: 'ʿidda', en: 'several' },
   // First term of an idafa (في عدة سنوات), genitive, the tāʾ marbūṭa read (40C-09, TO-41D IV&V F1).
@@ -127,7 +129,9 @@ export const VOCAB_AK3A: Record<string, VocabEntry> = {
   عدد: { voc: 'عَدَد', tr: 'ʿadad', en: 'number' },
   عن: { voc: 'عَنْ', tr: 'ʿan', en: 'from, about' },
   سألنا: { voc: 'سَأَلْنا', tr: 'saʾalnā', en: 'we asked' },
-  رأيهم: { voc: 'رَأْيِهِم', tr: 'raʾyihim', en: 'their opinion' },
+  // Said on its own in its citation form, the nominative (R-124); a sentence that needs another case uses its |gen twin.
+  رأيهم: { voc: 'رَأْيُهُم', tr: 'raʾyuhum', en: 'their opinion' },
+  'رأيهم|gen': { voc: 'رَأْيِهِم', tr: 'raʾyihim', en: 'their opinion' },
   سنسمع: { voc: 'سَنَسْمَع', tr: 'sa-nasmaʿ', en: 'we will hear' },
   الرأيين: { voc: 'الرَّأْيَيْن', tr: 'ar-raʾyayn', en: 'both views (as an object)' },
   بلد: { voc: 'بَلَد', tr: 'balad', en: 'country' },
@@ -142,7 +146,10 @@ export const VOCAB_AK3A: Record<string, VocabEntry> = {
   حكاية: { voc: 'حِكايَة', tr: 'ḥikāya', en: 'tale' },
   الحكاية: { voc: 'الحِكايَة', tr: 'al-ḥikāya', en: 'the tale' },
   الحكايات: { voc: 'الحِكايات', tr: 'al-ḥikāyāt', en: 'the tales' },
-  حكاياتكم: { voc: 'حِكاياتِكُم', tr: 'ḥikāyātikum', en: 'your tales (to a group)' },
+  // Said on its own in its citation form, the nominative (R-124); a sentence that needs another case uses its |acc twin.
+  حكاياتكم: { voc: 'حِكاياتُكُم', tr: 'ḥikāyātukum', en: 'your tales (to a group)' },
+  // As an object a feminine plural takes a kasra.
+  'حكاياتكم|acc': { voc: 'حِكاياتِكُم', tr: 'ḥikāyātikum', en: 'your tales (to a group)' },
   شعبية: { voc: 'شَعْبِيَّة', tr: 'shaʿbiyya', en: 'folk (feminine)' },
   الشعبية: { voc: 'الشَّعْبِيَّة', tr: 'ash-shaʿbiyya', en: 'folk (feminine, with the)' },
   تحكي: { voc: 'تَحْكِي', tr: 'taḥkī', en: '(she) tells (a story)' },
@@ -208,8 +215,12 @@ export const VOCAB_AK3A: Record<string, VocabEntry> = {
   يقال: { voc: 'يُقال', tr: 'yuqāl', en: 'it is said' },
   إنها: { voc: 'إِنَّها', tr: 'innahā', en: 'that she (after قال)' },
   ميراث: { voc: 'مِيراث', tr: 'mīrāth', en: 'inheritance' },
-  ميراثها: { voc: 'مِيراثَها', tr: 'mīrāthahā', en: 'her inheritance' },
-  كله: { voc: 'كُلَّه', tr: 'kullah', en: 'all of it' },
+  // Said on its own in its citation form, the nominative (R-124); a sentence that needs another case uses its |acc twin.
+  ميراثها: { voc: 'مِيراثُها', tr: 'mīrāthuhā', en: 'her inheritance' },
+  'ميراثها|acc': { voc: 'مِيراثَها', tr: 'mīrāthahā', en: 'her inheritance' },
+  // Said on its own in its citation form, the nominative (R-124); a sentence that needs another case uses its |acc twin.
+  كله: { voc: 'كُلُّه', tr: 'kulluh', en: 'all of it' },
+  'كله|acc': { voc: 'كُلَّه', tr: 'kullah', en: 'all of it' },
   عليها: { voc: 'عَلَيْها', tr: 'ʿalayhā', en: 'on it, on her' },
   أنفقت: { voc: 'أَنْفَقَتْ', tr: 'anfaqat', en: 'she spent' },
   الوقف: { voc: 'الوَقْف', tr: 'al-waqf', en: 'the endowment (waqf)' },
@@ -253,7 +264,9 @@ export const VOCAB_AK3A: Record<string, VocabEntry> = {
   يبقوا: { voc: 'يَبْقَوْا', tr: 'yabqaw', en: 'they stay (after أن)' },
   قرب: { voc: 'قُرْبَ', tr: 'qurba', en: 'near' },
   أهل: { voc: 'أَهْل', tr: 'ahl', en: 'family, relatives' },
-  أهلهم: { voc: 'أَهْلِهِم', tr: 'ahlihim', en: 'their families' },
+  // Said on its own in its citation form, the nominative (R-124); a sentence that needs another case uses its |gen twin.
+  أهلهم: { voc: 'أَهْلُهُم', tr: 'ahluhum', en: 'their families' },
+  'أهلهم|gen': { voc: 'أَهْلِهِم', tr: 'ahlihim', en: 'their families' },
   يستخدم: { voc: 'يَسْتَخْدِم', tr: 'yastakhdim', en: 'he uses' },
   'وسائل التواصل': { voc: 'وَسائِلُ التَّواصُل', tr: 'wasāʾilu t-tawāṣul', en: 'social media' },
   // As the object of a verb (يستخدم الشباب وسائل التواصل), accusative (40C-11).

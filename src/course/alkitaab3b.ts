@@ -69,10 +69,10 @@ const companiesControl = joinArticle(S('Big companies control the market.', 'ت�
 const translateArticles = joinArticle(
   S('I translate articles from French into Arabic.', 'أترجم', 'مقالات', 'من', 'الفرنسية', 'إلى', 'العربية'),
 );
-const sameShops = S('We see the same shops in every city.', 'نرى', 'المحلات', 'نفسها', 'في', 'كل', 'مدينة');
+const sameShops = S('We see the same shops in every city.', 'نرى', 'المحلات', 'نفسها|acc', 'في', 'كل', 'مدينة');
 const novelsTranslated = S('Many Arabic novels were translated.', 'ترجمت|pass', 'روايات', 'عربية', 'كثيرة');
 const benefitsHarms = S('Globalization has benefits and harms.', 'للعولمة', 'فوائد', 'وأضرار');
-const workersLost = S('Some workers lost their jobs.', 'خسر', 'بعض', 'العمال', 'أعمالهم');
+const workersLost = S('Some workers lost their jobs.', 'خسر', 'بعض', 'العمال', 'أعمالهم|acc');
 const smallVillage = S('The world has become a small village.', 'أصبح', 'العالم', 'قرية', 'صغيرة');
 const programsApps = S('My brother programs apps.', 'يبرمج', 'أخي', 'تطبيقات');
 const heProgrammer = S('He is a programmer.', 'هو', 'مبرمج');
@@ -97,7 +97,7 @@ const eachGroupLanguage = S(
   'كل',
   'جماعة',
   'في',
-  'لغتها',
+  'لغتها|gen',
 );
 const attendMeetings = joinArticle(
   S('We attend the meetings out of care for the neighborhood.', 'نحضر', 'الاجتماعات', 'حرصا', 'على', 'الحي'),
@@ -663,10 +663,10 @@ const l8: CourseLesson = {
         S('The world has become a small village.', 'العالم', 'أصبح', 'قرية', 'صغيرة'),
         S('The world has become a small village.', 'العالم', 'صار', 'قرية', 'صغيرة'),
       ),
-      toArabic('Some workers lost their jobs.', ['خسر', 'بعض', 'العمال', 'أعمالهم'], ['ترجم', 'الشركات']),
+      toArabic('Some workers lost their jobs.', ['خسر', 'بعض', 'العمال', 'أعمالهم|acc'], ['ترجم', 'الشركات']),
       respond({ voc: 'هَلْ خَسِرَ العُمّالُ أَعْمالَهُم؟', en: 'Did the workers lose their jobs?' }, 'Answer that some workers lost their jobs.', [
         workersLost,
-        S('Some workers lost their jobs.', 'بعض', 'العمال', 'خسروا', 'أعمالهم'),
+        S('Some workers lost their jobs.', 'بعض', 'العمال', 'خسروا', 'أعمالهم|acc'),
         // Said on its own, as the subject of the full answer (R-111 F-3).
         said(S('Some workers.', 'بعض', 'العمال'), 'بَعْضُ العُمّال'),
       ]),

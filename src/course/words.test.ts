@@ -723,6 +723,8 @@ describe('intro card examples (TO-22 F-1)', () => {
       'ak1-c6|وقت الفراغ|وَقْتِ الفَراغ': 'ak1-c6|وقت الفراغ|وَقْتُ الفَراغ',
       'ak1-c6|كرة القدم|كُرَة القَدَم': 'ak1-c6|كرة القدم|كُرَةُ القَدَم',
       'ak1-c12|السنة القادمة|السَّنَةَ القادِمَة': 'ak1-c12|السنة القادمة|السَّنَة القادِمَة',
+      // R-124 (TO-41H): a word on its own takes its citation form, the nominative or the indicative.
+      'ak3-l8|نفسها|نَفْسَها': 'ak3-l8|نفسها|نَفْسُها',
     };
     const lost = EXAMPLES_5FDB6E3.map((k) => revowelled[k] ?? k).filter((k) => !removed.includes(k) && !now.get(k)?.example);
     expect(lost).toEqual([]);

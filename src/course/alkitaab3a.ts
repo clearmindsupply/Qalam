@@ -52,7 +52,7 @@ export const orAlso = (ex: WriteExercise, ...others: Sentence[]): WriteExercise 
 const guestNovelist = S('Our guest is a young novelist.', 'ضيفتنا', 'روائية', 'شابة');
 const wonPrize = S('Her novel has won a big prize.', 'لقد', 'فازت', 'روايتها', 'بجائزة', 'كبيرة');
 const readTwice = S('I have read this novel twice.', 'قد', 'قرأت', 'هذه', 'الرواية', 'مرتين');
-const bestKnownWriter = S('She is the best-known writer in her country.', 'هي', 'أشهر', 'كاتبة', 'في', 'بلدها');
+const bestKnownWriter = S('She is the best-known writer in her country.', 'هي', 'أشهر', 'كاتبة', 'في', 'بلدها|gen');
 const mostProductive = S('He is the most productive of the writers.', 'هو', 'أكثر', 'الكتاب|writers', 'إنتاجا');
 // The tāʾ marbūṭa of a phrase like سهلة الأسلوب is read, with its case ending (40C-09).
 const easyStyle = S('The novel has an easy style.', 'الرواية', 'سهلة|nom', 'الأسلوب');
@@ -262,7 +262,7 @@ const judgeApplies = joinArticle(S('The judge applies the law.', 'القاضي',
 const pastFewJudges = S('In the past, there were few women judges.', 'في', 'الماضي', 'كان', 'عدد', 'القاضيات', 'قليلا|few');
 const topicRights = S("Today's episode is about women's rights.", 'موضوع', 'حلقة|gen', 'اليوم', 'حقوق', 'المرأة');
 const listenersDecide = S('The listeners decide for themselves.', 'المستمعون', 'يقررون', 'بأنفسهم');
-const askedListeners = S('We asked the listeners for their opinion.', 'سألنا', 'المستمعين', 'عن', 'رأيهم');
+const askedListeners = S('We asked the listeners for their opinion.', 'سألنا', 'المستمعين', 'عن', 'رأيهم|gen');
 const hearBothViews = joinArticle(S("We'll hear both views in the episode.", 'سنسمع', 'الرأيين', 'في', 'الحلقة'));
 const shareDiffers = S('The share differs from country to country.', 'النسبة', 'تختلف', 'من', 'بلد', 'إلى', 'بلد');
 const quotaSystem = S('Some countries have set up a quota system.', 'بعض', 'الدول', 'وضعت', 'نظام', 'الحصص');
@@ -457,7 +457,7 @@ const girlBecameHero = joinArticle(S('The girl became the hero of the village.',
 const storytellerStill = S('The storyteller is still around.', 'ما زال', 'الحكواتي', 'موجودا');
 const mindStronger = joinArticle(S('The mind is stronger than force.', 'العقل', 'أقوى', 'من', 'القوة'));
 const tellUsTale = S('Tell us a tale, please. (to a woman)', 'احكي', 'لنا', 'حكاية', 'من فضلك');
-const listenersWrite = S('Listeners, write to us with your tales!', 'أيها', 'المستمعون', 'اكتبوا', 'لنا', 'حكاياتكم');
+const listenersWrite = S('Listeners, write to us with your tales!', 'أيها', 'المستمعون', 'اكتبوا', 'لنا', 'حكاياتكم|acc');
 const listenThisTale = S('Listen to this tale! (to a group)', 'اسمعوا', 'هذه', 'الحكاية');
 const talesBecameFilms = joinArticle(
   S('Folk tales have become films and TV series.', 'أصبحت', 'الحكايات', 'الشعبية', 'أفلاما', 'ومسلسلات'),
@@ -656,7 +656,7 @@ const visitedOldest = S('I visited one of the oldest universities in the world.'
 const womanFounded = S('A woman founded the university.', 'أسست|wasl', 'امرأة|nom', 'الجامعة');
 const ninthCentury = S('She founded it in the ninth century.', 'أسستها', 'في', 'القرن', 'التاسع');
 // Without يقال, which lesson 7 teaches (40C-25).
-const spentInheritance = S('She spent all her inheritance on it.', 'أنفقت', 'ميراثها', 'كله', 'عليها');
+const spentInheritance = S('She spent all her inheritance on it.', 'أنفقت', 'ميراثها|acc', 'كله|acc', 'عليها');
 // Says يُمَوِّلُ المَدارِس once يمول is in PRESENT_VERBS (TO-44 list, TO-41C).
 const fundsSchools = joinArticle(S('The endowment funds schools and hospitals.', 'الوقف', 'يمول', 'المدارس', 'والمستشفيات'));
 const patientsFree = S('Patients used to be treated for free.', 'كان', 'المرضى', 'يعالجون', 'مجانا');
@@ -863,7 +863,7 @@ const notFoundYet = S("I haven't found a job yet.", 'لم', 'أجد', 'عملا'
 // After لن the verb takes the subjunctive fatha (40C-10).
 const wontLeave = S("I won't leave my country.", 'لن', 'أترك|sub', 'بلدي');
 const someEmigrate = S('Some young people want to emigrate.', 'بعض', 'الشباب', 'يريدون', 'أن', 'يهاجروا');
-const othersStay = S('Others prefer to stay near their families.', 'آخرون', 'يفضلون', 'أن', 'يبقوا', 'قرب', 'أهلهم');
+const othersStay = S('Others prefer to stay near their families.', 'آخرون', 'يفضلون', 'أن', 'يبقوا', 'قرب', 'أهلهم|gen');
 // The object of يستخدم is accusative, وَسائِلَ (40C-11); يَسْتَخْدِمُ الشَّباب once يستخدم is in PRESENT_VERBS (TO-41C).
 const useSocial = joinArticle(S('Young people use social media a lot.', 'يستخدم', 'الشباب', 'وسائل التواصل|acc', 'كثيرا'));
 const volunteer = S('I volunteer with my friends at a charity.', 'أتطوع', 'مع', 'أصدقائي', 'في', 'جمعية خيرية');

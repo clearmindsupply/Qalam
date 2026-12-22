@@ -98,9 +98,13 @@ export const VOCAB_AK3B: Record<string, VocabEntry> = {
   العمال: { voc: 'العُمّال', tr: 'al-ʿummāl', en: 'the workers' },
   خسر: { voc: 'خَسِرَ', tr: 'khasira', en: 'he lost' },
   خسروا: { voc: 'خَسِرُوا', tr: 'khasirū', en: 'they lost' },
-  أعمالهم: { voc: 'أَعْمالَهُم', tr: 'aʿmālahum', en: 'their jobs' },
+  // Said on its own in its citation form, the nominative (R-124); a sentence that needs another case uses its |acc twin.
+  أعمالهم: { voc: 'أَعْمالُهُم', tr: 'aʿmāluhum', en: 'their jobs' },
+  'أعمالهم|acc': { voc: 'أَعْمالَهُم', tr: 'aʿmālahum', en: 'their jobs' },
   المحلات: { voc: 'المَحَلّات', tr: 'al-maḥallāt', en: 'the shops' },
-  نفسها: { voc: 'نَفْسَها', tr: 'nafsahā', en: 'the same (after a plural thing)' },
+  // Said on its own in its citation form, the nominative (R-124); a sentence that needs another case uses its |acc twin.
+  نفسها: { voc: 'نَفْسُها', tr: 'nafsuhā', en: 'the same (after a plural thing)' },
+  'نفسها|acc': { voc: 'نَفْسَها', tr: 'nafsahā', en: 'the same (after a plural thing)' },
   نرى: { voc: 'نَرى', tr: 'narā', en: 'we see' },
   المصانع: { voc: 'المَصانِع', tr: 'al-maṣāniʿ', en: 'the factories' },
   الاستهلاك: { voc: 'الاسْتِهْلاك', tr: 'al-istihlāk', en: 'consuming, consumption' },
@@ -136,7 +140,9 @@ export const VOCAB_AK3B: Record<string, VocabEntry> = {
   المشتركة: { voc: 'المُشْتَرَكَة', tr: 'al-mushtaraka', en: 'shared (feminine)' },
   حق: { voc: 'حَقّ', tr: 'ḥaqq', en: 'right' },
   جماعة: { voc: 'جَماعَة', tr: 'jamāʿa', en: 'group, community' },
-  لغتها: { voc: 'لُغَتِها', tr: 'lughatihā', en: 'its language (feminine)' },
+  // Said on its own in its citation form, the nominative (R-124); a sentence that needs another case uses its |gen twin.
+  لغتها: { voc: 'لُغَتُها', tr: 'lughatuhā', en: 'its language (feminine)' },
+  'لغتها|gen': { voc: 'لُغَتِها', tr: 'lughatihā', en: 'its language (feminine)' },
   حرصا: { voc: 'حِرْصًا', tr: 'ḥirṣan', en: 'out of care (for)' },
   نحضر: { voc: 'نَحْضُر', tr: 'naḥḍur', en: 'we attend' },
   الاجتماعات: { voc: 'الاجْتِماعات', tr: 'al-ijtimāʿāt', en: 'the meetings' },
