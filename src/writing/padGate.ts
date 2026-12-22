@@ -13,6 +13,8 @@ import { modelBuildMs, type LayoutFor } from './wordModel';
  * accepts the ink, the lesson-scope recognizer is asked which course word the ink is, the target
  * not excluded (TO-42A item B's G1: shortlist 3, score 95, margin 10). If it confidently names a
  * course word that is none of the item's accepted answers, the pad refuses the ink as that word.
+ * A word that is the target with letters after it is named with a smaller margin (O-2, R-126; see
+ * EXTRA_LETTERS_MARGIN).
  *
  * The grade never waits more than PAD_GATE_BUDGET ms past the scorer's accept (R-97, R-113): the
  * recognizer runs one step per macrotask (a scorer call, or a word model not built yet), a step is
@@ -36,6 +38,16 @@ export const STEP_MARGIN = 1.25;
 
 /** The expected time of one word model when none has been timed yet, ms (TO-28: about 27 ms). */
 export const DEFAULT_BUILD_MS = 30;
+
+/**
+ * O-2 (R-126, TO-42C item E): ink of a course word that is the target with letters after it (أسلوبها
+ * for أسلوب) passes the scorer, whose free fit scales the whole ink onto the target, at 86 to 92, and
+ * the recognizer scores the longer word 95 to 100: 8 or 9 points, under G1's margin of 10. Such a word
+ * is named with this smaller margin. Measured on TO-42A item B's probes at both pad sizes: it refuses
+ * every O-2 ink, no correct ink of the 455 targets, and the closest correct ink scored its longer word 3
+ * points under its own score.
+ */
+export const EXTRA_LETTERS_MARGIN = 6;
 
 export interface PadGateDeps {
   /** The word's model, built now (synchronously) when it is not cached */
@@ -69,6 +81,8 @@ export interface PadGateInput {
   scope: readonly string[];
   /** RECOGNIZE unless given (its first scope's list is `scope`) */
   policy?: RecognizePolicy;
+  /** EXTRA_LETTERS_MARGIN unless given; null turns the O-2 rule off (G1 alone) */
+  extraMargin?: number | null;
   /** PAD_GATE_BUDGET unless given */
   budgetMs?: number;
   /** What building one word model is expected to take, ms (modelBuildMs() in the app) */
@@ -99,6 +113,8 @@ export type LateWhy =
 export interface GateResult extends Naming {
   outcome: GateOutcome;
   late: LateWhy | null;
+  /** The word was named as the target with letters after it (EXTRA_LETTERS_MARGIN), not by G1's margin */
+  extra: boolean;
   shortlist: string[];
   /** Scorer calls made */
   calls: number;
@@ -125,13 +141,14 @@ export function padGate(input: PadGateInput, deps: PadGateDeps): GateRun {
   let calls = 0,
     built = 0,
     shortlist: string[] = [];
+  const extraMargin = input.extraMargin === undefined ? EXTRA_LETTERS_MARGIN : input.extraMargin;
   const none: Naming = { word: null, best: null, runnerUp: null, margin: 0 };
   let stopTimer = () => {};
-  const end = (outcome: GateOutcome, late: LateWhy | null = null, naming: Naming = none) => {
+  const end = (outcome: GateOutcome, late: LateWhy | null = null, naming: Naming = none, extra = false) => {
     if (settled) return;
     settled = true;
     stopTimer();
-    resolve({ ...naming, outcome, late, shortlist, calls, built, waitMs: deps.now() - input.acceptedAt });
+    resolve({ ...naming, outcome, late, extra, shortlist, calls, built, waitMs: deps.now() - input.acceptedAt });
   };
   stopTimer = deps.after(() => end('late', 'timer'), Math.max(0, deadline - deps.now()));
   /** Whether a step expected to take `ms` still fits before the deadline. */
@@ -164,8 +181,11 @@ export function padGate(input: PadGateInput, deps: PadGateDeps): GateRun {
       .slice(0, policy.size)
       .map((r) => r.text);
     const own: Scored = { text: input.target, score: input.score, precision: input.precision, recall: input.recall };
-    // The target is compared by its own accept score; over 100 minus the margin, nothing can be named over it.
-    if (shortlist.includes(input.target) && input.score > 100 - policy.minMargin) return end('sure');
+    // The target is compared by its own accept score; over 100 minus the margin, nothing can be named over
+    // it (the smaller O-2 margin when the scope has a word that is the target with letters after it).
+    const longer = extraMargin !== null && words.some((w) => w !== input.target && w.startsWith(input.target));
+    const margin = longer ? Math.min(policy.minMargin, extraMargin) : policy.minMargin;
+    if (shortlist.includes(input.target) && input.score > 100 - margin) return end('sure');
     const scored: Scored[] = [];
     for (const t of shortlist) {
       if (t === input.target) {
@@ -182,10 +202,19 @@ export function padGate(input: PadGateInput, deps: PadGateDeps): GateRun {
       scoreEst = Math.max(scoreEst, deps.now() - t0);
       if (s) scored.push(s);
     }
-    const naming = nameWord(scored, policy);
+    let naming = nameWord(scored, policy);
+    let extra = false;
+    if (!naming.word && longer) {
+      // O-2: the target with letters after it, named with the smaller margin.
+      const n = nameWord(scored, { minScore: policy.minScore, minMargin: extraMargin ?? policy.minMargin });
+      if (n.word && n.word !== input.target && n.word.startsWith(input.target)) {
+        naming = n;
+        extra = true;
+      }
+    }
     // An answer after the deadline is not used: the grade is the scorer's, as the budget says.
-    if (deps.now() > deadline) return end('late', 'overrun', naming);
-    end(naming.word && !input.accepted.includes(naming.word) ? 'refused' : 'passed', null, naming);
+    if (deps.now() > deadline) return end('late', 'overrun', naming, extra);
+    end(naming.word && !input.accepted.includes(naming.word) ? 'refused' : 'passed', null, naming, extra);
   };
   run().catch((e) => {
     console.error('Pad gate failed', e);

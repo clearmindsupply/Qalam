@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Stroke } from '../ink/types';
-import { padGate, PAD_GATE_BUDGET, STEP_MARGIN, type PadGateDeps, type PadGateInput } from './padGate';
+import { EXTRA_LETTERS_MARGIN, padGate, PAD_GATE_BUDGET, STEP_MARGIN, type PadGateDeps, type PadGateInput } from './padGate';
 import { normaliseOutline, RECOGNIZE, type RecognizePolicy, type WordModel } from './recognize';
 
 const line = (x0: number, y0: number, x1: number, y1: number, n = 20): Stroke['points'] =>
@@ -135,6 +135,29 @@ describe('padGate (G1 on a single word pad, R-113)', () => {
     expect(r.calls).toBe(3);
   });
 
+  it('O-2: names the target with letters after it at a margin of 6, and no other word at less than 10', async () => {
+    expect(EXTRA_LETTERS_MARGIN).toBe(6);
+    // "veex" is the target vee with a letter after it; it takes tall's place in the shapes.
+    shapes.veex = shapes.tall;
+    try {
+      const scope = ['vee', 'veex', 'flat', 'wide'];
+      const at = (scores: Record<string, number>, over: Partial<PadGateInput> = {}) =>
+        padGate(input({ scope, score: 88, ...over }), env({ scores, built: Object.keys(shapes) }).deps).result;
+      expect(await at({ veex: 96, wide: 20 })).toMatchObject({ outcome: 'refused', word: 'veex', extra: true, margin: 8 });
+      expect(await at({ veex: 94, wide: 20 })).toMatchObject({ outcome: 'passed', word: null });
+      expect(await at({ veex: 99 }, { score: 94 })).toMatchObject({ outcome: 'passed', word: null });
+      // The longer word as an accepted answer is never refused.
+      expect(await at({ veex: 96 }, { accepted: ['vee', 'veex'] })).toMatchObject({ outcome: 'passed', word: 'veex' });
+      // Off: G1's margin alone.
+      expect(await at({ veex: 96, wide: 20 }, { extraMargin: null })).toMatchObject({ outcome: 'passed', word: null, extra: false });
+      // With a longer word in scope, the target needs over 94 to be sure; without one, over 90.
+      expect(await at({ veex: 100 }, { score: 93 })).toMatchObject({ outcome: 'refused' });
+      expect(await at({ veex: 100 }, { score: 95 })).toMatchObject({ outcome: 'sure' });
+    } finally {
+      delete shapes.veex;
+    }
+  });
+
   it('grades at once, with no scorer call or yield, when nothing can be named over the target', async () => {
     const e = env({ scores: { tall: 100 } });
     const r = (await padGate(input({ score: 91 }), e.deps).result)!;
@@ -219,7 +242,7 @@ describe('padGate (G1 on a single word pad, R-113)', () => {
   it('only names: the result holds no score and accepts nothing', async () => {
     const r = (await padGate(input(), env({ scores: { tall: 99 } }).deps).result)!;
     expect(Object.keys(r).sort()).toEqual(
-      ['best', 'built', 'calls', 'late', 'margin', 'outcome', 'runnerUp', 'shortlist', 'waitMs', 'word'].sort(),
+      ['best', 'built', 'calls', 'extra', 'late', 'margin', 'outcome', 'runnerUp', 'shortlist', 'waitMs', 'word'].sort(),
     );
   });
 });
