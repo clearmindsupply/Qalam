@@ -405,6 +405,7 @@ const CONTEXTS: [key: string, en: string, holds?: (prev: string, before: string[
     'years (after 11 to 99 or كم)',
     (prev) => lettersOf(prev).some((l) => l === 'كم' || TENS.includes(l) || l === 'عشر' || l === 'عشرة'),
   ],
+  ['عشرين', 'twenty (as an object or for a length of time)'],
   [
     'جميلا',
     'nice (after كان or a word in -an)',
