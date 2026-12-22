@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Exercise } from '../exercises/types';
-import { AS_WRITTEN, MODULES, partsOf } from '.';
+import { AS_WRITTEN, MODULES, partsOf, taughtWords } from '.';
 import { DRILLS, drillPool } from './drills';
-import { VOCAB, written } from './vocab';
+import { VOCAB, entry, written } from './vocab';
 
 /**
  * R-124: a word shown or said on its own takes its citation form, the nominative for a noun or
@@ -12,9 +12,10 @@ import { VOCAB, written } from './vocab';
  *
  * "On its own" is every place the course shows or speaks one word by itself: a New words card,
  * Copy and Write from memory items for one word and the other words they accept, the word checks
- * and their options, a match pair, a word bank tile, a Build the word item, and the You wrote and
- * Answer rows, which show a course word from its own entry. Checked over the whole course: both
- * lesson sets and every Practice drill.
+ * and their options, a match pair, a word bank tile, a Build the word item, the lesson page's New
+ * words list (LessonOverview.tsx, which shows and speaks each taught word from its entry), and the
+ * You wrote and Answer rows, which show a course word from its own entry. Checked over the whole
+ * course: both lesson sets and every Practice drill.
  */
 
 const FATHA = '\u064E';
@@ -71,7 +72,7 @@ const PREP = 'A preposition is part of the written word, so the genitive after i
 const MANQUS = 'A noun ending in a weak yāʾ: without the article its nominative is said with -in.';
 const OWN = 'The last letters belong to the word itself, not to an attached pronoun or a case ending.';
 const WRITTEN =
-  'Its letters carry the case or mood (the tanwīn alif, a plural or dual in -īn or -ayn, a verb without its nūn): the citation form is another written word, so no twin key can give it. Listed for a ruling in the TO-41H audit.';
+  'Its letters carry the case or mood (the tanwīn alif, a plural or dual in -īn or -ayn, a verb without its nūn): the citation form is another written word, so no twin key can give it and R-124 does not apply (R-128). Its card or tile teaches the form the lesson writes.';
 
 /**
  * Words whose own form the check reads as not cited, and why each stays as it is. Every key is one the
@@ -99,13 +100,13 @@ const ALLOWED: Record<string, string> = Object.fromEntries(
       [OWN, 'السكن يشارك أين بين الدين قوانين القوانين تأكلين تدرسين تسكنين'],
       [
         WRITTEN,
-        'أفلاما ألواحا أمثالا اختلافا انتشارا تغيرا باردا بعيدا جميلا خبرا سهلا سياسيا شيئا طالبا طويلا عاما عملا قصيرا قليلا|few كبيرا متحفا محاميا مستقبلا مصنوعا ملخصا موجودا الرأيين المستمعين المواطنين رسالتين ساعتين سنتين عشرين قسمين يبقوا يحبوا يشاركوا يهاجروا أكن',
+        'أفلاما ألواحا أمثالا اختلافا انتشارا تغيرا باردا بعيدا جميلا خبرا سهلا سياسيا شيئا طالبا طويلا عاما عملا قصيرا كبيرا متحفا محاميا مستقبلا مصنوعا ملخصا موجودا الرأيين المستمعين المواطنين رسالتين ساعتين سنتين عشرين قسمين يبقوا يحبوا يشاركوا يهاجروا أكن',
       ],
     ] as const
   ).flatMap(([reason, keys]) => keys.split(' ').map((k) => [k.replace(/_/g, ' '), reason])),
 );
 
-type Kind = 'card' | 'copy or recall' | 'check' | 'match' | 'tile' | 'build' | 'row';
+type Kind = 'card' | 'copy or recall' | 'check' | 'match' | 'tile' | 'build' | 'list' | 'row';
 
 interface Alone {
   kind: Kind;
@@ -170,8 +171,11 @@ function alone(): Alone[] {
     ['as written ', AS_WRITTEN],
   ] as const)
     for (const m of mods)
-      for (const l of m.lessons)
+      for (const l of m.lessons) {
         for (const p of partsOf(l)) (l.parts[p.id] ?? []).forEach((ex, i) => visit(`${set}${l.id} ${p.id} ${i + 1}`, ex));
+        // The lesson page lists each taught word on its own, shown and spoken from its entry.
+        for (const k of taughtWords(l)) add('list', `${set}${l.id} lesson page`, written(k), entry(k).voc, k);
+      }
   for (const d of DRILLS) drillPool(d.id, 'all').forEach((ex, i) => visit(`Practice ${d.id} ${i + 1}`, ex));
   // You wrote and Answer rows (explain.ts): a word the recognizer names is shown from the entry its letters are the key of,
   // so a word the course writes only through a twin (بلدها|gen) is shown from its base entry.
@@ -240,7 +244,7 @@ describe('R-124: a word shown or said on its own takes its citation form, course
   it('finds every kind of place a word is shown or said on its own', () => {
     const kinds = new Map<Kind, number>();
     for (const p of places) kinds.set(p.kind, (kinds.get(p.kind) ?? 0) + 1);
-    for (const k of ['card', 'copy or recall', 'check', 'match', 'tile', 'build', 'row'] as const)
+    for (const k of ['card', 'copy or recall', 'check', 'match', 'tile', 'build', 'list', 'row'] as const)
       expect(kinds.get(k), k).toBeGreaterThan(50);
   });
 
