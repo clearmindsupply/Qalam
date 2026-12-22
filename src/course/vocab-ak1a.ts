@@ -67,7 +67,7 @@ export const VOCAB_AK1A: Record<string, VocabEntry> = {
   شتاء: { voc: 'شِتاءً', tr: 'shitāʾan', en: 'in winter' },
   الثلج: { voc: 'الثَّلْج', tr: 'ath-thalj', en: 'snow' },
   المطر: { voc: 'المَطَر', tr: 'al-maṭar', en: 'rain' },
-  شيئا: { voc: 'شَيْئًا', tr: 'shayʾan', en: 'something' },
+  شيئا: { voc: 'شَيْئًا', tr: 'shayʾan', en: 'something (as an object)' },
   باردا: { voc: 'بارِدًا', tr: 'bāridan', en: 'cold (after شيئا)' },
   المدينة: { voc: 'المَدِينَة', tr: 'al-madīna', en: 'the city' },
 };

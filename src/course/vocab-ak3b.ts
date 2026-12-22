@@ -34,10 +34,10 @@ export const VOCAB_AK3B: Record<string, VocabEntry> = {
   خطر: { voc: 'خَطَر', tr: 'khaṭar', en: 'danger' },
   تغيرت: { voc: 'تَغَيَّرَتْ', tr: 'taghayyarat', en: 'it changed (feminine)' },
   تغيرا: { voc: 'تَغَيُّرًا', tr: 'taghayyuran', en: 'a change (after تغير)' },
-  كبيرا: { voc: 'كَبِيرًا', tr: 'kabīran', en: 'big, great' },
+  كبيرا: { voc: 'كَبِيرًا', tr: 'kabīran', en: 'big, great (after a word in -an)' },
   اختلافا: { voc: 'اِخْتِلافًا', tr: 'ikhtilāfan', en: 'a difference (after اختلف)' },
   انقسم: { voc: 'اِنْقَسَمَ', tr: 'inqasama', en: 'it split, it was divided' },
-  قسمين: { voc: 'قِسْمَيْن', tr: 'qismayn', en: 'two parts, two groups' },
+  قسمين: { voc: 'قِسْمَيْن', tr: 'qismayn', en: 'two parts, two groups (after a preposition)' },
   نحتاج: { voc: 'نَحْتاج', tr: 'naḥtāj', en: 'we need' },
   اتكتب: { voc: 'اِتْكَتَب', tr: 'itkatab', en: 'it was written (Egyptian colloquial)' },
   انكتب: { voc: 'اِنْكَتَب', tr: 'inkatab', en: 'it was written (Syrian colloquial)' },
@@ -116,7 +116,7 @@ export const VOCAB_AK3B: Record<string, VocabEntry> = {
 
   // Part Three, lesson 9: citizenship and living together
   المواطنة: { voc: 'المُواطَنَة', tr: 'al-muwāṭana', en: 'citizenship' },
-  المواطنين: { voc: 'المُواطِنِين', tr: 'al-muwāṭinīn', en: 'the citizens' },
+  المواطنين: { voc: 'المُواطِنِين', tr: 'al-muwāṭinīn', en: 'the citizens (after بين or كل)' },
   للمواطنين: { voc: 'لِلْمُواطِنِين', tr: 'li-l-muwāṭinīn', en: 'citizens have' },
   واجبات: { voc: 'واجِبات', tr: 'wājibāt', en: 'duties' },
   وواجبات: { voc: 'وَواجِبات', tr: 'wa-wājibāt', en: 'and duties' },

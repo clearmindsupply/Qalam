@@ -131,7 +131,7 @@ export const VOCAB_AK2A: Record<string, VocabEntry> = {
   حائر: { voc: 'حائِر', tr: 'ḥāʾir', en: 'confused, unsure' },
   أرسلت: { voc: 'أَرْسَلْتُ', tr: 'arsaltu', en: 'I sent' },
   رسالة: { voc: 'رِسالَة', tr: 'risāla', en: 'message, letter' },
-  رسالتين: { voc: 'رِسالَتَيْن', tr: 'risālatayn', en: 'two messages' },
+  رسالتين: { voc: 'رِسالَتَيْن', tr: 'risālatayn', en: 'two messages (as an object)' },
   الرسائل: { voc: 'الرَّسائِل', tr: 'ar-rasāʾil', en: 'the messages' },
   يرد: { voc: 'يَرُدّ', tr: 'yarudd', en: 'he replies' },
   ربما: { voc: 'رُبَّما', tr: 'rubbamā', en: 'maybe' },

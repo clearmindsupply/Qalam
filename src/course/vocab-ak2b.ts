@@ -26,7 +26,7 @@ export const VOCAB_AK2B: Record<string, VocabEntry> = {
   مئات: { voc: 'مِئات', tr: 'miʾāt', en: 'hundreds' },
   آلاف: { voc: 'آلَاف', tr: 'ālāf', en: 'thousands' },
   عام: { voc: 'عَام', tr: 'ʿām', en: 'year' },
-  عاما: { voc: 'عامًا', tr: 'ʿāman', en: 'years (after 11 to 99)' },
+  عاما: { voc: 'عامًا', tr: 'ʿāman', en: 'years (after 11 to 99 or كم)' },
   أعطى: { voc: 'أَعْطى', tr: 'aʿṭā', en: 'he gave' },
   اختار: { voc: 'اِخْتارَ', tr: 'ikhtāra', en: 'he chose' },
   اخترت: { voc: 'اِخْتَرْتُ', tr: 'ikhtartu', en: 'I chose' },
