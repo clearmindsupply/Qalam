@@ -184,7 +184,7 @@ Version 0.2.0: the full course on a path, New words in every lesson, and a Windo
 
 ### Known limits
 
-- In a sentence item whose answers start with different words, a correct word written very narrow and small, about two thirds of its printed width or less, can still take the next word's first stroke and be marked wrong when the two together look like another answer's first word. The one case found is الدرس before الثاني, which together look like هذا, in Part One, chapter 9, Put it together, item 4. Writing the word at its normal width avoids it.
+- In a sentence item whose answers start with different words, a correct word written very narrow, about two thirds of its printed width or less, can still take the next word's first stroke and be marked wrong when the two together look like another answer's first word. The one case found is الدرس before الثاني, which together look like هذا, in Part One, chapter 9, Put it together, item 4. Writing the word at its normal width avoids it.
 
 ## [0.1.0] - 2026-11-23
 
