@@ -49,6 +49,10 @@ import { bh, bw, unionAll as union0, type Box } from '../core/geom';
  *   its own shape and by the shape of the ink's last run, and it does not when the ink already ends in that
  *   piece. The measurement over every course word pair, at both sizes, 0.6 to 1.5 of the print's width and
  *   0.8x to 1.3x, is in the TO-42A report (fix round 2).
+ * - TO-42D (R3-1): with several live targets (answers that start with different words), a live word the ink
+ *   does not pass may claim the stroke only when the stroke makes it the better fit than the words the ink
+ *   passes, and a word the ink passes is whole only while it is the likeliest word. The measurement over every
+ *   such position, at both sizes, at the same widths and scales, is in the TO-42D report.
  */
 
 /** One pen stroke as the pad sees it. Times in ms on one clock (PointerEvent.timeStamp). */
@@ -115,6 +119,8 @@ export interface WordExpectation {
    * live target. Without it the split does not ask.
    */
   pieceFitEach?: (strokes: readonly number[]) => readonly ({ piece: number; before: number } | null)[];
+  /** Each live target's centreline width, ems, in target order: with `passEach`, the pass share at the split (TO-42D B) */
+  centreEms?: readonly number[];
 }
 
 /** One possible target as the pad's model draws it at the line's size. */
@@ -163,6 +169,11 @@ export interface BoundaryPolicy {
   partJoinEm: number;
   /** Ink narrower than this share of the narrowest possible word is too small to judge */
   minWidthShare: number;
+  /**
+   * At the next-word split, ink under that floor that passes a live word counts as a word only if it spans at least
+   * this share of the centreline of a word it passes (TO-42D B): a lone alif, the first stroke of ال, passes as لا
+   */
+  passShare: number;
   /** And the longest stroke must reach this many ems (a lone dot or hamza is never a word) */
   minBodyEm: number;
   /** A next-word start must lie within the guide band widened by this many ems (on a pad taller than the line) */
@@ -199,6 +210,12 @@ export const REACH_MARGIN = 2;
 export const REACH_MARGIN_OPEN = 1;
 export const REACH_ROOM = 1.3;
 export const SHORT_EM = 0.85;
+/**
+ * The pass share (TO-42D B). The lone alif that starts ال spans 0.006 to 0.019 of the line's size and passes as لا,
+ * whose centreline is 0.32 to 0.37: under 0.06 of it. Every word of a course sentence written whole, at 0.6 of its
+ * width and 0.75x, spans at least 0.30 of its own centreline (لا, بلد, لقد; TO-42D report, item B).
+ */
+export const PASS_SHARE = 0.15;
 /** The last-piece rule's values (TO-42A fix round 2): see `lastPiece` and the report's fix round 2. */
 export const PIECE_FLOOR = 70;
 export const PIECE_MARGIN = 10;
@@ -222,6 +239,7 @@ export function boundaryPolicy(pause: PauseSetting = 'normal'): BoundaryPolicy {
     wholeMargin: WHOLE_MARGIN,
     partJoinEm: 0.08,
     minWidthShare: 0.6,
+    passShare: PASS_SHARE,
     minBodyEm: 0.25,
     bandEm: 0.5,
     dotEm: 0.3,
@@ -271,6 +289,7 @@ export function expectationFor(
 ): WordExpectation {
   return {
     minWidthEm: Math.min(...targets.map((t) => t.centreEm)),
+    centreEms: targets.map((t) => t.centreEm),
     widthEm: Math.max(...targets.map((t) => (t.mains.length ? bw(unionAll([...t.mains])) / t.fontSize : 0))),
     marks: Math.max(
       ...targets.map(
@@ -316,11 +335,19 @@ export function judgeable(strokes: readonly PenStroke[], line: PadLine, p: Bound
 
 /**
  * Can this ink, the first `strokes.length` unchecked strokes, be ended by the next word? It is big
- * enough, or it passes a live target (R-87 part 2 as narrowed by R-90: the next-word split only).
+ * enough, or it passes a live target (R-87 part 2 as narrowed by R-90: the next-word split only) and
+ * is not a sliver of the word it passes: at least `passShare` of that word's centreline (TO-42D B).
+ * The lone alif that starts الفصحى passes as لا, another answer's first word, and the lam after it
+ * lowers لا's score, so the alif was set as لا at 1.3x (TO-42A F-3).
  */
 export function splittable(strokes: readonly PenStroke[], line: PadLine, p: BoundaryPolicy, expect?: WordExpectation) {
   if (!strokes.length) return false;
-  return judgeable(strokes, line, p, expect) || expect?.passes?.(strokes.length) === true;
+  if (judgeable(strokes, line, p, expect)) return true;
+  if (expect?.passes?.(strokes.length) !== true) return false;
+  if (!expect.passEach || !expect.centreEms) return true;
+  const width = bw(unionAll(strokes.map((s) => s.box)));
+  const passed = expect.passEach(strokes.length);
+  return expect.centreEms.some((c, i) => passed[i] && width >= p.passShare * c * line.em);
 }
 
 /**
@@ -371,17 +398,24 @@ function joinsOwnTarget(j: number, reach: boolean, policy: BoundaryPolicy, expec
  * over no body stroke (a final ت written small).
  * - 'completes': the run is the piece before by `pieceMargin` (the ink ends in هذ), so the word lacks its
  *   last piece, and the stroke fits that piece by at least `pieceFloor` and better than the piece before
- *   (the alif of هذا), and it does not make that word fail where the ink without it passed it (أدرس
+ *   (the alif of هذا), raises that word's own score by the reach margin (TO-42D: with several targets the
+ *   boundary's rise can come from another word), and it does not make that word fail where the ink without it passed it (أدرس
  *   squeezed to 0.6 of its width reads as أدر, and في's ف fits س, but أدرس with it fails). For a target
  *   the ink does not pass while it passes another live word, the stroke completes it also when it raises
  *   that target's own score by the reach margin: the ink is that word unfinished (صديقي's first strokes
- *   pass as لم, another answer's first word; item J, 40C-03). With one target this never applies.
+ *   pass as لم, another answer's first word; item J, 40C-03). Either way such a target has a say only when
+ *   the stroke makes it the better fit: with the stroke it scores at least as well as every live word the ink
+ *   passes, the ink was likeliest as that target already or the stroke lowers each word the ink passes by the
+ *   reach margin, and none of those words is whole already: its ink ends in its own last piece (by `wholeFloor`,
+ *   and no worse than as the piece before) and was at least as likely that word as the target. أنا written narrow passes, and أفهم's alif lifts أفهم (47 to 65) but lifts أنا too (91 to
+ *   94): the alif is the next word's (TO-42D, R3-1). With one target this never applies.
  * - 'lacks': the word lacks its last piece, but the stroke does not fit it: R-75's margin decides.
  * - 'whole': for a live word the ink passes, the run is its last piece, by `wholeMargin` and with a fit of at
  *   least `wholeFloor`, and no word the ink passes says otherwise (آدم ends in م: 84 to 88 as م, 65 to 67 as
  *   د): the word is whole, so the stroke is the next word's, even past R-75's margin (the alif of أنا raised
  *   آدم's score by 9.6 at 1.1x and 0.32F). A word the ink does not pass has no say (قبلت's last run fits
- *   أنا's نا).
+ *   أنا's نا), nor does a word the ink passes while another live word scores better (الساعة's first strokes
+ *   pass as أنا and end like نا, but score better as الساعة; TO-42D, R3-1).
  * - null: no such target, no fits, or no clear answer: R-75's margin decides, as on 5114e65. A run that fits
  *   both pieces well is no clear answer: أنا's نا (96 as نا, 89 as أ), or the لا of أولاد stretched wide
  *   (99 as د, 90 as لا), where the next stroke is the word's own د.
@@ -406,15 +440,56 @@ export function lastPiece(
   let pass: [readonly boolean[], readonly boolean[]] | null = null;
   const passed = () => (pass ??= [expect.passEach!(j), expect.passEach!(j + 1)]);
   const breaks = (i: number) => !!expect.passEach && passed()[0][i] === true && passed()[1][i] === false;
-  // Does target i, which the ink does not pass (it passes another live word: صديقي's first strokes pass
-  // as لم), grow by the stroke? Its own score rises by the reach margin (as item J's rule for ink that
-  // passes nothing).
-  const grows = (i: number) => {
-    if (!expect.passEach || !expect.scoreEach || passed()[0][i] !== false) return false;
-    return expect.scoreEach(j + 1)[i] - expect.scoreEach(j)[i] >= p.reachMargin;
-  };
   // Only a word the ink passes can be whole: قبلت's last run fits أنا's نا, but the ink is not أنا.
   const passes = (i: number) => !expect.passEach || passed()[0][i] === true;
+  // Is target i the likeliest live word for the ink without the stroke, by shape score (TO-42D, R3-1)?
+  const likeliest = (i: number) => {
+    if (!expect.scoreEach) return true;
+    const was = expect.scoreEach(j);
+    return was.every((s) => was[i] >= s);
+  };
+  // TO-42D (R3-1): a live word the ink does not pass has a say only when the stroke makes it the better fit than
+  // every word the ink passes: with the stroke it scores at least as well as each of them, and either the ink was
+  // likeliest as that word already or the stroke lowers each of them by the reach margin (the round 3 record's two
+  // forms, together); and none of them is whole already (its ink ends in its own last piece, and the ink was at
+  // least as likely that word as the word that claims the stroke).
+  // - صديقي after لم (40C-03): the third stroke lifts صديقي (64.8 to 78.9) above لم, and lowers لم (76.3 to 67.4).
+  // - هذ, then its alif, where سوء is live (40C-02): the ink passes سوء and its last run fits سوء's ء, but it was
+  //   likeliest as هذا (92.5 against 72.4), and the alif lifts هذا above سوء (97.0 against 74.5).
+  // - أنا written narrow, then أفهم's alif: أفهم rises (47.3 to 64.5), but so does أنا (90.5 to 94.0).
+  // - الدرس written narrow, then الثاني's alif, where هذا is live: the ink reads as هذا with the alif (82.7 to 91.5,
+  //   above الدرس's 86.4), but it was likeliest as الدرس (88.3), and هو, which it passes too, rises (86.2 to 87.6);
+  //   at 390 px الدرس falls by 0.7 only.
+  // - أنا written narrow, then سعيد's first stroke, where أشعر is live: أشعر rises above أنا (92.9 against 77.5)
+  //   and أنا falls, but the ink ends in أنا's نا (95.1, against 89.8 as أ) and was likelier as أنا (90.5 to 49.2).
+  //   So with يسكنون before في's first stroke, where عائلتي is live (at 390 px, 0.6 of the width, 0.8x).
+  const betterFit = (i: number) => {
+    if (!expect.passEach) return false;
+    const rivals = passed()[0].flatMap((ok, k) => (ok && k !== i ? [k] : []));
+    if (!rivals.length) return true;
+    if (!expect.scoreEach) return false;
+    const was = expect.scoreEach(j),
+      now = expect.scoreEach(j + 1);
+    const whole = (k: number) => !!fitL[k] && fitL[k].piece >= p.wholeFloor && fitL[k].piece >= fitL[k].before && was[k] >= was[i];
+    if (rivals.some(whole)) return false;
+    if (!rivals.every((k) => now[i] >= now[k])) return false;
+    return likeliest(i) || rivals.every((k) => was[k] - now[k] >= p.reachMargin);
+  };
+  // A stroke completes target i only if it raises i's own score by the reach margin (TO-42D): with several live
+  // targets the rise the boundary weighs is the best score's, which can come from another word. الموضوع written
+  // narrow ends in ضو by the fits, and سهلا's first stroke fits its ع; but the stroke lowers الموضوع (86.7 to 82.8)
+  // and lifts سهلا (84.3 to 91.2). With one target the two rises are the same.
+  const rises = (i: number) => !expect.scoreEach || expect.scoreEach(j + 1)[i] - expect.scoreEach(j)[i] >= p.reachMargin;
+  // Does target i, which the ink does not pass (it passes another live word: صديقي's first strokes pass
+  // as لم), grow by the stroke? Its own score rises by the reach margin (as item J's rule for ink that
+  // passes nothing), and the stroke makes it the better fit.
+  const grows = (i: number) => {
+    if (!expect.passEach || !expect.scoreEach || passed()[0][i] !== false) return false;
+    return expect.scoreEach(j + 1)[i] - expect.scoreEach(j)[i] >= p.reachMargin && betterFit(i);
+  };
+  // The same test for 'whole' (TO-42D, R3-1): a word the ink passes is judged whole only while it is the likeliest
+  // live word. الساعة's first 5 strokes, stretched to 1.2 of its width, pass as أنا (68.4) and their last run fits
+  // أنا's نا, but they score better as الساعة (82.2 against أنا's 68.4).
   let completes = false,
     lacks = false,
     whole = true,
@@ -425,8 +500,9 @@ export function lastPiece(
       lacks = true;
       whole = false;
       const s = fitS?.[i];
-      if ((s && s.piece >= p.pieceFloor && s.piece > s.before && !breaks(i)) || grows(i)) completes = true;
-    } else if (!passes(i)) return;
+      const fits = !!s && s.piece >= p.pieceFloor && s.piece > s.before && !breaks(i) && rises(i) && (passes(i) || betterFit(i));
+      if (fits || grows(i)) completes = true;
+    } else if (!passes(i) || !likeliest(i)) return;
     else if (l.piece - l.before < p.wholeMargin || l.piece < p.wholeFloor) whole = false;
     else wholeOf = true;
   });

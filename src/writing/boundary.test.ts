@@ -7,6 +7,7 @@ import {
   isDotMark,
   JOIN_MARGIN,
   judgeable,
+  PASS_SHARE,
   PAUSE_MS,
   PIECE_FLOOR,
   PIECE_MARGIN,
@@ -479,6 +480,7 @@ describe('TO-30: the settings and the flow line', () => {
         wholeMargin: WHOLE_MARGIN,
         partJoinEm: 0.08,
         minWidthShare: 0.6,
+        passShare: PASS_SHARE,
         minBodyEm: 0.25,
         bandEm: 0.5,
         dotEm: 0.3,
@@ -570,6 +572,28 @@ describe('TO-30 fix rounds 1 and 2: the centreline floor, and a pass at the next
       passing((n) => (asked.push(n), false)),
     );
     expect(asked).toEqual([2]);
+  });
+
+  it('TO-42D B: a pass makes ink splittable only when it spans 0.15 of the centreline of a word it passes (not a lone alif)', () => {
+    expect(PASS_SHARE).toBe(0.15);
+    // الفصحى in ak3-l6 listen 4, where لا and لن are also first words: its first stroke, a lone alif 0.006 em wide at
+    // 1.3x, passes as لا (75). The lam after it starts past the gap and lowers لا's score.
+    const FUSHA = target(2.769, 0, 3);
+    const alif = stroke(0, 0.006, 0.9, 0, 300);
+    const exp = (pass: boolean[], ts = [LA, FUSHA]): WordExpectation => ({
+      ...expectationFor(ts, boundaryPolicy(), byCount(0, 75.2, 64), () => pass.some(Boolean)),
+      passEach: () => pass,
+    });
+    expect(exp([true, false]).centreEms).toEqual([0.365, 2.769]);
+    expect(splittable([alif], LINE, boundaryPolicy(), exp([true, false]))).toBe(false);
+    const lam = stroke(0.006 + 0.27, 0.6, 0.9, 400, 700);
+    expect(wordBoundary([alif, lam], 700, LINE, boundaryPolicy(), exp([true, false])).kind).toBe('wait');
+    // A whole لا written small (0.5x, 0.12 em: a third of its centreline) still ends at the split (R-87 part 2).
+    expect(splittable([la(0.5)], LINE, boundaryPolicy(), exp([true, false]))).toBe(true);
+    expect(0.245 * 0.5).toBeGreaterThan(PASS_SHARE * 0.365);
+    // Any word it passes will do; without the per-target passes, the pass alone decides, as before.
+    expect(splittable([alif], LINE, boundaryPolicy(), exp([true, true], [LA, target(0.03, 0, 1)]))).toBe(true);
+    expect(splittable([alif], LINE, boundaryPolicy(), passing(yes, [LA, FUSHA]))).toBe(true);
   });
 
   it('R-90, R-91: a pass never finishes a word at the pause; after the rest a check would take, it cues Check word', () => {
@@ -924,5 +948,239 @@ describe('TO-42A: the piece after a letter that does not join (item A) and sever
       passEach: () => [false, true],
     };
     expect(wordBoundary([ind, ya], 900, LINE, boundaryPolicy(), exp)).toMatchObject({ kind: 'finish', reason: 'next-word', count: 1 });
+  });
+});
+
+describe('TO-42D A (R3-1): a live word the ink does not pass has a say only when the stroke makes it the better fit', () => {
+  type Fit = { piece: number; before: number } | null;
+  // Two pieces, 1.1 em wide, as HADHA above: the stroke 0.38 em past the ink lies within the word's reach.
+  const TWO: TargetShape = {
+    centreEm: 0.95,
+    dotCount: 1,
+    fontSize: EM,
+    mains: [
+      { x0: 0, y0: 0, x1: 0.89 * EM, y1: 0.45 * EM },
+      { x0: 0.99 * EM, y0: 0, x1: 1.1 * EM, y1: 0.67 * EM },
+    ],
+  };
+  const word = stroke(0, 0.63, 0.35, 0, 600);
+  const next = stroke(1.01, 0.01, 0.62, 700, 900);
+  /** Live targets with their shape scores and passes without the stroke (`was`) and with it (`now`), and their piece fits. */
+  const live = (o: { was: number[]; now: number[]; pass: boolean[]; passNow?: boolean[]; run: Fit[]; fit: Fit[] }): WordExpectation => ({
+    ...expectationFor(
+      o.was.map(() => TWO),
+      boundaryPolicy(),
+      (c) => Math.max(...(c <= 1 ? o.was : o.now)),
+      (c) => (c <= 1 ? o.pass : (o.passNow ?? o.pass)).some(Boolean),
+    ),
+    scoreEach: (c) => (c <= 1 ? o.was : o.now),
+    passEach: (c) => (c <= 1 ? o.pass : (o.passNow ?? o.pass)),
+    pieceFitEach: (ks) => (ks[0] === 0 ? o.run : o.fit),
+  });
+  const split = { kind: 'finish', reason: 'next-word', count: 1 };
+
+  it('أنا written narrow, then أفهم’s alif (m1-l3 listen 4): أفهم grows, but أنا, which the ink passes, stays the better fit; R-75 splits', () => {
+    // The round 3 trace: أنا 90.5 to 94.0, أفهم 47.3 to 64.5; the ink's last run fits أنا's نا at 95.1 and أ at 89.8
+    // (no clear answer), and أفهم's أ at 89.8, فهم at 39.1 (it lacks its last piece).
+    const exp = live({
+      was: [90.5, 47.3],
+      now: [94.0, 64.5],
+      pass: [true, false],
+      run: [
+        { piece: 95.1, before: 89.8 },
+        { piece: 39.1, before: 89.8 },
+      ],
+      fit: [
+        { piece: 60, before: 90 },
+        { piece: 45, before: 90 },
+      ],
+    });
+    expect(lastPiece([word, next], 1, LINE, boundaryPolicy(), exp)).toBe('lacks');
+    expect(wordBoundary([word, next], 900, LINE, boundaryPolicy(), exp)).toEqual(split);
+  });
+
+  it('الطالبة written narrow, then طويلة’s first stroke (ab-u9 written 5): it fits الطالب’s last piece, but الطالبة stays the better fit', () => {
+    // The stroke fits لب at 77.9 and لطا at 72.8; with it الطالب scores 87.5 and الطالبة, which the ink passes, 89.1.
+    const exp = live({
+      was: [70, 85],
+      now: [87.5, 89.1],
+      pass: [false, true],
+      run: [
+        { piece: 60, before: 80 },
+        { piece: 85, before: 80 },
+      ],
+      fit: [
+        { piece: 77.9, before: 72.8 },
+        { piece: 50, before: 60 },
+      ],
+    });
+    expect(lastPiece([word, next], 1, LINE, boundaryPolicy(), exp)).toBe('lacks');
+    expect(wordBoundary([word, next], 900, LINE, boundaryPolicy(), exp)).toEqual(split);
+  });
+
+  it('صديقي after لم (40C-03) still joins: the stroke lifts صديقي above لم, the word the ink passes', () => {
+    const fits = (rise: number) =>
+      live({
+        was: [76.3, 58.7, 64.8],
+        now: [67.4, 52.8, 64.8 + rise],
+        pass: [true, false, false],
+        run: [null, null, { piece: 40, before: 90 }],
+        fit: [null, null, { piece: 95, before: 35 }],
+      });
+    expect(lastPiece([word, next], 1, LINE, boundaryPolicy(), fits(14.1))).toBe('completes');
+    expect(wordBoundary([word, next], 900, LINE, boundaryPolicy(), fits(14.1)).kind).toBe('wait');
+    // The same stroke lifting صديقي to 67.3 only, under لم's 67.4: لم stays the better fit.
+    expect(lastPiece([word, next], 1, LINE, boundaryPolicy(), fits(2.5))).toBe('lacks');
+    // By its own score alone (the stroke does not fit the piece), the same test.
+    const grows = (to: number) =>
+      live({
+        was: [76.3, 58.7, 64.8],
+        now: [67.4, 52.8, to],
+        pass: [true, false, false],
+        run: [null, null, { piece: 40, before: 90 }],
+        fit: [null, null, { piece: 50, before: 60 }],
+      });
+    expect(lastPiece([word, next], 1, LINE, boundaryPolicy(), grows(78.9))).toBe('completes');
+    expect(lastPiece([word, next], 1, LINE, boundaryPolicy(), grows(67.3))).toBe('lacks');
+  });
+
+  it('أنا written narrow, then سعيد’s first stroke (ak1-c11 together 4): أشعر rises above أنا, but the ink already ends in أنا’s نا', () => {
+    // The trace at 0.6 of the width, 1x, 0.26F: أشعر 49.2 to 92.9, أنا (which the ink passes) 90.5 to 77.5. The run
+    // fits أشعر's أ (89.8) far better than شعر (37.8), and the stroke fits شعر (80.6); but it fits أنا's نا at 95.1.
+    const exp = (anaRun: Fit) =>
+      live({
+        was: [49.2, 90.5, 48.3, 47],
+        now: [92.9, 77.5, 76.5, 65],
+        pass: [false, true, false, false],
+        run: [{ piece: 37.8, before: 89.8 }, anaRun, { piece: 95.1, before: 41.9 }, null],
+        fit: [{ piece: 80.6, before: 48.8 }, { piece: 59.9, before: 48.8 }, { piece: 59.9, before: 78.1 }, null],
+      });
+    expect(lastPiece([word, next], 1, LINE, boundaryPolicy(), exp({ piece: 95.1, before: 89.8 }))).toBe('lacks');
+    expect(wordBoundary([word, next], 900, LINE, boundaryPolicy(), exp({ piece: 95.1, before: 89.8 }))).toEqual(split);
+    // Were the ink not to end in أنا's last piece, أشعر would take the stroke as its own.
+    expect(lastPiece([word, next], 1, LINE, boundaryPolicy(), exp({ piece: 70, before: 89.8 }))).toBe('completes');
+  });
+
+  it('هذ then its alif where سوء is live (40C-02): the ink passes سوء and ends like its ء, but is likelier as هذا, which the alif completes', () => {
+    // The trace at the font's width, 1x and 1.05x: هذا 92.5 to 97.0 (not passed: its dot is not written), سوء 72.4 to
+    // 74.5 (passed). The run fits هذا's ا at 48.3 and هذ at 85.3, and سوء's ء at 86.5 and سو at 71.3.
+    const exp = (sooWas: number) =>
+      live({
+        was: [92.5, sooWas],
+        now: [97.0, 74.5],
+        pass: [false, true],
+        run: [
+          { piece: 48.3, before: 85.3 },
+          { piece: 86.5, before: 71.3 },
+        ],
+        fit: [
+          { piece: 100, before: 40.8 },
+          { piece: 70, before: 26.7 },
+        ],
+      });
+    expect(lastPiece([word, next], 1, LINE, boundaryPolicy(), exp(72.4))).toBe('completes');
+    expect(wordBoundary([word, next], 900, LINE, boundaryPolicy(), exp(72.4)).kind).toBe('wait');
+    // Were the ink likelier as سوء, it would be a whole سوء, and the alif the next word's.
+    expect(lastPiece([word, next], 1, LINE, boundaryPolicy(), exp(93))).toBe('lacks');
+  });
+
+  it('الدرس written narrow, then الثاني’s alif (ak1-c9 together 4): it reads as هذا with the alif, but the ink was likeliest as الدرس and هو rises too', () => {
+    // The trace at 0.6 of the width, 1x, 0.26F. Targets هذا, لا, هو, الدرس, الثاني; the ink passes هو and الدرس. Its
+    // last run (the squeezed س) fits هذا's هذ at 76.5 and ا at 31.3, and the alif fits ا at 100.
+    const exp = (huNow: number, hadhaWas = 82.7) =>
+      live({
+        was: [hadhaWas, 60.9, 86.2, 88.3, 86.2],
+        now: [91.5, 62.5, huNow, 86.4, 83.5],
+        pass: [false, false, true, true, false],
+        run: [{ piece: 31.3, before: 76.5 }, null, null, { piece: 69.0, before: 81.9 }, { piece: 85.6, before: 92.0 }],
+        fit: [{ piece: 100, before: 41.6 }, null, null, { piece: 48.3, before: 73.6 }, { piece: 47.5, before: 37.5 }],
+      });
+    expect(lastPiece([word, next], 1, LINE, boundaryPolicy(), exp(87.6))).toBe('lacks');
+    expect(wordBoundary([word, next], 900, LINE, boundaryPolicy(), exp(87.6))).toEqual(split);
+    // Had the ink been likeliest as هذا already, the alif would be هذا's.
+    expect(lastPiece([word, next], 1, LINE, boundaryPolicy(), exp(87.6, 89))).toBe('completes');
+  });
+
+  it('يسكنون written narrow, then في’s first stroke at 390 px (ak1-c3 together 4): عائلتي rises above it, but the ink ends in its ن', () => {
+    // 0.6 of the width, 0.8x: هم 86.7, يسكنون 86.3 (the only word the ink passes), عائلتي 83.9 to 85.1 with the stroke,
+    // يسكنون 82.8. The run fits يسكنون's ن at 93.9 (43.4 as يسكنو); the stroke fits عائلتي's ئلتي at 77.9.
+    const exp = (ailatiWas: number, ailatiNow = 85.1) =>
+      live({
+        was: [86.7, 86.3, ailatiWas, 78.9],
+        now: [90.1, 82.8, ailatiNow, 76.7],
+        pass: [false, true, false, false],
+        run: [null, { piece: 93.9, before: 43.4 }, { piece: 56.2, before: 81.9 }, null],
+        fit: [null, { piece: 77.8, before: 63.1 }, { piece: 77.9, before: 77.0 }, null],
+      });
+    expect(lastPiece([word, next], 1, LINE, boundaryPolicy(), exp(83.9))).toBe('lacks');
+    expect(wordBoundary([word, next], 900, LINE, boundaryPolicy(), exp(83.9))).toEqual(split);
+    // Were the ink likeliest as عائلتي, and the stroke to lift it, the stroke would complete عائلتي.
+    expect(lastPiece([word, next], 1, LINE, boundaryPolicy(), exp(87, 91))).toBe('completes');
+  });
+
+  it('a lowering counts only by the reach margin: الدرس then الثاني’s alif at 390 px lowers الدرس by 0.7 only', () => {
+    const exp = (darsNow: number) =>
+      live({
+        was: [81.7, 62, 86, 87.9, 86.2],
+        now: [91, 61.6, 88.4, darsNow, 86.1],
+        pass: [false, false, false, true, false],
+        run: [{ piece: 31.6, before: 76.2 }, null, null, { piece: 68.0, before: 81.8 }, { piece: 85.7, before: 92.7 }],
+        fit: [{ piece: 100, before: 41 }, null, null, { piece: 48.3, before: 74.6 }, { piece: 46.9, before: 37.6 }],
+      });
+    expect(lastPiece([word, next], 1, LINE, boundaryPolicy(), exp(87.2))).toBe('lacks');
+    expect(lastPiece([word, next], 1, LINE, boundaryPolicy(), exp(85.9))).toBe('completes');
+  });
+
+  it('الموضوع written narrow, then سهلا’s first stroke (ak3-l7 listen 6): the stroke fits its ع but lowers it; the rise is سهلا’s', () => {
+    // 0.6 of the width, 1x, 0.26F. The ink passes الموضوع (86.7); its run fits ضو at 84.9 and ع at 61.1, and the stroke
+    // fits ع at 74.9 and ضو at 68.8. With the stroke الموضوع falls to 82.8 and سهلا, which the ink does not pass, rises
+    // from 84.3 to 91.2: the best score rises by 4.5, under R-75's 8, so the stroke is the next word's.
+    const exp = (mawduNow: number) =>
+      live({
+        was: [86.7, 84.3],
+        now: [mawduNow, 91.2],
+        pass: [true, false],
+        run: [{ piece: 61.1, before: 84.9 }, null],
+        fit: [{ piece: 74.9, before: 68.8 }, null],
+      });
+    expect(lastPiece([word, next], 1, LINE, boundaryPolicy(), exp(82.8))).toBe('lacks');
+    expect(wordBoundary([word, next], 900, LINE, boundaryPolicy(), exp(82.8))).toEqual(split);
+    // Had it lifted الموضوع by the reach margin, it would complete الموضوع.
+    expect(lastPiece([word, next], 1, LINE, boundaryPolicy(), exp(88.7))).toBe('completes');
+  });
+
+  it('a word the ink passes is whole only while it is the likeliest live word (الساعة at 1.2 of its width, 1.3x, ak1-c9 listen 4)', () => {
+    // الساعة's first 5 strokes pass as أنا (68.4), and their last run fits نا at 91.4 and أ at 28.3, but they score
+    // 82.2 as الساعة. Not whole: R-75's margin decides, and the 6th stroke (a rise of 8.9) joins, as on 5114e65.
+    const exp = (anaWas: number) =>
+      live({
+        was: [81.1, anaWas, 82.2],
+        now: [91.1, 68.2, 89.4],
+        pass: [false, true, false],
+        run: [
+          { piece: 34.8, before: 28.3 },
+          { piece: 91.4, before: 28.3 },
+          { piece: 83.3, before: 82.4 },
+        ],
+        fit: [null, null, null],
+      });
+    expect(lastPiece([word, next], 1, LINE, boundaryPolicy(), exp(68.4))).toBeNull();
+    expect(wordBoundary([word, next], 900, LINE, boundaryPolicy(), exp(68.4)).kind).toBe('wait');
+    // Were the ink likelier as أنا, it would be whole, and the stroke the next word's even past the margin.
+    expect(lastPiece([word, next], 1, LINE, boundaryPolicy(), exp(88))).toBe('whole');
+    expect(wordBoundary([word, next], 900, LINE, boundaryPolicy(), exp(88))).toEqual(split);
+  });
+
+  it('with one live target nothing changes: there is no other word to have a say', () => {
+    const one = (rise: number): WordExpectation => ({
+      ...expectationFor([TWO], boundaryPolicy(), byCount(0, 92, 92 + rise), () => true),
+      scoreEach: (c) => [c <= 1 ? 92 : 92 + rise],
+      passEach: () => [true],
+      pieceFitEach: (ks) => [ks[0] === 0 ? { piece: 40, before: 90 } : { piece: 95, before: 35 }],
+    });
+    expect(lastPiece([word, next], 1, LINE, boundaryPolicy(), one(4.5))).toBe('completes');
+    expect(lastPiece([word, next], 1, LINE, boundaryPolicy(), { ...one(9.6), pieceFitEach: () => [{ piece: 95, before: 35 }] })).toBe(
+      'whole',
+    );
   });
 });
