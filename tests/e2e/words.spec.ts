@@ -78,8 +78,9 @@ async function toCheck(page: Page, n: number) {
  * - part 4: the checks in full (the right one says what the word means, the wrong one names the answer and the
  *   pick), and Write from memory for words 1 and 2;
  * - parts 5 and 6: Write from memory for words 3 and 4, then 5 and 6;
- * - part 7: the part's end, every writing item skipped: every card counted, every word copied and recalled, the
- *   first-try score with each skipped item as a miss, Review, the parts list and the lesson row.
+ * - part 7: the part's end, with the Copy item for word 1 written with the pen and the other writing items skipped:
+ *   every card counted, every word copied and recalled, the first-try score, where the word passed with the pen
+ *   counts as right and each skipped item as a miss (TO-41I IV&V F-2), Review, the parts list and the lesson row.
  */
 const NEW_WORDS = 'course/ak1-c1/words-1';
 
@@ -293,21 +294,26 @@ test.describe('New words: each word is shown, spoken, and copied, checks are gra
       expect(writes.slice(count + from, count + from + 2).every((x) => x.mode === 'recall')).toBe(true);
     });
 
-  test('part 7: the part is scored and marked done, and Review holds its misses', async ({ page }) => {
+  test('part 7: the part is scored and marked done, a word passed with the pen counts, and Review holds its misses', async ({ page }) => {
     const { lesson, writes, count, total } = newWords();
     await open(page, NEW_WORDS);
     const c = await penSession(page);
     const t = tally();
-    await walk(page, c, t, { pen: [] });
-    expect(t.penned).toEqual([]);
+    await walk(page, c, t, { pen: [0] });
+    expect(t.penned).toEqual([0]);
     expect(t.intros).toBe(count);
     expect(t.intros + t.graded).toBe(total);
+    // Right on the first try: the Copy item passed with the pen and every check but the second (6 of 19 here). The
+    // wrong check, the match and the eleven skipped writing items are misses. Were the pen's word not counted, the
+    // score and Best below would be one lower.
+    const firstTry = t.penned.length + t.checks - 1;
+    expect(t.graded - t.misses).toBe(firstTry);
     // Every word was copied and then written from memory at the end; parts 1 to 6 write each of them with the pen.
     expect(writes.filter((x) => x.mode === 'copy')).toHaveLength(count);
     expect(t.recalls).toBe(count);
     expect(writes.slice(count).every((x) => x.mode === 'recall')).toBe(true);
     // Intro cards are not answers: the score counts checks and writing.
-    await expect(page.locator('.tile-stat.is-first .sr-only')).toHaveText(`${Math.round((100 * (t.graded - t.misses)) / t.graded)}%`);
+    await expect(page.locator('.tile-stat.is-first .sr-only')).toHaveText(`${Math.round((100 * firstTry) / t.graded)}%`);
     const review = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('qalam.review.v1') ?? '{}')));
     expect(review.some((k) => k.startsWith('choose|'))).toBe(true);
     expect(review.some((k) => k.startsWith('intro|'))).toBe(false);
@@ -320,7 +326,7 @@ test.describe('New words: each word is shown, spoken, and copied, checks are gra
     await expect(page).toHaveURL(/#\/course\/ak1-c1$/);
     const row = page.locator('.part-row', { hasText: 'New words 1' });
     await expect(row).toHaveClass(/is-done/);
-    await expect(row).toContainText(`Best: ${t.graded - t.misses} of ${t.graded} first try`);
+    await expect(row).toContainText(`Best: ${firstTry} of ${t.graded} first try`);
     // The row counts what the item counter in the part counts, every card (40A-14), and says how many
     // take an answer, the total of "Best".
     await expect(row).toContainText(` ${total} items, ${t.graded} to answer.`);
