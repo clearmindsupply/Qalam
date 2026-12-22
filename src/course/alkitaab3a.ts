@@ -667,7 +667,7 @@ const touristsVisit = joinArticle(S('Tourists visit the museum every day.', 'ي�
 const didntKnow = S("I didn't know all this.", 'لم', 'أكن', 'أعرف', 'كل', 'هذا');
 const stillRole = S('These institutions still play their role.', 'ما زالت', 'هذه', 'المؤسسات', 'تقوم', 'بدورها');
 const cairoFountains = S('Cairo has many old public fountains.', 'في', 'القاهرة', 'أسبلة', 'قديمة', 'كثيرة');
-const wantEpisode = joinArticle(S('I want us to do an episode on the endowment.', 'أريد', 'أن', 'نقدم', 'حلقة', 'عن', 'الوقف'));
+const wantEpisode = joinArticle(S('I want us to do an episode on the endowment.', 'أريد', 'أن', 'نقدم|sub', 'حلقة', 'عن', 'الوقف'));
 const servePeople = S('The endowment is there to serve people.', 'الوقف', 'لخدمة', 'الناس');
 const saidMuseumOld = S('I said that the museum is old.', 'قلت', 'إن', 'المتحف', 'قديم');
 

@@ -251,7 +251,9 @@ export const VOCAB_AK3A: Record<string, VocabEntry> = {
   قلت: { voc: 'قُلْتُ', tr: 'qultu', en: 'I said' },
   أكن: { voc: 'أَكُن', tr: 'akun', en: '(I) was (after لم)' },
   القديمة: { voc: 'القَدِيمَة', tr: 'al-qadīma', en: 'old (feminine, with the)' },
-  نقدم: { voc: 'نُقَدِّمَ', tr: 'nuqaddima', en: 'we present (after أن)' },
+  // Said on its own in its citation form, the indicative (R-124); after أن inside a sentence its |sub twin has the fatha.
+  نقدم: { voc: 'نُقَدِّم', tr: 'nuqaddim', en: 'we present' },
+  'نقدم|sub': { voc: 'نُقَدِّمَ', tr: 'nuqaddima', en: 'we present' },
 
   // Part Three, lesson 5: a new generation
   الشباب: { voc: 'الشَّباب', tr: 'ash-shabāb', en: 'young people' },

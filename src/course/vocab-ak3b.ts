@@ -21,13 +21,16 @@ export const VOCAB_AK3B: Record<string, VocabEntry> = {
   بحروف: { voc: 'بِحُرُوف', tr: 'bi-ḥurūf', en: 'in letters' },
   لاتينية: { voc: 'لاتِينِيَّة', tr: 'lātīniyya', en: 'Latin (feminine)' },
   يتعلم: { voc: 'يَتَعَلَّم', tr: 'yataʿallam', en: 'he learns' },
-  نشجع: { voc: 'نُشَجِّعَ', tr: 'nushajjiʿa', en: 'we encourage (after أن)' },
+  // Said on its own in its citation form, the indicative (R-124); after أن inside a sentence its |sub twin has the fatha.
+  نشجع: { voc: 'نُشَجِّع', tr: 'nushajjiʿ', en: 'we encourage' },
+  'نشجع|sub': { voc: 'نُشَجِّعَ', tr: 'nushajjiʿa', en: 'we encourage' },
   كي: { voc: 'كَيْ', tr: 'kay', en: 'so that' },
   يحبوا: { voc: 'يُحِبُّوا', tr: 'yuḥibbū', en: 'they love (after كي or أن)' },
   يحبون: { voc: 'يُحِبُّون', tr: 'yuḥibbūn', en: 'they love' },
-  تموت: { voc: 'تَمُوتَ', tr: 'tamūta', en: 'it dies (after لن)' },
-  // At the end of a sentence (الفصحى لن تموت), in pause: no final vowel.
-  'تموت|end': { voc: 'تَمُوت', tr: 'tamūt', en: 'it dies (after لن)' },
+  // Said on its own in its citation form, the indicative (R-124); after لن inside a sentence its |sub twin has the fatha.
+  // At the end of a sentence (الفصحى لن تموت) it is said in pause, as cited.
+  تموت: { voc: 'تَمُوت', tr: 'tamūt', en: 'it dies' },
+  'تموت|sub': { voc: 'تَمُوتَ', tr: 'tamūta', en: 'it dies' },
   خطر: { voc: 'خَطَر', tr: 'khaṭar', en: 'danger' },
   تغيرت: { voc: 'تَغَيَّرَتْ', tr: 'taghayyarat', en: 'it changed (feminine)' },
   تغيرا: { voc: 'تَغَيُّرًا', tr: 'taghayyuran', en: 'a change (after تغير)' },
@@ -70,7 +73,9 @@ export const VOCAB_AK3B: Record<string, VocabEntry> = {
   المشاركة: { voc: 'المُشارَكَة', tr: 'al-mushāraka', en: 'taking part, turnout' },
   يصوتون: { voc: 'يُصَوِّتُون', tr: 'yuṣawwitūn', en: 'they vote' },
   يهتمون: { voc: 'يَهْتَمُّون', tr: 'yahtammūn', en: 'they are interested' },
-  أصف: { voc: 'أَصِفَ', tr: 'aṣifa', en: 'I describe (after أن)' },
+  // Said on its own in its citation form, the indicative (R-124); after أن inside a sentence its |sub twin has the fatha.
+  أصف: { voc: 'أَصِف', tr: 'aṣif', en: 'I describe' },
+  'أصف|sub': { voc: 'أَصِفَ', tr: 'aṣifa', en: 'I describe' },
 
   // Part Three, lesson 8: globalization
   العولمة: { voc: 'العَوْلَمَة', tr: 'al-ʿawlama', en: 'globalization' },
@@ -164,7 +169,9 @@ export const VOCAB_AK3B: Record<string, VocabEntry> = {
   السطح: { voc: 'السَّطْح', tr: 'as-saṭḥ', en: 'the roof' },
   أفصل: { voc: 'أَفْصِل', tr: 'afṣil', en: 'I separate, I sort' },
   النفايات: { voc: 'النُّفايات', tr: 'an-nufāyāt', en: 'waste, rubbish' },
-  نحافظ: { voc: 'نُحافِظَ', tr: 'nuḥāfiẓa', en: 'we save, we protect (after أن)' },
+  // Said on its own in its citation form, the indicative (R-124); after أن inside a sentence its |sub twin has the fatha.
+  نحافظ: { voc: 'نُحافِظ', tr: 'nuḥāfiẓ', en: 'we save, we protect' },
+  'نحافظ|sub': { voc: 'نُحافِظَ', tr: 'nuḥāfiẓa', en: 'we save, we protect' },
   قطرة: { voc: 'قَطْرَة', tr: 'qaṭra', en: 'drop' },
   // First term of an idafa after كل (كل قطرة ماء), genitive, the tāʾ marbūṭa read (40C-09).
   'قطرة|gen': { voc: 'قَطْرَةِ', tr: 'qaṭrati', en: 'drop' },

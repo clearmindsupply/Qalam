@@ -23,13 +23,13 @@ const line = (speaker: 'Faris' | 'Lina', voc: string, tr: string, en: string): D
 });
 
 // Lesson 6: the Arabic language today
-const encourageReading = S('We must encourage children to read.', 'يجب', 'أن', 'نشجع', 'الأطفال', 'على', 'القراءة');
+const encourageReading = S('We must encourage children to read.', 'يجب', 'أن', 'نشجع|sub', 'الأطفال', 'على', 'القراءة');
 const childrenManySchools = joinArticle(S('Children learn Arabic in many schools.', 'يتعلم', 'الأطفال', 'العربية', 'في', 'مدارس', 'كثيرة'));
 const needBoth = S('We need standard and colloquial Arabic together.', 'نحتاج', 'إلى', 'الفصحى', 'والعامية', 'معا');
 const languageChanged = joinArticle(S('The language has changed a great deal.', 'تغيرت', 'اللغة', 'تغيرا', 'كبيرا'));
 // Says تَخْتَلِفُ اللَّهَجات once تختلف is in PRESENT_VERBS (TO-44 list, TO-41C).
 const dialectsDiffer = joinArticle(S('The dialects differ a great deal.', 'تختلف', 'اللهجات', 'اختلافا', 'كبيرا'));
-const fushaWontDie = S('Standard Arabic will not die.', 'لن', 'تموت', 'الفصحى');
+const fushaWontDie = S('Standard Arabic will not die.', 'لن', 'تموت|sub', 'الفصحى');
 const youngLatin = joinArticle(S('Young people write in Latin letters.', 'يكتب', 'الشباب', 'بحروف', 'لاتينية'));
 const listenersSplit = S('The listeners split into two groups.', 'انقسم', 'المستمعون', 'إلى', 'قسمين');
 const fushaInDanger = S('Standard Arabic is in danger.', 'الفصحى', 'في', 'خطر');
@@ -58,7 +58,7 @@ const mpsChosen = joinArticle(S('Members of parliament are chosen by election.',
 const noDoubt = S('There is no doubt about that.', 'لا', 'شك', 'في', 'ذلك');
 const pictureNotSimple = joinArticle(S('The picture is not simple.', 'ليست', 'الصورة', 'بسيطة'));
 const topicNotEasy = S('The topic is not easy.', 'ليس', 'الموضوع', 'سهلا');
-const describePositions = S('My job is to describe the positions.', 'عملي', 'أن', 'أصف', 'المواقف');
+const describePositions = S('My job is to describe the positions.', 'عملي', 'أن', 'أصف|sub', 'المواقف');
 const differentViews = S('We found different views.', 'وجدنا', 'آراء', 'مختلفة');
 const someDontVote = S("Some young people don't vote.", 'بعض', 'الشباب', 'لا', 'يصوتون');
 
@@ -105,7 +105,7 @@ const attendMeetings = joinArticle(
 
 // Lesson 10: the environment
 // قَطْرَةِ ماء: the tāʾ marbūṭa of an idafa is read (40C-09).
-const saveEveryDrop = S('We must save every drop of water.', 'يجب', 'أن', 'نحافظ', 'على', 'كل', 'قطرة|gen', 'ماء');
+const saveEveryDrop = S('We must save every drop of water.', 'يجب', 'أن', 'نحافظ|sub', 'على', 'كل', 'قطرة|gen', 'ماء');
 // Says تَنْتَشِرُ الطّاقَة once تنتشر is in PRESENT_VERBS (TO-44 list, TO-41C).
 const solarSpreading = joinArticle(S('Solar energy is spreading fast.', 'تنتشر', 'الطاقة', 'الشمسية', 'انتشارا', 'سريعا'));
 const beganPanels = S('We started putting solar panels on the roof.', 'بدأنا', 'نركب', 'ألواحا', 'شمسية', 'على', 'السطح');
@@ -254,12 +254,12 @@ const l6: CourseLesson = {
         'Answer no, in a full sentence: standard Arabic will not die.',
         [
           fushaWontDie,
-          S('No, standard Arabic will not die.', 'لا', 'لن', 'تموت', 'الفصحى'),
-          // At the end of a sentence the verb is said in pause, تَمُوت.
-          S('Standard Arabic will not die.', 'الفصحى', 'لن', 'تموت|end'),
-          S('No, standard Arabic will not die.', 'لا', 'الفصحى', 'لن', 'تموت|end'),
-          S('It will not die.', 'لن', 'تموت|end'),
-          S('No, it will not die.', 'لا', 'لن', 'تموت|end'),
+          S('No, standard Arabic will not die.', 'لا', 'لن', 'تموت|sub', 'الفصحى'),
+          // At the end of a sentence the verb is said in pause, تَمُوت, its citation form.
+          S('Standard Arabic will not die.', 'الفصحى', 'لن', 'تموت'),
+          S('No, standard Arabic will not die.', 'لا', 'الفصحى', 'لن', 'تموت'),
+          S('It will not die.', 'لن', 'تموت'),
+          S('No, it will not die.', 'لا', 'لن', 'تموت'),
         ],
       ),
       respond(
@@ -460,7 +460,7 @@ const l7: CourseLesson = {
       respond(
         { voc: 'ما عَمَلُكِ في هٰذا البَحْث؟', en: 'What is your job in this study? (to a woman)' },
         'Answer as Lina: your job is to describe the positions.',
-        [describePositions, S('To describe the positions.', 'أن', 'أصف', 'المواقف')],
+        [describePositions, S('To describe the positions.', 'أن', 'أصف|sub', 'المواقف')],
       ),
     ],
     together: [
