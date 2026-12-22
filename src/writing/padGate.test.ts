@@ -1,16 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Stroke } from '../ink/types';
 import { arabic } from '../script/arabic';
-import {
-  bodyDepthEm,
-  EXTRA_LETTERS_MARGIN,
-  padGate,
-  pairSideAgrees,
-  PAD_GATE_BUDGET,
-  STEP_MARGIN,
-  type PadGateDeps,
-  type PadGateInput,
-} from './padGate';
+import { areTwins, EXTRA_LETTERS_MARGIN, padGate, PAD_GATE_BUDGET, STEP_MARGIN, type PadGateDeps, type PadGateInput } from './padGate';
 import { normaliseOutline, RECOGNIZE, type RecognizePolicy, type WordModel } from './recognize';
 
 const line = (x0: number, y0: number, x1: number, y1: number, n = 20): Stroke['points'] =>
@@ -177,34 +168,31 @@ describe('padGate (G1 on a single word pad, R-113)', () => {
     expect(sure.log).toEqual([]);
   });
 
-  it('F-2 (R-135): a baseline pair letter is named for the other only from its own side of the line', async () => {
-    const pairs = arabic.baselinePairs;
-    expect(pairs.pairs).toEqual([
+  it('F-2, R2-1 (R-136): on a letter’s pad, one letter of a gate twin is never named for the other', async () => {
+    expect(arabic.gateTwins).toEqual([
       ['ر', 'د'],
       ['ز', 'ذ'],
     ]);
-    // ز written below the line is never named ذ; ذ on the line is.
-    expect(pairSideAgrees('ز', 'ذ', { depthEm: 0.16, pairs })).toBe(false);
-    expect(pairSideAgrees('ز', 'ذ', { depthEm: -0.04, pairs })).toBe(true);
-    // د on the line is never named ر; ر below it is.
-    expect(pairSideAgrees('د', 'ر', { depthEm: -0.04, pairs })).toBe(false);
-    expect(pairSideAgrees('د', 'ر', { depthEm: 0.16, pairs })).toBe(true);
-    // Not a pair (ز and ر differ in their dot): no check.
-    expect(pairSideAgrees('ز', 'ر', { depthEm: 0.16, pairs })).toBe(true);
-    // Through the gate: vee and tall made a pair, vee "below", tall "on".
-    const veePairs = { pairs: [['vee', 'tall']] as [string, string][], depthEm: 0.085 };
-    const at = (depthEm: number) =>
-      padGate(input({ baseline: { depthEm, pairs: veePairs } }), env({ scores: { tall: 99, wide: 20 } }).deps).result;
-    expect(await at(0.2)).toMatchObject({ outcome: 'passed', word: null, held: 'pair' });
-    expect(await at(0)).toMatchObject({ outcome: 'refused', word: 'tall', held: null });
-  });
-
-  it('measures how far the body reaches below the baseline in ems, dots left out', () => {
-    const body: Stroke = { id: 1, kind: 'pen', points: line(100, 100, 0, 220) };
-    const dot: Stroke = { id: 2, kind: 'pen', points: line(50, 260, 52, 262, 3) };
-    // Baseline at 200, em 100: the body ends at 220, 0.2 em below; the low dot does not count.
-    expect(bodyDepthEm([body, dot], 200, 100)).toBeCloseTo(0.2);
-    expect(bodyDepthEm([body], 240, 100)).toBeCloseTo(-0.2);
+    const twins = arabic.gateTwins;
+    expect(areTwins('ز', 'ذ', twins)).toBe(true);
+    expect(areTwins('ذ', 'ز', twins)).toBe(true);
+    expect(areTwins('د', 'ر', twins)).toBe(true);
+    // Not twins: ز and ر differ in their dot, ز and د in shape and dot.
+    expect(areTwins('ز', 'ر', twins)).toBe(false);
+    expect(areTwins('ز', 'د', twins)).toBe(false);
+    // Through the gate: vee and tall made twins; tall clears every bar and is still kept back.
+    const veeTwins: [string, string][] = [['vee', 'tall']];
+    expect(await padGate(input({ twins: veeTwins }), env({ scores: { tall: 99, wide: 20 } }).deps).result).toMatchObject({
+      outcome: 'passed',
+      word: null,
+      held: 'pair',
+    });
+    // Another word is named as before.
+    expect(await padGate(input({ twins: [['vee', 'wide']] }), env({ scores: { tall: 99, wide: 20 } }).deps).result).toMatchObject({
+      outcome: 'refused',
+      word: 'tall',
+      held: null,
+    });
   });
 
   it('O-2: names the target with letters after it at a margin of 6, and no other word at less than 10', async () => {

@@ -42,10 +42,10 @@ export interface ScriptConfig {
   /** Letters with dots: how many and on which side, for explanations; any other letter has none */
   letterDots: Record<string, [number, 'above' | 'below']>;
   /**
-   * Letters that read alike when a tail runs flat, told apart by where the body ends (TO-42C fix round 1, F-2):
-   * in each pair the first reaches below the baseline (ر, ز) and the second sits on it (د, ذ). On a single
-   * letter's pad, the recognizer gate names one letter of a pair for the other only when the ink's body ends
-   * on that letter's side of `depthEm`, in ems below the pad's baseline. No pairs: no such check.
+   * Letters a shape check at free position and size cannot tell apart once a tail runs flat or the letter sits
+   * a little high or low (ر and د, ز and ذ: the first ends below the baseline, the second on it, and that is all
+   * that separates them). On a single letter's pad the recognizer gate never names one letter of a pair for the
+   * other, so the shape check's grade stands (TO-42C fix rounds 1 and 2). No pairs: no such rule.
    */
-  baselinePairs: { pairs: [below: string, on: string][]; depthEm: number };
+  gateTwins: [string, string][];
 }

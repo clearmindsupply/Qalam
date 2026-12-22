@@ -5,7 +5,7 @@ import type { ScriptConfig } from '../script/types';
 import { inkShape, nameWord, rankScope, RECOGNIZE, scopeFor, type Naming, type RecognizePolicy, type Scored } from './recognize';
 import { missDeps, nextTask } from './recognizeRun';
 import type { WriteMode } from './scorer';
-import { layoutOf, modelBuildMs, type LayoutFor } from './wordModel';
+import { modelBuildMs, type LayoutFor } from './wordModel';
 
 /**
  * Gate G1 on a single-word pad (ruling R-113, TO-42C). The scorer decides; G1 can only turn an
@@ -19,8 +19,9 @@ import { layoutOf, modelBuildMs, type LayoutFor } from './wordModel';
  * Two holds keep a correct answer from being refused (TO-42C fix round 1, R-135):
  * - A word is named only when it also scores above the target's own accept score. When the prefilter
  *   leaves the target off the shortlist, the shortlist alone could name a word under it (F-1: أمي as في).
- * - Between the two letters of a ScriptConfig baseline pair (ر and د, ز and ذ), a letter is named only when
- *   the ink's body ends on that letter's side of the pad's baseline (F-2: ز with a long flat tail as ذ).
+ * - On a single letter's pad, one letter of a ScriptConfig gate twin (ر and د, ز and ذ) is never named for the
+ *   other: a ز with a flat tail, or written a little high, reads as ذ to a free-position fit, and only the
+ *   baseline separates them, which a hand's placement does not keep (F-2 and R2-1, R-136).
  *
  * The grade never waits more than PAD_GATE_BUDGET ms past the scorer's accept (R-97, R-113): the
  * recognizer runs one step per macrotask (a scorer call, or a word model not built yet), a step is
@@ -89,12 +90,8 @@ export interface PadGateInput {
   policy?: RecognizePolicy;
   /** EXTRA_LETTERS_MARGIN unless given; null turns the O-2 rule off (G1 alone) */
   extraMargin?: number | null;
-  /**
-   * How far the ink's body reaches below the target's pad baseline, in ems of the target's layout, and the
-   * script's baseline pairs: a letter of a pair is named for the other only from its own side of the line.
-   * Left out: no pair check.
-   */
-  baseline?: { depthEm: number; pairs: ScriptConfig['baselinePairs'] };
+  /** The script's gate twins (ScriptConfig.gateTwins): neither letter of a pair is named for the other. Left out: none. */
+  twins?: ScriptConfig['gateTwins'];
   /** PAD_GATE_BUDGET unless given */
   budgetMs?: number;
   /** What building one word model is expected to take, ms (modelBuildMs() in the app) */
@@ -122,7 +119,7 @@ export type LateWhy =
   /** A step threw */
   | 'error';
 
-/** Why a word the shortlist would name was kept back (fix round 1): under the target's own score, or from the wrong side of a baseline pair. */
+/** Why a word the shortlist would name was kept back: under the target's own score, or a gate twin of the target. */
 export type HeldWhy = 'target' | 'pair';
 
 export interface GateResult extends Naming {
@@ -234,8 +231,8 @@ export function padGate(input: PadGateInput, deps: PadGateDeps): GateRun {
     if (naming.word && naming.word !== input.target) {
       // F-1: never named under the target's own accept score (the target may be off the shortlist).
       if (!naming.best || naming.best.score <= input.score) held = 'target';
-      // F-2: one letter of a baseline pair for the other only from that letter's side of the line.
-      else if (input.baseline && !pairSideAgrees(input.target, naming.word, input.baseline)) held = 'pair';
+      // F-2, R2-1: never one letter of a gate twin for the other.
+      else if (input.twins && areTwins(input.target, naming.word, input.twins)) held = 'pair';
       if (held) {
         naming = { ...naming, word: null };
         extra = false;
@@ -261,50 +258,11 @@ export function padGate(input: PadGateInput, deps: PadGateDeps): GateRun {
 }
 
 /**
- * Whether naming `named` for `target` agrees with where the ink's body ends (F-2): true unless the two are
- * the two letters of one baseline pair and the ink ends on the target's side of the line.
+ * Whether `target` and `named` are the two letters of one of the script's gate twins (ر and د, ز and ذ): on a
+ * single letter's pad the gate never names one for the other (R-135's fallback, adopted under R-136).
  */
-export function pairSideAgrees(target: string, named: string, b: { depthEm: number; pairs: ScriptConfig['baselinePairs'] }): boolean {
-  const pair = b.pairs.pairs.find(([below, on]) => (target === below && named === on) || (target === on && named === below));
-  if (!pair) return true;
-  const below = b.depthEm >= b.pairs.depthEm;
-  return named === pair[0] ? below : !below;
-}
-
-/**
- * How far the ink's body reaches below a baseline, in ems: dot-like strokes (small against the whole ink's
- * height, and short: inkShape's rule) are left out, so a dot written low does not count.
- */
-export function bodyDepthEm(strokes: readonly Stroke[], baseline: number, em: number): number {
-  const live = strokes.filter((s) => s.points.length);
-  if (!live.length || em <= 0) return 0;
-  let y0 = Infinity,
-    y1 = -Infinity;
-  for (const s of live)
-    for (const p of s.points) {
-      y0 = Math.min(y0, p.y);
-      y1 = Math.max(y1, p.y);
-    }
-  const H = Math.max(1, y1 - y0);
-  let bottom = -Infinity;
-  for (const s of live) {
-    let x0 = Infinity,
-      x1 = -Infinity,
-      sy0 = Infinity,
-      sy1 = -Infinity,
-      len = 0;
-    s.points.forEach((p, i) => {
-      x0 = Math.min(x0, p.x);
-      x1 = Math.max(x1, p.x);
-      sy0 = Math.min(sy0, p.y);
-      sy1 = Math.max(sy1, p.y);
-      if (i) len += Math.hypot(p.x - s.points[i - 1].x, p.y - s.points[i - 1].y);
-    });
-    const dot = Math.max(x1 - x0, sy1 - sy0) < 0.22 * H && len < 0.35 * H;
-    if (!dot) bottom = Math.max(bottom, sy1);
-  }
-  if (bottom === -Infinity) bottom = y1;
-  return (bottom - baseline) / em;
+export function areTwins(target: string, named: string, twins: readonly (readonly [string, string])[]): boolean {
+  return twins.some(([a, b]) => (target === a && named === b) || (target === b && named === a));
 }
 
 // ---------- the app's run, and its log ----------
@@ -364,7 +322,6 @@ export function stubPadGate(deps: Partial<PadGateDeps> | null) {
 /** G1 as WritingExercise runs it at Check: the real scorer and model cache, the lesson scope of the item's texts. */
 export function gatePad(c: PadCheck): GateRun {
   const script = c.script ?? arabic;
-  const tl = layoutOf(c.layout, c.target, script);
   const base = missDeps({
     strokes: c.strokes,
     targets: c.accepted,
@@ -400,7 +357,7 @@ export function gatePad(c: PadCheck): GateRun {
       scope: scopeFor(c.accepted, MODULES).lesson,
       budgetMs: c.budgetMs,
       buildMs: modelBuildMs(),
-      baseline: { depthEm: bodyDepthEm(c.strokes, tl.baseline, tl.fontSize), pairs: script.baselinePairs },
+      twins: script.gateTwins,
     },
     deps,
   );

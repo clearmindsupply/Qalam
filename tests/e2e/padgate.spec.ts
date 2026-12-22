@@ -20,6 +20,8 @@ const SIZES = [
   [1368, 912],
   [390, 844],
 ] as const;
+/** The order's two sizes and the Surface in portrait. */
+const SIZES_3 = [...SIZES, [912, 1368]] as const;
 
 const bar = (page: Page) => page.locator('.checkbar');
 const item = (page: Page) => page.locator('.ex-write');
@@ -163,6 +165,8 @@ const IVV_INK = (t: string, style: string, W: number, H: number): Pt[][] => {
   if (style === 'padsk') return pk;
   if (style === 'tail') return tailOf(base);
   if (style === 'padtail') return tailOf(pk);
+  // TO-42C IV&V round 2 (R2-1): the padtail ink written 0.08 em higher (z-padtail-up008 in its zpad grid).
+  if (style === 'padtail-up008') return tailOf(pk).map((part) => part.map(([x, y]): Pt => clamp([x, y - 0.08 * em])));
   if (style === 'v3') return scaled(1.15, 0.03);
   if (style === 'wob6') return scaled(1, 0.06);
   if (style === 'hand')
@@ -218,7 +222,17 @@ const lastGate = (page: Page) =>
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const log = (window as any).__qalam.padGateLog;
     return log.at(-1) as
-      { outcome: string; late: string | null; word: string | null; score: number; waitMs: number; extra: boolean } | undefined;
+      | {
+          outcome: string;
+          late: string | null;
+          word: string | null;
+          score: number;
+          waitMs: number;
+          extra: boolean;
+          held: string | null;
+          best: string | null;
+        }
+      | undefined;
   });
 
 /** Press Check, and the ms until the bar shows a grade. */
@@ -347,32 +361,32 @@ test('F-1 at 912x1368, the Surface in portrait: أحلام written at the pad’
 });
 
 /**
- * Fix round 1, F-2 (R-135): ز with its tail run on 0.15 em is no longer refused as ذ (its body ends below the
- * baseline, on ز's side of the line), and ذ written for ز, which sits on the line, is still refused as ذ.
+ * F-2 and R2-1 (R-135, R-136): on a single letter's pad, G1 never names ز for ذ or ذ for ز (nor ر and د for each
+ * other). A ز with its tail run on 0.15 em, on the line or written 0.08 em higher, is accepted; ذ written for ز
+ * is graded by the scorer alone, as R-136 measured (G1 names ذ and keeps it back).
  */
-for (const [W, H] of [
-  [1368, 912],
-  [912, 1368],
-] as const)
-  test(`F-2 at ${W}x${H}: ز with its tail run on, on "Copy zāy", is accepted`, async ({ page }) => {
-    await page.setViewportSize({ width: W, height: H });
-    await toItem(page, 'course/ab-u4/written', 'Copy zāy, the z sound.');
-    await writePadPaths(page, await penSession(page), await ivvInk(page, 'ز', 'padtail'));
-    await checkTimed(page);
-    await expect(bar(page)).toHaveAttribute('data-state', 'correct');
-    await expect(item(page)).not.toHaveAttribute('data-gate', 'refused');
-  });
+for (const [W, H] of SIZES_3)
+  for (const style of ['padtail', 'padtail-up008'] as const)
+    test(`F-2 at ${W}x${H}: ز with its tail run on${style === 'padtail' ? ',' : ', written 0.08 em higher,'} on "Copy zāy" is accepted`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: W, height: H });
+      await toItem(page, 'course/ab-u4/written', 'Copy zāy, the z sound.');
+      await writePadPaths(page, await penSession(page), await ivvInk(page, 'ز', style));
+      await checkTimed(page);
+      await expect(bar(page)).toHaveAttribute('data-state', 'correct');
+      await expect(item(page)).not.toHaveAttribute('data-gate', 'refused');
+    });
 
-test('F-2 at 1368x912: ذ written on "Copy zāy" sits on the line and is still refused as ذ', async ({ page }) => {
+test('F-2 at 1368x912: ذ written on "Copy zāy" is graded by the scorer alone: G1 names ذ and keeps it back', async ({ page }) => {
   await page.setViewportSize({ width: 1368, height: 912 });
   await toItem(page, 'course/ab-u4/written', 'Copy zāy, the z sound.');
   // At the pad's own size, as writeOnPad writes it.
   await writeOnPad(page, await penSession(page), 'ذ');
   await checkTimed(page);
-  await expect(bar(page)).toHaveAttribute('data-state', 'wrong');
-  await expect(item(page)).toHaveAttribute('data-gate', 'refused');
-  expect((await lastGate(page))!.word).toBe('ذ');
-  await expect(bar(page).locator('.result-title')).toHaveText('Different letter');
+  await expect(bar(page)).toHaveAttribute('data-state', 'correct');
+  await expect(item(page)).toHaveAttribute('data-gate', 'passed');
+  expect(await lastGate(page)).toMatchObject({ word: null, held: 'pair', best: 'ذ' });
 });
 
 /**
