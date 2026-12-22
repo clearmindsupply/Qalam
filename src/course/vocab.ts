@@ -383,7 +383,7 @@ export const VOCAB: Record<string, VocabEntry> = {
   الشقة: { voc: 'الشَّقَّة', tr: 'ash-shaqqa', en: 'the apartment' },
   أزور: { voc: 'أَزُور', tr: 'azūr', en: 'I visit' },
   كان: { voc: 'كانَ', tr: 'kāna', en: 'was, is (after if)' },
-  جميلا: { voc: 'جَمِيلًا', tr: 'jamīlan', en: 'nice (after كان)' },
+  جميلا: { voc: 'جَمِيلًا', tr: 'jamīlan', en: 'nice (after كان or a word in -an)' },
   نذهب: { voc: 'نَذْهَب', tr: 'nadhhab', en: 'we go' },
   البحر: { voc: 'البَحْر', tr: 'al-baḥr', en: 'the sea' },
 

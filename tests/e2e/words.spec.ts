@@ -64,86 +64,102 @@ async function toCheck(page: Page, n: number) {
   }
 }
 
-test('New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done', async ({
-  page,
-}) => {
-  // Phrases are checked by Check word, as this test writes them (flow.spec covers the automatic checks).
-  await checkWordsByHand(page);
-  // Ten words written with the simulated pen, one CDP event at a time: about 80 s on a quiet
-  // 2-core machine, so leave room for a loaded one.
-  test.setTimeout(300_000);
+/**
+ * New words, driven through ak1-c1 New words 1 (TO-41I, item E). The one test that did all of it wrote twelve words
+ * with the simulated pen, about 10 s a word on a quiet machine, and took 4.8 of its 5 minutes at load 8, so it runs as
+ * seven parts. Every part walks the same part from its start with the same steps: Next on each card, the checks
+ * answered (the first right, the second wrong, the rest right), the match skipped. Parts 1 to 6 each write two of the
+ * twelve writing items with the pen and skip the others, so together they write every Copy and every Write from memory
+ * item once, as the one test did:
+ *
+ * - part 1: the first card in full (forms, speech, focus, Play audio, the item count), Write it, and the Copy items
+ *   for words 1 and 2;
+ * - parts 2 and 3: the Copy items for words 3 and 4, then 5 and 6;
+ * - part 4: the checks in full (the right one says what the word means, the wrong one names the answer and the
+ *   pick), and Write from memory for words 1 and 2;
+ * - parts 5 and 6: Write from memory for words 3 and 4, then 5 and 6;
+ * - part 7: the part's end, with the Copy item for word 1 written with the pen and the other writing items skipped:
+ *   every card counted, every word copied and recalled, the first-try score, where the word passed with the pen
+ *   counts as right and each skipped item as a miss (TO-41I IV&V F-2), Review, the parts list and the lesson row.
+ */
+const NEW_WORDS = 'course/ak1-c1/words-1';
+
+interface Walk {
+  /** Writing items (by their place among the part's writing items) to write with the pen; the rest are skipped */
+  pen: number[];
+  /** Stop when this is on screen; otherwise walk to the end of the part */
+  stop?: (page: Page) => Promise<boolean>;
+}
+
+interface Tally {
+  intros: number;
+  graded: number;
+  misses: number;
+  checks: number;
+  /** Write from memory items seen, first appearances */
+  recalls: number;
+  /** Writing items passed with the pen, by their place among the part's writing items */
+  penned: number[];
+}
+
+/** The part's items, its writing items, how many cards, and how many items in all. */
+function newWords() {
   const lesson = findLesson('ak1-c1')!.lesson;
   const items = lesson.parts['words-1'];
   const writes = items.filter((x): x is WriteExercise => x.kind === 'write');
-  await open(page, 'course/ak1-c1/words-1');
+  return { lesson, items, writes, count: items.filter((x) => x.kind === 'intro').length, total: items.length };
+}
 
-  // The first intro card: stored forms, spoken from the vowelled form through speech.ts.
-  await expect(page.getByRole('heading', { name: /^New word 1 of \d$/ })).toBeVisible();
-  const count = Number((await page.locator('.ex-intro .ex-title').textContent())!.match(/of (\d)/)![1]);
-  const word = (await page.locator('.intro-ar').textContent())!;
-  const e = VOCAB[word];
-  expect(e).toBeTruthy();
-  await expect(page.locator('.intro-voc')).toHaveText(e.voc);
-  await expect(page.locator('.intro-tr')).toHaveText(e.tr);
-  await expect(page.locator('.intro-en')).toHaveText(e.en);
-  await expect.poll(async () => (await spoken(page)).map((s) => s.text)).toEqual([e.voc]);
-  await expect(page.locator('.ex-intro .ex-title')).toBeFocused();
-  await page.getByRole('button', { name: 'Play audio' }).click();
-  expect((await spoken(page)).at(-1)?.text).toBe(e.voc);
-  // The bar counts intro cards too.
-  const total = Number((await page.locator('.runner-count').textContent())!.split('/')[1]);
-  expect(total).toBe(items.length);
-
-  // The card leads straight to writing the word while it is shown (R-33).
-  await page.getByRole('button', { name: 'Write it' }).click();
-  await expect(page.getByRole('heading', { name: 'Copy' })).toBeVisible();
-  await expect(page.locator('.ex-write .ex-sub')).toHaveText(`Copy the word for: ${e.en}`);
-  await expect(page.locator('.model-card')).toHaveText(word);
-  await expect(page.locator('.runner-count')).toHaveText(`1/${total}`);
-  const c = await penSession(page);
-  await writeItem(page, c, word);
-  await expect(page.getByRole('heading', { name: `New word 2 of ${count}` })).toBeVisible();
-  await expect(page.locator('.runner-count')).toHaveText(`2/${total}`);
-
-  // The rest of the part: next through intro cards, write every word with the pen, answer the
-  // first check right and the second wrong, the rest right, and skip the match.
-  let intros = 1;
-  let graded = 1;
-  let misses = 0;
-  let checks = 0;
-  let recalls = 0;
+/**
+ * Walk ak1-c1 New words 1 from where it is: Next on cards; each writing item passed with the pen if `pen` names it,
+ * otherwise skipped (it comes back once at the end, and is skipped again); the first check right, the second wrong and
+ * the rest right; the match skipped. A Copy item shows its model; Write from memory shows none, keeps the word off the
+ * screen, and plays the word as it opens.
+ */
+async function walk(page: Page, c: Awaited<ReturnType<typeof penSession>>, t: Tally, w: Walk) {
+  const { writes } = newWords();
   for (let guard = 0; guard < 80 && (await page.locator('.done').count()) === 0; guard++) {
+    if (w.stop && (await w.stop(page))) return;
     const retry = (await page.locator('.retry-note').count()) > 0;
     if (await page.locator('.ex-intro').count()) {
-      intros++;
+      t.intros++;
       await page.locator('.checkbar .btn-primary').click();
     } else if (await page.locator('.ex-write').count()) {
-      graded++;
       const prompt = (await page.locator('.ex-write .ex-sub').textContent())!;
       const ex = writes.find((x) => x.prompt === prompt)!;
       expect(ex, prompt).toBeTruthy();
+      const n = writes.indexOf(ex);
+      if (!retry) t.graded++;
       if (ex.mode === 'copy') {
         await expect(page.getByRole('heading', { name: 'Copy' })).toBeVisible();
+        await expect(page.locator('.model-card')).toHaveText(ex.text);
       } else {
         // From memory: no model, the English on screen, and the word played as the item opens.
-        recalls++;
+        if (!retry) t.recalls++;
         await expect(page.getByRole('heading', { name: 'Write from memory' })).toBeVisible();
         await expect(page.locator('.model-card')).toHaveCount(0);
         await expect(page.locator('.ex-write')).not.toContainText(ex.text);
         await expect.poll(async () => (await spoken(page)).at(-1)?.text).toBe(ex.audio);
       }
-      await writeItem(page, c, ex.text);
+      if (!retry && w.pen.includes(n)) {
+        await writeItem(page, c, ex.text);
+        t.penned.push(n);
+      } else {
+        if (!retry) t.misses++;
+        await page.getByRole('button', { name: 'Skip' }).click();
+        await expect(page.locator('.ex-write .ex-sub', { hasText: exact(prompt) })).toHaveCount(0);
+      }
     } else if (await page.locator('.ex-choose').count()) {
       if (!retry) {
-        graded++;
-        checks++;
+        t.graded++;
+        t.checks++;
       }
       const right = await rightAnswer(page);
-      if (checks === 2 && !retry) {
+      if (t.checks === 2 && !retry) {
         // Second check: wrong. The right one is shown and spoken.
-        misses++;
+        t.misses++;
         const texts = await page.locator('.choose-text').allTextContents();
-        const wrong = texts.find((t) => t !== right)!;
+        const wrong = texts.find((x) => x !== right)!;
         await option(page, wrong).click();
         await page.getByRole('button', { name: 'Check', exact: true }).click();
         await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'wrong');
@@ -159,42 +175,163 @@ test('New words: each word is shown, spoken, and copied, checks are graded, ever
         await option(page, right).click();
         await page.getByRole('button', { name: 'Check', exact: true }).click();
         await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'correct');
-        if (checks === 1) await expect(page.locator('.result-detail')).toContainText(' means ');
+        if (t.checks === 1) await expect(page.locator('.result-detail')).toContainText(' means ');
       }
       await page.getByRole('button', { name: 'Continue' }).click();
     } else {
       // The match: skipped, so it comes back once at the end (not counted again).
       if (!retry) {
-        graded++;
-        misses++;
+        t.graded++;
+        t.misses++;
       }
       await page.getByRole('button', { name: 'Skip' }).click();
     }
   }
-  expect(intros).toBe(count);
-  expect(intros + graded).toBe(total);
-  // Every word was copied and then written from memory at the end.
-  expect(writes.filter((x) => x.mode === 'copy')).toHaveLength(count);
-  expect(recalls).toBe(count);
-  // Intro cards are not answers: the score counts checks and writing.
-  await expect(page.locator('.tile-stat.is-first .sr-only')).toHaveText(`${Math.round((100 * (graded - misses)) / graded)}%`);
-  const review = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('qalam.review.v1') ?? '{}')));
-  expect(review.some((k) => k.startsWith('choose|'))).toBe(true);
-  expect(review.some((k) => k.startsWith('intro|'))).toBe(false);
+  expect(w.stop, 'the walk reached the end of the part before its stop').toBeUndefined();
+}
 
-  // The lesson's parts, as many New words parts as its word list makes, then the four practice parts.
-  const parts = partsOf(lesson).map((p) => p.label);
-  expect(parts.slice(0, 2)).toEqual(['New words 1', 'New words 2']);
-  await expect(page.getByRole('button', { name: `Next: ${parts[1]}` })).toBeVisible();
-  await finishWith(page, 'Back to lesson');
-  await expect(page).toHaveURL(/#\/course\/ak1-c1$/);
-  const row = page.locator('.part-row', { hasText: 'New words 1' });
-  await expect(row).toHaveClass(/is-done/);
-  await expect(row).toContainText(`Best: ${graded - misses} of ${graded} first try`);
-  // The row counts what the item counter in the part counts, every card (40A-14), and says how many
-  // take an answer, the total of "Best".
-  await expect(row).toContainText(` ${total} items, ${graded} to answer.`);
-  await expect(page.locator('.part-row .set-title')).toHaveText(parts);
+const tally = (): Tally => ({ intros: 0, graded: 0, misses: 0, checks: 0, recalls: 0, penned: [] });
+/** The n-th card (1-based) is on screen. */
+const atCard = (n: number) => async (page: Page) =>
+  (await page.locator('.ex-intro').count()) > 0 &&
+  (await page.locator('.ex-intro .ex-title').textContent())!.startsWith(`New word ${n} of`);
+/** The writing item with this place among the part's writing items is on screen. */
+const atWrite = (n: number) => async (page: Page) =>
+  (await page.locator('.ex-write').count()) > 0 && (await page.locator('.ex-write .ex-sub').textContent()) === newWords().writes[n].prompt;
+
+// Ten words written with the simulated pen, one CDP event at a time, took about 80 s on a quiet 2-core machine and
+// 4.8 minutes at load 8; each part writes two at most. Phrases are checked by Check word, as these parts write them
+// (flow.spec covers the automatic checks).
+test.describe('New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done', () => {
+  test.beforeEach(async ({ page }) => {
+    await checkWordsByHand(page);
+    test.setTimeout(300_000);
+  });
+
+  test('part 1: the first card is shown and spoken, Copy follows it, and words 1 and 2 are copied with the pen', async ({ page }) => {
+    const { items, writes, count, total } = newWords();
+    await open(page, NEW_WORDS);
+
+    // The first intro card: stored forms, spoken from the vowelled form through speech.ts.
+    await expect(page.getByRole('heading', { name: /^New word 1 of \d$/ })).toBeVisible();
+    expect(Number((await page.locator('.ex-intro .ex-title').textContent())!.match(/of (\d)/)![1])).toBe(count);
+    const word = (await page.locator('.intro-ar').textContent())!;
+    const e = VOCAB[word];
+    expect(e).toBeTruthy();
+    await expect(page.locator('.intro-voc')).toHaveText(e.voc);
+    await expect(page.locator('.intro-tr')).toHaveText(e.tr);
+    await expect(page.locator('.intro-en')).toHaveText(e.en);
+    await expect.poll(async () => (await spoken(page)).map((s) => s.text)).toEqual([e.voc]);
+    await expect(page.locator('.ex-intro .ex-title')).toBeFocused();
+    await page.getByRole('button', { name: 'Play audio' }).click();
+    expect((await spoken(page)).at(-1)?.text).toBe(e.voc);
+    // The bar counts intro cards too.
+    expect(Number((await page.locator('.runner-count').textContent())!.split('/')[1])).toBe(total);
+    expect(total).toBe(items.length);
+
+    // The card leads straight to writing the word while it is shown (R-33).
+    await page.getByRole('button', { name: 'Write it' }).click();
+    await expect(page.getByRole('heading', { name: 'Copy' })).toBeVisible();
+    await expect(page.locator('.ex-write .ex-sub')).toHaveText(`Copy the word for: ${e.en}`);
+    await expect(page.locator('.model-card')).toHaveText(word);
+    await expect(page.locator('.runner-count')).toHaveText(`1/${total}`);
+    expect(writes[0].text).toBe(word);
+    const c = await penSession(page);
+    await writeItem(page, c, word);
+    await expect(page.getByRole('heading', { name: `New word 2 of ${count}` })).toBeVisible();
+    await expect(page.locator('.runner-count')).toHaveText(`2/${total}`);
+
+    // Card 2 and its Copy item, with the pen; stop at card 3.
+    const t = { ...tally(), intros: 1, graded: 1, penned: [0] };
+    await walk(page, c, t, { pen: [1], stop: atCard(3) });
+    expect(t.penned).toEqual([0, 1]);
+    expect(t.intros).toBe(2);
+  });
+
+  for (const [part, from] of [
+    [2, 2],
+    [3, 4],
+  ] as const)
+    test(`part ${part}: words ${from + 1} and ${from + 2} are copied with the pen`, async ({ page }) => {
+      const { writes, count } = newWords();
+      await open(page, NEW_WORDS);
+      const c = await penSession(page);
+      const t = tally();
+      // The cards from the first, the Copy items before these two skipped; stop at the next card, or at the first check.
+      const stop = from + 2 < count ? atCard(from + 3) : async (p: Page) => (await p.locator('.ex-choose').count()) > 0;
+      await walk(page, c, t, { pen: [from, from + 1], stop });
+      expect(t.penned).toEqual([from, from + 1]);
+      expect(writes.slice(from, from + 2).every((x) => x.mode === 'copy')).toBe(true);
+    });
+
+  test('part 4: checks are graded, a wrong one names the answer and the pick, and words 1 and 2 are written from memory', async ({
+    page,
+  }) => {
+    const { writes, count } = newWords();
+    await open(page, NEW_WORDS);
+    const c = await penSession(page);
+    const t = tally();
+    // The Copy items skipped, the checks and the match as in the full walk; stop at Write from memory for word 3.
+    await walk(page, c, t, { pen: [count, count + 1], stop: atWrite(count + 2) });
+    expect(t.checks).toBe(count);
+    expect(t.penned).toEqual([count, count + 1]);
+    expect(writes.slice(count, count + 2).every((x) => x.mode === 'recall')).toBe(true);
+  });
+
+  for (const [part, from, stop] of [
+    [5, 2, atWrite],
+    [6, 4, null],
+  ] as const)
+    test(`part ${part}: words ${from + 1} and ${from + 2} are written from memory`, async ({ page }) => {
+      const { writes, count } = newWords();
+      await open(page, NEW_WORDS);
+      const c = await penSession(page);
+      const t = tally();
+      // Stop at the next Write from memory item, or after the last, where the items missed come back.
+      const until = stop ? stop(count + from + 2) : async (p: Page) => (await p.locator('.retry-note').count()) > 0;
+      await walk(page, c, t, { pen: [count + from, count + from + 1], stop: until });
+      expect(t.penned).toEqual([count + from, count + from + 1]);
+      expect(writes.slice(count + from, count + from + 2).every((x) => x.mode === 'recall')).toBe(true);
+    });
+
+  test('part 7: the part is scored and marked done, a word passed with the pen counts, and Review holds its misses', async ({ page }) => {
+    const { lesson, writes, count, total } = newWords();
+    await open(page, NEW_WORDS);
+    const c = await penSession(page);
+    const t = tally();
+    await walk(page, c, t, { pen: [0] });
+    expect(t.penned).toEqual([0]);
+    expect(t.intros).toBe(count);
+    expect(t.intros + t.graded).toBe(total);
+    // Right on the first try: the Copy item passed with the pen and every check but the second (6 of 19 here). The
+    // wrong check, the match and the eleven skipped writing items are misses. Were the pen's word not counted, the
+    // score and Best below would be one lower.
+    const firstTry = t.penned.length + t.checks - 1;
+    expect(t.graded - t.misses).toBe(firstTry);
+    // Every word was copied and then written from memory at the end; parts 1 to 6 write each of them with the pen.
+    expect(writes.filter((x) => x.mode === 'copy')).toHaveLength(count);
+    expect(t.recalls).toBe(count);
+    expect(writes.slice(count).every((x) => x.mode === 'recall')).toBe(true);
+    // Intro cards are not answers: the score counts checks and writing.
+    await expect(page.locator('.tile-stat.is-first .sr-only')).toHaveText(`${Math.round((100 * firstTry) / t.graded)}%`);
+    const review = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('qalam.review.v1') ?? '{}')));
+    expect(review.some((k) => k.startsWith('choose|'))).toBe(true);
+    expect(review.some((k) => k.startsWith('intro|'))).toBe(false);
+
+    // The lesson's parts, as many New words parts as its word list makes, then the four practice parts.
+    const parts = partsOf(lesson).map((p) => p.label);
+    expect(parts.slice(0, 2)).toEqual(['New words 1', 'New words 2']);
+    await expect(page.getByRole('button', { name: `Next: ${parts[1]}` })).toBeVisible();
+    await finishWith(page, 'Back to lesson');
+    await expect(page).toHaveURL(/#\/course\/ak1-c1$/);
+    const row = page.locator('.part-row', { hasText: 'New words 1' });
+    await expect(row).toHaveClass(/is-done/);
+    await expect(row).toContainText(`Best: ${firstTry} of ${t.graded} first try`);
+    // The row counts what the item counter in the part counts, every card (40A-14), and says how many
+    // take an answer, the total of "Best".
+    await expect(row).toContainText(` ${total} items, ${t.graded} to answer.`);
+    await expect(page.locator('.part-row .set-title')).toHaveText(parts);
+  });
 });
 
 test('a choose item works from the keyboard: number keys pick, Enter checks, Enter continues', async ({ page }) => {
