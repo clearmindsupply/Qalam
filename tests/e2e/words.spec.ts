@@ -66,20 +66,20 @@ async function toCheck(page: Page, n: number) {
 
 /**
  * New words, driven through ak1-c1 New words 1 (TO-41I, item E). The one test that did all of it wrote twelve words
- * with the simulated pen, about 10 s a word on a quiet machine and 4.8 of its 5 minutes at load 8, so it runs as six
- * parts. Every part walks the same part from its start with the same steps: Next on each card, the checks answered
- * (the first right, the second wrong, the rest right), the match skipped. Each part writes two of the twelve writing
- * items with the pen and skips the others, so together the parts write every Copy and every Write from memory item
- * once, as the one test did:
+ * with the simulated pen, about 10 s a word on a quiet machine, and took 4.8 of its 5 minutes at load 8, so it runs as
+ * seven parts. Every part walks the same part from its start with the same steps: Next on each card, the checks
+ * answered (the first right, the second wrong, the rest right), the match skipped. Parts 1 to 6 each write two of the
+ * twelve writing items with the pen and skip the others, so together they write every Copy and every Write from memory
+ * item once, as the one test did:
  *
  * - part 1: the first card in full (forms, speech, focus, Play audio, the item count), Write it, and the Copy items
  *   for words 1 and 2;
  * - parts 2 and 3: the Copy items for words 3 and 4, then 5 and 6;
  * - part 4: the checks in full (the right one says what the word means, the wrong one names the answer and the
  *   pick), and Write from memory for words 1 and 2;
- * - part 5: Write from memory for words 3 and 4;
- * - part 6: Write from memory for words 5 and 6, then the part's end: every card counted, every word copied and
- *   recalled, the first-try score with each skipped item as a miss, Review, the parts list and the lesson row.
+ * - parts 5 and 6: Write from memory for words 3 and 4, then 5 and 6;
+ * - part 7: the part's end, every writing item skipped: every card counted, every word copied and recalled, the
+ *   first-try score with each skipped item as a miss, Review, the parts list and the lesson row.
  */
 const NEW_WORDS = 'course/ak1-c1/words-1';
 
@@ -199,7 +199,7 @@ const atWrite = (n: number) => async (page: Page) =>
   (await page.locator('.ex-write').count()) > 0 && (await page.locator('.ex-write .ex-sub').textContent()) === newWords().writes[n].prompt;
 
 // Ten words written with the simulated pen, one CDP event at a time, took about 80 s on a quiet 2-core machine and
-// 4.8 minutes at load 8; each part writes two. Phrases are checked by Check word, as these parts write them
+// 4.8 minutes at load 8; each part writes two at most. Phrases are checked by Check word, as these parts write them
 // (flow.spec covers the automatic checks).
 test.describe('New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done', () => {
   test.beforeEach(async ({ page }) => {
@@ -277,25 +277,29 @@ test.describe('New words: each word is shown, spoken, and copied, checks are gra
     expect(writes.slice(count, count + 2).every((x) => x.mode === 'recall')).toBe(true);
   });
 
-  test('part 5: words 3 and 4 are written from memory', async ({ page }) => {
-    const { writes, count } = newWords();
-    await open(page, NEW_WORDS);
-    const c = await penSession(page);
-    const t = tally();
-    await walk(page, c, t, { pen: [count + 2, count + 3], stop: atWrite(count + 4) });
-    expect(t.penned).toEqual([count + 2, count + 3]);
-    expect(writes.slice(count + 2, count + 4).every((x) => x.mode === 'recall')).toBe(true);
-  });
+  for (const [part, from, stop] of [
+    [5, 2, atWrite],
+    [6, 4, null],
+  ] as const)
+    test(`part ${part}: words ${from + 1} and ${from + 2} are written from memory`, async ({ page }) => {
+      const { writes, count } = newWords();
+      await open(page, NEW_WORDS);
+      const c = await penSession(page);
+      const t = tally();
+      // Stop at the next Write from memory item, or after the last, where the items missed come back.
+      const until = stop ? stop(count + from + 2) : async (p: Page) => (await p.locator('.retry-note').count()) > 0;
+      await walk(page, c, t, { pen: [count + from, count + from + 1], stop: until });
+      expect(t.penned).toEqual([count + from, count + from + 1]);
+      expect(writes.slice(count + from, count + from + 2).every((x) => x.mode === 'recall')).toBe(true);
+    });
 
-  test('part 6: words 5 and 6 are written from memory, the part is scored and marked done, and Review holds its misses', async ({
-    page,
-  }) => {
+  test('part 7: the part is scored and marked done, and Review holds its misses', async ({ page }) => {
     const { lesson, writes, count, total } = newWords();
     await open(page, NEW_WORDS);
     const c = await penSession(page);
     const t = tally();
-    await walk(page, c, t, { pen: [count + 4, count + 5] });
-    expect(t.penned).toEqual([count + 4, count + 5]);
+    await walk(page, c, t, { pen: [] });
+    expect(t.penned).toEqual([]);
     expect(t.intros).toBe(count);
     expect(t.intros + t.graded).toBe(total);
     // Every word was copied and then written from memory at the end; parts 1 to 6 write each of them with the pen.
