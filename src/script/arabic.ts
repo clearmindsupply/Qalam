@@ -61,6 +61,15 @@ export const arabic: ScriptConfig = {
   ],
   flow: 'rtl',
   marginSide: 'right',
+  // ر and ز end 0.16 em below the baseline, د and ذ 0.04 em above it. Measured over every ink style of TO-42C
+  // fix round 1 at three pad sizes, ر and ز written ink ends 0.10 em or more below, د and ذ 0.07 em or less.
+  baselinePairs: {
+    pairs: [
+      ['ر', 'د'],
+      ['ز', 'ذ'],
+    ],
+    depthEm: 0.085,
+  },
   flowAir: { above: 0.5, below: 0.44 },
   checkDots: true,
   letterDots: {

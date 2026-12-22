@@ -85,6 +85,133 @@ async function probeInk(page: Page, written: string): Promise<Pt[][]> {
   );
 }
 
+/**
+ * TO-42C IV&V's correct-ink styles (verification/TO-42C-ivv/tools/ivv-gate.spec.ts), for a pad of W x H:
+ * - native: the font's skeleton taken at a 220 px font, laid on the pad's layout of the word, resampled every 3 px;
+ * - padsk: the skeleton at the pad's own size, every third point (as writeOnPad takes it);
+ * - tail and padtail: native and padsk with the leftmost body's last stroke run on 0.15 em;
+ * - hand: native at 0.8x, slanted 0.18, moved left 0.1 and down 0.05 of the pad, shaky, dots off by 0.04 em;
+ * - v3: native at 1.15x with a 0.03 em wobble; wob6: native with a 0.06 em wobble.
+ */
+const IVV_INK = (t: string, style: string, W: number, H: number): Pt[][] => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const q = (window as any).__qalam;
+  type SK = { layout: { fontSize: number; baseline: number; centerX: number }; parts: { x: number; y: number }[][] };
+  const L = q.layoutLine(W, H, t, q.arabic);
+  const em = L.fontSize;
+  const probe = q.layoutLine(4000, 1000, t, q.arabic).fontSize;
+  const sk: SK = q.skeletonStrokes(t, 4000, Math.round((1000 * 220) / probe));
+  const F = sk.layout.fontSize;
+  const k = em / F;
+  const rR = sk.layout.centerX + q.textWidth(t, q.arabic, F) / 2;
+  const rP = L.centerX + q.textWidth(t, q.arabic, em) / 2;
+  const base: Pt[][] = sk.parts.map((part) => {
+    const pts = part.map((p): Pt => [rP - (rR - p.x) * k, L.baseline + (p.y - sk.layout.baseline) * k]);
+    if (pts.length === 1) return pts;
+    const out: Pt[] = [pts[0]];
+    for (const p of pts.slice(1)) if (Math.hypot(p[0] - out[out.length - 1][0], p[1] - out[out.length - 1][1]) >= 3) out.push(p);
+    if (out[out.length - 1] !== pts[pts.length - 1]) out.push(pts[pts.length - 1]);
+    return out;
+  });
+  const pk: Pt[][] = (q.skeletonStrokes(t, W, H).parts as { x: number; y: number }[][]).map((part) =>
+    part.filter((_, i) => i % 3 === 0 || i === part.length - 1 || part.length < 6).map((p): Pt => [p.x, p.y]),
+  );
+  const clamp = ([x, y]: Pt): Pt => [Math.max(2, Math.min(W - 2, x)), Math.max(2, Math.min(H - 2, y))];
+  const all = base.flat();
+  const cx = (Math.min(...all.map((p) => p[0])) + Math.max(...all.map((p) => p[0]))) / 2;
+  const cy = (Math.min(...all.map((p) => p[1])) + Math.max(...all.map((p) => p[1]))) / 2;
+  let seed = 104729 + [...t].reduce((a, c) => a + c.charCodeAt(0), 0);
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  const scaled = (s: number, wob: number) =>
+    base.map((part) =>
+      part.map(([x, y]): Pt => {
+        let X = cx + (x - cx) * s,
+          Y = cy + (y - cy) * s;
+        if (part.length > 1) {
+          X += wob * em * Math.sin(Y / (0.22 * em));
+          Y += wob * em * Math.sin(X / (0.3 * em));
+        }
+        return clamp([X, Y]);
+      }),
+    );
+  const tailOf = (src: Pt[][]) => {
+    const bodies = src.filter((p) => p.length > 1);
+    let bi = -1,
+      minX = Infinity;
+    bodies.forEach((p, i) => {
+      const m = Math.min(p[0][0], p[p.length - 1][0]);
+      if (m < minX) {
+        minX = m;
+        bi = i;
+      }
+    });
+    return src.map((part) => {
+      if (bi < 0 || part !== bodies[bi] || part.length < 8) return part;
+      const atEnd = part[part.length - 1][0] <= part[0][0];
+      const pp = atEnd ? part : [...part].reverse();
+      const a = pp[pp.length - 6],
+        b = pp[pp.length - 1];
+      const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      const ext: Pt[] = [];
+      for (let j = 1; j <= 6; j++)
+        ext.push(clamp([b[0] + ((b[0] - a[0]) / d) * 0.025 * em * j, b[1] + ((b[1] - a[1]) / d) * 0.025 * em * j]));
+      const q2 = [...pp, ...ext];
+      return atEnd ? q2 : q2.reverse();
+    });
+  };
+  if (style === 'native') return base;
+  if (style === 'padsk') return pk;
+  if (style === 'tail') return tailOf(base);
+  if (style === 'padtail') return tailOf(pk);
+  if (style === 'v3') return scaled(1.15, 0.03);
+  if (style === 'wob6') return scaled(1, 0.06);
+  if (style === 'hand')
+    return base.map((part) =>
+      part.map(([x, y]): Pt => {
+        const u = (x - cx) * 0.8,
+          v = (y - cy) * 0.8;
+        let X = cx + u - 0.18 * v - 0.1 * W,
+          Y = cy + v + 0.05 * H;
+        if (part.length === 1) {
+          X += 0.04 * em;
+          Y -= 0.03 * em;
+        } else {
+          X += 0.025 * em * Math.sin(Y / (0.37 * em)) + (rnd() - 0.5) * 2;
+          Y += 0.025 * em * Math.sin(X / (0.41 * em)) + (rnd() - 0.5) * 2;
+        }
+        return clamp([X, Y]);
+      }),
+    );
+  throw new Error(`no style ${style}`);
+};
+
+/** An IV&V-style ink of `t` for the pad on screen. */
+async function ivvInk(page: Page, t: string, style: string): Promise<Pt[][]> {
+  const box = (await page.locator('.ex-write .pad').boundingBox())!;
+  return page.evaluate(([t, style, W, H, src]) => (new Function(`return (${src})`)() as typeof IVV_INK)(t, style, W, H), [
+    t,
+    style,
+    Math.round(box.width),
+    Math.round(box.height),
+    IVV_INK.toString(),
+  ] as [string, string, number, number, string]);
+}
+
+/** Open the Practice set with these one-word copy items (the app's "Practice from your writing" set). */
+async function practice(page: Page, words: string[]) {
+  await page.addInitScript((words) => {
+    const exercises = words.map((text) => ({ kind: 'write', mode: 'copy', text, prompt: 'Copy this word from your writing.' }));
+    localStorage.setItem('qalam.practice.v1', JSON.stringify({ id: 'practice', title: 'Practice from your writing', exercises }));
+  }, words);
+  await open(page, 'run/practice');
+  const hooked = await item(page)
+    .getAttribute('data-models', { timeout: 1000 })
+    .then((v) => v !== null)
+    .catch(() => false);
+  if (hooked) await expect(item(page)).toHaveAttribute('data-models', 'ready', { timeout: 60_000 });
+  else await page.waitForTimeout(8000);
+}
+
 /** The last G1 decision the app logged. */
 const lastGate = (page: Page) =>
   page.evaluate(() => {
@@ -182,6 +309,159 @@ for (const [W, H] of SIZES) {
       });
   });
 }
+
+/**
+ * Fix round 1, F-1 (R-135): a right word is never refused as a word that scores under its own accept score, even
+ * when the prefilter leaves it off the shortlist. أمي was refused as في and أهلهم as نعم (TO-42C IV&V).
+ */
+for (const [W, H] of SIZES)
+  test.describe(`F-1 at ${W}x${H}`, () => {
+    test.beforeEach(async ({ page }) => {
+      await page.setViewportSize({ width: W, height: H });
+    });
+    test('أمي written as the font writes it, on "Copy the word for: my mother", is accepted', async ({ page }) => {
+      await toItem(page, 'course/ak1-c2/words-1', 'Copy the word for: my mother');
+      await writePadPaths(page, await penSession(page), await ivvInk(page, 'أمي', 'native'));
+      await checkTimed(page);
+      await expect(bar(page)).toHaveAttribute('data-state', 'correct');
+      await expect(item(page)).not.toHaveAttribute('data-gate', 'refused');
+    });
+    test('أهلهم written as the font writes it is accepted', async ({ page }) => {
+      await practice(page, ['أهلهم']);
+      await writePadPaths(page, await penSession(page), await ivvInk(page, 'أهلهم', 'native'));
+      await checkTimed(page);
+      await expect(bar(page)).toHaveAttribute('data-state', 'correct');
+      await expect(item(page)).not.toHaveAttribute('data-gate', 'refused');
+    });
+  });
+
+test('F-1 at 912x1368, the Surface in portrait: أحلام written at the pad’s own size, on "Copy the word for: dreams", is accepted', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 912, height: 1368 });
+  await toItem(page, 'course/ak3-l5/words-3', 'Copy the word for: dreams');
+  await writePadPaths(page, await penSession(page), await ivvInk(page, 'أحلام', 'padsk'));
+  await checkTimed(page);
+  await expect(bar(page)).toHaveAttribute('data-state', 'correct');
+  await expect(item(page)).not.toHaveAttribute('data-gate', 'refused');
+});
+
+/**
+ * Fix round 1, F-2 (R-135): ز with its tail run on 0.15 em is no longer refused as ذ (its body ends below the
+ * baseline, on ز's side of the line), and ذ written for ز, which sits on the line, is still refused as ذ.
+ */
+for (const [W, H] of [
+  [1368, 912],
+  [912, 1368],
+] as const)
+  test(`F-2 at ${W}x${H}: ز with its tail run on, on "Copy zāy", is accepted`, async ({ page }) => {
+    await page.setViewportSize({ width: W, height: H });
+    await toItem(page, 'course/ab-u4/written', 'Copy zāy, the z sound.');
+    await writePadPaths(page, await penSession(page), await ivvInk(page, 'ز', 'padtail'));
+    await checkTimed(page);
+    await expect(bar(page)).toHaveAttribute('data-state', 'correct');
+    await expect(item(page)).not.toHaveAttribute('data-gate', 'refused');
+  });
+
+test('F-2 at 1368x912: ذ written on "Copy zāy" sits on the line and is still refused as ذ', async ({ page }) => {
+  await page.setViewportSize({ width: 1368, height: 912 });
+  await toItem(page, 'course/ab-u4/written', 'Copy zāy, the z sound.');
+  // At the pad's own size, as writeOnPad writes it.
+  await writeOnPad(page, await penSession(page), 'ذ');
+  await checkTimed(page);
+  await expect(bar(page)).toHaveAttribute('data-state', 'wrong');
+  await expect(item(page)).toHaveAttribute('data-gate', 'refused');
+  expect((await lastGate(page))!.word).toBe('ذ');
+  await expect(bar(page).locator('.result-title')).toHaveText('Different letter');
+});
+
+/**
+ * Fix round 1: TO-42C IV&V's 22 complete correct inks that G1 refused on e5604bf (verification/TO-42C-ivv/data/
+ * summary-gate.md), each made again in its style at its size and asked of the app's own gate with no budget,
+ * after the scorer accepts it as the pad does. None may be refused.
+ */
+const IVV_REFUSED: [string, string, string][] = [
+  ['1368x912', 'padtail', 'أعمالهم'],
+  ['1368x912', 'native', 'أمي'],
+  ['1368x912', 'padtail', 'ز'],
+  ['1368x912', 'padtail', 'أعمام'],
+  ['1368x912', 'native', 'أهلهم'],
+  ['1368x912', 'tail', 'أهلهم'],
+  ['390x844', 'native', 'أمي'],
+  ['390x844', 'padtail', 'أعمام'],
+  ['390x844', 'tail', 'أعمام'],
+  ['390x844', 'hand', 'أهلهم'],
+  ['390x844', 'native', 'أهلهم'],
+  ['390x844', 'padtail', 'أهلهم'],
+  ['390x844', 'tail', 'الإعلام'],
+  ['912x1368', 'native', 'أمي'],
+  ['912x1368', 'padtail', 'ز'],
+  ['912x1368', 'tail', 'أهلهم'],
+  ['912x1368', 'wob6', 'أهلهم'],
+  ['912x1368', 'padsk', 'أحلام'],
+  // From IV&V's O-2 sweep: the same inks, met again there.
+  ['1368x912', 'padtail', 'ز'],
+  ['912x1368', 'padsk', 'أحلام'],
+  ['912x1368', 'padtail', 'ز'],
+  ['912x1368', 'v3', 'أحلام'],
+];
+test('fix round 1 regression set: none of IV&V’s 22 refused correct inks is refused', async ({ page }) => {
+  test.setTimeout(240_000);
+  expect(IVV_REFUSED).toHaveLength(22);
+  const out: string[] = [];
+  for (const size of ['1368x912', '390x844', '912x1368']) {
+    const [vw, vh] = size.split('x').map(Number);
+    await page.setViewportSize({ width: vw, height: vh });
+    await open(page, '');
+    await page.evaluate(() => {
+      localStorage.setItem(
+        'qalam.practice.v1',
+        JSON.stringify({
+          id: 'practice',
+          title: 'P',
+          exercises: [{ kind: 'write', mode: 'copy', text: 'باب', prompt: 'Copy this word from your writing.' }],
+        }),
+      );
+      window.location.hash = '#/run/practice';
+    });
+    await page.locator('.ex-write .pad').waitFor();
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
+    const box = (await page.locator('.ex-write .pad').boundingBox())!;
+    for (const [at, style, word] of IVV_REFUSED.filter((c) => c[0] === size)) {
+      const r = await page.evaluate(
+        async ([word, style, W, H, src]) => {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          const q = (window as any).__qalam;
+          const paths = (new Function(`return (${src})`)() as typeof IVV_INK)(word, style, W, H);
+          const strokes = paths.map((pp, i) => ({ id: i + 1, kind: 'pen', points: pp.map(([x, y], j) => ({ x, y, p: 0.5, t: j * 8 })) }));
+          const L = q.layoutLine(W, H, word, q.arabic);
+          const s = q.scoreWriting({ strokes, text: word, layout: L, script: q.arabic, mode: 'copy', names: q.names, passScore: 60 });
+          if (!s || s.score < 60) return { score: s?.score ?? 0, outcome: 'scorer miss', word: null, held: null };
+          const g = await q.gatePad({
+            strokes,
+            accepted: [word],
+            target: word,
+            score: s.score,
+            precision: s.precision,
+            recall: s.recall,
+            scoreMs: 50,
+            acceptedAt: performance.now(),
+            layout: L,
+            mode: 'copy',
+            passScore: 60,
+            budgetMs: 1e9,
+          }).result;
+          return { score: s.score, outcome: g.outcome as string, word: g.word as string | null, held: g.held as string | null };
+        },
+        [word, style, Math.round(box.width), Math.round(box.height), IVV_INK.toString()] as [string, string, number, number, string],
+      );
+      out.push(`${at} ${style} ${word}: ${r.score} ${r.outcome}${r.held ? ` (held: ${r.held})` : ''}`);
+      expect(r.score, `${at} ${style} ${word} passes the scorer, as it did for IV&V`).toBeGreaterThanOrEqual(60);
+      expect(r.outcome, `${at} ${style} ${word}`).not.toBe('refused');
+    }
+  }
+  test.info().annotations.push({ type: 'IV&V refused set', description: out.join('; ') });
+});
 
 test('the 400 ms budget: a recognizer that has not answered leaves the scorer’s grade (على accepted for إلى)', async ({ page }) => {
   await page.setViewportSize({ width: 1368, height: 912 });

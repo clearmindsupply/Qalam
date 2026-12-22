@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import type { Stroke } from '../ink/types';
-import { EXTRA_LETTERS_MARGIN, padGate, PAD_GATE_BUDGET, STEP_MARGIN, type PadGateDeps, type PadGateInput } from './padGate';
+import { arabic } from '../script/arabic';
+import {
+  bodyDepthEm,
+  EXTRA_LETTERS_MARGIN,
+  padGate,
+  pairSideAgrees,
+  PAD_GATE_BUDGET,
+  STEP_MARGIN,
+  type PadGateDeps,
+  type PadGateInput,
+} from './padGate';
 import { normaliseOutline, RECOGNIZE, type RecognizePolicy, type WordModel } from './recognize';
 
 const line = (x0: number, y0: number, x1: number, y1: number, n = 20): Stroke['points'] =>
@@ -135,6 +145,68 @@ describe('padGate (G1 on a single word pad, R-113)', () => {
     expect(r.calls).toBe(3);
   });
 
+  it('F-1 (R-135): never names a word at or under the target’s own accept score, the target off the shortlist or not', async () => {
+    // flat is off the shortlist (tall, vee, wide): tall clears vee by 26, but the target itself scored 97.
+    const e = env({ scores: { tall: 96, vee: 70, wide: 30 } });
+    const r = (await padGate(input({ target: 'flat', accepted: ['flat'], score: 97 }), e.deps).result)!;
+    expect(r).toMatchObject({ outcome: 'passed', word: null, held: 'target' });
+    expect(r.best).toMatchObject({ text: 'tall', score: 96 });
+    // Equal is not above.
+    expect(
+      (await padGate(input({ target: 'flat', accepted: ['flat'], score: 96 }), env({ scores: { tall: 96, vee: 70, wide: 30 } }).deps)
+        .result)!,
+    ).toMatchObject({
+      outcome: 'passed',
+      held: 'target',
+    });
+    // Above it, the shortlist names it as before.
+    expect(
+      (await padGate(input({ target: 'flat', accepted: ['flat'], score: 95 }), env({ scores: { tall: 96, vee: 70, wide: 30 } }).deps)
+        .result)!,
+    ).toMatchObject({
+      outcome: 'refused',
+      word: 'tall',
+      held: null,
+    });
+    // A target that scored 100 cannot be beaten: graded at once, on the shortlist or not.
+    const sure = env({ scores: { tall: 100 } });
+    expect((await padGate(input({ target: 'flat', accepted: ['flat'], score: 100 }), sure.deps).result)!).toMatchObject({
+      outcome: 'sure',
+      calls: 0,
+    });
+    expect(sure.log).toEqual([]);
+  });
+
+  it('F-2 (R-135): a baseline pair letter is named for the other only from its own side of the line', async () => {
+    const pairs = arabic.baselinePairs;
+    expect(pairs.pairs).toEqual([
+      ['ر', 'د'],
+      ['ز', 'ذ'],
+    ]);
+    // ز written below the line is never named ذ; ذ on the line is.
+    expect(pairSideAgrees('ز', 'ذ', { depthEm: 0.16, pairs })).toBe(false);
+    expect(pairSideAgrees('ز', 'ذ', { depthEm: -0.04, pairs })).toBe(true);
+    // د on the line is never named ر; ر below it is.
+    expect(pairSideAgrees('د', 'ر', { depthEm: -0.04, pairs })).toBe(false);
+    expect(pairSideAgrees('د', 'ر', { depthEm: 0.16, pairs })).toBe(true);
+    // Not a pair (ز and ر differ in their dot): no check.
+    expect(pairSideAgrees('ز', 'ر', { depthEm: 0.16, pairs })).toBe(true);
+    // Through the gate: vee and tall made a pair, vee "below", tall "on".
+    const veePairs = { pairs: [['vee', 'tall']] as [string, string][], depthEm: 0.085 };
+    const at = (depthEm: number) =>
+      padGate(input({ baseline: { depthEm, pairs: veePairs } }), env({ scores: { tall: 99, wide: 20 } }).deps).result;
+    expect(await at(0.2)).toMatchObject({ outcome: 'passed', word: null, held: 'pair' });
+    expect(await at(0)).toMatchObject({ outcome: 'refused', word: 'tall', held: null });
+  });
+
+  it('measures how far the body reaches below the baseline in ems, dots left out', () => {
+    const body: Stroke = { id: 1, kind: 'pen', points: line(100, 100, 0, 220) };
+    const dot: Stroke = { id: 2, kind: 'pen', points: line(50, 260, 52, 262, 3) };
+    // Baseline at 200, em 100: the body ends at 220, 0.2 em below; the low dot does not count.
+    expect(bodyDepthEm([body, dot], 200, 100)).toBeCloseTo(0.2);
+    expect(bodyDepthEm([body], 240, 100)).toBeCloseTo(-0.2);
+  });
+
   it('O-2: names the target with letters after it at a margin of 6, and no other word at less than 10', async () => {
     expect(EXTRA_LETTERS_MARGIN).toBe(6);
     // "veex" is the target vee with a letter after it; it takes tall's place in the shapes.
@@ -242,7 +314,7 @@ describe('padGate (G1 on a single word pad, R-113)', () => {
   it('only names: the result holds no score and accepts nothing', async () => {
     const r = (await padGate(input(), env({ scores: { tall: 99 } }).deps).result)!;
     expect(Object.keys(r).sort()).toEqual(
-      ['best', 'built', 'calls', 'extra', 'late', 'margin', 'outcome', 'runnerUp', 'shortlist', 'waitMs', 'word'].sort(),
+      ['best', 'built', 'calls', 'extra', 'held', 'late', 'margin', 'outcome', 'runnerUp', 'shortlist', 'waitMs', 'word'].sort(),
     );
   });
 });
