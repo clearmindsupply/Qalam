@@ -36,7 +36,7 @@ const grandfatherLeft = S(
 );
 const uncleTwentyYears = S('My uncle lived in Canada for twenty years.', 'عاش', 'عمي', 'في', 'كندا', 'عشرين', 'عاما');
 const thousandsEveryYear = S('Thousands of people emigrate every year.', 'يهاجر', 'آلاف', 'الناس', 'كل', 'عام');
-const grandfatherGaveHouse = S('My grandfather gave my father his house in the village.', 'أعطى', 'جدي', 'أبي', 'بيته', 'في', 'القرية');
+const grandfatherGaveHouse = S('My grandfather gave my father his house in the village.', 'أعطى', 'جدي', 'أبي', 'بيته|acc', 'في', 'القرية');
 // Made of words taught by now, where شخص is taught nowhere (40C-08).
 const thousandHouses = S('There are a thousand houses in the village.', 'في', 'القرية', 'ألف', 'بيت');
 const hundredsOfStudents = S('Hundreds of students emigrate every year.', 'يهاجر', 'مئات', 'الطلاب', 'كل', 'عام');

@@ -40,7 +40,9 @@ export const VOCAB_AK2B: Record<string, VocabEntry> = {
   عاش: { voc: 'عاشَ', tr: 'ʿāsha', en: 'he lived' },
   كندا: { voc: 'كَنَدا', tr: 'kanadā', en: 'Canada' },
   عشرين: { voc: 'عِشْرِين', tr: 'ʿishrīn', en: 'twenty (as an object or after a preposition)' },
-  بيته: { voc: 'بَيْتَه', tr: 'baytah', en: 'his house' },
+  // Said on its own in its citation form, the nominative (R-124); as an object a sentence uses its |acc twin.
+  بيته: { voc: 'بَيْتُه', tr: 'baytuh', en: 'his house' },
+  'بيته|acc': { voc: 'بَيْتَه', tr: 'baytah', en: 'his house' },
   هناك: { voc: 'هُناك', tr: 'hunāk', en: 'there' },
   ممتازة: { voc: 'مُمْتازَة', tr: 'mumtāza', en: 'excellent (feminine)' },
   عالية: { voc: 'عالِيَة', tr: 'ʿāliya', en: 'high (feminine)' },
