@@ -126,12 +126,21 @@ const keyOf = (text: string, script: ScriptConfig) => `${script.id}\u0000${text}
 /** The cached model of a word, if it is built. */
 export const cachedModel = (text: string, script: ScriptConfig): WordModel | undefined => cache.get(keyOf(text, script));
 
+/** A running mean of recent model builds, ms (TO-42C): what the pad gate expects the next one to take. */
+let buildMean: number | null = null;
+
+/** What building one word model has recently taken here, ms, or undefined before the first build. */
+export const modelBuildMs = (): number | undefined => buildMean ?? undefined;
+
 /** One word's model, from the cache or built now (synchronous: about 27 ms when not cached). */
 export function wordModel(text: string, layout: LayoutFor, script: ScriptConfig): WordModel {
   const k = keyOf(text, script);
   let m = cache.get(k);
   if (!m) {
+    const t0 = performance.now();
     m = buildWordModel(text, layoutOf(layout, text, script), script);
+    const ms = performance.now() - t0;
+    buildMean = buildMean === null ? ms : 0.7 * buildMean + 0.3 * ms;
     cache.set(k, m);
   }
   return m;

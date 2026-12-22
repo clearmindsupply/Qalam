@@ -42,6 +42,11 @@ export type Given =
        * was confident (AF-9). Adds the "You wrote" row; nothing, null or the missed target adds none.
        */
       wrote?: string | null;
+      /**
+       * The scorer accepted the ink, and the pad refused it because the recognizer named `wrote`, another
+       * course word (gate G1, R-113). The Why row says which word the ink looks like.
+       */
+      refused?: boolean;
     };
 
 /**
@@ -328,16 +333,23 @@ export function inkDots(hint: string): string {
 export const namedOtherWord = (target: string, wrote?: string | null): wrote is string =>
   !!wrote && wrote !== target && !isLetter(target) && !isLetter(wrote);
 
+/** The bar's title for ink refused as another course word (G1): a letter named for a letter is a different letter. */
+export const differentTitle = (target: string, named: string) =>
+  isLetter(target) && isLetter(named) ? 'Different letter' : 'Different word';
+
 /** The Why row of a pen item, from the scorer's flags (addendum 3.6). */
 function penWhy(given: Extract<Given, { kind: 'write' }>, script: ScriptConfig): Bit[] {
   const r = given.result;
   const bits: Bit[] = [];
+  const again = given.retried ? 'Compare it with the green model.' : 'Compare it with the green model and try again.';
+  // G1 (R-113): the shape passed, but the ink reads as another course word. The look-alike line, for a word.
+  if (given.refused && given.wrote && given.wrote !== given.target.text) {
+    const kind = differentTitle(given.target.text, given.wrote) === 'Different letter' ? 'letter' : 'word';
+    return ['Yours looks more like ', arPlain(given.wrote), `, a different ${kind}. ${again}`];
+  }
   // Ink the recognizer names as another course word is a different word, not a dot slip (40B-08, 40C-26):
   // no dot count, no dot map, no stroke hints.
-  if (namedOtherWord(given.target.text, given.wrote))
-    return [
-      `That is a different word. ${given.retried ? 'Compare it with the green model.' : 'Compare it with the green model and try again.'}`,
-    ];
+  if (namedOtherWord(given.target.text, given.wrote)) return [`That is a different word. ${again}`];
   /** After the dot map the next hint starts its own line too (run on at 760 px and under). */
   let afterMap = false;
   const add = (...b: Bit[]) => {

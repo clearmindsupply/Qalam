@@ -342,6 +342,28 @@ group('TO-42A: the slip under a named word, the dot count, sentence words and qu
     );
   });
 
+  it('ink the pad refused as another course word (G1, R-113) says which word it looks like, with no dot coaching', () => {
+    const ex: WriteExercise = { kind: 'write', mode: 'copy', text: 'إلى', prompt: 'Copy this word.' };
+    // The scorer passed the ink (88); G1 named على.
+    const passed = result({ score: 88, precision: 0.9, recall: 0.9, hints: [] });
+    const rows = explain(
+      ex,
+      { kind: 'write', result: passed, target: { text: 'إلى' }, wrote: 'على', refused: true, passScore: 60 },
+      arabic,
+    );
+    expect(rows.map((x) => x.label)).toEqual(['Answer', 'You wrote', 'Why']);
+    expect(text(rows, 'yours')).toBe(`${entry('على').voc} (${entry('على').tr}), “${entry('على').en}”.`);
+    expect(text(rows, 'why')).toBe('Yours looks more like على, a different word. Compare it with the green model and try again.');
+    const w2 = explain(ex, { kind: 'write', result: passed, target: { text: 'إلى' }, wrote: 'على', refused: true, retried: true }, arabic);
+    expect(text(w2, 'why')).toBe('Yours looks more like على, a different word. Compare it with the green model.');
+    // A letter refused as another letter is a different letter.
+    const letter: WriteExercise = { kind: 'write', mode: 'copy', text: 'ي', prompt: '', en: describe('ي') };
+    expect(text(explain(letter, { kind: 'write', result: passed, target: { text: 'ي' }, wrote: 'و', refused: true }, arabic), 'why')).toBe(
+      'Yours looks more like و, a different letter. Compare it with the green model and try again.',
+    );
+    for (const r of [rows, w2]) expect(explainText(r)).not.toMatch(/[—–!]|dot/);
+  });
+
   it('a sentence word without its own key gets its transliteration and meaning, or the phrase’s (40A-24)', () => {
     const ex: WriteExercise = {
       kind: 'write',
