@@ -68,7 +68,7 @@ The home screen has two tabs, Course and Practice, with Today at the top of both
 - The pen pad has pressure ink, palm rejection, the eraser end, undo, and notebook guide lines.
 - Sentences are written on one line with no button to press: each word is checked when you rest the pen or start the next word. A right word turns from ink into print where you wrote it and is spoken, and you keep writing beside it. Check word still checks at once, and Settings can turn the automatic check off. When what you have written is already a full answer and a longer one is possible, Done finishes the item.
 - Every letter and word is scored on its shape and its dots.
-- A wrong answer explains itself and gives you one retry, which earns no XP; if that misses too, Show answer puts the answer in. Matching has no retry: it goes on after a mistake, and Show answer is offered from the second. In a sentence the missed word is marked where you wrote it. When Qalam can tell which course word you wrote instead, the slip names it under "You wrote".
+- A wrong answer explains itself and gives you one retry, which earns no XP; if that misses too, Show answer puts the answer in. Matching has no retry: it goes on after a mistake, and Show answer is offered from the second. In a sentence the missed word is marked where you wrote it. When Qalam can tell which course word you wrote instead, the slip names it under "You wrote". A word or letter written on its own that Qalam is sure is another course word is marked wrong as that word, even when its shape is close to the answer.
 - Drag and drop works with the pen, a finger, a mouse, or the keyboard.
 - Arabic is spoken from vowelled text, and a single letter is read by its name.
 
@@ -113,7 +113,7 @@ src/
   core/        settings (saved in the browser), stored-value checks, Save and Load progress, motion, bundled font, geometry helpers
   script/      ScriptConfig per writing system; arabic.ts is the only one so far
   ink/         InkPad (pen input, palm rejection, eraser, undo) and stroke rendering
-  writing/     line layout and guides, the scorer, raster helpers, the Show me animation, the sentence line (flowLine.ts), when a written word is finished (boundary.ts), the recognizer behind "You wrote" (recognize.ts, recognizeRun.ts, wordModel.ts)
+  writing/     line layout and guides, the scorer, raster helpers, the Show me animation, the sentence line (flowLine.ts), when a written word is finished (boundary.ts), the recognizer behind "You wrote" (recognize.ts, recognizeRun.ts, wordModel.ts) and the check that marks a single word written as another course word (padGate.ts)
   dnd/         drag engine and FLIP animation hook
   exercises/   WritingExercise and its sentence line (FlowLayer), WordBank, MatchPairs, LetterBuilder, ChooseExercise, IntroCard, Runner, KeepRunner, the complete page, retries and explanations (tries.ts, explain.ts), XP pop, shared UI
   course/      course types, vocabulary, exercise and letter builders, New words, Write about it, the modules, practice drills and scopes, Today, Keep writing, review, saved progress, XP and streak, badges, rewards, celebrations
@@ -142,7 +142,7 @@ Qalam bundles two typefaces in the single HTML file, both under the SIL Open Fon
 ## Known limits
 
 - The scorer, and the rules that decide when a word in a sentence is finished, are calibrated on synthetic strokes. They need real handwriting from the Surface pen to tune. Meanwhile the pass score and the pause before checking can be changed in Settings.
-- "You wrote" was tuned on synthetic strokes too, so on real handwriting it will name a word less often. Now and then it can name a shorter course word inside the one you wrote, such as جيب for حبيب.
+- "You wrote" was tuned on synthetic strokes too, so on real handwriting it will name a word less often. Now and then it can name a shorter course word inside the one you wrote, such as جيب for حبيب. The same recognizer now marks a single word wrong when it is sure the word is another course word. In testing, it refused no complete correct word on synthetic strokes: every course word in six styles (the font's own shape taken two ways, each also with its last stroke run on, a slanted and shaky hand, and a wobble) at three screen sizes, 20,912 checks; every course word with ر, ز, د or ذ, and those four letters, written higher, lower, smaller and shallower, 18,683 checks; and the 455 measured words written through the pad itself in the font's shape and in the probe ink at each size. On a letter's pad it never marks ز as ذ or ر as د, or the other way round, since only the line separates them. It has not yet been measured on real handwriting, which is messier than any of these.
 - In a sentence, a word started very close to the one before it, less than about a quarter of the letters' size away, is checked together with that word, as one word, and that counts as a miss. Leave a clear gap between words.
 - Show me animates parts of the letter, not true stroke paths. Authored stroke-order data per letter would replace it.
 - Speech uses Edge's voices. The Arabic natural voices need an internet connection; offline speech needs an Arabic voice installed in Windows.

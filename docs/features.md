@@ -242,6 +242,16 @@ Any item with more than one word, a New words phrase included, is written on one
 - When it names another word, the slip's title is "Different word" and the Why row says so, with no dot count: the ink is another word, not a dot slip.
 - It runs on the device and needs no connection.
 
+#### Different word on a single word's pad
+
+`src/writing/padGate.ts`
+
+- A letter or word written on its own pad, and accepted by the shape check, is also read by the same recognizer, among the words of the lessons that teach it. When it is sure the ink is another course word that the item does not accept (score 95 or more, 10 points clear of the next word, and above the answer's own score from the shape check), the pad marks it wrong: the title says "Different word" (or "Different letter"), the slip names the word as You wrote and says "Yours looks more like على, a different word.", and the usual retry follows with no XP. The score shown is the shape check's, unchanged, on a red ring.
+- A word that is the answer with letters after it, such as أسلوبها for أسلوب, needs only 6 points clear, because the shape check fits the whole ink onto the shorter word and scores it close to the longer one.
+- On a letter's pad, ر and د, and ز and ذ, are never named for each other (the pairs are in the ScriptConfig, `gateTwins`). Only the depth below the baseline separates them, and where a hand puts the letter on the pad does not keep it: a ز with a flat tail, or written a little higher than the model, reads as ذ to the shape fit. For these four letters the shape check's grade stands; a ذ written for ز is accepted if the shape check accepts it.
+- The recognizer gets at most 400 ms after the shape check; the shape check's own time comes on top of that. The lesson's word models are built while the item is open and the pen is up, each step starts only if it is expected to fit in the time left, and when the recognizer has not answered by then the shape check's grade stands. A step already running cannot be stopped, so a computer that stalls in the middle of one makes the grade wait until it ends. Most right answers need no wait at all: nothing can be named over an answer that scored 100, or over 90 while it is among the recognizer's three closest words (over 94 when the lesson has a longer word that starts with the answer, the case above).
+- Sentences on the writing line are not checked this way (ruling R-113).
+
 ### Lesson runner
 
 - Progress bar, Check bar with Enter as the main key, missed items come back once at the end, and a summary. A miss explains itself first (see [Wrong answers](#wrong-answers)).

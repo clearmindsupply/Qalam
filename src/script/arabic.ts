@@ -61,6 +61,12 @@ export const arabic: ScriptConfig = {
   ],
   flow: 'rtl',
   marginSide: 'right',
+  // A free-position shape fit reads a ز with a flat tail, or written a little high, as ذ: only the depth below the
+  // baseline tells them apart, and a hand's placement on the pad overlaps it (TO-42C IV&V round 2, R-136).
+  gateTwins: [
+    ['ر', 'د'],
+    ['ز', 'ذ'],
+  ],
   flowAir: { above: 0.5, below: 0.44 },
   checkDots: true,
   letterDots: {

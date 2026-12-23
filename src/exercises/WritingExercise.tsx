@@ -41,9 +41,10 @@ import { layoutLine, textBox, textWidth, type LineLayout } from '../writing/layo
 import { scopeFor } from '../writing/recognize';
 import { recognizeMiss, type MissRun } from '../writing/recognizeRun';
 import { getRefInfo, scoreWriting, verdictFor, type ScoreResult } from '../writing/scorer';
+import { gatePad, scopeBuildLog, type GateOutcome, type GateRun } from '../writing/padGate';
 import { offersDone, splitWords } from '../writing/sentence';
 import { buildModelsIdle, idleSlice, type LayoutFor, type Slice } from '../writing/wordModel';
-import { explain, explainText, namedOtherWord } from './explain';
+import { differentTitle, explain, explainText, namedOtherWord } from './explain';
 import { ExplainSlip } from './ExplainSlip';
 import { FlowLayer, type Cue, type Fade, type TypedWord } from './FlowLayer';
 import { hintMore, hintStart } from './hint';
@@ -165,6 +166,11 @@ interface Attempt {
   ok: boolean;
   /** Flow: the strokes of the word that was checked, still on the pad while the miss shows */
   ids?: number[];
+  /**
+   * A single word's pad refused ink the scorer accepted, because the recognizer named this other
+   * course word (gate G1, R-113). The score is the scorer's, unchanged.
+   */
+  named?: string;
 }
 
 /**
@@ -273,6 +279,13 @@ export function WritingExercise({
   /** A test hook on the item: what the recognizer is doing (running, paused, named, silent or stopped). */
   const markWrote = (state: string) => {
     if (root.current) root.current.dataset.wrote = state;
+  };
+  /** G1 on a single word's pad (R-113): the run that decides an accept, while it runs. The pad is locked meanwhile. */
+  const gateRun = useRef<GateRun | null>(null);
+  const [gating, setGating] = useState(false);
+  /** A test hook on the item: G1's state for the last check (pending, then refused, passed, sure or late). */
+  const markGate = (state: 'pending' | GateOutcome) => {
+    if (root.current) root.current.dataset.gate = state;
   };
   const cancelWrote = (mark: 'stopped' | null = 'stopped') => {
     const job = wroteRun.current;
@@ -433,9 +446,11 @@ export function WritingExercise({
       if (timer.current) clearTimeout(timer.current);
       if (cueTimer.current) clearTimeout(cueTimer.current);
       idleJob.current?.();
-      // Leaving the item stops the recognizer.
+      // Leaving the item stops the recognizer, and G1 if a check is waiting on it.
       wroteRun.current?.run.cancel();
       wroteRun.current = null;
+      gateRun.current?.cancel();
+      gateRun.current = null;
       if (wroteRest.current) clearTimeout(wroteRest.current);
     },
     [],
@@ -458,7 +473,7 @@ export function WritingExercise({
   const w1 = !!attempt && phase === 'wrong' && canRetry(t);
   const sState = !!attempt && phase === 'wrong' && t.shown;
   const w2 = !!attempt && phase === 'wrong' && !w1 && !sState;
-  const locked = finished || !!attempt;
+  const locked = finished || !!attempt || gating;
   const result = finishedView || !!attempt;
   const unchecked = inkIds.filter((id) => !held.includes(id));
   const offers = multi && !finished && !attempt && t.n === 0 && view.offers;
@@ -642,6 +657,7 @@ export function WritingExercise({
       (multi && !attemptRef.current && (pad.current?.strokes() ?? []).some((x) => !heldRef.current.includes(x.id))) ||
       typedRef.current.some((x) => x.phase !== 'set') ||
       attemptRef.current?.ok === true ||
+      !!gateRun.current ||
       sentRef.current.done ||
       !(multi ? Lref.current.w : layout.current);
     const slice: Slice = (fn) => {
@@ -663,7 +679,20 @@ export function WritingExercise({
       const L1 = layout.current;
       return multi || !L1 ? inPadSlot(Lref.current, Lref.current.firstRight, t, script) : layoutLine(L1.w, L1.h, t, script);
     };
-    const build = buildModelsIdle(scopeFor(texts, MODULES).lesson, at, script, slice);
+    const scope = scopeFor(texts, MODULES).lesson;
+    const opened = performance.now();
+    if (root.current) root.current.dataset.models = 'building';
+    const build = buildModelsIdle(scope, at, script, slice);
+    void build.done.then((n) => {
+      const ms = performance.now() - opened;
+      scopeBuildLog.push({ words: scope.length, built: n, ms, at: opened });
+      if (scopeBuildLog.length > 500) scopeBuildLog.splice(0, scopeBuildLog.length - 500);
+      // A test hook: the lesson scope's models are built (or the item closed first).
+      if (root.current) {
+        root.current.dataset.models = 'ready';
+        root.current.dataset.modelsMs = String(Math.round(ms));
+      }
+    });
     return () => build.cancel();
   }, [texts, multi, script]);
 
@@ -1238,24 +1267,69 @@ export function WritingExercise({
   const check = () => {
     const L1 = layout.current,
       p = pad.current;
-    if (!L1 || !p || locked) return;
+    if (!L1 || !p || locked || gateRun.current) return;
     const strokes = p.strokes();
     if (!strokes.length) return;
     let best: Attempt | null = null;
+    let bestMs = 0;
     for (const tg of targets) {
       const tl = tg.text === current ? L1 : layoutLine(L1.w, L1.h, tg.text, script);
+      const t0 = performance.now();
       const result = scoreWriting({ ...opts, strokes, text: tg.text, layout: tl });
+      const ms = performance.now() - t0;
       if (!result) continue;
       const ok = result.score >= pass;
-      if (!best || Number(ok) > Number(best.ok) || (ok === best.ok && result.score > best.result.score))
+      if (!best || Number(ok) > Number(best.ok) || (ok === best.ok && result.score > best.result.score)) {
         best = { target: tg, result, layout: tl, ok };
+        bestMs = ms;
+      }
     }
     if (!best) return;
     stopDemo();
+    if (!best.ok) {
+      grade(best, strokes, L1);
+      return;
+    }
+    // G1 (R-113): the scorer accepted; the recognizer may still name another course word. The grade
+    // waits for it at most PAD_GATE_BUDGET ms past the accept, then the scorer's grade stands.
+    const accepted = best;
+    const run = gatePad({
+      strokes,
+      accepted: texts,
+      target: best.target.text,
+      score: best.result.score,
+      precision: best.result.precision,
+      recall: best.result.recall,
+      scoreMs: bestMs,
+      acceptedAt: performance.now(),
+      layout: L1,
+      mode: ex.mode,
+      passScore: pass,
+      script,
+    });
+    gateRun.current = run;
+    setGating(true);
+    markGate('pending');
+    void run.result.then((g) => {
+      if (gateRun.current !== run) return;
+      gateRun.current = null;
+      setGating(false);
+      if (!g) return;
+      markGate(g.outcome);
+      grade(g.outcome === 'refused' && g.word ? { ...accepted, ok: false, named: g.word } : accepted, strokes, L1);
+    });
+  };
+
+  /** Show the grade of a single item's check: its sound, the bar, the tries and the XP, and "You wrote" for a miss. */
+  const grade = (best: Attempt, strokes: Stroke[], L1: LineLayout) => {
     sfx(best.ok ? 'good' : 'bad');
     commitAttempt(best);
-    // Every target was scored above, so none of them may be named as what was written.
-    if (!best.ok)
+    if (best.named) {
+      // G1 named the word already: the You wrote row shows it at once.
+      setWrote(best.named);
+      markWrote('named');
+    } else if (!best.ok)
+      // Every target was scored at the check, so none of them may be named as what was written.
       nameMiss(
         strokes,
         targets.map((x) => x.text),
@@ -1450,6 +1524,7 @@ export function WritingExercise({
         retried: !canRetry(t),
         passScore: pass,
         wrote,
+        refused: !!attempt.named,
       },
       script,
     );
@@ -1559,8 +1634,13 @@ export function WritingExercise({
       ),
     };
   } else if (attempt) {
-    // Ink the recognizer names as another course word is a different word, not a dot slip (40B-08).
-    const head = namedOtherWord(attempt.target.text, wrote) ? 'Different word' : titleFor(attempt.result, pass);
+    // Ink the recognizer names as another course word is a different word, not a dot slip (40B-08); so
+    // is ink G1 refused (R-113), a letter named as another letter included.
+    const head = attempt.named
+      ? differentTitle(attempt.target.text, attempt.named)
+      : namedOtherWord(attempt.target.text, wrote)
+        ? 'Different word'
+        : titleFor(attempt.result, pass);
     // After Show answer the one button says what it does: the word goes in and the line moves on (40C-22).
     const nextLabel = multi && afterSet(view.live, view.k, attempt.target.text).last ? 'Finish sentence' : 'Next word';
     const actions: BarAction[] = w1
@@ -1578,7 +1658,8 @@ export function WritingExercise({
       state: 'wrong',
       onContinue: multi ? skipWord : finish,
       actions,
-      badge: <ScoreRing score={attempt.result.score} pass={pass} />,
+      // G1 keeps the scorer's score; the ring shows it as a miss.
+      badge: <ScoreRing score={attempt.result.score} pass={pass} good={attempt.named ? false : undefined} />,
       title: head,
       detail: shownRows.length ? undefined : (
         <>
@@ -1614,7 +1695,8 @@ export function WritingExercise({
   } else {
     bar = {
       state: 'idle',
-      canCheck: inkIds.length > 0,
+      // While G1 decides (at most PAD_GATE_BUDGET ms), Check waits with the pad.
+      canCheck: inkIds.length > 0 && !gating,
       checkLabel: 'Check',
       onCheck: check,
       onSkip: () => onDone(false),

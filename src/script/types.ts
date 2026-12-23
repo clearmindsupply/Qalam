@@ -41,4 +41,11 @@ export interface ScriptConfig {
   finalPiece: (word: string) => { piece: string; before: string } | null;
   /** Letters with dots: how many and on which side, for explanations; any other letter has none */
   letterDots: Record<string, [number, 'above' | 'below']>;
+  /**
+   * Letters a shape check at free position and size cannot tell apart once a tail runs flat or the letter sits
+   * a little high or low (ر and د, ز and ذ: the first ends below the baseline, the second on it, and that is all
+   * that separates them). On a single letter's pad the recognizer gate never names one letter of a pair for the
+   * other, so the shape check's grade stands (TO-42C fix rounds 1 and 2). No pairs: no such rule.
+   */
+  gateTwins: [string, string][];
 }
