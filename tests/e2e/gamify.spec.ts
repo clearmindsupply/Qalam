@@ -189,7 +189,12 @@ test('the streak counts a day at 10 XP, carries into the next day, and ends afte
 
   // Two drill rounds: 5 XP each for finishing. The second reaches 10 XP and the day counts.
   const round = async () => {
+    // From Practice first: "Back to practice" and this route change can land in one render, which would
+    // leave the last round's complete screen up under the same route.
+    await page.goto(page.url().replace(/#.*$/, '#/practice'));
+    await expect(page.locator('.done')).toHaveCount(0);
     await page.goto(page.url().replace(/#.*$/, '#/drill/match/ab/1'));
+    await expect(page.locator('.runner-count')).toHaveText(/^0\//);
     // A round with nothing answered earns no finish XP (TO-52 B): one match is played out, missed.
     await answerOne(page);
     await skipToEnd(page);
