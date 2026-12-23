@@ -20,13 +20,17 @@ export function rewardAnswer(ex: Exercise, ok: boolean, now = new Date()): { xp:
   return { xp, grant: grant(xp, { items: 1, pen: ok && ex.kind === 'write' ? 1 : 0 }, now) };
 }
 
-/** What a finished set earns: +5, and +5 more for a course part with every answer right the first time. */
-export const finishXp = (kind: 'part' | 'round', firstTry: number, total: number) =>
-  FINISH_XP + (kind === 'part' && total > 0 && firstTry === total ? PERFECT_XP : 0);
+/**
+ * What a finished set earns: +5, and +5 more for a course part with every answer right the first time.
+ * A set with graded items where nothing was answered (every item skipped) earns nothing (cold run
+ * TO-51 item 12). `answered` counts the learner's answers, right or wrong; it defaults to the total.
+ */
+export const finishXp = (kind: 'part' | 'round', firstTry: number, total: number, answered = total) =>
+  total > 0 && answered <= 0 ? 0 : FINISH_XP + (kind === 'part' && total > 0 && firstTry === total ? PERFECT_XP : 0);
 
 /** A finished part, drill round, review round or Today session. Returns the XP granted. */
-export function rewardFinish(kind: 'part' | 'round', firstTry: number, total: number, now = new Date()): number {
-  const xp = finishXp(kind, firstTry, total);
+export function rewardFinish(kind: 'part' | 'round', firstTry: number, total: number, now = new Date(), answered = total): number {
+  const xp = finishXp(kind, firstTry, total, answered);
   grant(xp, { items: 0, pen: 0 }, now);
   return xp;
 }

@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { findLesson, MODULES, partsOf, partSet } from '../../src/course';
 import { VOCAB } from '../../src/course/vocab';
 import { gradedCount } from '../../src/exercises/run';
-import { FAKE_SPEECH, open, penSession, spoken, writeOnPad, checkWordsByHand } from './helpers';
+import { answerOne, FAKE_SPEECH, open, penSession, spoken, writeOnPad, checkWordsByHand } from './helpers';
 
 /**
  * More celebrations (MER-02 gamify addendum v2, section 5): the unit overlay, the streak milestone
@@ -74,7 +74,9 @@ async function openWith(page: Page, route: string, store: Record<string, unknown
   await page.waitForFunction(() => '__qalam' in window && document.fonts.status === 'loaded');
 }
 
-async function skipToEnd(page: Page) {
+/** Answer one item (a part with nothing answered earns no XP and no praise, TO-52 B), then skip the rest. */
+async function skipToEnd(page: Page, { answer = true } = {}) {
+  if (answer) await answerOne(page);
   for (let guard = 0; guard < 80 && (await page.locator('.done').count()) === 0; guard++) {
     if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click();
     else await page.getByRole('button', { name: 'Skip', exact: true }).first().click();

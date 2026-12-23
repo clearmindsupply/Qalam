@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { findLesson, partsOf } from '../../src/course';
 import { COOLDOWN } from '../../src/course/keep';
 import { gradedCount } from '../../src/exercises/run';
-import { FAKE_SPEECH, open, pastCelebrations } from './helpers';
+import { answerOne, FAKE_SPEECH, open, pastCelebrations } from './helpers';
 
 /** MER-02-gamify: Keep writing, badge unlocks, the streak over days, reduced motion, and the 390px budget (TO-20 F1). */
 
@@ -80,6 +80,9 @@ test('Keep writing runs past 20 items without asking a text again inside its coo
   await page.getByRole('button', { name: 'Finish' }).click();
   await expect(page.getByRole('heading', { name: `Keep writing: ${written} written` })).toBeVisible();
   await expect(page.locator('.tile-stat.is-first .sr-only')).toHaveText('0%');
+  // Every item skipped: no praise word (cold run TO-51 item 12, TO-52 B).
+  await expect(page.locator('.done-word')).toHaveCount(0);
+  await expect(page.locator('.done-note')).toHaveText('Every item was skipped, so there is no XP this time.');
   await expect(page.getByRole('heading', { name: 'To practice again' })).toBeVisible();
   await expect(page.locator('.keep-missed li')).toHaveCount(8);
   const stats = await stored(page, 'qalam.stats.v1');
@@ -148,6 +151,8 @@ test('the streak counts a day at 10 XP, carries into the next day, and ends afte
   // Two drill rounds: 5 XP each for finishing. The second reaches 10 XP and the day counts.
   const round = async () => {
     await page.goto(page.url().replace(/#.*$/, '#/drill/match/ab/1'));
+    // A round with nothing answered earns no finish XP (TO-52 B): one match is played out, missed.
+    await answerOne(page);
     await skipToEnd(page);
   };
   await round();
@@ -194,6 +199,8 @@ for (const how of ['the OS setting', 'Settings, Motion, Reduced'] as const) {
     });
     if (how !== 'the OS setting') await expect(page.locator('html')).toHaveClass(/reduce-motion/);
     await page.goto(page.url().replace(/#.*$/, '#/course/ab-u1/written'));
+    // One answer: a part with nothing answered has no praise word or XP (TO-52 B).
+    await answerOne(page);
     await skipToEnd(page);
     await page.waitForTimeout(100);
     expect(await running(page)).toBe(0);

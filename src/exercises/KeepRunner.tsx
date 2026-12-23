@@ -10,6 +10,7 @@ import { dayKey } from '../course/today';
 import { getSettings } from '../core/settings';
 import { Drop, StatsBar, type DrawerEvent } from '../screens/StatsBar';
 import { CompleteScreen } from './CompleteScreen';
+import { NOTHING_ANSWERED } from './Runner';
 import { IntroCard } from './IntroCard';
 import type { Reward } from './tries';
 import type { WriteExercise } from './types';
@@ -35,6 +36,8 @@ interface Toast {
 
 interface Session {
   xp: number;
+  /** Answers the learner gave (a check); a Skip is not one */
+  answered: number;
   written: number;
   right: number;
   run: number;
@@ -71,7 +74,16 @@ export function KeepRunner({ focus, onExit }: { focus?: string; onExit: () => vo
   const [slot, setSlot] = useState<KeepSlot>(serve);
   const [step, setStep] = useState(0);
   const [summary, setSummary] = useState(false);
-  const [session, setSession] = useState<Session>(() => ({ xp: 0, written: 0, right: 0, run: 0, best: 0, dayStart: dayXp(), missed: [] }));
+  const [session, setSession] = useState<Session>(() => ({
+    xp: 0,
+    answered: 0,
+    written: 0,
+    right: 0,
+    run: 0,
+    best: 0,
+    dayStart: dayXp(),
+    missed: [],
+  }));
   const [toast, setToast] = useState<Toast | null>(null);
   const [gain, setGain] = useState<{ id: number; xp: number } | null>(null);
   const [comboOut, setComboOut] = useState(0);
@@ -159,6 +171,12 @@ export function KeepRunner({ focus, onExit }: { focus?: string; onExit: () => vo
     return { xp, combo: run, note, pop: false, goalMet: g.goalMet };
   };
 
+  /** The exercise reports an answer the learner gave. */
+  const given = (ok: boolean): Reward | null => {
+    setSession((p) => ({ ...p, answered: p.answered + 1 }));
+    return answerNow(ok);
+  };
+
   const onDone = (ok: boolean) => {
     const cur = slot.items[step];
     if (cur.kind !== 'write') return next();
@@ -188,6 +206,8 @@ export function KeepRunner({ focus, onExit }: { focus?: string; onExit: () => vo
         <CompleteScreen
           title={`Keep writing: ${session.written} written`}
           perfect={session.written > 0 && session.right === session.written}
+          praise={session.answered > 0}
+          note={session.answered === 0 && session.written > 0 ? NOTHING_ANSWERED : undefined}
           tiles={[
             { kind: 'xp', label: 'XP earned', value: session.xp, format: (n) => `+${n}` },
             ...(session.written
@@ -280,7 +300,7 @@ export function KeepRunner({ focus, onExit }: { focus?: string; onExit: () => vo
         {ex.kind === 'intro' ? (
           <IntroCard ex={ex} index={1} count={1} next="write" title="New word" onDone={onDone} />
         ) : ex.kind === 'write' ? (
-          <WritingExercise ex={ex} onDone={onDone} onAnswer={answerNow} />
+          <WritingExercise ex={ex} onDone={onDone} onAnswer={given} />
         ) : null}
       </main>
     </div>

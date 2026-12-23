@@ -32,6 +32,11 @@ export interface CompleteProps {
   title: string;
   /** Every graded item right on the first try: the praise word is ممتاز, else أحسنت */
   perfect: boolean;
+  /**
+   * Whether the praise word shows at all. Not for a set where nothing was answered (every item
+   * skipped): no praise word, underline, confetti or mark (cold run TO-51 item 12). Default true.
+   */
+  praise?: boolean;
   /** A perfect course part: the teacher's mark beside the praise word (addendum 5.6) */
   mark?: boolean;
   tiles: StatTile[];
@@ -85,8 +90,9 @@ export function CompleteScreen(p: CompleteProps) {
 
   // Ink-dot confetti from both ends of the praise word as it finishes writing itself.
   const stopConfetti = useRef<() => void>(() => {});
+  const praise = p.praise !== false;
   useEffect(() => {
-    if (reducedMotion()) return;
+    if (reducedMotion() || !praise) return;
     const stop = confettiLater(950, () => {
       const r = word.current?.getBoundingClientRect();
       if (!r) return [];
@@ -98,7 +104,7 @@ export function CompleteScreen(p: CompleteProps) {
     });
     stopConfetti.current = stop;
     return stop;
-  }, []);
+  }, [praise]);
 
   // A footer button stops this page's confetti first, so none falls over a queued overlay (IV&V UI F-5).
   const act = (a: DoneAction) => () => {
@@ -128,23 +134,25 @@ export function CompleteScreen(p: CompleteProps) {
     <div className="done">
       <div className="done-main page">
         <div className="done-inner">
-          <div className="done-word-wrap">
-            <p className="done-word" lang="ar" aria-hidden="true" ref={word}>
-              {p.perfect ? 'ممتاز' : 'أحسنت'}
-            </p>
-            <svg className="done-underline" viewBox="0 0 320 22" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M312 12C230 4 120 20 8 9" />
-            </svg>
-            {p.mark && p.perfect && (
-              <span className="perfect-mark" aria-hidden="true">
-                <svg viewBox="0 0 112 84">
-                  <path d="M88 14C70 2 30 4 14 24C2 40 10 66 40 74C70 82 104 68 104 44C104 28 92 18 74 14" />
-                </svg>
-                <b lang="ar">١٠٠٪</b>
-                <FanBurst />
-              </span>
-            )}
-          </div>
+          {praise && (
+            <div className="done-word-wrap">
+              <p className="done-word" lang="ar" aria-hidden="true" ref={word}>
+                {p.perfect ? 'ممتاز' : 'أحسنت'}
+              </p>
+              <svg className="done-underline" viewBox="0 0 320 22" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M312 12C230 4 120 20 8 9" />
+              </svg>
+              {p.mark && p.perfect && (
+                <span className="perfect-mark" aria-hidden="true">
+                  <svg viewBox="0 0 112 84">
+                    <path d="M88 14C70 2 30 4 14 24C2 40 10 66 40 74C70 82 104 68 104 44C104 28 92 18 74 14" />
+                  </svg>
+                  <b lang="ar">١٠٠٪</b>
+                  <FanBurst />
+                </span>
+              )}
+            </div>
+          )}
           <h2 className="done-title" tabIndex={-1} ref={h}>
             <Mixed text={p.title} />
           </h2>

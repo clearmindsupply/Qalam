@@ -10,7 +10,7 @@ import { rewardAnswer, rewardFinish } from './course/rewards';
 import { todaySet } from './course/today';
 import type { Exercise } from './exercises/types';
 import { KeepRunner } from './exercises/KeepRunner';
-import { Runner } from './exercises/Runner';
+import { Runner, type FinishedRun } from './exercises/Runner';
 import { Compose } from './screens/Compose';
 import { FreeWrite } from './screens/FreeWrite';
 import { Home } from './screens/Home';
@@ -57,8 +57,8 @@ const granted = (ex: Exercise, ok: boolean) => rewardAnswer(ex, ok);
 /** A first-try answer, when the item is finished: the review queue as before. */
 const answered = (ex: Exercise, ok: boolean) => recordResult(ex, ok);
 
-/** A finished drill round, review round or Today session: +5. */
-const roundDone = (firstTry: number, total: number) => rewardFinish('round', firstTry, total);
+/** A finished drill round, review round or Today session: +5, unless every item was skipped. */
+const roundDone = (firstTry: number, total: number, run: FinishedRun) => rewardFinish('round', firstTry, total, new Date(), run.answered);
 
 /** The screen for the current route. */
 function Screen() {
@@ -155,13 +155,13 @@ function Screen() {
           part
           onAnswer={granted}
           onResult={answered}
-          onFinish={(firstTry, total) => {
+          onFinish={(firstTry, total, run) => {
             const before = loadProgress();
             recordPart(lessonId, part, firstTry, total);
             // The unit moment (addendum 5.3): this part finished the lesson.
             if (completesUnit(before, loadProgress(), lessonId)) queueCelebration({ kind: 'moment', id: `unit:${lessonId}` });
             markJustDone(lessonId, part);
-            return rewardFinish('part', firstTry, total);
+            return rewardFinish('part', firstTry, total, new Date(), run.answered);
           }}
           keep={() => go(`keep/${lessonId}`)}
           next={

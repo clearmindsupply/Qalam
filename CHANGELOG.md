@@ -72,6 +72,7 @@ Version 0.2.0: the full course on a path, New words in every lesson, and a Windo
 
 ### Fixed
 
+- A part, round, Today session or Keep writing session where you skipped every item no longer says أحسنت or gives the +5 finish bonus. Its summary shows no praise word and says "Every item was skipped, so there is no XP this time." One answer, right or wrong, brings the praise word and the bonus back.
 - An item that opens under a badge, level or streak page no longer plays its sound behind the page, where you could not see it. A Listen and write sentence or a new word's card now plays once you press Continue and can see the item.
 - A wrong answer's explanation ends a quoted English sentence with one full stop: means “I'm an Egyptian student.” no longer has a second full stop after the quote.
 - On a phone, the daily goal pill on Home and in a lesson shows its number beside the ring, such as 0/60, or 247 XP once the goal is met, instead of an empty ring.
