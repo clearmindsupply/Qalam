@@ -70,13 +70,13 @@ describe('R-107: the subjunctive after لن and أن, in every module', () => {
     expect(write('ak1-c12', 'written', 7).text).toBe('لن أسافر في الصيف');
     expect(bank('ak1-c10', 'drag', 4).answerSay).toBe('أُرِيد أَنْ أَزُورَ عائِلَتِي');
     expect(write('ak1-c10', 'written', 6).prompt).toContain('(ufaḍḍil an askuna fī bayt)');
-    expect(write('ak2-l1', 'written', 1).say).toBe('أَتَمَنّى أَنْ أَجِدَ شَقَّة قَرِيبَة مِنَ الجامِعَة');
+    expect(write('ak2-l1', 'written', 2).say).toBe('أَتَمَنّى أَنْ أَجِدَ شَقَّة قَرِيبَة مِنَ الجامِعَة');
     expect(write('ak2-l2', 'together', 1).audio).toBe('أَبِي لا يَسْمَح لِي أَنْ أَخْرُجَ لَيْلًا');
     expect(write('ak2-l3', 'together', 5).audio).toBe('مِنَ الصَّعْب أَنْ أَدْفَعَ هٰذَا السِّعْر');
     expect(write('ak2-l5', 'together', 2).say).toBe('يَجِب أَنْ تَتَّصِلَ بِه');
     // A verb in ī is heard with the fatha too, and its transliteration follows.
-    expect(write('ak2-l3', 'written', 1).say).toBe('أُرِيد أَنْ أَشْتَرِيَ هَدِيَّة لِأُمِّي');
-    expect(write('ak2-l3', 'written', 1).prompt).toContain('(urīd an ashtariya hadiyya li-ummī)');
+    expect(write('ak2-l3', 'written', 2).say).toBe('أُرِيد أَنْ أَشْتَرِيَ هَدِيَّة لِأُمِّي');
+    expect(write('ak2-l3', 'written', 2).prompt).toContain('(urīd an ashtariya hadiyya li-ummī)');
     // The question it answers ends the sentence, so its verb is in pause.
     expect(write('ak2-l3', 'listen', 5).audio).toBe('مَاذا تُرِيدُ أَنْ تَشْتَرِي؟');
   });
@@ -156,7 +156,7 @@ describe('TO-41C IV&V F-3: the transliteration of a pausal tāʾ marbūṭa and 
       });
     expect(mixed).toEqual([]);
     expect(prompts.length).toBeGreaterThan(200);
-    expect(write('ak1-c9', 'written', 1).prompt).toContain('(astayqiẓu s-sāʿa as-sādisa ṣabāḥan wa-adhhab ilā l-ʿamal)');
+    expect(write('ak1-c9', 'written', 2).prompt).toContain('(astayqiẓu s-sāʿa as-sādisa ṣabāḥan wa-adhhab ilā l-ʿamal)');
     expect(trOf(S('', 'الساعة', 'السابعة'))).toBe('as-sāʿa as-sābiʿa');
     // A tāʾ marbūṭa that carries its vowel is t, and the article runs on after it.
     expect(trOf(said(S('', 'جامعة', 'القاهرة'), 'جامِعَةُ القاهِرَة'))).toBe('jāmiʿatu l-qāhira');
@@ -170,7 +170,7 @@ describe('TO-41C IV&V F-3: the transliteration of a pausal tāʾ marbūṭa and 
           if (!trs[i].startsWith('ll')) kept.push(`${where}: ${trs.join(' ')}`);
       });
     expect(kept).toEqual([]);
-    expect(write('ak1-c11', 'written', 1).prompt).toContain('(ṣadīqī lladhī yaskun fī l-qāhira ṭālib)');
+    expect(write('ak1-c11', 'written', 2).prompt).toContain('(ṣadīqī lladhī yaskun fī l-qāhira ṭālib)');
     expect(trOf(S('', 'في', 'الذي'))).toBe('fī lladhī');
     expect(trOf(S('', 'هو', 'الذي'))).toBe('huwa lladhī');
   });

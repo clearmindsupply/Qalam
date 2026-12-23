@@ -69,6 +69,7 @@ Version 0.2.0: the full course on a path, New words in every lesson, and a Windo
 - Each word set in a sentence follows the Speak what you choose and write setting. With it off, or with no Arabic voice, a short chime confirms the word instead.
 - Listen and write in Practice, Today and Keep writing accepts only the sentence it plays. Write from memory, Trace and Copy made from a Listen and answer item accept only answers that say the same English, so "I live in Washington." accepts أنا أسكن في واشنطن but not في واشنطن.
 - Letters and sounds: each unit's word list on the path and the lesson page shows only the words it teaches. Units 5, 9 and 10 add a match that pairs words with their sound, for shadda, the silent lām before sun letters, and tanwīn, and unit 4 adds one for the numerals 1, 5, 6 and 9. New words in units 7, 8 and 10 and in First conversations lesson 4 now hold other words, so their progress starts over: redo them.
+- Write now starts with its easiest item, a Trace, before the long Copy, in all 38 Write parts of First conversations (lessons 1 to 5) and Al-Kitaab (Part One chapters 1 to 13, Part Two and Part Three lessons 1 to 10). Only the order changed: the items, the answers that count and your best scores are the same, and nothing starts over in Review. On the day you update, Today, Keep writing and Practice rounds may draw other items than before.
 
 ### Fixed
 

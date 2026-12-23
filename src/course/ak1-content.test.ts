@@ -434,9 +434,10 @@ describe('TO-41E: Part One teaches each word once, and reads the tāʾ marbūṭ
   });
 
   it('transliterates the t it says, and the reordered answers keep the vowel', () => {
-    const c3 = lesson(3).parts.written[0] as WriteExercise;
+    // The long Copy of each chapter's Write (its first Copy; Write starts with a Trace, TO-53 item E).
+    const c3 = lesson(3).parts.written.find((ex) => ex.kind === 'write' && ex.mode === 'copy') as WriteExercise;
     expect(c3.prompt).toContain('(ʿāʾilatu abī kabīra wa-ʿāʾilatu ummī ṣaghīra)');
-    const c8 = lesson(8).parts.written[0] as WriteExercise;
+    const c8 = lesson(8).parts.written.find((ex) => ex.kind === 'write' && ex.mode === 'copy') as WriteExercise;
     expect(c8.prompt).toContain('(darastu t-tijāra fī jāmiʿati l-qāhira as-sana al-māḍiya)');
     const soccer = lesson(6).parts.written.find((ex) => ex.kind === 'write' && ex.text === 'ألعب كرة القدم') as WriteExercise;
     expect(soccer.answers?.map((a) => [a.text, a.say])).toContainEqual(['أنا ألعب كرة القدم', 'أَنا أَلْعَب كُرَةَ القَدَم']);

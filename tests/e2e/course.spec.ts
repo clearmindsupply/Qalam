@@ -241,6 +241,9 @@ test('a full sentence is written one word at a time: a wrong word is shown, retr
   // loaded host, not a weaker check (R-45 O-3).
   test.setTimeout(150_000);
   await open(page, 'course/m1-l1/written');
+  // Write starts with its easiest item, a Trace (TO-53 item E); the long Copy comes next.
+  await expect(page.getByRole('heading', { name: 'Trace' })).toBeVisible();
+  await skipItem(page);
   await expect(page.getByRole('heading', { name: 'Copy' })).toBeVisible();
   // Copy shows the sentence in the answer line as the model, with the next word marked.
   await expect(page.locator('.aword')).toHaveText(['وعليكم', 'السلام', 'أنا', 'بخير', 'الحمد', 'لله']);

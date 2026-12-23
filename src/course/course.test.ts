@@ -143,6 +143,23 @@ describe('course lessons', () => {
     }
   });
 
+  // TO-53 item E (cold run item 10): Write starts with its easiest item, a Trace, then Copy, then Write
+  // from memory, as docs/features.md says. Two Letters and sounds units trace a letter and copy its
+  // look-alike pair by pair (unit 4, with its numerals copied last) or trace lām-alif after the letters
+  // (unit 7); they still start with a Trace.
+  it('every Write part starts with a Trace, and outside Letters and sounds runs Trace, Copy, then Write from memory', () => {
+    const rank = { trace: 0, copy: 1, recall: 2 };
+    const PAIRED = new Set(['ab-u4', 'ab-u7']);
+    for (const m of MODULES)
+      for (const l of m.lessons) {
+        const modes = (l.parts.written ?? []).map((ex) => (ex.kind === 'write' ? ex.mode : ex.kind));
+        expect(modes[0], `${l.id} Write starts with`).toBe('trace');
+        if (m.id === 'ab' && PAIRED.has(l.id)) continue;
+        const ranks = modes.map((x) => rank[x as keyof typeof rank] ?? 3);
+        expect(ranks, `${l.id} Write: ${modes.join(' ')}`).toEqual([...ranks].sort((a, b) => a - b));
+      }
+  });
+
   it('every conversation lesson writes at least one sentence of five words or more', () => {
     for (const l of MODULES.filter((m) => m.focus === 'conversation').flatMap((m) => m.lessons)) {
       const longest = Math.max(...PARTS.flatMap((p) => l.parts[p.id]).map((ex) => (ex.kind === 'write' ? splitWords(ex.text).length : 0)));

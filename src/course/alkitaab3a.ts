@@ -175,8 +175,8 @@ const l1: CourseLesson = {
   ],
   parts: {
     written: [
-      copy(wonPrize),
       trace(guestNovelist),
+      copy(wonPrize),
       copy(readTwice),
       copy(bestKnownWriter),
       copy(deepIdeas),
@@ -381,8 +381,8 @@ const l2: CourseLesson = {
   ],
   parts: {
     written: [
-      copy(pastFewJudges),
       trace(fatherLawyer),
+      copy(pastFewJudges),
       copy(topicRights),
       copy(someSeeFair),
       copy(judgeApplies),
@@ -574,8 +574,8 @@ const l3: CourseLesson = {
   ],
   parts: {
     written: [
-      copy(grandmaTold),
       trace(mindStronger),
+      copy(grandmaTold),
       copy(whileInBed),
       copy(talesBecameFilms),
       copy(girlBecameHero),
@@ -779,8 +779,8 @@ const l4: CourseLesson = {
   ],
   parts: {
     written: [
-      copy(visitedOldest),
       trace(servePeople),
+      copy(visitedOldest),
       copy(fundsSchools),
       copy(didntKnow),
       copy(cairoFountains),
@@ -970,8 +970,8 @@ const l5: CourseLesson = {
   ],
   parts: {
     written: [
-      copy(manyLookForWork),
       trace(everyGeneration),
+      copy(manyLookForWork),
       copy(notFoundYet),
       copy(someEmigrate),
       copy(volunteer),

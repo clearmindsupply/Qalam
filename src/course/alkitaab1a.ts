@@ -222,8 +222,8 @@ const ch1: CourseLesson = {
   ],
   parts: {
     written: [
-      copy(studentLiveWashington),
       trace(sheEgyptian),
+      copy(studentLiveWashington),
       copy(egyptianStudent),
       copy(imAmericanF),
       copy(classmateMoroccan),
@@ -350,8 +350,8 @@ const ch2: CourseLesson = {
   ],
   parts: {
     written: [
-      copy(brotherBankCalifornia),
       trace(liveAlone),
+      copy(brotherBankCalifornia),
       copy(fatherEngineer),
       copy(motherProfessor),
       copy(cleanHouseAlone),
@@ -487,8 +487,8 @@ const ch3: CourseLesson = {
   ],
   parts: {
     written: [
-      copy(familiesBigSmall),
       trace(uncleEngineer),
+      copy(familiesBigSmall),
       copy(fathersFamilyBig),
       copy(grandfatherHouseOld),
       copy(cousinStudent),
@@ -626,8 +626,8 @@ const ch4: CourseLesson = {
   ],
   parts: {
     written: [
-      copy(coffeeNotTea),
       trace(drinkTea),
+      copy(coffeeNotTea),
       copy(noCoffee),
       copy(eatFalafel),
       copy(likeEgyptianFood),
@@ -785,8 +785,8 @@ const ch5: CourseLesson = {
   ],
   parts: {
     written: [
-      copy(noSummerHot),
       trace(hotToday),
+      copy(noSummerHot),
       copy(winterVeryCold),
       copy(beautifulCity),
       copy(thisCityBeautiful),

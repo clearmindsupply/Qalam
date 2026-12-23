@@ -253,8 +253,8 @@ const l6: CourseLesson = {
   ],
   parts: {
     written: [
-      copy(someEmigrate),
       trace(missHomeland),
+      copy(someEmigrate),
       copy(thousandsEveryYear),
       copy(lifeAwayHard),
       copy(hundredBooks),
@@ -421,8 +421,8 @@ const l7: CourseLesson = {
   ],
   parts: {
     written: [
-      copy(bornTangier),
       trace(bornAmman),
+      copy(bornTangier),
       copy(threeLanguages),
       copy(mapMorocco),
       copy(writtenFez),
@@ -595,8 +595,8 @@ const l8: CourseLesson = {
   ],
   parts: {
     written: [
-      copy(exchangeSweets),
       trace(fastingToday),
+      copy(exchangeSweets),
       copy(happyHolidays),
       copy(famousRestaurant),
       copy(niceGift),
@@ -765,8 +765,8 @@ const l9: CourseLesson = {
   ],
   parts: {
     written: [
-      copy(stillReadsPaper),
       trace(newsImportant),
+      copy(stillReadsPaper),
       copy(notPolitical),
       copy(internshipPaper),
       copy(whatLovelyNews),
@@ -956,8 +956,8 @@ const l10: CourseLesson = {
   ],
   parts: {
     written: [
-      copy(acceptedCairo),
       trace(tuitionExpensive),
+      copy(acceptedCairo),
       copy(campusBeautiful),
       copy(examsEnded),
       copy(classesEndFour),
