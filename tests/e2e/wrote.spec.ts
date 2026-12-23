@@ -1,7 +1,7 @@
 import { expect, test, type CDPSession, type Page } from '@playwright/test';
 import { findLesson, lessonPart, MODULES } from '../../src/course';
 import { scopeFor } from '../../src/writing/recognize';
-import { FAKE_SPEECH, flowGeom, lineInk, open, penSession, writeLineWord, writeOnPad, writePadPaths, type Pt } from './helpers';
+import { FAKE_SPEECH, flowGeom, lineInk, open, penSession, skipItem, writeLineWord, writeOnPad, writePadPaths, type Pt } from './helpers';
 
 /**
  * "You wrote X" through the pad (Charter A-3 AF-9, TO-32): after a miss, the recognizer names the
@@ -175,7 +175,7 @@ async function toAlexandria(page: Page) {
     const sub = (await page.locator('.ex-write .ex-sub').count()) ? await page.locator('.ex-write .ex-sub').textContent() : '';
     if (sub === 'Write the word for: Alexandria') break;
     if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click();
-    else await bar(page).getByRole('button', { name: 'Skip', exact: true }).click();
+    else await skipItem(page);
   }
   await expect(page.locator('.ex-write .ex-sub')).toHaveText('Write the word for: Alexandria');
   await expect(page.locator('.pad.is-flow')).toHaveCount(0);
@@ -263,7 +263,7 @@ for (const [W, H] of SIZES) {
     test('AF-9: the row never names a target the ink was scored against (two targets for word 1)', async ({ page }) => {
       // "Answer that you are from America.": أنا من أمريكا or من أمريكا, so word 1 is checked against أنا and من.
       await open(page, 'course/m1-l4/listen');
-      for (let i = 0; i < 3; i++) await bar(page).getByRole('button', { name: 'Skip', exact: true }).click();
+      for (let i = 0; i < 3; i++) await skipItem(page);
       await expect(page.locator('.ex-write .ex-sub')).toHaveText('Answer that you are from America.');
       const c = await penSession(page);
       // أنا without its dot misses both targets, and أنا is its closest match: neither may be named.

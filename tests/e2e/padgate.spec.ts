@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { loadavg } from 'node:os';
-import { FAKE_SPEECH, open, penSession, writeOnPad, writePadPaths, type Pt } from './helpers';
+import { FAKE_SPEECH, open, penSession, skipItem, writeOnPad, writePadPaths, type Pt } from './helpers';
 
 /**
  * Gate G1 on a single word's pad (R-113, TO-42C). When the scorer accepts, the lesson-scope recognizer
@@ -42,7 +42,7 @@ async function toItem(page: Page, route: string, sub: string) {
     const cur = (await page.locator('.ex-write .ex-sub').count()) ? await page.locator('.ex-write .ex-sub').textContent() : '';
     if (cur === sub) break;
     if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click();
-    else await bar(page).getByRole('button', { name: 'Skip', exact: true }).click();
+    else await skipItem(page);
   }
   await expect(page.locator('.ex-write .ex-sub')).toHaveText(sub);
   // A build without the data-models hook (the base, to show these pins fail there) gets the idle build's time.

@@ -268,9 +268,9 @@ describe('40C-11: the object of يستخدم is accusative', () => {
 });
 
 describe('40C-16 and 40C-18: glosses', () => {
-  it('no Part Three gloss reads "(to) ..."; قليلا in ak3-l2 written 1 is glossed few', () => {
+  it('no Part Three gloss reads "(to) ..."; قليلا in ak3-l2 written 2 is glossed few', () => {
     for (const [k, e] of Object.entries({ ...VOCAB_AK3A, ...VOCAB_AK3B })) expect(e.en, k).not.toMatch(/^\(to\)/);
-    const few = write('ak3-l2', 'written', 1);
+    const few = write('ak3-l2', 'written', 2);
     const k = few.keys!.at(-1)!;
     expect(written(k)).toBe('قليلا');
     expect(entry(k).en).toMatch(/\bfew\b/);

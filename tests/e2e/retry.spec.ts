@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { VOCAB } from '../../src/course/vocab';
-import { FAKE_SPEECH, inkPixels, open, openWithKey, penDrag, penSession, spoken, writeOnPad, checkWordsByHand } from './helpers';
+import { checkWordsByHand, FAKE_SPEECH, inkPixels, open, openWithKey, penDrag, penSession, skipItem, spoken, writeOnPad } from './helpers';
 
 /**
  * Wrong answers (MER-02 gamify addendum v2, section 8): the explanation slip, one retry that earns
@@ -41,7 +41,7 @@ async function toChoose(page: Page, n = 1) {
   for (let seen = 0, guard = 0; guard < 60; guard++) {
     if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click();
     else if ((await page.locator('.ex-choose').count()) && ++seen === n) return;
-    else await page.locator('.checkbar').getByRole('button', { name: 'Skip', exact: true }).click();
+    else await skipItem(page);
   }
   throw new Error('no choose item');
 }
@@ -103,7 +103,7 @@ test('a wrong choice explains itself, the retry earns nothing, and the item stil
     }
     if (await page.locator('.done').count()) throw new Error('the missed item did not come back');
     if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click();
-    else await page.locator('.checkbar').getByRole('button', { name: 'Skip', exact: true }).click();
+    else await skipItem(page);
   }
   await expect(page.locator('.runner-main > .retry-note')).toHaveText('Another try at one you missed.');
   await expect(page.locator('.ex-choose .ex-title')).toHaveText(prompt!);
@@ -174,7 +174,7 @@ async function toPen(page: Page) {
   for (let guard = 0; guard < 60; guard++) {
     if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click();
     else if ((await page.locator('.ex-write').count()) && !(await page.locator('.answer-line').count())) return;
-    else await page.locator('.checkbar').getByRole('button', { name: 'Skip', exact: true }).click();
+    else await skipItem(page);
   }
   throw new Error('no pen item');
 }
@@ -286,7 +286,7 @@ test('RT-14: a sentence with a word fixed on its retry earns nothing, once, and 
   // It comes back at the end.
   for (let guard = 0; guard < 30 && !(await page.locator('.runner-main > .retry-note').count()); guard++) {
     if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click();
-    else await bar.getByRole('button', { name: 'Skip', exact: true }).click();
+    else await skipItem(page);
   }
   await expect(page.locator('.runner-main > .retry-note')).toHaveText('Another try at one you missed.');
 });
@@ -339,7 +339,7 @@ for (const [w, h, strict] of [
       )
         break;
       if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click();
-      else await bar.getByRole('button', { name: 'Skip', exact: true }).click();
+      else await skipItem(page);
     }
     await expect(page.locator('.runner-main > .retry-note')).toBeVisible();
     await expect(page.locator('.hint-btn')).toHaveCount(0);
@@ -390,7 +390,7 @@ test('F-7: a single long word keeps 240 px of pad in W1, W2 and S at 390x844', a
     const sub = (await page.locator('.ex-write .ex-sub').count()) ? await page.locator('.ex-write .ex-sub').textContent() : '';
     if (sub === 'Write the word for: Alexandria') break;
     if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click();
-    else await bar.getByRole('button', { name: 'Skip', exact: true }).click();
+    else await skipItem(page);
   }
   await expect(page.locator('.ex-write .ex-sub')).toHaveText('Write the word for: Alexandria');
   await expect(page.locator('.pad.is-flow')).toHaveCount(0);
@@ -416,7 +416,7 @@ test('RT-6: an item skipped before any answer counts one answer, a miss, and ear
   await open(page, 'course/m1-l1/words-1');
   await toChoose(page, 1);
   const t0 = await today(page);
-  await page.locator('.checkbar').getByRole('button', { name: 'Skip', exact: true }).click();
+  await skipItem(page);
   await expect.poll(async () => (await today(page)).items).toBe(t0.items + 1);
   expect(await today(page)).toEqual({ xp: t0.xp, items: t0.items + 1 });
 });
@@ -427,13 +427,13 @@ test('RT-7: a re-queued appearance gets its own retry, and earns nothing either 
   // Skip every first appearance, so the graded items come back at the end.
   for (let guard = 0; guard < 60 && !(await page.locator('.runner-main > .retry-note').count()); guard++) {
     if (await page.locator('.ex-intro').count()) await bar.locator('.btn-primary').click();
-    else await bar.getByRole('button', { name: 'Skip', exact: true }).click();
+    else await skipItem(page);
   }
   let withRetry = false,
     rightFirst = false;
   for (let guard = 0; guard < 40 && !(await page.locator('.done').count()) && !(withRetry && rightFirst); guard++) {
     if (!(await page.locator('.ex-choose').count())) {
-      await bar.getByRole('button', { name: 'Skip', exact: true }).click();
+      await skipItem(page);
       continue;
     }
     await expect(page.locator('.runner-main > .retry-note')).toHaveText('Another try at one you missed.');

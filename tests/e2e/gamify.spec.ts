@@ -3,7 +3,7 @@ import { findLesson, partsOf } from '../../src/course';
 import { COOLDOWN } from '../../src/course/keep';
 import { itemKey } from '../../src/course/review';
 import { gradedCount } from '../../src/exercises/run';
-import { answerOne, FAKE_SPEECH, open, pastCelebrations, penSession, writeAllWithPen, writeOnPad } from './helpers';
+import { answerOne, FAKE_SPEECH, open, pastCelebrations, penSession, skipItem, writeAllWithPen, writeOnPad } from './helpers';
 
 /** MER-02-gamify: Keep writing, badge unlocks, the streak over days, reduced motion, and the 390px budget (TO-20 F1). */
 
@@ -45,7 +45,7 @@ const writeItems = (id: string, part: string) =>
 async function skipToEnd(page: Page) {
   for (let guard = 0; guard < 80 && (await page.locator('.done').count()) === 0; guard++) {
     if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click();
-    else await page.getByRole('button', { name: 'Skip', exact: true }).first().click();
+    else await skipItem(page);
   }
   await expect(page.locator('.done')).toBeVisible();
 }
@@ -68,7 +68,7 @@ test('Keep writing runs past 20 items without asking a text again inside its coo
       await page.getByRole('button', { name: 'Write it' }).click();
     }
     await expect(page.locator('.ex-write')).toBeVisible();
-    await page.getByRole('button', { name: 'Skip', exact: true }).click();
+    await skipItem(page);
     written++;
   }
   expect(slots.length).toBeGreaterThan(20);
@@ -106,7 +106,8 @@ test('Keep writing runs past 20 items without asking a text again inside its coo
     await expect(page.locator('.ex-write')).toBeVisible();
     const text = (await page.locator('main.runner-main').getAttribute('data-text'))!;
     if ((await page.locator('.answer-line').count()) || text.includes(' ')) {
-      await page.getByRole('button', { name: 'Skip', exact: true }).click();
+      // A dictation's Skip shows what was said, then Continue (TO-53 F).
+      await skipItem(page);
       continue;
     }
     await page.waitForTimeout(200);

@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { findLesson, partsOf } from '../../src/course';
 import { VOCAB } from '../../src/course/vocab';
 import type { WriteExercise } from '../../src/exercises/types';
-import { FAKE_SPEECH, open, penSession, spoken, writeOnPad, finishWith, checkWordsByHand } from './helpers';
+import { checkWordsByHand, FAKE_SPEECH, finishWith, open, penSession, skipItem, spoken, writeOnPad } from './helpers';
 
 // A New words part is up to about 30 items, a dozen of them written with the pen; leave room on a busy machine.
 test.describe.configure({ timeout: 90_000 });
@@ -58,7 +58,7 @@ async function toCheck(page: Page, n: number) {
     } else if ((await page.locator('.ex-choose').count()) && ++seen === n) return;
     else {
       await forget(page);
-      await page.getByRole('button', { name: 'Skip' }).click();
+      await skipItem(page);
       await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'idle');
     }
   }
@@ -146,7 +146,7 @@ async function walk(page: Page, c: Awaited<ReturnType<typeof penSession>>, t: Ta
         t.penned.push(n);
       } else {
         if (!retry) t.misses++;
-        await page.getByRole('button', { name: 'Skip' }).click();
+        await skipItem(page);
         await expect(page.locator('.ex-write .ex-sub', { hasText: exact(prompt) })).toHaveCount(0);
       }
     } else if (await page.locator('.ex-choose').count()) {
@@ -184,7 +184,7 @@ async function walk(page: Page, c: Awaited<ReturnType<typeof penSession>>, t: Ta
         t.graded++;
         t.misses++;
       }
-      await page.getByRole('button', { name: 'Skip' }).click();
+      await skipItem(page);
     }
   }
   expect(w.stop, 'the walk reached the end of the part before its stop').toBeUndefined();
@@ -409,7 +409,7 @@ test('the Word quiz drill runs a round of choose items', async ({ page }) => {
   await page.getByRole('button', { name: 'Check', exact: true }).click();
   await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'correct');
   await page.getByRole('button', { name: 'Continue' }).click();
-  while ((await page.locator('.done').count()) === 0) await page.getByRole('button', { name: 'Skip' }).click();
+  while ((await page.locator('.done').count()) === 0) await skipItem(page);
   await expect(page.getByRole('heading', { name: 'Word quiz complete' })).toBeVisible();
   await expect(page.locator('.tile-stat.is-first .sr-only')).toHaveText('10%');
 });

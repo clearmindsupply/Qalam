@@ -13,6 +13,7 @@ import {
   pen,
   penSession,
   penStroke,
+  skipItem,
   spoken,
   writeLineWord,
   writePadPaths,
@@ -129,7 +130,7 @@ const HARAKAT = /[ً-ْٰ]/g;
 
 /** Skip items until the write item whose prompt or title matches is on screen. */
 async function skipTo(page: Page, n: number) {
-  for (let i = 0; i < n; i++) await bar(page).getByRole('button', { name: 'Skip', exact: true }).click();
+  for (let i = 0; i < n; i++) await skipItem(page);
 }
 
 /** A lesson part's write item chosen by its own text or prompt, from the course data, never by its position. */
@@ -222,6 +223,130 @@ const boxOf = (paths: Pt[][]) => {
     ys = paths.flat().map((p) => p[1]);
   return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
 };
+
+/** A part of the model as Show me drew it: its box in pad px and the frames in which its ink first and last appeared. */
+interface ShownPart {
+  box: { x0: number; x1: number; y0: number; y1: number };
+  area: number;
+  first: number;
+  last: number;
+}
+
+/**
+ * Press Show me (this word) and watch the pad's overlay frame by frame until it ends: the parts of what it
+ * drew, each with the frame its ink started and finished in, in the order they started. The pen tip is
+ * not ink: it is left out by its colour.
+ */
+async function showMeParts(page: Page): Promise<ShownPart[]> {
+  await expect(page.getByRole('button', { name: /^Show me/ })).toBeEnabled();
+  return page.evaluate(
+    () =>
+      new Promise<ShownPart[]>((resolve) => {
+        const cv = document.querySelectorAll<HTMLCanvasElement>('.pad > canvas')[3];
+        const ctx = cv.getContext('2d')!;
+        const W = cv.width,
+          H = cv.height,
+          r = W / cv.getBoundingClientRect().width;
+        const first = new Int32Array(W * H).fill(-1),
+          last = new Int32Array(W * H).fill(-1);
+        let frame = 0,
+          started = false,
+          ended = 0;
+        let now = new Uint8Array(W * H);
+        const btn = [...document.querySelectorAll<HTMLButtonElement>('.pad-tools button')].find((b) =>
+          /Show me/.test(b.textContent ?? ''),
+        )!;
+        const step = () => {
+          const d = ctx.getImageData(0, 0, W, H).data;
+          now = new Uint8Array(W * H);
+          // The model's ink is dark; the saffron pen tip riding its edge is not counted.
+          for (let i = 0; i < W * H; i++)
+            if (d[i * 4 + 3] > 60 && d[i * 4] < 120) {
+              now[i] = 1;
+              if (first[i] < 0) first[i] = frame;
+              started = true;
+            }
+          for (let i = 0; i < W * H; i++) if (now[i] && last[i] < 0) last[i] = frame;
+          frame++;
+          if (started && !btn.disabled) ended++;
+          if (ended > 2 || frame > 1500) return done();
+          requestAnimationFrame(step);
+        };
+        // Parts of the final drawing, 8-connected.
+        const done = () => {
+          const seen = new Uint8Array(W * H);
+          const parts: ShownPart[] = [];
+          for (let i = 0; i < W * H; i++) {
+            if (!now[i] || seen[i]) continue;
+            const stack = [i];
+            seen[i] = 1;
+            let x0 = W,
+              x1 = 0,
+              y0 = H,
+              y1 = 0,
+              area = 0,
+              f = Infinity,
+              l = 0;
+            while (stack.length) {
+              const j = stack.pop()!;
+              const x = j % W,
+                y = (j - x) / W;
+              area++;
+              x0 = Math.min(x0, x);
+              x1 = Math.max(x1, x);
+              y0 = Math.min(y0, y);
+              y1 = Math.max(y1, y);
+              f = Math.min(f, first[j]);
+              l = Math.max(l, last[j]);
+              for (let dy = -1; dy <= 1; dy++)
+                for (let dx = -1; dx <= 1; dx++) {
+                  const nx = x + dx,
+                    ny = y + dy;
+                  if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+                  const k = ny * W + nx;
+                  if (now[k] && !seen[k]) {
+                    seen[k] = 1;
+                    stack.push(k);
+                  }
+                }
+            }
+            if (area * 4 < r * r) continue;
+            parts.push({ box: { x0: x0 / r, x1: (x1 + 1) / r, y0: y0 / r, y1: (y1 + 1) / r }, area: area / (r * r), first: f, last: l });
+          }
+          resolve(parts.sort((a, b) => a.first - b.first || b.box.x1 - a.box.x1));
+        };
+        btn.click();
+        requestAnimationFrame(step);
+      }),
+  );
+}
+
+/**
+ * Pen paths of a word in the order Show me drew its parts: each path goes with the part it lands on once
+ * the ink's box is laid over the drawing's box, and paths keep their own order within a part.
+ */
+function inPartsOrder(paths: Pt[][], parts: ShownPart[]): Pt[][] {
+  const ib = boxOf(paths);
+  const pb = {
+    x0: Math.min(...parts.map((p) => p.box.x0)),
+    x1: Math.max(...parts.map((p) => p.box.x1)),
+    y0: Math.min(...parts.map((p) => p.box.y0)),
+    y1: Math.max(...parts.map((p) => p.box.y1)),
+  };
+  const sx = (pb.x1 - pb.x0) / Math.max(1, ib.x1 - ib.x0),
+    sy = (pb.y1 - pb.y0) / Math.max(1, ib.y1 - ib.y0);
+  const partOf = (q: Pt[]) => {
+    const b = boxOf([q]);
+    const x = pb.x0 + ((b.x0 + b.x1) / 2 - ib.x0) * sx,
+      y = pb.y0 + ((b.y0 + b.y1) / 2 - ib.y0) * sy;
+    const away = (p: ShownPart) => Math.hypot(Math.max(0, p.box.x0 - x, x - p.box.x1), Math.max(0, p.box.y0 - y, y - p.box.y1));
+    return parts.reduce((best, p) => (away(p) < away(best) ? p : best));
+  };
+  return paths
+    .map((q, i) => ({ q, i, at: partOf(q).first }))
+    .sort((a, b) => a.at - b.at || a.i - b.i)
+    .map((x) => x.q);
+}
 
 /**
  * A word's pen paths in a hand's order: each body part right to left, a mark such as hamza right after
@@ -565,6 +690,75 @@ for (const [W, H] of SIZES) {
       expect(hamza.length).toBe(1);
       await lookThenFinish(page, c, 'أنا', [...ink.bodies.filter((p) => !hamza.includes(p)), ...ink.dots], hamza, 1500);
     });
+
+    // TO-53 item A (cold run item 2): Show me this word draws the order the README asks for on the line,
+    // the letter's body first and a hamza after it (أ starts with its alif), dots last. Read off the pad's
+    // overlay as it plays, so the order is the one a learner sees.
+    test('TO-53 A: Show me this word draws أنا alif first, its hamza after the alif, and the dot last', async ({ page }) => {
+      await openFresh(page, 'course/ak1-c1/written', itemAt('course/ak1-c1/written', withText('أنا أمريكية')));
+      const parts = await showMeParts(page);
+      // Alif, hamza, نا, the dot of ن: four parts, the first a tall stroke, the hamza next, above it.
+      expect(parts.length, JSON.stringify(parts)).toBe(4);
+      const [alif, hamza, rest, dot] = parts;
+      expect(alif.box.y1 - alif.box.y0, 'the first part drawn is the alif').toBeGreaterThan(1.6 * (alif.box.x1 - alif.box.x0));
+      expect(hamza.box.y1, 'the hamza sits above the alif').toBeLessThanOrEqual(alif.box.y0 + 2);
+      expect(hamza.first, 'the hamza starts once the alif is drawn').toBeGreaterThanOrEqual(alif.last);
+      expect(rest.box.x1, 'then the piece to its left').toBeLessThan(alif.box.x0);
+      expect(dot.first, 'the dot comes last').toBeGreaterThanOrEqual(rest.last);
+    });
+
+    // And a learner who copies that order, writing on without resting the pen, is not marked wrong on the
+    // next word. Each word's order comes from Show me itself; the second word's Show me is read once the
+    // first word is set, then the item opens afresh and both words are written at once, the next 0.39F to
+    // the left. أسكن (R-140, pen pass friction 22) is the second word of an answer the Copy item "I live in
+    // Chicago." also accepts, so أنا's order there is read where أنا is a model's first word.
+    for (const s of [
+      { route: 'course/ak1-c1/written', text: 'أنا طالب مصري وأسكن في واشنطن', words: ['أنا', 'طالب'] },
+      { route: 'course/ak1-c1/written', text: 'أنا أمريكية', words: ['أنا', 'أمريكية'] },
+      { route: 'course/ak1-c1/written', text: 'أسكن في شيكاغو', words: ['أنا', 'أسكن'], firstFrom: 'أنا أمريكية' },
+    ])
+      test(`TO-53 A: ${s.words.join(' then ')} copied in Show me's order, written on at once, are both right on the first try`, async ({
+        page,
+      }) => {
+        test.setTimeout(90_000);
+        const skip = itemAt(s.route, withText(s.text));
+        // The second word's Show me, read where it plays once the first word is set.
+        await openFresh(page, s.route, skip);
+        let c = await penSession(page);
+        await writeLineWord(page, c, s.words[0]);
+        await expect(typedWord(page, s.words[0])).toBeAttached({ timeout: 8000 });
+        await page.waitForTimeout(500);
+        const second = await showMeParts(page);
+        // The first word's Show me, where it is the word to write first.
+        let first: ShownPart[] | undefined;
+        if (s.firstFrom) {
+          await openFresh(page, s.route, itemAt(s.route, withText(s.firstFrom)));
+          first = await showMeParts(page);
+        }
+        // Now afresh: Show me for the first word, then both words in Show me's order, at once.
+        await openFresh(page, s.route, skip);
+        c = await penSession(page);
+        const g = await flowGeom(page);
+        first ??= await showMeParts(page);
+        const a = await lineInk(page, s.words[0], g.F, g.nextRight, g.baseline, 1.05);
+        const one = inPartsOrder([...a.bodies, ...a.dots], first);
+        const b = await lineInk(page, s.words[1], g.F, boxOf(one).x0 - 0.39 * g.F, g.baseline, 1.05);
+        const two = inPartsOrder([...b.bodies, ...b.dots], second);
+        if (/^[أإآ]/.test(s.words[1])) {
+          // What Show me asks: the alif before its hamza, so the next word never starts with a mark.
+          const hamzaAt = two.findIndex((q) => boxOf([q]).y1 < boxOf([two[0]]).y0 + 2);
+          expect.soft(hamzaAt, `${s.words[1]}: the hamza comes after the alif`).toBeGreaterThan(0);
+        }
+        await writePadPaths(page, c, [...one, ...two]);
+        expect((await nextSet(page, 0)).word).toBe(s.words[0]);
+        expect((await nextSet(page, 1)).word).toBe(s.words[1]);
+        await expect(page.locator('.aword').nth(0)).toHaveClass(/is-set/);
+        await expect(page.locator('.aword').nth(1)).toHaveClass(/is-set/);
+        expect((await rec(page)).sets.map((x) => x.word)).toEqual(s.words);
+        await expect(bar(page)).not.toHaveAttribute('data-state', 'wrong');
+        if ((await page.locator('.aword').count()) === 2)
+          await expect(page.locator('.result-detail')).toContainText('Every word right on the first try.');
+      });
 
     test('AF-4, TO-28 F-1 c: a wide gap inside one word: the last part joins because it raises the score', async ({ page }) => {
       await withSettings(page, { checkPause: 'normal' });
@@ -1195,8 +1389,7 @@ for (const [W, H] of SIZES) {
       const review = await page.evaluate(() => JSON.parse(localStorage.getItem('qalam.review.v1') ?? '{}'));
       const entry = Object.entries(review).find(([key]) => key.includes('أنا من مصر')) as [string, { misses: number }] | undefined;
       expect(entry?.[1].misses).toBe(1);
-      for (let guard = 0; guard < 30 && !(await page.locator('.runner-main > .retry-note').count()); guard++)
-        await bar(page).getByRole('button', { name: 'Skip', exact: true }).click();
+      for (let guard = 0; guard < 30 && !(await page.locator('.runner-main > .retry-note').count()); guard++) await skipItem(page);
       await expect(page.locator('.runner-main > .retry-note')).toHaveText('Another try at one you missed.');
     });
 
@@ -1496,6 +1689,161 @@ for (const [W, H] of SIZES) {
       }
     });
 
+    // TO-53 item D (cold run item 8): Show me this word drew nothing on Listen and answer in the cold run.
+    // It was the probe: its click matched the button's text with /^Show me this word$/ while the button's
+    // text starts with a space (after its icon), so it never pressed it. Show me draws on every kind of
+    // writing item, single pads and the sentence line, at both sizes.
+    test('TO-53 D: Show me draws on every kind of writing item, Listen and answer included', async ({ page }) => {
+      test.setTimeout(90_000);
+      const overlay = () =>
+        page.evaluate(() => {
+          const cv = document.querySelectorAll<HTMLCanvasElement>('.pad > canvas')[3];
+          const d = cv.getContext('2d')!.getImageData(0, 0, cv.width, cv.height).data;
+          let n = 0;
+          for (let i = 3; i < d.length; i += 4) if (d[i] > 60) n++;
+          return n;
+        });
+      const kinds: [string, (ex: WriteExercise) => boolean][] = [
+        ['course/ab-u2/written', (ex) => ex.mode === 'trace'],
+        ['course/ab-u2/written', (ex) => ex.mode === 'copy'],
+        ['course/ab-u2/listen', (ex) => ex.title === 'Listen and write'],
+        ['course/ak1-c1/written', (ex) => ex.mode === 'trace'],
+        ['course/ak1-c1/written', (ex) => ex.mode === 'copy'],
+        ['course/ak1-c1/written', (ex) => ex.mode === 'recall'],
+        ['course/ak1-c1/listen', (ex) => ex.title === 'Listen and write'],
+        ['course/ak1-c1/listen', (ex) => ex.title === 'Listen and answer'],
+      ];
+      for (const [route, pick] of kinds) {
+        const { at, ex } = itemOf(route, pick);
+        await page.goto('about:blank');
+        await open(page, route);
+        await skipTo(page, at);
+        await expect(page.locator('.ex-sub')).toHaveText(ex.prompt);
+        const btn = page.getByRole('button', { name: /^Show me/ });
+        await expect(btn).toBeEnabled();
+        await btn.click();
+        await expect.poll(overlay, { message: `${route} ${ex.title ?? ex.mode}: Show me drew nothing`, timeout: 3000 }).toBeGreaterThan(50);
+      }
+    });
+
+    // TO-53 item G (cold run item 17): the Hint's Arabic word keeps a gap to its speaker button. The word's
+    // ink is measured, not its box, since a mark such as the hamza of أ can reach past the box.
+    test("TO-53 G: the Hint's Arabic word does not touch its speaker button", async ({ page }) => {
+      const route = 'course/ak1-c1/listen';
+      await openFresh(page, route, itemAt(route, withPrompt('Answer that you live in Washington.')));
+      await page.getByRole('button', { name: 'Hint' }).click();
+      const word = page.locator('.hint-line bdi[lang="ar"]');
+      const btn = page.locator('.hint-line .icon-btn.speak');
+      await expect(word).toHaveText('أَسْكُن');
+      await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+      const w = (await word.boundingBox())!,
+        b = (await btn.boundingBox())!;
+      // On one line, side by side: a clear gap from the word's box to the button.
+      expect(Math.abs(w.y + w.height / 2 - (b.y + b.height / 2)), 'word and button on one line').toBeLessThan(b.height / 2);
+      const gap = w.x < b.x ? b.x - (w.x + w.width) : w.x - (b.x + b.width);
+      expect(gap, `gap ${gap.toFixed(1)} px`).toBeGreaterThanOrEqual(6);
+      // And the word's own ink, drawn in the same face and size, stays clear of the button too.
+      const reach = await word.evaluate((el) => {
+        const cs = getComputedStyle(el);
+        const ctx = document.createElement('canvas').getContext('2d')!;
+        ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        ctx.direction = 'rtl';
+        const m = ctx.measureText(el.textContent ?? '');
+        // Ink past the advance box on the side away from the line start (the button's side in this row).
+        return { left: Math.max(0, m.actualBoundingBoxLeft - m.width), right: Math.max(0, m.actualBoundingBoxRight) };
+      });
+      expect(gap - Math.max(reach.left, reach.right), 'ink gap').toBeGreaterThanOrEqual(4);
+    });
+
+    // TO-53 item H (R-140, the pen pass's friction 20): a Copy item that also takes a longer answer with أنا
+    // highlights its own word, and a miss is explained against that word, never another answer's, so
+    // the line and the slip name the same word 1. أين fits أنا better than عملت, so before this the slip
+    // named أنا while the line highlighted عملت.
+    test('TO-53 H: on "I worked at a bank." the line highlights عملت and a miss on word 1 is explained against عملت', async ({ page }) => {
+      await withSettings(page, { checkPause: 'short' });
+      const route = 'course/ak1-c8/written';
+      const { at, ex } = itemOf(route, withText('عملت في بنك'));
+      // The pool gives this Copy أنا عملت في بنك too: word 1 can be أنا or عملت.
+      expect((ex.answers ?? []).map((a) => a.text)).toContain('أنا عملت في بنك');
+      for (const wrong of ['كتب', 'أين']) {
+        await openFresh(page, route, at);
+        const current = page.locator('.answer-line:not(.answer-measure) .aword.is-current');
+        await expect(current).toHaveText('عملت');
+        const c = await penSession(page);
+        await writeLineWord(page, c, wrong);
+        await expect(bar(page), wrong).toHaveAttribute('data-state', 'wrong', { timeout: 8000 });
+        const said = (await page.locator('.slip-row.is-answer').textContent()) ?? '';
+        const named = /Word 1 is (\S+)/.exec(said)?.[1].replace(HARAKAT, '');
+        expect(named, `${wrong}: ${said}`).toBe(await current.textContent());
+      }
+    });
+
+    // TO-53 item F (cold run item 11): Skip on an item that plays its Arabic shows what was said and what it
+    // means, as a check does, before the next item. Listen and answer also shows one answer.
+    test('TO-53 F: skipping a dictation shows the sentence played and its meaning, then Continue moves on', async ({ page }) => {
+      const route = 'course/ak1-c1/listen';
+      const dictation = itemOf(route, (ex) => ex.title === 'Listen and write');
+      const answer = itemOf(route, withPrompt('Answer that you live in Washington.'));
+      await openFresh(page, route, dictation.at);
+      const sub = await page.locator('.ex-sub').textContent();
+      await bar(page).getByRole('button', { name: 'Skip', exact: true }).click();
+      await expect(bar(page)).toHaveAttribute('data-state', 'wrong');
+      await expect(page.locator('.result-title')).toHaveText('Skipped');
+      await expect(page.locator('.reveal-ar')).toHaveText(dictation.ex.reveal!.ar);
+      await expect(page.locator('.reveal-en')).toHaveText(dictation.ex.reveal!.en);
+      await expect(page.locator('.reveal-answer')).toHaveCount(0);
+      // Still this item, locked: nothing more is written or checked on it.
+      await expect(page.locator('.ex-sub')).toHaveText(sub!);
+      await expect(page.getByRole('button', { name: /^Show me/ })).toBeDisabled();
+      await expect(bar(page).getByRole('button', { name: 'Continue' })).toBeFocused();
+      const shown = await page.locator('.runner-main').elementHandle();
+      await page.keyboard.press('Enter');
+      await page.waitForFunction((el) => !el?.isConnected, shown);
+      // A skip is a miss, as before: the item is in Review.
+      const review = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('qalam.review.v1') ?? '{}') as object));
+      expect(review.some((k) => k.endsWith(`|${dictation.ex.text}`))).toBe(true);
+
+      // Listen and answer: the question heard, its meaning, and one answer.
+      await openFresh(page, route, answer.at);
+      await bar(page).getByRole('button', { name: 'Skip', exact: true }).click();
+      await expect(page.locator('.result-title')).toHaveText('Skipped');
+      await expect(page.locator('.reveal-ar')).toHaveText(answer.ex.reveal!.ar);
+      await expect(page.locator('.reveal-en')).toHaveText(answer.ex.reveal!.en);
+      await expect(page.locator('.reveal-answer')).toHaveText(`One answer: ${answer.ex.text}`);
+      await bar(page).getByRole('button', { name: 'Continue' }).click();
+      await expect(page.locator('.ex-sub')).not.toHaveText(answer.ex.prompt);
+    });
+
+    // TO-53 item C (cold run item 4): Listen and answer's line shows as many slots as the Hint's answer has
+    // words, never the longest answer's; the short answer and the longer one still count, and the line
+    // follows the longer one once its first word is written.
+    test("TO-53 C: Listen and answer shows the Hint's answer length, and the short and long answers still count", async ({ page }) => {
+      test.setTimeout(120_000);
+      await withSettings(page, { checkPause: 'short' });
+      const route = 'course/ak1-c1/listen';
+      const prompt = 'Answer that you live in Washington.';
+      const line = page.locator('.answer-line:not(.answer-measure) .aword');
+      for (const answer of [
+        ['في', 'واشنطن'],
+        ['أنا', 'أسكن', 'في', 'واشنطن'],
+      ]) {
+        await openFresh(page, route, itemAt(route, withPrompt(prompt)));
+        await expect(page.locator('.ex-sub')).toHaveText(prompt);
+        await page.getByRole('button', { name: 'Hint' }).click();
+        await expect(page.locator('.hint-line')).toHaveText('One answer:أَسْكُن (askun) and 2 more words.');
+        await expect(line).toHaveCount(3);
+        await expect(page.locator('.aword-blank')).toHaveCount(3);
+        const c = await penSession(page);
+        await writeAndSet(page, c, answer.slice(0, 1));
+        // After its first word the line follows the answer being written.
+        await expect(line).toHaveCount(answer.length);
+        await writeAndSet(page, c, answer.slice(1));
+        await expect(bar(page)).toHaveAttribute('data-state', 'correct');
+        await expect(page.locator('.reveal-answer')).toHaveText(`Answer: ${answer.join(' ')}`);
+        await expect(page.locator('.result-detail')).toContainText('Every word right on the first try.');
+      }
+    });
+
     test('AF-5: with "Check words as I write" off, nothing is checked by itself and Check word sets the word', async ({ page }) => {
       await withSettings(page, { autoCheck: false, checkPause: 'short' });
       await open(page, 'course/m1-l4/listen');
@@ -1541,7 +1889,7 @@ test('R-98: a stroke cancelled mid-word on a single word pad is erased and never
   await open(page, route);
   for (let i = 0; i < at; i++) {
     if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click();
-    else await bar(page).getByRole('button', { name: 'Skip', exact: true }).click();
+    else await skipItem(page);
   }
   await expect(page.locator('.ex-write .pad:not(.is-flow)')).toBeVisible();
   await page.evaluate(() =>
@@ -1661,8 +2009,11 @@ test('AF-5: the two settings sit under Grading, persist, travel in the progress 
 
 test('R-71 (5): the sentence answer line has no stray ruled line when it wraps at 390 px', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  // "مرحبا اسمي آدم أنا من أمريكا", copied (m1-l4): six words wrap to two rows at 390 px.
-  await open(page, 'course/m1-l4/written');
+  // "مرحبا اسمي آدم أنا من أمريكا", copied (m1-l4): six words wrap to two rows at 390 px. Found by its
+  // text: Write now starts with its Trace (TO-53 item E).
+  const route = 'course/m1-l4/written';
+  await open(page, route);
+  await skipTo(page, itemAt(route, withText('مرحبا اسمي آدم أنا من أمريكا')));
   const line = page.locator('.answer-line');
   await expect(page.locator('.aword')).toHaveCount(6);
   const rows = await page.locator('.aword').evaluateAll((els) => new Set(els.map((e) => Math.round(e.getBoundingClientRect().top))).size);
@@ -2061,8 +2412,7 @@ test.describe('outside a lesson, with the default settings (IV&V F-2)', () => {
         if (words && words.length > 1 && words.every(Boolean)) return words;
       }
       if (await page.locator('.ex-intro').count()) await bar(page).locator('.btn-primary').click();
-      else if (await bar(page).getByRole('button', { name: 'Skip', exact: true }).count())
-        await bar(page).getByRole('button', { name: 'Skip', exact: true }).click();
+      else if (await bar(page).getByRole('button', { name: 'Skip', exact: true }).count()) await skipItem(page);
       else await bar(page).locator('.btn-primary').click();
       await page.waitForTimeout(150);
     }
@@ -2118,7 +2468,7 @@ test.describe('outside a lesson, with the default settings (IV&V F-2)', () => {
     await expect(page.locator('.runner-count')).toHaveText(`0/${items.length}`);
     for (let i = 0; i < at; i++) {
       const shown = await page.locator('.runner-main').elementHandle();
-      await page.getByRole('button', { name: 'Skip', exact: true }).click();
+      await skipItem(page);
       await page.waitForFunction((el) => !el?.isConnected, shown);
     }
     await expect(page.locator('.pad.is-flow')).toBeVisible();

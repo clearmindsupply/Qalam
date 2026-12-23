@@ -26,3 +26,19 @@ describe('arabic.finalPiece: the last piece of a word and the piece before it (T
     expect(arabic.finalPiece('دَرْسٌ')).toEqual({ piece: 'سٌ', before: 'رْ' });
   });
 });
+
+describe('arabic.bareSeats: the hamza and madda off their seats, for Show me (TO-53 item A)', () => {
+  it('writes each seat as its bare letter, one letter for one', () => {
+    expect(arabic.bareSeats('أنا')).toBe('انا');
+    expect(arabic.bareSeats('إلى')).toBe('الى');
+    expect(arabic.bareSeats('آلاف')).toBe('الاف');
+    expect(arabic.bareSeats('سؤال')).toBe('سوال');
+    expect(arabic.bareSeats('رئيس')).toBe('رىيس');
+    expect(arabic.bareSeats('وأسكن في واشنطن')).toBe('واسكن في واشنطن');
+    for (const w of ['أمريكية', 'المسؤول', 'هيئة']) expect(arabic.bareSeats(w)).toHaveLength(w.length);
+  });
+
+  it('leaves a word with no seat, and the hamza on the line, as they are', () => {
+    for (const w of ['من', 'كتاب', 'سماء', 'جزء', 'شيء']) expect(arabic.bareSeats(w)).toBe(w);
+  });
+});

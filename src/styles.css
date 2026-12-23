@@ -6415,6 +6415,11 @@ input[role='switch']:checked::before {
   color: var(--ink-2);
 }
 
+/* The Arabic word and its speaker button keep a gap at every width (cold run item 17). */
+.hint-line .icon-btn.speak {
+  margin: 0 2px 0 10px;
+}
+
 .hint-btn[aria-expanded='true'] {
   color: var(--ink);
 }

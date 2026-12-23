@@ -37,6 +37,13 @@ const finalPiece = (word: string) => {
   return { piece: letters.slice(last).join(''), before: letters.slice(prev, last).join('') };
 };
 
+/**
+ * The hamza and the madda off their seats: أ, إ and آ as ا, ؤ as و and ئ as ى (a dotless tooth inside a
+ * word), one letter for one, so every other letter keeps its shape and place. A hand writes these marks
+ * after the letter under them: the alif of أنا first, then its hamza (the README's order on the line).
+ */
+const bareSeats = (text: string) => text.replace(/[أإآ]/g, 'ا').replace(/ؤ/g, 'و').replace(/ئ/g, 'ى');
+
 export const arabic: ScriptConfig = {
   id: 'arabic',
   lang: 'ar',
@@ -90,6 +97,7 @@ export const arabic: ScriptConfig = {
   normalize,
   skeleton,
   finalPiece,
+  bareSeats,
 };
 
 export { ARABIC_LETTER_NAMES } from './arabicNames';

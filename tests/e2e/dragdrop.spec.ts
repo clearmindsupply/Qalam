@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { center, open, penDrag, penSession, settle } from './helpers';
+import { center, open, penDrag, penSession, settle, skipItem } from './helpers';
 
 test('word bank: tap one tile, drag another into place right to left', async ({ page }) => {
   await open(page, 'run/wordbank');
@@ -19,7 +19,7 @@ test('word bank: tap one tile, drag another into place right to left', async ({ 
 
 test('word bank: English answer, reorder by dragging, tap to remove', async ({ page }) => {
   await open(page, 'run/wordbank');
-  await page.getByRole('button', { name: 'Skip' }).click();
+  await skipItem(page);
   const c = await penSession(page);
   const bank = page.locator('.bank');
   for (const w of ['book', 'This', 'is', 'a', 'big']) await bank.getByRole('button', { name: w, exact: true }).click();
@@ -82,7 +82,7 @@ test('match pairs: wrong pair counts a mistake, drag and tap complete it', async
   await expect(page.locator('.result-detail')).toHaveText('1 mistake along the way. Retries earn no XP.');
   // A match with a mistake is a miss (R-52): it comes back once at the end of the set.
   await page.getByRole('button', { name: 'Continue' }).click();
-  await page.getByRole('button', { name: 'Skip' }).click();
+  await skipItem(page);
   await expect(page.locator('.retry-note')).toHaveText('Another try at one you missed.');
   // Neither match counted as done: the first had a mistake, the second was skipped.
   await expect(page.locator('.runner-count')).toHaveText('0/2');

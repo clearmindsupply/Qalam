@@ -3,7 +3,18 @@ import { ALL_LESSONS, findLesson, MODULES, partsOf, taughtWords } from '../../sr
 import { lessonLine } from '../../src/course/compose';
 import { countText, partCount, partNote } from '../../src/course/notes';
 import { pathNodes } from '../../src/screens/path';
-import { FAKE_SPEECH, inkPixels, open, penSession, spoken, utterances, writeOnPad, finishWith, checkWordsByHand } from './helpers';
+import {
+  checkWordsByHand,
+  FAKE_SPEECH,
+  finishWith,
+  inkPixels,
+  open,
+  penSession,
+  skipItem,
+  spoken,
+  utterances,
+  writeOnPad,
+} from './helpers';
 
 // Writing a sentence with the simulated pen takes a while, more so with tests running in parallel.
 test.describe.configure({ timeout: 90_000 });
@@ -115,7 +126,7 @@ test('a practice drill runs a round from the chosen module, then offers a new ro
   await page.locator('.drill', { hasText: 'Match pairs' }).click();
   await expect(page).toHaveURL(/#\/drill\/match\/ab\/?/);
   await expect(page.locator('.runner-count')).toHaveText('0/4');
-  while ((await page.locator('.done').count()) === 0) await page.getByRole('button', { name: 'Skip' }).first().click();
+  while ((await page.locator('.done').count()) === 0) await skipItem(page);
   await expect(page.getByRole('heading', { name: /Match pairs complete/ })).toBeVisible();
   await finishWith(page, 'New round');
   await expect(page).toHaveURL(/#\/drill\/match\/ab\/2$/);
@@ -202,7 +213,7 @@ test('listen and answer accepts any of the listed answers, word by word', async 
   // Sentence words checked by Check word, as this test writes them (flow.spec covers the automatic checks).
   await checkWordsByHand(page);
   await open(page, 'course/m1-l1/listen');
-  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Skip' }).click();
+  for (let i = 0; i < 3; i++) await skipItem(page);
   await expect(page.getByRole('heading', { name: 'Listen and answer' })).toBeVisible();
   await expect.poll(async () => (await spoken(page)).at(-1)?.text).toBe('كَيْفَ حالُك');
 
@@ -230,6 +241,9 @@ test('a full sentence is written one word at a time: a wrong word is shown, retr
   // loaded host, not a weaker check (R-45 O-3).
   test.setTimeout(150_000);
   await open(page, 'course/m1-l1/written');
+  // Write starts with its easiest item, a Trace (TO-53 item E); the long Copy comes next.
+  await expect(page.getByRole('heading', { name: 'Trace' })).toBeVisible();
+  await skipItem(page);
   await expect(page.getByRole('heading', { name: 'Copy' })).toBeVisible();
   // Copy shows the sentence in the answer line as the model, with the next word marked.
   await expect(page.locator('.aword')).toHaveText(['وعليكم', 'السلام', 'أنا', 'بخير', 'الحمد', 'لله']);
@@ -283,8 +297,7 @@ test('missed items come back in review on both tabs', async ({ page }) => {
 
   await page.getByRole('radio', { name: 'Letters and sounds' }).click();
   await page.locator('.drill', { hasText: 'Build a word' }).click();
-  const skip = page.getByRole('button', { name: 'Skip' });
-  while ((await page.locator('.done').count()) === 0) await skip.click();
+  while ((await page.locator('.done').count()) === 0) await skipItem(page);
   await finishWith(page, 'Back to practice');
   await expect(page.locator('.review-card')).toContainText('6 items you missed are due.');
 
@@ -293,7 +306,7 @@ test('missed items come back in review on both tabs', async ({ page }) => {
   await page.getByRole('button', { name: 'Review now' }).click();
   await expect(page).toHaveURL(/#\/review$/);
   await expect(page.locator('.runner-count')).toHaveText('0/6');
-  while ((await page.locator('.done').count()) === 0) await skip.click();
+  while ((await page.locator('.done').count()) === 0) await skipItem(page);
   await expect(page.getByRole('heading', { name: 'Review complete' })).toBeVisible();
   // Missed again, so they are still due: another round is offered.
   await finishWith(page, 'Next round');
@@ -316,9 +329,8 @@ test('the review card says when the next review is', async ({ page }) => {
 
 test('finishing a part marks it done on the lesson and on the path', async ({ page }) => {
   await open(page, 'course/m1-l3/listen');
-  const skip = page.getByRole('button', { name: 'Skip' });
   // Every skipped item comes back once at the end, so skip each twice.
-  while ((await page.locator('.done').count()) === 0) await skip.click();
+  while ((await page.locator('.done').count()) === 0) await skipItem(page);
   await expect(page.getByRole('heading', { name: /Listen and write complete/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Next: All together' })).toBeVisible();
   await finishWith(page, 'Back to lesson');
@@ -418,7 +430,7 @@ test('a part summary reads cleanly after a title that ends in "?", and the last 
   await open(page, 'course/m1-l4/words-2');
   for (let guard = 0; guard < 80 && (await page.locator('.done').count()) === 0; guard++) {
     if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click();
-    else await page.getByRole('button', { name: 'Skip', exact: true }).first().click();
+    else await skipItem(page);
   }
   await expect(page.getByRole('heading', { name: 'Where are you from? New words 2 complete' })).toBeVisible();
   await expect(page.locator('.done-title')).not.toContainText('?:');
