@@ -175,13 +175,21 @@ interface Attempt {
 
 /**
  * A sentence's state from the words set so far: the answers still possible, the one the set words
- * complete (if any), the longest one the answer line follows, and what the next word can be.
+ * complete (if any), the one the answer line follows, and what the next word can be.
+ *
+ * The answer line follows the item's own sentence (the first candidate) while the words set so far fit
+ * it and it still has a word to write, so a Copy's model, a Trace's faint words and a Listen and answer
+ * item's slots name the sentence its prompt, transliteration and Hint name (TO-53 items B and C). Once
+ * the words leave it for another accepted answer, or a longer answer goes on from it, the line follows
+ * the longest answer still possible. Every answer stays accepted either way.
  */
 function sentenceView(candidates: Candidate[], words: SetWord[]) {
   const k = words.length;
   const live = candidates.filter((c) => words.every((w, i) => c.words[i] === w.word));
   const matched = live.find((c) => c.words.length === k);
   const longest = live.reduce<Candidate | undefined>((a, c) => (!a || c.words.length > a.words.length ? c : a), undefined);
+  const own = candidates[0];
+  const model = live.includes(own) && own.words.length > k ? own : longest;
   const targets: Target[] = [];
   for (const c of live)
     if (c.words[k] && !targets.some((t) => t.text === c.words[k]))
@@ -190,7 +198,7 @@ function sentenceView(candidates: Candidate[], words: SetWord[]) {
     live.map((c) => c.words),
     words.map((w) => w.word),
   );
-  return { k, live, matched, longest, targets, offers };
+  return { k, live, matched, model, targets, offers };
 }
 
 /** What setting `word` as the next word does: it completes an answer, and whether a longer one is still possible. */
@@ -258,6 +266,8 @@ export function WritingExercise({
   const [reward, setReward] = useState<Reward | null>(null);
   const [pop, setPop] = useState<PopAt | null>(null);
   const [hintOpen, setHintOpen] = useState(false);
+  /** Skip was pressed on an item that plays its Arabic: what was said shows before the next item (TO-53 item F) */
+  const [skipShown, setSkipShown] = useState(false);
   const hintId = `hint-${useId().replace(/:/g, '')}`;
   const later = useLater();
   /** "You wrote X" (AF-9): the course word the recognizer named for the miss on show, or null */
@@ -462,7 +472,7 @@ export function WritingExercise({
   const finished = multi && sent.done;
   /** The done state shows once the pen that set the last word is up (2.6) */
   const finishedView = finished && !holdDone;
-  const shown = (finished ? matched : view.longest) ?? candidates[0];
+  const shown = (finished ? matched : view.model) ?? candidates[0];
   const targets: Target[] = multi ? view.targets : candidates.map((c) => ({ text: c.text, say: c.say, keys: c.keys }));
   // Once the last word is set, the pad keeps its layout rather than jumping to the whole line.
   const current = targets[0]?.text ?? setWords.at(-1)?.word ?? ex.text;
@@ -473,7 +483,7 @@ export function WritingExercise({
   const w1 = !!attempt && phase === 'wrong' && canRetry(t);
   const sState = !!attempt && phase === 'wrong' && t.shown;
   const w2 = !!attempt && phase === 'wrong' && !w1 && !sState;
-  const locked = finished || !!attempt || gating;
+  const locked = finished || !!attempt || gating || skipShown;
   const result = finishedView || !!attempt;
   const unchecked = inkIds.filter((id) => !held.includes(id));
   const offers = multi && !finished && !attempt && t.n === 0 && view.offers;
@@ -1169,8 +1179,12 @@ export function WritingExercise({
     else {
       hideWait();
       // bestFor scored the ink against every live target: none of them may be named as what was written.
-      const scored = sentenceView(candidates, wordsRef.current).targets.map((x) => x.text);
-      flowMiss(s1, best, strokes, how, scored);
+      const v = sentenceView(candidates, wordsRef.current);
+      const scored = v.targets.map((x) => x.text);
+      // In Copy and Trace the line shows the word to write next: a miss is explained against that word,
+      // never against another accepted answer's word the ink happened to fit better (TO-53 item H, R-140).
+      const asked = ex.mode !== 'recall' ? v.targets.find((x) => x.text === v.model?.words[v.k]) : undefined;
+      flowMiss(s1, (asked && scoreTarget(strokes, asked)) || best, strokes, how, scored);
     }
   };
 
@@ -1417,6 +1431,23 @@ export function WritingExercise({
     decideSentence(s, wordsRef.current.length - 1, 0);
   };
 
+  /**
+   * Skip. An item that plays its Arabic (Listen and write, Listen and answer) first shows what was said
+   * and what it means, as a check does, and Continue moves on (cold run item 11). Others move on at once.
+   */
+  const skip = () => {
+    if (!ex.reveal) return onDone(false);
+    interrupt();
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    cancelWrote(null);
+    gateRun.current?.cancel();
+    gateRun.current = null;
+    setGating(false);
+    stopDemo();
+    setSkipShown(true);
+  };
+
   const finish = () => {
     cancelWrote();
     // A closing sentence not played yet plays now, so Continue never drops it (40A-25).
@@ -1578,7 +1609,8 @@ export function WritingExercise({
         <>
           {' '}
           <span className="reveal-answer">
-            Answer: <bdi lang="ar">{multi ? matched?.text : attempt?.target.text}</bdi>
+            {skipShown ? 'One answer: ' : 'Answer: '}
+            <bdi lang="ar">{skipShown ? ex.text : multi ? matched?.text : attempt?.target.text}</bdi>
           </span>
         </>
       ) : null}
@@ -1586,7 +1618,16 @@ export function WritingExercise({
   );
 
   let bar: Parameters<typeof CheckBar>[0];
-  if (finishedView) {
+  if (skipShown) {
+    // Skipped: what was said and what it means, then on to the next item, which counts this one as missed.
+    bar = {
+      state: 'wrong',
+      onContinue: () => onDone(false),
+      actions: [{ label: 'Continue', run: () => onDone(false), kind: 'primary' }],
+      title: 'Skipped',
+      detail: reveal,
+    };
+  } else if (finishedView) {
     const all = sentenceFirst(sent);
     // The ring agrees with the count (40C-21): every word right on the first try shows the handwriting
     // score; a word that took its retry shows the share of words right on the first try, in the done
@@ -1681,7 +1722,7 @@ export function WritingExercise({
       // R-91: a small word that passes, rested on, is never checked by itself; Check word pulses instead.
       checkClass: checkCued && unchecked.length > 0 ? 'is-cued' : undefined,
       idleLive: checkCued && unchecked.length > 0 ? 'Tap Check word to check this word.' : '',
-      onSkip: () => onDone(false),
+      onSkip: skip,
       onContinue: () => onDone(false),
       idleActions: offers ? [{ label: 'Done', run: done, kind: 'secondary', className: 'flow-done' }] : [],
       aside: onRetry ? (
@@ -1699,7 +1740,7 @@ export function WritingExercise({
       canCheck: inkIds.length > 0 && !gating,
       checkLabel: 'Check',
       onCheck: check,
-      onSkip: () => onDone(false),
+      onSkip: skip,
       onContinue: () => onDone(false),
     };
   }

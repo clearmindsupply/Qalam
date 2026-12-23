@@ -4,7 +4,7 @@ import { gradedCount } from '../../src/exercises/run';
 import { drillPool } from '../../src/course/drills';
 import { itemKey } from '../../src/course/review';
 import { isPen, todaySet } from '../../src/course/today';
-import { answerOne, FAKE_SPEECH, open, finishWith } from './helpers';
+import { answerOne, FAKE_SPEECH, finishWith, open, skipItem } from './helpers';
 
 /** Home: the Today session on both tabs, Practice scopes, one h1, and a phone-width window. */
 
@@ -61,7 +61,7 @@ test('Today sits on top of both tabs and runs about 12 items, at least half with
   await expect(page.locator('.runner-count')).toHaveText('0/12');
   // Review first: the two due checks, then writing.
   await expect(page.locator('.choose-opt').first()).toBeVisible();
-  for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Skip' }).first().click();
+  for (let i = 0; i < 2; i++) await skipItem(page);
   await expect(page.locator('.pad')).toBeVisible();
   // Leaving goes back to the tab Today was started from.
   await page.getByRole('button', { name: 'Close lesson' }).click();
@@ -205,7 +205,7 @@ test('after Today is done the card says so, and its counts stay the same all day
   await answerOne(page);
   while ((await page.locator('.done').count()) === 0) {
     if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click();
-    else await page.getByRole('button', { name: 'Skip', exact: true }).first().click();
+    else await skipItem(page);
   }
   await finishWith(page, 'Back to the course');
   await expect(page.locator('.today-card')).toHaveClass(/is-done/);
@@ -241,7 +241,7 @@ test('a Today with every item skipped is not done: the card keeps offering it', 
   await page.getByRole('button', { name: 'Start today', exact: true }).click();
   while ((await page.locator('.done').count()) === 0) {
     if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click();
-    else await page.getByRole('button', { name: 'Skip', exact: true }).first().click();
+    else await skipItem(page);
   }
   await expect(page.locator('.done-word')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Today: every item skipped' })).toBeVisible();

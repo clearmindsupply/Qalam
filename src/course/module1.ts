@@ -137,7 +137,7 @@ const greetings: CourseLesson = {
   ],
   words: ['السلام عليكم', 'وعليكم السلام', 'كيف حالك', 'كيف حالك|f', 'بخير', 'الحمد لله', 'وأنت', 'شكرا'],
   parts: {
-    written: [copy(helloFine), trace(hello), copy(helloBack), copy(howM), copy(fineGod), recall(fineThanks), recall(howM)],
+    written: [trace(hello), copy(helloFine), copy(helloBack), copy(howM), copy(fineGod), recall(fineThanks), recall(howM)],
     drag: [
       match(['السلام عليكم', 'وعليكم السلام', 'بخير', 'شكرا', 'الحمد لله']),
       sayingAs(toArabic('How are you? (to a man)', ['كيف', 'حالك'], ['بخير', 'شكرا']), 'كَيْفَ حالُك'),
@@ -199,8 +199,8 @@ const names: CourseLesson = {
   words: ['مرحبا', 'أنا', 'اسمي', 'ما اسمك', 'ما اسمك|f', 'أهلا وسهلا', 'هل', 'طالب', 'طالبة', 'نعم', 'أيضا'],
   parts: {
     written: [
-      copy(hiSamiStudent),
       trace(studentM),
+      copy(hiSamiStudent),
       copy(nameLayla),
       copy(hiSami),
       copy(yesStudentF),
@@ -277,8 +277,8 @@ const understanding: CourseLesson = {
   words: ['تتكلم', 'أتكلم', 'العربية', 'الإنجليزية', 'تفهم', 'أفهم', 'قليلا', 'لا', 'لا أفهم', 'لا مشكلة', 'عفوا'],
   parts: {
     written: [
-      copy(sorrySpeakEnglish),
       trace(noProblem),
+      copy(sorrySpeakEnglish),
       copy(understandLittle),
       copy(dontUnderstand),
       copy(speakEnglish),
@@ -366,8 +366,8 @@ const whereFrom: CourseLesson = {
   words: ['من', 'أين', 'من أين أنت', 'من أين أنت|f', 'أمريكا', 'مصر', 'القاهرة', 'الإسكندرية'],
   parts: {
     written: [
-      copy(adamFromAmerica),
       trace(fromEgypt),
+      copy(adamFromAmerica),
       copy(whereFromM),
       copy(fromAmerica),
       copy(fromCairo),
@@ -438,7 +438,7 @@ const whatsThis: CourseLesson = {
   ],
   words: ['ما هذا', 'هذا', 'كتاب', 'قلم', 'بيت', 'باب'],
   parts: {
-    written: [copy(whatThisBook), trace(thisDoor), copy(whatThis), copy(thisBook), copy(isHouse), recall(thisPen), recall(excuseWhat)],
+    written: [trace(thisDoor), copy(whatThisBook), copy(whatThis), copy(thisBook), copy(isHouse), recall(thisPen), recall(excuseWhat)],
     drag: [
       match(['كتاب', 'قلم', 'بيت', 'باب', ['هذا', 'this']]),
       toArabic('What is this?', ['ما', 'هذا'], ['هل', 'من']),

@@ -48,4 +48,11 @@ export interface ScriptConfig {
    * other, so the shape check's grade stands (TO-42C fix rounds 1 and 2). No pairs: no such rule.
    */
   gateTwins: [string, string][];
+  /**
+   * The text with the marks a hand writes after the letter they sit on taken off their seats, letter for
+   * letter, so a piece of the drawn text that the bare text does not draw is such a mark (Arabic: the hamza
+   * of أ, إ, ؤ and ئ, and the madda of آ). Show me draws each mark straight after the body it sits on, so
+   * أنا starts with its alif, never with its hamza; dots still come last. The identity: no such marks.
+   */
+  bareSeats: (text: string) => string;
 }

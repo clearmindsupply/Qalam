@@ -149,8 +149,8 @@ const l1: CourseLesson = {
   ],
   parts: {
     written: [
-      copy(hopeFindNear),
       trace(movedBoston),
+      copy(hopeFindNear),
       copy(bedroomKitchen),
       copy(rentReasonable),
       copy(libraryNear),
@@ -341,8 +341,8 @@ const l2: CourseLesson = {
   ],
   parts: {
     written: [
-      copy(bornChicagoLebanon),
       trace(likeMyBrother),
+      copy(bornChicagoLebanon),
       copy(classmateAsked),
       copy(stillSpeakArabic),
       copy(americanArabOrigin),
@@ -533,8 +533,8 @@ const l3: CourseLesson = {
   ],
   parts: {
     written: [
-      copy(buyGiftMother),
       trace(preferRed),
+      copy(buyGiftMother),
       copy(arrivedLate),
       copy(marketCrowded),
       copy(becameExpert),
@@ -740,8 +740,8 @@ const l4: CourseLesson = {
   ],
   parts: {
     written: [
-      copy(brotherMarryJune),
       trace(happyNews),
+      copy(brotherMarryJune),
       copy(inviteYouWedding),
       copy(thanksInvitation),
       copy(partyInBigHall),
@@ -932,8 +932,8 @@ const l5: CourseLesson = {
   ],
   parts: {
     written: [
-      copy(talkBetter),
       trace(imConfused),
+      copy(talkBetter),
       copy(sentTwoMessages),
       copy(misunderstanding),
       copy(sisterHairBlack),

@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { MODULES } from '../../src/course';
 import type { WriteExercise } from '../../src/exercises/types';
 import { splitWords } from '../../src/writing/sentence';
-import { flowGeom, lineInk, open, type Pt } from './helpers';
+import { flowGeom, lineInk, open, skipItem, type Pt } from './helpers';
 
 /**
  * TO-42A item J (40C-02, 40C-03): every accepted answer of every sentence item whose answers start
@@ -171,7 +171,7 @@ for (const m of MODULES)
     test.skip(!list.length, `no such item in ${m.id}`);
     await page.setViewportSize({ width: 1368, height: 912 });
     await open(page, 'course/m1-l5/written');
-    for (let i = 0; i < 3; i++) await page.locator('.checkbar').getByRole('button', { name: 'Skip', exact: true }).click();
+    for (let i = 0; i < 3; i++) await skipItem(page);
     const g = await flowGeom(page);
     await installReplay(page);
     const inks = new Map<string, Pt[][]>();

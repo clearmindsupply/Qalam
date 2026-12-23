@@ -1,7 +1,9 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { MODULES } from '../../src/course';
+import { hintStart } from '../../src/exercises/hint';
+import type { WriteExercise } from '../../src/exercises/types';
 import { splitWords } from '../../src/writing/sentence';
-import { open } from './helpers';
+import { open, skipItem } from './helpers';
 
 /**
  * Every word the course asks learners to write must be scoreable. Sentences are written one
@@ -125,6 +127,49 @@ for (const m of MODULES) {
   }
 }
 
+// TO-53 item A: Show me never starts a course word with a mark. In every word the course asks for, at a
+// pad's size and the line's two sizes, the first part drawn is not a small part that sits above or below
+// another one (a hamza, a madda), and each hamza or madda Show me draws comes straight after the body under it.
+test('Show me draws every course word, starts it with a body and draws each hamza or madda straight after its body', async ({ page }) => {
+  await open(page);
+  const words = [...new Set(itemsOf(MODULES.flatMap((m) => m.lessons)).map(([, w]) => w))];
+  const bad = await page.evaluate((words) => {
+    type Part = { kind: string; box: { x0: number; x1: number; y0: number; y1: number } };
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const q = (window as any).__qalam;
+    const out: string[] = [];
+    for (const [w, h] of [
+      [1100, 480],
+      [700, 170],
+      [360, 140],
+    ])
+      for (const word of words) {
+        const parts: Part[] = q.demoOrder(word, w, h);
+        const F: number = q.layoutLine(w, h, word, q.arabic).fontSize;
+        const small = (p: Part) => Math.max(p.box.x1 - p.box.x0, p.box.y1 - p.box.y0) < 0.35 * F;
+        const stacked = (p: Part, o: Part) =>
+          p !== o && p.box.x0 < o.box.x1 && o.box.x0 < p.box.x1 && (p.box.y1 <= o.box.y0 + 1 || p.box.y0 >= o.box.y1 - 1);
+        // TO-53 item D: Show me draws something for every word the course asks for.
+        if (!parts.some((p) => p.kind === 'body')) out.push(`${w}x${h} ${word}: Show me draws no body`);
+        const [first] = parts;
+        if (first && first.kind !== 'dot' && small(first) && parts.some((o) => o.kind !== 'dot' && stacked(first, o)))
+          out.push(`${w}x${h} ${word}: starts with a mark`);
+        parts.forEach((p, i) => {
+          if (p.kind !== 'mark') return;
+          const before = parts
+            .slice(0, i)
+            .reverse()
+            .find((o) => o.kind !== 'mark');
+          if (before?.kind !== 'body') out.push(`${w}x${h} ${word}: a mark not after a body`);
+        });
+        // A word that starts with أ, إ or آ has its mark apart from the alif, so Show me must find it.
+        if (/^[أإآ]/.test(word) && !parts.some((p) => p.kind === 'mark')) out.push(`${w}x${h} ${word}: no mark found`);
+      }
+    return out;
+  }, words);
+  expect(bad, bad.slice(0, 20).join('\n')).toEqual([]);
+});
+
 test('dots a little off their spot are not called misplaced', async ({ page }) => {
   await open(page);
   const words = ['بيت', 'كتاب', 'شكرا', 'بخير', 'قليلا', 'عفوا', 'الإنجليزية', 'تشرب', 'جائع'];
@@ -156,4 +201,78 @@ test('a different word does not pass', async ({ page }) => {
     ]),
   );
   for (const r of res) expect(r.score, `${r.drawn} for ${r.target} ${r.dotHints}`).toBeLessThan(60);
+});
+
+// TO-53 items B and C: the answer line names the sentence the item names. A Copy or Trace item that also
+// accepts another answer (أنا أسكن في شيكاغو beside أسكن في شيكاغو) shows its own sentence as the model,
+// highlights its own first word and names it in the pad's label, as its prompt and transliteration do; a
+// Listen and answer item shows as many slots as the Hint's answer has words. Every such item in the
+// course, opened in its part through the app. The other answers still count (answers.spec).
+type Seen = { at: number; ex: WriteExercise };
+const sentenceItems = (keep: (ex: WriteExercise) => boolean) => {
+  const out: { route: string; items: Seen[] }[] = [];
+  for (const m of MODULES)
+    for (const l of m.lessons)
+      for (const [part, exs] of Object.entries(l.parts)) {
+        const items = (exs ?? []).flatMap((ex, at) => (ex.kind === 'write' && keep(ex) ? [{ at, ex }] : []));
+        if (items.length) out.push({ route: `course/${l.id}/${part}`, items });
+      }
+  return out;
+};
+const otherAnswers = (ex: WriteExercise) =>
+  (ex.answers ?? []).length > 0 && [ex.text, ...ex.answers!.map((a) => a.text)].some((t) => splitWords(t).length > 1);
+
+/** Move on from the item on screen: Skip, and Continue where Skip shows what was said first (skipItem). */
+async function stepOn(page: Page) {
+  // The runner mounts each item afresh: mark this one, and wait for an unmarked one.
+  await page.locator('.runner-main').evaluate((el) => el.setAttribute('data-left', ''));
+  await skipItem(page);
+  await expect(page.locator('.runner-main:not([data-left])')).toBeVisible();
+}
+
+/** Walk each part to its items, in order, and run `check` on each. */
+async function walkItems(page: Page, parts: { route: string; items: Seen[] }[], check: (s: Seen, route: string) => Promise<void>) {
+  for (const { route, items } of parts) {
+    await page.goto('about:blank');
+    await open(page, route);
+    let pos = 0;
+    for (const s of items) {
+      for (; pos < s.at; pos++) await stepOn(page);
+      await expect(page.locator('.ex-sub'), `${route} item ${s.at}`).toHaveText(s.ex.prompt);
+      await check(s, route);
+    }
+  }
+}
+
+test.describe("the answer line names the item's own sentence (TO-53 items B and C)", () => {
+  test.describe.configure({ timeout: 480_000 });
+
+  test('every Copy and Trace item that also takes another answer shows its own sentence, first word and label', async ({ page }) => {
+    const parts = sentenceItems((ex) => (ex.mode === 'copy' || ex.mode === 'trace') && otherAnswers(ex));
+    // The pattern the cold run found once (item 3) is course-wide: 50 items in 26 parts at the time of TO-53.
+    expect(parts.flatMap((p) => p.items).length).toBeGreaterThanOrEqual(35);
+    const wrong: string[] = [];
+    await walkItems(page, parts, async ({ at, ex }, route) => {
+      const words = splitWords(ex.text);
+      const line = await page.locator('.answer-line:not(.answer-measure) .aword').allTextContents();
+      const current = await page.locator('.answer-line:not(.answer-measure) .aword.is-current').textContent();
+      const label = await page.locator('.pad').getAttribute('aria-label');
+      const title = ex.mode === 'copy' ? 'Copy' : 'Trace';
+      if (line.join(' ') !== words.join(' ') || current !== words[0] || label !== `Writing pad. ${title} ${words[0]}`)
+        wrong.push(`${route} item ${at} "${ex.text}": line "${line.join(' ')}", next "${current}", label "${label}"`);
+    });
+    expect(wrong, wrong.join('\n')).toEqual([]);
+  });
+
+  test("every Listen and answer item in a Listen and write part shows as many slots as the Hint's answer has words", async ({ page }) => {
+    const parts = sentenceItems((ex) => ex.title === 'Listen and answer' && otherAnswers(ex)).filter((p) => p.route.endsWith('/listen'));
+    const wrong: string[] = [];
+    await walkItems(page, parts, async ({ at, ex }, route) => {
+      const slots = await page.locator('.answer-line:not(.answer-measure) .aword').count();
+      const hint = hintStart(ex);
+      if (slots !== hint.more + 1)
+        wrong.push(`${route} item ${at} "${ex.prompt}": ${slots} slots, the Hint says ${hint.word} and ${hint.more} more`);
+    });
+    expect(wrong, wrong.join('\n')).toEqual([]);
+  });
 });

@@ -10,6 +10,7 @@ import { gatePad, PAD_GATE_BUDGET, padGate, padGateLog, scopeBuildLog, stubPadGa
 import { buildModelsIdle, buildWordModel, cachedModel, clearWordModels, wordModels } from './writing/wordModel';
 import { dotsIn, getRefInfo, scoreWriting, singleDotArea } from './writing/scorer';
 import { components, makeCanvas, readBitmap, thin } from './writing/raster';
+import { demoOrder } from './writing/demo';
 
 /**
  * Test hooks on window.__qalam. Used by the automated checks, and handy in the
@@ -50,6 +51,16 @@ export function installDebug() {
     flow: { flowLine, inPadSlot, bodyCentreline, padLine },
     textWidth,
     textBox,
+    /** Show me's order for a text at a pad size: each part's kind (body, mark, dot) and box, in the order it is drawn. */
+    demoOrder(text: string, w: number, h: number) {
+      const L = layoutLine(w, h, text, arabic);
+      return demoOrder(getRefInfo(text, L, arabic), text, L, arabic).map((p) => ({
+        kind: p.kind,
+        box: p.comp.box,
+        cx: p.comp.cx,
+        cy: p.comp.cy,
+      }));
+    },
     /** Ordered skeleton paths of the model text at pad scale, one array per connected part. */
     skeletonStrokes(text: string, w: number, h: number) {
       const L = layoutLine(w, h, text, arabic);

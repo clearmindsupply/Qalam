@@ -325,7 +325,7 @@ describe('40C-15: the article is transliterated as it is said', () => {
     expect(trOf(joinArticle(S('', 'من', 'الجامعة')))).toBe('mina l-jāmiʿa');
     expect(trOf(S('', 'من', 'الجامعة'))).toBe('min al-jāmiʿa');
     expect(trOf(S('', 'إيجار', 'الشقة'))).toBe('ījār ash-shaqqa');
-    expect(items('ak2-l1', 'written')[0].kind === 'write' && (items('ak2-l1', 'written')[0] as WriteExercise).prompt).toContain(
+    expect(items('ak2-l1', 'written')[1].kind === 'write' && (items('ak2-l1', 'written')[1] as WriteExercise).prompt).toContain(
       'mina l-jāmiʿa',
     );
   });

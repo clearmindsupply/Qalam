@@ -296,7 +296,7 @@ describe('40A-16 and 40A-17: New words checks', () => {
 
 describe('40A-19, 40A-20, 40A-21, 40A-26: wording, short answers, conversations, word lists', () => {
   it('the reply greeting is not called plain hello', () => {
-    expect(writes('m1-l1', 'written')[0].en).toBe("And hello to you. I'm fine, thank God.");
+    expect(writes('m1-l1', 'written').find((ex) => ex.mode === 'copy')!.en).toBe("And hello to you. I'm fine, thank God.");
   });
 
   it('a no answer says what this is, and هو answers count in both modules', () => {
@@ -411,9 +411,9 @@ describe('40A-22: a present-tense verb meets the article with its ending', () =>
     const outside = [...new Set(changed.filter((c) => !/^(ab|m1|ak1) /.test(c)))];
     expect(outside).toEqual(
       [
-        ...['l2 written 4', 'l2 listen 2', 'l2 listen 6', 'l2 together 5', 'l3 written 2', 'l3 written 6', 'l3 listen 6'],
-        ...['l3 together 3', 'l4 together 7', 'l6 written 1', 'l6 together 9', 'l7 listen 3', 'l8 written 1', 'l8 written 6'],
-        ...['l8 drag 3', 'l8 listen 4', 'l8 together 1', 'l8 together 5', 'l9 written 1', 'l9 written 6', 'l9 written 7'],
+        ...['l2 written 4', 'l2 listen 2', 'l2 listen 6', 'l2 together 5', 'l3 written 1', 'l3 written 6', 'l3 listen 6'],
+        ...['l3 together 3', 'l4 together 7', 'l6 written 2', 'l6 together 9', 'l7 listen 3', 'l8 written 2', 'l8 written 6'],
+        ...['l8 drag 3', 'l8 listen 4', 'l8 together 1', 'l8 together 5', 'l9 written 2', 'l9 written 6', 'l9 written 7'],
         ...['l9 drag 6', 'l9 listen 1', 'l9 listen 4', 'l9 together 1', 'l9 together 3', 'l9 together 4', 'l10 listen 1'],
         ...['l10 listen 2', 'l10 together 4', 'l10 together 8'],
       ]

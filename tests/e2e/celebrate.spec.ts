@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { findLesson, MODULES, partsOf, partSet } from '../../src/course';
 import { VOCAB } from '../../src/course/vocab';
 import { gradedCount } from '../../src/exercises/run';
-import { answerOne, FAKE_SPEECH, open, penSession, spoken, writeAllWithPen, writeOnPad, checkWordsByHand } from './helpers';
+import { answerOne, checkWordsByHand, FAKE_SPEECH, open, penSession, skipItem, spoken, writeAllWithPen, writeOnPad } from './helpers';
 
 /**
  * More celebrations (MER-02 gamify addendum v2, section 5): the unit overlay, the streak milestone
@@ -79,7 +79,7 @@ async function skipToEnd(page: Page, { answer = true } = {}) {
   if (answer) await answerOne(page);
   for (let guard = 0; guard < 80 && (await page.locator('.done').count()) === 0; guard++) {
     if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click();
-    else await page.getByRole('button', { name: 'Skip', exact: true }).first().click();
+    else await skipItem(page);
   }
   await expect(page.locator('.done')).toBeVisible();
 }

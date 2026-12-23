@@ -249,8 +249,8 @@ const ch6: CourseLesson = {
   ],
   parts: {
     written: [
-      copy(freeTimeReading),
       trace(likeReading),
+      copy(freeTimeReading),
       copy(hobbySwimming),
       copy(watchFilms),
       copy(cousinTA),
@@ -396,8 +396,8 @@ const ch7: CourseLesson = {
   ],
   parts: {
     written: [
-      copy(cairoMostBeautiful),
       trace(examTomorrow),
+      copy(cairoMostBeautiful),
       copy(oldestSiblings),
       copy(hardestExam),
       copy(brotherSchool),
@@ -532,8 +532,8 @@ const ch8: CourseLesson = {
   ],
   parts: {
     written: [
-      copy(studiedBusinessCairo),
       trace(studiedBusiness),
+      copy(studiedBusinessCairo),
       copy(workedBank),
       copy(majorEconomics),
       copy(graduatedUni),
@@ -682,8 +682,8 @@ const ch9: CourseLesson = {
   ],
   parts: {
     written: [
-      copy(wakeSixWork),
       trace(wakeSix),
+      copy(wakeSixWork),
       copy(breakfastEveryDay),
       copy(firstLesson),
       copy(homeAtSeven),
@@ -828,8 +828,8 @@ const ch10: CourseLesson = {
   ],
   parts: {
     written: [
-      copy(ifNiceSea),
       trace(thisBetter),
+      copy(ifNiceSea),
       copy(houseBigger),
       copy(weLiveBigHouse),
       copy(kitchenBigger),
@@ -987,8 +987,8 @@ const ch11: CourseLesson = {
   ],
   parts: {
     written: [
-      copy(friendCairoStudent),
       trace(feelHappy),
+      copy(friendCairoStudent),
       copy(friendTalksALot),
       copy(motherSaidThanks),
       copy(shyLittle),
@@ -1139,8 +1139,8 @@ const ch12: CourseLesson = {
   ],
   parts: {
     written: [
-      copy(nextYearEgypt),
       trace(decisionHard),
+      copy(nextYearEgypt),
       copy(travelEgypt),
       copy(willWorkCairo),
       copy(leaveJobTwoYears),
@@ -1304,10 +1304,11 @@ const ch13: CourseLesson = {
   ],
   parts: {
     written: [
-      copy(stayLifeBeautiful),
-      // Before قررت أن أبقى هنا, so the New words card for إن takes this, its own example, not أن (40B-06).
-      copy(saidCold),
       trace(decidedStay),
+      copy(stayLifeBeautiful),
+      // The New words card for إن takes this, its own example, not قررت أن أبقى هنا with أن: a card's example is
+      // chosen by vocabulary key, whatever the order of these items (40B-06).
+      copy(saidCold),
       copy(didntTravelEgypt),
       copy(thinkLifeBeautifulShort),
       copy(missCountry),

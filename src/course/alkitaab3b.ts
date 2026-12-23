@@ -220,8 +220,8 @@ const l6: CourseLesson = {
   ],
   parts: {
     written: [
-      copy(encourageReading),
       trace(fushaWontDie),
+      copy(encourageReading),
       copy(languageChanged),
       copy(childrenManySchools),
       copy(dialectsDiffer),
@@ -418,8 +418,8 @@ const l7: CourseLesson = {
   },
   parts: {
     written: [
-      copy(saidYouthPolitics),
       trace(pictureNotSimple),
+      copy(saidYouthPolitics),
       copy(electionsFourYears),
       copy(noDoubt),
       copy(describePositions),
@@ -599,8 +599,8 @@ const l8: CourseLesson = {
   },
   parts: {
     written: [
-      copy(brotherProgrammer),
       trace(smallVillage),
+      copy(brotherProgrammer),
       copy(companiesControl),
       copy(novelsTranslated),
       copy(benefitsHarms),
@@ -782,8 +782,8 @@ const l9: CourseLesson = {
   },
   parts: {
     written: [
-      copy(tookPartToKnow),
       trace(rightsDuties),
+      copy(tookPartToKnow),
       copy(neighborsBegan),
       copy(amazighOfficial),
       copy(taxesRespect),
@@ -972,8 +972,8 @@ const l10: CourseLesson = {
   ],
   parts: {
     written: [
-      copy(saveEveryDrop),
       trace(climateChanging),
+      copy(saveEveryDrop),
       copy(solarSpreading),
       copy(pollutionCities),
       copy(sortWaste),

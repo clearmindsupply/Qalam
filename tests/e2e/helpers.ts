@@ -291,6 +291,19 @@ export const checkWordsByHand = (page: Page) =>
   });
 
 /**
+ * Skip the item on screen. An item that plays its Arabic (Listen and write, Listen and answer) first
+ * shows what was said and what it means, with Continue (TO-53 item F): that is pressed too, so the next
+ * item is on screen when this returns.
+ */
+export async function skipItem(page: Page) {
+  const bar = page.locator('.checkbar');
+  await bar.getByRole('button', { name: 'Skip', exact: true }).first().click();
+  // count() does not wait: after the last item there is no bar at all.
+  if (await bar.locator('.result-title', { hasText: /^Skipped$/ }).count())
+    await bar.getByRole('button', { name: 'Continue', exact: true }).click();
+}
+
+/**
  * Give one answer in a part, right or wrong, skipping what comes before it: a stroke checked on a
  * single item's pad, word bank or letter tiles, a word check's first option, or a match played out. A part where nothing was
  * answered earns no finish XP and no praise word (TO-52 B), so specs that need those answer once
@@ -348,7 +361,8 @@ export async function answerOne(page: Page): Promise<string> {
       return 'match';
     }
     if (!kind) {
-      await bar.getByRole('button', { name: 'Skip', exact: true }).click();
+      // A listening item's Skip shows what was said first (TO-53 F); skipItem presses its Continue too.
+      await skipItem(page);
       continue;
     }
     await bar.getByRole('button', { name: 'Check', exact: true }).click();
