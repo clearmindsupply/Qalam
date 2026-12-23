@@ -13,6 +13,7 @@ import {
   boundaryPolicy,
   expectationFor,
   nextWordStarts,
+  splittable,
   wordBoundary,
   type BoundaryPolicy,
   type Hover,
@@ -946,7 +947,8 @@ export function WritingExercise({
    * TO-54 item B (cold run friction 19): a wrong word written on at once could keep the next word's strokes, when they
    * raised its score by R-75's margin or within its reach, so the two were checked together at the pause, the miss came
    * seconds late, and Skip word took the next word's ink with it. When the ink passes no live target and the strokes
-   * from a next-word start (nextWordStarts, the widest gap first) pass a target of the next word, the word ends there,
+   * from a next-word start (nextWordStarts, the widest gap first) pass a target of the next word, after strokes the
+   * next-word rule could end as a word (splittable), the word ends there,
    * at once: it is checked by itself, and the strokes after it are the next word's (held while a miss shows, and kept
    * by Skip word). A right word merged the same way is set right. Not in trace, where each word is written on its ghost.
    */
@@ -956,9 +958,13 @@ export function WritingExercise({
     if (!starts.length) return null;
     const next = nextTargetsOf(targets);
     if (!next.length || bestFor(ink)?.ok) return null;
+    const line = padLine(FL, script);
+    const exp = expectFor(ink, targets, FL, policy);
     for (const j of starts.slice(0, 2)) {
-      const tail = ink.slice(j);
-      if (next.some((tg) => scoreTarget(tail, tg)?.ok)) return j;
+      // The strokes before must be a word the next-word rule could end (splittable: big enough, or a pass), never a
+      // part of one: المطبخ written wide is its alif, then لمطبخ, which also passes as أكبر.
+      if (!splittable(pens.slice(0, j), line, policy, exp)) continue;
+      if (next.some((tg) => scoreTarget(ink.slice(j), tg)?.ok)) return j;
     }
     return null;
   };

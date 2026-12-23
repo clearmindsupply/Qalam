@@ -1931,6 +1931,24 @@ for (const [W, H] of SIZES) {
       await expect(page.locator('.aword').nth(1)).toHaveClass(/is-set/);
     });
 
+    // TO-54 item B, the guard: a right word written wide, its alif apart from the rest, is not cut where its own rest
+    // begins, though that rest also passes as the next word (المطبخ at 1.3 of the line's size, then أكبر, in the D2 replay).
+    test('TO-54 B: المطبخ written wide then أكبر at once: المطبخ is set right, its rest kept', async ({ page }) => {
+      await withSettings(page, { checkPause: 'normal' });
+      const route = 'course/ak1-c10/written';
+      await openFresh(page, route, itemAt(route, withText('المطبخ أكبر من الغرفة')));
+      const c = await penSession(page);
+      const g = await flowGeom(page);
+      const one = await lineInk(page, 'المطبخ', g.F, g.nextRight, g.baseline, 1.3);
+      const first = [...one.bodies, ...one.dots];
+      const two = await lineInk(page, 'أكبر', g.F, boxOf(first).x0 - 0.3 * g.F, g.baseline, 1.3);
+      await writePadPaths(page, c, [...first, ...handOrder(two, g.F)]);
+      expect((await nextSet(page, 0)).word).toBe('المطبخ');
+      await expect(typedWord(page, 'أكبر')).toBeAttached({ timeout: 8000 });
+      await expect(page.locator('.flow-cue.is-miss')).toHaveCount(0);
+      expect(await tries(page)).toBe('0 answering');
+    });
+
     // TO-54 item C (cold run friction 23): after Skip word, the next word's ink written on before the miss showed is
     // checked by itself, after a rest counted from Skip word, with no Check word press.
     test('TO-54 C: after Skip word the next word written on is checked by itself', async ({ page }) => {
