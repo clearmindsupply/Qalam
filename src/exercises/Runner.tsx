@@ -4,7 +4,7 @@ import { MODULES } from '../course';
 import { arabic } from '../script/arabic';
 import { layoutLine } from '../writing/layout';
 import { scopeFor } from '../writing/recognize';
-import { buildModelsIdle, idleSlice, type Slice } from '../writing/wordModel';
+import { buildModelsIdle, idleSlice, type IdleBuild, type Slice } from '../writing/wordModel';
 import { loadStats, type GrantResult } from '../course/stats';
 import { dayKey } from '../course/today';
 import { CompleteScreen, formatTime, type StatTile } from './CompleteScreen';
@@ -138,10 +138,10 @@ export function setScope(exercises: readonly Exercise[]): string[] {
  * The layout only sets each model's dot count, which the font gives the same at any pad size.
  */
 function useSetModels(exercises: readonly Exercise[]) {
-  const words = setScope(exercises);
-  const key = words.join('|');
+  // The set by its writing items' texts: cheap to compare, and the scope itself is worked out in idle time, not here,
+  // so opening the set's first item does not wait for it (the course index is built on the first call).
+  const key = exercises.map((ex) => (ex.kind === 'write' ? ex.text : '')).join('|');
   useEffect(() => {
-    if (!words.length) return;
     let down = false;
     const press = () => (down = true),
       lift = () => (down = false);
@@ -158,14 +158,19 @@ function useSetModels(exercises: readonly Exercise[]) {
       stop = idleSlice(tick);
       return () => stop();
     };
-    const build = buildModelsIdle(words, (t) => layoutLine(PREBUILD_PAD.w, PREBUILD_PAD.h, t, arabic), arabic, slice);
+    let build: IdleBuild | null = null;
+    const stopScope = slice(() => {
+      const words = setScope(exercises);
+      if (words.length) build = buildModelsIdle(words, (t) => layoutLine(PREBUILD_PAD.w, PREBUILD_PAD.h, t, arabic), arabic, slice);
+    });
     return () => {
-      build.cancel();
+      stopScope();
+      build?.cancel();
       document.removeEventListener('pointerdown', press, true);
       document.removeEventListener('pointerup', lift, true);
       document.removeEventListener('pointercancel', lift, true);
     };
-    // The words are the dependency, by their key: a new set object with the same items keeps the build going.
+    // The set's writing items, by their texts: a new set object with the same items keeps the build going.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 }
