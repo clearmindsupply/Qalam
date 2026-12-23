@@ -1689,6 +1689,35 @@ for (const [W, H] of SIZES) {
       }
     });
 
+    // TO-53 item G (cold run item 17): the Hint's Arabic word keeps a gap to its speaker button. The word's
+    // ink is measured, not its box, since a mark such as the hamza of أ can reach past the box.
+    test("TO-53 G: the Hint's Arabic word does not touch its speaker button", async ({ page }) => {
+      const route = 'course/ak1-c1/listen';
+      await openFresh(page, route, itemAt(route, withPrompt('Answer that you live in Washington.')));
+      await page.getByRole('button', { name: 'Hint' }).click();
+      const word = page.locator('.hint-line bdi[lang="ar"]');
+      const btn = page.locator('.hint-line .icon-btn.speak');
+      await expect(word).toHaveText('أَسْكُن');
+      await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+      const w = (await word.boundingBox())!,
+        b = (await btn.boundingBox())!;
+      // On one line, side by side: a clear gap from the word's box to the button.
+      expect(Math.abs(w.y + w.height / 2 - (b.y + b.height / 2)), 'word and button on one line').toBeLessThan(b.height / 2);
+      const gap = w.x < b.x ? b.x - (w.x + w.width) : w.x - (b.x + b.width);
+      expect(gap, `gap ${gap.toFixed(1)} px`).toBeGreaterThanOrEqual(6);
+      // And the word's own ink, drawn in the same face and size, stays clear of the button too.
+      const reach = await word.evaluate((el) => {
+        const cs = getComputedStyle(el);
+        const ctx = document.createElement('canvas').getContext('2d')!;
+        ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        ctx.direction = 'rtl';
+        const m = ctx.measureText(el.textContent ?? '');
+        // Ink past the advance box on the side away from the line start (the button's side in this row).
+        return { left: Math.max(0, m.actualBoundingBoxLeft - m.width), right: Math.max(0, m.actualBoundingBoxRight) };
+      });
+      expect(gap - Math.max(reach.left, reach.right), 'ink gap').toBeGreaterThanOrEqual(4);
+    });
+
     // TO-53 item F (cold run item 11): Skip on an item that plays its Arabic shows what was said and what it
     // means, as a check does, before the next item. Listen and answer also shows one answer.
     test('TO-53 F: skipping a dictation shows the sentence played and its meaning, then Continue moves on', async ({ page }) => {
