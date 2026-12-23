@@ -21,6 +21,7 @@ import {
   SMALL_BODY_EM,
   ON_LINE_EM,
   lastPiece,
+  nextWordStarts,
   splittable,
   withinReach,
   wordBoundary,
@@ -1229,5 +1230,30 @@ describe('TO-54 A: a small first stroke of the next word, on the line', () => {
   it('a hamza or a dot past the gap still never starts the next word', () => {
     expect(wordBoundary([word, stroke(1.4, 0.18, 0.18, 700, 900, 0.55)], 900, LINE, policy, exp).kind).toBe('wait');
     expect(wordBoundary([word, dot(1.4, -0.2, 700)], 900, LINE, policy, exp).kind).toBe('wait');
+  });
+});
+
+/**
+ * TO-54 item B (cold run friction 19): where the next word may have started, for the writing pad's check that the strokes
+ * from there are the next word when the rule kept a wrong word whole.
+ */
+describe('TO-54 B: next-word starts in kept ink', () => {
+  const policy = boundaryPolicy();
+  const word = stroke(0, 1.1, 0.35, 0, 600);
+  it('lists the strokes started past the gap, on the line, the widest gap first', () => {
+    const piece = stroke(1.1 + 0.3, 0.2, 0.6, 700, 800);
+    const next = stroke(1.1 + 0.3 + 0.2 + 0.5, 0.6, 0.4, 900, 1100);
+    const inside = stroke(1.1 + 0.3 + 0.2 + 0.5 + 0.6 + 0.1, 0.3, 0.3, 1200, 1300);
+    expect(nextWordStarts([word, piece, next, inside], LINE, policy)).toEqual([2, 1]);
+  });
+  it('never a dot, a hamza above the line, a stroke inside the gap or one still being written; a small body counts', () => {
+    expect(nextWordStarts([word, dot(1.6, 0.1, 700)], LINE, policy)).toEqual([]);
+    expect(nextWordStarts([word, stroke(1.4, 0.18, 0.18, 700, 900, 0.55)], LINE, policy)).toEqual([]);
+    expect(nextWordStarts([word, stroke(1.1 + 0.2, 0.5, 0.4, 700, 900)], LINE, policy)).toEqual([]);
+    expect(nextWordStarts([word, stroke(1.6, 0.5, 0.4, 700, null)], LINE, policy)).toEqual([]);
+    expect(nextWordStarts([word, stroke(1.4, 0.18, 0.18, 700, 900)], LINE, policy)).toEqual([1]);
+  });
+  it('needs a body before it: a dot then a stroke is not a word and the next', () => {
+    expect(nextWordStarts([dot(0, 0.3, 0), stroke(0.5, 0.5, 0.4, 100, 300)], LINE, policy)).toEqual([]);
   });
 });

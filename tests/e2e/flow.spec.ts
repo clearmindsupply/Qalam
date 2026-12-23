@@ -1893,6 +1893,70 @@ for (const [W, H] of SIZES) {
       expect(await tries(page)).toBe('0 answering');
     });
 
+    // TO-54 item B (cold run friction 19): a wrong word written on at once kept the next word's strokes when they raised
+    // its score (here التجارة's alif lifts كتب, written for درست, by 2.6 points, within its reach), so the two were
+    // checked as one at the pause, seconds late, and Skip word took the next word's ink. Now the word ends where the
+    // strokes that pass as the next word begin: the miss shows at that word's last pen-up, on the wrong word alone,
+    // and the next word's ink stays for it.
+    test('TO-54 B: a wrong word that kept the next word’s strokes misses at once, alone, and the next word stays', async ({ page }) => {
+      await withSettings(page, { checkPause: 'normal' });
+      const route = 'course/ak1-c8/written';
+      await openFresh(page, route, itemAt(route, withText('درست التجارة في جامعة القاهرة السنة الماضية')));
+      const c = await penSession(page);
+      const g = await flowGeom(page);
+      const wrong = await lineInk(page, 'كتب', g.F, g.nextRight, g.baseline, 1);
+      const first = [...wrong.bodies, ...wrong.dots];
+      const next = await lineInk(page, 'التجارة', g.F, boxOf(first).x0 - 0.4 * g.F, g.baseline, 1);
+      const missAt = page.evaluate(
+        () =>
+          new Promise<number>((done) => {
+            const tick = () => (document.querySelector('.flow-cue.is-miss') ? done(performance.now()) : requestAnimationFrame(tick));
+            tick();
+          }),
+      );
+      await writePadPaths(page, c, [...first, ...next.bodies, ...next.dots]);
+      const shown = await missAt;
+      const r = await rec(page);
+      // Shown at the next word's last pen-up, long before a pause could end it.
+      expect(shown - r.ups.at(-1)!).toBeLessThan(400);
+      await expect(bar(page)).toHaveAttribute('data-state', 'wrong');
+      // The red line is under the wrong word only.
+      const cue = await page.locator('.flow-cue.is-miss').evaluate((e) => ({ left: parseFloat((e as HTMLElement).style.left) }));
+      expect(cue.left).toBeGreaterThan(boxOf(first).x0 - 0.1 * g.F);
+      await expect(page.locator('.slip-row.is-answer')).toContainText('Word 1 is دَرَسْتُ');
+      // Skip word keeps the next word's ink as the next word, and it is set in its turn.
+      await bar(page).getByRole('button', { name: 'Skip word' }).click();
+      await expect(page.getByRole('button', { name: 'Clear' })).toBeEnabled();
+      await expect(typedWord(page, 'التجارة')).toBeAttached({ timeout: 4000 });
+      await expect(page.locator('.aword').nth(1)).toHaveClass(/is-set/);
+    });
+
+    // TO-54 item C (cold run friction 23): after Skip word, the next word's ink written on before the miss showed is
+    // checked by itself, after a rest counted from Skip word, with no Check word press.
+    test('TO-54 C: after Skip word the next word written on is checked by itself', async ({ page }) => {
+      await withSettings(page, { checkPause: 'normal' });
+      const route = 'course/ak1-c8/written';
+      await openFresh(page, route, itemAt(route, withText('درست التجارة في جامعة القاهرة السنة الماضية')));
+      const c = await penSession(page);
+      const g = await flowGeom(page);
+      // A wrong word, then the next word at once a clear gap to its left: the miss shows at its first pen-up and the
+      // rest of it is held while the learner writes on.
+      const wrong = await lineInk(page, 'كتب', g.F, g.nextRight, g.baseline, 1);
+      const first = [...wrong.bodies, ...wrong.dots];
+      const next = await lineInk(page, 'التجارة', g.F, boxOf(first).x0 - 0.4 * g.F, g.baseline, 1);
+      await writePadPaths(page, c, [...first, ...next.bodies, ...next.dots]);
+      await expect(bar(page)).toHaveAttribute('data-state', 'wrong', { timeout: 8000 });
+      await bar(page).getByRole('button', { name: 'Skip word' }).click();
+      await expect(page.locator('.aword').nth(0)).toHaveClass(/is-skipped/);
+      const skipped = await now(page);
+      // التجارة is set by itself: no Check word, no more ink.
+      const set = await nextSet(page, 1);
+      expect(set.word).toBe('التجارة');
+      expect(set.t - skipped).toBeGreaterThan(PAUSE.normal - 50);
+      expect(set.t - skipped).toBeLessThan(PAUSE.normal * 1.75 + 600);
+      await expect(page.locator('.aword').nth(1)).toHaveClass(/is-set/);
+    });
+
     // TO-54 item D (cold run friction 24): with Check words as I write off, two words written before Check word are
     // judged as two words, each right, not as one word that misses.
     test('TO-54 D: with Check words as I write off, Check word judges two words written on as two words', async ({ page }) => {

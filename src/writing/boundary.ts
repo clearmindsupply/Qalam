@@ -564,6 +564,28 @@ function lastRun(strokes: readonly PenStroke[], line: PadLine, p: BoundaryPolicy
   return run.sort((a, b) => a - b);
 }
 
+/**
+ * Where the next word may have started in this ink (TO-54 item B): each stroke that the next-word rule would weigh (on
+ * the line, not a dot mark unless a small body, started past the gap beyond the ink before it, after a body stroke), by
+ * index, the widest gap first. The caller asks whether the strokes from there are the next word (WritingExercise: the
+ * ink fails this word, and they pass the next one), for a word the rule kept whole because the stroke raised its score.
+ */
+export function nextWordStarts(strokes: readonly PenStroke[], line: PadLine, policy: BoundaryPolicy): number[] {
+  const top = line.ascender - policy.bandEm * line.em,
+    bottom = line.descender + policy.bandEm * line.em;
+  const out: { j: number; gap: number }[] = [];
+  for (let j = 1; j < strokes.length; j++) {
+    const s = strokes[j];
+    if (s.up === null || (isDotMark(s, line, policy) && !isSmallBody(s, line, policy))) continue;
+    if (s.start.y < top || s.start.y > bottom) continue;
+    const before = strokes.slice(0, j);
+    if (Math.max(...before.map((b) => Math.max(bw(b.box), bh(b.box)))) < policy.minBodyEm * line.em) continue;
+    const gap = beyond(s.box, unionAll(before.map((b) => b.box)), line.dir);
+    if (gap > policy.gapEm * line.em) out.push({ j, gap });
+  }
+  return out.sort((a, b) => b.gap - a.gap || a.j - b.j).map((x) => x.j);
+}
+
 export function wordBoundary(
   strokes: readonly PenStroke[],
   now: number,

@@ -74,6 +74,7 @@ Version 0.2.0: the full course on a path, New words in every lesson, and a Windo
 ### Fixed
 
 - On the sentence line, a right word followed at once by a next word whose first letter is written small, such as من after تخرجت or عملت after أنا written at about two thirds of the print's size, is no longer checked together with the next word and marked wrong: the small first letter starts the next word, as a larger one does. A dot, a hamza or a tap still never starts a word.
+- On the sentence line, a wrong word followed at once by the next word no longer takes the next word's strokes into its miss when they pass as the next word: the miss shows as soon as you lift the pen from that word, under the wrong word only, instead of a pause later under both, and Skip word keeps the next word's ink as the next word.
 - After Skip word on a sentence, the next word you had already started is checked by itself once the pen has rested for the pause, counted from Skip word. Before, it sat unchecked until you pressed Check word or wrote more.
 - With Check words as I write off, two words written before you press Check word are checked as two words, each on its own, instead of as one word that misses.
 - The first word you write in a New words part is now checked for being another course word, as later words are. Qalam builds what that check needs while you read the word's card; before, the first check of a part usually came before it was ready and was graded by its shape alone.

@@ -12,6 +12,7 @@ import { arabic, ARABIC_LETTER_NAMES } from '../script/arabic';
 import {
   boundaryPolicy,
   expectationFor,
+  nextWordStarts,
   wordBoundary,
   type BoundaryPolicy,
   type Hover,
@@ -932,6 +933,36 @@ export function WritingExercise({
     return b.kind === 'finish' && b.reason === 'next-word' ? b.count : ink.length;
   };
 
+  /** What the word after this one can be: the next word of every answer still possible, whichever live target this word is. */
+  const nextTargetsOf = (targets: Target[]): Target[] => {
+    const out: Target[] = [];
+    for (const t of targets)
+      for (const n of sentenceView(candidates, [...wordsRef.current, { word: t.text, score: 0, firstTry: true, skipped: false }]).targets)
+        if (!out.some((o) => o.text === n.text)) out.push(n);
+    return out;
+  };
+
+  /**
+   * TO-54 item B (cold run friction 19): a wrong word written on at once could keep the next word's strokes, when they
+   * raised its score by R-75's margin or within its reach, so the two were checked together at the pause, the miss came
+   * seconds late, and Skip word took the next word's ink with it. When the ink passes no live target and the strokes
+   * from a next-word start (nextWordStarts, the widest gap first) pass a target of the next word, the word ends there,
+   * at once: it is checked by itself, and the strokes after it are the next word's (held while a miss shows, and kept
+   * by Skip word). A right word merged the same way is set right. Not in trace, where each word is written on its ghost.
+   */
+  const nextWordCut = (ink: Stroke[], pens: PenStroke[], targets: Target[], FL: FlowLine, policy: BoundaryPolicy): number | null => {
+    if (ex.mode === 'trace' || ink.length < 2) return null;
+    const starts = nextWordStarts(pens, padLine(FL, script), policy);
+    if (!starts.length) return null;
+    const next = nextTargetsOf(targets);
+    if (!next.length || bestFor(ink)?.ok) return null;
+    for (const j of starts.slice(0, 2)) {
+      const tail = ink.slice(j);
+      if (next.some((tg) => scoreTarget(tail, tg)?.ok)) return j;
+    }
+    return null;
+  };
+
   /** Ask the boundary module whether the unchecked ink is a finished word (at pen-down, pen-up and its timer). */
   const evaluate = () => {
     clearAuto();
@@ -948,11 +979,15 @@ export function WritingExercise({
     const now = performance.now();
     const policy = boundaryPolicy(getSettings().checkPause);
     const b = wordBoundary(pens, now, padLine(FL, script), policy, expectFor(ink, v.targets, FL, policy), hover.current);
-    if (b.kind === 'finish') {
+    // A word the rule kept whole, at rest or at a pen-up, whose strokes from a next-word start are the next word (TO-54 B).
+    const cut =
+      !a && (b.kind === 'wait' || (b.kind === 'finish' && b.reason === 'pause')) ? nextWordCut(ink, pens, v.targets, FL, policy) : null;
+    if (b.kind === 'finish' || cut !== null) {
+      const count = cut ?? (b.kind === 'finish' ? b.count : ink.length);
       cancelIdle();
-      flowCheck(ink.slice(0, b.count), b.reason);
+      flowCheck(ink.slice(0, count), cut !== null ? 'next-word' : b.kind === 'finish' ? b.reason : 'pause');
       // The next word started: its strokes are unchecked ink, judged in their turn.
-      if (b.count < ink.length && !attemptRef.current && !sentRef.current.done) timer.current = setTimeout(() => evaluateRef.current(), 0);
+      if (count < ink.length && !attemptRef.current && !sentRef.current.done) timer.current = setTimeout(() => evaluateRef.current(), 0);
       return;
     }
     if (b.kind === 'cue') {
