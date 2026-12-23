@@ -28,3 +28,21 @@
 14:39Z b10-course-writing-5 rc=0 321s load 6.59 6.98 7.02 -> 1.83 ::  9 passed (5.3m);
 14:44Z b10-course-writing-6 rc=0 331s load 1.83 4.33 5.91 -> 4.22 ::  8 passed (5.5m);
 14:44Z ALL SLICES DONE
+14:54Z c01-flow-2-rest rc=124 590s load 3.57 3.62 5.05 -> 1.92 :: 
+14:56Z c02-flow-8-rest rc=0 68s load 1.92 3.53 4.61 -> 2.17 ::  5 passed (1.1m);
+14:57Z c03-recognize-rest rc=0 69s load 2.17 3.31 4.45 -> 2.06 ::  6 passed (1.1m);
+14:58Z t01-recognize490-head rc=1 39s load 1.74 2.93 4.23 -> 1.56 ::  1 failed;
+14:58Z t02-recognize490-df97194 rc=1 41s load 1.56 2.75 4.11 -> 1.74 ::  1 failed;
+14:59Z t03-padgate308-head rc=0 23s load 1.74 2.61 4.00 -> 2.09 ::  1 passed (22.6s);
+14:59Z t04-padgate308-df97194 rc=0 24s load 2.09 2.63 3.97 -> 2.00 ::  1 passed (22.8s);
+14:59Z t05-flow1150-head rc=0 12s load 2.00 2.57 3.92 -> 1.85 ::  1 passed (11.5s);
+14:59Z t06-flow1150-df97194 rc=0 12s load 1.85 2.51 3.88 -> 1.72 ::  1 passed (10.8s);
+14:59Z SLICES2 DONE
+15:02Z d-wrote rc=0 124s load 1.16 -> 1.92 ::  12 passed (2.1m);
+15:04Z d-xp rc=0 96s load 1.92 -> 2.57 ::  16 passed (1.6m);
+15:05Z d-path rc=0 85s load 2.57 -> 2.40 ::  15 passed (1.4m);
+15:06Z d-gamify rc=0 31s load 2.40 -> 2.60 ::  6 passed (30.7s);
+15:07Z d-celebrate rc=0 99s load 2.60 -> 2.42 ::  9 passed (1.6m);
+15:07Z d-dragdrop rc=0 15s load 2.42 -> 2.25 ::  7 passed (14.3s);
+15:08Z d-speech rc=0 34s load 2.25 -> 2.39 ::  9 passed (33.0s);
+15:08Z SLICES3 DONE

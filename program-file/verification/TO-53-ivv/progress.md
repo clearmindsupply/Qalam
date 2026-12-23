@@ -11,3 +11,6 @@
 - 14:32Z mutations M1-M4 done; scratch /tmp/ivv53-mut deleted
 - 14:43Z A head 390: 10/10 right
 - 14:46Z C2 pen head 1368: 8/8 answers accepted; A df97194 390 started
+- 14:57Z A df97194 390: 8 wrong, 2 right
+- 15:00Z timing re-runs done; slices3 (skipItem specs) started
+- 15:08Z record written; scratch deleted

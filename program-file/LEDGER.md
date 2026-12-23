@@ -480,3 +480,7 @@
 2026-12-23 14:49 | TO-52 | PM | MERGED | wt/FLOW dd24142 (ba1c095; src, dist, tests identical to ba1c095; vitest 841) | R-144
 2026-12-23 14:49 | PROGRAM | PM | RELEASED | pushed to origin feat/flow-writing (dd24142)
 2026-12-23 14:49 | TO-52 | PM | CLOSED | R-144
+2026-12-23 15:09 | TO-53 | IVV | IVV-PASS | round 1 PASS WITH FINDINGS | MINOR-1, MINOR-2 to the merge; MINOR-3 to TO-54 item K | verification/TO-53-ivv.md
+2026-12-23 15:09 | TO-53 | PM | RULING | R-145 (trial merge conflicts in 7 files; integration order TO-55)
+2026-12-23 15:09 | TO-53 | PM | CLOSED | merge pending in TO-55
+2026-12-23 15:09 | TO-55 | ENGINEERING | DISPATCHED | model=opus | brief=task-orders/TO-55.md | base 8cc5dd4
