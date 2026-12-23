@@ -8,7 +8,7 @@ import { ChooseExercise } from './ChooseExercise';
 import { IntroCard, type IntroNext } from './IntroCard';
 import { LetterBuilder } from './LetterBuilder';
 import { MatchPairs } from './MatchPairs';
-import { advance, gradedCount, isGraded, startRun } from './run';
+import { advance, gradedCount, isGraded, passedWithPen, startRun } from './run';
 import { nextCombo, type Reward } from './tries';
 import { WordBank } from './WordBank';
 import { WritingExercise } from './WritingExercise';
@@ -79,6 +79,8 @@ export interface RunnerProps {
 export interface FinishedRun {
   /** Answers the learner gave (a check, a finished match), right or wrong, retries included; a Skip is not one */
   answered: number;
+  /** Places in the set of the writing items written with the pen and passed in this run (TO-52 A) */
+  wrote: number[];
 }
 
 /** What the summary says when every item was skipped: no praise word, no XP (cold run TO-51 item 12). */
@@ -98,6 +100,8 @@ export function Runner({ set, onExit, onAnswer, onResult, onFinish, exitLabel = 
   const answeredKey = useRef<string | null>(null);
   /** Answers the learner gave in this run: an exercise's own check, never the miss a Skip stands for */
   const answers = useRef(0);
+  /** Writing items written with the pen and passed in this run, by their place in the set */
+  const wrote = useRef(new Set<number>());
   const [drawer, setDrawer] = useState<DrawerEvent | null>(null);
   const { queue, pos, firstTry, done: doneCount } = run;
   // The bar and the counter move with every card; the score counts answers only.
@@ -133,6 +137,7 @@ export function Runner({ set, onExit, onAnswer, onResult, onFinish, exitLabel = 
     const cur = queue[pos];
     // An item ended without an answer (Skip) still has its first answer: a miss.
     if (cur && !cur.retry && isGraded(cur.ex) && answeredKey.current !== cur.key) answer(false);
+    if (cur && passedWithPen(cur.ex, ok)) wrote.current.add(cur.index);
     const { state, report } = advance(run, ok);
     setRun(state);
     if (report) onResult?.(cur.ex, ok);
@@ -151,13 +156,14 @@ export function Runner({ set, onExit, onAnswer, onResult, onFinish, exitLabel = 
     }
     if (reported.current) return;
     reported.current = true;
-    const xp = onFinish?.(firstTry, graded, { answered: answers.current });
+    const xp = onFinish?.(firstTry, graded, { answered: answers.current, wrote: [...wrote.current].sort((a, b) => a - b) });
     setSession((s) => ({ ...s, xp: s.xp + (xp || 0), end: Date.now(), answered: answers.current }));
   }, [finished, firstTry, graded, onFinish]);
 
   const again = () => {
     combo.current = 0;
     answers.current = 0;
+    wrote.current = new Set();
     setRun(startRun(set.exercises, '-again'));
     setSession({ start: Date.now(), xp: 0, dayStart: dayXp(), end: 0, answered: 0 });
   };

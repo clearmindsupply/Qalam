@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { findLesson, partsOf } from '../../src/course';
 import { COOLDOWN } from '../../src/course/keep';
 import { gradedCount } from '../../src/exercises/run';
-import { answerOne, FAKE_SPEECH, open, pastCelebrations } from './helpers';
+import { answerOne, FAKE_SPEECH, open, pastCelebrations, writeAllWithPen } from './helpers';
 
 /** MER-02-gamify: Keep writing, badge unlocks, the streak over days, reduced motion, and the 390px budget (TO-20 F1). */
 
@@ -35,6 +35,10 @@ const whole = (id: string) => {
   const lesson = findLesson(id)!.lesson;
   return Object.fromEntries(partsOf(lesson).map((p) => [p.id, { best: 1, total: gradedCount(lesson.parts[p.id] ?? []) || 1, at: AT }]));
 };
+
+/** A part's writing items, by the prompt each shows. */
+const writeItems = (id: string, part: string) =>
+  (findLesson(id)!.lesson.parts[part as 'written'] ?? []).flatMap((e) => (e.kind === 'write' ? [{ prompt: e.prompt, text: e.text }] : []));
 
 /** Skip through a run until its complete screen. */
 async function skipToEnd(page: Page) {
@@ -78,7 +82,9 @@ test('Keep writing runs past 20 items without asking a text again inside its coo
   expect(await sideways(page)).toBe(0);
 
   await page.getByRole('button', { name: 'Finish' }).click();
-  await expect(page.getByRole('heading', { name: `Keep writing: ${written} written` })).toBeVisible();
+  // Skipped items are not written (cold run TO-51 item 1, TO-52 A): "0 written", and the Keep writing badge's count stays.
+  expect(written).toBe(24);
+  await expect(page.getByRole('heading', { name: 'Keep writing: 0 written' })).toBeVisible();
   await expect(page.locator('.tile-stat.is-first .sr-only')).toHaveText('0%');
   // Every item skipped: no praise word (cold run TO-51 item 12, TO-52 B).
   await expect(page.locator('.done-word')).toHaveCount(0);
@@ -86,7 +92,7 @@ test('Keep writing runs past 20 items without asking a text again inside its coo
   await expect(page.getByRole('heading', { name: 'To practice again' })).toBeVisible();
   await expect(page.locator('.keep-missed li')).toHaveCount(8);
   const stats = await stored(page, 'qalam.stats.v1');
-  expect(stats.keep).toMatchObject({ items: written, right: 0, sessions: 1 });
+  expect(stats.keep).toMatchObject({ items: 0, right: 0, sentences: 0, sessions: 1 });
   expect(stats.keep.seen.length).toBeGreaterThan(0);
   // Keep going picks the same session up again; Done goes back to Practice.
   await page.getByRole('button', { name: 'Keep going' }).click();
@@ -97,10 +103,41 @@ test('Keep writing runs past 20 items without asking a text again inside its coo
   await expect(page).toHaveURL(/#\/practice$/);
 });
 
-test('a badge unlock opens a dialog that takes focus, keeps Tab inside, and closes on Escape', async ({ page }) => {
+/**
+ * Cold run TO-51 item 1 (TO-52 A): "Letters ب ت ث. New badge. You wrote every letter in this group."
+ * came after a Write part with every item skipped. Skipped: no badge, and the part's record says
+ * nothing was written. Written with the pen: the badge.
+ */
+test('skipping every item of Write earns no letters badge; writing each letter with the pen does', async ({ page }) => {
   await openWith(page, 'course/ab-u1', { 'qalam.badges.v1': { v: 1, earned: {}, seen: '' } });
   await page.goto(page.url().replace(/#.*$/, '#/course/ab-u1/written'));
   await skipToEnd(page);
+  await page.locator('.done-foot').getByRole('button', { name: 'Back to lesson' }).click();
+  await page.waitForTimeout(300);
+  await expect(page.locator('.celebrate')).toHaveCount(0);
+  await expect(page).toHaveURL(/#\/course\/ab-u1$/);
+  expect((await stored(page, 'qalam.course.v1'))['ab-u1'].written).toMatchObject({ best: 0, wrote: [] });
+  expect((await stored(page, 'qalam.badges.v1')).earned['letters-ab-u1']).toBeUndefined();
+  await page.goto(page.url().replace(/#.*$/, '#/achievements/badges'));
+  await page.getByRole('button', { name: /^Letters ا و ي/ }).click();
+  await expect(page.getByRole('dialog', { name: 'Letters ا و ي' })).toContainText(
+    'Write each of these letters with the pen in the Write part of Unit 1.',
+  );
+});
+
+test('a badge unlock opens a dialog that takes focus, keeps Tab inside, and closes on Escape', async ({ page }) => {
+  // The streak and level pages already played today, so the badge comes first.
+  const d = new Date();
+  const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const keep = { items: 0, right: 0, words: 0, sentences: 0, sessions: 0, bestCombo: 0, seen: [] };
+  // Perfect parts is already earned, so the letters badge is the one page.
+  await openWith(page, 'course/ab-u1', {
+    'qalam.badges.v1': { v: 1, earned: { perfect: { tier: 1, at: [AT] } }, seen: '' },
+    'qalam.stats.v1': { v: 1, days: {}, keep, backfill: 0, streakShown: today, levelShown: 50 },
+  });
+  await page.goto(page.url().replace(/#.*$/, '#/course/ab-u1/written'));
+  // The letters badge is for writing each letter with the pen (TO-52 A).
+  await writeAllWithPen(page, writeItems('ab-u1', 'written'));
   await expect(page.locator('.celebrate')).toHaveCount(0);
   // The badge plays after a footer button, before the button's own action.
   await page.locator('.done-foot').getByRole('button', { name: 'Back to lesson' }).click();
@@ -124,14 +161,16 @@ test('a badge unlock opens a dialog that takes focus, keeps Tab inside, and clos
   await expect(page.locator('#app-screen')).not.toHaveAttribute('inert', '');
   await expect(page).toHaveURL(/#\/course\/ab-u1$/);
 
-  // The badge is stored, with the new-badge dot until Achievements is opened.
+  // The badge is stored, with the new-badge dot until Achievements is opened (Perfect parts was there before).
   expect((await stored(page, 'qalam.badges.v1')).earned['letters-ab-u1']).toMatchObject({ tier: 1 });
-  await expect(page.getByRole('button', { name: 'Badges: 1 earned, new' })).toBeVisible();
-  await page.getByRole('button', { name: 'Badges: 1 earned, new' }).click();
+  // Each of the part's writing items is on its record as written with the pen.
+  expect((await stored(page, 'qalam.course.v1'))['ab-u1'].written.wrote).toEqual(writeItems('ab-u1', 'written').map((_, i) => i));
+  await expect(page.getByRole('button', { name: 'Badges: 2 earned, new' })).toBeVisible();
+  await page.getByRole('button', { name: 'Badges: 2 earned, new' }).click();
   await expect(page).toHaveURL(/#\/achievements\/badges$/);
   const seal = page.getByRole('button', { name: /^Letters ا و ي, earned \d{1,2} [A-Z][a-z]{2} \d{4}$/ });
   await expect(seal).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Badges: 1 earned' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Badges: 2 earned' })).toBeVisible();
   // A seal opens its detail; Escape closes it and focus goes back to the seal.
   await seal.click();
   const detail = page.getByRole('dialog', { name: 'Letters ا و ي' });
@@ -193,8 +232,15 @@ test('the streak counts a day at 10 XP, carries into the next day, and ends afte
 for (const how of ['the OS setting', 'Settings, Motion, Reduced'] as const) {
   test(`with reduced motion from ${how}, the complete screen and a badge show their final state at once`, async ({ page }) => {
     if (how === 'the OS setting') await page.emulateMedia({ reducedMotion: 'reduce' });
+    // Every other part of Unit 1 done, none perfect: finishing Write completes the unit (Units complete).
+    const ab1 = Object.fromEntries(
+      Object.entries(whole('ab-u1'))
+        .filter(([id]) => id !== 'written')
+        .map(([id, r]) => [id, { ...r, best: 0 }]),
+    );
     await openWith(page, '', {
       'qalam.badges.v1': { v: 1, earned: {}, seen: '' },
+      'qalam.course.v1': { 'ab-u1': ab1 },
       ...(how === 'the OS setting' ? {} : { 'qalam.settings.v1': { motion: 'reduced' } }),
     });
     if (how !== 'the OS setting') await expect(page.locator('html')).toHaveClass(/reduce-motion/);
@@ -210,7 +256,8 @@ for (const how of ['the OS setting', 'Settings, Motion, Reduced'] as const) {
     const offset = await page.locator('.done-underline path').evaluate((p) => getComputedStyle(p).strokeDashoffset);
     expect(offset).toMatch(/^0(px)?$/);
     await page.locator('.done-foot').getByRole('button', { name: 'Back to lesson' }).click();
-    await expect(page.getByRole('dialog', { name: 'Letters ا و ي' })).toBeVisible();
+    // A skipped Write part earns no letters badge (TO-52 A); the unit's badge plays.
+    await expect(page.getByRole('dialog', { name: 'Units complete' })).toBeVisible();
     await page.waitForTimeout(100);
     expect(await running(page)).toBe(0);
     await expect(page.locator('canvas.confetti')).toHaveCount(0);

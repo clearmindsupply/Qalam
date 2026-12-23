@@ -4,6 +4,7 @@ import { queueCelebration } from './celebrations';
 import { loadProgress, partResult, type Progress } from './progress';
 import { goalDays, loadStats, streakOf, wordCount, type Stats, type StreakState } from './stats';
 import { dayKey } from './today';
+import type { Exercise, WriteExercise } from '../exercises/types';
 import type { CourseLesson, CourseModule } from './types';
 import { isWordsPartId } from './words';
 
@@ -132,13 +133,42 @@ export function wordsLearned({ progress, stats }: Pick<BadgeCtx, 'progress' | 's
 }
 
 /** A sentence item: something written of 2 or more words, outside New words parts (TO-20 F3). */
-const sentenceItems = (l: CourseLesson, part: string) =>
-  isWordsPartId(part) ? 0 : (lessonPart(l, part) ?? []).filter((ex) => ex.kind === 'write' && wordCount(ex.text) >= 2).length;
+const isSentence = (ex: Exercise | undefined, part: string): ex is WriteExercise =>
+  !isWordsPartId(part) && ex?.kind === 'write' && wordCount(ex.text) >= 2;
+const sentenceItems = (l: CourseLesson, part: string) => (lessonPart(l, part) ?? []).filter((ex) => isSentence(ex, part)).length;
 
+/**
+ * The places of a finished part's writing items that count as written with the pen (TO-52 A): those
+ * its record says were written and passed. A record saved before Qalam kept that counts every writing
+ * item of the part, as it did then (what was skipped then cannot be told). Empty for a part not finished.
+ */
+export function writtenIn(progress: Progress, l: CourseLesson, part: string): Set<number> {
+  if (!isDonePart(progress, l, part)) return new Set();
+  const r = partResult(progress, l.id, part)!;
+  const items = lessonPart(l, part) ?? [];
+  if (r.wrote) return new Set(r.wrote.filter((i) => items[i]?.kind === 'write'));
+  return new Set(items.flatMap((ex, i) => (ex.kind === 'write' ? [i] : [])));
+}
+
+/** Sentences written: sentence items written with the pen and passed in course parts, plus Keep writing's (TO-52 A). */
 export function sentencesWritten({ progress, stats }: Pick<BadgeCtx, 'progress' | 'stats'>): number {
   let n = stats.keep.sentences;
-  for (const l of ALL()) for (const p of partsOf(l)) if (isDonePart(progress, l, p.id)) n += sentenceItems(l, p.id);
+  for (const l of ALL())
+    for (const p of partsOf(l)) {
+      const items = lessonPart(l, p.id) ?? [];
+      for (const i of writtenIn(progress, l, p.id)) if (isSentence(items[i], p.id)) n++;
+    }
   return n;
+}
+
+/**
+ * A letter group's badge (TO-52 A): every letter of the group written with the pen, and passed, as a
+ * letter of its own in the unit's Write part. Finishing Write by skipping is not writing the letters.
+ */
+export function lettersWritten(progress: Progress, g: LetterGroup): boolean {
+  const items = lessonPart(g.lesson, 'written') ?? [];
+  const done = new Set([...writtenIn(progress, g.lesson, 'written')].map((i) => (items[i] as WriteExercise).text));
+  return g.letters.every((c) => done.has(c));
 }
 
 export const lessonComplete = (progress: Progress, l: CourseLesson) => partsOf(l).every((p) => isDonePart(progress, l, p.id));
@@ -162,7 +192,12 @@ export function perfectParts(progress: Progress): number {
   return n;
 }
 
-const composeDone = (progress: Progress) => ALL().filter((l) => isDonePart(progress, l, 'compose')).length;
+/**
+ * Write about it, written about: lessons whose Write about it was finished with at least one sentence
+ * marked "I wrote this" (TO-52 A). A page with every sentence marked "Not yet" was not written about.
+ */
+const composeDone = (progress: Progress) =>
+  ALL().filter((l) => isDonePart(progress, l, 'compose') && (progress[l.id]?.compose?.best ?? 0) > 0).length;
 
 const moduleDone = (progress: Progress, m: CourseModule) => (m.lessons.every((l) => lessonComplete(progress, l)) ? 1 : 0);
 
@@ -233,9 +268,9 @@ function buildBadges(): BadgeDef[] {
     tiers: [1],
     look: 'ink',
     unit: ['', ''],
-    rule: () => `Finish Write in ${unitLabelOf(g.module)} ${g.lesson.number}.`,
+    rule: () => `Write each of these letters with the pen in the Write part of ${unitLabelOf(g.module)} ${g.lesson.number}.`,
     unlock: () => 'You wrote every letter in this group.',
-    value: ({ progress }) => (isDonePart(progress, g.lesson, 'written') ? 1 : 0),
+    value: ({ progress }) => (lettersWritten(progress, g) ? 1 : 0),
   }));
   const modules: BadgeDef[] = MODULES.map((m) => {
     const unit = unitLabelOf(m).toLowerCase();
@@ -309,7 +344,10 @@ function buildBadges(): BadgeDef[] {
       glyph: { ar: 'فقرة', size: 32 },
       tiers: [1, 10, 25],
       unit: ['lesson', 'lessons'],
-      rule: (n) => (n === 1 ? 'Finish Write about it in 1 lesson.' : `Finish Write about it in ${n} lessons.`),
+      rule: (n) =>
+        n === 1
+          ? 'Finish Write about it in 1 lesson, with a sentence marked "I wrote this".'
+          : `Finish Write about it in ${n} lessons, with a sentence marked "I wrote this" in each.`,
       unlock: (t, v) => `Level ${t} of 3. You have written about ${plural(v, 'lesson', 'lessons')}.`,
       value: ({ progress }) => composeDone(progress),
     },

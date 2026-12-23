@@ -18,12 +18,14 @@ import {
   lookOf,
   markBadgesSeen,
   perfectParts,
+  lettersWritten,
   sentencesWritten,
   syncBadges,
   tierNumber,
   tierOf,
   unlockText,
   wordsLearned,
+  writtenIn,
   type BadgeCtx,
 } from './badges';
 import { clearCelebrations, pendingCelebrations } from './celebrations';
@@ -93,7 +95,7 @@ describe('the badge set (spec 4)', () => {
     for (const g of groups) expect(partsOf(g.lesson).some((p) => p.id === 'written')).toBe(true);
     expect(findBadge('letters-ab-u5')!.glyph).toEqual({ ar: ['س ش', 'ص ض'], size: 24 });
     expect(findBadge('letters-ab-u4')!.glyph).toEqual({ ar: 'د ذ ر ز', size: 26 });
-    expect(findBadge('letters-ab-u1')!.rule(1)).toBe('Finish Write in Unit 1.');
+    expect(findBadge('letters-ab-u1')!.rule(1)).toBe('Write each of these letters with the pen in the Write part of Unit 1.');
   });
 
   it('names module badges from MODULES', () => {
@@ -214,7 +216,7 @@ describe('badge values (spec 4.2)', () => {
       'Level 4 of 5. You have written 1,000 items in Keep writing. Next level at 3,000.',
     );
     expect(findBadge('keep')!.rule(3000)).toBe('Write 3,000 items in Keep writing.');
-    expect(findBadge('compose')!.rule(1)).toBe('Finish Write about it in 1 lesson.');
+    expect(findBadge('compose')!.rule(1)).toBe('Finish Write about it in 1 lesson, with a sentence marked "I wrote this".');
     expect(findBadge('units')!.rule(1)).toBe('Finish every part of a unit.');
     expect(findBadge('goal')!.rule(1)).toBe('Meet your daily goal once.');
   });
@@ -292,3 +294,97 @@ describe('badge store and unlocking (spec 3.6, 4.6)', () => {
     expect(partsOf(findLesson('ab-u1')!.lesson).map((p) => p.id)).toContain('written');
   });
 });
+
+/**
+ * Cold run TO-51 item 1 (TO-52 A): skipping counted as writing. "You wrote every letter in this
+ * group" after a Write part with every item skipped, "You have written 52 sentences" with every
+ * sentence skipped. Written counts now take only items written with the pen and passed, kept on the
+ * part's record (`wrote`); a record saved before that counts as it did, since no one can tell.
+ */
+describe('only items written with the pen and passed count as written (TO-52 A)', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    resetProgress();
+    resetStats();
+    clearCelebrations();
+  });
+
+  const items = (id: string, part: string) => findLesson(id)!.lesson.parts[part as 'written'] ?? [];
+  const writeAt = (id: string, part: string, pred: (text: string) => boolean = () => true) =>
+    items(id, part).flatMap((ex, i) => (ex.kind === 'write' && pred(ex.text) ? [i] : []));
+
+  it('every letter group can be earned: each of its letters is a letter of its own in its Write part', () => {
+    for (const g of letterGroups())
+      for (const c of g.letters)
+        expect(
+          items(g.lesson.id, 'written').some((ex) => ex.kind === 'write' && ex.text === c),
+          `${g.lesson.id} ${c}`,
+        ).toBe(true);
+  });
+
+  it('a Write part finished with every item skipped earns no letter badge; each letter written earns it', () => {
+    const g = letterGroups().find((x) => x.lesson.id === 'ab-u2')!;
+    const total = gradedCount(items('ab-u2', 'written'));
+    const rec = (wrote: number[]): Progress => ({ 'ab-u2': { written: { best: 0, total, at: AT, wrote } } });
+    expect(lettersWritten(rec([]), g)).toBe(false);
+    expect(value('letters-ab-u2', ctx(rec([])))).toBe(0);
+    // Two of the three letters is not every letter.
+    const letters = writeAt('ab-u2', 'written', (t) => g.letters.includes(t));
+    expect(letters.length).toBeGreaterThanOrEqual(3);
+    expect(value('letters-ab-u2', ctx(rec(letters.slice(0, -1))))).toBe(0);
+    // The words of the part are not letters.
+    expect(value('letters-ab-u2', ctx(rec(writeAt('ab-u2', 'written', (t) => [...t].length > 1))))).toBe(0);
+    expect(value('letters-ab-u2', ctx(rec(letters)))).toBe(1);
+    // A record from before Qalam kept what was written counts as it did: the badge stays reachable for it.
+    expect(value('letters-ab-u2', ctx({ 'ab-u2': { written: { best: 0, total, at: AT } } }))).toBe(1);
+  });
+
+  it('counts sentences written with the pen and passed, never skipped ones', () => {
+    const l = findLesson('m1-l2')!.lesson;
+    const sentences = writeAt('m1-l2', 'written', (t) => t.split(' ').length >= 2);
+    expect(sentences.length).toBeGreaterThan(1);
+    const total = gradedCount(l.parts.written);
+    const rec = (wrote: number[]): Progress => ({ 'm1-l2': { written: { best: 0, total, at: AT, wrote } } });
+    expect(sentencesWritten({ progress: rec([]), stats: emptyStats() })).toBe(0);
+    expect(sentencesWritten({ progress: rec(sentences.slice(0, 1)), stats: emptyStats() })).toBe(1);
+    expect(sentencesWritten({ progress: rec(sentences), stats: emptyStats() })).toBe(sentences.length);
+    // A place that is not a writing item, or is past the part's end, counts for nothing.
+    const tap = items('m1-l2', 'written').findIndex((ex) => ex.kind !== 'write');
+    expect(sentencesWritten({ progress: rec([...(tap >= 0 ? [tap] : []), 999]), stats: emptyStats() })).toBe(0);
+    expect(writtenIn(rec([999]), l, 'written').size).toBe(0);
+    // Not finished: nothing written there.
+    expect(writtenIn({}, l, 'written').size).toBe(0);
+  });
+
+  it('keeps what each run wrote, across replays, and starts again when the part itself changed', () => {
+    const total = gradedCount(items('m1-l2', 'written'));
+    const [a, b] = writeAt('m1-l2', 'written');
+    recordPart('m1-l2', 'written', 0, total, new Date(AT), []);
+    recordPart('m1-l2', 'written', 1, total, new Date(AT), [b]);
+    recordPart('m1-l2', 'written', 0, total, new Date(AT), [a]);
+    expect(loadBadgesProgress()['m1-l2']?.written?.wrote).toEqual([a, b].sort((x, y) => x - y));
+    // Another total: the part changed, so its places do too.
+    recordPart('m1-l2', 'written', 0, total + 1, new Date(AT), [a]);
+    expect(loadBadgesProgress()['m1-l2']?.written?.wrote).toEqual([a]);
+  });
+
+  it('a record saved before stays as it counted after a replay, never lowered by it', () => {
+    const total = gradedCount(items('m1-l2', 'written'));
+    localStorage.setItem('qalam.course.v1', JSON.stringify({ 'm1-l2': { written: { best: 1, total, at: AT } } }));
+    const before = sentencesWritten({ progress: loadBadgesProgress(), stats: emptyStats() });
+    expect(before).toBeGreaterThan(0);
+    recordPart('m1-l2', 'written', 0, total, new Date(AT), []);
+    expect(loadBadgesProgress()['m1-l2']?.written?.wrote).toBeUndefined();
+    expect(sentencesWritten({ progress: loadBadgesProgress(), stats: emptyStats() })).toBe(before);
+  });
+
+  it('Write about it counts a lesson only with a sentence marked "I wrote this"', () => {
+    const p = (best: number): Progress => ({ 'm1-l1': { compose: { best, total: 3, at: AT } } });
+    expect(value('compose', ctx(p(0)))).toBe(0);
+    expect(value('compose', ctx(p(1)))).toBe(1);
+  });
+});
+
+function loadBadgesProgress(): Progress {
+  return JSON.parse(localStorage.getItem('qalam.course.v1') ?? '{}') as Progress;
+}

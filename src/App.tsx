@@ -157,7 +157,7 @@ function Screen() {
           onResult={answered}
           onFinish={(firstTry, total, run) => {
             const before = loadProgress();
-            recordPart(lessonId, part, firstTry, total);
+            recordPart(lessonId, part, firstTry, total, new Date(), run.wrote);
             // The unit moment (addendum 5.3): this part finished the lesson.
             if (completesUnit(before, loadProgress(), lessonId)) queueCelebration({ kind: 'moment', id: `unit:${lessonId}` });
             markJustDone(lessonId, part);

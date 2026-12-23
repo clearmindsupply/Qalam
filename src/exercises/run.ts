@@ -10,6 +10,8 @@ interface QueueItem {
   ex: Exercise;
   key: string;
   retry: boolean;
+  /** The item's place in the set it came from, kept by its retry */
+  index: number;
 }
 
 export interface RunState {
@@ -28,7 +30,7 @@ export const isGraded = (ex: Exercise) => ex.kind !== 'intro' && ex.kind !== 'co
 export const gradedCount = (exercises: Exercise[]) => exercises.filter(isGraded).length;
 
 export function startRun(exercises: Exercise[], tag = ''): RunState {
-  return { queue: exercises.map((ex, i) => ({ ex, key: `${i}${tag}`, retry: false })), pos: 0, firstTry: 0, done: 0 };
+  return { queue: exercises.map((ex, i) => ({ ex, key: `${i}${tag}`, retry: false, index: i })), pos: 0, firstTry: 0, done: 0 };
 }
 
 /**
@@ -44,3 +46,10 @@ export function advance(s: RunState, ok: boolean): { state: RunState; report: bo
   if (!cur.retry) return { state: { ...next, queue: [...s.queue, { ...cur, key: `${cur.key}r`, retry: true }] }, report: true };
   return { state: { ...next, done: s.done + 1 }, report: false };
 }
+
+/**
+ * Whether an item that ends with `ok` was written with the pen and passed (TO-52 A): a writing item
+ * whose answer passed, on its first appearance or on its retry. A skipped item, one filled in or
+ * shown, and any tap item are not.
+ */
+export const passedWithPen = (ex: Exercise, ok: boolean) => ok && ex.kind === 'write';

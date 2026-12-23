@@ -114,7 +114,19 @@ export const cleanFirst = (first: unknown, at: string): { first?: string } =>
 /** A part result with sound numbers, or null. A best above the total is clamped, as a loaded file is. */
 function cleanPart(r: unknown): PartResult | null {
   if (!isObj(r) || !isInt(r.total, 0, 10_000) || !isInt(r.best, 0, 10_000) || !isDate(r.at)) return null;
-  return { best: Math.min(r.best, r.total), total: r.total, at: r.at, ...cleanFirst(r.first, r.at) };
+  return { best: Math.min(r.best, r.total), total: r.total, at: r.at, ...cleanFirst(r.first, r.at), ...cleanWrote(r.wrote) };
+}
+
+/** Places in a part are below this: the longest part holds a few dozen items. */
+const MAX_PLACE = 1000;
+
+/**
+ * A part's writing items written with the pen (TO-52 A): whole numbers from 0, each once, ascending.
+ * Anything else is left out, and the record then counts as one saved before `wrote` existed.
+ */
+export function cleanWrote(v: unknown): { wrote?: number[] } {
+  if (!Array.isArray(v) || v.length > MAX_PLACE || !v.every((x) => isInt(x, 0, MAX_PLACE - 1))) return {};
+  return { wrote: [...new Set(v)].sort((a, b) => a - b) };
 }
 
 /**

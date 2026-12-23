@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { findLesson, MODULES, partsOf, partSet } from '../../src/course';
 import { VOCAB } from '../../src/course/vocab';
 import { gradedCount } from '../../src/exercises/run';
-import { answerOne, FAKE_SPEECH, open, penSession, spoken, writeOnPad, checkWordsByHand } from './helpers';
+import { answerOne, FAKE_SPEECH, open, penSession, spoken, writeAllWithPen, writeOnPad, checkWordsByHand } from './helpers';
 
 /**
  * More celebrations (MER-02 gamify addendum v2, section 5): the unit overlay, the streak milestone
@@ -320,7 +320,13 @@ test('every overlay kind: no burst piece before its start, and Escape still clos
     },
     'qalam.stats.v1': statsWith(4, 8),
   });
-  await skipToEnd(page);
+  // The letters badge is for writing each letter with the pen (TO-52 A).
+  await writeAllWithPen(
+    page,
+    partSet(findLesson('ab-u1')!.lesson, 'written').exercises.flatMap((e) =>
+      e.kind === 'write' ? [{ prompt: e.prompt, text: e.text }] : [],
+    ),
+  );
   // The footer is pressed while the complete screen's confetti is still falling (it starts at 950 ms).
   await page.waitForTimeout(1200);
   await expect(page.locator('canvas.confetti')).toHaveCount(1);

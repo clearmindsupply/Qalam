@@ -113,3 +113,19 @@ describe('stored values are checked one entry at a time (RT-02)', () => {
     }
   });
 });
+
+// TO-52 A: a part's record keeps which writing items were written with the pen and passed.
+describe('the written items on a part record', () => {
+  const rec = (wrote: unknown) => cleanProgress({ 'm1-l1': { written: { best: 1, total: 6, at: '2026-12-01T00:00:00.000Z', wrote } } });
+  it('keeps a sound list, each place once and in order', () => {
+    expect(rec([3, 0, 3, 1])['m1-l1']?.written?.wrote).toEqual([0, 1, 3]);
+    expect(rec([])['m1-l1']?.written?.wrote).toEqual([]);
+  });
+  it('drops an unsound list and keeps the record, which then counts as one saved before', () => {
+    for (const bad of ['1,2', [1, -1], [1.5], [1, '2'], [1000], { 0: 1 }, null, Array(1001).fill(0)]) {
+      const r = rec(bad)['m1-l1']?.written;
+      expect(r, JSON.stringify(bad)).toBeDefined();
+      expect(r).not.toHaveProperty('wrote');
+    }
+  });
+});

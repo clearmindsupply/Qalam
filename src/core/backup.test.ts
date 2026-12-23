@@ -67,6 +67,16 @@ describe('progress backup', () => {
     expect(countBackup(b)).toEqual({ parts: 2, review: 1 });
   });
 
+  it('keeps which writing items were written with the pen, through a save and a load (TO-52 A)', () => {
+    recordPart('m1-l1', 'written', 1, 6, new Date('2026-12-01T10:05:00Z'), [2, 0]);
+    const r = parseBackup(serializeBackup(makeBackup()));
+    expect(r.ok && r.backup.progress['m1-l1']?.written?.wrote).toEqual([0, 2]);
+    const bad = JSON.parse(serializeBackup(makeBackup()));
+    bad.progress['m1-l1'].written.wrote = ['x'];
+    const r2 = parseBackup(JSON.stringify(bad));
+    expect(r2.ok && r2.backup.progress['m1-l1']?.written).not.toHaveProperty('wrote');
+  });
+
   it('round-trips: save, clear, load gives back the same progress, review, and settings', () => {
     recordPart('ak1-c1', 'words-2', 7, AK1_WORDS);
     saveReview({ 'build|بيت': { step: 1, due: 0, misses: 3 } });

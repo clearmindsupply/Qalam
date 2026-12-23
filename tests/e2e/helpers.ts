@@ -1,4 +1,4 @@
-import type { CDPSession, Locator, Page } from '@playwright/test';
+import { expect, type CDPSession, type Locator, type Page } from '@playwright/test';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -357,4 +357,28 @@ export async function answerOne(page: Page): Promise<string> {
     return kind;
   }
   throw new Error('nothing to answer');
+}
+
+/**
+ * Write every item of a part of letters and single words with the pen, each right on its first check,
+ * to the complete screen. `items` are the part's writing items, found by their prompt on screen.
+ */
+export async function writeAllWithPen(page: Page, items: { prompt: string; text: string }[]) {
+  const c = await page.context().newCDPSession(page);
+  for (let guard = 0; guard < 30 && !(await page.locator('.done').count()); guard++) {
+    if (await page.locator('.ex-intro').count()) {
+      await page.locator('.checkbar .btn-primary').click();
+      continue;
+    }
+    await page.locator('.ex-write .ex-sub').waitFor();
+    const prompt = await page.locator('.ex-write .ex-sub').textContent();
+    const ex = items.find((e) => e.prompt === prompt);
+    if (!ex) throw new Error(`no item for ${prompt}`);
+    await page.waitForTimeout(150);
+    await writeOnPad(page, c, ex.text);
+    await page.getByRole('button', { name: 'Check', exact: true }).click();
+    await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'correct');
+    await page.locator('.checkbar').getByRole('button', { name: 'Continue' }).click();
+  }
+  await expect(page.locator('.done')).toBeVisible();
 }

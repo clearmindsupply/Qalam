@@ -6,7 +6,7 @@ import { cleanBadges, loadBadges, replaceBadges, syncBadges, type BadgeStore } f
 import { cleanStats, loadStats, replaceStats, type Stats } from '../course/stats';
 import { APP_VERSION } from '../version';
 import { cleanSettings, getSettings, updateSettings, type Settings } from './settings';
-import { cleanFirst, cleanReviewEntry, isDate, isInt, isObj } from './stored';
+import { cleanFirst, cleanReviewEntry, cleanWrote, isDate, isInt, isObj } from './stored';
 
 /**
  * Progress backup (ruling R-10): course progress, the review queue, and settings in one JSON
@@ -92,6 +92,7 @@ function readProgress(v: unknown, skip: () => void): Progress | null {
         total: r.total as number,
         at: r.at as string,
         ...cleanFirst(r.first, r.at as string),
+        ...cleanWrote(r.wrote),
       };
     }
     if (Object.keys(kept).length) out[lessonId] = kept;
