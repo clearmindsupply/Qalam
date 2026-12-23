@@ -130,7 +130,7 @@ for (const m of MODULES) {
 // TO-53 item A: Show me never starts a course word with a mark. In every word the course asks for, at a
 // pad's size and the line's two sizes, the first part drawn is not a small part that sits above or below
 // another one (a hamza, a madda), and each hamza or madda Show me draws comes straight after the body under it.
-test('Show me starts every course word with a body and draws each hamza or madda straight after its body', async ({ page }) => {
+test('Show me draws every course word, starts it with a body and draws each hamza or madda straight after its body', async ({ page }) => {
   await open(page);
   const words = [...new Set(itemsOf(MODULES.flatMap((m) => m.lessons)).map(([, w]) => w))];
   const bad = await page.evaluate((words) => {
@@ -149,6 +149,8 @@ test('Show me starts every course word with a body and draws each hamza or madda
         const small = (p: Part) => Math.max(p.box.x1 - p.box.x0, p.box.y1 - p.box.y0) < 0.35 * F;
         const stacked = (p: Part, o: Part) =>
           p !== o && p.box.x0 < o.box.x1 && o.box.x0 < p.box.x1 && (p.box.y1 <= o.box.y0 + 1 || p.box.y0 >= o.box.y1 - 1);
+        // TO-53 item D: Show me draws something for every word the course asks for.
+        if (!parts.some((p) => p.kind === 'body')) out.push(`${w}x${h} ${word}: Show me draws no body`);
         const [first] = parts;
         if (first && first.kind !== 'dot' && small(first) && parts.some((o) => o.kind !== 'dot' && stacked(first, o)))
           out.push(`${w}x${h} ${word}: starts with a mark`);

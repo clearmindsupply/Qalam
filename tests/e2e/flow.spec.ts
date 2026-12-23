@@ -1689,6 +1689,43 @@ for (const [W, H] of SIZES) {
       }
     });
 
+    // TO-53 item D (cold run item 8): Show me this word drew nothing on Listen and answer in the cold run.
+    // It was the probe: its click matched the button's text with /^Show me this word$/ while the button's
+    // text starts with a space (after its icon), so it never pressed it. Show me draws on every kind of
+    // writing item, single pads and the sentence line, at both sizes.
+    test('TO-53 D: Show me draws on every kind of writing item, Listen and answer included', async ({ page }) => {
+      test.setTimeout(90_000);
+      const overlay = () =>
+        page.evaluate(() => {
+          const cv = document.querySelectorAll<HTMLCanvasElement>('.pad > canvas')[3];
+          const d = cv.getContext('2d')!.getImageData(0, 0, cv.width, cv.height).data;
+          let n = 0;
+          for (let i = 3; i < d.length; i += 4) if (d[i] > 60) n++;
+          return n;
+        });
+      const kinds: [string, (ex: WriteExercise) => boolean][] = [
+        ['course/ab-u2/written', (ex) => ex.mode === 'trace'],
+        ['course/ab-u2/written', (ex) => ex.mode === 'copy'],
+        ['course/ab-u2/listen', (ex) => ex.title === 'Listen and write'],
+        ['course/ak1-c1/written', (ex) => ex.mode === 'trace'],
+        ['course/ak1-c1/written', (ex) => ex.mode === 'copy'],
+        ['course/ak1-c1/written', (ex) => ex.mode === 'recall'],
+        ['course/ak1-c1/listen', (ex) => ex.title === 'Listen and write'],
+        ['course/ak1-c1/listen', (ex) => ex.title === 'Listen and answer'],
+      ];
+      for (const [route, pick] of kinds) {
+        const { at, ex } = itemOf(route, pick);
+        await page.goto('about:blank');
+        await open(page, route);
+        await skipTo(page, at);
+        await expect(page.locator('.ex-sub')).toHaveText(ex.prompt);
+        const btn = page.getByRole('button', { name: /^Show me/ });
+        await expect(btn).toBeEnabled();
+        await btn.click();
+        await expect.poll(overlay, { message: `${route} ${ex.title ?? ex.mode}: Show me drew nothing`, timeout: 3000 }).toBeGreaterThan(50);
+      }
+    });
+
     // TO-53 item G (cold run item 17): the Hint's Arabic word keeps a gap to its speaker button. The word's
     // ink is measured, not its box, since a mark such as the hamza of أ can reach past the box.
     test("TO-53 G: the Hint's Arabic word does not touch its speaker button", async ({ page }) => {
