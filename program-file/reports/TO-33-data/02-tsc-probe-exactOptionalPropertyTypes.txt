@@ -1,0 +1,260 @@
+$ npx tsc --noEmit -p tsconfig.json --exactOptionalPropertyTypes true --pretty false
+src/App.tsx(107,8): error TS2375: Type '{ key: string; set: ExerciseSet; onExit: () => void; onAnswer: (ex: Exercise, ok: boolean) => { xp: number; grant: GrantResult; }; onResult: (ex: Exercise, ok: boolean) => void; onFinish: (firstTry: number, total: number) => number; exitLabel: string; next: { ...; } | undefined; }' is not assignable to type 'RunnerProps' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'next' are incompatible.
+    Type '{ label: string; go: () => void; } | undefined' is not assignable to type '{ label: string; go: () => void; }'.
+      Type 'undefined' is not assignable to type '{ label: string; go: () => void; }'.
+src/App.tsx(144,10): error TS2375: Type '{ key: string; set: ExerciseSet; onExit: () => void; exitLabel: string; part: true; onAnswer: (ex: Exercise, ok: boolean) => { xp: number; grant: GrantResult; }; onResult: (ex: Exercise, ok: boolean) => void; onFinish: (firstTry: number, total: number) => number; keep: () => void; next: { ...; } | undefined; }' is not assignable to type 'RunnerProps' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'next' are incompatible.
+    Type '{ label: string; go: () => void; } | undefined' is not assignable to type '{ label: string; go: () => void; }'.
+      Type 'undefined' is not assignable to type '{ label: string; go: () => void; }'.
+src/App.tsx(178,13): error TS2375: Type '{ key: string; focus: string | undefined; onExit: () => void; }' is not assignable to type '{ focus?: string; onExit: () => void; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'focus' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/ai/claude.test.ts(90,11): error TS2375: Type '{ type: string; text: undefined; }' is not assignable to type '{ type: string; text?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'text' are incompatible.
+    Type 'undefined' is not assignable to type 'string'.
+src/ai/claude.ts(211,32): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(input: string | URL | Request, init?: RequestInit | undefined): Promise<Response>', gave the following error.
+    Argument of type '{ method: string; headers: Record<string, string>; body: string; signal: AbortSignal | undefined; }' is not assignable to parameter of type 'RequestInit' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+      Types of property 'signal' are incompatible.
+        Type 'AbortSignal | undefined' is not assignable to type 'AbortSignal | null'.
+          Type 'undefined' is not assignable to type 'AbortSignal | null'.
+  Overload 2 of 2, '(input: URL | RequestInfo, init?: RequestInit | undefined): Promise<Response>', gave the following error.
+    Argument of type '{ method: string; headers: Record<string, string>; body: string; signal: AbortSignal | undefined; }' is not assignable to parameter of type 'RequestInit' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+      Types of property 'signal' are incompatible.
+        Type 'AbortSignal | undefined' is not assignable to type 'AbortSignal | null'.
+          Type 'undefined' is not assignable to type 'AbortSignal | null'.
+src/ai/practice.ts(17,20): error TS2345: Argument of type '{ kind: "write"; mode: "copy"; text: string; prompt: string; say: string | undefined; }' is not assignable to parameter of type 'Exercise'.
+  Type '{ kind: "write"; mode: "copy"; text: string; prompt: string; say: string | undefined; }' is not assignable to type 'WriteExercise' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+    Types of property 'say' are incompatible.
+      Type 'string | undefined' is not assignable to type 'string'.
+        Type 'undefined' is not assignable to type 'string'.
+src/course/compose.ts(126,16): error TS2379: Argument of type '{ ar: string; say: string | undefined; en: string; words: number; order: number; }' is not assignable to parameter of type 'Candidate' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'say' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/course/course.test.ts(32,15): error TS2375: Type '{ text: string; say: string | undefined; }' is not assignable to type '{ text: string; say?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'say' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/course/course.test.ts(37,17): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(...items: ConcatArray<{ text: string; say?: string; key?: string; }>[]): { text: string; say?: string; key?: string; }[]', gave the following error.
+    Argument of type '{ text: string; say: string | undefined; }[]' is not assignable to parameter of type 'ConcatArray<{ text: string; say?: string; key?: string; }>'.
+      The types returned by 'slice(...)' are incompatible between these types.
+        Type '{ text: string; say: string | undefined; }[]' is not assignable to type '{ text: string; say?: string; key?: string; }[]'.
+          Type '{ text: string; say: string | undefined; }' is not assignable to type '{ text: string; say?: string; key?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+            Types of property 'say' are incompatible.
+              Type 'string | undefined' is not assignable to type 'string'.
+                Type 'undefined' is not assignable to type 'string'.
+  Overload 2 of 2, '(...items: ({ text: string; say?: string; key?: string; } | ConcatArray<{ text: string; say?: string; key?: string; }>)[]): { text: string; say?: string; key?: string; }[]', gave the following error.
+    Argument of type '{ text: string; say: string | undefined; }[]' is not assignable to parameter of type '{ text: string; say?: string; key?: string; } | ConcatArray<{ text: string; say?: string; key?: string; }>'.
+      Type '{ text: string; say: string | undefined; }[]' is not assignable to type 'ConcatArray<{ text: string; say?: string; key?: string; }>'.
+        The types returned by 'slice(...)' are incompatible between these types.
+          Type '{ text: string; say: string | undefined; }[]' is not assignable to type '{ text: string; say?: string; key?: string; }[]'.
+            Type '{ text: string; say: string | undefined; }' is not assignable to type '{ text: string; say?: string; key?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+              Types of property 'say' are incompatible.
+                Type 'string | undefined' is not assignable to type 'string'.
+                  Type 'undefined' is not assignable to type 'string'.
+src/course/course.test.ts(39,7): error TS2322: Type '{ text: string; say: string | undefined; }[]' is not assignable to type '{ text: string; say?: string; }[]'.
+  Type '{ text: string; say: string | undefined; }' is not assignable to type '{ text: string; say?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+    Types of property 'say' are incompatible.
+      Type 'string | undefined' is not assignable to type 'string'.
+        Type 'undefined' is not assignable to type 'string'.
+src/course/course.test.ts(41,15): error TS2375: Type '{ text: string; say: string | undefined; }' is not assignable to type '{ text: string; say?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'say' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/course/course.test.ts(43,15): error TS2375: Type '{ text: string; say: string | undefined; }' is not assignable to type '{ text: string; say?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'say' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/course/course.test.ts(43,47): error TS2375: Type '{ text: string; say: string | undefined; }' is not assignable to type '{ text: string; say?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'say' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/course/course.test.ts(45,7): error TS2322: Type '{ text: string; say: string | undefined; }[]' is not assignable to type '{ text: string; say?: string; }[]'.
+  Type '{ text: string; say: string | undefined; }' is not assignable to type '{ text: string; say?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+    Types of property 'say' are incompatible.
+      Type 'string | undefined' is not assignable to type 'string'.
+        Type 'undefined' is not assignable to type 'string'.
+src/course/course.test.ts(50,7): error TS2322: Type '{ text: string; say: string | undefined; }[]' is not assignable to type '{ text: string; say?: string; }[]'.
+  Type '{ text: string; say: string | undefined; }' is not assignable to type '{ text: string; say?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+    Types of property 'say' are incompatible.
+      Type 'string | undefined' is not assignable to type 'string'.
+        Type 'undefined' is not assignable to type 'string'.
+src/course/drills.ts(132,31): error TS2375: Type '{ text: string; say?: string; keys?: string[]; en?: string; } | { text: string; say: string | undefined; keys: string[] | undefined; en: string; }' is not assignable to type '{ text: string; say?: string; keys?: string[]; en?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Type '{ text: string; say: string | undefined; keys: string[] | undefined; en: string; }' is not assignable to type '{ text: string; say?: string; keys?: string[]; en?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+    Types of property 'say' are incompatible.
+      Type 'string | undefined' is not assignable to type 'string'.
+        Type 'undefined' is not assignable to type 'string'.
+src/course/drills.ts(132,60): error TS2375: Type '{ text: string; say: string | undefined; keys: string[] | undefined; en: string; }' is not assignable to type '{ text: string; say?: string; keys?: string[]; en?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'say' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/course/drills.ts(180,7): error TS2375: Type '{ mode: "trace"; prompt: string; answers?: { text: string; say?: string; keys?: string[]; en?: string; }[]; keys?: string[]; kind: "write"; text: string; say: string | undefined; en: string | undefined; }' is not assignable to type 'WriteExercise' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'say' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/course/drills.ts(182,7): error TS2375: Type '{ mode: "copy"; prompt: string; answers?: { text: string; say?: string; keys?: string[]; en?: string; }[]; keys?: string[]; kind: "write"; text: string; say: string | undefined; en: string | undefined; }' is not assignable to type 'WriteExercise' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'say' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/course/drills.ts(184,7): error TS2375: Type '{ mode: "recall"; prompt: string; answers?: { text: string; say?: string; keys?: string[]; en?: string; }[]; keys?: string[]; kind: "write"; text: string; say: string | undefined; en: string | undefined; }' is not assignable to type 'WriteExercise' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'say' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/course/drills.ts(186,7): error TS2375: Type '{ mode: "recall"; title: string; prompt: string; audio: string | undefined; reveal: { ar: string; en: string; } | undefined; answers?: { text: string; say?: string; keys?: string[]; en?: string; }[]; keys?: string[]; kind: "write"; text: string; say: string | undefined; en: string | undefined; }' is not assignable to type 'WriteExercise' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'say' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/course/keep.ts(179,3): error TS2375: Type '{ rand: () => number; due: WriteExercise[]; studied: Studied[]; newWords: NewWord[]; focus: string | undefined; recency: Map<string, number>; misses: Map<string, number>; ... 8 more ...; picks: number; }' is not assignable to type 'KeepState' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'focus' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/course/listening.test.ts(247,26): error TS2379: Argument of type '{ audio: string | undefined; kind: "write"; mode: WriteMode; text: string; prompt: string; say?: string; en?: string; title?: string; answers?: { text: string; say?: string; keys?: string[]; en?: string; }[]; hint?: string; keys?: string[]; reveal?: { ar: string; en: string; }; }' is not assignable to parameter of type 'WriteExercise' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'audio' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/course/listening.test.ts(254,36): error TS2379: Argument of type '{ answers: { text: string; say?: string; keys?: string[]; en?: string; }[] | undefined; kind: "write"; mode: WriteMode; text: string; prompt: string; say?: string; en?: string; ... 4 more ...; reveal?: { ar: string; en: string; }; }' is not assignable to parameter of type 'WriteExercise' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'answers' are incompatible.
+    Type '{ text: string; say?: string; keys?: string[]; en?: string; }[] | undefined' is not assignable to type '{ text: string; say?: string; keys?: string[]; en?: string; }[]'.
+      Type 'undefined' is not assignable to type '{ text: string; say?: string; keys?: string[]; en?: string; }[]'.
+src/course/listening.test.ts(262,28): error TS2379: Argument of type '{ hint: undefined; kind: "write"; mode: WriteMode; text: string; prompt: string; say?: string; en?: string; title?: string; audio?: string; answers?: { text: string; say?: string; keys?: string[]; en?: string; }[]; keys?: string[]; reveal?: { ar: string; en: string; }; }' is not assignable to parameter of type 'WriteExercise' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'hint' are incompatible.
+    Type 'undefined' is not assignable to type 'string'.
+src/course/listening.test.ts(298,30): error TS2379: Argument of type '{ answers: { text: string; say?: string; keys?: string[]; en?: string; }[] | undefined; kind: "write"; mode: WriteMode; text: string; prompt: string; say?: string; en?: string; ... 4 more ...; reveal?: { ar: string; en: string; }; }' is not assignable to parameter of type 'WriteExercise' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'answers' are incompatible.
+    Type '{ text: string; say?: string; keys?: string[]; en?: string; }[] | undefined' is not assignable to type '{ text: string; say?: string; keys?: string[]; en?: string; }[]'.
+      Type 'undefined' is not assignable to type '{ text: string; say?: string; keys?: string[]; en?: string; }[]'.
+src/course/listening.test.ts(299,41): error TS2322: Type '{ text: string; say: string | undefined; keys: string[] | undefined; }[]' is not assignable to type '{ text: string; say?: string; keys?: string[]; en?: string; }[]'.
+  Type '{ text: string; say: string | undefined; keys: string[] | undefined; }' is not assignable to type '{ text: string; say?: string; keys?: string[]; en?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+    Types of property 'say' are incompatible.
+      Type 'string | undefined' is not assignable to type 'string'.
+        Type 'undefined' is not assignable to type 'string'.
+src/course/listening.test.ts(311,33): error TS2322: Type '({ text: string; say?: string; key?: string; } | { say: string | undefined; text: string; key?: string; })[]' is not assignable to type '{ text: string; say?: string; key?: string; }[]'.
+  Type '{ text: string; say?: string; key?: string; } | { say: string | undefined; text: string; key?: string; }' is not assignable to type '{ text: string; say?: string; key?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+    Type '{ say: string | undefined; text: string; key?: string; }' is not assignable to type '{ text: string; say?: string; key?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+      Types of property 'say' are incompatible.
+        Type 'string | undefined' is not assignable to type 'string'.
+          Type 'undefined' is not assignable to type 'string'.
+src/course/words.ts(197,50): error TS2379: Argument of type '{ ar: string; say: string | undefined; en: string; }' is not assignable to parameter of type 'Sentence' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'say' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/course/words.ts(199,18): error TS2379: Argument of type '{ ar: string; say: string | undefined; en: string; }' is not assignable to parameter of type 'Sentence' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'say' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/exercises/ChooseExercise.tsx(277,8): error TS2375: Type '{ state: "correct" | "idle" | "wrong"; canCheck: boolean; checkLabel: string; onCheck: () => void; onContinue: () => void; onSkip: () => void; actions: BarAction[]; title: string; detail: Element | undefined; explain: Element | undefined; actionsNote: string | undefined; liveText: string | undefined; }' is not assignable to type 'CheckBarProps' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'liveText' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/exercises/ExplainSlip.tsx(26,31): error TS2375: Type '{ text: string; vocalized: string | undefined; label: string; }' is not assignable to type '{ text: string; vocalized?: string; label?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'vocalized' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/exercises/IntroCard.tsx(66,14): error TS2375: Type '{ text: string; vocalized: string | undefined; }' is not assignable to type '{ text: string; vocalized?: string; label?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'vocalized' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/exercises/IntroCard.tsx(80,16): error TS2375: Type '{ text: string; vocalized: string | undefined; label: string; }' is not assignable to type '{ text: string; vocalized?: string; label?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'vocalized' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/exercises/KeepRunner.tsx(53,31): error TS2379: Argument of type '{ progress: Progress; review: ReviewState; seen: string[]; focus: string | undefined; day: string; sessions: number; hasVoice: boolean; }' is not assignable to parameter of type 'KeepInput' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'focus' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/exercises/KeepRunner.tsx(217,24): error TS2375: Type '{ text: string; vocalized: string | undefined; label: string; }' is not assignable to type '{ text: string; vocalized?: string; label?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'vocalized' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/exercises/LetterBuilder.tsx(176,12): error TS2375: Type '{ text: string; vocalized: string | undefined; label: string; }' is not assignable to type '{ text: string; vocalized?: string; label?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'vocalized' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/exercises/LetterBuilder.tsx(204,8): error TS2375: Type '{ state: "correct" | "idle" | "wrong"; canCheck: boolean; onCheck: () => void; onSkip: () => void; onContinue: () => void; actions: BarAction[]; title: string; detail: Element | undefined; explain: Element | undefined; actionsNote: string | undefined; liveText: string | undefined; }' is not assignable to type 'CheckBarProps' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'liveText' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/exercises/MatchPairs.tsx(39,11): error TS2322: Type '{ id: string; text: string; say: string | undefined; pair: number; side: "a"; }[]' is not assignable to type 'Card[]'.
+  Type '{ id: string; text: string; say: string | undefined; pair: number; side: "a"; }' is not assignable to type 'Card' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+    Types of property 'say' are incompatible.
+      Type 'string | undefined' is not assignable to type 'string'.
+        Type 'undefined' is not assignable to type 'string'.
+src/exercises/Runner.tsx(108,5): error TS2375: Type '{ xp: number; combo: number; goalMet: boolean | undefined; }' is not assignable to type 'Reward' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'goalMet' are incompatible.
+    Type 'boolean | undefined' is not assignable to type 'boolean'.
+      Type 'undefined' is not assignable to type 'boolean'.
+src/exercises/Runner.tsx(169,10): error TS2375: Type '{ title: string; perfect: boolean; mark: boolean | undefined; tiles: ({ kind: "xp"; label: string; value: number; format: (n: number) => string; } | { kind: "first"; label: string; value: number; format: (n: number) => string; } | { ...; })[]; ... 4 more ...; primary: { ...; }; }' is not assignable to type 'CompleteProps' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'mark' are incompatible.
+    Type 'boolean | undefined' is not assignable to type 'boolean'.
+      Type 'undefined' is not assignable to type 'boolean'.
+src/exercises/WordBank.tsx(222,26): error TS2375: Type '{ text: string; vocalized: string | undefined; }' is not assignable to type '{ text: string; vocalized?: string; label?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'vocalized' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/exercises/WordBank.tsx(261,8): error TS2375: Type '{ state: "correct" | "idle" | "wrong"; canCheck: boolean; onCheck: () => void; onSkip: () => void; onContinue: () => void; actions: BarAction[]; title: string; detail: string | Element | undefined; explain: Element | undefined; actionsNote: string | undefined; liveText: string | undefined; }' is not assignable to type 'CheckBarProps' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'liveText' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/exercises/WritingExercise.tsx(88,3): error TS2375: Type '{ text: string; say: string | undefined; keys: string[] | undefined; words: string[]; says: (string | undefined)[]; wordKeys: (string | undefined)[]; }' is not assignable to type 'Candidate' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'say' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/exercises/WritingExercise.tsx(182,28): error TS2379: Argument of type '{ text: string; say: string | undefined; keys: string[] | undefined; }' is not assignable to parameter of type 'Target' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'say' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/exercises/WritingExercise.tsx(186,22): error TS2379: Argument of type '{ text: string; say: string | undefined; keys: string[] | undefined; }' is not assignable to parameter of type 'Target' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'say' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/exercises/WritingExercise.tsx(301,17): error TS2345: Argument of type '(ws: SetWord[]) => (SetWord | { word: string; say: string | undefined; score: number; firstTry: boolean; skipped: boolean; })[]' is not assignable to parameter of type 'SetStateAction<SetWord[]>'.
+  Type '(ws: SetWord[]) => (SetWord | { word: string; say: string | undefined; score: number; firstTry: boolean; skipped: boolean; })[]' is not assignable to type '(prevState: SetWord[]) => SetWord[]'.
+    Type '(SetWord | { word: string; say: string | undefined; score: number; firstTry: boolean; skipped: boolean; })[]' is not assignable to type 'SetWord[]'.
+      Type 'SetWord | { word: string; say: string | undefined; score: number; firstTry: boolean; skipped: boolean; }' is not assignable to type 'SetWord' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+        Type '{ word: string; say: string | undefined; score: number; firstTry: boolean; skipped: boolean; }' is not assignable to type 'SetWord' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+          Types of property 'say' are incompatible.
+            Type 'string | undefined' is not assignable to type 'string'.
+              Type 'undefined' is not assignable to type 'string'.
+src/exercises/WritingExercise.tsx(425,7): error TS2345: Argument of type '{ kind: "write"; result: ScoreResult; target: Target; word: number | undefined; retried: boolean; passScore: number; }' is not assignable to parameter of type 'Given'.
+  Type '{ kind: "write"; result: ScoreResult; target: Target; word: number | undefined; retried: boolean; passScore: number; }' is not assignable to type '{ kind: "write"; result: ScoreResult; target: { text: string; say?: string; keys?: string[]; }; word?: number; retried?: boolean; passScore?: number; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+    Types of property 'word' are incompatible.
+      Type 'number | undefined' is not assignable to type 'number'.
+        Type 'undefined' is not assignable to type 'number'.
+src/exercises/WritingExercise.tsx(512,5): error TS2375: Type '{ state: "wrong"; onContinue: () => void; actions: BarAction[]; badge: React.JSX.Element; title: string; detail: React.JSX.Element | undefined; explain: React.JSX.Element; actionsNote: string | undefined; liveText: string; }' is not assignable to type 'CheckBarProps' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'actionsNote' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/exercises/WritingExercise.tsx(562,16): error TS2375: Type '{ text: string; vocalized: string | undefined; label: string; }' is not assignable to type '{ text: string; vocalized?: string; label?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'vocalized' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/exercises/explain.test.ts(158,70): error TS2375: Type '{ text: string; say: string | undefined; keys: string[] | undefined; }' is not assignable to type '{ text: string; say?: string; keys?: string[]; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'say' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/exercises/explain.test.ts(169,65): error TS2375: Type '{ text: string; say: string | undefined; keys: string[] | undefined; }' is not assignable to type '{ text: string; say?: string; keys?: string[]; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'say' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/exercises/explain.test.ts(227,54): error TS2375: Type '{ text: string; say: string | undefined; keys: string[] | undefined; }' is not assignable to type '{ text: string; say?: string; keys?: string[]; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'say' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/exercises/explain.ts(64,77): error TS2322: Type '{ slow?: true; ar: string; say: string | undefined; speak: true; tr: string | undefined; }' is not assignable to type 'Bit'.
+  Type '{ slow?: true; ar: string; say: string | undefined; speak: true; tr: string | undefined; }' is not assignable to type '{ ar: string; say?: string; speak?: boolean; slow?: boolean; tr?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+    Types of property 'say' are incompatible.
+      Type 'string | undefined' is not assignable to type 'string'.
+        Type 'undefined' is not assignable to type 'string'.
+src/screens/Home.tsx(85,87): error TS2375: Type '{ go: (route: string) => void; scope: string | undefined; }' is not assignable to type '{ go: (route: string) => void; scope?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'scope' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/screens/Seal.tsx(117,18): error TS2375: Type '{ glyph: Glyph; num: number | undefined; c: LookColors; }' is not assignable to type '{ glyph: Glyph; num?: number; c: LookColors; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'num' are incompatible.
+    Type 'number | undefined' is not assignable to type 'number'.
+      Type 'undefined' is not assignable to type 'number'.
+exit 2

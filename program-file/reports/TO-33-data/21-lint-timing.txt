@@ -1,0 +1,4 @@
+load before: 5.28 9.00 9.76
+project lint (npx eslint .): 8 s
+adopt-set lint (type-checked): 20 s
+load after: 4.97 8.63 9.61

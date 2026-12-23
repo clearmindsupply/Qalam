@@ -1,0 +1,13 @@
+Unused exports (8)
+BACKUP_FORMAT            src/core/backup.ts:21:14      
+DAILY_GOALS              src/core/settings.ts:7:14     
+letterName               src/exercises/explain.ts:56:14
+dotsShort      function  src/exercises/explain.ts:89:17
+dotsSentence             src/exercises/explain.ts:94:14
+RETRY_LIMIT              src/exercises/tries.ts:10:14  
+FAKE_KEY                 tests/e2e/helpers.ts:16:14    
+skeleton       function  tests/e2e/helpers.ts:76:17    
+Unused exported types (3)
+Motion      type  src/core/settings.ts:12:13  
+Phase       type  src/exercises/tries.ts:11:13
+CheckState  type  src/exercises/ui.tsx:155:13 

@@ -1,0 +1,36 @@
+== addEventListener / removeEventListener per file (src, excluding tests)
+src/exercises/CompleteScreen.tsx add=1 remove=1
+src/exercises/ui.tsx add=1 remove=1
+src/course/stats.ts add=2 remove=2
+src/course/badges.ts add=2 remove=2
+src/course/progress.ts add=2 remove=2
+src/screens/Celebrate.tsx add=1 remove=1
+src/screens/Achievements.tsx add=1 remove=1
+src/App.tsx add=1 remove=1
+src/exercises/WritingExercise.tsx add=1 remove=1
+src/exercises/ChooseExercise.tsx add=1 remove=1
+src/dnd/useDragEngine.ts add=3 remove=3
+src/audio/tts.ts add=1 remove=1
+src/course/review.ts add=2 remove=2
+src/screens/StatsBar.tsx add=1 remove=1
+
+== setTimeout / setInterval / requestAnimationFrame and their clears per file
+src/exercises/IntroCard.tsx setTimeout=1 clearTimeout=1 setInterval=0 clearInterval=0 rAF=0 cancelAF=0
+src/exercises/XpPop.tsx setTimeout=1 clearTimeout=1 setInterval=0 clearInterval=0 rAF=0 cancelAF=0
+src/exercises/LetterBuilder.tsx setTimeout=1 clearTimeout=0 setInterval=0 clearInterval=0 rAF=0 cancelAF=0
+src/course/stats.ts setTimeout=0 clearTimeout=0 setInterval=1 clearInterval=1 rAF=0 cancelAF=0
+src/screens/Celebrate.tsx setTimeout=2 clearTimeout=2 setInterval=0 clearInterval=0 rAF=2 cancelAF=1
+src/screens/confetti.ts setTimeout=1 clearTimeout=1 setInterval=0 clearInterval=0 rAF=2 cancelAF=1
+src/screens/Settings.tsx setTimeout=1 clearTimeout=0 setInterval=0 clearInterval=0 rAF=0 cancelAF=0
+src/screens/LessonOverview.tsx setTimeout=1 clearTimeout=0 setInterval=0 clearInterval=0 rAF=0 cancelAF=0
+src/screens/PenLab.tsx setTimeout=0 clearTimeout=0 setInterval=0 clearInterval=0 rAF=1 cancelAF=1
+src/exercises/MatchPairs.tsx setTimeout=1 clearTimeout=1 setInterval=0 clearInterval=0 rAF=0 cancelAF=0
+src/exercises/WritingExercise.tsx setTimeout=1 clearTimeout=1 setInterval=0 clearInterval=0 rAF=0 cancelAF=0
+src/exercises/KeepRunner.tsx setTimeout=3 clearTimeout=3 setInterval=0 clearInterval=0 rAF=0 cancelAF=0
+src/exercises/ChooseExercise.tsx setTimeout=2 clearTimeout=1 setInterval=0 clearInterval=0 rAF=0 cancelAF=0
+src/exercises/later.ts setTimeout=2 clearTimeout=1 setInterval=0 clearInterval=0 rAF=0 cancelAF=0
+src/exercises/WordBank.tsx setTimeout=1 clearTimeout=0 setInterval=0 clearInterval=0 rAF=0 cancelAF=0
+src/audio/tts.ts setTimeout=1 clearTimeout=1 setInterval=0 clearInterval=0 rAF=0 cancelAF=0
+src/course/review.ts setTimeout=0 clearTimeout=0 setInterval=1 clearInterval=1 rAF=0 cancelAF=0
+src/screens/StatsBar.tsx setTimeout=3 clearTimeout=1 setInterval=0 clearInterval=0 rAF=1 cancelAF=1
+src/writing/demo.ts setTimeout=0 clearTimeout=0 setInterval=0 clearInterval=0 rAF=2 cancelAF=1

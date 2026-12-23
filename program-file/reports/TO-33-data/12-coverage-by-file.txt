@@ -1,0 +1,61 @@
+total {"total":18341,"covered":11532,"skipped":0,"pct":62.87} fn 64.6 br 89.83
+dir src/App.tsx      40.0% 54/135
+dir src/debug.ts     0.0% 0/70
+dir src/main.tsx     0.0% 0/16
+dir src/version.ts   100.0% 2/2
+dir src/ai           81.4% 460/565
+dir src/audio        42.6% 80/188
+dir src/content      100.0% 143/143
+dir src/core         85.8% 260/303
+dir src/course       99.5% 9589/9642
+dir src/dnd          3.8% 6/158
+dir src/exercises    15.3% 399/2615
+dir src/ink          2.3% 10/441
+dir src/screens      8.8% 283/3209
+dir src/script       100.0% 86/86
+dir src/writing      20.8% 160/768
+== logic files (.ts, not content data) under 50% lines, sorted by uncovered lines
+  3.93%  342 uncovered src/writing/scorer.ts
+  2.45%  119 uncovered src/writing/demo.ts
+  3.33%  116 uncovered src/dnd/useDragEngine.ts
+ 10.92%  106 uncovered src/screens/confetti.ts
+  2.85%  102 uncovered src/ink/render.ts
+     0%   70 uncovered src/debug.ts
+ 12.65%   69 uncovered src/audio/tts.ts
+ 11.68%   68 uncovered src/writing/layout.ts
+  22.8%   44 uncovered src/writing/guides.ts
+  5.26%   36 uncovered src/dnd/useFlip.ts
+ 11.11%   32 uncovered src/ai/inkImage.ts
+  8.57%   32 uncovered src/audio/sfx.ts
+    10%   27 uncovered src/ink/types.ts
+     0%   25 uncovered src/core/fonts.ts
+ 11.11%   16 uncovered src/exercises/later.ts
+== tsx files (components) line pct
+     0% src/main.tsx
+     0% src/screens/CoursePath.tsx
+     0% src/screens/Home.tsx
+   0.6% src/exercises/WritingExercise.tsx
+   0.8% src/exercises/ChooseExercise.tsx
+  0.97% src/screens/Compose.tsx
+  1.13% src/screens/LessonOverview.tsx
+  1.16% src/exercises/MatchPairs.tsx
+  1.17% src/screens/Settings.tsx
+  1.28% src/exercises/WordBank.tsx
+   1.3% src/ink/InkPad.tsx
+  1.34% src/screens/PenLab.tsx
+  1.58% src/exercises/LetterBuilder.tsx
+  1.68% src/screens/FreeWrite.tsx
+  2.28% src/exercises/KeepRunner.tsx
+  3.12% src/exercises/Runner.tsx
+  4.24% src/screens/writingPage.tsx
+  5.08% src/exercises/IntroCard.tsx
+  5.43% src/screens/Achievements.tsx
+  5.88% src/exercises/ExplainSlip.tsx
+  7.22% src/exercises/XpPop.tsx
+  7.74% src/exercises/CompleteScreen.tsx
+  8.26% src/exercises/ui.tsx
+  8.26% src/screens/StatsBar.tsx
+ 13.15% src/screens/Celebrate.tsx
+    40% src/App.tsx
+ 42.74% src/screens/Seal.tsx
+   100% src/screens/ErrorBoundary.tsx

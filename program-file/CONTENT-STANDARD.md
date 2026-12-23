@@ -4,7 +4,7 @@ Every content seat (Task Orders TO-08 to TO-13) follows this file. It sits under
 
 ## 1 / What a lesson is
 
-A lesson is one `CourseLesson` (src/course/types.ts). Mirror Al-Kitaab Part One, src/course/alkitaab1a.ts (chapters 1 to 5) and src/course/alkitaab1b.ts (chapters 6 to 13), exactly in shape and style: read at least chapters 1 and 5 in alkitaab1a.ts and chapter 13 in alkitaab1b.ts before writing, plus src/course/build.ts (the `S()` sentence helper and the builders `trace`, `copy`, `recall`, `dictate`, `respond`, `match`, `toArabic`, `toEnglish`, `buildWord`) and src/course/vocab.ts.
+A lesson is one `CourseLesson` (src/course/types.ts). Mirror src/course/alkitaab1.ts exactly in shape and style: read at least chapters 1, 5, and 13 there before writing, plus src/course/build.ts (the `S()` sentence helper and the builders `trace`, `copy`, `recall`, `dictate`, `respond`, `match`, `toArabic`, `toEnglish`, `buildWord`) and src/course/vocab.ts.
 
 - `dialogue`: at least 6 lines (Part Two and Three: 8 to 12), two speakers with different `gender`, every line fully vowelled in `voc`, with `tr` and `en`. Use Qalam's own cast (Omar and Mona are used in Part One; new modules may add their own named characters). Never the books' characters (rule P4).
 - `words`: at least 18 vocabulary keys (Part Two and Three: 20 to 28), base forms where possible (السباحة, not والسباحة), every key present in VOCAB, and every key appearing in this lesson's own text (dialogue or exercise sentences) after normalization (rule P2, check M2).

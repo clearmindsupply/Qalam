@@ -1,6 +1,6 @@
 # TO-28 measured results
 
-Generated 2026-12-11T00:07:20.835Z by tests/spike (one command: see spike.config.ts).
+Generated 2026-12-11T01:39:01.541Z by tests/spike (one command: see spike.config.ts).
 Inks per level: 144. Course words: 1183. Lessons: 48.
 Skeleton sizes (ruling R-72, at least 208 px): word models taken at 213 px or more; synthetic ink drawn at 489 px or more, then scaled down to the pad.
 
@@ -142,10 +142,87 @@ Smallest margin that reaches 95% at each score floor (medium; worst of the two p
 | 90 | 36 | 96.8% | 42.4% |
 | 95 | 0 | 97.2% | 94.4% |
 
+Split-half check (medium): the search run on one shard (72 inks) and scored on the other, and the recommended rule on each half.
+
+| Search on | Rule found | On the other half: pool | Named | Right | Out of scope wrongly named | Right, in and out together | Recommended rule on that half, same pool |
+|---|---|---|---|---|---|---|---|
+| shard 1 | 92, 2 | shard 2: lesson, all words | 71 | 71 | 8 of 72 | 89.9% | 94.8% |
+| shard 1 | 92, 2 | shard 2: lesson, shortlist 3 | 69 | 69 | 4 of 72 | 94.5% | 97.0% |
+| shard 2 | 95, 4 | shard 1: lesson, all words | 68 | 68 | 1 of 72 | 98.6% | 98.2% |
+| shard 2 | 95, 4 | shard 1: lesson, shortlist 3 | 67 | 67 | 1 of 72 | 98.5% | 98.4% |
+
 ## Kill criteria
 
 - Lesson top-1 at medium: 100.0% (kill if under 85%): pass.
 - One word against the whole lesson, median 1505 ms (kill if over 250 ms): KILL.
+
+## Q3 fix round 1: does a word cut before its last part pass?
+
+Synthetic ink of each sampled word with two or more parts, its last (leftmost) part and that part's marks left out, scored against the word and against every word of its lesson (`prefix.spike.ts`).
+
+| Level | Inks | Passes its own word | Passes another lesson word | Own-word score p50 | p95 | max | Cut ink counted short (can never split) | Cut ink passing its word and counted whole | Whole word counted short (slower check) |
+|---|---|---|---|---|---|---|---|---|---|
+| medium | 101 | 21 (20.8%) | 71 (70.3%) | 59 | 88 | 91 | 91 (90.1%) | 3 | 11 (10.9%) |
+| heavy | 101 | 19 (18.8%) | 77 (76.2%) | 59 | 80 | 88 | 100 (99.0%) | 1 | 54 (53.5%) |
+
+## Q3 fix round 2: split or join (ruling R-75)
+
+A stroke S started past the gap joins the word A only if the best score of A+S over the targets beats the best score of A by the margin (`split.spike.ts`). "Split" is right for a whole word or a wrong word followed by the next word's first stroke; "join" is right for a word cut before its last part followed by that part. Shape score: 100 x F^0.75 from the scorer's precision and recall, without the dot cap; score: the scorer's own score.
+
+| Level | Kind | Gap (F) | Margin | Whole word splits | Counted short splits | Next-word sets split | Shorter alternative splits | Cut word joins | Wrong word splits |
+|---|---|---|---|---|---|---|---|---|---|
+| medium | shape | 0.3 | 0 | 99.3% | 100.0% (of 12) | 97.9% | 100.0% (of 45) | 100.0% (of 101) | 40.3% |
+| medium | shape | 0.3 | 3 | 100.0% | 100.0% (of 12) | 100.0% | 100.0% (of 45) | 100.0% (of 101) | 65.3% |
+| medium | shape | 0.3 | 5 | 100.0% | 100.0% (of 12) | 100.0% | 100.0% (of 45) | 96.0% (of 101) | 76.4% |
+| medium | shape | 0.3 | 8 | 100.0% | 100.0% (of 12) | 100.0% | 100.0% (of 45) | 83.2% (of 101) | 86.8% |
+| medium | shape | 0.3 | 10 | 100.0% | 100.0% (of 12) | 100.0% | 100.0% (of 45) | 81.2% (of 101) | 91.0% |
+| medium | shape | 0.3 | 15 | 100.0% | 100.0% (of 12) | 100.0% | 100.0% (of 45) | 66.3% (of 101) | 96.5% |
+| medium | shape | 0.6 | 0 | 100.0% | 100.0% (of 12) | 100.0% | 100.0% (of 45) | 93.1% (of 101) | 43.1% |
+| medium | shape | 0.6 | 3 | 100.0% | 100.0% (of 12) | 100.0% | 100.0% (of 45) | 84.2% (of 101) | 66.7% |
+| medium | shape | 0.6 | 5 | 100.0% | 100.0% (of 12) | 100.0% | 100.0% (of 45) | 76.2% (of 101) | 77.1% |
+| medium | shape | 0.6 | 8 | 100.0% | 100.0% (of 12) | 100.0% | 100.0% (of 45) | 70.3% (of 101) | 87.5% |
+| medium | shape | 0.6 | 10 | 100.0% | 100.0% (of 12) | 100.0% | 100.0% (of 45) | 68.3% (of 101) | 91.7% |
+| medium | shape | 0.6 | 15 | 100.0% | 100.0% (of 12) | 100.0% | 100.0% (of 45) | 55.4% (of 101) | 97.2% |
+| medium | shape | 1 | 0 | 100.0% | 100.0% (of 12) | 100.0% | 100.0% (of 45) | 75.2% (of 101) | 55.6% |
+| medium | shape | 1 | 3 | 100.0% | 100.0% (of 12) | 100.0% | 100.0% (of 45) | 68.3% (of 101) | 70.1% |
+| medium | shape | 1 | 5 | 100.0% | 100.0% (of 12) | 100.0% | 100.0% (of 45) | 64.4% (of 101) | 84.7% |
+| medium | shape | 1 | 8 | 100.0% | 100.0% (of 12) | 100.0% | 100.0% (of 45) | 57.4% (of 101) | 91.0% |
+| medium | shape | 1 | 10 | 100.0% | 100.0% (of 12) | 100.0% | 100.0% (of 45) | 51.5% (of 101) | 94.4% |
+| medium | shape | 1 | 15 | 100.0% | 100.0% (of 12) | 100.0% | 100.0% (of 45) | 41.6% (of 101) | 97.2% |
+| medium | score | 0.3 | 3 | 100.0% | 100.0% (of 12) | 100.0% | 100.0% (of 45) | 58.4% (of 101) | 91.0% |
+| medium | score | 0.3 | 8 | 100.0% | 100.0% (of 12) | 100.0% | 100.0% (of 45) | 44.6% (of 101) | 95.1% |
+| medium | score | 0.6 | 3 | 100.0% | 100.0% (of 12) | 100.0% | 100.0% (of 45) | 51.5% (of 101) | 91.0% |
+| medium | score | 0.6 | 8 | 100.0% | 100.0% (of 12) | 100.0% | 100.0% (of 45) | 39.6% (of 101) | 94.4% |
+| medium | score | 1 | 3 | 100.0% | 100.0% (of 12) | 100.0% | 100.0% (of 45) | 44.6% (of 101) | 89.6% |
+| medium | score | 1 | 8 | 100.0% | 100.0% (of 12) | 100.0% | 100.0% (of 45) | 36.6% (of 101) | 93.8% |
+| medium | Probe M: ما with {ما, نعم} | | | shape A+S minus A: 0.3F -13.9, 0.6F -18.3, 1F -26.3 | | | | | |
+| heavy | shape | 0.3 | 0 | 89.6% | 91.4% (of 58) | 88.4% | 93.3% (of 45) | 100.0% (of 101) | 39.6% |
+| heavy | shape | 0.3 | 3 | 97.9% | 100.0% (of 58) | 97.9% | 100.0% (of 45) | 96.0% (of 101) | 59.0% |
+| heavy | shape | 0.3 | 5 | 99.3% | 100.0% (of 58) | 100.0% | 100.0% (of 45) | 87.1% (of 101) | 72.2% |
+| heavy | shape | 0.3 | 8 | 99.3% | 100.0% (of 58) | 100.0% | 100.0% (of 45) | 81.2% (of 101) | 84.0% |
+| heavy | shape | 0.3 | 10 | 99.3% | 100.0% (of 58) | 100.0% | 100.0% (of 45) | 75.2% (of 101) | 89.6% |
+| heavy | shape | 0.3 | 15 | 100.0% | 100.0% (of 58) | 100.0% | 100.0% (of 45) | 59.4% (of 101) | 95.1% |
+| heavy | shape | 0.6 | 0 | 93.8% | 94.8% (of 58) | 92.6% | 97.8% (of 45) | 96.0% (of 101) | 45.1% |
+| heavy | shape | 0.6 | 3 | 99.3% | 100.0% (of 58) | 98.9% | 100.0% (of 45) | 83.2% (of 101) | 63.2% |
+| heavy | shape | 0.6 | 5 | 99.3% | 100.0% (of 58) | 100.0% | 100.0% (of 45) | 75.2% (of 101) | 72.2% |
+| heavy | shape | 0.6 | 8 | 99.3% | 100.0% (of 58) | 100.0% | 100.0% (of 45) | 72.3% (of 101) | 85.4% |
+| heavy | shape | 0.6 | 10 | 99.3% | 100.0% (of 58) | 100.0% | 100.0% (of 45) | 70.3% (of 101) | 88.2% |
+| heavy | shape | 0.6 | 15 | 100.0% | 100.0% (of 58) | 100.0% | 100.0% (of 45) | 56.4% (of 101) | 95.8% |
+| heavy | shape | 1 | 0 | 99.3% | 100.0% (of 58) | 100.0% | 100.0% (of 45) | 79.2% (of 101) | 52.1% |
+| heavy | shape | 1 | 3 | 99.3% | 100.0% (of 58) | 100.0% | 100.0% (of 45) | 71.3% (of 101) | 65.3% |
+| heavy | shape | 1 | 5 | 99.3% | 100.0% (of 58) | 100.0% | 100.0% (of 45) | 66.3% (of 101) | 79.9% |
+| heavy | shape | 1 | 8 | 99.3% | 100.0% (of 58) | 100.0% | 100.0% (of 45) | 60.4% (of 101) | 88.2% |
+| heavy | shape | 1 | 10 | 100.0% | 100.0% (of 58) | 100.0% | 100.0% (of 45) | 55.4% (of 101) | 91.7% |
+| heavy | shape | 1 | 15 | 100.0% | 100.0% (of 58) | 100.0% | 100.0% (of 45) | 39.6% (of 101) | 97.9% |
+| heavy | score | 0.3 | 3 | 98.6% | 100.0% (of 58) | 95.8% | 97.8% (of 45) | 56.4% (of 101) | 88.9% |
+| heavy | score | 0.3 | 8 | 98.6% | 100.0% (of 58) | 97.9% | 97.8% (of 45) | 43.6% (of 101) | 95.8% |
+| heavy | score | 0.6 | 3 | 97.9% | 98.3% (of 58) | 100.0% | 100.0% (of 45) | 54.5% (of 101) | 88.9% |
+| heavy | score | 0.6 | 8 | 97.9% | 98.3% (of 58) | 100.0% | 100.0% (of 45) | 41.6% (of 101) | 94.4% |
+| heavy | score | 1 | 3 | 99.3% | 98.3% (of 58) | 100.0% | 100.0% (of 45) | 47.5% (of 101) | 88.2% |
+| heavy | score | 1 | 8 | 99.3% | 98.3% (of 58) | 100.0% | 100.0% (of 45) | 33.7% (of 101) | 94.4% |
+| heavy | Probe M: ما with {ما, نعم} | | | shape A+S minus A: 0.3F -9.2, 0.6F -14.4, 1F -22.2 | | | | | |
+
+Next-word sets counted with expectationFor (hamza and madda as marks): marks differ in 50 of 64, parts in 45, either in 61.
 
 ## Q3 inputs from the font (Noto Naskh Arabic, pad layout)
 

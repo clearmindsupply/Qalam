@@ -1,0 +1,89 @@
+== <input|select|textarea> with surrounding label context (3 lines before)
+src/screens/Home.tsx-206-          <label className="scope-lesson">
+src/screens/Home.tsx:208:            <select value={active === module.id ? '' : active} onChange={(e) => go(`practice/${e.target.value || module.id}`)}>
+src/screens/Settings.tsx:88:          <input ref={input} type="file" accept=".json,application/json" hidden onChange={onFile} aria-label="Progress file" />
+src/screens/Settings.tsx-124-        <span>{label}</span>
+src/screens/Settings.tsx:127:      <input type="checkbox" role="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+src/screens/Settings.tsx-150-      <label className="field">
+src/screens/Settings.tsx:153:          <input
+src/screens/Settings.tsx-178-      </label>
+src/screens/Settings.tsx-179-      <label className="field">
+src/screens/Settings.tsx:181:        <input
+src/screens/Settings.tsx-200-      </label>
+src/screens/Settings.tsx-201-      <label className="field">
+src/screens/Settings.tsx:203:        <select value={c.model} onChange={(e) => updateClaude({ model: e.target.value as ClaudeModel })}>
+src/screens/Settings.tsx-297-          <label className="field">
+src/screens/Settings.tsx:299:            <input type="range" min={3} max={20} value={s.nibSize} onChange={(e) => updateSettings({ nibSize: Number(e.target.value) })} />
+src/screens/Settings.tsx-302-            <label className="field">
+src/screens/Settings.tsx:304:              <input
+src/screens/Settings.tsx-331-          <label className="field">
+src/screens/Settings.tsx:333:            <input
+src/screens/Settings.tsx:383:                <select value={s.voiceURI} onChange={(e) => updateSettings({ voiceURI: e.target.value })}>
+src/screens/PenLab.tsx-154-          <label className="field">
+src/screens/PenLab.tsx:156:            <input
+src/screens/FreeWrite.tsx-119-          <label className="free-intent">
+src/screens/FreeWrite.tsx:121:            <input
+
+== <img (alt?)
+
+== <button without type= (same line)
+src/exercises/WritingExercise.tsx:636:          <button
+src/exercises/WritingExercise.tsx:651:              <button
+src/exercises/ui.tsx:119:    <button
+src/exercises/ui.tsx:265:                  <button
+src/exercises/LetterBuilder.tsx:155:    <button
+src/screens/CoursePath.tsx:183:        <button
+src/screens/CoursePath.tsx:273:        <button
+src/screens/CoursePath.tsx:365:          <button
+src/screens/CoursePath.tsx:401:              <button
+src/screens/StatsBar.tsx:285:      <button
+src/screens/StatsBar.tsx:298:          <button
+src/screens/StatsBar.tsx:311:          <button
+src/screens/writingPage.tsx:183:      <button
+src/screens/writingPage.tsx:191:      <button
+src/screens/writingPage.tsx:205:          <button
+src/screens/writingPage.tsx:335:                    <button
+src/screens/writingPage.tsx:397:                  <button
+src/screens/writingPage.tsx:409:                <button
+src/exercises/MatchPairs.tsx:156:      <button
+src/exercises/ChooseExercise.tsx:238:              <button
+src/exercises/WordBank.tsx:193:    <button
+src/exercises/WordBank.tsx:246:              <button
+src/screens/Home.tsx:57:            <button
+src/screens/Home.tsx:193:            <button
+src/screens/Home.tsx:233:                <button
+src/screens/Compose.tsx:146:                <button
+src/screens/Compose.tsx:161:      <button
+src/screens/Achievements.tsx:94:                <button
+src/screens/Achievements.tsx:271:        <button
+src/screens/Settings.tsx:222:            <button
+src/screens/Settings.tsx:284:                <button
+src/screens/Settings.tsx:354:                <button
+src/screens/LessonOverview.tsx:130:              <button
+src/screens/LessonOverview.tsx:153:                <button
+src/screens/PenLab.tsx:128:            <button
+src/screens/PenLab.tsx:142:              <button
+
+== onClick on div/span/li/ol/section
+src/screens/Achievements.tsx:351:    <div className="badge-dialog-back" onClick={(e) => e.target === e.currentTarget && onClose()}>
+
+== canvas elements and their labels
+src/ink/InkPad.tsx:382:      <canvas ref={bgRef} />
+src/ink/InkPad.tsx:383:      <canvas ref={dryRef} />
+src/ink/InkPad.tsx:384:      <canvas ref={wetRef} />
+src/ink/InkPad.tsx:385:      <canvas ref={overRef} />
+
+== aria-live / role=status|alert
+13
+
+== tabIndex positive
+
+== outline none in css
+77:  outline: none;
+2428:  outline: none;
+5114:  outline: none;
+
+== focus-visible rules in css
+7
+== lang attributes on Arabic text
+40

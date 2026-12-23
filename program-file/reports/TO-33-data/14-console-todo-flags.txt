@@ -1,0 +1,31 @@
+$ grep -rnE "\bconsole\.[a-z]+\(" src tests tools/*.mjs
+src/core/fonts.ts:37:    })().catch((err) => console.warn('A bundled font failed to load', err));
+tests/e2e/retry.spec.ts:356:    console.log(`visible pad at ${w}x${h}`, JSON.stringify(heights));
+tools/build-windows.mjs:20:    console.error(`failed: ${cmd} ${args.join(' ')}`);
+tools/build-windows.mjs:27:  console.error(`Go ${GO_VERSION} is required. Found: ${ver.stdout?.trim() || 'none'}`);
+tools/build-windows.mjs:34:  console.error('dist/ differs from the commit; commit the build first.');
+tools/build-windows.mjs:48:  console.error('The .syso objects differ from genrsrc output; regenerate and commit them on purpose.');
+tools/build-windows.mjs:101:console.log(lines.join('\n'));
+src/screens/ErrorBoundary.tsx:24:    console.error('Qalam hit an error while showing a screen.', error, info.componentStack);
+
+$ grep -rnE "\b(TODO|FIXME|XXX|HACK)\b" src tests tools/*.mjs
+
+$ grep -rnE "\bdebugger\b" src
+
+$ grep -rniE "import\.meta\.env|__[A-Z_]+__|process\.env|FEATURE|ENABLE_|flag" src --include=*.ts --include=*.tsx
+src/vite-env.d.ts:4:declare const __APP_VERSION__: string;
+src/vite-env.d.ts:6:declare const __APP_SOURCE__: string;
+src/version.ts:5:export const APP_VERSION: string = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : 'dev';
+src/version.ts:6:export const APP_SOURCE: string = typeof __APP_SOURCE__ === 'string' ? __APP_SOURCE__ : 'dev';
+src/exercises/explain.ts:286:/** The Why row of a pen item, from the scorer's flags (addendum 3.6). */
+src/ai/claude.ts:37:/** localStorage: the options only. Earlier versions also kept the key and a "remember" flag here. */
+src/ai/audit.ts:51:4. List the issues, most important first, one per mistake. Cover handwriting (letter shapes, dots, joining between letters, proportions, sitting on the baseline, spacing between words) and language (spelling, grammar, word choice). Handwriting legitimately differs from print: two dots written as a short dash, three dots as a caret, and simplified forms of kāf and hāʾ are normal, so do not flag them.
+src/ai/profile.test.ts:117:    // An own "__proto__" key, as JSON.parse makes one from stored text. In an object literal it would set the prototype instead.
+src/ai/profile.test.ts:118:    const patterns = JSON.parse(JSON.stringify(rows).replace(/^\{/, `{"__proto__":{"count":1,"last":"${at}"},`)) as object;
+src/ai/profile.test.ts:119:    expect(Object.hasOwn(patterns, '__proto__')).toBe(true);
+src/ai/profile.test.ts:121:    expect(Object.hasOwn(p.patterns, '__proto__')).toBe(false);
+src/course/stats.test.ts:174:        __proto__: { xp: 1 },
+src/core/backup.test.ts:126:          ['__proto__']: { written: { best: 1, total: 2, at } }, // an own "__proto__" key, as JSON.parse makes one
+src/core/stored.ts:28:  k.length > 0 && k.length <= max && !hasControl(k) && k !== '__proto__' && k !== 'constructor' && k !== 'prototype';
+src/core/stored.test.ts:46:    // An own "__proto__" key, as JSON.parse makes one.
+src/core/stored.test.ts:47:    const p = cleanProgress({ ...v, ...JSON.parse(`{"__proto__":{"written":{"best":1,"total":2,"at":"${at}"}}}`) });

@@ -1,0 +1,162 @@
+$ npx -y knip@6.55.0 --no-progress -c /tmp/to33-knip/knip.json --production
+Unused files (1)
+tests/e2e/helpers.ts
+Unused exports (143)
+sanitizeAudit          function  src/ai/audit.ts:143:17            
+API_URL                          src/ai/claude.ts:28:14            
+API_VERSION                      src/ai/claude.ts:29:14            
+CFG_KEY                          src/ai/claude.ts:38:14            
+OLD_KEY                          src/ai/claude.ts:44:14            
+loadClaudeConfig       function  src/ai/claude.ts:78:17            
+PROFILE_KEY                      src/ai/profile.ts:44:14           
+cleanProfile           function  src/ai/profile.ts:67:17           
+loadProfile            function  src/ai/profile.ts:85:17           
+countImageTokens                 src/ai/resize.ts:8:14             
+pickVoice              function  src/audio/tts.ts:23:17            
+SAMPLE_SETS                      src/content/sample.ts:121:14      
+BACKUP_FORMAT                    src/core/backup.ts:21:14          
+BACKUP_VERSION                   src/core/backup.ts:22:14          
+NOT_A_BACKUP                     src/core/backup.ts:113:14         
+NEWER                            src/core/backup.ts:114:14         
+DAMAGED                          src/core/backup.ts:115:14         
+AR_FONT                          src/core/fonts.ts:9:10            
+ROUND_FONT                       src/core/fonts.ts:12:14           
+LATIN_RANGE                      src/core/fonts.ts:17:14           
+REDUCE_CLASS                     src/core/motion.ts:11:14          
+osReducedMotion                  src/core/motion.ts:14:14          
+syncMotionClass        function  src/core/motion.ts:20:17          
+DAILY_GOALS                      src/core/settings.ts:7:14         
+hasControl                       src/core/stored.ts:19:14          
+MAX_TIME                         src/core/stored.ts:24:14          
+isSafeKey                        src/core/stored.ts:27:14          
+BADGES_KEY                       src/course/badges.ts:17:14        
+LOOKS_ORDER                      src/course/badges.ts:65:14        
+tierOf                           src/course/badges.ts:75:14        
+letterGroups           function  src/course/badges.ts:97:17        
+wordsLearned           function  src/course/badges.ts:124:17       
+sentencesWritten       function  src/course/badges.ts:137:17       
+unitsComplete                    src/course/badges.ts:151:14       
+perfectParts           function  src/course/badges.ts:154:17       
+composeDone                      src/course/badges.ts:164:14       
+moduleDone                       src/course/badges.ts:166:14       
+courseCounts           function  src/course/badges.ts:169:17       
+BADGES                           src/course/badges.ts:383:14       
+emptyBadges                      src/course/badges.ts:407:14       
+saveBadges             function  src/course/badges.ts:437:17       
+resetBadges            function  src/course/badges.ts:499:17       
+textOf                           src/course/build.ts:42:14         
+vocOf                            src/course/build.ts:43:14         
+MAX_BADGES_PER_FLUSH             src/course/celebrations.ts:16:14  
+pendingCelebrations              src/course/celebrations.ts:45:14  
+clearCelebrations      function  src/course/celebrations.ts:57:17  
+subscribeCelebrations  function  src/course/celebrations.ts:62:17  
+orderFlush             function  src/course/celebrations.ts:82:17  
+MAX_CUES                         src/course/compose.ts:23:14       
+MIN_CUES                         src/course/compose.ts:24:14       
+topicOf                function  src/course/compose.ts:34:17       
+composePrompt                    src/course/compose.ts:56:14       
+cueOf                  function  src/course/compose.ts:91:17       
+composeOf              function  src/course/compose.ts:164:17      
+scopeLessons           function  src/course/drills.ts:101:17       
+COOLDOWN                         src/course/keep.ts:20:14          
+RETRY_GAP                        src/course/keep.ts:22:14          
+RECALL_GAP                       src/course/keep.ts:24:14          
+MAX_DUE                          src/course/keep.ts:26:14          
+studiedPool            function  src/course/keep.ts:104:17         
+missesOf               function  src/course/keep.ts:132:17         
+newWordPool            function  src/course/keep.ts:153:17         
+weightOf               function  src/course/keep.ts:204:17         
+DIGITS                           src/course/letters.ts:46:14       
+PROGRESS_KEY                     src/course/progress.ts:20:14      
+dropStaleWords         function  src/course/progress.ts:42:17      
+resetProgress          function  src/course/progress.ts:81:17      
+partsDone                        src/course/progress.ts:91:14      
+REVIEW_KEY                       src/course/review.ts:15:14        
+mapStaleChecks         function  src/course/review.ts:71:17        
+nextEntry              function  src/course/review.ts:114:17       
+resetReview            function  src/course/review.ts:135:17       
+REVIEW_SIZE                      src/course/review.ts:188:14       
+finishXp                         src/course/rewards.ts:24:14       
+STATS_KEY                        src/course/stats.ts:18:14         
+STREAK_MIN_XP                    src/course/stats.ts:22:14         
+REST_EVERY                       src/course/stats.ts:24:14         
+emptyKeep                        src/course/stats.ts:64:14         
+emptyStats                       src/course/stats.ts:65:14         
+nextDay                function  src/course/stats.ts:106:17        
+MIN_YEAR                         src/course/stats.ts:182:14        
+MAX_YEAR                         src/course/stats.ts:183:14        
+isDayKey                         src/course/stats.ts:185:14        
+MAX_DAYS                         src/course/stats.ts:193:14        
+MAX_SEEN                         src/course/stats.ts:194:14        
+maxXp                            src/course/stats.ts:224:14        
+backfillOf             function  src/course/stats.ts:230:17        
+saveStats              function  src/course/stats.ts:267:17        
+resetStats             function  src/course/stats.ts:272:17        
+TODAY_SIZE                       src/course/today.ts:27:14         
+TODAY_REVIEW                     src/course/today.ts:28:14         
+TODAY_CHECKS                     src/course/today.ts:29:14         
+isPen                            src/course/today.ts:32:14         
+currentLesson          function  src/course/today.ts:45:17         
+todayLessons           function  src/course/today.ts:63:17         
+WORDS_PER_PART                   src/course/words.ts:25:14         
+normalize                        src/course/words.ts:72:14         
+skeleton                         src/course/words.ts:77:14         
+readable                         src/course/words.ts:102:14        
+groupWords             function  src/course/words.ts:174:17        
+exampleFor             function  src/course/words.ts:239:17        
+distractors            function  src/course/words.ts:272:17        
+chooseOf               function  src/course/words.ts:294:17        
+MAX_WRITE_WORDS                  src/course/words.ts:368:14        
+sameMeaning            function  src/course/words.ts:394:17        
+wordsParts             function  src/course/words.ts:441:17        
+zoneAt                 function  src/dnd/useDragEngine.ts:53:17    
+letterName                       src/exercises/explain.ts:56:14    
+ordinal                          src/exercises/explain.ts:60:14    
+firstLetterDiff        function  src/exercises/explain.ts:69:17    
+dotMap                 function  src/exercises/explain.ts:77:17    
+dotsShort              function  src/exercises/explain.ts:89:17    
+dotsSentence                     src/exercises/explain.ts:94:14    
+tileDiff               function  src/exercises/explain.ts:110:17   
+letterDiff             function  src/exercises/explain.ts:138:17   
+bitsText               function  src/exercises/explain.ts:374:17   
+RETRY_LIMIT                      src/exercises/tries.ts:10:14      
+canShowAnswer                    src/exercises/tries.ts:28:14      
+xpFor                            src/exercises/tries.ts:33:14      
+sentenceXp                       src/exercises/tries.ts:62:14      
+GOAL_CHOICES                     src/screens/Achievements.tsx:20:14
+weekOf                 function  src/screens/Celebrate.tsx:329:17  
+weekName                         src/screens/Celebrate.tsx:345:14  
+WeekStrip              function  src/screens/Celebrate.tsx:350:17  
+STREAK_MILESTONES                src/screens/Celebrate.tsx:373:14  
+isStreakMilestone                src/screens/Celebrate.tsx:374:14  
+milestoneLine          function  src/screens/Celebrate.tsx:375:17  
+confetti               function  src/screens/confetti.ts:80:17     
+unitLabelOf                      src/screens/path.ts:12:10         
+STATE_WORDS                      src/screens/path.ts:88:14         
+OPEN_KEY                         src/screens/path.ts:98:14         
+FOCUS_KEY                        src/screens/path.ts:100:14        
+JUST_DONE_KEY                    src/screens/path.ts:142:14        
+sealPath               function  src/screens/Seal.tsx:10:17        
+LOOKS                            src/screens/Seal.tsx:31:14        
+GoalRing               function  src/screens/StatsBar.tsx:35:17    
+streakName             function  src/screens/StatsBar.tsx:70:17    
+goalName                         src/screens/StatsBar.tsx:75:14    
+FAN                              src/screens/StatsBar.tsx:104:14   
+setFont                function  src/writing/layout.ts:27:17       
+measureScript          function  src/writing/layout.ts:34:17       
+textWidth              function  src/writing/layout.ts:70:17       
+Unused exported types (13)
+Motion        type       src/core/settings.ts:12:13     
+LetterGroup   interface  src/course/badges.ts:87:18     
+KeepSlotKind  type       src/course/keep.ts:28:13       
+WordsPart     interface  src/course/words.ts:31:18      
+DragEvt       interface  src/dnd/useDragEngine.ts:13:18 
+TileDiff      type       src/exercises/explain.ts:102:13
+QueueItem     interface  src/exercises/run.ts:9:18      
+Phase         type       src/exercises/tries.ts:11:13   
+Lang          type       src/exercises/types.ts:4:13    
+CheckState    type       src/exercises/ui.tsx:155:13    
+SealLook      type       src/screens/Seal.tsx:20:13     
+LineMetrics   interface  src/writing/layout.ts:5:18     
+DotCheck      interface  src/writing/scorer.ts:20:18    
+exit 1

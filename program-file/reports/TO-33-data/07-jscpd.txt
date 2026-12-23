@@ -1,0 +1,683 @@
+$ npx -y jscpd@4 src tests --min-tokens 50 --reporters console,json --output /tmp/to33-jscpd --silent false
+Clone found (typescript):
+ - tests/e2e/xp.spec.ts [333:57 - 338:10] (5 lines, 151 tokens)
+   tests/e2e/xp.spec.ts [297:98 - 302:11]
+
+ 333 │ 297 │ , async ({ page }) => {                                                                               
+ 334 │ 298 │   await openAt(page, 'course/ab-u2/drag', 20);                                                        
+ 335 │ 299 │   const ex = partSet(findLesson('ab-u2')!.lesson, 'drag').exercises[0] as MatchExercise;              
+ 336 │ 300 │   const a = (t: string) => page.locator('.match-card[lang="ar"]', { hasText: new RegExp(`^${t}$`) }); 
+ 337 │ 301 │   const b = (t: string) => page.locator('.match-card[lang="en"]', { hasText: new RegExp(`^${t}$`) }); 
+ 338 │ 302 │   const [                                                                                             
+
+Clone found (typescript):
+ - tests/e2e/words.spec.ts [39:31 - 45:8] (6 lines, 104 tokens)
+   tests/e2e/xp.spec.ts [270:4 - 276:97]
+
+ 39 │ 270 │ );                                                                                                            
+ 40 │ 271 │   for (const w of words) {                                                                                    
+ 41 │ 272 │     await writeOnPad(page, c, w);                                                                             
+ 42 │ 273 │     await page.getByRole('button', { name: words.length > 1 ? 'Check word' : 'Check', exact: true }).click(); 
+ 43 │ 274 │   }                                                                                                           
+ 44 │ 275 │   await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'correct');                           
+ 45 │ 276 │   await                                                                                                       
+
+Clone found (typescript):
+ - tests/e2e/retry.spec.ts [10:1 - 18:6] (8 lines, 135 tokens)
+   tests/e2e/words.spec.ts [11:1 - 20:96]
+
+ 10 │ 11 │ test.describe.configure({ timeout: 90_000 });                                    
+ 11 │ 12 │                                                                                  
+ 12 │ 13 │ test.beforeEach(async ({ page }) => {                                            
+ 13 │ 14 │   await page.addInitScript(FAKE_SPEECH);                                         
+ 14 │ 15 │ });                                                                              
+ 15 │ 16 │                                                                                  
+ 16 │ 17 │ const byVoc = (voc: string) => Object.values(VOCAB).find((e) => e.voc === voc)!; 
+ 17 │ 18 │ const byEn = (en: string) => Object.values(VOCAB).find((e) => e.en === en)!;     
+ 18 │ 19 │ const                                                                            
+
+Clone found (typescript):
+ - tests/e2e/retry.spec.ts [173:1 - 182:60] (9 lines, 170 tokens)
+   tests/e2e/xp.spec.ts [58:1 - 67:5]
+
+ 173 │ 58 │ async function toPen(page: Page) {                                                                               
+ 174 │ 59 │   for (let guard = 0; guard < 60; guard++) {                                                                     
+ 175 │ 60 │     if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click();           
+ 176 │ 61 │     else if ((await page.locator('.ex-write').count()) && !(await page.locator('.answer-line').count())) return; 
+ 177 │ 62 │     else await page.locator('.checkbar').getByRole('button', { name: 'Skip', exact: true }).click();             
+ 178 │ 63 │   }                                                                                                              
+ 179 │ 64 │   throw new Error('no pen item');                                                                                
+ 180 │ 65 │ }                                                                                                                
+ 181 │ 66 │                                                                                                                  
+ 182 │ 67 │ /** A short wrong scribble across the middle of the pad. */                                                      
+
+Clone found (typescript):
+ - tests/e2e/retry.spec.ts [241:13 - 246:13] (5 lines, 125 tokens)
+   tests/e2e/retry.spec.ts [22:20 - 27:13]
+
+ 241 │ 22 │ = (page: Page) =>                                                                                                        
+ 242 │ 23 │   page.evaluate(() => {                                                                                                  
+ 243 │ 24 │     const s = JSON.parse(localStorage.getItem('qalam.stats.v1') ?? '{"days":{}}');                                       
+ 244 │ 25 │     const d = new Date();                                                                                                
+ 245 │ 26 │     const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; 
+ 246 │ 27 │     return {                                                                                                             
+
+Clone found (typescript):
+ - tests/e2e/retry.spec.ts [394:7 - 399:23] (5 lines, 80 tokens)
+   tests/e2e/retry.spec.ts [158:5 - 163:22]
+
+ 394 │ 158 │ await option(                                                                 
+ 395 │ 159 │         page,                                                                 
+ 396 │ 160 │         (await texts(page)).find((t) => t !== right)!,                        
+ 397 │ 161 │       ).click();                                                              
+ 398 │ 162 │       await page.getByRole('button', { name: 'Check', exact: true }).click(); 
+ 399 │ 163 │       await expect(bar                                                        
+
+Clone found (typescript):
+ - tests/e2e/path.spec.ts [9:1 - 17:136] (8 lines, 93 tokens)
+   tests/e2e/today.spec.ts [11:1 - 18:6]
+
+ 9  │ 11 │ test.describe.configure({ timeout: 90_000 });                                                                                           
+ 10 │ 12 │                                                                                                                                         
+ 11 │ 13 │ test.beforeEach(async ({ page }) => {                                                                                                   
+ 12 │ 14 │   await page.addInitScript(FAKE_SPEECH);                                                                                                
+ 13 │ 15 │ });                                                                                                                                     
+ 14 │ 16 │                                                                                                                                         
+ 15 │ 17 │ type Progress = Record<string, Record<string, { best: number; total: number; at: string }>>;                                            
+ 16 │ 18 │                                                                                                                                         
+ 17 │ 19 │ /** Progress with every part of these lessons done. A New words record carries the part's real total, or loading drops it (R-44 F6). */ 
+
+Clone found (typescript):
+ - tests/e2e/gamify.spec.ts [34:1 - 39:53] (5 lines, 108 tokens)
+   tests/e2e/today.spec.ts [20:1 - 25:118]
+
+ 34 │ 20 │ const whole = (id: string) => {                                                                                                          
+ 35 │ 21 │   const lesson = findLesson(id)!.lesson;                                                                                                 
+ 36 │ 22 │   return Object.fromEntries(partsOf(lesson).map((p) => [p.id, { best: 1, total: gradedCount(lesson.parts[p.id] ?? []) || 1, at: AT }])); 
+ 37 │ 23 │ };                                                                                                                                       
+ 38 │ 24 │                                                                                                                                          
+ 39 │ 25 │ /** Skip through a run until its complete screen. */                                                                                     
+
+Clone found (typescript):
+ - tests/e2e/course.spec.ts [291:43 - 297:19] (6 lines, 113 tokens)
+   tests/e2e/today.spec.ts [75:66 - 81:15]
+
+ 291 │ 75 │ );                                                                     
+ 292 │ 76 │   while ((await page.locator('.done').count()) === 0) {                
+ 293 │ 77 │     const skip = page.getByRole('button', { name: 'Skip' });           
+ 294 │ 78 │     if (await skip.count()) await skip.first().click();                
+ 295 │ 79 │     else await page.getByRole('button', { name: 'Continue' }).click(); 
+ 296 │ 80 │   }                                                                    
+ 297 │ 81 │   await finishWith                                                     
+
+Clone found (typescript):
+ - tests/e2e/course.spec.ts [302:44 - 308:39] (6 lines, 118 tokens)
+   tests/e2e/today.spec.ts [75:66 - 297:48]
+
+ 302 │ 75 │ );                                                                     
+ 303 │ 76 │   while ((await page.locator('.done').count()) === 0) {                
+ 304 │ 77 │     const skip = page.getByRole('button', { name: 'Skip' });           
+ 305 │ 78 │     if (await skip.count()) await skip.first().click();                
+ 306 │ 79 │     else await page.getByRole('button', { name: 'Continue' }).click(); 
+ 307 │ 80 │   }                                                                    
+ 308 │ 81 │   await finishWith(page, 'Next lesson'                                 
+
+Clone found (typescript):
+ - tests/e2e/compose.spec.ts [122:3 - 134:6] (12 lines, 149 tokens)
+   tests/e2e/freewrite.spec.ts [4:52 - 16:9]
+
+ 122 │ 4  │ ;                                                                                                                 
+ 123 │ 5  │                                                                                                                   
+ 124 │ 6  │ interface Captured {                                                                                              
+ 125 │ 7  │   headers: Record<string, string>;                                                                                
+ 126 │ 8  │   body: {                                                                                                         
+ 127 │ 9  │     model: string;                                                                                                
+ 128 │ 10 │     max_tokens: number;                                                                                           
+ 129 │ 11 │     output_config: { effort: string; format: { type: string; schema: { properties: Record<string, unknown> } } }; 
+ 130 │ 12 │     messages: { content: [{ type: string; source: { media_type: string; data: string } }, { text: string }] }[];  
+ 131 │ 13 │   };                                                                                                              
+ 132 │ 14 │ }                                                                                                                 
+ 133 │ 15 │                                                                                                                   
+ 134 │ 16 │ async                                                                                                             
+
+Clone found (typescript):
+ - tests/e2e/celebrate.spec.ts [28:3 - 44:9] (16 lines, 190 tokens)
+   tests/e2e/gamify.spec.ts [239:5 - 255:10]
+
+ 28 │ 239 │ const tiers: Record<string, number> = {                                                                            
+ 29 │ 240 │     words: 5,                                                                                                      
+ 30 │ 241 │     sentences: 5,                                                                                                  
+ 31 │ 242 │     compose: 3,                                                                                                    
+ 32 │ 243 │     units: 4,                                                                                                      
+ 33 │ 244 │     perfect: 4,                                                                                                    
+ 34 │ 245 │     streak: 5,                                                                                                     
+ 35 │ 246 │     goal: 4,                                                                                                       
+ 36 │ 247 │     keep: 5,                                                                                                       
+ 37 │ 248 │     'in-a-row': 3,                                                                                                 
+ 38 │ 249 │   };                                                                                                               
+ 39 │ 250 │   const ids = [                                                                                                    
+ 40 │ 251 │     ...Array.from({ length: 8 }, (_, i) => `letters-ab-u${i + 1}`),                                                
+ 41 │ 252 │     ...['letters-all', 'first-words', 'words', 'sentences', 'compose', 'units', 'perfect'],                        
+ 42 │ 253 │     ...['module-ab', 'module-m1', 'module-ak1', 'module-ak2', 'module-ak3', 'streak', 'goal', 'keep', 'in-a-row'], 
+ 43 │ 254 │   ];                                                                                                               
+ 44 │ 255 │   return                                                                                                           
+
+Clone found (typescript):
+ - tests/e2e/celebrate.spec.ts [67:22 - 72:18] (5 lines, 78 tokens)
+   tests/e2e/gamify.spec.ts [20:25 - 25:20]
+
+ 67 │ 20 │ );                                                                                      
+ 68 │ 21 │   await page.evaluate((s) => {                                                          
+ 69 │ 22 │     localStorage.clear();                                                               
+ 70 │ 23 │     for (const [k, v] of Object.entries(s)) localStorage.setItem(k, JSON.stringify(v)); 
+ 71 │ 24 │   }, store);                                                                            
+ 72 │ 25 │   await page.goto                                                                       
+
+Clone found (typescript):
+ - tests/e2e/celebrate.spec.ts [71:11 - 77:6] (6 lines, 75 tokens)
+   tests/e2e/xp.spec.ts [44:3 - 50:6]
+
+ 71 │ 44 │ );                                                                                             
+ 72 │ 45 │   await page.goto(page.url().replace(/#.*$/, `#/${route}`));                                   
+ 73 │ 46 │   await page.reload();                                                                         
+ 74 │ 47 │   await page.waitForFunction(() => '__qalam' in window && document.fonts.status === 'loaded'); 
+ 75 │ 48 │ }                                                                                              
+ 76 │ 49 │                                                                                                
+ 77 │ 50 │ async                                                                                          
+
+Clone found (typescript):
+ - tests/e2e/celebrate.spec.ts [77:1 - 85:6] (8 lines, 154 tokens)
+   tests/e2e/gamify.spec.ts [40:1 - 48:5]
+
+ 77 │ 40 │ async function skipToEnd(page: Page) {                                                                 
+ 78 │ 41 │   for (let guard = 0; guard < 80 && (await page.locator('.done').count()) === 0; guard++) {            
+ 79 │ 42 │     if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click(); 
+ 80 │ 43 │     else await page.getByRole('button', { name: 'Skip', exact: true }).first().click();                
+ 81 │ 44 │   }                                                                                                    
+ 82 │ 45 │   await expect(page.locator('.done')).toBeVisible();                                                   
+ 83 │ 46 │ }                                                                                                      
+ 84 │ 47 │                                                                                                        
+ 85 │ 48 │ const                                                                                                  
+
+Clone found (typescript):
+ - tests/e2e/celebrate.spec.ts [206:22 - 212:23] (6 lines, 113 tokens)
+   tests/e2e/words.spec.ts [39:17 - 45:23]
+
+ 206 │ 39 │ text.split(' ');                                                                                                
+ 207 │ 40 │     for (const w of words) {                                                                                    
+ 208 │ 41 │       await writeOnPad(page, c, w);                                                                             
+ 209 │ 42 │       await page.getByRole('button', { name: words.length > 1 ? 'Check word' : 'Check', exact: true }).click(); 
+ 210 │ 43 │     }                                                                                                           
+ 211 │ 44 │     await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'correct');                           
+ 212 │ 45 │     await page.locator                                                                                          
+
+Clone found (javascript):
+ - src/screens/PenLab.tsx [125:59 - 136:62] (11 lines, 143 tokens)
+   src/screens/writingPage.tsx [180:53 - 194:20]
+
+ 125 │ 180 │ ={() => pad.current?.undo()}>                                                   
+ 126 │ 181 │               {Icon.undo()} Undo                                                
+ 127 │ 182 │             </button>                                                           
+ 128 │ 183 │             <button                                                             
+ 129 │ 184 │               type="button"                                                     
+ 130 │ 185 │               className={`tool ${tool === 'erase' ? 'is-on' : ''}`}             
+ 131 │ 186 │               aria-pressed={tool === 'erase'}                                   
+ 132 │ 187 │               onClick={() => setTool((t) => (t === 'erase' ? 'ink' : 'erase'))} 
+ 133 │ 188 │             >                                                                   
+ 134 │ 189 │               {Icon.eraser()} Eraser                                            
+ 135 │ 190 │             </button>                                                           
+ 136 │ 191 │             <button type="button" className="tool" onClick={(                   
+
+Clone found (tsx):
+ - src/screens/PenLab.tsx [82:24 - 87:38] (5 lines, 67 tokens)
+   src/screens/Settings.tsx [269:29 - 274:43]
+
+ 82 │ 269 │ ">                                                                                     
+ 83 │ 270 │       <header className="runner-top">                                                  
+ 84 │ 271 │         <button type="button" className="icon-btn" onClick={onExit} aria-label="Back"> 
+ 85 │ 272 │           {Icon.close()}                                                               
+ 86 │ 273 │         </button>                                                                      
+ 87 │ 274 │         <h1 className="lab-title">Pen                                                  
+
+Clone found (tsx):
+ - src/screens/FreeWrite.tsx [107:25 - 112:39] (5 lines, 67 tokens)
+   src/screens/Settings.tsx [269:29 - 274:43]
+
+ 107 │ 269 │ ">                                                                                     
+ 108 │ 270 │       <header className="runner-top">                                                  
+ 109 │ 271 │         <button type="button" className="icon-btn" onClick={onExit} aria-label="Back"> 
+ 110 │ 272 │           {Icon.close()}                                                               
+ 111 │ 273 │         </button>                                                                      
+ 112 │ 274 │         <h1 className="lab-title">Free                                                 
+
+Clone found (javascript):
+ - src/screens/Compose.tsx [233:37 - 249:108] (16 lines, 161 tokens)
+   src/screens/FreeWrite.tsx [124:59 - 138:100]
+
+ 233 │ 124 │ } />                                                                                                        
+ 234 │ 125 │                 </li>                                                                                       
+ 235 │ 126 │               ))}                                                                                           
+ 236 │ 127 │             </ul>                                                                                           
+ 237 │ 128 │           </div>                                                                                            
+ 238 │ 129 │           <InkPad                                                                                           
+ 239 │ 130 │             ref={pad}                                                                                       
+ 240 │ 131 │             className="pad free-pad"                                                                        
+ 241 │ 132 │             drawBackground={drawBackground}                                                                 
+ 242 │ 133 │             onChange={(s) => setHasInk(s.length > 0)}                                                       
+ 243 │ 134 │             onStrokeStart={review.markStale}                                                                
+ 244 │ 135 │             tool={tool}                                                                                     
+ 245 │ 136 │             label="Writing page"                                                                            
+ 246 │ 137 │           />                                                                                                
+ 247 │ 138 │           <PageTools pad={pad} tool={tool} setTool={setTool} hasInk={hasInk} onClear={review.markStale}>    
+ 248 │ 139 │             {hasKey ? (                                                                                     
+ 249 │ 140 │               <button type="button" className="btn btn-primary" onClick={check} disabled={!hasInk || phase  
+
+Clone found (tsx):
+ - src/screens/Compose.tsx [108:27 - 114:18] (6 lines, 102 tokens)
+   src/screens/FreeWrite.tsx [17:29 - 23:18]
+
+ 108 │ 17 │ ();                                                         
+ 109 │ 18 │   const pad = useRef<InkPadHandle>(null);                   
+ 110 │ 19 │   const { baselines, drawBackground } = useRuledPage();     
+ 111 │ 20 │   const review = useClaudeCheck(pad, baselines);            
+ 112 │ 21 │   const [hasInk, setHasInk] = useState(false);              
+ 113 │ 22 │   const [tool, setTool] = useState<'ink' | 'erase'>('ink'); 
+ 114 │ 23 │   const [compared                                           
+
+Clone found (tsx):
+ - src/screens/Compose.tsx [115:96 - 120:92] (5 lines, 79 tokens)
+   src/screens/FreeWrite.tsx [23:46 - 27:8]
+
+ 115 │ 23 │ );                                                                                          
+ 116 │ 24 │   const hasKey = !!claude.apiKey.trim();                                                    
+ 117 │ 25 │   const modelLabel = MODELS.find((m) => m.id === claude.model)?.label ?? claude.model;      
+ 118 │ 26 │   const { phase, out } = review;                                                            
+ 119 │ 27 │                                                                                             
+ 120 │ 28 │   // Claude is told the task, so it can tell what the learner meant from a slip of the pen. 
+
+Clone found (tsx):
+ - src/exercises/ui.tsx [8:18 - 21:7] (13 lines, 59 tokens)
+   src/screens/CoursePath.tsx [33:16 - 46:64]
+
+ 8  │ 33 │                            
+ 9  │ 34 │     viewBox="0 0 24 24"    
+ 10 │ 35 │     fill="none"            
+ 11 │ 36 │     stroke="currentColor"  
+ 12 │ 37 │     strokeWidth="2"        
+ 13 │ 38 │     strokeLinecap="round"  
+ 14 │ 39 │     strokeLinejoin="round" 
+ 15 │ 40 │     aria-hidden="true"     
+ 16 │ 41 │   >                        
+ 17 │ 42 │     {d}                    
+ 18 │ 43 │   </svg>                   
+ 19 │ 44 │ );                         
+ 20 │ 45 │                            
+ 21 │ 46 │ export                     
+
+Clone found (typescript):
+ - src/exercises/explain.ts [201:103 - 207:70] (6 lines, 76 tokens)
+   src/exercises/explain.ts [189:91 - 195:75]
+
+ 201 │ 189 │ ), '.'],                                                              
+ 202 │ 190 │     });                                                               
+ 203 │ 191 │     if (p)                                                            
+ 204 │ 192 │       rows.push({                                                     
+ 205 │ 193 │         mark: 'yours',                                                
+ 206 │ 194 │         label: 'You chose',                                           
+ 207 │ 195 │         bits: pe ? [ar(pe.voc, pe.voc, pe.tr), ...trBits(pe.tr), ', ' 
+
+Clone found (javascript):
+ - src/exercises/WritingExercise.tsx [633:102 - 641:29] (8 lines, 95 tokens)
+   src/screens/writingPage.tsx [180:80 - 194:20]
+
+ 633 │ 180 │ }>                                                                            
+ 634 │ 181 │             {Icon.undo()} Undo                                                
+ 635 │ 182 │           </button>                                                           
+ 636 │ 183 │           <button                                                             
+ 637 │ 184 │             type="button"                                                     
+ 638 │ 185 │             className={`tool ${tool === 'erase' ? 'is-on' : ''}`}             
+ 639 │ 186 │             aria-pressed={tool === 'erase'}                                   
+ 640 │ 187 │             onClick={() => setTool((t) => (t === 'erase' ? 'ink' : 'erase'))} 
+ 641 │ 188 │             disabled={locked                                                  
+
+Clone found (tsx):
+ - src/exercises/WritingExercise.tsx [44:1 - 54:2] (10 lines, 96 tokens)
+   src/screens/writingPage.tsx [430:8 - 440:2]
+
+ 44 │ 430 │ function withArabic(text: string) {                 
+ 45 │ 431 │   return text.split(/([؀-ۿ]+)/).map((part, i) =>    
+ 46 │ 432 │     /[؀-ۿ]/.test(part) ? (                          
+ 47 │ 433 │       <bdi key={i} className="ar-inline" lang="ar"> 
+ 48 │ 434 │         {part}                                      
+ 49 │ 435 │       </bdi>                                        
+ 50 │ 436 │     ) : (                                           
+ 51 │ 437 │       part                                          
+ 52 │ 438 │     ),                                              
+ 53 │ 439 │   );                                                
+ 54 │ 440 │ }                                                   
+
+Clone found (tsx):
+ - src/exercises/WritingExercise.tsx [645:122 - 652:17] (7 lines, 81 tokens)
+   src/screens/writingPage.tsx [199:7 - 206:13]
+
+ 645 │ 199 │ >                                                                        
+ 646 │ 200 │             {Icon.clear()} Clear                                         
+ 647 │ 201 │           </button>                                                      
+ 648 │ 202 │           <span className="tool-sep" />                                  
+ 649 │ 203 │           <div className="seg" role="radiogroup" aria-label="Pen style"> 
+ 650 │ 204 │             {(['pen', 'qalam'] as const).map((s) => (                    
+ 651 │ 205 │               <button                                                    
+ 652 │ 206 │                                                                          
+
+Clone found (tsx):
+ - src/exercises/WordBank.tsx [172:9 - 178:43] (6 lines, 93 tokens)
+   src/exercises/WritingExercise.tsx [503:74 - 509:44]
+
+ 172 │ 503 │ { label: 'Continue', run: finish, kind: 'secondary' },            
+ 173 │ 504 │         { label: 'Try again', run: tryAgain, kind: 'primary' },   
+ 174 │ 505 │       ]                                                           
+ 175 │ 506 │     : w2                                                          
+ 176 │ 507 │       ? [                                                         
+ 177 │ 508 │           { label: 'Show answer', run: show, kind: 'secondary' }, 
+ 178 │ 509 │           { label: 'Continue', run: finish                        
+
+Clone found (javascript):
+ - src/exercises/Runner.tsx [33:72 - 143:26] (110 lines, 1420 tokens)
+   src/exercises/Runner.tsx [31:105 - 41:35]
+
+ 33  │ 31  │ } />;                                                                                                                               
+ 34  │ 32  │     case 'write':                                                                                                                   
+ 35  │ 33  │       return <WritingExercise ex={ex} onDone={onDone} onAnswer={onAnswer} />;                                                       
+ 36  │ 34  │     case 'wordbank':                                                                                                                
+ 37  │ 35  │       return <WordBank ex={ex} onDone={onDone} onAnswer={onAnswer} />;                                                              
+ 38  │ 36  │     case 'match':                                                                                                                   
+ 39  │ 37  │       return <MatchPairs ex={ex} onDone={onDone} onAnswer={onAnswer} />;                                                            
+ 40  │ 38  │     case 'build':                                                                                                                   
+ 41  │ 39  │       return <LetterBuilder ex={ex} onDone={onDone} onAnswer={onAnswer} />;                                                         
+ 42  │ 40  │     case 'compose':                                                                                                                 
+ 43  │ 41  │       // Write about it has its own screen (screens/Compose.tsx); no set the Runner plays holds one.                                
+ 44  │ 42  │       return null;                                                                                                                  
+ 45  │ 43  │   }                                                                                                                                 
+ 46  │ 44  │ }                                                                                                                                   
+ 47  │ 45  │                                                                                                                                     
+ 48  │ 46  │ /**                                                                                                                                 
+ 49  │ 47  │  * Plays a set of exercises in order, Duolingo style: a progress bar on top, one exercise                                           
+ 50  │ 48  │  * at a time, and anything missed comes back once at the end.                                                                       
+ 51  │ 49  │  */                                                                                                                                 
+ 52  │ 50  │ export interface RunnerProps {                                                                                                      
+ 53  │ 51  │   set: ExerciseSet;                                                                                                                 
+ 54  │ 52  │   onExit: () => void;                                                                                                               
+ 55  │ 53  │   /**                                                                                                                               
+ 56  │ 54  │    * Called once per first appearance of a graded item, at its first answer's check (addendum 4.1),                                 
+ 57  │ 55  │    * or with false when the item ends without one. Grants the XP; returns it with the grant.                                        
+ 58  │ 56  │    */                                                                                                                               
+ 59  │ 57  │   onAnswer?: (ex: Exercise, ok: boolean) => { xp: number; grant: GrantResult } | null;                                              
+ 60  │ 58  │   /** Called with each first-try answer when the item is finished (retries and intro cards are not reported): review. */            
+ 61  │ 59  │   onResult?: (ex: Exercise, ok: boolean) => void;                                                                                   
+ 62  │ 60  │   /** Called once each time the set is finished, with graded items only (intro cards are not answers). Returns the XP it earned. */ 
+ 63  │ 61  │   onFinish?: (firstTry: number, total: number) => number | void;                                                                    
+ 64  │ 62  │   /** Label for the button that leaves after finishing */                                                                           
+ 65  │ 63  │   exitLabel?: string;                                                                                                               
+ 66  │ 64  │   /** Optional button to move on after finishing */                                                                                 
+ 67  │ 65  │   next?: { label: string; go: () => void };                                                                                         
+ 68  │ 66  │   /** Course parts and Today offer Keep writing when they are finished */                                                           
+ 69  │ 67  │   keep?: () => void;                                                                                                                
+ 70  │ 68  │   /** A course part: a perfect one gets the teacher's mark (addendum 5.6) */                                                        
+ 71  │ 69  │   part?: boolean;                                                                                                                   
+ 72  │ 70  │ }                                                                                                                                   
+ 73  │ 71  │                                                                                                                                     
+ 74  │ 72  │ /** Today's XP so far. */                                                                                                           
+ 75  │ 73  │ const dayXp = () => loadStats().days[dayKey()]?.xp ?? 0;                                                                            
+ 76  │ 74  │                                                                                                                                     
+ 77  │ 75  │ export function Runner({ set, onExit, onAnswer, onResult, onFinish, exitLabel = 'Back to start', next, keep, part }: RunnerProps) { 
+ 78  │ 76  │   const [run, setRun] = useState(() => startRun(set.exercises));                                                                    
+ 79  │ 77  │   /** When this run started, the XP it has earned, today's XP when it started, and when it finished. */                             
+ 80  │ 78  │   const [session, setSession] = useState(() => ({ start: Date.now(), xp: 0, dayStart: dayXp(), end: 0 }));                          
+ 81  │ 79  │   const [hasKeys, setHasKeys] = useState(false);                                                                                    
+ 82  │ 80  │   /** Right first answers in a row (addendum 4.1): first appearances only; visual, no XP. */                                        
+ 83  │ 81  │   const combo = useRef(0);                                                                                                          
+ 84  │ 82  │   /** The appearance whose first answer has been taken (its queue key) */                                                           
+ 85  │ 83  │   const answeredKey = useRef<string | null>(null);                                                                                  
+ 86  │ 84  │   const [drawer, setDrawer] = useState<DrawerEvent | null>(null);                                                                   
+ 87  │ 85  │   const { queue, pos, firstTry, done: doneCount } = run;                                                                            
+ 88  │ 86  │   // The bar and the counter move with every card; the score counts answers only.                                                   
+ 89  │ 87  │   const total = set.exercises.length;                                                                                               
+ 90  │ 88  │   const graded = gradedCount(set.exercises);                                                                                        
+ 91  │ 89  │   const intros: Exercise[] = set.exercises.filter((ex) => ex.kind === 'intro');                                                     
+ 92  │ 90  │                                                                                                                                     
+ 93  │ 91  │   /**                                                                                                                               
+ 94  │ 92  │    * The first answer of an appearance (RT-6): only a first appearance of a graded item is granted,                                 
+ 95  │ 93  │    * once; a retry or a re-queued item earns nothing and leaves the run of right answers alone.                                     
+ 96  │ 94  │    */                                                                                                                               
+ 97  │ 95  │   const answer = (ok: boolean): Reward | null => {                                                                                  
+ 98  │ 96  │     const cur = queue[pos];                                                                                                         
+ 99  │ 97  │     if (!cur || cur.retry || !isGraded(cur.ex) || answeredKey.current === cur.key) return null;                                     
+ 100 │ 98  │     answeredKey.current = cur.key;                                                                                                  
+ 101 │ 99  │     const got = onAnswer?.(cur.ex, ok) ?? null;                                                                                     
+ 102 │ 100 │     combo.current = nextCombo(combo.current, ok);                                                                                   
+ 103 │ 101 │     const xp = got?.xp ?? 0;                                                                                                        
+ 104 │ 102 │     // The complete screen's XP earned is what was granted (F-9).                                                                   
+ 105 │ 103 │     if (xp) setSession((s) => ({ ...s, xp: s.xp + xp }));                                                                           
+ 106 │ 104 │     const g = got?.grant;                                                                                                           
+ 107 │ 105 │     if (g && g.dayAfter > g.dayBefore) setDrawer({ before: g.dayBefore, after: g.dayAfter, goal: g.goal, at: Date.now() });         
+ 108 │ 106 │     return { xp, combo: combo.current, goalMet: g?.goalMet };                                                                       
+ 109 │ 107 │   };                                                                                                                                
+ 110 │ 108 │                                                                                                                                     
+ 111 │ 109 │   const onDone = (ok: boolean) => {                                                                                                 
+ 112 │ 110 │     const cur = queue[pos];                                                                                                         
+ 113 │ 111 │     // An item ended without an answer (Skip) still has its first answer: a miss.                                                   
+ 114 │ 112 │     if (cur && !cur.retry && isGraded(cur.ex) && answeredKey.current !== cur.key) answer(false);                                    
+ 115 │ 113 │     const { state, report } = advance(run, ok);                                                                                     
+ 116 │ 114 │     setRun(state);                                                                                                                  
+ 117 │ 115 │     if (report) onResult?.(cur.ex, ok);                                                                                             
+ 118 │ 116 │   };                                                                                                                                
+ 119 │ 117 │                                                                                                                                     
+ 120 │ 118 │   const finished = pos >= queue.length;                                                                                             
+ 121 │ 119 │   const progress = Math.min(1, doneCount / total);                                                                                  
+ 122 │ 120 │                                                                                                                                     
+ 123 │ 121 │   const reported = useRef(false);                                                                                                   
+ 124 │ 122 │   useEffect(() => {                                                                                                                 
+ 125 │ 123 │     if (!finished) {                                                                                                                
+ 126 │ 124 │       reported.current = false;                                                                                                     
+ 127 │ 125 │       return;                                                                                                                       
+ 128 │ 126 │     }                                                                                                                               
+ 129 │ 127 │     if (reported.current) return;                                                                                                   
+ 130 │ 128 │     reported.current = true;                                                                                                        
+ 131 │ 129 │     const xp = onFinish?.(firstTry, graded);                                                                                        
+ 132 │ 130 │     setSession((s) => ({ ...s, xp: s.xp + (xp || 0), end: Date.now() }));                                                           
+ 133 │ 131 │   }, [finished, firstTry, graded, onFinish]);                                                                                       
+ 134 │ 132 │                                                                                                                                     
+ 135 │ 133 │   const again = () => {                                                                                                             
+ 136 │ 134 │     combo.current = 0;                                                                                                              
+ 137 │ 135 │     setRun(startRun(set.exercises, '-again'));                                                                                      
+ 138 │ 136 │     setSession({ start: Date.now(), xp: 0, dayStart: dayXp(), end: 0 });                                                            
+ 139 │ 137 │   };                                                                                                                                
+ 140 │ 138 │                                                                                                                                     
+ 141 │ 139 │   return (                                                                                                                          
+ 142 │ 140 │     <div                                                                                                                            
+ 143 │ 141 │       className={`runner                                                                                                            
+
+Clone found (tsx):
+ - src/exercises/LetterBuilder.tsx [1:1 - 12:17] (11 lines, 164 tokens)
+   src/exercises/WordBank.tsx [1:1 - 12:19]
+
+ 1  │ 1  │ import { useEffect, useMemo, useRef, useState } from 'react'; 
+ 2  │ 2  │ import { sfx } from '../audio/sfx';                           
+ 3  │ 3  │ import { sayChoice } from '../audio/speech';                  
+ 4  │ 4  │ import { shuffle } from '../core/geom';                       
+ 5  │ 5  │ import { reducedMotion } from '../core/motion';               
+ 6  │ 6  │ import { useDragEngine } from '../dnd/useDragEngine';         
+ 7  │ 7  │ import { useFlip } from '../dnd/useFlip';                     
+ 8  │ 8  │ import { arabic as script } from '../script/arabic';          
+ 9  │ 9  │ import { explain, explainText } from './explain';             
+ 10 │ 10 │ import { ExplainSlip } from './ExplainSlip';                  
+ 11 │ 11 │ import { useLater } from './later';                           
+ 12 │ 12 │ import { answer,                                              
+
+Clone found (tsx):
+ - src/exercises/LetterBuilder.tsx [43:53 - 48:13] (5 lines, 85 tokens)
+   src/exercises/WordBank.tsx [46:44 - 51:14]
+
+ 43 │ 46 │ []>([]);                                                     
+ 44 │ 47 │   const [reward, setReward] = useState<Reward | null>(null); 
+ 45 │ 48 │   const [pop, setPop] = useState(false);                     
+ 46 │ 49 │   const [retried, setRetried] = useState(false);             
+ 47 │ 50 │   const later = useLater();                                  
+ 48 │ 51 │   const root                                                 
+
+Clone found (tsx):
+ - src/exercises/LetterBuilder.tsx [50:28 - 57:14] (7 lines, 98 tokens)
+   src/exercises/WordBank.tsx [50:26 - 56:13]
+
+ 50 │ 50 │ );                                                      
+ 51 │ 51 │   const phase = tries.phase;                            
+ 52 │ 52 │   const idle = phase === 'answering';                   
+ 53 │ 53 │   const w1 = phase === 'wrong' && canRetry(tries);      
+ 54 │ 54 │   const shownAnswer = phase === 'wrong' && tries.shown; 
+ 55 │ 55 │   const w2 = phase === 'wrong' && !w1 && !shownAnswer;  
+ 56 │ 56 │                                                         
+ 57 │ 57 │   const place                                           
+
+Clone found (tsx):
+ - src/exercises/LetterBuilder.tsx [102:20 - 109:10] (7 lines, 107 tokens)
+   src/exercises/WordBank.tsx [135:23 - 142:93]
+
+ 102 │ 135 │ (tries, ok));                                                   
+ 103 │ 136 │     sfx(ok ? 'good' : 'bad');                                   
+ 104 │ 137 │     if (tries.n === 0) {                                        
+ 105 │ 138 │       const r = onAnswer?.(ok) ?? null;                         
+ 106 │ 139 │       setReward(r);                                             
+ 107 │ 140 │       if (ok && r && r.xp > 0 && r.pop !== false) setPop(true); 
+ 108 │ 141 │     }                                                           
+ 109 │ 142 │     later                                                       
+
+Clone found (tsx):
+ - src/exercises/LetterBuilder.tsx [132:42 - 147:12] (15 lines, 168 tokens)
+   src/exercises/WordBank.tsx [167:45 - 182:90]
+
+ 132 │ 167 │ ), 300);                                                          
+ 133 │ 168 │   };                                                              
+ 134 │ 169 │                                                                   
+ 135 │ 170 │   const actions: BarAction[] = w1                                 
+ 136 │ 171 │     ? [                                                           
+ 137 │ 172 │         { label: 'Continue', run: finish, kind: 'secondary' },    
+ 138 │ 173 │         { label: 'Try again', run: tryAgain, kind: 'primary' },   
+ 139 │ 174 │       ]                                                           
+ 140 │ 175 │     : w2                                                          
+ 141 │ 176 │       ? [                                                         
+ 142 │ 177 │           { label: 'Show answer', run: show, kind: 'secondary' }, 
+ 143 │ 178 │           { label: 'Continue', run: finish, kind: 'primary' },    
+ 144 │ 179 │         ]                                                         
+ 145 │ 180 │       : [{ label: 'Continue', run: finish, kind: 'primary' }];    
+ 146 │ 181 │                                                                   
+ 147 │ 182 │   useEffect                                                       
+
+Clone found (tsx):
+ - src/exercises/ChooseExercise.tsx [96:15 - 103:7] (7 lines, 101 tokens)
+   src/exercises/WordBank.tsx [135:34 - 142:93]
+
+ 96  │ 135 │ );                                                              
+ 97  │ 136 │     sfx(ok ? 'good' : 'bad');                                   
+ 98  │ 137 │     if (tries.n === 0) {                                        
+ 99  │ 138 │       const r = onAnswer?.(ok) ?? null;                         
+ 100 │ 139 │       setReward(r);                                             
+ 101 │ 140 │       if (ok && r && r.xp > 0 && r.pop !== false) setPop(true); 
+ 102 │ 141 │     }                                                           
+ 103 │ 142 │     if                                                          
+
+Clone found (tsx):
+ - src/exercises/ChooseExercise.tsx [118:26 - 132:8] (14 lines, 163 tokens)
+   src/exercises/WordBank.tsx [167:51 - 182:90]
+
+ 118 │ 167 │ );                                                                
+ 119 │ 168 │   };                                                              
+ 120 │ 169 │                                                                   
+ 121 │ 170 │   const actions: BarAction[] = w1                                 
+ 122 │ 171 │     ? [                                                           
+ 123 │ 172 │         { label: 'Continue', run: finish, kind: 'secondary' },    
+ 124 │ 173 │         { label: 'Try again', run: tryAgain, kind: 'primary' },   
+ 125 │ 174 │       ]                                                           
+ 126 │ 175 │     : w2                                                          
+ 127 │ 176 │       ? [                                                         
+ 128 │ 177 │           { label: 'Show answer', run: show, kind: 'secondary' }, 
+ 129 │ 178 │           { label: 'Continue', run: finish, kind: 'primary' },    
+ 130 │ 179 │         ]                                                         
+ 131 │ 180 │       : [{ label: 'Continue', run: finish, kind: 'primary' }];    
+ 132 │ 181 │   const                                                           
+
+Clone found (tsx):
+ - src/exercises/ChooseExercise.tsx [295:9 - 306:2] (11 lines, 112 tokens)
+   src/exercises/LetterBuilder.tsx [231:9 - 242:2]
+
+ 295 │ 231 │ }                                                                                                                                                   
+ 296 │ 232 │         explain={phase === 'wrong' ? <ExplainSlip rows={shownRows} note={w1} /> : undefined}                                                        
+ 297 │ 233 │         actionsNote={w1 ? 'Retries earn no XP.' : undefined}                                                                                        
+ 298 │ 234 │         liveText={                                                                                                                                  
+ 299 │ 235 │           phase === 'wrong'                                                                                                                         
+ 300 │ 236 │             ? `Not quite. ${explainText(shownRows)}${w1 ? ' Retries earn no XP. Try again, or continue.' : w2 ? ' Show answer, or continue.' : ''}` 
+ 301 │ 237 │             : undefined                                                                                                                             
+ 302 │ 238 │         }                                                                                                                                           
+ 303 │ 239 │       />                                                                                                                                            
+ 304 │ 240 │     </div>                                                                                                                                          
+ 305 │ 241 │   );                                                                                                                                                
+ 306 │ 242 │ }                                                                                                                                                   
+
+Clone found (typescript):
+ - src/course/review.ts [205:5 - 213:2] (8 lines, 76 tokens)
+   src/course/stats.ts [343:5 - 351:2]
+
+ 205 │ 343 │ const t = setInterval(on, 60_000);               
+ 206 │ 344 │     return () => {                               
+ 207 │ 345 │       window.removeEventListener(EVENT, on);     
+ 208 │ 346 │       window.removeEventListener('storage', on); 
+ 209 │ 347 │       clearInterval(t);                          
+ 210 │ 348 │     };                                           
+ 211 │ 349 │   }, []);                                        
+ 212 │ 350 │   return s;                                      
+ 213 │ 351 │ }                                                
+
+Clone found (typescript):
+ - src/course/badges.ts [511:37 - 519:11] (8 lines, 79 tokens)
+   src/course/progress.ts [97:39 - 105:11]
+
+ 511 │ 97  │ ());                                             
+ 512 │ 98  │     window.addEventListener(EVENT, on);          
+ 513 │ 99  │     window.addEventListener('storage', on);      
+ 514 │ 100 │     return () => {                               
+ 515 │ 101 │       window.removeEventListener(EVENT, on);     
+ 516 │ 102 │       window.removeEventListener('storage', on); 
+ 517 │ 103 │     };                                           
+ 518 │ 104 │   }, []);                                        
+ 519 │ 105 │   return b                                       
+
+Clone found (typescript):
+ - src/core/geom.ts [14:44 - 19:4] (5 lines, 83 tokens)
+   src/ink/types.ts [36:43 - 41:6]
+
+ 14 │ 36 │ => ({                       
+ 15 │ 37 │   x0: Math.min(a.x0, b.x0), 
+ 16 │ 38 │   y0: Math.min(a.y0, b.y0), 
+ 17 │ 39 │   x1: Math.max(a.x1, b.x1), 
+ 18 │ 40 │   y1: Math.max(a.y1, b.y1), 
+ 19 │ 41 │ });                         
+
+Clone found (typescript):
+ - src/core/backup.test.ts [194:16 - 200:19] (6 lines, 70 tokens)
+   src/core/backup.test.ts [73:16 - 79:22]
+
+ 194 │ 73 │ ();                                          
+ 195 │ 74 │     updateSettings({ ...DEFAULT_SETTINGS }); 
+ 196 │ 75 │     const r = parseBackup(text);             
+ 197 │ 76 │     expect(r.ok).toBe(true);                 
+ 198 │ 77 │     if (!r.ok) return;                       
+ 199 │ 78 │     applyBackup(r.backup);                   
+ 200 │ 79 │     expect({ stats                           
+
+Found 41 clones.
+JSON report saved to /tmp/to33-jscpd/jscpd-report.json
+time: 7.179s
+
+💡 Auto-refactor with AI: npx skills add kucherenko/jscpd
+🎩 New: Gangsta Agents — discipline your AI coding → gangsta.page
+💖 Support jscpd project → https://opencollective.com/jscpd
+exit 0
