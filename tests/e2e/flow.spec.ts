@@ -1718,6 +1718,29 @@ for (const [W, H] of SIZES) {
       expect(gap - Math.max(reach.left, reach.right), 'ink gap').toBeGreaterThanOrEqual(4);
     });
 
+    // TO-53 item H (R-140, the pen pass's friction 20): a Copy item that also takes a longer answer with أنا
+    // highlights its own word, and a miss is explained against that word, never another answer's, so
+    // the line and the slip name the same word 1. أين fits أنا better than عملت, so before this the slip
+    // named أنا while the line highlighted عملت.
+    test('TO-53 H: on "I worked at a bank." the line highlights عملت and a miss on word 1 is explained against عملت', async ({ page }) => {
+      await withSettings(page, { checkPause: 'short' });
+      const route = 'course/ak1-c8/written';
+      const { at, ex } = itemOf(route, withText('عملت في بنك'));
+      // The pool gives this Copy أنا عملت في بنك too: word 1 can be أنا or عملت.
+      expect((ex.answers ?? []).map((a) => a.text)).toContain('أنا عملت في بنك');
+      for (const wrong of ['كتب', 'أين']) {
+        await openFresh(page, route, at);
+        const current = page.locator('.answer-line:not(.answer-measure) .aword.is-current');
+        await expect(current).toHaveText('عملت');
+        const c = await penSession(page);
+        await writeLineWord(page, c, wrong);
+        await expect(bar(page), wrong).toHaveAttribute('data-state', 'wrong', { timeout: 8000 });
+        const said = (await page.locator('.slip-row.is-answer').textContent()) ?? '';
+        const named = /Word 1 is (\S+)/.exec(said)?.[1].replace(HARAKAT, '');
+        expect(named, `${wrong}: ${said}`).toBe(await current.textContent());
+      }
+    });
+
     // TO-53 item F (cold run item 11): Skip on an item that plays its Arabic shows what was said and what it
     // means, as a check does, before the next item. Listen and answer also shows one answer.
     test('TO-53 F: skipping a dictation shows the sentence played and its meaning, then Continue moves on', async ({ page }) => {

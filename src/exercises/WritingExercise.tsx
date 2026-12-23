@@ -1179,8 +1179,12 @@ export function WritingExercise({
     else {
       hideWait();
       // bestFor scored the ink against every live target: none of them may be named as what was written.
-      const scored = sentenceView(candidates, wordsRef.current).targets.map((x) => x.text);
-      flowMiss(s1, best, strokes, how, scored);
+      const v = sentenceView(candidates, wordsRef.current);
+      const scored = v.targets.map((x) => x.text);
+      // In Copy and Trace the line shows the word to write next: a miss is explained against that word,
+      // never against another accepted answer's word the ink happened to fit better (TO-53 item H, R-140).
+      const asked = ex.mode !== 'recall' ? v.targets.find((x) => x.text === v.model?.words[v.k]) : undefined;
+      flowMiss(s1, (asked && scoreTarget(strokes, asked)) || best, strokes, how, scored);
     }
   };
 

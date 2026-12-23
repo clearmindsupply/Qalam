@@ -190,6 +190,7 @@ Version 0.2.0: the full course on a path, New words in every lesson, and a Windo
 - Listen and answer shows as many slots as the Hint's answer has words: 3 for “Answer that you live in Washington.” (أسكن في واشنطن), not the 4 of the longest answer. The short answer في واشنطن and the long one with أنا still count, and once the first word is written the slots follow the answer you are writing.
 - Skipping a Listen and write or Listen and answer item now shows what was said and what it means, as a check does, and for Listen and answer one answer, before the next item. Press Continue to go on. A skipped item still counts as missed.
 - The Hint's Arabic word no longer touches its speaker button: there is a clear gap between them on a wide screen and on a phone.
+- In a Copy or Trace item that also accepts a longer answer, a missed word is explained against the word the answer line highlights, so the line and the explanation name the same word. In Part One, chapter 8, “I worked at a bank.”, a miss on word 1 could say "Word 1 is أنا" while the line asked for عملت.
 
 ### Known limits
 
