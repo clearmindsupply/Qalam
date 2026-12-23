@@ -1,0 +1,504 @@
+{
+  "log": [
+    {
+      "at": "after next 300",
+      "x": 112,
+      "y": 240.5,
+      "fl": {
+        "f": "104",
+        "baseline": "147",
+        "cue": "204",
+        "margin": "1104",
+        "firstRight": "1083",
+        "inset": "24",
+        "nextRight": "984.1",
+        "floor": "110.4"
+      },
+      "words": [
+        "aword is-set is-new",
+        "aword is-current",
+        "aword is-todo",
+        "aword is-todo",
+        "aword is-todo",
+        "aword is-todo"
+      ],
+      "kids": [
+        "flow-set:أنا",
+        "flow-cue is-miss"
+      ],
+      "btns": [
+        "Pen",
+        "Qalam nib",
+        "Skip word",
+        "Try again"
+      ]
+    },
+    {
+      "at": "after next 800",
+      "x": 112,
+      "y": 240.5,
+      "fl": {
+        "f": "104",
+        "baseline": "147",
+        "cue": "204",
+        "margin": "1104",
+        "firstRight": "1083",
+        "inset": "24",
+        "nextRight": "984.1",
+        "floor": "110.4"
+      },
+      "words": [
+        "aword is-set is-new",
+        "aword is-current",
+        "aword is-todo",
+        "aword is-todo",
+        "aword is-todo",
+        "aword is-todo"
+      ],
+      "kids": [
+        "flow-set:أنا",
+        "flow-cue is-miss"
+      ],
+      "btns": [
+        "Pen",
+        "Qalam nib",
+        "Skip word",
+        "Try again"
+      ]
+    },
+    {
+      "at": "after next 1500",
+      "x": 112,
+      "y": 240.5,
+      "fl": {
+        "f": "104",
+        "baseline": "147",
+        "cue": "204",
+        "margin": "1104",
+        "firstRight": "1083",
+        "inset": "24",
+        "nextRight": "984.1",
+        "floor": "110.4"
+      },
+      "words": [
+        "aword is-set is-new",
+        "aword is-current",
+        "aword is-todo",
+        "aword is-todo",
+        "aword is-todo",
+        "aword is-todo"
+      ],
+      "kids": [
+        "flow-set:أنا",
+        "flow-cue is-miss"
+      ],
+      "btns": [
+        "Pen",
+        "Qalam nib",
+        "Skip word",
+        "Try again"
+      ]
+    },
+    {
+      "at": "after skip word +200",
+      "x": 112,
+      "y": 240.5,
+      "fl": {
+        "f": "104",
+        "baseline": "147",
+        "cue": "204",
+        "margin": "1104",
+        "firstRight": "1083",
+        "inset": "24",
+        "nextRight": "762.6",
+        "floor": "129.6"
+      },
+      "words": [
+        "aword is-set",
+        "aword is-skipped is-new",
+        "aword is-current",
+        "aword is-todo",
+        "aword is-todo",
+        "aword is-todo"
+      ],
+      "kids": [
+        "flow-set:أنا",
+        "flow-set is-skipped:طالب"
+      ],
+      "btns": [
+        "Qalam nib",
+        "Show me this word",
+        "Skip",
+        "Check word"
+      ]
+    },
+    {
+      "at": "after skip word +800",
+      "x": 112,
+      "y": 240.5,
+      "fl": {
+        "f": "104",
+        "baseline": "147",
+        "cue": "204",
+        "margin": "1104",
+        "firstRight": "1083",
+        "inset": "24",
+        "nextRight": "762.6",
+        "floor": "129.6"
+      },
+      "words": [
+        "aword is-set",
+        "aword is-skipped is-new",
+        "aword is-current",
+        "aword is-todo",
+        "aword is-todo",
+        "aword is-todo"
+      ],
+      "kids": [
+        "flow-set:أنا",
+        "flow-set is-skipped:طالب"
+      ],
+      "btns": [
+        "Qalam nib",
+        "Show me this word",
+        "Skip",
+        "Check word"
+      ]
+    },
+    {
+      "at": "after skip word +1500",
+      "x": 112,
+      "y": 240.5,
+      "fl": {
+        "f": "104",
+        "baseline": "147",
+        "cue": "204",
+        "margin": "1104",
+        "firstRight": "1083",
+        "inset": "24",
+        "nextRight": "762.6",
+        "floor": "129.6"
+      },
+      "words": [
+        "aword is-set",
+        "aword is-skipped is-new",
+        "aword is-current",
+        "aword is-todo",
+        "aword is-todo",
+        "aword is-todo"
+      ],
+      "kids": [
+        "flow-set:أنا",
+        "flow-set is-skipped:طالب"
+      ],
+      "btns": [
+        "Qalam nib",
+        "Show me this word",
+        "Skip",
+        "Check word"
+      ]
+    },
+    {
+      "at": "after skip word +2500",
+      "x": 112,
+      "y": 240.5,
+      "fl": {
+        "f": "104",
+        "baseline": "147",
+        "cue": "204",
+        "margin": "1104",
+        "firstRight": "1083",
+        "inset": "24",
+        "nextRight": "762.6",
+        "floor": "129.6"
+      },
+      "words": [
+        "aword is-set",
+        "aword is-skipped is-new",
+        "aword is-current",
+        "aword is-todo",
+        "aword is-todo",
+        "aword is-todo"
+      ],
+      "kids": [
+        "flow-set:أنا",
+        "flow-set is-skipped:طالب"
+      ],
+      "btns": [
+        "Qalam nib",
+        "Show me this word",
+        "Skip",
+        "Check word"
+      ]
+    },
+    {
+      "at": "after skip word +4000",
+      "x": 112,
+      "y": 240.5,
+      "fl": {
+        "f": "104",
+        "baseline": "147",
+        "cue": "204",
+        "margin": "1104",
+        "firstRight": "1083",
+        "inset": "24",
+        "nextRight": "762.6",
+        "floor": "129.6"
+      },
+      "words": [
+        "aword is-set",
+        "aword is-skipped is-new",
+        "aword is-current",
+        "aword is-todo",
+        "aword is-todo",
+        "aword is-todo"
+      ],
+      "kids": [
+        "flow-set:أنا",
+        "flow-set is-skipped:طالب"
+      ],
+      "btns": [
+        "Qalam nib",
+        "Show me this word",
+        "Skip",
+        "Check word"
+      ]
+    }
+  ],
+  "e": [
+    {
+      "t": 124,
+      "k": "down",
+      "x": 1096,
+      "pt": "pen"
+    },
+    {
+      "t": 552,
+      "k": "up",
+      "pt": "pen"
+    },
+    {
+      "t": 699,
+      "k": "down",
+      "x": 1078,
+      "pt": "pen"
+    },
+    {
+      "t": 1620,
+      "k": "up",
+      "pt": "pen"
+    },
+    {
+      "t": 1766,
+      "k": "down",
+      "x": 997,
+      "pt": "pen"
+    },
+    {
+      "t": 2402,
+      "k": "up",
+      "pt": "pen"
+    },
+    {
+      "t": 2547,
+      "k": "down",
+      "x": 972,
+      "pt": "pen"
+    },
+    {
+      "t": 3952,
+      "k": "up",
+      "pt": "pen"
+    },
+    {
+      "t": 4098,
+      "k": "down",
+      "x": 900,
+      "pt": "pen"
+    },
+    {
+      "t": 4551,
+      "k": "up",
+      "pt": "pen"
+    },
+    {
+      "t": 4778,
+      "k": "down",
+      "x": 1071,
+      "pt": "pen"
+    },
+    {
+      "t": 4809,
+      "k": "up",
+      "pt": "pen"
+    },
+    {
+      "t": 5036,
+      "k": "down",
+      "x": 898,
+      "pt": "pen"
+    },
+    {
+      "t": 5060,
+      "k": "up",
+      "pt": "pen"
+    },
+    {
+      "t": 5286,
+      "k": "down",
+      "x": 882,
+      "pt": "pen"
+    },
+    {
+      "t": 5309,
+      "k": "up",
+      "pt": "pen"
+    },
+    {
+      "t": 5584,
+      "k": "down",
+      "x": 845,
+      "pt": "pen"
+    },
+    {
+      "t": 6218,
+      "k": "up",
+      "pt": "pen"
+    },
+    {
+      "t": 6326,
+      "k": "add",
+      "cls": "flow-cue is-miss",
+      "word": ""
+    },
+    {
+      "t": 6505,
+      "k": "down",
+      "x": 819,
+      "pt": "pen"
+    },
+    {
+      "t": 7519,
+      "k": "up",
+      "pt": "pen"
+    },
+    {
+      "t": 7667,
+      "k": "down",
+      "x": 790,
+      "pt": "pen"
+    },
+    {
+      "t": 8001,
+      "k": "up",
+      "pt": "pen"
+    },
+    {
+      "t": 8148,
+      "k": "down",
+      "x": 737,
+      "pt": "pen"
+    },
+    {
+      "t": 8535,
+      "k": "up",
+      "pt": "pen"
+    },
+    {
+      "t": 8682,
+      "k": "down",
+      "x": 713,
+      "pt": "pen"
+    },
+    {
+      "t": 9052,
+      "k": "up",
+      "pt": "pen"
+    },
+    {
+      "t": 9199,
+      "k": "down",
+      "x": 673,
+      "pt": "pen"
+    },
+    {
+      "t": 9818,
+      "k": "up",
+      "pt": "pen"
+    },
+    {
+      "t": 9966,
+      "k": "down",
+      "x": 672,
+      "pt": "pen"
+    },
+    {
+      "t": 10268,
+      "k": "up",
+      "pt": "pen"
+    },
+    {
+      "t": 10496,
+      "k": "down",
+      "x": 650,
+      "pt": "pen"
+    },
+    {
+      "t": 10526,
+      "k": "up",
+      "pt": "pen"
+    },
+    {
+      "t": 10759,
+      "k": "down",
+      "x": 634,
+      "pt": "pen"
+    },
+    {
+      "t": 10775,
+      "k": "up",
+      "pt": "pen"
+    },
+    {
+      "t": 13572,
+      "k": "down",
+      "x": 978,
+      "pt": "mouse"
+    },
+    {
+      "t": 13572,
+      "k": "up",
+      "pt": "mouse"
+    },
+    {
+      "t": 13584,
+      "k": "aword",
+      "idx": 0,
+      "cls": "aword is-set"
+    },
+    {
+      "t": 13584,
+      "k": "aword",
+      "idx": 1,
+      "cls": "aword is-skipped is-new"
+    },
+    {
+      "t": 13584,
+      "k": "aword",
+      "idx": 2,
+      "cls": "aword is-current"
+    },
+    {
+      "t": 13584,
+      "k": "add",
+      "cls": "flow-set is-skipped",
+      "word": "طالب"
+    },
+    {
+      "t": 13584,
+      "k": "add",
+      "cls": "flow-fade",
+      "word": ""
+    }
+  ]
+}

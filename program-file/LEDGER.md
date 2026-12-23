@@ -458,3 +458,6 @@
 2026-12-23 07:55 | TO-51 | USER | PROGRESS | pen pass measures on disk: D1 to D5 at 1368, D1, D2, D4, D5 and D3a at 390 (D3b finishing)
 2026-12-23 07:55 | TO-52 | ENGINEERING | DISPATCHED | model=opus | brief=task-orders/TO-52.md | base df97194
 2026-12-23 07:55 | TO-53 | ENGINEERING | DISPATCHED | model=opus | brief=task-orders/TO-53.md | base df97194
+2026-12-23 08:47 | TO-51 | USER | REPORTED | pen pass DONE WITH LIMITS; five measures at both sizes; friction 19 to 27; friction 2 confirmed with the pen | reports/TO-51-coldrun.md
+2026-12-23 08:47 | TO-51 | PM | RULING | R-140 (22 and part of 20 to TO-53; 19 to 21 and 23 to 27 to a new engine order TO-54 after TO-53 merges)
+2026-12-23 08:47 | TO-54 | ENGINEERING | WRITTEN | task-orders/TO-54.md (sentence line and pad gate after the pen pass); dispatch after TO-53 merges

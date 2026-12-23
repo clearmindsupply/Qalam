@@ -1,0 +1,101 @@
+[
+  {
+    "i": 0,
+    "h": "Listen and write / Write what you hear.",
+    "sp": [
+      {
+        "dt": 149,
+        "text": "اِسْتَقْرَرْنا في هٰذَا الحَيّ بَعْدَ الزَّواج"
+      }
+    ]
+  },
+  {
+    "i": 1,
+    "h": "Write from memory / Write in Arabic: “How much is the apartment's rent?”",
+    "sp": [
+      {
+        "dt": -375,
+        "cancel": "اِسْتَقْرَرْنا في هٰذَا الحَيّ بَعْدَ الزَّواج"
+      }
+    ]
+  },
+  {
+    "i": 2,
+    "h": "Copy / Copy “I saw an apartment in a quiet neighborhood.” (shāhadtu shaqqa fī ḥayy hādiʾ).",
+    "sp": []
+  },
+  {
+    "i": 3,
+    "h": "Listen and answer / Answer as Salma: you and your husband settled in this neighborhood after you married.",
+    "sp": [
+      {
+        "dt": 47,
+        "text": "أَيْنَ اسْتَقْرَرْتُما بَعْدَ الزَّواج؟"
+      }
+    ]
+  },
+  {
+    "i": 4,
+    "h": "Listen and write / Write what you hear.",
+    "sp": [
+      {
+        "dt": -310,
+        "cancel": "أَيْنَ اسْتَقْرَرْتُما بَعْدَ الزَّواج؟"
+      },
+      {
+        "dt": 43,
+        "text": "الحَيّ هادِئ"
+      }
+    ]
+  },
+  {
+    "i": 5,
+    "h": "Match the Arabic to the English. / Tap a card on each side, or drag one onto its partner.",
+    "sp": []
+  },
+  {
+    "i": 6,
+    "h": "Write this in Arabic / The house is bigger than the apartment.",
+    "sp": []
+  },
+  {
+    "i": 7,
+    "h": "Write from memory / Write in Arabic: “My husband is an engineer.”",
+    "sp": []
+  },
+  {
+    "i": 8,
+    "h": "Listen and write / Write what you hear.",
+    "sp": [
+      {
+        "dt": 33,
+        "text": "قَرَّرْتُ أَنْ أَبْقى هُنا"
+      }
+    ]
+  },
+  {
+    "i": 9,
+    "h": "Another try at one you missed. / Listen and write",
+    "sp": [
+      {
+        "dt": 4,
+        "text": "اِسْتَقْرَرْنا في هٰذَا الحَيّ بَعْدَ الزَّواج"
+      }
+    ]
+  },
+  {
+    "i": 10,
+    "h": "Another try at one you missed. / Write from memory",
+    "sp": [
+      {
+        "dt": -330,
+        "cancel": "اِسْتَقْرَرْنا في هٰذَا الحَيّ بَعْدَ الزَّواج"
+      }
+    ]
+  },
+  {
+    "i": 11,
+    "h": "Another try at one you missed. / Copy",
+    "sp": []
+  }
+]

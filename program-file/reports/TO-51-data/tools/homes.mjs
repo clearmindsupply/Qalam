@@ -1,0 +1,30 @@
+import { launch, shot, APP, save, uptime, logLine } from './lib.mjs';
+import { state, click, walkPart } from './walker.mjs';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const [w, h] = process.argv[2].split('x').map(Number);
+const profile = process.argv[3], tag = process.argv[4];
+const { browser, page } = await launch({ w, h, profile });
+const L = (o) => logLine(`${tag}.jsonl`, o);
+L({ kind: 'run', u0: uptime() });
+await page.goto(APP + '#/'); await sleep(1800);
+await shot(page, `${tag}-01-home`); await shot(page, `${tag}-01-home-full`, true);
+let st = await state(page);
+L({ kind: 'home', text: st.text.slice(0, 1500) });
+// Today
+await click(page, /^(Start today|Continue today|Review today|Start)$/) || null;
+await sleep(1500);
+st = await state(page);
+await shot(page, `${tag}-02-today-open`);
+L({ kind: 'today-open', hash: st.hash, text: st.text.slice(0, 600) });
+const r = await walkPart(page, { tag: `${tag}-today`, logFile: `${tag}-today.jsonl`, deadline: Date.now() + 4 * 60e3, wrongAt: new Set([1]) });
+L({ kind: 'today-end', last: r.events[r.events.length - 1] });
+// Practice tab
+await page.goto(APP + '#/'); await sleep(1200);
+await page.getByRole('tab', { name: /Practice/ }).first().click().catch(async () => { await click(page, /Practice/); });
+await sleep(1000);
+await shot(page, `${tag}-03-practice`); await shot(page, `${tag}-03-practice-full`, true);
+st = await state(page);
+L({ kind: 'practice', text: st.text.slice(0, 2000), btns: st.btns.map((b) => b.t).filter(Boolean) });
+L({ kind: 'end', u1: uptime(), log: page.__log.slice(0, 20), claude: page.__claude });
+console.log(st.text.slice(0, 1500));
+await browser.close();

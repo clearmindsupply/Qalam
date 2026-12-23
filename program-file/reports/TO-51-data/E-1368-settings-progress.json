@@ -1,0 +1,1647 @@
+{
+  "format": "qalam-progress",
+  "version": 2,
+  "app": "0.2.0",
+  "saved": "2026-12-23T05:35:32.393Z",
+  "progress": {
+    "ab-u2": {
+      "words-1": {
+        "best": 7,
+        "total": 19,
+        "at": "2026-12-23T05:00:51.968Z",
+        "first": "2026-12-23T05:00:51.968Z"
+      },
+      "written": {
+        "best": 0,
+        "total": 7,
+        "at": "2026-12-23T05:01:49.596Z",
+        "first": "2026-12-23T05:01:49.596Z"
+      },
+      "drag": {
+        "best": 3,
+        "total": 4,
+        "at": "2026-12-23T05:02:20.272Z",
+        "first": "2026-12-23T05:02:20.272Z"
+      },
+      "listen": {
+        "best": 0,
+        "total": 5,
+        "at": "2026-12-23T05:02:37.461Z",
+        "first": "2026-12-23T05:02:37.461Z"
+      },
+      "together": {
+        "best": 2,
+        "total": 5,
+        "at": "2026-12-23T05:02:56.870Z",
+        "first": "2026-12-23T05:02:56.870Z"
+      }
+    },
+    "ak1-c1": {
+      "words-1": {
+        "best": 5,
+        "total": 19,
+        "at": "2026-12-23T05:04:29.655Z",
+        "first": "2026-12-23T05:04:29.655Z"
+      },
+      "words-2": {
+        "best": 6,
+        "total": 19,
+        "at": "2026-12-23T05:05:32.749Z",
+        "first": "2026-12-23T05:05:32.749Z"
+      },
+      "words-3": {
+        "best": 7,
+        "total": 19,
+        "at": "2026-12-23T05:06:31.446Z",
+        "first": "2026-12-23T05:06:31.446Z"
+      },
+      "words-4": {
+        "best": 6,
+        "total": 16,
+        "at": "2026-12-23T05:07:22.577Z",
+        "first": "2026-12-23T05:07:22.577Z"
+      },
+      "written": {
+        "best": 0,
+        "total": 9,
+        "at": "2026-12-23T05:08:30.414Z",
+        "first": "2026-12-23T05:08:30.414Z"
+      },
+      "drag": {
+        "best": 1,
+        "total": 8,
+        "at": "2026-12-23T05:10:46.939Z",
+        "first": "2026-12-23T05:10:46.939Z"
+      },
+      "listen": {
+        "best": 0,
+        "total": 7,
+        "at": "2026-12-23T05:11:10.201Z",
+        "first": "2026-12-23T05:11:10.201Z"
+      },
+      "together": {
+        "best": 0,
+        "total": 12,
+        "at": "2026-12-23T05:12:05.750Z",
+        "first": "2026-12-23T05:12:05.750Z"
+      }
+    },
+    "ak2-l1": {
+      "words-1": {
+        "best": 6,
+        "total": 19,
+        "at": "2026-12-23T05:14:32.318Z",
+        "first": "2026-12-23T05:14:32.318Z"
+      },
+      "words-2": {
+        "best": 6,
+        "total": 16,
+        "at": "2026-12-23T05:15:20.725Z",
+        "first": "2026-12-23T05:15:20.725Z"
+      },
+      "words-3": {
+        "best": 6,
+        "total": 16,
+        "at": "2026-12-23T05:16:09.725Z",
+        "first": "2026-12-23T05:16:09.725Z"
+      },
+      "words-4": {
+        "best": 6,
+        "total": 16,
+        "at": "2026-12-23T05:16:58.703Z",
+        "first": "2026-12-23T05:16:58.703Z"
+      },
+      "words-5": {
+        "best": 6,
+        "total": 16,
+        "at": "2026-12-23T05:17:47.519Z",
+        "first": "2026-12-23T05:17:47.519Z"
+      },
+      "written": {
+        "best": 0,
+        "total": 7,
+        "at": "2026-12-23T05:18:17.288Z",
+        "first": "2026-12-23T05:18:17.288Z"
+      },
+      "drag": {
+        "best": 3,
+        "total": 7,
+        "at": "2026-12-23T05:19:10.047Z",
+        "first": "2026-12-23T05:19:10.047Z"
+      },
+      "listen": {
+        "best": 0,
+        "total": 7,
+        "at": "2026-12-23T05:19:33.328Z",
+        "first": "2026-12-23T05:19:33.328Z"
+      },
+      "together": {
+        "best": 1,
+        "total": 9,
+        "at": "2026-12-23T05:20:12.362Z",
+        "first": "2026-12-23T05:20:12.362Z"
+      }
+    },
+    "ak3-l1": {
+      "words-1": {
+        "best": 6,
+        "total": 19,
+        "at": "2026-12-23T05:22:24.832Z",
+        "first": "2026-12-23T05:22:24.832Z"
+      },
+      "words-2": {
+        "best": 6,
+        "total": 16,
+        "at": "2026-12-23T05:23:14.155Z",
+        "first": "2026-12-23T05:23:14.155Z"
+      },
+      "words-3": {
+        "best": 6,
+        "total": 16,
+        "at": "2026-12-23T05:24:03.372Z",
+        "first": "2026-12-23T05:24:03.372Z"
+      },
+      "words-4": {
+        "best": 6,
+        "total": 16,
+        "at": "2026-12-23T05:24:52.653Z",
+        "first": "2026-12-23T05:24:52.653Z"
+      },
+      "words-5": {
+        "best": 6,
+        "total": 16,
+        "at": "2026-12-23T05:25:42.100Z",
+        "first": "2026-12-23T05:25:42.100Z"
+      },
+      "written": {
+        "best": 0,
+        "total": 7,
+        "at": "2026-12-23T05:26:13.485Z",
+        "first": "2026-12-23T05:26:13.485Z"
+      },
+      "drag": {
+        "best": 3,
+        "total": 7,
+        "at": "2026-12-23T05:27:13.912Z",
+        "first": "2026-12-23T05:27:13.912Z"
+      },
+      "listen": {
+        "best": 0,
+        "total": 7,
+        "at": "2026-12-23T05:27:37.478Z",
+        "first": "2026-12-23T05:27:37.478Z"
+      },
+      "together": {
+        "best": 1,
+        "total": 8,
+        "at": "2026-12-23T05:28:12.411Z",
+        "first": "2026-12-23T05:28:12.411Z"
+      }
+    }
+  },
+  "review": {
+    "write|copy||باب": {
+      "step": 1,
+      "due": 1798003946483,
+      "misses": 3
+    },
+    "write|copy||بيت": {
+      "step": 1,
+      "due": 1798003967449,
+      "misses": 3
+    },
+    "write|copy||بابا": {
+      "step": 1,
+      "due": 1798003853279,
+      "misses": 2
+    },
+    "write|copy||توت": {
+      "step": 1,
+      "due": 1798003854837,
+      "misses": 2
+    },
+    "write|copy||ثوب": {
+      "step": 1,
+      "due": 1798003856372,
+      "misses": 2
+    },
+    "write|copy||بيوت": {
+      "step": 1,
+      "due": 1798003857953,
+      "misses": 2
+    },
+    "write|recall|بَاب|باب": {
+      "step": 1,
+      "due": 1798003859570,
+      "misses": 2
+    },
+    "write|recall|بَيْت|بيت": {
+      "step": 1,
+      "due": 1798003932445,
+      "misses": 2
+    },
+    "write|recall|بَابَا|بابا": {
+      "step": 1,
+      "due": 1798003934020,
+      "misses": 2
+    },
+    "write|recall|تُوت|توت": {
+      "step": 1,
+      "due": 1798003935550,
+      "misses": 2
+    },
+    "write|recall|ثَوْب|ثوب": {
+      "step": 1,
+      "due": 1798003937083,
+      "misses": 2
+    },
+    "write|recall|بُيُوت|بيوت": {
+      "step": 1,
+      "due": 1798003938616,
+      "misses": 2
+    },
+    "write|trace||ب": {
+      "step": 1,
+      "due": 1798003940184,
+      "misses": 2
+    },
+    "write|trace||ت": {
+      "step": 1,
+      "due": 1798003941717,
+      "misses": 2
+    },
+    "write|copy||ث": {
+      "step": 1,
+      "due": 1798003943283,
+      "misses": 2
+    },
+    "write|copy||ي": {
+      "step": 1,
+      "due": 1798003944901,
+      "misses": 2
+    },
+    "write|recall||توت": {
+      "step": 1,
+      "due": 1798003968948,
+      "misses": 2
+    },
+    "match|ا=long a,ب=b,ت=t,ث=th as in think,و=w or long u,ي=y or long i": {
+      "step": 1,
+      "due": 1798002122370,
+      "misses": 1
+    },
+    "write|Listen and write|بَاء|ب": {
+      "step": 1,
+      "due": 1798003970499,
+      "misses": 2
+    },
+    "write|Listen and write|ثَاء|ث": {
+      "step": 1,
+      "due": 1798003972050,
+      "misses": 2
+    },
+    "write|Listen and write|بَيْت|بيت": {
+      "step": 1,
+      "due": 1798003867819,
+      "misses": 2
+    },
+    "write|Listen and write|تُوت|توت": {
+      "step": 1,
+      "due": 1798002148353,
+      "misses": 1
+    },
+    "write|Listen and write|بَابَا|بابا": {
+      "step": 1,
+      "due": 1798002149887,
+      "misses": 1
+    },
+    "write|recall||ت": {
+      "step": 1,
+      "due": 1798002161939,
+      "misses": 1
+    },
+    "write|Listen and write|بُيُوت|بيوت": {
+      "step": 1,
+      "due": 1798002165721,
+      "misses": 1
+    },
+    "write|recall||باب": {
+      "step": 1,
+      "due": 1798002167252,
+      "misses": 1
+    },
+    "write|copy||أسكن": {
+      "step": 1,
+      "due": 1798002207404,
+      "misses": 1
+    },
+    "write|copy||تسكن": {
+      "step": 1,
+      "due": 1798002210201,
+      "misses": 1
+    },
+    "write|copy||تسكنين": {
+      "step": 1,
+      "due": 1798002212336,
+      "misses": 1
+    },
+    "write|copy||في": {
+      "step": 1,
+      "due": 1798002214367,
+      "misses": 1
+    },
+    "write|copy||مصري": {
+      "step": 1,
+      "due": 1798002216373,
+      "misses": 1
+    },
+    "write|copy||مصرية": {
+      "step": 1,
+      "due": 1798002218400,
+      "misses": 1
+    },
+    "choose|arabic|تسكن": {
+      "step": 1,
+      "due": 1798002223865,
+      "misses": 1
+    },
+    "choose|arabic|في": {
+      "step": 1,
+      "due": 1798002230498,
+      "misses": 1
+    },
+    "write|recall|أَسْكُن|أسكن": {
+      "step": 1,
+      "due": 1798002237803,
+      "misses": 1
+    },
+    "write|recall|تَسْكُن|تسكن": {
+      "step": 1,
+      "due": 1798002240323,
+      "misses": 1
+    },
+    "write|recall|تَسْكُنِين|تسكنين": {
+      "step": 1,
+      "due": 1798002241883,
+      "misses": 1
+    },
+    "write|recall|في|في": {
+      "step": 1,
+      "due": 1798002243401,
+      "misses": 1
+    },
+    "write|recall|مِصْرِيّ|مصري": {
+      "step": 1,
+      "due": 1798002244916,
+      "misses": 1
+    },
+    "write|recall|مِصْرِيَّة|مصرية": {
+      "step": 1,
+      "due": 1798002246467,
+      "misses": 1
+    },
+    "write|copy||أمريكي": {
+      "step": 1,
+      "due": 1798002274683,
+      "misses": 1
+    },
+    "write|copy||أمريكية": {
+      "step": 1,
+      "due": 1798002276732,
+      "misses": 1
+    },
+    "write|copy||مغربي": {
+      "step": 1,
+      "due": 1798002278767,
+      "misses": 1
+    },
+    "write|copy||مغربية": {
+      "step": 1,
+      "due": 1798002280832,
+      "misses": 1
+    },
+    "write|copy||جامعة": {
+      "step": 1,
+      "due": 1798002282849,
+      "misses": 1
+    },
+    "write|copy||الجامعة": {
+      "step": 1,
+      "due": 1798002284882,
+      "misses": 1
+    },
+    "match|أمريكي=American (man),مغربية=Moroccan (woman),جامعة=university,مغربي=Moroccan (man)": {
+      "step": 1,
+      "due": 1798002301346,
+      "misses": 1
+    },
+    "write|recall|أَمْرِيكِيّ|أمريكي": {
+      "step": 1,
+      "due": 1798002301911,
+      "misses": 1
+    },
+    "write|recall|أَمْرِيكِيَّة|أمريكية": {
+      "step": 1,
+      "due": 1798002303396,
+      "misses": 1
+    },
+    "write|recall|مَغْرِبِيّ|مغربي": {
+      "step": 1,
+      "due": 1798002304898,
+      "misses": 1
+    },
+    "write|recall|مَغْرِبِيَّة|مغربية": {
+      "step": 1,
+      "due": 1798002306431,
+      "misses": 1
+    },
+    "write|recall|جامِعَة|جامعة": {
+      "step": 1,
+      "due": 1798002307980,
+      "misses": 1
+    },
+    "write|recall|الجامِعَة|الجامعة": {
+      "step": 1,
+      "due": 1798002309513,
+      "misses": 1
+    },
+    "write|copy||كبيرة": {
+      "step": 1,
+      "due": 1798002337798,
+      "misses": 1
+    },
+    "write|copy||من": {
+      "step": 1,
+      "due": 1798002340559,
+      "misses": 1
+    },
+    "write|copy||أنت": {
+      "step": 1,
+      "due": 1798002342579,
+      "misses": 1
+    },
+    "write|copy||ماذا": {
+      "step": 1,
+      "due": 1798002344629,
+      "misses": 1
+    },
+    "write|copy||أدرس": {
+      "step": 1,
+      "due": 1798002346669,
+      "misses": 1
+    },
+    "write|copy||تدرسين": {
+      "step": 1,
+      "due": 1798002348712,
+      "misses": 1
+    },
+    "write|recall|كَبِيرَة|كبيرة": {
+      "step": 1,
+      "due": 1798002364830,
+      "misses": 1
+    },
+    "write|recall|مَنْ|من": {
+      "step": 1,
+      "due": 1798002367245,
+      "misses": 1
+    },
+    "write|recall|أَنْتَ|أنت": {
+      "step": 1,
+      "due": 1798002368752,
+      "misses": 1
+    },
+    "write|recall|مَاذَا|ماذا": {
+      "step": 1,
+      "due": 1798002370278,
+      "misses": 1
+    },
+    "write|recall|أَدْرُس|أدرس": {
+      "step": 1,
+      "due": 1798002371828,
+      "misses": 1
+    },
+    "write|recall|تَدْرُسِين|تدرسين": {
+      "step": 1,
+      "due": 1798002373345,
+      "misses": 1
+    },
+    "write|copy||التاريخ": {
+      "step": 1,
+      "due": 1798002397983,
+      "misses": 1
+    },
+    "write|copy||الأمريكي": {
+      "step": 1,
+      "due": 1798002400060,
+      "misses": 1
+    },
+    "write|copy||اسمها": {
+      "step": 1,
+      "due": 1798002402142,
+      "misses": 1
+    },
+    "write|copy||زميلتي": {
+      "step": 1,
+      "due": 1798002404182,
+      "misses": 1
+    },
+    "write|copy||شارع": {
+      "step": 1,
+      "due": 1798002406277,
+      "misses": 1
+    },
+    "write|recall|التّارِيخ|التاريخ": {
+      "step": 1,
+      "due": 1798002421332,
+      "misses": 1
+    },
+    "write|recall|الأَمْرِيكِيّ|الأمريكي": {
+      "step": 1,
+      "due": 1798002422860,
+      "misses": 1
+    },
+    "write|recall|اِسْمُها|اسمها": {
+      "step": 1,
+      "due": 1798002424357,
+      "misses": 1
+    },
+    "write|recall|زَمِيلَتِي|زميلتي": {
+      "step": 1,
+      "due": 1798002425876,
+      "misses": 1
+    },
+    "write|recall|شارِع|شارع": {
+      "step": 1,
+      "due": 1798002427408,
+      "misses": 1
+    },
+    "write|copy||أنا طالب مصري وأسكن في واشنطن": {
+      "step": 1,
+      "due": 1798002484624,
+      "misses": 1
+    },
+    "write|trace||هي مصرية": {
+      "step": 1,
+      "due": 1798002486192,
+      "misses": 1
+    },
+    "write|copy||أنا طالب مصري": {
+      "step": 1,
+      "due": 1798002487741,
+      "misses": 1
+    },
+    "write|copy||أنا أمريكية": {
+      "step": 1,
+      "due": 1798002489272,
+      "misses": 1
+    },
+    "write|copy||زميلتي مغربية": {
+      "step": 1,
+      "due": 1798002490773,
+      "misses": 1
+    },
+    "write|copy||أسكن في شيكاغو": {
+      "step": 1,
+      "due": 1798002492290,
+      "misses": 1
+    },
+    "write|recall||أين تسكن": {
+      "step": 1,
+      "due": 1798002493873,
+      "misses": 1
+    },
+    "write|recall||هو أمريكي": {
+      "step": 1,
+      "due": 1798002495388,
+      "misses": 1
+    },
+    "write|recall||ماذا تدرسين": {
+      "step": 1,
+      "due": 1798002496889,
+      "misses": 1
+    },
+    "match|مصري=Egyptian (man),أمريكية=American (woman),جامعة=university,أسكن=I live,أين=where": {
+      "step": 1,
+      "due": 1798002590250,
+      "misses": 1
+    },
+    "wordbank|I'm an Egyptian student.|أنا طالب مصري": {
+      "step": 1,
+      "due": 1798002593501,
+      "misses": 1
+    },
+    "wordbank|She is American.|هي أمريكية": {
+      "step": 1,
+      "due": 1798002596318,
+      "misses": 1
+    },
+    "wordbank|أَسْكُنُ في واشِنْطُن|I live in Washington": {
+      "step": 1,
+      "due": 1798002600183,
+      "misses": 1
+    },
+    "wordbank|Where do you live? (to a man)|أين تسكن": {
+      "step": 1,
+      "due": 1798002603033,
+      "misses": 1
+    },
+    "match|مغربي=Moroccan (man),مغربية=Moroccan (woman),زميلتي=my classmate (a woman),التاريخ=history,شارع=street": {
+      "step": 1,
+      "due": 1798002610200,
+      "misses": 1
+    },
+    "wordbank|أَدْرُسُ التّارِيخَ الأَمْرِيكِيّ|I study American history": {
+      "step": 1,
+      "due": 1798002614083,
+      "misses": 1
+    },
+    "write|Listen and write|أَنا طالِب مِصْرِيّ|أنا طالب مصري": {
+      "step": 1,
+      "due": 1798002650497,
+      "misses": 1
+    },
+    "write|Listen and write|أَسْكُن في شِيكاغُو|أسكن في شيكاغو": {
+      "step": 1,
+      "due": 1798002652049,
+      "misses": 1
+    },
+    "write|Listen and write|هِيَ مِصْرِيَّة|هي مصرية": {
+      "step": 1,
+      "due": 1798002653535,
+      "misses": 1
+    },
+    "write|Listen and write|هُوَ مَغْرِبِيّ|هو مغربي": {
+      "step": 1,
+      "due": 1798002655032,
+      "misses": 1
+    },
+    "write|Listen and answer|مِنْ أَيْنَ أَنْتَ؟|أنا أمريكي": {
+      "step": 1,
+      "due": 1798002656625,
+      "misses": 1
+    },
+    "write|Listen and answer|أَيْنَ تَسْكُن؟|أسكن في واشنطن": {
+      "step": 1,
+      "due": 1798002658149,
+      "misses": 1
+    },
+    "write|Listen and answer|مَاذا تَدْرُسِين؟|أدرس العربية": {
+      "step": 1,
+      "due": 1798002659663,
+      "misses": 1
+    },
+    "write|Listen and write|أَنا طالِب مِصْرِيّ وَأَسْكُن في واشِنْطُن|أنا طالب مصري وأسكن في واشنطن": {
+      "step": 1,
+      "due": 1798002675207,
+      "misses": 1
+    },
+    "wordbank|The university is big.|الجامعة كبيرة": {
+      "step": 1,
+      "due": 1798002678980,
+      "misses": 1
+    },
+    "write|recall||من أنت": {
+      "step": 1,
+      "due": 1798002679516,
+      "misses": 1
+    },
+    "write|Listen and answer|هَلْ أَنْتِ طالِبَة؟|نعم أنا طالبة": {
+      "step": 1,
+      "due": 1798002681033,
+      "misses": 1
+    },
+    "write|Listen and write|أَدْرُسُ التّارِيخ الأَمْرِيكِيّ في الجامِعَة|أدرس التاريخ الأمريكي في الجامعة": {
+      "step": 1,
+      "due": 1798002682528,
+      "misses": 1
+    },
+    "write|recall||اسمها ليلى": {
+      "step": 1,
+      "due": 1798002684033,
+      "misses": 1
+    },
+    "write|Listen and write|الجامِعَة كَبِيرَة|الجامعة كبيرة": {
+      "step": 1,
+      "due": 1798002685548,
+      "misses": 1
+    },
+    "wordbank|Her name is Layla.|اسمها ليلى": {
+      "step": 1,
+      "due": 1798002689313,
+      "misses": 1
+    },
+    "write|recall||أسكن في شارع جميل": {
+      "step": 1,
+      "due": 1798002689882,
+      "misses": 1
+    },
+    "write|recall||أدرس العربية في الجامعة": {
+      "step": 1,
+      "due": 1798002691398,
+      "misses": 1
+    },
+    "match|هو=he,هي=she,مصرية=Egyptian (woman),أمريكي=American (man)": {
+      "step": 1,
+      "due": 1798002695546,
+      "misses": 1
+    },
+    "wordbank|هِيَ طالِبَةٌ مِصْرِيَّة|She is an Egyptian student": {
+      "step": 1,
+      "due": 1798002699398,
+      "misses": 1
+    },
+    "write|copy||انتقلت": {
+      "step": 1,
+      "due": 1798002815998,
+      "misses": 1
+    },
+    "write|copy||بوسطن": {
+      "step": 1,
+      "due": 1798002818198,
+      "misses": 1
+    },
+    "write|copy||أستأجر": {
+      "step": 1,
+      "due": 1798002820392,
+      "misses": 1
+    },
+    "write|copy||شقة": {
+      "step": 1,
+      "due": 1798002822408,
+      "misses": 1
+    },
+    "write|copy||قريبة": {
+      "step": 1,
+      "due": 1798002824391,
+      "misses": 1
+    },
+    "write|copy||أتمنى": {
+      "step": 1,
+      "due": 1798002826374,
+      "misses": 1
+    },
+    "choose|heard|أستأجر": {
+      "step": 1,
+      "due": 1798002835157,
+      "misses": 1
+    },
+    "write|recall|اِنْتَقَلْتُ|انتقلت": {
+      "step": 1,
+      "due": 1798002845510,
+      "misses": 1
+    },
+    "write|recall|بُوسْطُن|بوسطن": {
+      "step": 1,
+      "due": 1798002847024,
+      "misses": 1
+    },
+    "write|recall|أَسْتَأْجِر|أستأجر": {
+      "step": 1,
+      "due": 1798002848496,
+      "misses": 1
+    },
+    "write|recall|شَقَّة|شقة": {
+      "step": 1,
+      "due": 1798002849990,
+      "misses": 1
+    },
+    "write|recall|قَرِيبَة|قريبة": {
+      "step": 1,
+      "due": 1798002851473,
+      "misses": 1
+    },
+    "write|recall|أَتَمَنّى|أتمنى": {
+      "step": 1,
+      "due": 1798002852962,
+      "misses": 1
+    },
+    "write|copy||مريحة": {
+      "step": 1,
+      "due": 1798002877358,
+      "misses": 1
+    },
+    "write|copy||إيجار": {
+      "step": 1,
+      "due": 1798002879408,
+      "misses": 1
+    },
+    "write|copy||غالية": {
+      "step": 1,
+      "due": 1798002881440,
+      "misses": 1
+    },
+    "write|copy||شاهدت": {
+      "step": 1,
+      "due": 1798002883441,
+      "misses": 1
+    },
+    "write|copy||الحي": {
+      "step": 1,
+      "due": 1798002885422,
+      "misses": 1
+    },
+    "write|recall|مُرِيحَة|مريحة": {
+      "step": 1,
+      "due": 1798002899811,
+      "misses": 1
+    },
+    "write|recall|إِيجار|إيجار": {
+      "step": 1,
+      "due": 1798002901322,
+      "misses": 1
+    },
+    "write|recall|غالِيَة|غالية": {
+      "step": 1,
+      "due": 1798002902821,
+      "misses": 1
+    },
+    "write|recall|شاهَدْتُ|شاهدت": {
+      "step": 1,
+      "due": 1798002904305,
+      "misses": 1
+    },
+    "write|recall|الحَيّ|الحي": {
+      "step": 1,
+      "due": 1798002905772,
+      "misses": 1
+    },
+    "write|copy||هادئ": {
+      "step": 1,
+      "due": 1798002925688,
+      "misses": 1
+    },
+    "write|copy||غرفة نوم": {
+      "step": 1,
+      "due": 1798002927895,
+      "misses": 1
+    },
+    "write|copy||واسعة": {
+      "step": 1,
+      "due": 1798002929990,
+      "misses": 1
+    },
+    "write|copy||مطبخ": {
+      "step": 1,
+      "due": 1798002932060,
+      "misses": 1
+    },
+    "write|copy||صاحب البيت": {
+      "step": 1,
+      "due": 1798002934104,
+      "misses": 1
+    },
+    "write|recall|هادِئ|هادئ": {
+      "step": 1,
+      "due": 1798002948607,
+      "misses": 1
+    },
+    "write|recall|غُرْفَةُ نَوْم|غرفة نوم": {
+      "step": 1,
+      "due": 1798002950154,
+      "misses": 1
+    },
+    "write|recall|واسِعَة|واسعة": {
+      "step": 1,
+      "due": 1798002951655,
+      "misses": 1
+    },
+    "write|recall|مَطْبَخ|مطبخ": {
+      "step": 1,
+      "due": 1798002953153,
+      "misses": 1
+    },
+    "write|recall|صاحِبُ البَيْت|صاحب البيت": {
+      "step": 1,
+      "due": 1798002954653,
+      "misses": 1
+    },
+    "write|copy||رجل": {
+      "step": 1,
+      "due": 1798002974770,
+      "misses": 1
+    },
+    "write|copy||مناسب": {
+      "step": 1,
+      "due": 1798002976836,
+      "misses": 1
+    },
+    "write|copy||مكتبة": {
+      "step": 1,
+      "due": 1798002978903,
+      "misses": 1
+    },
+    "write|copy||مخبز": {
+      "step": 1,
+      "due": 1798002980987,
+      "misses": 1
+    },
+    "write|copy||زوجي": {
+      "step": 1,
+      "due": 1798002983037,
+      "misses": 1
+    },
+    "write|recall|رَجُل|رجل": {
+      "step": 1,
+      "due": 1798002997470,
+      "misses": 1
+    },
+    "write|recall|مُناسِب|مناسب": {
+      "step": 1,
+      "due": 1798002999003,
+      "misses": 1
+    },
+    "write|recall|مَكْتَبَة|مكتبة": {
+      "step": 1,
+      "due": 1798003000537,
+      "misses": 1
+    },
+    "write|recall|مَخْبَز|مخبز": {
+      "step": 1,
+      "due": 1798003002085,
+      "misses": 1
+    },
+    "write|recall|زَوْجِي|زوجي": {
+      "step": 1,
+      "due": 1798003003584,
+      "misses": 1
+    },
+    "write|copy||استقررنا": {
+      "step": 1,
+      "due": 1798003023818,
+      "misses": 1
+    },
+    "write|copy||الزواج": {
+      "step": 1,
+      "due": 1798003025836,
+      "misses": 1
+    },
+    "write|copy||الأثاث": {
+      "step": 1,
+      "due": 1798003027868,
+      "misses": 1
+    },
+    "write|copy||سيارة": {
+      "step": 1,
+      "due": 1798003029917,
+      "misses": 1
+    },
+    "write|copy||كم": {
+      "step": 1,
+      "due": 1798003031950,
+      "misses": 1
+    },
+    "write|recall|اِسْتَقْرَرْنا|استقررنا": {
+      "step": 1,
+      "due": 1798003046342,
+      "misses": 1
+    },
+    "write|recall|الزَّواج|الزواج": {
+      "step": 1,
+      "due": 1798003047902,
+      "misses": 1
+    },
+    "write|recall|الأَثاث|الأثاث": {
+      "step": 1,
+      "due": 1798003049451,
+      "misses": 1
+    },
+    "write|recall|سَيّارَة|سيارة": {
+      "step": 1,
+      "due": 1798003050967,
+      "misses": 1
+    },
+    "write|recall|كَمْ|كم": {
+      "step": 1,
+      "due": 1798003052483,
+      "misses": 1
+    },
+    "write|copy||أتمنى أن أجد شقة قريبة من الجامعة": {
+      "step": 1,
+      "due": 1798003077345,
+      "misses": 1
+    },
+    "write|trace||انتقلت إلى بوسطن": {
+      "step": 1,
+      "due": 1798003079022,
+      "misses": 1
+    },
+    "write|copy||في الشقة غرفة نوم ومطبخ كبير": {
+      "step": 1,
+      "due": 1798003080672,
+      "misses": 1
+    },
+    "write|copy||إيجار الشقة مناسب": {
+      "step": 1,
+      "due": 1798003082181,
+      "misses": 1
+    },
+    "write|copy||مكتبة الجامعة قريبة": {
+      "step": 1,
+      "due": 1798003083683,
+      "misses": 1
+    },
+    "write|recall||الشقة واسعة": {
+      "step": 1,
+      "due": 1798003085181,
+      "misses": 1
+    },
+    "write|recall||عندي سيارة": {
+      "step": 1,
+      "due": 1798003086699,
+      "misses": 1
+    },
+    "wordbank|The landlord is a kind man.|صاحب البيت رجل لطيف": {
+      "step": 1,
+      "due": 1798003112529,
+      "misses": 1
+    },
+    "wordbank|I moved to Boston.|انتقلت إلى بوسطن": {
+      "step": 1,
+      "due": 1798003117162,
+      "misses": 1
+    },
+    "wordbank|عِنْدَهُ سَيّارَةٌ كَبِيرَة|He has a big car": {
+      "step": 1,
+      "due": 1798003124194,
+      "misses": 1
+    },
+    "wordbank|أَتَمَنّى أَنْ أَسْتَقِرَّ هُنا|I hope to settle here": {
+      "step": 1,
+      "due": 1798003135045,
+      "misses": 1
+    },
+    "write|Listen and write|اِنْتَقَلْتُ إِلى بُوسْطُن|انتقلت إلى بوسطن": {
+      "step": 1,
+      "due": 1798003153529,
+      "misses": 1
+    },
+    "write|Listen and write|الشَّقَّة غالِيَة|الشقة غالية": {
+      "step": 1,
+      "due": 1798003155046,
+      "misses": 1
+    },
+    "write|Listen and write|أُرِيد أَنْ أَسْتَأْجِرَ شَقَّة واسِعَة في بُوسْطُن|أريد أن أستأجر شقة واسعة في بوسطن": {
+      "step": 1,
+      "due": 1798003156646,
+      "misses": 1
+    },
+    "write|Listen and write|في الحَيّ مَخْبَز|في الحي مخبز": {
+      "step": 1,
+      "due": 1798003158161,
+      "misses": 1
+    },
+    "write|Listen and answer|كَيْفَ الشَّقَّة؟|الشقة واسعة": {
+      "step": 1,
+      "due": 1798003159662,
+      "misses": 1
+    },
+    "write|Listen and answer|مَاذا تَتَمَنّى؟|أتمنى أن أجد شقة قريبة من الجامعة": {
+      "step": 1,
+      "due": 1798003161262,
+      "misses": 1
+    },
+    "write|Listen and answer|هَلْ عِنْدَكَ سَيّارَة؟|عندي سيارة": {
+      "step": 1,
+      "due": 1798003162797,
+      "misses": 1
+    },
+    "write|Listen and write|اِسْتَقْرَرْنا في هٰذَا الحَيّ بَعْدَ الزَّواج|استقررنا في هذا الحي بعد الزواج": {
+      "step": 1,
+      "due": 1798003177827,
+      "misses": 1
+    },
+    "write|recall||كم إيجار الشقة": {
+      "step": 1,
+      "due": 1798003179312,
+      "misses": 1
+    },
+    "write|copy||شاهدت شقة في حي هادئ": {
+      "step": 1,
+      "due": 1798003180828,
+      "misses": 1
+    },
+    "write|Listen and answer|أَيْنَ اسْتَقْرَرْتُما بَعْدَ الزَّواج؟|استقررنا في هذا الحي بعد الزواج": {
+      "step": 1,
+      "due": 1798003182360,
+      "misses": 1
+    },
+    "write|Listen and write|الحَيّ هادِئ|الحي هادئ": {
+      "step": 1,
+      "due": 1798003183878,
+      "misses": 1
+    },
+    "wordbank|The house is bigger than the apartment.|البيت أكبر من الشقة": {
+      "step": 1,
+      "due": 1798003197009,
+      "misses": 1
+    },
+    "write|recall||زوجي مهندس": {
+      "step": 1,
+      "due": 1798003197561,
+      "misses": 1
+    },
+    "write|Listen and write|قَرَّرْتُ أَنْ أَبْقى هُنا|قررت أن أبقى هنا": {
+      "step": 1,
+      "due": 1798003199093,
+      "misses": 1
+    },
+    "write|copy||رواية": {
+      "step": 1,
+      "due": 1798003284252,
+      "misses": 1
+    },
+    "write|copy||روائية": {
+      "step": 1,
+      "due": 1798003287172,
+      "misses": 1
+    },
+    "write|copy||كاتب": {
+      "step": 1,
+      "due": 1798003290216,
+      "misses": 1
+    },
+    "write|copy||كاتبة": {
+      "step": 1,
+      "due": 1798003293025,
+      "misses": 1
+    },
+    "write|copy||الكتاب": {
+      "step": 1,
+      "due": 1798003295709,
+      "misses": 1
+    },
+    "write|copy||شاعر": {
+      "step": 1,
+      "due": 1798003297808,
+      "misses": 1
+    },
+    "choose|arabic|كاتبة": {
+      "step": 1,
+      "due": 1798003305105,
+      "misses": 1
+    },
+    "write|recall|رِوايَة|رواية": {
+      "step": 1,
+      "due": 1798003317208,
+      "misses": 1
+    },
+    "write|recall|رِوائِيَّة|روائية": {
+      "step": 1,
+      "due": 1798003318742,
+      "misses": 1
+    },
+    "write|recall|كاتِب|كاتب": {
+      "step": 1,
+      "due": 1798003320273,
+      "misses": 1
+    },
+    "write|recall|كاتِبَة|كاتبة": {
+      "step": 1,
+      "due": 1798003321807,
+      "misses": 1
+    },
+    "write|recall|الكُتّاب|الكتاب": {
+      "step": 1,
+      "due": 1798003323341,
+      "misses": 1
+    },
+    "write|recall|شاعِر|شاعر": {
+      "step": 1,
+      "due": 1798003324892,
+      "misses": 1
+    },
+    "write|copy||قصة قصيرة": {
+      "step": 1,
+      "due": 1798003349957,
+      "misses": 1
+    },
+    "write|copy||أسلوب": {
+      "step": 1,
+      "due": 1798003352039,
+      "misses": 1
+    },
+    "write|copy||النقاد": {
+      "step": 1,
+      "due": 1798003354106,
+      "misses": 1
+    },
+    "write|copy||جائزة": {
+      "step": 1,
+      "due": 1798003356124,
+      "misses": 1
+    },
+    "write|copy||فازت": {
+      "step": 1,
+      "due": 1798003358188,
+      "misses": 1
+    },
+    "write|recall|قِصَّة قَصِيرَة|قصة قصيرة": {
+      "step": 1,
+      "due": 1798003372706,
+      "misses": 1
+    },
+    "write|recall|أُسْلُوب|أسلوب": {
+      "step": 1,
+      "due": 1798003374273,
+      "misses": 1
+    },
+    "write|recall|النُّقّاد|النقاد": {
+      "step": 1,
+      "due": 1798003375799,
+      "misses": 1
+    },
+    "write|recall|جائِزَة|جائزة": {
+      "step": 1,
+      "due": 1798003377355,
+      "misses": 1
+    },
+    "write|recall|فازَتْ|فازت": {
+      "step": 1,
+      "due": 1798003378904,
+      "misses": 1
+    },
+    "write|copy||أدبية": {
+      "step": 1,
+      "due": 1798003399189,
+      "misses": 1
+    },
+    "write|copy||لقد": {
+      "step": 1,
+      "due": 1798003401186,
+      "misses": 1
+    },
+    "write|copy||قد": {
+      "step": 1,
+      "due": 1798003403254,
+      "misses": 1
+    },
+    "write|copy||أشهر": {
+      "step": 1,
+      "due": 1798003405326,
+      "misses": 1
+    },
+    "write|copy||أكثر": {
+      "step": 1,
+      "due": 1798003407390,
+      "misses": 1
+    },
+    "write|recall|أَدَبِيَّة|أدبية": {
+      "step": 1,
+      "due": 1798003421871,
+      "misses": 1
+    },
+    "write|recall|لَقَدْ|لقد": {
+      "step": 1,
+      "due": 1798003423402,
+      "misses": 1
+    },
+    "write|recall|قَدْ|قد": {
+      "step": 1,
+      "due": 1798003424954,
+      "misses": 1
+    },
+    "write|recall|أَشْهَر|أشهر": {
+      "step": 1,
+      "due": 1798003426485,
+      "misses": 1
+    },
+    "write|recall|أَكْثَر|أكثر": {
+      "step": 1,
+      "due": 1798003428037,
+      "misses": 1
+    },
+    "write|copy||عميقة": {
+      "step": 1,
+      "due": 1798003448520,
+      "misses": 1
+    },
+    "write|copy||الأفكار": {
+      "step": 1,
+      "due": 1798003450535,
+      "misses": 1
+    },
+    "write|copy||إنتاج": {
+      "step": 1,
+      "due": 1798003452617,
+      "misses": 1
+    },
+    "write|copy||سنا": {
+      "step": 1,
+      "due": 1798003454675,
+      "misses": 1
+    },
+    "write|copy||ملخص": {
+      "step": 1,
+      "due": 1798003456718,
+      "misses": 1
+    },
+    "write|recall|عَمِيقَة|عميقة": {
+      "step": 1,
+      "due": 1798003471318,
+      "misses": 1
+    },
+    "write|recall|الأَفْكار|الأفكار": {
+      "step": 1,
+      "due": 1798003472850,
+      "misses": 1
+    },
+    "write|recall|إِنْتاج|إنتاج": {
+      "step": 1,
+      "due": 1798003474402,
+      "misses": 1
+    },
+    "write|recall|سِنًّا|سنا": {
+      "step": 1,
+      "due": 1798003475951,
+      "misses": 1
+    },
+    "write|recall|مُلَخَّص|ملخص": {
+      "step": 1,
+      "due": 1798003477485,
+      "misses": 1
+    },
+    "write|copy||حلقة": {
+      "step": 1,
+      "due": 1798003497734,
+      "misses": 1
+    },
+    "write|copy||ضيف": {
+      "step": 1,
+      "due": 1798003499800,
+      "misses": 1
+    },
+    "write|copy||شابة": {
+      "step": 1,
+      "due": 1798003501799,
+      "misses": 1
+    },
+    "write|copy||أسئلة": {
+      "step": 1,
+      "due": 1798003503868,
+      "misses": 1
+    },
+    "write|copy||حتى الآن": {
+      "step": 1,
+      "due": 1798003505953,
+      "misses": 1
+    },
+    "write|recall|حَلْقَة|حلقة": {
+      "step": 1,
+      "due": 1798003520550,
+      "misses": 1
+    },
+    "write|recall|ضَيْف|ضيف": {
+      "step": 1,
+      "due": 1798003522099,
+      "misses": 1
+    },
+    "write|recall|شابَّة|شابة": {
+      "step": 1,
+      "due": 1798003523648,
+      "misses": 1
+    },
+    "write|recall|أَسْئِلَة|أسئلة": {
+      "step": 1,
+      "due": 1798003525182,
+      "misses": 1
+    },
+    "write|recall|حَتّى الآنْ|حتى الآن": {
+      "step": 1,
+      "due": 1798003526787,
+      "misses": 1
+    },
+    "write|copy||لقد فازت روايتها بجائزة كبيرة": {
+      "step": 1,
+      "due": 1798003553185,
+      "misses": 1
+    },
+    "write|trace||ضيفتنا روائية شابة": {
+      "step": 1,
+      "due": 1798003554979,
+      "misses": 1
+    },
+    "write|copy||قد قرأت هذه الرواية مرتين": {
+      "step": 1,
+      "due": 1798003556579,
+      "misses": 1
+    },
+    "write|copy||هي أشهر كاتبة في بلدها": {
+      "step": 1,
+      "due": 1798003558132,
+      "misses": 1
+    },
+    "write|copy||هي كاتبة عميقة الأفكار": {
+      "step": 1,
+      "due": 1798003559681,
+      "misses": 1
+    },
+    "write|recall||الرواية سهلة الأسلوب": {
+      "step": 1,
+      "due": 1798003561246,
+      "misses": 1
+    },
+    "write|recall||هي أصغر مني سنا": {
+      "step": 1,
+      "due": 1798003562797,
+      "misses": 1
+    },
+    "wordbank|He is the most productive of the writers.|هو أكثر الكتاب إنتاجا": {
+      "step": 1,
+      "due": 1798003590410,
+      "misses": 1
+    },
+    "wordbank|A writer may write a novel over several years.|قد يكتب الكاتب رواية في عدة سنوات": {
+      "step": 1,
+      "due": 1798003598628,
+      "misses": 1
+    },
+    "wordbank|هِيَ أَصْغَرُ مِنِّي سِنًّا|She is younger than me": {
+      "step": 1,
+      "due": 1798003605809,
+      "misses": 1
+    },
+    "wordbank|Naguib Mahfouz is one of the best-known Arab writers.|نجيب محفوظ من أشهر الكتاب العرب": {
+      "step": 1,
+      "due": 1798003616043,
+      "misses": 1
+    },
+    "write|Listen and write|قَدْ تَكُونُ الحَلْقَة طَوِيلَة|قد تكون الحلقة طويلة": {
+      "step": 1,
+      "due": 1798003637410,
+      "misses": 1
+    },
+    "write|Listen and write|فازَ بِجائِزَةِ نُوبِل لِلْأَدَب|فاز بجائزة نوبل للأدب": {
+      "step": 1,
+      "due": 1798003638924,
+      "misses": 1
+    },
+    "write|Listen and write|يَقُولُ النُّقّاد إِنَّ أُسْلُوبَها جَمِيل|يقول النقاد إن أسلوبها جميل": {
+      "step": 1,
+      "due": 1798003640598,
+      "misses": 1
+    },
+    "write|Listen and write|قَرَأْتُ عِشْرِين قِصَّة قَصِيرَة|قرأت عشرين قصة قصيرة": {
+      "step": 1,
+      "due": 1798003642274,
+      "misses": 1
+    },
+    "write|Listen and answer|مَنْ ضَيْفَةُ الحَلْقَة؟|ضيفتنا روائية شابة": {
+      "step": 1,
+      "due": 1798003643793,
+      "misses": 1
+    },
+    "write|Listen and answer|هَلْ قَرَأْتَ هٰذِهِ الرِّوايَة؟|قد قرأت هذه الرواية مرتين": {
+      "step": 1,
+      "due": 1798003645344,
+      "misses": 1
+    },
+    "write|Listen and answer|مَاذا سَتَكْتُبِينَ لِي؟|سأكتب ملخصا قصيرا لكل رواية": {
+      "step": 1,
+      "due": 1798003646893,
+      "misses": 1
+    },
+    "write|Listen and write|نَجِيب مَحْفُوظ مِنْ أَشْهَر الكُتّاب العَرَب|نجيب محفوظ من أشهر الكتاب العرب": {
+      "step": 1,
+      "due": 1798003662460,
+      "misses": 1
+    },
+    "write|recall||هو شاعر وروائي": {
+      "step": 1,
+      "due": 1798003663991,
+      "misses": 1
+    },
+    "write|Listen and answer|ما رَأْيُكَ في أُسْلُوبِها؟|الرواية سهلة الأسلوب": {
+      "step": 1,
+      "due": 1798003665541,
+      "misses": 1
+    },
+    "wordbank|I have a lot of questions.|عندي أسئلة كثيرة": {
+      "step": 1,
+      "due": 1798003671872,
+      "misses": 1
+    },
+    "write|Listen and write|كَتَبْتُ مُلَخَّصًا لِكُلّ فَصْل|كتبت ملخصا لكل فصل": {
+      "step": 1,
+      "due": 1798003677717,
+      "misses": 1
+    },
+    "write|recall||هوايتي القراءة": {
+      "step": 1,
+      "due": 1798003679276,
+      "misses": 1
+    },
+    "write|Listen and write|دَرَسْتُ الأَدَب|درست الأدب": {
+      "step": 1,
+      "due": 1798003680808,
+      "misses": 1
+    },
+    "write|recall||أكثر": {
+      "step": 1,
+      "due": 1798003862234,
+      "misses": 1
+    },
+    "write|Listen and write|كَمْ إِيجار الشَّقَّة|كم إيجار الشقة": {
+      "step": 1,
+      "due": 1798003863963,
+      "misses": 1
+    },
+    "write|recall||مغربية": {
+      "step": 1,
+      "due": 1798003866287,
+      "misses": 1
+    },
+    "write|recall||أسكن": {
+      "step": 1,
+      "due": 1798003869353,
+      "misses": 1
+    }
+  },
+  "settings": {
+    "penStyle": "pen",
+    "nibSize": 8,
+    "nibAngle": 70,
+    "penOnly": true,
+    "lowLatency": true,
+    "sounds": true,
+    "speakTiles": true,
+    "voiceURI": "",
+    "passScore": 60,
+    "dailyGoal": 60,
+    "motion": "full",
+    "autoCheck": false,
+    "checkPause": "normal"
+  },
+  "claude": {
+    "model": "claude-sonnet-5-5",
+    "effort": "medium",
+    "workspaceId": ""
+  },
+  "stats": {
+    "v": 1,
+    "days": {
+      "2026-12-23": {
+        "xp": 272,
+        "items": 404,
+        "pen": 0,
+        "goal": 60
+      }
+    },
+    "keep": {
+      "items": 8,
+      "right": 0,
+      "words": 0,
+      "sentences": 0,
+      "sessions": 1,
+      "bestCombo": 0,
+      "seen": [
+        "المرأة"
+      ]
+    },
+    "backfill": 0,
+    "streakShown": "2026-12-23",
+    "levelShown": 3
+  },
+  "badges": {
+    "v": 1,
+    "earned": {
+      "letters-ab-u2": {
+        "tier": 1,
+        "at": [
+          "2026-12-23T05:01:49.596Z"
+        ]
+      },
+      "first-words": {
+        "tier": 1,
+        "at": [
+          "2026-12-23T05:00:51.969Z"
+        ]
+      },
+      "words": {
+        "tier": 1,
+        "at": [
+          "2026-12-23T05:07:22.577Z"
+        ]
+      },
+      "sentences": {
+        "tier": 2,
+        "at": [
+          "2026-12-23T05:11:10.202Z",
+          "2026-12-23T05:26:13.487Z"
+        ]
+      },
+      "units": {
+        "tier": 1,
+        "at": [
+          "2026-12-23T05:02:56.871Z"
+        ]
+      },
+      "goal": {
+        "tier": 1,
+        "at": [
+          "2026-12-23T05:05:51.950Z"
+        ]
+      }
+    },
+    "seen": ""
+  }
+}

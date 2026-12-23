@@ -1,0 +1,18 @@
+import { launch, APP, save, shot } from './lib.mjs';
+import { click } from './walker.mjs';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const { browser, page } = await launch({ w: 1368, h: 912, profile: '/tmp/s51/prof-ac' });
+const read = async () => page.evaluate(() => { const lab = [...document.querySelectorAll('label')].find((l) => /Check words as I write/.test(l.textContent)); const c = lab && (lab.querySelector('input[type=checkbox]') || document.getElementById(lab.htmlFor)); const s = Object.keys(localStorage).filter((k) => /setting/i.test(k)).map((k) => k + '=' + localStorage.getItem(k)); return { cb: c ? c.checked : 'nf', s }; });
+const out = [];
+await page.goto(APP + '#/settings'); await sleep(1200);
+out.push({ at: 'start', ...(await read()) });
+await click(page, /^90 XP a day/); await sleep(500);
+out.push({ at: 'after daily goal 90', ...(await read()) });
+await page.reload(); await sleep(1500);
+out.push({ at: 'after reload', ...(await read()) });
+await click(page, /^Qalam nib$/); await sleep(400);
+await page.reload(); await sleep(1500);
+out.push({ at: 'after nib + reload', ...(await read()) });
+save('E-autocheck-probe2.json', out);
+console.log(JSON.stringify(out, null, 1));
+await browser.close();

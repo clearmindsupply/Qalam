@@ -1,0 +1,28 @@
+[
+  {
+    "at": "start",
+    "cb": true,
+    "s": []
+  },
+  {
+    "at": "after daily goal 90",
+    "cb": true,
+    "s": [
+      "qalam.settings.v1={\"penStyle\":\"pen\",\"nibSize\":8,\"nibAngle\":70,\"penOnly\":true,\"lowLatency\":true,\"sounds\":true,\"speakTiles\":true,\"voiceURI\":\"\",\"passScore\":60,\"dailyGoal\":90,\"motion\":\"full\",\"autoCheck\":true,\"checkPause\":\"normal\"}"
+    ]
+  },
+  {
+    "at": "after reload",
+    "cb": true,
+    "s": [
+      "qalam.settings.v1={\"penStyle\":\"pen\",\"nibSize\":8,\"nibAngle\":70,\"penOnly\":true,\"lowLatency\":true,\"sounds\":true,\"speakTiles\":true,\"voiceURI\":\"\",\"passScore\":60,\"dailyGoal\":90,\"motion\":\"full\",\"autoCheck\":true,\"checkPause\":\"normal\"}"
+    ]
+  },
+  {
+    "at": "after nib + reload",
+    "cb": true,
+    "s": [
+      "qalam.settings.v1={\"penStyle\":\"qalam\",\"nibSize\":8,\"nibAngle\":70,\"penOnly\":true,\"lowLatency\":true,\"sounds\":true,\"speakTiles\":true,\"voiceURI\":\"\",\"passScore\":60,\"dailyGoal\":90,\"motion\":\"full\",\"autoCheck\":true,\"checkPause\":\"normal\"}"
+    ]
+  }
+]

@@ -1,0 +1,46 @@
+import { launch, shot, APP, save, uptime } from './lib.mjs';
+import { installInk, installProbe, takeEv, lineInk, pen, bbox } from './pen.mjs';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const { browser, page } = await launch({ w: 1368, h: 912 });
+await page.goto(APP + '#/course/ak1-c1/written'); await sleep(2000);
+await installInk(page); await installProbe(page);
+const P = await pen(page);
+const padR = async () => page.evaluate(() => { const r = document.querySelector('.inkpad.is-flow').getBoundingClientRect(); return { x: r.x, y: r.y, fl: { ...document.querySelector('.flow-layer').dataset }, words: [...document.querySelectorAll('.answer-line .aword')].map((l) => l.className.replace(/\s+/g, ' ')) }; });
+let R = await padR();
+console.log(JSON.stringify(R));
+const gap = Number(R.fl.f) * 0.3;
+const words = ['أنا', 'طالب', 'مصري', 'وأسكن', 'في', 'واشنطن'];
+// word 1, rest
+let ink = await lineInk(page, words[0], { rightLocal: Number(R.fl.nextRight || R.fl['next-right'] || R.fl.firstRight) });
+console.log('ink1', JSON.stringify(ink.box), ink.g, ink.print);
+await P.write(ink.strokes, R.x, R.y);
+await sleep(3000);
+let e = await takeEv(page); console.log('W1', JSON.stringify(e.ev.map((x) => ({ ...x, t: Math.round(x.t) }))));
+await shot(page, 'P-probe-01');
+R = await padR(); console.log(JSON.stringify(R));
+// word 2 then word 3 at once
+let right = Number(R.fl.nextRight);
+ink = await lineInk(page, words[1], { rightLocal: right });
+await P.write(ink.strokes, R.x, R.y);
+await sleep(250);
+ink = await lineInk(page, words[2], { rightLocal: ink.box.x0 - gap });
+await P.write(ink.strokes, R.x, R.y);
+await sleep(3000);
+e = await takeEv(page); console.log('W2W3', JSON.stringify(e.ev.map((x) => ({ ...x, t: Math.round(x.t) }))));
+await shot(page, 'P-probe-02');
+R = await padR(); console.log(JSON.stringify(R));
+// wrong word for word 4 (write مغربية), then word 5 at once
+right = Number(R.fl.nextRight);
+ink = await lineInk(page, 'مغربية', { rightLocal: right });
+await P.write(ink.strokes, R.x, R.y);
+await sleep(250);
+const ink5 = await lineInk(page, words[4], { rightLocal: ink.box.x0 - gap });
+await P.write(ink5.strokes, R.x, R.y);
+await sleep(600); await shot(page, 'P-probe-03a');
+await sleep(2400);
+e = await takeEv(page); console.log('WRONG', JSON.stringify(e.ev.map((x) => ({ ...x, t: Math.round(x.t) }))));
+await shot(page, 'P-probe-03');
+const dom = await page.evaluate(() => ({ fl: document.querySelector('.flow-layer').outerHTML.replace(/<canvas[^>]*><\/canvas>/g, '[c]').slice(0, 2500), btns: [...document.querySelectorAll('button')].filter((b) => b.getBoundingClientRect().width).map((b) => b.innerText.trim()).filter(Boolean), bar: document.body.innerText.slice(-500) }));
+console.log(JSON.stringify(dom, null, 1));
+console.log(JSON.stringify(await page.evaluate(() => window.__spoken)));
+await browser.close();

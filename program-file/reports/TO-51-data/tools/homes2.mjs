@@ -1,0 +1,48 @@
+import { launch, shot, APP, save, uptime, logLine } from './lib.mjs';
+import { state, click, walkPart } from './walker.mjs';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const [w, h] = process.argv[2].split('x').map(Number);
+const profile = process.argv[3], tag = process.argv[4];
+const { browser, page } = await launch({ w, h, profile });
+const L = (o) => logLine(`${tag}.jsonl`, o);
+L({ kind: 'run', u0: uptime() });
+await page.goto(APP + '#/'); await sleep(1500);
+await shot(page, `${tag}-01-home-after-today`);
+let st = await state(page);
+L({ kind: 'home-after-today', text: st.text.slice(0, 700) });
+// Review now
+await click(page, /^Review now$/); await sleep(1500);
+await shot(page, `${tag}-02-review-open`);
+st = await state(page);
+L({ kind: 'review-open', hash: st.hash, text: st.text.slice(0, 500) });
+let r = await walkPart(page, { tag: `${tag}-review`, logFile: `${tag}-review.jsonl`, deadline: Date.now() + 2.5 * 60e3 });
+L({ kind: 'review-end', last: r.events[r.events.length - 1] });
+// Keep writing from Practice tab
+await page.goto(APP + '#/'); await sleep(1000);
+await page.getByRole('tab', { name: /Practice/ }).first().click().catch(() => {});
+await sleep(800);
+const kw = page.locator('button:visible', { hasText: /Keep writing/ });
+L({ kind: 'kw-buttons', n: await kw.count(), texts: await kw.allInnerTexts() });
+await kw.first().click().catch(() => {});
+await sleep(1500);
+await shot(page, `${tag}-03-keepwriting-open`);
+st = await state(page);
+L({ kind: 'kw-open', hash: st.hash, text: st.text.slice(0, 600), btns: st.btns.map((b) => b.t).filter(Boolean) });
+r = await walkPart(page, { tag: `${tag}-keep`, logFile: `${tag}-keep.jsonl`, maxSteps: 14, deadline: Date.now() + 1.5 * 60e3 });
+st = await state(page);
+await shot(page, `${tag}-04-keepwriting-later`);
+const fin = await click(page, /^Finish$/);
+await sleep(1500);
+await shot(page, `${tag}-05-keepwriting-finish`);
+st = await state(page);
+L({ kind: 'kw-finish', fin, text: st.text.slice(0, 800), btns: st.btns.map((b) => b.t).filter(Boolean) });
+// Achievements
+await page.goto(APP + '#/'); await sleep(1000);
+await page.locator('button[aria-label^="Badges"]').first().click().catch(() => {});
+await sleep(1200);
+await shot(page, `${tag}-06-achievements`); await shot(page, `${tag}-06-achievements-full`, true);
+st = await state(page);
+L({ kind: 'achievements', hash: st.hash, text: st.text.slice(0, 2500) });
+L({ kind: 'end', u1: uptime(), log: page.__log.slice(0, 20), claude: page.__claude });
+console.log(st.text.slice(0, 1800));
+await browser.close();

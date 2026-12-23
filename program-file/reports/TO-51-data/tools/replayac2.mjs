@@ -1,0 +1,13 @@
+import { launch, APP, logLine } from './lib.mjs';
+import { walkPart, click, state } from './walker.mjs';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const { browser, page } = await launch({ w: 1368, h: 912, profile: '/tmp/s51/prof-ac2' });
+const read = async () => page.evaluate(() => { const s = localStorage.getItem('qalam.settings.v1'); return s ? s : 'unset(default on)'; });
+const step = async (name, fn) => { await fn(); const v = await read(); logLine('E-autocheck-replay.jsonl', { step: name, settings: v }); console.log(name, v.slice(0, 200)); };
+await step('compose', async () => { await page.goto(APP + '#/course/ak1-c1/compose'); await sleep(1500); await click(page, /^Done$/); await sleep(500); });
+await step('today', async () => { await page.goto(APP + '#/'); await sleep(1200); await click(page, /^Start today$/); await sleep(1200); await walkPart(page, { tag: 'ac2', shots: false, deadline: Date.now() + 2.5 * 60e3 }); });
+await step('home-continue', async () => { await page.goto(APP + '#/'); await sleep(1000); await click(page, /^Continue$/); await sleep(1500); });
+await step('review', async () => { await page.goto(APP + '#/'); await sleep(1000); await click(page, /^Review now$/); await sleep(1200); await walkPart(page, { tag: 'ac2r', shots: false, deadline: Date.now() + 1.5 * 60e3 }); });
+await step('keep', async () => { await page.goto(APP + '#/'); await sleep(1000); await page.getByRole('tab', { name: /Practice/ }).first().click().catch(() => {}); await sleep(700); await page.locator('button:visible', { hasText: /Keep writing/ }).first().click().catch(() => {}); await sleep(1200); await walkPart(page, { tag: 'ac2k', shots: false, maxSteps: 14, deadline: Date.now() + 1.2 * 60e3 }); await click(page, /^Finish$/); await sleep(1000); });
+await step('badges', async () => { await page.goto(APP + '#/'); await sleep(1000); await page.locator('button[aria-label^="Badges"]').first().click().catch(() => {}); await sleep(1000); });
+await browser.close();

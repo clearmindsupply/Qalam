@@ -1,0 +1,130 @@
+{
+ "1368 D3": {
+  "n": 31,
+  "median": 84,
+  "min": 48,
+  "max": 330,
+  "first_n": 11,
+  "first_late": 9,
+  "later_n": 20,
+  "later_late": 5,
+  "wrong": 0,
+  "firstOpenMs": [
+   9993,
+   9842,
+   10383,
+   6772,
+   8807,
+   12173,
+   7812,
+   7144,
+   13338,
+   9209,
+   10513
+  ]
+ },
+ "1368 D5 Short": {
+  "n": 26,
+  "checked": 25,
+  "median": 711,
+  "min": 706,
+  "max": 1236,
+  "longer": 5,
+  "longerMedian": 1233,
+  "missed": 1
+ },
+ "1368 D5 Normal": {
+  "n": 69,
+  "checked": 62,
+  "median": 1209.0,
+  "min": 674,
+  "max": 2112,
+  "longer": 16,
+  "longerMedian": 2107.0,
+  "missed": 2
+ },
+ "1368 D5 Long": {
+  "n": 16,
+  "checked": 15,
+  "median": 2011,
+  "min": 2005,
+  "max": 3514,
+  "longer": 7,
+  "longerMedian": 3508,
+  "missed": 1
+ },
+ "1368 D4": {
+  "n": 24,
+  "missed": 22,
+  "accepted": 2,
+  "median": 2107.0,
+  "min": 1206,
+  "max": 2109,
+  "at1206": 8,
+  "at2100": 14
+ },
+ "390 D3": {
+  "n": 33,
+  "median": 65,
+  "min": 47,
+  "max": 239,
+  "first_n": 11,
+  "first_late": 2,
+  "later_n": 22,
+  "later_late": 1,
+  "wrong": 0,
+  "firstOpenMs": [
+   4997,
+   3940,
+   4984,
+   4217,
+   4958,
+   4549,
+   4360,
+   2578,
+   5145,
+   5128,
+   5261
+  ]
+ },
+ "390 D5 Short": {
+  "n": 26,
+  "checked": 24,
+  "median": 706.5,
+  "min": 705,
+  "max": 1233,
+  "longer": 8,
+  "longerMedian": 1231.0,
+  "missed": 2
+ },
+ "390 D5 Normal": {
+  "n": 50,
+  "checked": 30,
+  "median": 2105.0,
+  "min": 1204,
+  "max": 2357,
+  "longer": 17,
+  "longerMedian": 2106,
+  "missed": 2
+ },
+ "390 D5 Long": {
+  "n": 16,
+  "checked": 15,
+  "median": 2009,
+  "min": 2005,
+  "max": 3507,
+  "longer": 6,
+  "longerMedian": 3506.5,
+  "missed": 1
+ },
+ "390 D4": {
+  "n": 24,
+  "missed": 19,
+  "accepted": 5,
+  "median": 2108,
+  "min": 1207,
+  "max": 2111,
+  "at1206": 4,
+  "at2100": 15
+ }
+}

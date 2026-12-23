@@ -1,0 +1,20 @@
+import { launch, shot, APP, save, logLine } from './lib.mjs';
+import { state, click } from './walker.mjs';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const { browser, page } = await launch({ w: 1368, h: 912 });
+await page.goto(APP + '#/course/ak1-c1/listen'); await sleep(1500);
+for (let k = 0; k < 10; k++) { const st = await state(page); if (/Answer that you live in Washington/.test(st.text)) break; await click(page, /^Skip$/); await sleep(700); }
+await page.evaluate(() => window.__spoken.splice(0));
+await click(page, /^Hint$/); await sleep(800);
+await shot(page, 'C-1368-hint-open');
+let st = await state(page);
+const hintText = st.text.split('Hint').slice(-1)[0].slice(0, 300);
+await click(page, /^Show me this word$/); await sleep(600);
+await shot(page, 'C-1368-showme-listen-answer-0.6s');
+await sleep(1500);
+await shot(page, 'C-1368-showme-listen-answer-2.1s');
+st = await state(page);
+const sp = await page.evaluate(() => window.__spoken.splice(0));
+save('C-1368-hint-showme.json', { hintText, after: st.text.slice(0, 600), spoken: sp, btns: st.btns.map((b) => b.t) });
+console.log(hintText.replace(/\n+/g, ' | '), '\n', JSON.stringify(sp));
+await browser.close();

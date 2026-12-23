@@ -1,0 +1,54 @@
+[
+  {
+    "st": "What does this word mean?",
+    "wrong": "Egyptian (woman)",
+    "box": [
+      {
+        "t": "أَسْكُن",
+        "w": 57,
+        "sw": 57,
+        "cw": 57,
+        "pw": 442,
+        "ov": "visible",
+        "cls": "",
+        "pcls": "slip-body"
+      },
+      {
+        "t": "مِصْرِيَّة",
+        "w": 61,
+        "sw": 0,
+        "cw": 0,
+        "pw": 442,
+        "ov": "visible",
+        "cls": "",
+        "pcls": "slip-body"
+      }
+    ]
+  },
+  {
+    "st": "Which word means 'you live (to a man)'?",
+    "wrong": "مِصْرِيَّة",
+    "box": [
+      {
+        "t": "تَسْكُن",
+        "w": 59,
+        "sw": 59,
+        "cw": 59,
+        "pw": 442,
+        "ov": "visible",
+        "cls": "",
+        "pcls": "slip-body"
+      },
+      {
+        "t": "مِصْرِيَّة",
+        "w": 61,
+        "sw": 0,
+        "cw": 0,
+        "pw": 442,
+        "ov": "visible",
+        "cls": "",
+        "pcls": "slip-body"
+      }
+    ]
+  }
+]

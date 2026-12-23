@@ -1,0 +1,13 @@
+import { launch, shot, APP, save, uptime, logLine } from './lib.mjs';
+import { state } from './walker.mjs';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const [w, h] = process.argv[2].split('x').map(Number);
+const { browser, page } = await launch({ w, h, profile: process.argv[3] });
+const t0 = Date.now();
+await page.goto(APP); await sleep(2000);
+await shot(page, `A-${w}-01-first-screen`); await shot(page, `A-${w}-01-first-screen-full`, true);
+const st = await state(page);
+const over = await page.evaluate(() => { const W = document.documentElement.clientWidth; const o = []; document.querySelectorAll('body *').forEach((e) => { const r = e.getBoundingClientRect(); if (r.width > 0 && (r.right > W + 1 || r.left < -1) && getComputedStyle(e).position !== 'fixed') o.push(e.tagName + '.' + String(e.className).slice(0, 40) + ' ' + Math.round(r.left) + '-' + Math.round(r.right)); }); return { W, sw: document.documentElement.scrollWidth, o: o.slice(0, 15) }; });
+logLine(`A-${w}-first.jsonl`, { ms: Date.now() - t0, text: st.text.slice(0, 1200), over, up: uptime() });
+console.log(JSON.stringify(over), st.text.slice(0, 600));
+await browser.close();
