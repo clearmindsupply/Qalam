@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { loadavg } from 'node:os';
+import { findLesson, lessonPart } from '../../src/course';
 import { FAKE_SPEECH, open, penSession, skipItem, writeOnPad, writePadPaths, type Pt } from './helpers';
 
 /**
@@ -287,6 +288,40 @@ for (const [W, H] of SIZES) {
       test
         .info()
         .annotations.push({ type: 'G1 wait', description: `${Math.round(g.waitMs)} ms past the accept, load ${loadavg()[0].toFixed(2)}` });
+    });
+
+    // TO-54 item G (cold run friction 27): a New words part builds its lesson's word models while the learner reads
+    // the first card, so the first check is gated: before, they were built only once the pad opened, and most first
+    // checks came before they were ready and were graded by the shape check alone.
+    test('TO-54 G: the first card of a New words part builds the word models, so its first check is gated', async ({ page }) => {
+      const route = 'course/ak1-c1/words-1';
+      const first = (lessonPart(findLesson('ak1-c1')!.lesson, 'words-1') ?? []).find((ex) => ex.kind === 'write');
+      if (first?.kind !== 'write') throw new Error('no write item');
+      await open(page, route);
+      await expect(page.locator('.ex-intro')).toBeVisible();
+      // On the card, before Write it: every word the first check can ask for is built.
+      await expect
+        .poll(
+          () =>
+            page.evaluate((text) => {
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              const q = (window as any).__qalam;
+              const scope: string[] = q.scopeFor([text]).lesson;
+              return scope.filter((w) => !q.cachedModel(w, q.arabic)).length;
+            }, first.text),
+          { timeout: 30_000, message: 'models not built while the card shows' },
+        )
+        .toBe(0);
+      await expect(page.locator('.ex-intro')).toBeVisible();
+      await page.locator('.checkbar .btn-primary').click();
+      await expect(page.locator('.ex-write .ex-sub')).toHaveText(first.prompt);
+      const c = await penSession(page);
+      await writePadPaths(page, c, await probeInk(page, first.text));
+      await checkTimed(page);
+      await expect(bar(page)).toHaveAttribute('data-state', 'correct');
+      const g = (await lastGate(page))!;
+      expect(g.late, `outcome ${g.outcome}`).not.toBe('models');
+      expect((g as { built?: number }).built).toBe(0);
     });
 
     test('G1 live: the right word on the pad is accepted, with its XP', async ({ page }) => {
