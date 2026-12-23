@@ -1679,6 +1679,36 @@ for (const [W, H] of SIZES) {
       }
     });
 
+    // TO-53 item C (cold run item 4): Listen and answer's line shows as many slots as the Hint's answer has
+    // words, never the longest answer's; the short answer and the longer one still count, and the line
+    // follows the longer one once its first word is written.
+    test("TO-53 C: Listen and answer shows the Hint's answer length, and the short and long answers still count", async ({ page }) => {
+      test.setTimeout(120_000);
+      await withSettings(page, { checkPause: 'short' });
+      const route = 'course/ak1-c1/listen';
+      const prompt = 'Answer that you live in Washington.';
+      const line = page.locator('.answer-line:not(.answer-measure) .aword');
+      for (const answer of [
+        ['في', 'واشنطن'],
+        ['أنا', 'أسكن', 'في', 'واشنطن'],
+      ]) {
+        await openFresh(page, route, itemAt(route, withPrompt(prompt)));
+        await expect(page.locator('.ex-sub')).toHaveText(prompt);
+        await page.getByRole('button', { name: 'Hint' }).click();
+        await expect(page.locator('.hint-line')).toHaveText('One answer:أَسْكُن (askun) and 2 more words.');
+        await expect(line).toHaveCount(3);
+        await expect(page.locator('.aword-blank')).toHaveCount(3);
+        const c = await penSession(page);
+        await writeAndSet(page, c, answer.slice(0, 1));
+        // After its first word the line follows the answer being written.
+        await expect(line).toHaveCount(answer.length);
+        await writeAndSet(page, c, answer.slice(1));
+        await expect(bar(page)).toHaveAttribute('data-state', 'correct');
+        await expect(page.locator('.reveal-answer')).toHaveText(`Answer: ${answer.join(' ')}`);
+        await expect(page.locator('.result-detail')).toContainText('Every word right on the first try.');
+      }
+    });
+
     test('AF-5: with "Check words as I write" off, nothing is checked by itself and Check word sets the word', async ({ page }) => {
       await withSettings(page, { autoCheck: false, checkPause: 'short' });
       await open(page, 'course/m1-l4/listen');

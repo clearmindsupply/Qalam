@@ -175,13 +175,21 @@ interface Attempt {
 
 /**
  * A sentence's state from the words set so far: the answers still possible, the one the set words
- * complete (if any), the longest one the answer line follows, and what the next word can be.
+ * complete (if any), the one the answer line follows, and what the next word can be.
+ *
+ * The answer line follows the item's own sentence (the first candidate) while the words set so far fit
+ * it and it still has a word to write, so a Copy's model, a Trace's faint words and a Listen and answer
+ * item's slots name the sentence its prompt, transliteration and Hint name (TO-53 items B and C). Once
+ * the words leave it for another accepted answer, or a longer answer goes on from it, the line follows
+ * the longest answer still possible. Every answer stays accepted either way.
  */
 function sentenceView(candidates: Candidate[], words: SetWord[]) {
   const k = words.length;
   const live = candidates.filter((c) => words.every((w, i) => c.words[i] === w.word));
   const matched = live.find((c) => c.words.length === k);
   const longest = live.reduce<Candidate | undefined>((a, c) => (!a || c.words.length > a.words.length ? c : a), undefined);
+  const own = candidates[0];
+  const model = live.includes(own) && own.words.length > k ? own : longest;
   const targets: Target[] = [];
   for (const c of live)
     if (c.words[k] && !targets.some((t) => t.text === c.words[k]))
@@ -190,7 +198,7 @@ function sentenceView(candidates: Candidate[], words: SetWord[]) {
     live.map((c) => c.words),
     words.map((w) => w.word),
   );
-  return { k, live, matched, longest, targets, offers };
+  return { k, live, matched, model, targets, offers };
 }
 
 /** What setting `word` as the next word does: it completes an answer, and whether a longer one is still possible. */
@@ -462,7 +470,7 @@ export function WritingExercise({
   const finished = multi && sent.done;
   /** The done state shows once the pen that set the last word is up (2.6) */
   const finishedView = finished && !holdDone;
-  const shown = (finished ? matched : view.longest) ?? candidates[0];
+  const shown = (finished ? matched : view.model) ?? candidates[0];
   const targets: Target[] = multi ? view.targets : candidates.map((c) => ({ text: c.text, say: c.say, keys: c.keys }));
   // Once the last word is set, the pad keeps its layout rather than jumping to the whole line.
   const current = targets[0]?.text ?? setWords.at(-1)?.word ?? ex.text;

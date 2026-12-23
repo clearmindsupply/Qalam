@@ -1,5 +1,7 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { MODULES } from '../../src/course';
+import { hintStart } from '../../src/exercises/hint';
+import type { WriteExercise } from '../../src/exercises/types';
 import { splitWords } from '../../src/writing/sentence';
 import { open } from './helpers';
 
@@ -197,4 +199,82 @@ test('a different word does not pass', async ({ page }) => {
     ]),
   );
   for (const r of res) expect(r.score, `${r.drawn} for ${r.target} ${r.dotHints}`).toBeLessThan(60);
+});
+
+// TO-53 items B and C: the answer line names the sentence the item names. A Copy or Trace item that also
+// accepts another answer (أنا أسكن في شيكاغو beside أسكن في شيكاغو) shows its own sentence as the model,
+// highlights its own first word and names it in the pad's label, as its prompt and transliteration do; a
+// Listen and answer item shows as many slots as the Hint's answer has words. Every such item in the
+// course, opened in its part through the app. The other answers still count (answers.spec).
+type Seen = { at: number; ex: WriteExercise };
+const sentenceItems = (keep: (ex: WriteExercise) => boolean) => {
+  const out: { route: string; items: Seen[] }[] = [];
+  for (const m of MODULES)
+    for (const l of m.lessons)
+      for (const [part, exs] of Object.entries(l.parts)) {
+        const items = (exs ?? []).flatMap((ex, at) => (ex.kind === 'write' && keep(ex) ? [{ at, ex }] : []));
+        if (items.length) out.push({ route: `course/${l.id}/${part}`, items });
+      }
+  return out;
+};
+const otherAnswers = (ex: WriteExercise) =>
+  (ex.answers ?? []).length > 0 && [ex.text, ...ex.answers!.map((a) => a.text)].some((t) => splitWords(t).length > 1);
+
+/** Move on from the item on screen: Skip, then Continue where Skip shows what was said first. */
+async function stepOn(page: Page) {
+  // The runner mounts each item afresh: mark this one, and wait for an unmarked one.
+  await page.locator('.runner-main').evaluate((el) => el.setAttribute('data-left', ''));
+  await page.locator('.checkbar').getByRole('button', { name: 'Skip', exact: true }).click();
+  const next = page.locator('.runner-main:not([data-left])');
+  const shown = page.locator('.checkbar').getByRole('button', { name: 'Continue', exact: true });
+  await expect(next.or(shown).first()).toBeVisible();
+  if (!(await next.count())) await shown.click();
+  await expect(next).toBeVisible();
+}
+
+/** Walk each part to its items, in order, and run `check` on each. */
+async function walkItems(page: Page, parts: { route: string; items: Seen[] }[], check: (s: Seen, route: string) => Promise<void>) {
+  for (const { route, items } of parts) {
+    await page.goto('about:blank');
+    await open(page, route);
+    let pos = 0;
+    for (const s of items) {
+      for (; pos < s.at; pos++) await stepOn(page);
+      await expect(page.locator('.ex-sub'), `${route} item ${s.at}`).toHaveText(s.ex.prompt);
+      await check(s, route);
+    }
+  }
+}
+
+test.describe("the answer line names the item's own sentence (TO-53 items B and C)", () => {
+  test.describe.configure({ timeout: 480_000 });
+
+  test('every Copy and Trace item that also takes another answer shows its own sentence, first word and label', async ({ page }) => {
+    const parts = sentenceItems((ex) => (ex.mode === 'copy' || ex.mode === 'trace') && otherAnswers(ex));
+    // The pattern the cold run found once (item 3) is course-wide: 50 items in 26 parts at the time of TO-53.
+    expect(parts.flatMap((p) => p.items).length).toBeGreaterThanOrEqual(35);
+    const wrong: string[] = [];
+    await walkItems(page, parts, async ({ at, ex }, route) => {
+      const words = splitWords(ex.text);
+      const line = await page.locator('.answer-line:not(.answer-measure) .aword').allTextContents();
+      const current = await page.locator('.answer-line:not(.answer-measure) .aword.is-current').textContent();
+      const label = await page.locator('.pad').getAttribute('aria-label');
+      const title = ex.mode === 'copy' ? 'Copy' : 'Trace';
+      if (line.join(' ') !== words.join(' ') || current !== words[0] || label !== `Writing pad. ${title} ${words[0]}`)
+        wrong.push(`${route} item ${at} "${ex.text}": line "${line.join(' ')}", next "${current}", label "${label}"`);
+    });
+    expect(wrong, wrong.join('\n')).toEqual([]);
+  });
+
+  test("every Listen and answer item in a Listen and write part shows as many slots as the Hint's answer has words", async ({ page }) => {
+    const parts = sentenceItems((ex) => ex.title === 'Listen and answer' && otherAnswers(ex)).filter((p) => p.route.endsWith('/listen'));
+    const wrong: string[] = [];
+    await walkItems(page, parts, async ({ at, ex }, route) => {
+      const slots = await page.locator('.answer-line:not(.answer-measure) .aword').count();
+      const hint = hintStart(ex);
+      if (slots !== hint.more + 1)
+        wrong.push(`${route} item ${at} "${ex.prompt}": ${slots} slots, the Hint says ${hint.word} and ${hint.more} more`);
+    });
+    expect(wrong, wrong.join('\n')).toEqual([]);
+  });
 });
