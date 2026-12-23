@@ -1,0 +1,47 @@
+part lists and labels identical: True
+identical parts 369 reordered only 38 changed 1
+review keys multiset same per part: True
+CHANGED ('m1-l1', 'compose')
+   HEAD {"ex": {"cues": [{"ar": "السلام عليكم", "cue": "Say “Hello.”", "en": "Hello.", "say": "السَّلامُ عَلَيْكُم"}, {"ar": "وعليكم السلام أنا بخير الحمد لله", "cue": "Say “And hello to you. I'm fine, thank God.”", "en": "And hello to you. I'm fine, thank God.", "say": "وَعَلَيْكُمُ السَّلام أَنا بِخَيْر الحَمْدُ لِلّه"}, {"ar": "كيف حالك", "cue": "Ask “How are you?” (to a man)", "en": "How are you? (to 
+   BASE {"ex": {"cues": [{"ar": "وعليكم السلام أنا بخير الحمد لله", "cue": "Say “And hello to you. I'm fine, thank God.”", "en": "And hello to you. I'm fine, thank God.", "say": "وَعَلَيْكُمُ السَّلام أَنا بِخَيْر الحَمْدُ لِلّه"}, {"ar": "السلام عليكم", "cue": "Say “Hello.”", "en": "Hello.", "say": "السَّلامُ عَلَيْكُم"}, {"ar": "كيف حالك", "cue": "Ask “How are you?” (to a man)", "en": "How are you? (to 
+reordered by part id: {'written': 38}
+reordered lessons: m1-l1 m1-l2 m1-l3 m1-l4 m1-l5 ak1-c1 ak1-c2 ak1-c3 ak1-c4 ak1-c5 ak1-c6 ak1-c7 ak1-c8 ak1-c9 ak1-c10 ak1-c11 ak1-c12 ak1-c13 ak2-l1 ak2-l2 ak2-l3 ak2-l4 ak2-l5 ak2-l6 ak2-l7 ak2-l8 ak2-l9 ak2-l10 ak3-l1 ak3-l2 ak3-l3 ak3-l4 ak3-l5 ak3-l6 ak3-l7 ak3-l8 ak3-l9 ak3-l10
+m1-l1 written base ctcccrr -> head tccccrr trace was at [1]
+m1-l2 written base ctcccrr -> head tccccrr trace was at [1]
+m1-l3 written base ctcccrr -> head tccccrr trace was at [1]
+m1-l4 written base ctcccrr -> head tccccrr trace was at [1]
+m1-l5 written base ctcccrr -> head tccccrr trace was at [1]
+ak1-c1 written base ctccccrrr -> head tcccccrrr trace was at [1]
+ak1-c2 written base ctccccrrr -> head tcccccrrr trace was at [1]
+ak1-c3 written base ctccccrrr -> head tcccccrrr trace was at [1]
+ak1-c4 written base ctccccrrr -> head tcccccrrr trace was at [1]
+ak1-c5 written base ctcccccrrr -> head tccccccrrr trace was at [1]
+ak1-c6 written base ctccccrr -> head tcccccrr trace was at [1]
+ak1-c7 written base ctccccrr -> head tcccccrr trace was at [1]
+ak1-c8 written base ctccccrr -> head tcccccrr trace was at [1]
+ak1-c9 written base ctccccrr -> head tcccccrr trace was at [1]
+ak1-c10 written base ctccccrr -> head tcccccrr trace was at [1]
+ak1-c11 written base ctccccrr -> head tcccccrr trace was at [1]
+ak1-c12 written base ctccccrr -> head tcccccrr trace was at [1]
+ak1-c13 written base cctcccrr -> head tcccccrr trace was at [2]
+ak2-l1 written base ctcccrr -> head tccccrr trace was at [1]
+ak2-l2 written base ctcccrr -> head tccccrr trace was at [1]
+ak2-l3 written base ctcccrr -> head tccccrr trace was at [1]
+ak2-l4 written base ctccccrr -> head tcccccrr trace was at [1]
+ak2-l5 written base ctcccrr -> head tccccrr trace was at [1]
+ak2-l6 written base ctcccrr -> head tccccrr trace was at [1]
+ak2-l7 written base ctcccrrr -> head tccccrrr trace was at [1]
+ak2-l8 written base ctcccrr -> head tccccrr trace was at [1]
+ak2-l9 written base ctcccrr -> head tccccrr trace was at [1]
+ak2-l10 written base ctcccrr -> head tccccrr trace was at [1]
+ak3-l1 written base ctcccrr -> head tccccrr trace was at [1]
+ak3-l2 written base ctcccrr -> head tccccrr trace was at [1]
+ak3-l3 written base ctcccrr -> head tccccrr trace was at [1]
+ak3-l4 written base ctcccrr -> head tccccrr trace was at [1]
+ak3-l5 written base ctcccrr -> head tccccrr trace was at [1]
+ak3-l6 written base ctcccrr -> head tccccrr trace was at [1]
+ak3-l7 written base ctcccrr -> head tccccrr trace was at [1]
+ak3-l8 written base ctcccrr -> head tccccrr trace was at [1]
+ak3-l9 written base ctcccrr -> head tccccrr trace was at [1]
+ak3-l10 written base ctcccrr -> head tccccrr trace was at [1]
+asWritten: changed 1 reordered 38 [('m1-l1', 'compose')]

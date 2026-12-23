@@ -59,7 +59,7 @@ Every acceptance criterion is met. Items A to G reproduce on df97194 (whose dist
 - Clean copy: `git archive 7bd95ff | tar -x -C /tmp/ivv52`, node_modules linked to wt/FLOW. Base: `git archive df97194` to /tmp/ivv52b; its committed dist equals a fresh build and the cold run's build (2c3da629...).
 - `npx tsc --noEmit` exit 0 (static-tsc.txt); `npx eslint .` exit 0; `npx prettier --check .` "All matched files use Prettier code style!"; `npx vitest run` 64 files, 838 passed (static-vitest.txt).
 - `npm run build` twice: f90474b2... both times, equal to `git show 7bd95ff:dist/index.html` (build-twice.txt). Per commit (dist-per-commit.txt): all six src commits EQUAL.
-- Specs on 7bd95ff, `CHROME_PATH=/usr/bin/google-chrome npx playwright test <spec> --workers=1 --shard=k/n` (specs/*.txt), load 1.7 to 6.5 from other seats, no synthetic load: speech 10/10, storage 8/8, today 7/7, gamify 8/8, celebrate 10/10, xp 17/17, compose 4/4, path 15/15, course 19/19, words 13/13 (4 shards), course-writing COURSE_WRITING_RESULT (10 shards). No failure and no timing failure, so none needed a rerun on df97194.
+- Specs on 7bd95ff, `CHROME_PATH=/usr/bin/google-chrome npx playwright test <spec> --workers=1 --shard=k/n` (specs/*.txt), load 1.5 to 6.9 (1-minute average at shard start and end) with other seats running, no synthetic load: speech 10/10, storage 8/8, today 7/7, gamify 8/8, celebrate 10/10, xp 17/17, compose 4/4, path 15/15, course 19/19, words 13/13 (4 shards), course-writing 50/50 (10 shards). No failure and no timing failure, so none needed a rerun on df97194.
 - Pins on df97194: head's test files in an extract of df97194 with df97194's dist (pins-unit-on-df97194.txt: 37 failed; pins-e2e-on-df97194-*.txt: 10 of 10 failed, each on the behavior).
 - Mutations on /tmp/ivv52m (scratch copy, each reverted, diff against 7bd95ff clean): M1 to M6 as above (mutations.txt).
 - Browser scenarios on the built dist from disk, headless Chrome for Testing 159, fake Arabic and English voices, all network blocked, Claude mocked 401; ink only from window.__qalam.skeletonStrokes (pads: the hook at pad size; sentence line: the hook at line size, word by word). Tools in verification/TO-52-ivv/tools/: a_head, a_compat, a_extra, a_downgrade, g_shots, c_today, d_midnight, e_audio, e_more, f_race, b_flash.
@@ -67,7 +67,7 @@ Every acceptance criterion is met. Items A to G reproduce on df97194 (whose dist
 ## LIMITS
 
 - Not Edge on the Surface: Chrome for Testing on Linux, stand-in voices, simulated pen ink from the README hook. Timing of speech is the stand-in's.
-- Spec timing is at the load that occurred (1.7 to 6.5 on 2 cores, with another seat's browser tests); R-132 forbids generating load.
+- Spec timing is at the load that occurred (1.5 to 6.9 on 2 cores, with another seat's browser tests); R-132 forbids generating load.
 - F: no way to prove what turned the cold run's switch off; the race is shown on df97194 and gone on head.
 - flow.spec and the other engine specs were not run in full; TO-52 does not touch the writing engine, and flow's Keep writing test was run once under mutation M6.
 - Screenshots in verification/TO-52-ivv/shots/ are 3.4 MB of JPEGs (80 files): above "a few MB" is the PM's call under R-138 whether they go to git.

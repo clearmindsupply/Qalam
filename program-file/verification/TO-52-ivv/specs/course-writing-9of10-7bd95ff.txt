@@ -1,0 +1,10 @@
+head 7bd95ff course-writing shard 9/10 start 12:38:17 load 3.54 3.24 4.05
+Running 5 tests using 1 worker, shard 9 of 10
+[1/5] [chromium] › tests/e2e/course-writing.spec.ts:116:5 › Al-Kitaab Part Three: Old tales today
+[2/5] [chromium] › tests/e2e/course-writing.spec.ts:116:5 › Al-Kitaab Part Three: Endowments and public institutions
+[3/5] [chromium] › tests/e2e/course-writing.spec.ts:116:5 › Al-Kitaab Part Three: A new generation
+[4/5] [chromium] › tests/e2e/course-writing.spec.ts:116:5 › Al-Kitaab Part Three: Arabic today and tomorrow
+[5/5] [chromium] › tests/e2e/course-writing.spec.ts:116:5 › Al-Kitaab Part Three: Religion and public life
+  5 passed (2.3m)
+end 12:40:37 load 2.30 3.01 3.86
+exit 0

@@ -1,0 +1,10 @@
+head 7bd95ff course-writing shard 8/10 start 12:35:40 load 1.54 3.39 4.26
+Running 5 tests using 1 worker, shard 8 of 10
+[1/5] [chromium] › tests/e2e/course-writing.spec.ts:116:5 › Al-Kitaab Part Two: Holidays and feasts
+[2/5] [chromium] › tests/e2e/course-writing.spec.ts:116:5 › Al-Kitaab Part Two: In the news
+[3/5] [chromium] › tests/e2e/course-writing.spec.ts:116:5 › Al-Kitaab Part Two: University today
+[4/5] [chromium] › tests/e2e/course-writing.spec.ts:116:5 › Al-Kitaab Part Three: Writers and their books
+[5/5] [chromium] › tests/e2e/course-writing.spec.ts:116:5 › Al-Kitaab Part Three: Women, work and the law
+  5 passed (2.6m)
+end 12:38:17 load 3.54 3.24 4.05
+exit 0

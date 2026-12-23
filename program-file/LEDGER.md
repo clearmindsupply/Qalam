@@ -470,3 +470,6 @@
 2026-12-23 12:35 | TO-53 | ENGINEERING | REPORTED | DONE WITH LIMITS | 26a42a0; A, B, C, E, F, G, H fixed and pinned; D not reproduced (pinned as working); answers.spec 5 of 5; flow 139, course-writing 53, padgate 22; recognize.spec:490 host-limited; vitest 808
 2026-12-23 12:35 | TO-53 | PM | RULING | R-142
 2026-12-23 12:35 | TO-53 | IVV | DISPATCHED | round 1 | model=opus
+2026-12-23 12:44 | TO-52 | IVV | IVV-PASS | round 1 PASS WITH FINDINGS | F-1 to F-7 MINOR; F-3 conflicts with TO-53's reorder | verification/TO-52-ivv.md
+2026-12-23 12:44 | TO-52 | PM | RULING | R-143 (fix round before merge; F-7: all-skipped Today is not done)
+2026-12-23 12:44 | TO-52 | ENGINEERING | FIX-ROUND 1 | same seat

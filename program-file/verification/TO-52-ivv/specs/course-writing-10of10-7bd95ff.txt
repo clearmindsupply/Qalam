@@ -1,0 +1,10 @@
+head 7bd95ff course-writing shard 10/10 start 12:40:37 load 2.30 3.01 3.86
+Running 5 tests using 1 worker, shard 10 of 10
+[1/5] [chromium] › tests/e2e/course-writing.spec.ts:116:5 › Al-Kitaab Part Three: A smaller world
+[2/5] [chromium] › tests/e2e/course-writing.spec.ts:116:5 › Al-Kitaab Part Three: Citizens and neighbors
+[3/5] [chromium] › tests/e2e/course-writing.spec.ts:116:5 › Al-Kitaab Part Three: A greener future
+[4/5] [chromium] › tests/e2e/course-writing.spec.ts:128:1 › dots a little off their spot are not called misplaced
+[5/5] [chromium] › tests/e2e/course-writing.spec.ts:140:1 › a different word does not pass
+  5 passed (1.5m)
+end 12:42:10 load 1.74 2.64 3.65
+exit 0
