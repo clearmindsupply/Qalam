@@ -223,6 +223,130 @@ const boxOf = (paths: Pt[][]) => {
   return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
 };
 
+/** A part of the model as Show me drew it: its box in pad px and the frames in which its ink first and last appeared. */
+interface ShownPart {
+  box: { x0: number; x1: number; y0: number; y1: number };
+  area: number;
+  first: number;
+  last: number;
+}
+
+/**
+ * Press Show me (this word) and watch the pad's overlay frame by frame until it ends: the parts of what it
+ * drew, each with the frame its ink started and finished in, in the order they started. The pen tip is
+ * not ink: it is left out by its colour.
+ */
+async function showMeParts(page: Page): Promise<ShownPart[]> {
+  await expect(page.getByRole('button', { name: /^Show me/ })).toBeEnabled();
+  return page.evaluate(
+    () =>
+      new Promise<ShownPart[]>((resolve) => {
+        const cv = document.querySelectorAll<HTMLCanvasElement>('.pad > canvas')[3];
+        const ctx = cv.getContext('2d')!;
+        const W = cv.width,
+          H = cv.height,
+          r = W / cv.getBoundingClientRect().width;
+        const first = new Int32Array(W * H).fill(-1),
+          last = new Int32Array(W * H).fill(-1);
+        let frame = 0,
+          started = false,
+          ended = 0;
+        let now = new Uint8Array(W * H);
+        const btn = [...document.querySelectorAll<HTMLButtonElement>('.pad-tools button')].find((b) =>
+          /Show me/.test(b.textContent ?? ''),
+        )!;
+        const step = () => {
+          const d = ctx.getImageData(0, 0, W, H).data;
+          now = new Uint8Array(W * H);
+          // The model's ink is dark; the saffron pen tip riding its edge is not counted.
+          for (let i = 0; i < W * H; i++)
+            if (d[i * 4 + 3] > 60 && d[i * 4] < 120) {
+              now[i] = 1;
+              if (first[i] < 0) first[i] = frame;
+              started = true;
+            }
+          for (let i = 0; i < W * H; i++) if (now[i] && last[i] < 0) last[i] = frame;
+          frame++;
+          if (started && !btn.disabled) ended++;
+          if (ended > 2 || frame > 1500) return done();
+          requestAnimationFrame(step);
+        };
+        // Parts of the final drawing, 8-connected.
+        const done = () => {
+          const seen = new Uint8Array(W * H);
+          const parts: ShownPart[] = [];
+          for (let i = 0; i < W * H; i++) {
+            if (!now[i] || seen[i]) continue;
+            const stack = [i];
+            seen[i] = 1;
+            let x0 = W,
+              x1 = 0,
+              y0 = H,
+              y1 = 0,
+              area = 0,
+              f = Infinity,
+              l = 0;
+            while (stack.length) {
+              const j = stack.pop()!;
+              const x = j % W,
+                y = (j - x) / W;
+              area++;
+              x0 = Math.min(x0, x);
+              x1 = Math.max(x1, x);
+              y0 = Math.min(y0, y);
+              y1 = Math.max(y1, y);
+              f = Math.min(f, first[j]);
+              l = Math.max(l, last[j]);
+              for (let dy = -1; dy <= 1; dy++)
+                for (let dx = -1; dx <= 1; dx++) {
+                  const nx = x + dx,
+                    ny = y + dy;
+                  if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+                  const k = ny * W + nx;
+                  if (now[k] && !seen[k]) {
+                    seen[k] = 1;
+                    stack.push(k);
+                  }
+                }
+            }
+            if (area * 4 < r * r) continue;
+            parts.push({ box: { x0: x0 / r, x1: (x1 + 1) / r, y0: y0 / r, y1: (y1 + 1) / r }, area: area / (r * r), first: f, last: l });
+          }
+          resolve(parts.sort((a, b) => a.first - b.first || b.box.x1 - a.box.x1));
+        };
+        btn.click();
+        requestAnimationFrame(step);
+      }),
+  );
+}
+
+/**
+ * Pen paths of a word in the order Show me drew its parts: each path goes with the part it lands on once
+ * the ink's box is laid over the drawing's box, and paths keep their own order within a part.
+ */
+function inPartsOrder(paths: Pt[][], parts: ShownPart[]): Pt[][] {
+  const ib = boxOf(paths);
+  const pb = {
+    x0: Math.min(...parts.map((p) => p.box.x0)),
+    x1: Math.max(...parts.map((p) => p.box.x1)),
+    y0: Math.min(...parts.map((p) => p.box.y0)),
+    y1: Math.max(...parts.map((p) => p.box.y1)),
+  };
+  const sx = (pb.x1 - pb.x0) / Math.max(1, ib.x1 - ib.x0),
+    sy = (pb.y1 - pb.y0) / Math.max(1, ib.y1 - ib.y0);
+  const partOf = (q: Pt[]) => {
+    const b = boxOf([q]);
+    const x = pb.x0 + ((b.x0 + b.x1) / 2 - ib.x0) * sx,
+      y = pb.y0 + ((b.y0 + b.y1) / 2 - ib.y0) * sy;
+    const away = (p: ShownPart) => Math.hypot(Math.max(0, p.box.x0 - x, x - p.box.x1), Math.max(0, p.box.y0 - y, y - p.box.y1));
+    return parts.reduce((best, p) => (away(p) < away(best) ? p : best));
+  };
+  return paths
+    .map((q, i) => ({ q, i, at: partOf(q).first }))
+    .sort((a, b) => a.at - b.at || a.i - b.i)
+    .map((x) => x.q);
+}
+
 /**
  * A word's pen paths in a hand's order: each body part right to left, a mark such as hamza right after
  * the part it sits on, then the dots. (lineInk orders bodies by their right edge, which puts the hamza
@@ -565,6 +689,65 @@ for (const [W, H] of SIZES) {
       expect(hamza.length).toBe(1);
       await lookThenFinish(page, c, 'أنا', [...ink.bodies.filter((p) => !hamza.includes(p)), ...ink.dots], hamza, 1500);
     });
+
+    // TO-53 item A (cold run item 2): Show me this word draws the order the README asks for on the line,
+    // the letter's body first and a hamza after it (أ starts with its alif), dots last. Read off the pad's
+    // overlay as it plays, so the order is the one a learner sees.
+    test('TO-53 A: Show me this word draws أنا alif first, its hamza after the alif, and the dot last', async ({ page }) => {
+      await openFresh(page, 'course/ak1-c1/written', itemAt('course/ak1-c1/written', withText('أنا أمريكية')));
+      const parts = await showMeParts(page);
+      // Alif, hamza, نا, the dot of ن: four parts, the first a tall stroke, the hamza next, above it.
+      expect(parts.length, JSON.stringify(parts)).toBe(4);
+      const [alif, hamza, rest, dot] = parts;
+      expect(alif.box.y1 - alif.box.y0, 'the first part drawn is the alif').toBeGreaterThan(1.6 * (alif.box.x1 - alif.box.x0));
+      expect(hamza.box.y1, 'the hamza sits above the alif').toBeLessThanOrEqual(alif.box.y0 + 2);
+      expect(hamza.first, 'the hamza starts once the alif is drawn').toBeGreaterThanOrEqual(alif.last);
+      expect(rest.box.x1, 'then the piece to its left').toBeLessThan(alif.box.x0);
+      expect(dot.first, 'the dot comes last').toBeGreaterThanOrEqual(rest.last);
+    });
+
+    // And a learner who copies that order, writing on without resting the pen, is not marked wrong on the
+    // next word. Each word's order comes from Show me itself; the second word's Show me is read once أنا is
+    // set, then the item opens afresh and both words are written at once, the next 0.39F to the left.
+    for (const s of [
+      { route: 'course/ak1-c1/written', text: 'أنا طالب مصري وأسكن في واشنطن', words: ['أنا', 'طالب'] },
+      { route: 'course/ak1-c1/written', text: 'أنا أمريكية', words: ['أنا', 'أمريكية'] },
+    ])
+      test(`TO-53 A: ${s.words.join(' then ')} copied in Show me's order, written on at once, are both right on the first try`, async ({
+        page,
+      }) => {
+        const skip = itemAt(s.route, withText(s.text));
+        // The second word's Show me, read where it plays once the first word is set.
+        await openFresh(page, s.route, skip);
+        let c = await penSession(page);
+        await writeLineWord(page, c, s.words[0]);
+        await expect(typedWord(page, s.words[0])).toBeAttached({ timeout: 8000 });
+        await page.waitForTimeout(500);
+        const second = await showMeParts(page);
+        // Now afresh: Show me for the first word, then both words in Show me's order, at once.
+        await openFresh(page, s.route, skip);
+        c = await penSession(page);
+        const g = await flowGeom(page);
+        const first = await showMeParts(page);
+        const a = await lineInk(page, s.words[0], g.F, g.nextRight, g.baseline, 1.05);
+        const one = inPartsOrder([...a.bodies, ...a.dots], first);
+        const b = await lineInk(page, s.words[1], g.F, boxOf(one).x0 - 0.39 * g.F, g.baseline, 1.05);
+        const two = inPartsOrder([...b.bodies, ...b.dots], second);
+        if (/^[أإآ]/.test(s.words[1])) {
+          // What Show me asks: the alif before its hamza, so the next word never starts with a mark.
+          const hamzaAt = two.findIndex((q) => boxOf([q]).y1 < boxOf([two[0]]).y0 + 2);
+          expect.soft(hamzaAt, `${s.words[1]}: the hamza comes after the alif`).toBeGreaterThan(0);
+        }
+        await writePadPaths(page, c, [...one, ...two]);
+        expect((await nextSet(page, 0)).word).toBe(s.words[0]);
+        expect((await nextSet(page, 1)).word).toBe(s.words[1]);
+        await expect(page.locator('.aword').nth(0)).toHaveClass(/is-set/);
+        await expect(page.locator('.aword').nth(1)).toHaveClass(/is-set/);
+        expect((await rec(page)).sets.map((x) => x.word)).toEqual(s.words);
+        await expect(bar(page)).not.toHaveAttribute('data-state', 'wrong');
+        if ((await page.locator('.aword').count()) === 2)
+          await expect(page.locator('.result-detail')).toContainText('Every word right on the first try.');
+      });
 
     test('AF-4, TO-28 F-1 c: a wide gap inside one word: the last part joins because it raises the score', async ({ page }) => {
       await withSettings(page, { checkPause: 'normal' });

@@ -185,6 +185,7 @@ Version 0.2.0: the full course on a path, New words in every lesson, and a Windo
 - Part Three lesson 7's Write about it has cues of its own, about you: say what some people want without taking a side, how often elections are held where you live with تقام, that a topic is not easy with ليس, and that there is no doubt about something with لا شك. It no longer hands you Lina's job as yours.
 - Listen and write items and Practice dictations whose sentences changed play the new form, so Review treats them as new items.
 - The English of what you heard or wrote, quoted in a wrong answer's explanation, shows only what is said inside the quotes. A note such as "(to a man)" or "(the reply to hello)" comes after the closing quote, and "(a man speaking)" is left out when the prompt already says who answers, as in "Answer as a man, yes: you are a student."
+- Show me draws a word in the order to write it: each letter's body first, then the hamza or madda on it, and the dots last. أنا now starts with its alif. Before, it drew the hamza first, and a learner who copied that order while writing on, as in أنا أمريكية, could have the hamza joined to the word before and both words marked wrong.
 
 ### Known limits
 
