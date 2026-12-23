@@ -1,0 +1,19 @@
+slice cw-3: npx playwright test tests/e2e/course-writing.spec.ts --shard=3/5 --workers=1
+head f938324, start 15:43:22 UTC load 1.56 1.77 1.94, end 15:46:20 UTC load 1.42 1.66 1.87, exit 0
+
+
+Running 11 tests using 1 worker, shard 3 of 5
+
+  ✓   1 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: What I studied (13.6s)
+  ✓   2 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: My day (15.5s)
+  ✓   3 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: Where the family lives (15.2s)
+  ✓   4 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: Friends (13.0s)
+  ✓   5 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: A big decision (11.1s)
+  ✓   6 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: Why I stayed (10.7s)
+  ✓   7 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Two: Finding a home (20.2s)
+  ✓   8 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Two: From here and from there (19.9s)
+  ✓   9 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Two: A day at the market (19.0s)
+  ✓  10 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Two: An invitation to a wedding (19.1s)
+  ✓  11 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Two: A misunderstanding (18.6s)
+
+  11 passed (3.0m)

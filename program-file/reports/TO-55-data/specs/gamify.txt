@@ -1,0 +1,16 @@
+slice gamify: npx playwright test tests/e2e/gamify.spec.ts --workers=1
+head f938324, start 15:21:08 UTC load 1.38 1.07 1.83, end 15:22:04 UTC load 2.23 1.34 1.87, exit 0
+
+
+Running 8 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/gamify.spec.ts:53:1 › Keep writing runs past 20 items without asking a text again inside its cooldown, then sums up (13.7s)
+  ✓  2 [chromium] › tests/e2e/gamify.spec.ts:136:1 › skipping every item of Write earns no letters badge; writing each letter with the pen does (3.7s)
+  ✓  3 [chromium] › tests/e2e/gamify.spec.ts:153:1 › a badge unlock opens a dialog that takes focus, keeps Tab inside, and closes on Escape (20.3s)
+  ✓  4 [chromium] › tests/e2e/gamify.spec.ts:212:1 › the streak counts a day at 10 XP, carries into the next day, and ends after a missed day (8.6s)
+  ✓  5 [chromium] › tests/e2e/gamify.spec.ts:266:3 › with reduced motion from the OS setting, the complete screen and a badge show their final state at once (3.3s)
+  ✓  6 [chromium] › tests/e2e/gamify.spec.ts:266:3 › with reduced motion from Settings, Motion, Reduced, the complete screen and a badge show their final state at once (3.2s)
+  ✓  7 [chromium] › tests/e2e/gamify.spec.ts:302:1 › at 390 by 844, a long streak, a met 120 XP goal, level 22 and 24 badges fit without sideways scroll (TO-20 F1) (1.4s)
+  ✓  8 [chromium] › tests/e2e/gamify.spec.ts:374:1 › at 390 by 844, the daily goal pill shows its number beside the ring, on Home and in a part (590ms)
+
+  8 passed (56.1s)

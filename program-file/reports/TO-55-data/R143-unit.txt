@@ -1,0 +1,18 @@
+
+ RUN  v3.2.7 /home/claude/wt/TO-55
+
+ ✓ src/course/course.test.ts (23 tests) 513ms
+ ✓ src/course/today.test.ts (20 tests) 553ms
+ ✓ src/core/stored.test.ts (8 tests) 579ms
+   ✓ stored values are checked one entry at a time (RT-02) > every loader starts cleanly over hostile storage  571ms
+ ✓ src/course/todayStore.test.ts (5 tests) 142ms
+ ✓ src/core/backup.test.ts (14 tests) 88ms
+ ✓ src/course/badges.test.ts (25 tests) 58ms
+ ✓ src/course/celebrations.test.ts (8 tests) 21ms
+
+ Test Files  7 passed (7)
+      Tests  103 passed (103)
+   Start at  10:19:31
+   Duration  7.80s (transform 659ms, setup 0ms, collect 2.77s, tests 1.95s, environment 1.91s, prepare 330ms)
+
+exit 0

@@ -1,0 +1,18 @@
+slice cw-5: npx playwright test tests/e2e/course-writing.spec.ts --shard=5/5 --workers=1
+head f938324, start 15:50:15 UTC load 1.28 1.51 1.76, end 15:55:10 UTC load 2.77 2.05 1.89, exit 0
+
+
+Running 10 tests using 1 worker, shard 5 of 5
+
+  ✓   1 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Three: Arabic today and tomorrow (16.7s)
+  ✓   2 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Three: Religion and public life (21.9s)
+  ✓   3 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Three: A smaller world (25.4s)
+  ✓   4 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Three: Citizens and neighbors (20.7s)
+  ✓   5 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Three: A greener future (19.8s)
+  ✓   6 [chromium] › tests/e2e/course-writing.spec.ts:133:1 › Show me draws every course word, starts it with a body and draws each hamza or madda straight after its body (11.7s)
+  ✓   7 [chromium] › tests/e2e/course-writing.spec.ts:173:1 › dots a little off their spot are not called misplaced (5.5s)
+  ✓   8 [chromium] › tests/e2e/course-writing.spec.ts:185:1 › a different word does not pass (4.1s)
+  ✓   9 [chromium] › tests/e2e/course-writing.spec.ts:250:3 › the answer line names the item's own sentence (TO-53 items B and C) › every Copy and Trace item that also takes another answer shows its own sentence, first word and label (43.7s)
+  ✓  10 [chromium] › tests/e2e/course-writing.spec.ts:267:3 › the answer line names the item's own sentence (TO-53 items B and C) › every Listen and answer item in a Listen and write part shows as many slots as the Hint's answer has words (2.1m)
+
+  10 passed (4.9m)

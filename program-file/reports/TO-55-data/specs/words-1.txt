@@ -1,0 +1,15 @@
+slice words-1: npx playwright test tests/e2e/words.spec.ts --shard=1/2 --workers=1
+head f938324, start 15:28:00 UTC load 2.95 2.24 2.09, end 15:30:48 UTC load 2.06 2.16 2.08, exit 0
+
+
+Running 7 tests using 1 worker, shard 1 of 2
+
+  ✓  1 [chromium] › tests/e2e/words.spec.ts:211:3 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 1: the first card is shown and spoken, Copy follows it, and words 1 and 2 are copied with the pen (21.0s)
+  ✓  2 [chromium] › tests/e2e/words.spec.ts:255:5 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 2: words 3 and 4 are copied with the pen (18.2s)
+  ✓  3 [chromium] › tests/e2e/words.spec.ts:255:5 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 3: words 5 and 6 are copied with the pen (23.3s)
+  ✓  4 [chromium] › tests/e2e/words.spec.ts:267:3 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 4: checks are graded, a wrong one names the answer and the pick, and words 1 and 2 are written from memory (25.0s)
+  ✓  5 [chromium] › tests/e2e/words.spec.ts:285:5 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 5: words 3 and 4 are written from memory (24.2s)
+  ✓  6 [chromium] › tests/e2e/words.spec.ts:285:5 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 6: words 5 and 6 are written from memory (29.3s)
+  ✓  7 [chromium] › tests/e2e/words.spec.ts:297:3 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 7: the part is scored and marked done, a word passed with the pen counts, and Review holds its misses (24.4s)
+
+  7 passed (2.8m)

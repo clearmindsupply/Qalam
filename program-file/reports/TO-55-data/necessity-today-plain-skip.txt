@@ -1,0 +1,76 @@
+Necessity check: f938324 (clean archive) with today.spec's two TO-52 skip loops put back to a plain Skip click (as auto-merged, before TO-55's change). load 1.24 1.42 1.49
+
+Running 2 tests using 1 worker
+
+  ✘  1 [chromium] › tests/e2e/today.spec.ts:195:1 › after Today is done the card says so, and its counts stay the same all day (1.5m)
+  ✘  2 [chromium] › tests/e2e/today.spec.ts:237:1 › a Today with every item skipped is not done: the card keeps offering it (1.5m)
+
+
+  1) [chromium] › tests/e2e/today.spec.ts:195:1 › after Today is done the card says so, and its counts stay the same all day 
+
+    Test timeout of 90000ms exceeded.
+
+    Error: locator.click: Test timeout of 90000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Skip', exact: true }).first()
+
+
+      206 |   while ((await page.locator('.done').count()) === 0) {
+      207 |     if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click();
+    > 208 |     else await page.getByRole('button', { name: 'Skip', exact: true }).first().click();
+          |                                                                                ^
+      209 |   }
+      210 |   await finishWith(page, 'Back to the course');
+      211 |   await expect(page.locator('.today-card')).toHaveClass(/is-done/);
+        at /tmp/to55-fresh/tests/e2e/today.spec.ts:208:80
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/today-after-Today-is-done--e04f4-ounts-stay-the-same-all-day-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/today-after-Today-is-done--e04f4-ounts-stay-the-same-all-day-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/today-after-Today-is-done--e04f4-ounts-stay-the-same-all-day-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/today-after-Today-is-done--e04f4-ounts-stay-the-same-all-day-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › tests/e2e/today.spec.ts:237:1 › a Today with every item skipped is not done: the card keeps offering it 
+
+    Test timeout of 90000ms exceeded.
+
+    Error: locator.click: Test timeout of 90000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Skip', exact: true }).first()
+
+
+      242 |   while ((await page.locator('.done').count()) === 0) {
+      243 |     if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click();
+    > 244 |     else await page.getByRole('button', { name: 'Skip', exact: true }).first().click();
+          |                                                                                ^
+      245 |   }
+      246 |   await expect(page.locator('.done-word')).toHaveCount(0);
+      247 |   await expect(page.getByRole('heading', { name: 'Today: every item skipped' })).toBeVisible();
+        at /tmp/to55-fresh/tests/e2e/today.spec.ts:244:80
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/today-a-Today-with-every-i-54888--the-card-keeps-offering-it-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/today-a-Today-with-every-i-54888--the-card-keeps-offering-it-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/today-a-Today-with-every-i-54888--the-card-keeps-offering-it-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/today-a-Today-with-every-i-54888--the-card-keeps-offering-it-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [chromium] › tests/e2e/today.spec.ts:195:1 › after Today is done the card says so, and its counts stay the same all day 
+    [chromium] › tests/e2e/today.spec.ts:237:1 › a Today with every item skipped is not done: the card keeps offering it 
+exit 1

@@ -1,0 +1,5 @@
+fresh build of a clean archive of f938324 (vite build):
+cdea0f4b025127c9043b6bb9eb48bc213e9cbaa39c12f4fec150c5cbbf8783ad  /tmp/to55-fresh/dist/index.html
+committed dist at f938324:
+cdea0f4b025127c9043b6bb9eb48bc213e9cbaa39c12f4fec150c5cbbf8783ad  -
+EQUAL

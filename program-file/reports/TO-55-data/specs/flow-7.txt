@@ -1,0 +1,25 @@
+slice flow-7: npx playwright test tests/e2e/flow.spec.ts --shard=7/8 --workers=1
+head f938324, start 16:25:06 UTC load 1.01 0.96 1.36, end 16:27:07 UTC load 1.27 1.13 1.37, exit 0
+
+
+Running 17 tests using 1 worker, shard 7 of 8
+
+  ✓   1 [chromium] › tests/e2e/flow.spec.ts:1518:5 › at 390x844 › FLOW_SETTLE and R-73 N-1: a miss found as the next word starts shows at that stroke's pen-up, held; strokes inside the settle are held too (8.2s)
+  ✓   2 [chromium] › tests/e2e/flow.spec.ts:1542:5 › at 390x844 › FLOW_SETTLE: Check word pressed while the pen is down shows the miss at the pen-up, and the settle holds the next stroke (8.0s)
+  ✓   3 [chromium] › tests/e2e/flow.spec.ts:1562:5 › at 390x844 › FLOW_SETTLE: Try again by the button works at once; a retry missed by the pause gives W2 and Continue fills it in (9.0s)
+  ✓   4 [chromium] › tests/e2e/flow.spec.ts:1582:5 › at 390x844 › Skip word keeps the stroke held in W1 as the start of the next word, at full ink (5.6s)
+  ✓   5 [chromium] › tests/e2e/flow.spec.ts:1598:5 › at 390x844 › AF-6, TO-42A E: Hint shows the first word of one answer and its length; Done finishes a full shorter answer, by Enter when there is no ink (6.8s)
+  ✓   6 [chromium] › tests/e2e/flow.spec.ts:1647:5 › at 390x844 › AF-6, TO-42A E: the Hint never repeats the prompt in English (2.0s)
+  ✓   7 [chromium] › tests/e2e/flow.spec.ts:1657:5 › at 390x844 › AF-6: writing on past a full answer goes on to the longer one, which finishes by itself (8.9s)
+  ✓   8 [chromium] › tests/e2e/flow.spec.ts:1672:5 › at 390x844 › AF-6: items that used to stop at a shorter answer wait for Done (m1-l5 نعم, m1-l1 بخير) (11.3s)
+  ✓   9 [chromium] › tests/e2e/flow.spec.ts:1696:5 › at 390x844 › TO-53 D: Show me draws on every kind of writing item, Listen and answer included (8.8s)
+  ✓  10 [chromium] › tests/e2e/flow.spec.ts:1731:5 › at 390x844 › TO-53 G: the Hint's Arabic word does not touch its speaker button (2.6s)
+  ✓  11 [chromium] › tests/e2e/flow.spec.ts:1762:5 › at 390x844 › TO-53 H: on "I worked at a bank." the line highlights عملت and a miss on word 1 is explained against عملت (6.3s)
+  ✓  12 [chromium] › tests/e2e/flow.spec.ts:1783:5 › at 390x844 › TO-53 F: skipping a dictation shows the sentence played and its meaning, then Continue moves on (3.6s)
+  ✓  13 [chromium] › tests/e2e/flow.spec.ts:1820:5 › at 390x844 › TO-53 C: Listen and answer shows the Hint's answer length, and the short and long answers still count (20.6s)
+  ✓  14 [chromium] › tests/e2e/flow.spec.ts:1847:5 › at 390x844 › AF-5: with "Check words as I write" off, nothing is checked by itself and Check word sets the word (5.3s)
+  ✓  15 [chromium] › tests/e2e/flow.spec.ts:1871:5 › at 390x844 › reduced motion: the print is drawn at once, with no sweep and no running animation (4.6s)
+  ✓  16 [chromium] › tests/e2e/flow.spec.ts:1885:1 › R-98: a stroke cancelled mid-word on a single word pad is erased and never scored; the strokes before it stay (5.9s)
+  ✓  17 [chromium] › tests/e2e/flow.spec.ts:1958:1 › AF-5: the two settings sit under Grading, persist, travel in the progress file, and come back with it (1.7s)
+
+  17 passed (2.0m)

@@ -1,0 +1,46 @@
+Necessity check: f938324 (clean archive) with answerOne's skip put back to a plain Skip click (TO-52's helper as it was). load 0.39 0.85 1.24
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › tests/e2e/celebrate.spec.ts:96:1 › finishing the last part of a lesson opens Unit complete after the footer action (2.0m)
+
+
+  1) [chromium] › tests/e2e/celebrate.spec.ts:96:1 › finishing the last part of a lesson opens Unit complete after the footer action 
+
+    Test timeout of 120000ms exceeded.
+
+    Error: locator.click: Test timeout of 120000ms exceeded.
+    Call log:
+      - waiting for locator('.checkbar').getByRole('button', { name: 'Skip', exact: true })
+
+
+       at helpers.ts:364
+
+      362 |     }
+      363 |     if (!kind) {
+    > 364 |       await bar.getByRole('button', { name: 'Skip', exact: true }).click();
+          |                                                                    ^
+      365 |       continue;
+      366 |     }
+      367 |     await bar.getByRole('button', { name: 'Check', exact: true }).click();
+        at answerOne (/tmp/to55-fresh/tests/e2e/helpers.ts:364:68)
+        at skipToEnd (/tmp/to55-fresh/tests/e2e/celebrate.spec.ts:79:15)
+        at /tmp/to55-fresh/tests/e2e/celebrate.spec.ts:102:3
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/celebrate-finishing-the-la-b2cb1-ete-after-the-footer-action-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/celebrate-finishing-the-la-b2cb1-ete-after-the-footer-action-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/celebrate-finishing-the-la-b2cb1-ete-after-the-footer-action-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/celebrate-finishing-the-la-b2cb1-ete-after-the-footer-action-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests/e2e/celebrate.spec.ts:96:1 › finishing the last part of a lesson opens Unit complete after the footer action 
+exit 1

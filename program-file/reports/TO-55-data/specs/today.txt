@@ -1,0 +1,16 @@
+slice today: npx playwright test tests/e2e/today.spec.ts --workers=1
+head f938324, start 15:20:27 UTC load 0.61 0.91 1.82, end 15:21:08 UTC load 1.38 1.07 1.83, exit 0
+
+
+Running 8 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/today.spec.ts:42:1 › Today sits on top of both tabs and runs about 12 items, at least half with the pen (2.1s)
+  ✓  2 [chromium] › tests/e2e/today.spec.ts:71:1 › a new learner gets Today from the first unit, and can finish it (2.8s)
+  ✓  3 [chromium] › tests/e2e/today.spec.ts:89:1 › Today's new words never come from a finished New words part, and the card says when fewer are left (R-106) (13.0s)
+  ✓  4 [chromium] › tests/e2e/today.spec.ts:195:1 › after Today is done the card says so, and its counts stay the same all day (6.5s)
+  ✓  5 [chromium] › tests/e2e/today.spec.ts:237:1 › a Today with every item skipped is not done: the card keeps offering it (6.4s)
+  ✓  6 [chromium] › tests/e2e/today.spec.ts:260:1 › Practice opens on what the learner has studied, and a lesson can be picked within a module (3.1s)
+  ✓  7 [chromium] › tests/e2e/today.spec.ts:303:1 › the Course tab's Review card keeps its text readable, and Review now clear of it, on a phone (R-106) (2.0s)
+  ✓  8 [chromium] › tests/e2e/today.spec.ts:347:1 › Home has one h1, the app name, and no sideways scroll on a phone (2.2s)
+
+  8 passed (39.7s)

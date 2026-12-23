@@ -1,0 +1,23 @@
+slice writing-retry: npx playwright test tests/e2e/writing.spec.ts tests/e2e/retry.spec.ts --workers=1
+head f938324, start 15:34:28 UTC load 2.28 2.21 2.12, end 15:35:38 UTC load 2.12 2.19 2.12, exit 0
+
+
+Running 15 tests using 1 worker
+
+  ✓   1 [chromium] › tests/e2e/retry.spec.ts:51:1 › a wrong choice explains itself, the retry earns nothing, and the item still comes back (3.8s)
+  ✓   2 [chromium] › tests/e2e/retry.spec.ts:115:1 › a retry missed offers Show answer, which marks the answer and brings the Answer row back (2.3s)
+  ✓   3 [chromium] › tests/e2e/retry.spec.ts:146:1 › RT-15: a wrong answer through every state makes no request to the Claude API, with a key set (2.8s)
+  ✓   4 [chromium] › tests/e2e/retry.spec.ts:188:1 › a wrong pen answer shows Why, the retry clears the pad, and Show answer draws the model (3.6s)
+  ✓   5 [chromium] › tests/e2e/retry.spec.ts:218:1 › at the first miss a pen-down on the pad is Try again, and the stroke starts the retry (2.7s)
+  ✓   6 [chromium] › tests/e2e/retry.spec.ts:249:1 › RT-14: a sentence with a word fixed on its retry earns nothing, once, and comes back (9.7s)
+  ✓   7 [chromium] › tests/e2e/retry.spec.ts:323:3 › F-7 (R-71): a sentence word keeps the whole writing line in place in W1, W2 and S at 390x844 (9.6s)
+  ✓   8 [chromium] › tests/e2e/retry.spec.ts:323:3 › F-7 (R-71): a sentence word keeps the whole writing line in place in W1, W2 and S at 360x780 (9.7s)
+  ✓   9 [chromium] › tests/e2e/retry.spec.ts:384:1 › F-7: a single long word keeps 240 px of pad in W1, W2 and S at 390x844 (4.2s)
+  ✓  10 [chromium] › tests/e2e/retry.spec.ts:415:1 › RT-6: an item skipped before any answer counts one answer, a miss, and earns nothing (1.9s)
+  ✓  11 [chromium] › tests/e2e/retry.spec.ts:424:1 › RT-7: a re-queued appearance gets its own retry, and earns nothing either way (3.5s)
+  ✓  12 [chromium] › tests/e2e/writing.spec.ts:4:1 › tracing ب with the pen passes and shows the model (3.2s)
+  ✓  13 [chromium] › tests/e2e/writing.spec.ts:13:1 › copying ث as ت is flagged as a different letter (3.3s)
+  ✓  14 [chromium] › tests/e2e/writing.spec.ts:27:1 › Show me animates and the next stroke clears it (4.1s)
+  ✓  15 [chromium] › tests/e2e/writing.spec.ts:49:1 › pen check: eraser, undo, and palm rejection (3.4s)
+
+  15 passed (1.1m)

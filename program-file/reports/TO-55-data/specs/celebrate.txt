@@ -1,0 +1,18 @@
+slice celebrate: npx playwright test tests/e2e/celebrate.spec.ts --workers=1
+head f938324, start 15:23:47 UTC load 1.98 1.50 1.88, end 15:25:49 UTC load 2.89 1.92 1.98, exit 0
+
+
+Running 10 tests using 1 worker
+
+  ✓   1 [chromium] › tests/e2e/celebrate.spec.ts:96:1 › finishing the last part of a lesson opens Unit complete after the footer action (11.1s)
+  ✓   2 [chromium] › tests/e2e/celebrate.spec.ts:122:3 › with reduced motion from the OS setting, Unit complete is final at first paint (5.8s)
+  ✓   3 [chromium] › tests/e2e/celebrate.spec.ts:122:3 › with reduced motion from Settings, Motion, Reduced, Unit complete is final at first paint (5.9s)
+  ✓   4 [chromium] › tests/e2e/celebrate.spec.ts:143:1 › a 14 day streak plays the milestone form; a 5 day streak does not (7.6s)
+  ✓   5 [chromium] › tests/e2e/celebrate.spec.ts:168:1 › at 360x780, the complete screen crossing the goal bursts from its check without widening the page (5.9s)
+  ✓   6 [chromium] › tests/e2e/celebrate.spec.ts:196:1 › a perfect course part gets the teacher’s mark beside ممتاز (21.7s)
+  ✓   7 [chromium] › tests/e2e/celebrate.spec.ts:295:1 › every overlay kind: no burst piece before its start, and Escape still closes it after a tap on the page (48.5s)
+  ✓   8 [chromium] › tests/e2e/celebrate.spec.ts:371:1 › the badge detail dialog on Achievements closes on Escape after a tap inside it (1.3s)
+  ✓   9 [chromium] › tests/e2e/celebrate.spec.ts:384:1 › no burst piece shows before its start: the run chip at 5 in a row, the goal drawer, the path node (7.4s)
+  ✓  10 [chromium] › tests/e2e/celebrate.spec.ts:430:1 › an item that opens under a level page speaks only once the page is closed (4.6s)
+
+  10 passed (2.0m)

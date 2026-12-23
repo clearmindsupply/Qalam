@@ -1,0 +1,18 @@
+slice cw-4: npx playwright test tests/e2e/course-writing.spec.ts --shard=4/5 --workers=1
+head f938324, start 15:46:20 UTC load 1.42 1.66 1.87, end 15:50:15 UTC load 1.28 1.51 1.76, exit 0
+
+
+Running 10 tests using 1 worker, shard 4 of 5
+
+  ✓   1 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Two: Why people emigrate (20.7s)
+  ✓   2 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Two: Long journeys (19.4s)
+  ✓   3 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Two: Holidays and feasts (19.4s)
+  ✓   4 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Two: In the news (21.7s)
+  ✓   5 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Two: University today (21.1s)
+  ✓   6 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Three: Writers and their books (26.7s)
+  ✓   7 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Three: Women, work and the law (26.3s)
+  ✓   8 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Three: Old tales today (27.1s)
+  ✓   9 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Three: Endowments and public institutions (24.9s)
+  ✓  10 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Three: A new generation (25.0s)
+
+  10 passed (3.9m)

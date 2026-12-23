@@ -1,0 +1,19 @@
+
+> qalam@0.2.0 build
+> tsc --noEmit && vite build
+
+vite v5.4.21 building for production...
+transforming...
+✓ 146 modules transformed.
+rendering chunks...
+[plugin vite:singlefile] 
+
+[plugin vite:singlefile] Inlining: index-CR0yEw7v.js
+[plugin vite:singlefile] Inlining: style-DqqNl2oL.css
+computing gzip size...
+dist/index.html  1,032.05 kB │ gzip: 430.79 kB
+✓ built in 2.48s
+
+real	0m14.080s
+user	0m20.277s
+sys	0m0.638s

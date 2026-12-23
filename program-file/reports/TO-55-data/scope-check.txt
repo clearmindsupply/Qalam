@@ -1,0 +1,14 @@
+# src/ of the merge f938324 against each parent (changed lines only)
+## TO-53's src change (df97194..26a42a0) vs the merge's src change over TO-52 (8cc5dd4..f938324): extra lines in the merge
+32a33,35
+> -      // Before قررت أن أبقى هنا, so the New words card for إن takes this, its own example, not أن (40B-06).
+> +      // The New words card for إن takes this, its own example, not قررت أن أبقى هنا with أن: a card's example is
+> +      // chosen by vocabulary key, whatever the order of these items (40B-06).
+## TO-52's src change (df97194..8cc5dd4) vs the merge's src change over TO-53 (26a42a0..f938324): extra lines in the merge
+332a333,335
+> -      // Before قررت أن أبقى هنا, so the New words card for إن takes this, its own example, not أن (40B-06).
+> +      // The New words card for إن takes this, its own example, not قررت أن أبقى هنا with أن: a card's example is
+> +      // chosen by vocabulary key, whatever the order of these items (40B-06).
+## files outside src, tests, docs, dist changed by the merge over either parent
+(.github: no diff against 26a42a0 above means none)
+(.github, program-file: no diff against 8cc5dd4)

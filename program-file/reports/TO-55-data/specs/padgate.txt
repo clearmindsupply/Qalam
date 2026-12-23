@@ -1,0 +1,30 @@
+slice padgate: npx playwright test tests/e2e/padgate.spec.ts --workers=1
+head f938324, start 15:35:38 UTC load 2.12 2.19 2.12, end 15:38:41 UTC load 1.48 1.95 2.04, exit 0
+
+
+Running 22 tests using 1 worker
+
+  ✓   1 [chromium] › tests/e2e/padgate.spec.ts:265:5 › at 1368x912 › G1: ink of على on the pad for إلى passes the scorer and is refused as على, with the retry and no XP (7.7s)
+  ✓   2 [chromium] › tests/e2e/padgate.spec.ts:292:5 › at 1368x912 › G1 live: the right word on the pad is accepted, with its XP (7.0s)
+  ✓   3 [chromium] › tests/e2e/padgate.spec.ts:308:7 › at 1368x912 › O-2: أسلوبها on "Write the word for: style" (أسلوب) is refused as أسلوبها, with no XP (19.6s)
+  ✓   4 [chromium] › tests/e2e/padgate.spec.ts:308:7 › at 1368x912 › O-2: أسلوب on "Write the word for: style" (أسلوب) is accepted, with its XP (16.6s)
+  ✓   5 [chromium] › tests/e2e/padgate.spec.ts:265:5 › at 390x844 › G1: ink of على on the pad for إلى passes the scorer and is refused as على, with the retry and no XP (6.1s)
+  ✓   6 [chromium] › tests/e2e/padgate.spec.ts:292:5 › at 390x844 › G1 live: the right word on the pad is accepted, with its XP (5.8s)
+  ✓   7 [chromium] › tests/e2e/padgate.spec.ts:308:7 › at 390x844 › O-2: أسلوبها on "Write the word for: style" (أسلوب) is refused as أسلوبها, with no XP (7.0s)
+  ✓   8 [chromium] › tests/e2e/padgate.spec.ts:308:7 › at 390x844 › O-2: أسلوب on "Write the word for: style" (أسلوب) is accepted, with its XP (5.7s)
+  ✓   9 [chromium] › tests/e2e/padgate.spec.ts:336:5 › F-1 at 1368x912 › أمي written as the font writes it, on "Copy the word for: my mother", is accepted (8.9s)
+  ✓  10 [chromium] › tests/e2e/padgate.spec.ts:343:5 › F-1 at 1368x912 › أهلهم written as the font writes it is accepted (15.8s)
+  ✓  11 [chromium] › tests/e2e/padgate.spec.ts:336:5 › F-1 at 390x844 › أمي written as the font writes it, on "Copy the word for: my mother", is accepted (4.9s)
+  ✓  12 [chromium] › tests/e2e/padgate.spec.ts:343:5 › F-1 at 390x844 › أهلهم written as the font writes it is accepted (9.0s)
+  ✓  13 [chromium] › tests/e2e/padgate.spec.ts:352:1 › F-1 at 912x1368, the Surface in portrait: أحلام written at the pad’s own size, on "Copy the word for: dreams", is accepted (17.8s)
+  ✓  14 [chromium] › tests/e2e/padgate.spec.ts:370:5 › F-2 at 1368x912: ز with its tail run on, on "Copy zāy" is accepted (3.1s)
+  ✓  15 [chromium] › tests/e2e/padgate.spec.ts:370:5 › F-2 at 1368x912: ز with its tail run on, written 0.08 em higher, on "Copy zāy" is accepted (2.9s)
+  ✓  16 [chromium] › tests/e2e/padgate.spec.ts:370:5 › F-2 at 390x844: ز with its tail run on, on "Copy zāy" is accepted (2.4s)
+  ✓  17 [chromium] › tests/e2e/padgate.spec.ts:370:5 › F-2 at 390x844: ز with its tail run on, written 0.08 em higher, on "Copy zāy" is accepted (2.3s)
+  ✓  18 [chromium] › tests/e2e/padgate.spec.ts:370:5 › F-2 at 912x1368: ز with its tail run on, on "Copy zāy" is accepted (5.4s)
+  ✓  19 [chromium] › tests/e2e/padgate.spec.ts:370:5 › F-2 at 912x1368: ز with its tail run on, written 0.08 em higher, on "Copy zāy" is accepted (5.0s)
+  ✓  20 [chromium] › tests/e2e/padgate.spec.ts:381:1 › F-2 at 1368x912: ذ written on "Copy zāy" is graded by the scorer alone: G1 names ذ and keeps it back (2.6s)
+  ✓  21 [chromium] › tests/e2e/padgate.spec.ts:422:1 › fix round 1 regression set: none of IV&V’s 22 refused correct inks is refused (18.0s)
+  ✓  22 [chromium] › tests/e2e/padgate.spec.ts:480:1 › the 400 ms budget: a recognizer that has not answered leaves the scorer’s grade (على accepted for إلى) (7.7s)
+
+  22 passed (3.0m)

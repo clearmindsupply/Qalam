@@ -1,0 +1,31 @@
+slice misc: npx playwright test tests/e2e/compose.spec.ts tests/e2e/wrote.spec.ts tests/e2e/dragdrop.spec.ts --workers=1
+head f938324, start 15:32:08 UTC load 2.58 2.21 2.10, end 15:34:28 UTC load 2.28 2.21 2.12, exit 0
+
+
+Running 23 tests using 1 worker
+
+  ✓   1 [chromium] › tests/e2e/compose.spec.ts:43:1 › without a key: write, compare with the lesson, mark each sentence, and the part is done (4.0s)
+  ✓   2 [chromium] › tests/e2e/compose.spec.ts:104:1 › the last part leads to the next lesson, and Write again starts a fresh page (5.8s)
+  ✓   3 [chromium] › tests/e2e/compose.spec.ts:177:1 › with a key: Claude reads the page with the free-write request, then the learner compares and finishes (3.2s)
+  ✓   4 [chromium] › tests/e2e/compose.spec.ts:219:1 › Write about it gives a plain task line, not the goal's grammar, and speaks nothing on opening (40B-13) (4.5s)
+  ✓   5 [chromium] › tests/e2e/dragdrop.spec.ts:4:1 › word bank: tap one tile, drag another into place right to left (1.3s)
+  ✓   6 [chromium] › tests/e2e/dragdrop.spec.ts:20:1 › word bank: English answer, reorder by dragging, tap to remove (2.8s)
+  ✓   7 [chromium] › tests/e2e/dragdrop.spec.ts:40:1 › word bank: works with touch and with the keyboard (886ms)
+  ✓   8 [chromium] › tests/e2e/dragdrop.spec.ts:59:1 › match pairs: wrong pair counts a mistake, drag and tap complete it (1.5s)
+  ✓   9 [chromium] › tests/e2e/dragdrop.spec.ts:91:1 › build a word: right only after Try again counts as a miss (R-52) (2.2s)
+  ✓  10 [chromium] › tests/e2e/dragdrop.spec.ts:120:1 › build a word: letters join as they are placed (1.4s)
+  ✓  11 [chromium] › tests/e2e/dragdrop.spec.ts:134:1 › build a word: dropping on a filled slot swaps the letter back to the bank (892ms)
+  ✓  12 [chromium] › tests/e2e/wrote.spec.ts:163:1 › the word written for من is in the lesson scope of "أنا من مصر", and is not one of its targets (151ms)
+  ✓  13 [chromium] › tests/e2e/wrote.spec.ts:190:5 › at 1368x912 › AF-9: a flow-writing miss written as another lesson word names it, and the item is decided as any miss (14.6s)
+  ✓  14 [chromium] › tests/e2e/wrote.spec.ts:243:5 › at 1368x912 › AF-9: a miss the recognizer is not sure of shows no row: a scribble, then a lesson word it cannot tell apart (10.5s)
+  ✓  15 [chromium] › tests/e2e/wrote.spec.ts:263:5 › at 1368x912 › AF-9: the row never names a target the ink was scored against (two targets for word 1) (6.3s)
+  ✓  16 [chromium] › tests/e2e/wrote.spec.ts:190:5 › at 390x844 › AF-9: a flow-writing miss written as another lesson word names it, and the item is decided as any miss (12.1s)
+  ✓  17 [chromium] › tests/e2e/wrote.spec.ts:243:5 › at 390x844 › AF-9: a miss the recognizer is not sure of shows no row: a scribble, then a lesson word it cannot tell apart (9.3s)
+  ✓  18 [chromium] › tests/e2e/wrote.spec.ts:263:5 › at 390x844 › AF-9: the row never names a target the ink was scored against (two targets for word 1) (5.5s)
+  ✓  19 [chromium] › tests/e2e/wrote.spec.ts:287:3 › at 1368x912 › AF-9: a miss found as the learner writes on waits for the pen to rest; no run goes on while the pen is down (8.3s)
+  ✓  20 [chromium] › tests/e2e/wrote.spec.ts:331:3 › at 1368x912 › AF-9: a pen-down while the recognizer runs stops it at once; as Try again it clears the miss, and no row comes (8.9s)
+  ✓  21 [chromium] › tests/e2e/wrote.spec.ts:358:3 › at 1368x912 › AF-9: with the lesson word models built, a retry missed as another lesson word is named too (10.9s)
+  ✓  22 [chromium] › tests/e2e/wrote.spec.ts:380:3 › at 1368x912 › AF-9: a single word names the word written; the pen starting the retry clears it, and a scribble names nothing (16.6s)
+  ✓  23 [chromium] › tests/e2e/wrote.spec.ts:424:1 › F-7 at 390x844, TO-32 IV&V F-2: a single word with the You wrote row keeps 240 px of pad and the whole ink in view, and the slip scrolls inside the bar (6.2s)
+
+  23 passed (2.3m)

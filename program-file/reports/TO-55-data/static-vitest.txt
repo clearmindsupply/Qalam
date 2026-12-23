@@ -1,0 +1,92 @@
+
+ RUN  v3.2.7 /home/claude/wt/TO-55
+
+ ✓ src/course/citation.test.ts (11 tests) 4000ms
+   ✓ R-124: a word shown or said on its own takes its citation form, course-wide > a card names the one key whose English it shows (TO-41H IV&V F-2)  553ms
+   ✓ R-124: a word shown or said on its own takes its citation form, course-wide > no word on its own is in a case or mood other than its citation form, but the named exceptions  1103ms
+   ✓ R-124: a word shown or said on its own takes its citation form, course-wide > every named exception is a word the course shows or says on its own and the check flags  1412ms
+   ✓ R-128: a card or tile whose letters carry the case or mood names, in its meaning, the context that needs it > every such card and tile names its context  347ms
+   ✓ R-128: a card or tile whose letters carry the case or mood names, in its meaning, the context that needs it > each meaning this order gives is the entry’s, and the context it names holds in every sentence that says the word  315ms
+ ✓ src/writing/wordModel.test.ts (8 tests) 3576ms
+   ✓ word models > caches by script and text: one build per word, whatever layout asks again  1145ms
+   ✓ word models > builds in idle time: one word per slice, nearest first, skipping words already built  1162ms
+   ✓ word models > skips a word whose model throws, reports it, builds the rest and still resolves (TO-31 IV&V F-2)  333ms
+   ✓ word models > uses requestIdleCallback where the browser has it  446ms
+ ✓ src/course/words.test.ts (31 tests) 2018ms
+   ✓ choose items (AC-3) > are deterministic: the same course builds the same items, options, and order every time  310ms
+ ✓ src/course/today.test.ts (20 tests) 707ms
+   ✓ Today > new words (R-106) > never offers a word from a finished New words part, in any unit with more than one  322ms
+ ✓ src/writing/recognize.test.ts (25 tests) 1033ms
+   ✓ scopeFor > an item opened in a drill gets the lessons that teach its words  511ms
+ ✓ src/core/stored.test.ts (8 tests) 696ms
+   ✓ stored values are checked one entry at a time (RT-02) > every loader starts cleanly over hostile storage  689ms
+ ✓ src/course/course.test.ts (23 tests) 881ms
+   ✓ course lessons > every Arabic item can be spoken from a vowelled form, New words parts and Write about it included  372ms
+ ✓ src/course/drills.test.ts (15 tests) 382ms
+ ✓ src/course/walkthrough.test.ts (33 tests) 318ms
+ ✓ src/course/content-ak3.test.ts (22 tests) 188ms
+ ✓ src/course/vowelling.test.ts (18 tests) 305ms
+ ✓ src/course/todayStore.test.ts (5 tests) 142ms
+ ✓ src/course/compose.test.ts (20 tests) 74ms
+ ✓ src/course/joins.test.ts (6 tests) 108ms
+ ✓ src/course/pool.test.ts (6 tests) 184ms
+ ✓ src/course/listening.test.ts (13 tests) 195ms
+ ✓ src/main.test.ts (3 tests) 261ms
+ ✓ src/writing/boundary.test.ts (73 tests) 106ms
+ ✓ src/core/backup.test.ts (14 tests) 124ms
+ ✓ src/course/stores.test.ts (32 tests) 105ms
+ ✓ src/course/keep.test.ts (13 tests) 146ms
+ ✓ src/App.test.ts (1 test) 120ms
+ ✓ src/course/wordbank-tr.test.ts (3 tests) 82ms
+ ✓ src/exercises/tries.test.ts (20 tests) 67ms
+ ✓ src/course/review.test.ts (9 tests) 73ms
+ ✓ src/course/badges.test.ts (25 tests) 58ms
+ ✓ src/course/notes.test.ts (5 tests) 69ms
+ ✓ src/screens/path.test.ts (24 tests) 28ms
+ ✓ src/course/taught.test.ts (5 tests) 29ms
+ ✓ src/course/ak1-content.test.ts (19 tests) 67ms
+ ✓ src/core/fonts.test.ts (4 tests) 30ms
+ ✓ src/screens/ErrorBoundary.test.ts (2 tests) 42ms
+ ✓ src/platform/web.test.ts (34 tests) 47ms
+ ✓ src/course/ak2-content.test.ts (20 tests) 18ms
+ ✓ src/course/stats.test.ts (15 tests) 34ms
+ ✓ src/ai/audit.test.ts (12 tests) 13ms
+ ✓ src/exercises/hint.test.ts (7 tests) 12ms
+ ✓ src/audio/tts.test.ts (10 tests) 23ms
+ ✓ src/course/progress.test.ts (10 tests) 10ms
+ ✓ src/course/celebrations.test.ts (8 tests) 29ms
+ ✓ src/writing/recognizeRun.test.ts (8 tests) 41ms
+ ✓ src/screens/milestone.test.ts (4 tests) 28ms
+ ✓ src/writing/padGate.test.ts (16 tests) 39ms
+ ✓ src/ai/profile.test.ts (10 tests) 15ms
+ ✓ src/ai/claude.test.ts (30 tests) 31ms
+ ✓ src/core/settings.test.ts (9 tests) 8ms
+ ✓ src/exercises/match.test.ts (2 tests) 33ms
+ ✓ src/course/vocab.test.ts (3 tests) 8ms
+ ✓ src/exercises/explain.test.ts (28 tests) 25ms
+ ✓ src/writing/sentence.test.ts (4 tests) 5ms
+ ✓ src/exercises/later.test.ts (4 tests) 20ms
+ ✓ src/core/motion.test.ts (2 tests) 5ms
+ ✓ src/screens/seal.test.ts (4 tests) 9ms
+ ✓ src/writing/flowLine.test.ts (16 tests) 10ms
+ ✓ src/writing/layout.test.ts (7 tests) 12ms
+ ✓ src/ink/render.test.ts (6 tests) 9ms
+ ✓ src/audio/speech.test.ts (15 tests) 10ms
+ ✓ src/writing/raster.test.ts (5 tests) 5ms
+ ✓ src/ai/practice.test.ts (3 tests) 5ms
+ ✓ src/platform/voices.test.ts (16 tests) 7ms
+ ✓ src/script/arabic.test.ts (5 tests) 5ms
+ ✓ src/platform/index.test.ts (6 tests) 4ms
+ ✓ src/ai/resize.test.ts (6 tests) 4ms
+ ✓ src/platform/mirror.test.ts (3 tests) 3ms
+
+ Test Files  64 passed (64)
+      Tests  844 passed (844)
+   Start at  10:16:55
+   Duration  62.29s (transform 2.00s, setup 0ms, collect 15.81s, tests 16.74s, environment 18.13s, prepare 3.34s)
+
+
+real	1m3.003s
+user	1m12.752s
+sys	0m5.603s
+exit 0

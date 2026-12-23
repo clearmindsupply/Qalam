@@ -1,0 +1,25 @@
+slice flow-5: npx playwright test tests/e2e/flow.spec.ts --shard=5/8 --workers=1
+head f938324, start 16:13:23 UTC load 1.02 1.74 1.89, end 16:18:14 UTC load 1.16 1.39 1.69, exit 0
+
+
+Running 17 tests using 1 worker, shard 5 of 8
+
+  ✓   1 [chromium] › tests/e2e/flow.spec.ts:697:5 › at 390x844 › TO-53 A: Show me this word draws أنا alif first, its hamza after the alif, and the dot last (4.6s)
+  ✓   2 [chromium] › tests/e2e/flow.spec.ts:720:7 › at 390x844 › TO-53 A: أنا then طالب copied in Show me's order, written on at once, are both right on the first try (13.4s)
+  ✓   3 [chromium] › tests/e2e/flow.spec.ts:720:7 › at 390x844 › TO-53 A: أنا then أمريكية copied in Show me's order, written on at once, are both right on the first try (18.0s)
+  ✓   4 [chromium] › tests/e2e/flow.spec.ts:720:7 › at 390x844 › TO-53 A: أنا then أسكن copied in Show me's order, written on at once, are both right on the first try (17.0s)
+  ✓   5 [chromium] › tests/e2e/flow.spec.ts:763:5 › at 390x844 › AF-4, TO-28 F-1 c: a wide gap inside one word: the last part joins because it raises the score (3.4s)
+  ✓   6 [chromium] › tests/e2e/flow.spec.ts:782:5 › at 390x844 › AF-4, R-77 F-13: a last letter drawn from its far end stays in the word (3.5s)
+  ✓   7 [chromium] › tests/e2e/flow.spec.ts:798:5 › at 390x844 › AF-4, IV&V Probe M: ما written right, then the next word 0.6F to its left at once, with نعم possible: ما is set right at once (3.7s)
+  ✓   8 [chromium] › tests/e2e/flow.spec.ts:819:5 › at 390x844 › AF-4, IV&V Probe H2: آلاف with the alif apart and a flat madda, a 1.5 s look before the ف dot, is not cut (8.2s)
+  ✓   9 [chromium] › tests/e2e/flow.spec.ts:854:7 › at 390x844 › AF-4, IV&V Probe B3: لسلا letter by letter with 0.09F joins, a 1.5 s look before م: cut on Normal (TO-28's stated residual) (3.8s)
+  ✓  10 [chromium] › tests/e2e/flow.spec.ts:854:7 › at 390x844 › AF-4, IV&V Probe B3: لسلا letter by letter with 0.09F joins, a 1.5 s look before م: kept on Long (6.2s)
+  ✓  11 [chromium] › tests/e2e/flow.spec.ts:912:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: لا at 0.75x, 1x and 1.3x is set right by the pause (under the floor: by the cued Check word) and by the next word's first stroke (33.9s)
+  ✓  12 [chromium] › tests/e2e/flow.spec.ts:912:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: ما at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke (32.8s)
+  ✓  13 [chromium] › tests/e2e/flow.spec.ts:912:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: لم at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke (27.2s)
+  ✓  14 [chromium] › tests/e2e/flow.spec.ts:912:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: أنا at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke (23.8s)
+  ✓  15 [chromium] › tests/e2e/flow.spec.ts:912:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: لقد at 0.75x, 1x and 1.3x is set right by the pause (under the floor: by the cued Check word) and by the next word's first stroke (28.4s)
+  ✓  16 [chromium] › tests/e2e/flow.spec.ts:912:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: في at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke (29.3s)
+  ✓  17 [chromium] › tests/e2e/flow.spec.ts:998:9 › at 390x844 › TO-42A A, 40A-01: هذا with the dot after the alif, at 0.8x, 1x and 1.3x, is one word, right on the first try (31.4s)
+
+  17 passed (4.8m)
