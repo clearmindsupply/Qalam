@@ -89,7 +89,8 @@ export function recordPart(lessonId: string, part: PartId, firstTry: number, tot
   const same = prev?.total === total;
   const best = same ? Math.max(firstTry, prev.best) : firstTry;
   const at = now.toISOString();
-  const kept = mergeWrote(same ? prev : undefined, wrote);
+  // The written record is by item key, so it holds across a changed total: a replay never lowers it (R-144 N-2).
+  const kept = mergeWrote(prev, wrote);
   p[lessonId] = { ...p[lessonId], [part]: { best, total, at, first: prev ? firstFinish(prev) : at, ...(kept ? { wrote: kept } : {}) } };
   saveProgress(p);
 }
@@ -97,8 +98,10 @@ export function recordPart(lessonId: string, part: PartId, firstTry: number, tot
 /**
  * The items written with the pen after a run (TO-52 A), by key: this run's added to the record's. A record
  * from before `wrote` existed counts every item, so it stays as it is: a replay never takes away
- * what it counted. A changed part (another total) starts again from this run, as its best does.
- * Undefined when there is nothing to store (a record from before, or a call that names none).
+ * what it counted. Keys name items, not places, so a changed part (another total) keeps the list too,
+ * where its best starts again (TO-52 IV&V N-2, R-144): an item still in the part still counts, and a
+ * key of an item no longer in it matches nothing. Undefined when there is nothing to store (a record
+ * from before, or a call that names none).
  */
 function mergeWrote(prev: PartResult | undefined, wrote: string[] | undefined): string[] | undefined {
   if (prev && !prev.wrote) return undefined;

@@ -94,6 +94,15 @@ export const TODAY_NOT_DONE = {
   note: 'Every item was skipped, so there is no XP this time, and Today is not done yet.',
 };
 
+/**
+ * The same for a Today already done earlier in the day and played again with every item skipped: it stays done, as
+ * the home card says (TO-52 IV&V N-1, R-144).
+ */
+export const TODAY_STILL_DONE = {
+  title: 'Today: every item skipped',
+  note: 'Every item was skipped, so there is no XP this time. Today stays done from earlier.',
+};
+
 /** Today's XP so far. */
 const dayXp = () => loadStats().days[dayKey()]?.xp ?? 0;
 
