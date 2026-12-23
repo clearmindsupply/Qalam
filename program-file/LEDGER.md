@@ -453,3 +453,8 @@
 2026-12-23 05:59 | TO-51 | USER | REPORTED | PARTIAL | 18 friction points with screenshots; no pen pass (ink tool lost in the environment replacement); measures not taken | reports/TO-51-coldrun.md
 2026-12-23 05:59 | TO-51 | PM | RULING | R-139 (README skeletonStrokes hook as substitute ink; pen pass by the same seat; TO-52 and TO-53 split)
 2026-12-23 06:00 | TO-52, TO-53 | ENGINEERING | WRITTEN | task-orders/TO-52.md (progress, Today, celebrations, settings, cosmetics), TO-53.md (writing surface, Write order); dispatch after the TO-51 pen pass's measures are on disk
+2026-12-23 06:10 | LOOP | PM | HEARTBEAT | TO-51 pen pass running (skip probe on disk; measures not yet); disk 60 GB free; load 0.2; next heartbeat in 90 minutes
+2026-12-23 07:15 | LOOP | PM | HEARTBEAT | TO-51 pen pass measuring: D1 and D2 logs on disk at both sizes, D3 to D5 to come; TO-52 and TO-53 wait for them (R-139); next heartbeat already set for 07:41Z
+2026-12-23 07:55 | TO-51 | USER | PROGRESS | pen pass measures on disk: D1 to D5 at 1368, D1, D2, D4, D5 and D3a at 390 (D3b finishing)
+2026-12-23 07:55 | TO-52 | ENGINEERING | DISPATCHED | model=opus | brief=task-orders/TO-52.md | base df97194
+2026-12-23 07:55 | TO-53 | ENGINEERING | DISPATCHED | model=opus | brief=task-orders/TO-53.md | base df97194
