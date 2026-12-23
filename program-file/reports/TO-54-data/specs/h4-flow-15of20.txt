@@ -1,0 +1,11 @@
+START 2026-12-23T22:16:25Z head 87c496b dist cec0588c0d96 load 1.99 2.14 2.62 1/154 17402
+Running 7 tests using 1 worker, shard 15 of 20
+[1/7] [chromium] › tests/e2e/flow.spec.ts:1396:5 › at 390x844 › AF-3: a retry missed gives W2, Show answer gives S, and Continue fills the word in red with no sweep
+[2/7] [chromium] › tests/e2e/flow.spec.ts:1518:5 › at 390x844 › FLOW_SETTLE and R-73 N-1: a miss found as the next word starts shows at that stroke's pen-up, held; strokes inside the settle are held too
+[3/7] [chromium] › tests/e2e/flow.spec.ts:1542:5 › at 390x844 › FLOW_SETTLE: Check word pressed while the pen is down shows the miss at the pen-up, and the settle holds the next stroke
+[4/7] [chromium] › tests/e2e/flow.spec.ts:1562:5 › at 390x844 › FLOW_SETTLE: Try again by the button works at once; a retry missed by the pause gives W2 and Continue fills it in
+[5/7] [chromium] › tests/e2e/flow.spec.ts:1582:5 › at 390x844 › Skip word keeps the stroke held in W1 as the start of the next word, at full ink
+[6/7] [chromium] › tests/e2e/flow.spec.ts:1598:5 › at 390x844 › AF-6, TO-42A E: Hint shows the first word of one answer and its length; Done finishes a full shorter answer, by Enter when there is no ink
+[7/7] [chromium] › tests/e2e/flow.spec.ts:1647:5 › at 390x844 › AF-6, TO-42A E: the Hint never repeats the prompt in English
+  7 passed (49.0s)
+END 2026-12-23T22:17:15Z load 2.02 2.13 2.60 1/153 17745

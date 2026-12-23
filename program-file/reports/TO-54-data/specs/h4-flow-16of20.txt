@@ -1,0 +1,11 @@
+START 2026-12-23T22:17:15Z head 87c496b dist cec0588c0d96 load 2.02 2.13 2.60 1/153 17754
+Running 7 tests using 1 worker, shard 16 of 20
+[1/7] [chromium] › tests/e2e/flow.spec.ts:1657:5 › at 390x844 › AF-6: writing on past a full answer goes on to the longer one, which finishes by itself
+[2/7] [chromium] › tests/e2e/flow.spec.ts:1672:5 › at 390x844 › AF-6: items that used to stop at a shorter answer wait for Done (m1-l5 نعم, m1-l1 بخير)
+[3/7] [chromium] › tests/e2e/flow.spec.ts:1696:5 › at 390x844 › TO-53 D: Show me draws on every kind of writing item, Listen and answer included
+[4/7] [chromium] › tests/e2e/flow.spec.ts:1731:5 › at 390x844 › TO-53 G: the Hint's Arabic word does not touch its speaker button
+[5/7] [chromium] › tests/e2e/flow.spec.ts:1762:5 › at 390x844 › TO-53 H: on "I worked at a bank." the line highlights عملت and a miss on word 1 is explained against عملت
+[6/7] [chromium] › tests/e2e/flow.spec.ts:1783:5 › at 390x844 › TO-53 F: skipping a dictation shows the sentence played and its meaning, then Continue moves on
+[7/7] [chromium] › tests/e2e/flow.spec.ts:1820:5 › at 390x844 › TO-53 C: Listen and answer shows the Hint's answer length, and the short and long answers still count
+  7 passed (1.3m)
+END 2026-12-23T22:18:33Z load 2.14 2.17 2.57 1/154 18081

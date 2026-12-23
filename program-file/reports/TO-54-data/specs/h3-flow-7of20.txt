@@ -1,0 +1,8 @@
+START 2026-12-23T21:33:06Z head 11c1a80 dist c677473c612c load 3.65 4.25 4.69 1/284 6084
+Running 8 tests using 1 worker, shard 7 of 20
+[1/8] [chromium] › tests/e2e/flow.spec.ts:1582:5 › at 1368x912 › Skip word keeps the stroke held in W1 as the start of the next word, at full ink
+[2/8] [chromium] › tests/e2e/flow.spec.ts:1598:5 › at 1368x912 › AF-6, TO-42A E: Hint shows the first word of one answer and its length; Done finishes a full shorter answer, by Enter when there is no ink
+[3/8] [chromium] › tests/e2e/flow.spec.ts:1647:5 › at 1368x912 › AF-6, TO-42A E: the Hint never repeats the prompt in English
+[4/8] [chromium] › tests/e2e/flow.spec.ts:1657:5 › at 1368x912 › AF-6: writing on past a full answer goes on to the longer one, which finishes by itself
+[5/8] [chromium] › tests/e2e/flow.spec.ts:1672:5 › at 1368x912 › AF-6: items that used to stop at a shorter answer wait for Done (m1-l5 نعم, m1-l1 بخير)
+[6/8] [chromium] › tests/e2e/flow.spec.ts:1696:5 › at 1368x912 › TO-53 D: Show me draws on every kind of writing item, Listen and answer included

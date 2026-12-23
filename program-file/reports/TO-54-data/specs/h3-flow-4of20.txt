@@ -1,0 +1,14 @@
+START 2026-12-23T21:19:08Z head 11c1a80 dist c677473c612c load 6.22 5.59 5.05 1/400 3821
+Running 8 tests using 1 worker, shard 4 of 20
+[1/8] [chromium] › tests/e2e/flow.spec.ts:912:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: أنا at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke
+[2/8] [chromium] › tests/e2e/flow.spec.ts:912:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: لقد at 0.75x, 1x and 1.3x is set right by the pause (under the floor: by the cued Check word) and by the next word's first stroke
+[3/8] [chromium] › tests/e2e/flow.spec.ts:912:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: في at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke
+[4/8] [chromium] › tests/e2e/flow.spec.ts:998:9 › at 1368x912 › TO-42A A, 40A-01: هذا with the dot after the alif, at 0.8x, 1x and 1.3x, is one word, right on the first try
+[5/8] [chromium] › tests/e2e/flow.spec.ts:998:9 › at 1368x912 › TO-42A A, 40A-01: هذا with the dot before the alif, at 0.8x, 1x and 1.3x, is one word, right on the first try
+[6/8] [chromium] › tests/e2e/flow.spec.ts:998:9 › at 1368x912 › TO-42A A, 40A-01: جدا with the dot after the alif, at 0.8x, 1x and 1.3x, is one word, right on the first try
+[7/8] [chromium] › tests/e2e/flow.spec.ts:998:9 › at 1368x912 › TO-42A A, 40A-01: جدا with the dot before the alif, at 0.8x, 1x and 1.3x, is one word, right on the first try
+[8/8] [chromium] › tests/e2e/flow.spec.ts:1054:5 › at 1368x912 › R-98: a stroke cancelled mid-word on the line is erased and never checked; the strokes before it stay
+  Slow test file: [chromium] › tests/e2e/flow.spec.ts (7.2m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  8 passed (7.2m)
+END 2026-12-23T21:26:23Z load 4.90 5.11 5.05 2/294 4780

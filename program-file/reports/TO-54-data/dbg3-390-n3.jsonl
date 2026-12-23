@@ -1,0 +1,14 @@
+{"t":"2026-12-23T20:47:55.323Z","kind":"run","w":390,"h":844,"pause":"Normal","plan":"wrongfirst","ks":[1,0.7,1.3],"routes":["#/course/ak1-c2/written"],"u0":{"t":"2026-12-23T20:47:55.323Z","up":35430.17,"load1":7.52,"load5":7.31,"load15":5.72}}
+{"t":"2026-12-23T20:47:58.210Z","kind":"settings","autoCheck":true,"pause":"Normal"}
+{"t":"2026-12-23T20:48:02.639Z","kind":"item-not-in-map","words":["أخي","يعمل","في","بنك","في","كاليفورنيا"]}
+{"t":"2026-12-23T20:48:16.166Z","kind":"item","route":"#/course/ak1-c2/written","n":2,"cold":3,"words":["أبي","مهندس"],"k":1,"steps":[{"type":"D1-wrong-then-next","pos":"first","target":"أبي","wrote":"بنك","next":"مهندس","accepted":false,"miss":true,"nextDownToMiss":2966,"nextUpToMiss":2587,"cue":[243,303],"wrongInk":[238,306],"nextInkRight":222,"split":"clean","nextAutoChecked":true,"nextAfterSkip":"right"}],"ink":[]}
+{"t":"2026-12-23T20:48:18.063Z","kind":"item-not-in-map","words":["أمي","أستاذة"]}
+{"t":"2026-12-23T20:48:19.378Z","kind":"item-not-in-map","words":["أنظف","البيت","وحدي"]}
+{"t":"2026-12-23T20:48:20.758Z","kind":"item-not-in-map","words":["نحن","طلاب"]}
+{"t":"2026-12-23T20:48:24.602Z","kind":"item-not-in-map","words":["أخي","يعمل","في","بنك","في","كاليفورنيا"]}
+{"t":"2026-12-23T20:48:25.889Z","kind":"item-not-in-map","words":["أبي","مهندس"]}
+{"t":"2026-12-23T20:48:27.205Z","kind":"item-not-in-map","words":["أمي","أستاذة"]}
+{"t":"2026-12-23T20:48:28.540Z","kind":"item-not-in-map","words":["أنظف","البيت","وحدي"]}
+{"t":"2026-12-23T20:48:29.856Z","kind":"item-not-in-map","words":["نحن","طلاب"]}
+{"t":"2026-12-23T20:48:32.903Z","kind":"part-done","route":"#/course/ak1-c2/written"}
+{"t":"2026-12-23T20:48:32.906Z","kind":"end","u1":{"t":"2026-12-23T20:48:32.906Z","up":35467.76,"load1":7.85,"load5":7.41,"load15":5.81},"items":10,"log":[],"claude":[]}

@@ -1,0 +1,10 @@
+START 2026-12-23T23:29:54Z head 87c496b dist cec0588c0d96 load 1.92 1.90 1.45 1/154 3756
+Running 6 tests using 1 worker, shard 1 of 2
+[1/6] [chromium] › tests/e2e/retry.spec.ts:51:1 › a wrong choice explains itself, the retry earns nothing, and the item still comes back
+[2/6] [chromium] › tests/e2e/retry.spec.ts:115:1 › a retry missed offers Show answer, which marks the answer and brings the Answer row back
+[3/6] [chromium] › tests/e2e/retry.spec.ts:146:1 › RT-15: a wrong answer through every state makes no request to the Claude API, with a key set
+[4/6] [chromium] › tests/e2e/retry.spec.ts:188:1 › a wrong pen answer shows Why, the retry clears the pad, and Show answer draws the model
+[5/6] [chromium] › tests/e2e/retry.spec.ts:218:1 › at the first miss a pen-down on the pad is Try again, and the stroke starts the retry
+[6/6] [chromium] › tests/e2e/retry.spec.ts:249:1 › RT-14: a sentence with a word fixed on its retry earns nothing, once, and comes back
+  6 passed (27.7s)
+END 2026-12-23T23:30:22Z load 2.47 2.04 1.52 1/154 4058

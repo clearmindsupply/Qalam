@@ -1,0 +1,11 @@
+START 2026-12-23T23:07:36Z head 87c496b dist cec0588c0d96 load 0.00 0.00 0.00 1/143 899
+Running 7 tests using 1 worker, shard 19 of 20
+[1/7] [chromium] › tests/e2e/flow.spec.ts:2241:5 › at 1368x912 › TO-42A fix round 2, N-1: أنت then على, the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves
+[2/7] [chromium] › tests/e2e/flow.spec.ts:2241:5 › at 1368x912 › TO-42A fix round 2, N-1: أخذ then الشباب, the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves
+[3/7] [chromium] › tests/e2e/flow.spec.ts:2241:5 › at 1368x912 › TO-42A fix round 2, N-1: أنا then أمريكية, the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves
+[4/7] [chromium] › tests/e2e/flow.spec.ts:2289:5 › at 1368x912 › TO-42D A, R3-1: أنا then أفهم (other answers start with other words), the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves
+[5/7] [chromium] › tests/e2e/flow.spec.ts:2289:5 › at 1368x912 › TO-42D A, R3-1: الطالبة then طويلة (other answers start with other words), the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves
+[6/7] [chromium] › tests/e2e/flow.spec.ts:2325:3 › at 1368x912 › TO-42D A, R3-1: الساعة stretched to 1.2 of its width at 1.3x (أنا and أستيقظ also possible) is one word, right on the first try
+[7/7] [chromium] › tests/e2e/flow.spec.ts:2360:3 › at 1368x912 › TO-42D B, TO-42A F-3: الفصحى, الموضوع and المياه at 1.3x, begun with a lone alif where لا is also a first word, are one word each
+  7 passed (2.5m)
+END 2026-12-23T23:10:10Z load 2.38 0.95 0.36 1/154 1222

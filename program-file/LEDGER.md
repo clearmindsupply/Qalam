@@ -494,3 +494,10 @@
 2026-12-23 18:41 | PROGRAM | PM | RELEASED | pushed 000ecd9..580cb56 to origin feat/flow-writing
 2026-12-23 18:41 | TO-53, TO-55 | PM | CLOSED | R-146
 2026-12-23 18:41 | TO-54 | ENGINEERING | DISPATCHED | model=opus | brief=task-orders/TO-54.md | base 580cb56
+2026-12-23 20:04 | LOOP | PM | HEARTBEAT | TO-54 at six commits (items J, A/B/C/D/E, G, K and more), running; Surface not connected; next heartbeat in 90 minutes
+2026-12-23 21:35 | LOOP | PM | HEARTBEAT | TO-54 at nine commits (one revert), draft report, measuring item G; next heartbeat in 90 minutes
+2026-12-23 23:07 | LOOP | PM | RESTART | host restarted about 23:06Z; TO-54 stopped at 87c496b (ten commits, report template unfilled, spec runner killed) and was resumed by message; next heartbeat in 90 minutes
+2026-12-23 23:58 | TO-54 | ENGINEERING | REPORTED | DONE WITH LIMITS | 87c496b; A 40 of 40 at 390, 22 of 22 at 1368; B 13 of 36 to 3 of 43 (1368), 18 of 46 to 9 of 46 (390); C, D, E fixed and pinned; F not adopted; G first-check before ready 9 of 11 to 4 of 11 (1368); J, K1, L pinned; K2 scorer limit; vitest 852
+2026-12-23 23:58 | TO-54 | PM | RULING | R-147 (F not adopted; B residual a stated limit; K2 to a scorer order TO-56)
+2026-12-23 23:58 | TO-54 | IVV | DISPATCHED | round 1 | model=opus
+2026-12-23 23:58 | TO-56 | ENGINEERING | WRITTEN | task-orders/TO-56.md (scorer: a word missing its last letter is not accepted); dispatch after TO-54 merges

@@ -1,0 +1,18 @@
+== head 87c496b run 1 load 0.96 1.54 1.55 1/146 7924
+    Error: ab-u9 الطالب
+    Received:   266.5020000000004
+    ../../../../tmp/to54/pw-adhoc/recognize-recognizer-on-sy-68ffb-f-3-models-built-beforehand-chromium/test-failed-1.png
+  1 failed
+== base 580cb56 run 1 load 0.99 1.47 1.53 1/151 8074
+    Error: ab-u9 الطالب
+    Received:   262.5740000000005
+    ../../../../tmp/to54/pw-adhoc/recognize-recognizer-on-sy-68ffb-f-3-models-built-beforehand-chromium/test-failed-1.png
+  1 failed
+== head 87c496b run 2 load 1.31 1.49 1.53 1/151 8225
+    Error: m1-l5 نعم
+    Received:   269.74599999999555
+    ../../../../tmp/to54/pw-adhoc/recognize-recognizer-on-sy-68ffb-f-3-models-built-beforehand-chromium/test-failed-1.png
+  1 failed
+== base 580cb56 run 2 load 1.17 1.43 1.51 1/151 8380
+  1 passed (36.0s)
+end load 1.77 1.60 1.56 1/150 8535

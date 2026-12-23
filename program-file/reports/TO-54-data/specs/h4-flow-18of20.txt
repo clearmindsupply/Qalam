@@ -1,0 +1,11 @@
+START 2026-12-23T22:19:21Z head 87c496b dist cec0588c0d96 load 2.16 2.17 2.55 1/153 18421
+Running 7 tests using 1 worker, shard 18 of 20
+[1/7] [chromium] › tests/e2e/flow.spec.ts:2021:5 › at 390x844 › TO-54 E: a longer wait for dots shows a dotted wait line and says why in the bar
+[2/7] [chromium] › tests/e2e/flow.spec.ts:2046:5 › at 390x844 › reduced motion: the print is drawn at once, with no sweep and no running animation
+[3/7] [chromium] › tests/e2e/flow.spec.ts:2060:1 › R-98: a stroke cancelled mid-word on a single word pad is erased and never scored; the strokes before it stay
+[4/7] [chromium] › tests/e2e/flow.spec.ts:2133:1 › AF-5: the two settings sit under Grading, persist, travel in the progress file, and come back with it
+[5/7] [chromium] › tests/e2e/flow.spec.ts:2185:1 › R-71 (5): the sentence answer line has no stray ruled line when it wraps at 390 px
+[6/7] [chromium] › tests/e2e/flow.spec.ts:2206:3 › at 1368x912 › TO-42A fix round 1, F-6: a done sentence with 1 of 2 words right on the first try shows 50 in the green of its bar
+[7/7] [chromium] › tests/e2e/flow.spec.ts:2241:5 › at 1368x912 › TO-42A fix round 2, N-1: الحديقة then صغيرة, the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves
+  7 passed (59.1s)
+END 2026-12-23T22:20:21Z load 2.16 2.17 2.53 1/153 18741

@@ -1,0 +1,15 @@
+START 2026-12-23T20:13:05Z head 120761b dist c677473c612c load 4.32 4.22 3.53 3/411 21178
+Running 19 tests using 1 worker, shard 2 of 8
+[1/19] [chromium] › tests/e2e/flow.spec.ts:854:7 › at 1368x912 › AF-4, IV&V Probe B3: لسلا letter by letter with 0.09F joins, a 1.5 s look before م: cut on Normal (TO-28's stated residual)
+[2/19] [chromium] › tests/e2e/flow.spec.ts:854:7 › at 1368x912 › AF-4, IV&V Probe B3: لسلا letter by letter with 0.09F joins, a 1.5 s look before م: kept on Long
+[3/19] [chromium] › tests/e2e/flow.spec.ts:912:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: لا at 0.75x, 1x and 1.3x is set right by the pause (under the floor: by the cued Check word) and by the next word's first stroke
+[4/19] [chromium] › tests/e2e/flow.spec.ts:912:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: ما at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke
+[5/19] [chromium] › tests/e2e/flow.spec.ts:912:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: لم at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke
+[6/19] [chromium] › tests/e2e/flow.spec.ts:912:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: أنا at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke
+[7/19] [chromium] › tests/e2e/flow.spec.ts:912:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: لقد at 0.75x, 1x and 1.3x is set right by the pause (under the floor: by the cued Check word) and by the next word's first stroke
+[8/19] [chromium] › tests/e2e/flow.spec.ts:912:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: في at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke
+[9/19] [chromium] › tests/e2e/flow.spec.ts:998:9 › at 1368x912 › TO-42A A, 40A-01: هذا with the dot after the alif, at 0.8x, 1x and 1.3x, is one word, right on the first try
+[10/19] [chromium] › tests/e2e/flow.spec.ts:998:9 › at 1368x912 › TO-42A A, 40A-01: هذا with the dot before the alif, at 0.8x, 1x and 1.3x, is one word, right on the first try
+[11/19] [chromium] › tests/e2e/flow.spec.ts:998:9 › at 1368x912 › TO-42A A, 40A-01: جدا with the dot after the alif, at 0.8x, 1x and 1.3x, is one word, right on the first try
+[12/19] [chromium] › tests/e2e/flow.spec.ts:998:9 › at 1368x912 › TO-42A A, 40A-01: جدا with the dot before the alif, at 0.8x, 1x and 1.3x, is one word, right on the first try
+END 2026-12-23T20:22:55Z load 5.07 5.17 4.38 7/523 22292

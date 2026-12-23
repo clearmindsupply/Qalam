@@ -1,0 +1,12 @@
+START 2026-12-23T21:59:44Z head 87c496b dist cec0588c0d96 load 2.87 3.11 3.62 1/156 14679
+Running 8 tests using 1 worker, shard 8 of 20
+[1/8] [chromium] › tests/e2e/flow.spec.ts:1783:5 › at 1368x912 › TO-53 F: skipping a dictation shows the sentence played and its meaning, then Continue moves on
+[2/8] [chromium] › tests/e2e/flow.spec.ts:1820:5 › at 1368x912 › TO-53 C: Listen and answer shows the Hint's answer length, and the short and long answers still count
+[3/8] [chromium] › tests/e2e/flow.spec.ts:1847:5 › at 1368x912 › AF-5: with "Check words as I write" off, nothing is checked by itself and Check word sets the word
+[4/8] [chromium] › tests/e2e/flow.spec.ts:1874:5 › at 1368x912 › TO-54 A: تخرجت then من at once, both at 0.7 of the line size: تخرجت is set right at من’s first pen-up
+[5/8] [chromium] › tests/e2e/flow.spec.ts:1901:5 › at 1368x912 › TO-54 B: a wrong word that kept the next word’s strokes misses at once, alone, and the next word stays
+[6/8] [chromium] › tests/e2e/flow.spec.ts:1937:5 › at 1368x912 › TO-54 B: بنك written for أبي, then مهندس at once: the miss is under بنك alone and مهندس is kept
+[7/8] [chromium] › tests/e2e/flow.spec.ts:1958:5 › at 1368x912 › TO-54 B: المطبخ written wide then أكبر at once: المطبخ is set right, its rest kept
+[8/8] [chromium] › tests/e2e/flow.spec.ts:1976:5 › at 1368x912 › TO-54 C: after Skip word the next word written on is checked by itself
+  8 passed (1.4m)
+END 2026-12-23T22:01:10Z load 1.91 2.75 3.45 1/155 15030

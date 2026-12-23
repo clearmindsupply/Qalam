@@ -1,0 +1,12 @@
+START 2026-12-23T21:11:43Z head 11c1a80 dist c677473c612c load 3.23 3.39 4.20 1/394 840
+Running 8 tests using 1 worker, shard 1 of 20
+[1/8] [chromium] › tests/e2e/flow.spec.ts:409:5 › at 1368x912 › AF-1, AF-2: a whole sentence is written with no Check press, typed in place, spoken, and set in the answer line
+[2/8] [chromium] › tests/e2e/flow.spec.ts:471:5 › at 1368x912 › AF-1: a stroke started past the gap to the left sets the word at that stroke's pen-up, not after the pause
+[3/8] [chromium] › tests/e2e/flow.spec.ts:512:5 › at 1368x912 › F-2 e: two words spaced like print (0.39F), written without a pause, are told apart at once
+[4/8] [chromium] › tests/e2e/flow.spec.ts:529:5 › at 1368x912 › R-77 F-11 (stated limit): a next word started less than 0.25F away joins the word and is checked with it at the pause
+[5/8] [chromium] › tests/e2e/flow.spec.ts:546:7 › at 1368x912 › AF-5: the short pause sets a word 700 ms after the pen-up, with the wait line from 40 percent
+[6/8] [chromium] › tests/e2e/flow.spec.ts:546:7 › at 1368x912 › AF-5: the normal pause sets a word 1200 ms after the pen-up, with the wait line from 40 percent
+[7/8] [chromium] › tests/e2e/flow.spec.ts:546:7 › at 1368x912 › AF-5: the long pause sets a word 2000 ms after the pen-up, with the wait line from 40 percent
+[8/8] [chromium] › tests/e2e/flow.spec.ts:567:5 › at 1368x912 › AF-4: never while the pen is down, never a dot alone, and dots added after the body are not cut off
+  8 passed (1.3m)
+END 2026-12-23T21:13:00Z load 7.08 4.47 4.50 5/427 1306

@@ -1,0 +1,4 @@
+{"n":5,"gate":[{"k":0,"target":"أنا","live":["أتمنى","أنا"],"score":65,"outcome":"passed","word":null,"late":null,"held":null,"best":"نوم","bestScore":96,"runnerUp":"نعم","runnerUpScore":90,"ms":372}]}
+{"n":12,"gate":[{"k":0,"target":"أنا","live":["أنا"],"score":70,"outcome":"passed","word":null,"late":null,"held":null,"best":"ليلى","bestScore":59,"runnerUp":"هل","runnerUpScore":59,"ms":198}]}
+{"n":16,"gate":[{"k":0,"target":"أنا","live":["أنا"],"score":70,"outcome":"passed","word":null,"late":null,"held":null,"best":"ليلى","bestScore":59,"runnerUp":"هل","runnerUpScore":59,"ms":221}]}
+{"n":18,"gate":[{"k":0,"target":"أنا","live":["وصلت","أنا"],"score":79,"outcome":"passed","word":null,"late":null,"held":null,"best":"أفضل","bestScore":59,"runnerUp":"ليلى","runnerUpScore":59,"ms":142}]}

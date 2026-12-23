@@ -1,0 +1,5 @@
+START 2026-12-23T19:56:20Z head 120761b dist c677473c612c load 1.95 2.40 2.44 1/153 17893
+Running 1 test using 1 worker, shard 2 of 5
+[1/1] [chromium] › tests/e2e/answers.spec.ts:166:3 › TO-42A J: in m1, every accepted answer of every item whose answers start with different words is taken word by word
+  1 passed (1.4m)
+END 2026-12-23T19:57:43Z load 2.05 2.29 2.39 1/279 18262

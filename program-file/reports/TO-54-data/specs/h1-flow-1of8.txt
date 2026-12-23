@@ -1,0 +1,23 @@
+START 2026-12-23T20:09:38Z head 120761b dist c677473c612c load 4.17 4.06 3.31 5/425 20319
+Running 19 tests using 1 worker, shard 1 of 8
+[1/19] [chromium] › tests/e2e/flow.spec.ts:409:5 › at 1368x912 › AF-1, AF-2: a whole sentence is written with no Check press, typed in place, spoken, and set in the answer line
+[2/19] [chromium] › tests/e2e/flow.spec.ts:471:5 › at 1368x912 › AF-1: a stroke started past the gap to the left sets the word at that stroke's pen-up, not after the pause
+[3/19] [chromium] › tests/e2e/flow.spec.ts:512:5 › at 1368x912 › F-2 e: two words spaced like print (0.39F), written without a pause, are told apart at once
+[4/19] [chromium] › tests/e2e/flow.spec.ts:529:5 › at 1368x912 › R-77 F-11 (stated limit): a next word started less than 0.25F away joins the word and is checked with it at the pause
+[5/19] [chromium] › tests/e2e/flow.spec.ts:546:7 › at 1368x912 › AF-5: the short pause sets a word 700 ms after the pen-up, with the wait line from 40 percent
+[6/19] [chromium] › tests/e2e/flow.spec.ts:546:7 › at 1368x912 › AF-5: the normal pause sets a word 1200 ms after the pen-up, with the wait line from 40 percent
+[7/19] [chromium] › tests/e2e/flow.spec.ts:546:7 › at 1368x912 › AF-5: the long pause sets a word 2000 ms after the pen-up, with the wait line from 40 percent
+[8/19] [chromium] › tests/e2e/flow.spec.ts:567:5 › at 1368x912 › AF-4: never while the pen is down, never a dot alone, and dots added after the body are not cut off
+[9/19] [chromium] › tests/e2e/flow.spec.ts:653:5 › at 1368x912 › AF-4, TO-28 F-1 a: a part written letter by letter, then a 1.5 s look before the last part, is not cut
+[10/19] [chromium] › tests/e2e/flow.spec.ts:670:5 › at 1368x912 › AF-4, TO-28 F-1 b and d: أفهم with نعم also possible, its dot 1.5 s after the body and hamza, is not cut
+[11/19] [chromium] › tests/e2e/flow.spec.ts:683:5 › at 1368x912 › AF-4, TO-28 F-1 d: the hamza written last, after a 1.5 s look, is not cut off
+[12/19] [chromium] › tests/e2e/flow.spec.ts:697:5 › at 1368x912 › TO-53 A: Show me this word draws أنا alif first, its hamza after the alif, and the dot last
+[13/19] [chromium] › tests/e2e/flow.spec.ts:720:7 › at 1368x912 › TO-53 A: أنا then طالب copied in Show me's order, written on at once, are both right on the first try
+[14/19] [chromium] › tests/e2e/flow.spec.ts:720:7 › at 1368x912 › TO-53 A: أنا then أمريكية copied in Show me's order, written on at once, are both right on the first try
+[15/19] [chromium] › tests/e2e/flow.spec.ts:720:7 › at 1368x912 › TO-53 A: أنا then أسكن copied in Show me's order, written on at once, are both right on the first try
+[16/19] [chromium] › tests/e2e/flow.spec.ts:763:5 › at 1368x912 › AF-4, TO-28 F-1 c: a wide gap inside one word: the last part joins because it raises the score
+[17/19] [chromium] › tests/e2e/flow.spec.ts:782:5 › at 1368x912 › AF-4, R-77 F-13: a last letter drawn from its far end stays in the word
+[18/19] [chromium] › tests/e2e/flow.spec.ts:798:5 › at 1368x912 › AF-4, IV&V Probe M: ما written right, then the next word 0.6F to its left at once, with نعم possible: ما is set right at once
+[19/19] [chromium] › tests/e2e/flow.spec.ts:819:5 › at 1368x912 › AF-4, IV&V Probe H2: آلاف with the alif apart and a flat madda, a 1.5 s look before the ف dot, is not cut
+  19 passed (3.4m)
+END 2026-12-23T20:13:05Z load 4.32 4.22 3.53 5/411 21169

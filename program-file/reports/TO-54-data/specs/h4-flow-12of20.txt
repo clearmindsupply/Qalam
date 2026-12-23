@@ -1,0 +1,12 @@
+START 2026-12-23T22:04:18Z head 87c496b dist cec0588c0d96 load 1.46 2.16 3.09 1/153 16129
+Running 8 tests using 1 worker, shard 12 of 20
+[1/8] [chromium] › tests/e2e/flow.spec.ts:912:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: لا at 0.75x, 1x and 1.3x is set right by the pause (under the floor: by the cued Check word) and by the next word's first stroke
+[2/8] [chromium] › tests/e2e/flow.spec.ts:912:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: ما at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke
+[3/8] [chromium] › tests/e2e/flow.spec.ts:912:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: لم at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke
+[4/8] [chromium] › tests/e2e/flow.spec.ts:912:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: أنا at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke
+[5/8] [chromium] › tests/e2e/flow.spec.ts:912:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: لقد at 0.75x, 1x and 1.3x is set right by the pause (under the floor: by the cued Check word) and by the next word's first stroke
+[6/8] [chromium] › tests/e2e/flow.spec.ts:912:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: في at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke
+[7/8] [chromium] › tests/e2e/flow.spec.ts:998:9 › at 390x844 › TO-42A A, 40A-01: هذا with the dot after the alif, at 0.8x, 1x and 1.3x, is one word, right on the first try
+[8/8] [chromium] › tests/e2e/flow.spec.ts:998:9 › at 390x844 › TO-42A A, 40A-01: هذا with the dot before the alif, at 0.8x, 1x and 1.3x, is one word, right on the first try
+  8 passed (4.8m)
+END 2026-12-23T22:09:08Z load 3.14 2.60 3.00 1/152 16557

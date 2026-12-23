@@ -1,0 +1,4 @@
+START 2026-12-23T20:47:03Z head 120761b dist c677473c612c load 7.83 7.34 5.63 1/533 26992
+Running 8 tests using 1 worker, shard 5 of 20
+[1/8] [chromium] › tests/e2e/flow.spec.ts:1106:7 › at 1368x912 › TO-42A J, 40C-02 and 40C-03: course/ak2-l5/together "هذا سوء تفاهم بسيط" takes every accepted answer, word by word
+[2/8] [chromium] › tests/e2e/flow.spec.ts:1106:7 › at 1368x912 › TO-42A J, 40C-02 and 40C-03: course/ak2-l9/listen "هذا ليس خبرا سياسيا" takes every accepted answer, word by word

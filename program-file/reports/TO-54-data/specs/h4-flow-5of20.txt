@@ -1,0 +1,12 @@
+START 2026-12-23T21:52:19Z head 87c496b dist cec0588c0d96 load 3.55 3.79 4.07 1/154 12437
+Running 8 tests using 1 worker, shard 5 of 20
+[1/8] [chromium] › tests/e2e/flow.spec.ts:1106:7 › at 1368x912 › TO-42A J, 40C-02 and 40C-03: course/ak2-l5/together "هذا سوء تفاهم بسيط" takes every accepted answer, word by word
+[2/8] [chromium] › tests/e2e/flow.spec.ts:1106:7 › at 1368x912 › TO-42A J, 40C-02 and 40C-03: course/ak2-l9/listen "هذا ليس خبرا سياسيا" takes every accepted answer, word by word
+[3/8] [chromium] › tests/e2e/flow.spec.ts:1106:7 › at 1368x912 › TO-42A J, 40C-02 and 40C-03: course/ak2-l1/listen "عندي سيارة" takes every accepted answer, word by word
+[4/8] [chromium] › tests/e2e/flow.spec.ts:1106:7 › at 1368x912 › TO-42A J, 40C-02 and 40C-03: course/ak2-l6/listen "عندي جواز سفر" takes every accepted answer, word by word
+[5/8] [chromium] › tests/e2e/flow.spec.ts:1106:7 › at 1368x912 › TO-42A J, 40C-02 and 40C-03: course/ak2-l6/listen "عندي تأشيرة" takes every accepted answer, word by word
+[6/8] [chromium] › tests/e2e/flow.spec.ts:1133:5 › at 1368x912 › R-91: with reduced motion the cue is a still ring on Check word, with no pulse
+[7/8] [chromium] › tests/e2e/flow.spec.ts:1150:5 › at 1368x912 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right
+[8/8] [chromium] › tests/e2e/flow.spec.ts:1247:5 › at 1368x912 › R-104 concern 2 (TO-47 IV&V F-2): on the m1-l3 copy "لا أفهم", which also takes أنا, the first word waits P + 0.75P
+  8 passed (3.7m)
+END 2026-12-23T21:56:00Z load 3.02 3.30 3.81 1/157 13930

@@ -1,0 +1,12 @@
+START 2026-12-23T22:03:04Z head 87c496b dist cec0588c0d96 load 1.47 2.35 3.22 1/154 15775
+Running 8 tests using 1 worker, shard 11 of 20
+[1/8] [chromium] › tests/e2e/flow.spec.ts:720:7 › at 390x844 › TO-53 A: أنا then أمريكية copied in Show me's order, written on at once, are both right on the first try
+[2/8] [chromium] › tests/e2e/flow.spec.ts:720:7 › at 390x844 › TO-53 A: أنا then أسكن copied in Show me's order, written on at once, are both right on the first try
+[3/8] [chromium] › tests/e2e/flow.spec.ts:763:5 › at 390x844 › AF-4, TO-28 F-1 c: a wide gap inside one word: the last part joins because it raises the score
+[4/8] [chromium] › tests/e2e/flow.spec.ts:782:5 › at 390x844 › AF-4, R-77 F-13: a last letter drawn from its far end stays in the word
+[5/8] [chromium] › tests/e2e/flow.spec.ts:798:5 › at 390x844 › AF-4, IV&V Probe M: ما written right, then the next word 0.6F to its left at once, with نعم possible: ما is set right at once
+[6/8] [chromium] › tests/e2e/flow.spec.ts:819:5 › at 390x844 › AF-4, IV&V Probe H2: آلاف with the alif apart and a flat madda, a 1.5 s look before the ف dot, is not cut
+[7/8] [chromium] › tests/e2e/flow.spec.ts:854:7 › at 390x844 › AF-4, IV&V Probe B3: لسلا letter by letter with 0.09F joins, a 1.5 s look before م: cut on Normal (TO-28's stated residual)
+[8/8] [chromium] › tests/e2e/flow.spec.ts:854:7 › at 390x844 › AF-4, IV&V Probe B3: لسلا letter by letter with 0.09F joins, a 1.5 s look before م: kept on Long
+  8 passed (1.2m)
+END 2026-12-23T22:04:18Z load 1.46 2.16 3.09 1/153 16120

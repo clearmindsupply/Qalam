@@ -1,0 +1,10 @@
+50993d7a30abd97b57c39b4dae044fa512215dcd fix(progress): keep Today done on a skipped replay and the w | fresh 1f4d072dbeb8d5ad committed 1f4d072dbeb8d5ad EQUAL
+f65dfedad95f5284de29b7e216ae2a9e6c07888b fix(flow): a small first letter starts the next word; Check  | fresh 25ed62af9d3a9f11 committed 25ed62af9d3a9f11 EQUAL
+2cb008bc00313905f868f441f36e5bd39824e435 fix(padgate): build the set's word models while its first ca | fresh cd281b645e2227d9 committed cd281b645e2227d9 EQUAL
+3f067a68e69ecfdc831b00a2db5b0e41deb7da34 fix(flow): end a kept wrong word where the strokes that pass | fresh b067c93eb73739da committed b067c93eb73739da EQUAL
+00f155a50bc07f35217fcf49faa4cd7939dcda62 fix(writing): explain a single Copy pad's miss against its o | fresh 07dba009831086ab committed 07dba009831086ab EQUAL
+120761b775d311ab1187d7ce6dfb5c895cbe5dea fix(flow): cut a kept word at the next word only after strok | fresh c677473c612c6f3a committed c677473c612c6f3a EQUAL
+8cfe365b2027e3261e7eb41750346382a8fd0c68 fix(flow): a wrong word ended inside the next word ends at t | fresh 0f6622a1a72927b2 committed 0f6622a1a72927b2 EQUAL
+3084778f08fc7f4616e416662b0d2f3961947317 no src change
+11c1a80087901002edcc7b9d260fa529b017a504 revert(flow): drop the earlier cut of 8cfe365; keep its pin  | fresh c677473c612c6f3a committed c677473c612c6f3a EQUAL
+87c496baceaf62c1b4835a38fc475a87f85a7666 fix(padgate): work out the set's scope in idle time, not whi | fresh cec0588c0d960d77 committed cec0588c0d960d77 EQUAL

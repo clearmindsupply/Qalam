@@ -1,0 +1,12 @@
+START 2026-12-23T21:30:17Z head 11c1a80 dist c677473c612c load 4.12 4.63 4.87 2/279 5555
+Running 8 tests using 1 worker, shard 6 of 20
+[1/8] [chromium] › tests/e2e/flow.spec.ts:1268:5 › at 1368x912 › R-90 (stated residual): a look longer than the promised wait checks the part already written, on Normal
+[2/8] [chromium] › tests/e2e/flow.spec.ts:1284:5 › at 1368x912 › R-90 (stated residual): the Long pause keeps the same words whole
+[3/8] [chromium] › tests/e2e/flow.spec.ts:1307:5 › at 1368x912 › R-91 (stated residual): the first stroke of لا or ما at 0.75x with a 2.5 s look cues Check word, which sets the word from that stroke
+[4/8] [chromium] › tests/e2e/flow.spec.ts:1343:5 › at 1368x912 › AF-3, RT-14: a miss in place, the retry by pen right with no XP, decided once at the end, and back in review
+[5/8] [chromium] › tests/e2e/flow.spec.ts:1396:5 › at 1368x912 › AF-3: a retry missed gives W2, Show answer gives S, and Continue fills the word in red with no sweep
+[6/8] [chromium] › tests/e2e/flow.spec.ts:1518:5 › at 1368x912 › FLOW_SETTLE and R-73 N-1: a miss found as the next word starts shows at that stroke's pen-up, held; strokes inside the settle are held too
+[7/8] [chromium] › tests/e2e/flow.spec.ts:1542:5 › at 1368x912 › FLOW_SETTLE: Check word pressed while the pen is down shows the miss at the pen-up, and the settle holds the next stroke
+[8/8] [chromium] › tests/e2e/flow.spec.ts:1562:5 › at 1368x912 › FLOW_SETTLE: Try again by the button works at once; a retry missed by the pause gives W2 and Continue fills it in
+  8 passed (2.8m)
+END 2026-12-23T21:33:06Z load 3.65 4.25 4.69 1/284 6075

@@ -1,0 +1,5 @@
+START 2026-12-23T21:02:46Z load 3.16 4.32 5.02 7/419 31802
+Running 1 test using 1 worker, shard 4 of 5
+[1/1] [chromium] › tests/e2e/zz-answers-gate.spec.ts:185:3 › TO-42A J: in ak2, every accepted answer of every item whose answers start with different words is taken word by word
+  1 passed (3.7m)
+END 2026-12-23T21:06:27Z load 2.74 3.48 4.53 4/390 32733
