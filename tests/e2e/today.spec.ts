@@ -4,7 +4,7 @@ import { gradedCount } from '../../src/exercises/run';
 import { drillPool } from '../../src/course/drills';
 import { itemKey } from '../../src/course/review';
 import { isPen, todaySet } from '../../src/course/today';
-import { FAKE_SPEECH, open, finishWith } from './helpers';
+import { answerOne, FAKE_SPEECH, open, finishWith } from './helpers';
 
 /** Home: the Today session on both tabs, Practice scopes, one h1, and a phone-width window. */
 
@@ -162,7 +162,7 @@ test("Today's new words never come from a finished New words part, and the card 
   expect(s.exercises.slice(s.review + s.writing + s.checks).map(itemKey)).toEqual([itemKey(words[5])]);
   await openWith(page, '', one, review);
   await expect(page.locator('.today-what')).toHaveText(
-    /: \d to review, \d+ to write from what you have studied, and 1 new word, shown on its card, then checked\.$/,
+    `${s.exercises.length} items, ${s.exercises.filter(isPen).length} with the pen: ${s.review} to review, ${s.writing} to write from what you have studied, and 1 new word, shown on its card, then checked.`,
   );
   await page.getByRole('button', { name: 'Start today', exact: true }).click();
   await expect(page.locator('.runner-count')).toHaveText(`0/${s.exercises.length}`);
@@ -200,6 +200,8 @@ test('after Today is done the card says so, and its counts stay the same all day
   const text = (await what.textContent())!;
   expect(text).toMatch(/^12 items, \d+ with the pen: 2 to review, /);
   await page.getByRole('button', { name: 'Start today', exact: true }).click();
+  // One answer, then skip the rest: a session with nothing answered is not done (R-143, F-7, pinned below).
+  await answerOne(page);
   while ((await page.locator('.done').count()) === 0) {
     if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click();
     else await page.getByRole('button', { name: 'Skip', exact: true }).first().click();
@@ -224,6 +226,32 @@ test('after Today is done the card says so, and its counts stay the same all day
   // Practice again plays the same session.
   await page.getByRole('button', { name: 'Practice again', exact: true }).click();
   await expect(page.locator('.runner-count')).toHaveText('0/12');
+});
+
+/**
+ * TO-52 IV&V F-7 (ruling R-143): a Today session where every item was skipped is not "Done for today".
+ * Its summary says nothing was answered and Today is not done, and the card keeps offering Today with
+ * the same counts.
+ */
+test('a Today with every item skipped is not done: the card keeps offering it', async ({ page }) => {
+  const progress: Progress = { 'm1-l1': whole('m1-l1'), 'm1-l2': whole('m1-l2') };
+  await openWith(page, '', progress);
+  const text = (await page.locator('.today-what').textContent())!;
+  await page.getByRole('button', { name: 'Start today', exact: true }).click();
+  while ((await page.locator('.done').count()) === 0) {
+    if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click();
+    else await page.getByRole('button', { name: 'Skip', exact: true }).first().click();
+  }
+  await expect(page.locator('.done-word')).toHaveCount(0);
+  await expect(page.locator('.done-note')).toHaveText('Every item was skipped, so there is no XP this time, and Today is not done yet.');
+  await finishWith(page, 'Back to the course');
+  await expect(page.locator('.today-card')).not.toHaveClass(/is-done/);
+  await expect(page.locator('.today-label')).toHaveText('Today');
+  await expect(page.locator('.today-what')).toHaveText(text);
+  await expect(page.getByRole('button', { name: 'Start today', exact: true })).toBeVisible();
+  await page.reload();
+  await page.waitForFunction(() => '__qalam' in window && document.fonts.status === 'loaded');
+  await expect(page.getByRole('button', { name: 'Start today', exact: true })).toBeVisible();
 });
 
 test('Practice opens on what the learner has studied, and a lesson can be picked within a module', async ({ page }) => {

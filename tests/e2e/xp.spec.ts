@@ -435,13 +435,20 @@ test('at 390x844 the narrow goal drawer keeps its XP unit, below and past the go
   await expect(page.locator('.goal-drawer')).toHaveClass(/is-narrow/);
   await expect(page.locator('.goal-drawer .drawer-num')).toHaveText(`${await dayXp(page)} XP`);
   await fits();
-  // A three-digit goal: the long form where "120 of 120 XP" fits the drawer, else the short one, always
-  // with its unit. (Since the goal pill shows its number at 390, TO-52 G, the lesson bar's progress bar is
-  // narrower and the drawer wider, so the long form fits here.)
+  // A three-digit goal. With the goal number on the pill at 390 (TO-52 G) the lesson bar's drawer is about
+  // 170 px wide, so the long form fits: "41 of 120 XP".
   await openAt(page, 'course/ab-u2/drag', 40, { 'qalam.settings.v1': { dailyGoal: 120 } });
   await matchAll(page);
   await expect(page.locator('.goal-drawer')).toHaveClass(/is-narrow/);
-  await expect(page.locator('.goal-drawer .drawer-num')).toHaveText(new RegExp(`^${await dayXp(page)}( of |/)120 XP$`));
+  await expect(page.locator('.goal-drawer .drawer-num')).toHaveText(`${await dayXp(page)} of 120 XP`);
+  await fits();
+  // Where "120 of 120 XP" would not fit the face (held here to 96 px, as a narrower bar would), the short
+  // form, still with its unit: "41/120 XP" (TO-52 IV&V F-4).
+  await openAt(page, 'course/ab-u2/drag', 40, { 'qalam.settings.v1': { dailyGoal: 120 } });
+  await page.addStyleTag({ content: '.goal-drawer-face { max-width: 96px; }' });
+  await matchAll(page);
+  await expect(page.locator('.goal-drawer')).toHaveClass(/is-narrow/);
+  await expect(page.locator('.goal-drawer .drawer-num')).toHaveText(`${await dayXp(page)}/120 XP`);
   await fits();
 });
 

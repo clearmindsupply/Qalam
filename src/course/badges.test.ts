@@ -29,7 +29,8 @@ import {
   type BadgeCtx,
 } from './badges';
 import { clearCelebrations, pendingCelebrations } from './celebrations';
-import { recordPart, resetProgress, type Progress } from './progress';
+import { loadProgress, recordPart, resetProgress, type Progress } from './progress';
+import { itemKey } from './review';
 import { emptyStats, resetStats, saveStats, streakOf, type Stats } from './stats';
 
 const AT = '2026-12-01T10:00:00.000Z';
@@ -312,6 +313,8 @@ describe('only items written with the pen and passed count as written (TO-52 A)'
   const items = (id: string, part: string) => findLesson(id)!.lesson.parts[part as 'written'] ?? [];
   const writeAt = (id: string, part: string, pred: (text: string) => boolean = () => true) =>
     items(id, part).flatMap((ex, i) => (ex.kind === 'write' && pred(ex.text) ? [i] : []));
+  /** The review keys of these places in a part: what a record stores (TO-52 IV&V F-3). */
+  const keysAt = (id: string, part: string, places: number[]) => places.map((i) => itemKey(items(id, part)[i]));
 
   it('every letter group can be earned: each of its letters is a letter of its own in its Write part', () => {
     for (const g of letterGroups())
@@ -325,7 +328,9 @@ describe('only items written with the pen and passed count as written (TO-52 A)'
   it('a Write part finished with every item skipped earns no letter badge; each letter written earns it', () => {
     const g = letterGroups().find((x) => x.lesson.id === 'ab-u2')!;
     const total = gradedCount(items('ab-u2', 'written'));
-    const rec = (wrote: number[]): Progress => ({ 'ab-u2': { written: { best: 0, total, at: AT, wrote } } });
+    const rec = (places: number[]): Progress => ({
+      'ab-u2': { written: { best: 0, total, at: AT, wrote: keysAt('ab-u2', 'written', places) } },
+    });
     expect(lettersWritten(rec([]), g)).toBe(false);
     expect(value('letters-ab-u2', ctx(rec([])))).toBe(0);
     // Two of the three letters is not every letter.
@@ -344,26 +349,28 @@ describe('only items written with the pen and passed count as written (TO-52 A)'
     const sentences = writeAt('m1-l2', 'written', (t) => t.split(' ').length >= 2);
     expect(sentences.length).toBeGreaterThan(1);
     const total = gradedCount(l.parts.written);
-    const rec = (wrote: number[]): Progress => ({ 'm1-l2': { written: { best: 0, total, at: AT, wrote } } });
+    const rec = (places: number[]): Progress => ({
+      'm1-l2': { written: { best: 0, total, at: AT, wrote: keysAt('m1-l2', 'written', places) } },
+    });
     expect(sentencesWritten({ progress: rec([]), stats: emptyStats() })).toBe(0);
     expect(sentencesWritten({ progress: rec(sentences.slice(0, 1)), stats: emptyStats() })).toBe(1);
     expect(sentencesWritten({ progress: rec(sentences), stats: emptyStats() })).toBe(sentences.length);
-    // A place that is not a writing item, or is past the part's end, counts for nothing.
-    const tap = items('m1-l2', 'written').findIndex((ex) => ex.kind !== 'write');
-    expect(sentencesWritten({ progress: rec([...(tap >= 0 ? [tap] : []), 999]), stats: emptyStats() })).toBe(0);
-    expect(writtenIn(rec([999]), l, 'written').size).toBe(0);
+    // A key the part does not hold, or one of a tap item, counts for nothing.
+    const other: Progress = { 'm1-l2': { written: { best: 0, total, at: AT, wrote: ['write|recall||لا شيء', 'build|باب'] } } };
+    expect(sentencesWritten({ progress: other, stats: emptyStats() })).toBe(0);
+    expect(writtenIn(other, l, 'written').size).toBe(0);
     // Not finished: nothing written there.
     expect(writtenIn({}, l, 'written').size).toBe(0);
   });
 
   it('keeps what each run wrote, across replays, and starts again when the part itself changed', () => {
     const total = gradedCount(items('m1-l2', 'written'));
-    const [a, b] = writeAt('m1-l2', 'written');
+    const [a, b] = keysAt('m1-l2', 'written', writeAt('m1-l2', 'written'));
     recordPart('m1-l2', 'written', 0, total, new Date(AT), []);
     recordPart('m1-l2', 'written', 1, total, new Date(AT), [b]);
     recordPart('m1-l2', 'written', 0, total, new Date(AT), [a]);
-    expect(loadBadgesProgress()['m1-l2']?.written?.wrote).toEqual([a, b].sort((x, y) => x - y));
-    // Another total: the part changed, so its places do too.
+    expect(loadBadgesProgress()['m1-l2']?.written?.wrote).toEqual([a, b].sort());
+    // Another total: the part changed, so its record starts again.
     recordPart('m1-l2', 'written', 0, total + 1, new Date(AT), [a]);
     expect(loadBadgesProgress()['m1-l2']?.written?.wrote).toEqual([a]);
   });
@@ -378,12 +385,51 @@ describe('only items written with the pen and passed count as written (TO-52 A)'
     expect(sentencesWritten({ progress: loadBadgesProgress(), stats: emptyStats() })).toBe(before);
   });
 
+  // TO-52 IV&V F-3: a later build reorders Write parts at the same length (TO-53 puts a trace first).
+  it('credits the same items when a later build reorders the part at the same length', () => {
+    const g = letterGroups().find((x) => x.lesson.id === 'ab-u2')!;
+    const part = items('ab-u2', 'written');
+    const letters = writeAt('ab-u2', 'written', (t) => g.letters.includes(t));
+    const record: Progress = {
+      'ab-u2': { written: { best: 0, total: gradedCount(part), at: AT, wrote: keysAt('ab-u2', 'written', letters) } },
+    };
+    // The same items in reverse order, as another build might list them.
+    const reordered = { ...g.lesson, parts: { ...g.lesson.parts, written: [...part].reverse() } };
+    const credited = (l: typeof g.lesson) =>
+      [...writtenIn(record, l, 'written')].map((i) => (l.parts.written[i] as { text: string }).text).sort();
+    expect(credited(reordered)).toEqual(credited(g.lesson));
+    expect(credited(reordered).sort()).toEqual([...g.letters].sort());
+    expect(lettersWritten(record, { ...g, lesson: reordered })).toBe(true);
+    // Only the letters were written: in the reordered part the words in their old places are still not credited.
+    const words = reordered.parts.written.flatMap((ex, i) => (ex.kind === 'write' && [...ex.text].length > 1 ? [i] : []));
+    for (const i of words) expect(writtenIn(record, reordered, 'written').has(i)).toBe(false);
+    // An item whose mode changed (copy to trace) has another key: it is not credited, never another item.
+    const traced = {
+      ...g.lesson,
+      parts: { ...g.lesson.parts, written: part.map((ex) => (ex.kind === 'write' ? { ...ex, mode: 'trace' as const } : ex)) },
+    };
+    const asTrace = [...writtenIn(record, traced, 'written')].map((i) => (traced.parts.written[i] as { text: string }).text);
+    for (const t of asTrace) expect(part.some((ex) => ex.kind === 'write' && ex.mode === 'trace' && ex.text === t)).toBe(true);
+  });
+
+  it('a stored list of places (the unreleased 7bd95ff build) or any unsound list counts nothing as written', () => {
+    const total = gradedCount(items('ab-u2', 'written'));
+    localStorage.setItem('qalam.course.v1', JSON.stringify({ 'ab-u2': { written: { best: 0, total, at: AT, wrote: [0, 1, 2, 3] } } }));
+    const p = loadBadgesProgress();
+    expect(loadProgressNow()['ab-u2']?.written?.wrote).toEqual([]);
+    expect(writtenIn(loadProgressNow(), findLesson('ab-u2')!.lesson, 'written').size).toBe(0);
+    expect(p['ab-u2']?.written).toBeDefined();
+  });
+
   it('Write about it counts a lesson only with a sentence marked "I wrote this"', () => {
     const p = (best: number): Progress => ({ 'm1-l1': { compose: { best, total: 3, at: AT } } });
     expect(value('compose', ctx(p(0)))).toBe(0);
     expect(value('compose', ctx(p(1)))).toBe(1);
   });
 });
+
+/** Progress as the app loads it: checked, so an unsound written list is read as nothing written. */
+const loadProgressNow = () => loadProgress();
 
 function loadBadgesProgress(): Progress {
   return JSON.parse(localStorage.getItem('qalam.course.v1') ?? '{}') as Progress;

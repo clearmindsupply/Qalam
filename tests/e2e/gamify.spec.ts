@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { findLesson, partsOf } from '../../src/course';
 import { COOLDOWN } from '../../src/course/keep';
 import { gradedCount } from '../../src/exercises/run';
-import { answerOne, FAKE_SPEECH, open, pastCelebrations, writeAllWithPen } from './helpers';
+import { answerOne, FAKE_SPEECH, open, pastCelebrations, penSession, writeAllWithPen, writeOnPad } from './helpers';
 
 /** MER-02-gamify: Keep writing, badge unlocks, the streak over days, reduced motion, and the 390px budget (TO-20 F1). */
 
@@ -94,10 +94,33 @@ test('Keep writing runs past 20 items without asking a text again inside its coo
   const stats = await stored(page, 'qalam.stats.v1');
   expect(stats.keep).toMatchObject({ items: 0, right: 0, sentences: 0, sessions: 1 });
   expect(stats.keep.seen.length).toBeGreaterThan(0);
-  // Keep going picks the same session up again; Done goes back to Practice.
+  // Keep going picks the same session up again. One item written with the pen and passed is written
+  // (TO-52 IV&V F-1): "1 written" and keep.items 1. Sentence items are skipped on the way to a word's pad.
   await page.getByRole('button', { name: 'Keep going' }).click();
   await expect(page.locator('.ex-write, .ex-intro')).toBeVisible();
+  const c = await penSession(page);
+  let wrote = '';
+  for (let guard = 0; guard < 30 && !wrote; guard++) {
+    if (await page.locator('.ex-intro').count()) await page.getByRole('button', { name: 'Write it' }).click();
+    await expect(page.locator('.ex-write')).toBeVisible();
+    const text = (await page.locator('main.runner-main').getAttribute('data-text'))!;
+    if ((await page.locator('.answer-line').count()) || text.includes(' ')) {
+      await page.getByRole('button', { name: 'Skip', exact: true }).click();
+      continue;
+    }
+    await page.waitForTimeout(200);
+    await writeOnPad(page, c, text);
+    await page.getByRole('button', { name: 'Check', exact: true }).click();
+    await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'correct');
+    await page.locator('.checkbar').getByRole('button', { name: 'Continue' }).click();
+    wrote = text;
+  }
+  expect(wrote).not.toBe('');
   await page.getByRole('button', { name: 'Finish' }).click();
+  await expect(page.getByRole('heading', { name: 'Keep writing: 1 written' })).toBeVisible();
+  await expect(page.locator('.done-word')).toBeVisible();
+  expect((await stored(page, 'qalam.stats.v1')).keep).toMatchObject({ items: 1 });
+  // Done goes back to Practice.
   await page.locator('.done-foot').getByRole('button', { name: 'Done' }).click();
   await pastCelebrations(page);
   await expect(page).toHaveURL(/#\/practice$/);

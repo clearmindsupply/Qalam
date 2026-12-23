@@ -117,16 +117,20 @@ function cleanPart(r: unknown): PartResult | null {
   return { best: Math.min(r.best, r.total), total: r.total, at: r.at, ...cleanFirst(r.first, r.at), ...cleanWrote(r.wrote) };
 }
 
-/** Places in a part are below this: the longest part holds a few dozen items. */
-const MAX_PLACE = 1000;
+/** A part holds a few dozen items; a review key is at most a few hundred characters (a match item). */
+const MAX_WROTE = 1000;
+const MAX_WROTE_KEY = 4000;
 
 /**
- * A part's writing items written with the pen (TO-52 A): whole numbers from 0, each once, ascending.
- * Anything else is left out, and the record then counts as one saved before `wrote` existed.
+ * A part's writing items written with the pen (TO-52 A): review keys, each once, sorted. No list at
+ * all is a record saved before Qalam kept one, which counts every writing item as written. A list
+ * that is there but not sound (hostile data, or the places an unreleased build stored, TO-52 IV&V
+ * F-3) is read as nothing written: it never credits an item it cannot name.
  */
-export function cleanWrote(v: unknown): { wrote?: number[] } {
-  if (!Array.isArray(v) || v.length > MAX_PLACE || !v.every((x) => isInt(x, 0, MAX_PLACE - 1))) return {};
-  return { wrote: [...new Set(v)].sort((a, b) => a - b) };
+export function cleanWrote(v: unknown): { wrote?: string[] } {
+  if (v === undefined) return {};
+  if (!Array.isArray(v) || v.length > MAX_WROTE || !v.every((x) => isText(x, MAX_WROTE_KEY) && x.length > 0)) return { wrote: [] };
+  return { wrote: [...new Set(v as string[])].sort() };
 }
 
 /**

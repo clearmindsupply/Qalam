@@ -2,6 +2,7 @@ import { createStore, isDate, isInt, isObj, readStored } from '../core/stored';
 import { lessonPart, MODULES, partsOf, unitLabelOf } from '.';
 import { queueCelebration } from './celebrations';
 import { loadProgress, partResult, type Progress } from './progress';
+import { itemKey } from './review';
 import { goalDays, loadStats, streakOf, wordCount, type Stats, type StreakState } from './stats';
 import { dayKey } from './today';
 import type { Exercise, WriteExercise } from '../exercises/types';
@@ -139,14 +140,17 @@ const sentenceItems = (l: CourseLesson, part: string) => (lessonPart(l, part) ??
 
 /**
  * The places of a finished part's writing items that count as written with the pen (TO-52 A): those
- * its record says were written and passed. A record saved before Qalam kept that counts every writing
+ * whose review key its record lists as written and passed, wherever the part now puts them. A record saved before Qalam kept that counts every writing
  * item of the part, as it did then (what was skipped then cannot be told). Empty for a part not finished.
  */
 export function writtenIn(progress: Progress, l: CourseLesson, part: string): Set<number> {
   if (!isDonePart(progress, l, part)) return new Set();
   const r = partResult(progress, l.id, part)!;
   const items = lessonPart(l, part) ?? [];
-  if (r.wrote) return new Set(r.wrote.filter((i) => items[i]?.kind === 'write'));
+  if (r.wrote) {
+    const keys = new Set(r.wrote);
+    return new Set(items.flatMap((ex, i) => (ex.kind === 'write' && keys.has(itemKey(ex)) ? [i] : [])));
+  }
   return new Set(items.flatMap((ex, i) => (ex.kind === 'write' ? [i] : [])));
 }
 

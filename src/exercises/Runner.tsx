@@ -73,6 +73,8 @@ export interface RunnerProps {
   keep?: () => void;
   /** A course part: a perfect one gets the teacher's mark (addendum 5.6) */
   part?: boolean;
+  /** What the summary says when every item was skipped, in place of NOTHING_ANSWERED (Today) */
+  skippedNote?: string;
 }
 
 /** What a finished run holds, beyond its first-try count. */
@@ -86,13 +88,27 @@ export interface FinishedRun {
 /** What the summary says when every item was skipped: no praise word, no XP (cold run TO-51 item 12). */
 export const NOTHING_ANSWERED = 'Every item was skipped, so there is no XP this time.';
 
+/** Today's summary when every item was skipped: Today is not done (TO-52 IV&V F-7, R-143). */
+export const TODAY_NOT_DONE = 'Every item was skipped, so there is no XP this time, and Today is not done yet.';
+
 /** Today's XP so far. */
 const dayXp = () => loadStats().days[dayKey()]?.xp ?? 0;
 
-export function Runner({ set, onExit, onAnswer, onResult, onFinish, exitLabel = 'Back to start', next, keep, part }: RunnerProps) {
+export function Runner({
+  set,
+  onExit,
+  onAnswer,
+  onResult,
+  onFinish,
+  exitLabel = 'Back to start',
+  next,
+  keep,
+  part,
+  skippedNote,
+}: RunnerProps) {
   const [run, setRun] = useState(() => startRun(set.exercises));
   /** When this run started, the XP it has earned, today's XP when it started, and when it finished. */
-  const [session, setSession] = useState(() => ({ start: Date.now(), xp: 0, dayStart: dayXp(), end: 0, answered: 0 }));
+  const [session, setSession] = useState(() => ({ start: Date.now(), xp: 0, dayStart: dayXp(), end: 0 }));
   const [hasKeys, setHasKeys] = useState(false);
   /** Right first answers in a row (addendum 4.1): first appearances only; visual, no XP. */
   const combo = useRef(0);
@@ -100,6 +116,8 @@ export function Runner({ set, onExit, onAnswer, onResult, onFinish, exitLabel = 
   const answeredKey = useRef<string | null>(null);
   /** Answers the learner gave in this run: an exercise's own check, never the miss a Skip stands for */
   const answers = useRef(0);
+  /** The same count for rendering, so the summary knows at its first frame whether anything was answered */
+  const [answeredN, setAnswered] = useState(0);
   /** Writing items written with the pen and passed in this run, by their place in the set */
   const wrote = useRef(new Set<number>());
   const [drawer, setDrawer] = useState<DrawerEvent | null>(null);
@@ -130,6 +148,7 @@ export function Runner({ set, onExit, onAnswer, onResult, onFinish, exitLabel = 
   /** An exercise reports an answer the learner gave. */
   const given = (ok: boolean): Reward | null => {
     answers.current++;
+    setAnswered((n) => n + 1);
     return answer(ok);
   };
 
@@ -145,7 +164,7 @@ export function Runner({ set, onExit, onAnswer, onResult, onFinish, exitLabel = 
 
   const finished = pos >= queue.length;
   // Nothing was answered: every graded item was skipped (cold run TO-51 item 12).
-  const skippedAll = finished && graded > 0 && session.end > 0 && session.answered === 0;
+  const skippedAll = finished && graded > 0 && answeredN === 0;
   const progress = Math.min(1, doneCount / total);
 
   const reported = useRef(false);
@@ -157,15 +176,16 @@ export function Runner({ set, onExit, onAnswer, onResult, onFinish, exitLabel = 
     if (reported.current) return;
     reported.current = true;
     const xp = onFinish?.(firstTry, graded, { answered: answers.current, wrote: [...wrote.current].sort((a, b) => a - b) });
-    setSession((s) => ({ ...s, xp: s.xp + (xp || 0), end: Date.now(), answered: answers.current }));
+    setSession((s) => ({ ...s, xp: s.xp + (xp || 0), end: Date.now() }));
   }, [finished, firstTry, graded, onFinish]);
 
   const again = () => {
     combo.current = 0;
     answers.current = 0;
+    setAnswered(0);
     wrote.current = new Set();
     setRun(startRun(set.exercises, '-again'));
-    setSession({ start: Date.now(), xp: 0, dayStart: dayXp(), end: 0, answered: 0 });
+    setSession({ start: Date.now(), xp: 0, dayStart: dayXp(), end: 0 });
   };
 
   return (
@@ -200,7 +220,7 @@ export function Runner({ set, onExit, onAnswer, onResult, onFinish, exitLabel = 
           title={`${set.title} complete`}
           perfect={graded > 0 && firstTry === graded}
           praise={!skippedAll}
-          note={skippedAll ? NOTHING_ANSWERED : undefined}
+          note={skippedAll ? (skippedNote ?? NOTHING_ANSWERED) : undefined}
           mark={part}
           tiles={[
             { kind: 'xp', label: 'XP earned', value: session.xp, format: (n) => `+${n}` },

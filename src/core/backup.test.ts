@@ -68,13 +68,18 @@ describe('progress backup', () => {
   });
 
   it('keeps which writing items were written with the pen, through a save and a load (TO-52 A)', () => {
-    recordPart('m1-l1', 'written', 1, 6, new Date('2026-12-01T10:05:00Z'), [2, 0]);
+    recordPart('m1-l1', 'written', 1, 6, new Date('2026-12-01T10:05:00Z'), ['write|recall||مرحبا', 'write|copy||أنا']);
     const r = parseBackup(serializeBackup(makeBackup()));
-    expect(r.ok && r.backup.progress['m1-l1']?.written?.wrote).toEqual([0, 2]);
+    expect(r.ok && r.backup.progress['m1-l1']?.written?.wrote).toEqual(['write|copy||أنا', 'write|recall||مرحبا']);
+    // An unsound list (here places, as an unreleased build stored them) loads as nothing written.
     const bad = JSON.parse(serializeBackup(makeBackup()));
-    bad.progress['m1-l1'].written.wrote = ['x'];
+    bad.progress['m1-l1'].written.wrote = [0, 2];
     const r2 = parseBackup(JSON.stringify(bad));
-    expect(r2.ok && r2.backup.progress['m1-l1']?.written).not.toHaveProperty('wrote');
+    expect(r2.ok && r2.backup.progress['m1-l1']?.written?.wrote).toEqual([]);
+    // A record with no list is one saved before Qalam kept it.
+    delete bad.progress['m1-l1'].written.wrote;
+    const r3 = parseBackup(JSON.stringify(bad));
+    expect(r3.ok && r3.backup.progress['m1-l1']?.written).not.toHaveProperty('wrote');
   });
 
   it('round-trips: save, clear, load gives back the same progress, review, and settings', () => {

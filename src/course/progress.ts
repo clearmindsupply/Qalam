@@ -19,11 +19,13 @@ export interface PartResult {
    */
   first?: string;
   /**
-   * The places in the part of the writing items written with the pen and passed, in any run (TO-52 A),
-   * ascending. A record saved before it existed has none, and then counts every writing item of the
+   * The writing items of the part written with the pen and passed, in any run (TO-52 A), by their
+   * review key (`itemKey`), sorted. Keys, not places, so a later build that reorders a part still
+   * credits the same items, and an item whose text or mode changed is simply not credited (TO-52
+   * IV&V F-3). A record saved before it existed has none, and then counts every writing item of the
    * part as written, as Qalam did then: what was skipped back then cannot be told (`writtenIn`).
    */
-  wrote?: number[];
+  wrote?: string[];
 }
 
 /** When a part was first finished: its `first`, or `at` for a record saved before `first` existed. */
@@ -81,7 +83,7 @@ export function saveProgress(p: Progress) {
  * The first finish is kept through every replay (R-101 F-2); a record saved before it existed takes
  * its last finish as the first, so a replay does not move Continue for it either.
  */
-export function recordPart(lessonId: string, part: PartId, firstTry: number, total: number, now = new Date(), wrote?: number[]) {
+export function recordPart(lessonId: string, part: PartId, firstTry: number, total: number, now = new Date(), wrote?: string[]) {
   const p = loadProgress();
   const prev = p[lessonId]?.[part];
   const same = prev?.total === total;
@@ -93,15 +95,15 @@ export function recordPart(lessonId: string, part: PartId, firstTry: number, tot
 }
 
 /**
- * The items written with the pen after a run (TO-52 A): this run's added to the record's. A record
+ * The items written with the pen after a run (TO-52 A), by key: this run's added to the record's. A record
  * from before `wrote` existed counts every item, so it stays as it is: a replay never takes away
  * what it counted. A changed part (another total) starts again from this run, as its best does.
  * Undefined when there is nothing to store (a record from before, or a call that names none).
  */
-function mergeWrote(prev: PartResult | undefined, wrote: number[] | undefined): number[] | undefined {
+function mergeWrote(prev: PartResult | undefined, wrote: string[] | undefined): string[] | undefined {
   if (prev && !prev.wrote) return undefined;
   if (!wrote) return prev?.wrote;
-  return [...new Set([...(prev?.wrote ?? []), ...wrote])].sort((a, b) => a - b);
+  return [...new Set([...(prev?.wrote ?? []), ...wrote])].sort();
 }
 
 export function resetProgress() {

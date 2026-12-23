@@ -313,11 +313,13 @@ describe('Today', () => {
       const review = dueOf(words.slice(0, 5));
       s = todaySet(one, review, DAY)!;
       expect(s.checks).toBe(1);
-      // Review comes first (a tap item steps aside to make room for the card); the new word is last, after its card.
+      // Review comes first: 4 of the 5 due, since with the new word's card the pen-half rule sets one tap item
+      // aside; the new word is last, after its card.
+      expect([s.review, s.writing, s.checks]).toEqual([4, 6, 1]);
       expect(s.exercises.slice(s.review + s.writing).map(itemKey)).toEqual([`intro|${words[5].key}`, itemKey(words[5])]);
       expect(s.few).toEqual({ left: 6, module: 'First conversations', letters: false });
-      expect(todayText(s, true)).toMatch(
-        /: \d to review, \d+ to write from what you have studied, and 1 new word, shown on its card, then checked\.$/,
+      expect(todayText(s, true)).toBe(
+        '12 items, 6 with the pen: 4 to review, 6 to write from what you have studied, and 1 new word, shown on its card, then checked.',
       );
 
       // Alif Baa unit 2's New words done, its Write open: unit 3's words wait for unit 3 (R-114).
