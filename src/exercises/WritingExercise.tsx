@@ -13,6 +13,7 @@ import {
   boundaryPolicy,
   expectationFor,
   wordBoundary,
+  type BoundaryPolicy,
   type Hover,
   type PenStroke,
   type TargetShape,
@@ -87,6 +88,12 @@ const PAD_IN_VIEW = 240;
 const INK_MARGIN = 16;
 
 /** Render runs of Arabic inside an English hint in the Naskh face. */
+/** What a longer wait waits for, in the bar while its dotted wait line shows (TO-54 item E). */
+const WAIT_NOTE = {
+  dots: 'Waiting a little longer for any dots or hamza.',
+  parts: 'Waiting a little longer for the rest of the word.',
+} as const;
+
 function withArabic(text: string) {
   return text.split(/([؀-ۿ]+)/).map((part, i) =>
     /[؀-ۿ]/.test(part) ? (
@@ -868,8 +875,12 @@ export function WritingExercise({
 
   const uncheckedStrokes = () => (pad.current?.strokes() ?? []).filter((s) => !heldRef.current.includes(s.id));
 
-  /** Show the wait line under the unchecked ink at 0.4 of the wait, filling over the rest (section 4). */
-  const scheduleWait = (ink: Stroke[], until: number, now: number) => {
+  /**
+   * Show the wait line under the unchecked ink at 0.4 of the wait, filling over the rest (section 4). A wait made longer
+   * because the ink has fewer dots or parts than the word could have (the boundary's grace, three quarters of the pause)
+   * says so: the line is dotted and the bar says what it waits for (TO-54 item E, cold run friction 25).
+   */
+  const scheduleWait = (ink: Stroke[], until: number, now: number, why: 'pause' | 'dots' | 'parts') => {
     const lastUp = Math.max(...ink.map((s) => ups.current.get(s.id) ?? s.points[s.points.length - 1].t));
     if (cueFor.current === lastUp) return;
     if (cueTimer.current) clearTimeout(cueTimer.current);
@@ -882,6 +893,7 @@ export function WritingExercise({
       setCue({
         key: keySeq.current++,
         kind: 'waiting',
+        longer: why === 'pause' ? undefined : why,
         left: b.x0 + 4,
         width: Math.max(4, b.x1 - b.x0 - 8),
         top: Math.min(FL.h - 8, Math.max(FL.cue, b.y1 + 6)),
@@ -890,6 +902,34 @@ export function WritingExercise({
     };
     if (now >= showAt) show();
     else cueTimer.current = setTimeout(show, showAt - now);
+  };
+
+  /** What the next word can be, for the boundary: the live targets' shapes, and the item's scorer on the first `count` strokes (R-76). */
+  const expectFor = (ink: Stroke[], targets: Target[], FL: FlowLine, policy: BoundaryPolicy): WordExpectation => ({
+    ...expectationFor(
+      shapesFor(targets, FL),
+      policy,
+      (count) => shapeScoreFor(ink.slice(0, count)),
+      (count) => passesFor(ink, count),
+    ),
+    scoreEach: (count) => shapeScoresFor(ink.slice(0, count)),
+    passEach: (count) => passesEachFor(ink.slice(0, count)),
+    pieceFitEach: (ks) => pieceFitsFor(ks.map((k) => ink[k])),
+  });
+
+  /**
+   * How many of these unchecked strokes make the first word, by the next-word rule alone (no pause): the ink may hold
+   * more than one word when Check word is pressed, as with Check words as I write off (TO-54 item D, cold run
+   * friction 24). All of it when no stroke starts the next word.
+   */
+  const firstWordOf = (ink: Stroke[]): number => {
+    const FL = Lref.current;
+    const v = sentenceView(candidates, wordsRef.current);
+    if (ink.length < 2 || !FL.w || !v.targets.length) return ink.length;
+    const policy = boundaryPolicy(getSettings().checkPause);
+    const pens = ink.map((s) => penStrokeOf(s, ups.current.get(s.id) ?? s.points[s.points.length - 1].t));
+    const b = wordBoundary(pens, performance.now(), padLine(FL, script), policy, expectFor(ink, v.targets, FL, policy), null);
+    return b.kind === 'finish' && b.reason === 'next-word' ? b.count : ink.length;
   };
 
   /** Ask the boundary module whether the unchecked ink is a finished word (at pen-down, pen-up and its timer). */
@@ -907,19 +947,7 @@ export function WritingExercise({
     if (a) pens.push({ down: a.t, up: null, start: { x: a.x, y: a.y }, box: { x0: a.x, y0: a.y, x1: a.x, y1: a.y }, length: 0 });
     const now = performance.now();
     const policy = boundaryPolicy(getSettings().checkPause);
-    // The score is the item's own scorer on the first `count` strokes against the live targets (R-76).
-    const exp: WordExpectation = {
-      ...expectationFor(
-        shapesFor(v.targets, FL),
-        policy,
-        (count) => shapeScoreFor(ink.slice(0, count)),
-        (count) => passesFor(ink, count),
-      ),
-      scoreEach: (count) => shapeScoresFor(ink.slice(0, count)),
-      passEach: (count) => passesEachFor(ink.slice(0, count)),
-      pieceFitEach: (ks) => pieceFitsFor(ks.map((k) => ink[k])),
-    };
-    const b = wordBoundary(pens, now, padLine(FL, script), policy, exp, hover.current);
+    const b = wordBoundary(pens, now, padLine(FL, script), policy, expectFor(ink, v.targets, FL, policy), hover.current);
     if (b.kind === 'finish') {
       cancelIdle();
       flowCheck(ink.slice(0, b.count), b.reason);
@@ -937,7 +965,7 @@ export function WritingExercise({
     if (!a) precompute(ink);
     if (b.until !== null) timer.current = setTimeout(() => evaluateRef.current(), Math.max(0, b.until - now) + 2);
     if (b.reason === 'small' || b.until === null) hideWait();
-    else scheduleWait(ink, b.until, now);
+    else scheduleWait(ink, b.until, now, b.reason);
   };
   const evaluateRef = useRef(evaluate);
   useEffect(() => {
@@ -1188,11 +1216,23 @@ export function WritingExercise({
     }
   };
 
+  /**
+   * Check word: the word in progress is checked at once. When the unchecked ink holds more than one word (written on
+   * with Check words as I write off), each is checked as its own word, in turn, as the line would have checked them
+   * (TO-54 item D): a right word is set and the next is checked; a miss holds the rest as the next word's start.
+   */
   const checkWordNow = () => {
     if (finished || attemptRef.current) return;
     interrupt();
-    flowCheck(uncheckedStrokes(), 'button');
+    const ink = uncheckedStrokes();
+    const n = firstWordOf(ink);
+    flowCheck(ink.slice(0, n), 'button');
+    if (n < ink.length && !attemptRef.current && !sentRef.current.done) timer.current = setTimeout(() => checkWordRef.current(), 0);
   };
+  const checkWordRef = useRef(checkWordNow);
+  useEffect(() => {
+    checkWordRef.current = checkWordNow;
+  });
 
   const onFlowStrokeStart = (at: StrokeStart) => {
     pauseWrote();
@@ -1416,6 +1456,15 @@ export function WritingExercise({
     setCue(null);
     settleFrom.current = null;
     commitFlowWord(sentRef.current, target, 0, { last, strokes: missed, skipped: true });
+    // The held strokes are the next word's start: they are checked by themselves, as any word at rest is, after a rest
+    // counted from Skip word, since the learner stopped writing to read the miss (TO-54 item C, cold run friction 23).
+    if (!last && back.length && p) {
+      const t = performance.now();
+      for (const id of back) ups.current.set(id, t);
+      lastUp.current = t;
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = setTimeout(() => evaluateRef.current(), 0);
+    }
   };
 
   /** Done (6.2): the sentence ends with the words set; unchecked ink is dropped, never checked. */
@@ -1730,6 +1779,10 @@ export function WritingExercise({
       ) : offers ? (
         <p className="flow-note" role="status">
           That is a full answer. Keep writing, or press Done.
+        </p>
+      ) : cue?.kind === 'waiting' && cue.longer ? (
+        <p className="flow-note flow-wait-note" role="status">
+          {WAIT_NOTE[cue.longer]}
         </p>
       ) : undefined,
     };

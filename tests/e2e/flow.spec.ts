@@ -1868,6 +1868,77 @@ for (const [W, H] of SIZES) {
       await expect(page.locator('.flow-here')).toBeAttached();
     });
 
+    // TO-54 item A (cold run friction 20): a right word written on at once was checked with the next word, and missed,
+    // when the next word's first stroke was written small, under the dot size: the م of من after تخرجت at 0.7 of the
+    // line's size. Bodies right to left, then dots, each word as a learner writes it; the next word one 0.3F gap away.
+    test('TO-54 A: تخرجت then من at once, both at 0.7 of the line size: تخرجت is set right at من’s first pen-up', async ({ page }) => {
+      await withSettings(page, { checkPause: 'normal' });
+      const route = 'course/ak1-c8/written';
+      await openFresh(page, route, itemAt(route, withText('تخرجت من الجامعة')));
+      const c = await penSession(page);
+      const g = await flowGeom(page);
+      const one = await lineInk(page, 'تخرجت', g.F, g.nextRight, g.baseline, 0.7);
+      const first = [...one.bodies, ...one.dots];
+      const two = await lineInk(page, 'من', g.F, boxOf(first).x0 - 0.3 * g.F, g.baseline, 0.7);
+      // من's first stroke, its م, is under the dot size.
+      const m = boxOf([two.bodies[0]]);
+      expect(Math.max(m.x1 - m.x0, m.y1 - m.y0)).toBeLessThan(0.3 * g.F);
+      const n0 = (await rec(page)).ups.length;
+      await writePadPaths(page, c, [...first, ...two.bodies, ...two.dots]);
+      const set = await nextSet(page, 0);
+      expect(set.word).toBe('تخرجت');
+      expect(set.t - (await rec(page)).ups[n0 + first.length]).toBeLessThan(400);
+      await expect(typedWord(page, 'من')).toBeAttached({ timeout: 8000 });
+      await expect(page.locator('.flow-cue.is-miss')).toHaveCount(0);
+      expect(await tries(page)).toBe('0 answering');
+    });
+
+    // TO-54 item D (cold run friction 24): with Check words as I write off, two words written before Check word are
+    // judged as two words, each right, not as one word that misses.
+    test('TO-54 D: with Check words as I write off, Check word judges two words written on as two words', async ({ page }) => {
+      await withSettings(page, { autoCheck: false, checkPause: 'short' });
+      await open(page, 'course/m1-l4/listen');
+      const c = await penSession(page);
+      const first = await writeLineWord(page, c, 'أنا');
+      await writeLineWord(page, c, 'من', { right: first.left - 0.4 * first.geom.F });
+      await page.waitForTimeout(3 * PAUSE.short);
+      await expect(page.locator('.flow-set')).toHaveCount(0);
+      await page.getByRole('button', { name: 'Check word' }).click();
+      await expect(typedWord(page, 'أنا')).toBeAttached();
+      await expect(typedWord(page, 'من')).toBeAttached({ timeout: 4000 });
+      await expect(page.locator('.aword').nth(0)).toHaveClass(/is-set/);
+      await expect(page.locator('.aword').nth(1)).toHaveClass(/is-set/);
+      await expect(page.locator('.flow-cue.is-miss')).toHaveCount(0);
+      expect(await tries(page)).toBe('0 answering');
+    });
+
+    // TO-54 item E (cold run friction 25): a wait made longer for dots or parts still to come (three quarters of the
+    // pause more) says why: the wait line is dotted and the bar says what it waits for. A wait of the pause alone does not.
+    test('TO-54 E: a longer wait for dots shows a dotted wait line and says why in the bar', async ({ page }) => {
+      await withSettings(page, { checkPause: 'normal' });
+      const route = 'course/ak1-c8/written';
+      await openFresh(page, route, itemAt(route, withText('تخرجت من الجامعة')));
+      const c = await penSession(page);
+      const g = await flowGeom(page);
+      const word = await lineInk(page, 'تخرجت', g.F, g.nextRight, g.baseline, 1);
+      // The body alone: its dots are still to come, so the line waits longer, and says so.
+      await writePadPaths(page, c, word.bodies);
+      const wait = page.locator('.flow-cue.is-waiting');
+      await expect(wait).toHaveClass(/is-longer/, { timeout: 3000 });
+      await expect(bar(page).locator('.flow-wait-note')).toHaveText('Waiting a little longer for any dots or hamza.');
+      // The dots come: after the pause alone the word is set, and the note goes.
+      await writePadPaths(page, c, word.dots);
+      await expect(typedWord(page, 'تخرجت')).toBeAttached({ timeout: 4000 });
+      await expect(bar(page).locator('.flow-wait-note')).toHaveCount(0);
+      // A word with every dot written waits the pause alone: a plain wait line and no note.
+      const two = await lineInk(page, 'من', g.F, (await flowGeom(page)).nextRight, g.baseline, 1);
+      await writePadPaths(page, c, [...two.bodies, ...two.dots]);
+      await expect(wait).toBeAttached({ timeout: 3000 });
+      await expect(wait).not.toHaveClass(/is-longer/);
+      await expect(bar(page).locator('.flow-wait-note')).toHaveCount(0);
+      await expect(typedWord(page, 'من')).toBeAttached({ timeout: 4000 });
+    });
+
     test('reduced motion: the print is drawn at once, with no sweep and no running animation', async ({ page }) => {
       await withSettings(page, { checkPause: 'short', motion: 'reduced' });
       await open(page, 'course/m1-l4/listen');

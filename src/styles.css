@@ -6367,6 +6367,11 @@ input[role='switch']:checked::before {
   }
 }
 
+/* A wait made longer for dots or parts still to come is dotted, and the bar says what it waits for (TO-54 item E). */
+.flow-cue.is-waiting.is-longer {
+  background: repeating-linear-gradient(to left, var(--saffron) 0 6px, transparent 6px 10px);
+}
+
 /* A right word: the cue goes with the ink. */
 .flow-cue.is-gone {
   opacity: 0;

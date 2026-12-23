@@ -52,6 +52,8 @@ export interface Cue {
   width: number;
   /** How long the waiting line takes to fill, ms (under reduced motion it shows full at once) */
   fill?: number;
+  /** A waiting line made longer by the grace for dots or parts still to come: drawn dotted (TO-54 item E) */
+  longer?: 'dots' | 'parts';
 }
 
 /** Ink taken off the pad that fades out where it was: a filled-in word's ink and marks, or a stroke after the last word. */
@@ -241,7 +243,8 @@ export function FlowLayer({
       {cue && (
         <i
           key={cue.key}
-          className={`flow-cue is-${cue.kind}`}
+          className={`flow-cue is-${cue.kind}${cue.longer ? ' is-longer' : ''}`}
+          data-longer={cue.longer}
           style={{ left: cue.left, top: cue.top, width: cue.width, ['--fill' as string]: `${cue.fill ?? 600}ms` }}
         />
       )}
