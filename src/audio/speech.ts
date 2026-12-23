@@ -118,20 +118,52 @@ export function sayClosing(text: string, vocalized?: string): boolean {
   return true;
 }
 
-/** Run `fn` after `ms`, and not before a closing line still playing has finished. Returns a cancel. */
+/**
+ * While a badge, level, streak or unit page is open over the app, an item's opening audio waits for it
+ * to close (cold run TO-51 item 6): the item under it is not seen, and it would not play again.
+ */
+let held = false;
+const waiting = new Set<() => void>();
+/** How long after the page closes the held audio plays, so a footer action can move on first. */
+export const RELEASE_MS = 300;
+
+/** The celebration host says when an overlay opens and closes. */
+export function holdOpenings(on: boolean) {
+  if (held === on) return;
+  held = on;
+  if (on) return;
+  const due = [...waiting];
+  waiting.clear();
+  if (due.length) setTimeout(() => due.forEach((go) => go()), RELEASE_MS);
+}
+
+/** Whether an item's opening audio is held now. */
+export const openingsHeld = () => held;
+
+/**
+ * Run `fn` after `ms`, and not before a closing line still playing has finished, nor while a page is
+ * open over the app (holdOpenings). Returns a cancel.
+ */
 export function afterClosing(fn: () => void, ms: number): () => void {
   let live = true;
-  const t = setTimeout(() => {
+  const go = () => {
+    if (!live) return;
+    if (held) {
+      waiting.add(go);
+      return;
+    }
     const c = closing;
     if (!c) fn();
     else
       void c.then(() => {
-        if (live) fn();
+        if (live) go();
       });
-  }, ms);
+  };
+  const t = setTimeout(go, ms);
   return () => {
     live = false;
     clearTimeout(t);
+    waiting.delete(go);
   };
 }
 

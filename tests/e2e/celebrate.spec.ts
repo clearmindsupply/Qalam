@@ -412,3 +412,30 @@ test('no burst piece shows before its start: the run chip at 5 in a row, the goa
   expect(log.bad).toEqual([]);
   expect(Object.keys(log.seen)).toEqual(expect.arrayContaining(['node-dots']));
 });
+
+/**
+ * Cold run TO-51 item 6 (TO-52 E): a level, badge or goal page over the first item of a part (here
+ * reached as the cold run did, by moving to the part while the page is open, as Edge's back and
+ * forward do) played the item's opening audio under the page, and the item was silent after
+ * Continue. The audio now waits for the page to close, then plays once.
+ */
+test('an item that opens under a level page speaks only once the page is closed', async ({ page }) => {
+  await openWith(page, 'course/ab-u1/written', {
+    'qalam.badges.v1': ALL_BADGES,
+    // 300 XP from before stats were kept, and no level page played yet: the first grant queues Level 3.
+    'qalam.stats.v1': { ...statsWith(0, 0), backfill: 300, levelShown: 1 },
+  });
+  await page.getByRole('button', { name: 'Skip', exact: true }).click();
+  await page.evaluate(() => (window.location.hash = '/'));
+  const dialog = page.getByRole('dialog', { name: /Level 3/ });
+  await expect(dialog).toBeVisible();
+  await page.evaluate(() => (window.location.hash = '/course/ab-u1/listen'));
+  await expect(page.locator('.ex-write')).toBeAttached();
+  await page.waitForTimeout(1500);
+  expect(await spoken(page), 'nothing plays under the page').toEqual([]);
+  await dialog.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.locator('.celebrate')).toHaveCount(0);
+  await expect.poll(async () => (await spoken(page)).length).toBe(1);
+  await page.waitForTimeout(800);
+  expect((await spoken(page)).length, 'played once').toBe(1);
+});
