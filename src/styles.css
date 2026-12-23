@@ -3206,6 +3206,15 @@ input[role='switch']:checked::before {
   flex: none;
 }
 
+/* Today is done (TO-52 D): the edge turns green, the same counts stay, and the button is a quiet one. */
+.today-card.is-done {
+  border-inline-start-color: var(--green);
+}
+
+.today-card.is-done .today-label {
+  color: var(--green);
+}
+
 @media (max-width: 640px) {
   .today-card {
     flex-wrap: wrap;

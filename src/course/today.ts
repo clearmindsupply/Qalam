@@ -1,6 +1,6 @@
 import { shuffle } from '../core/geom';
 import { isGraded } from '../exercises/run';
-import type { ChooseExercise, Exercise, ExerciseSet } from '../exercises/types';
+import type { ChooseExercise, Exercise, ExerciseSet, IntroExercise } from '../exercises/types';
 import { resumeLesson, resumeLessons } from '../screens/path';
 import { ALL_LESSONS, partsOf } from '.';
 import { asMode, studiedLessons, writablesOf } from './drills';
@@ -8,7 +8,7 @@ import { wordsDone } from './keep';
 import type { Progress } from './progress';
 import type { CourseLesson } from './types';
 import { itemKey, reviewSet, type ReviewState } from './review';
-import { isWordsPartId, seeded } from './words';
+import { introOf, isWordsPartId, seeded } from './words';
 
 /**
  * Today: one daily session that needs no choices. About 12 items, in this order:
@@ -16,16 +16,19 @@ import { isWordsPartId, seeded } from './words';
  * 1. up to 5 Review items that are due;
  * 2. writing from memory and from dictation, from the lessons the learner has studied (any part
  *    finished), or from the current unit before anything is finished;
- * 3. 2 New words checks: from New words parts not finished yet, starting at the current unit, the
+ * 3. 2 new words, each shown on its card before it is checked (cold run TO-51 item 5: a check on a
+ *    word never shown is a guess): the two cards, then the two checks, as a New words part has them.
+ *    The checks come from New words parts not finished yet, starting at the current unit, the
  *    unit Continue points into (R-100), and going on through the rest of its module (R-106). A word
  *    whose New words part is finished, here or in another unit, is never offered as new. In a letters
  *    module the units after the current one are left out (R-114), since each unit's words and wrong
  *    options are chosen for the letters taught up to it (R-30). When fewer than 2 such words remain,
  *    Today shows what remains and its card says why.
  *
- * At least half the items are pen items: when Review and the checks leave too little room, the
- * last Review items that are not writing step aside first, then the checks. The same day always
- * draws the same writing and checks (seeded by the date); only Review changes as it is answered.
+ * A card is an item in the count, as on the item counter: 12 items hold 2 cards. At least half the
+ * items are pen items: when Review and the new words leave too little room, the last Review items
+ * that are not writing step aside first, then a new word with its card. The same day always draws
+ * the same writing and checks (seeded by the date); only Review changes as it is answered.
  */
 
 export const TODAY_SIZE = 12;
@@ -49,7 +52,7 @@ export function dayKey(d: Date = new Date()): string {
 export const currentLesson = (progress: Progress): CourseLesson | null => resumeLesson(progress);
 
 /** The lessons Today writes from: those with progress, else the current unit. */
-function todayLessons(progress: Progress): CourseLesson[] {
+export function todayLessons(progress: Progress): CourseLesson[] {
   const studied = studiedLessons(progress);
   if (studied.length) return studied;
   return [currentLesson(progress) ?? ALL_LESSONS[0]];
@@ -134,9 +137,13 @@ function checks(progress: Progress, rand: () => number, taken: Set<string>): { i
 export interface TodaySession extends ExerciseSet {
   review: number;
   writing: number;
+  /** New words: each is two items, its card and then its check */
   checks: number;
   few: FewNewWords | null;
 }
+
+/** A new word's card, shown before its check: the word, its vowelled form, transliteration and meaning. */
+export const cardFor = (check: ChooseExercise): IntroExercise => introOf(check.key);
 
 /** Today's session, or null when there is nothing to draw from. `now` sets both the day and what Review has due. */
 export function todaySet(progress: Progress, review: ReviewState, now: Date = new Date()): TodaySession | null {
@@ -148,12 +155,13 @@ export function todaySet(progress: Progress, review: ReviewState, now: Date = ne
 
   const reviewItems = [...due];
   for (;;) {
-    const room = Math.max(0, TODAY_SIZE - reviewItems.length - words.length);
+    // Each new word takes two items: its card and its check.
+    const room = Math.max(0, TODAY_SIZE - reviewItems.length - 2 * words.length);
     const writing = pen.slice(0, room);
     const penCount = writing.length + reviewItems.filter(isPen).length;
-    const other = reviewItems.length + words.length - reviewItems.filter(isPen).length;
+    const other = reviewItems.length + 2 * words.length - reviewItems.filter(isPen).length;
     if (penCount >= other) {
-      const exercises = [...reviewItems, ...writing, ...words];
+      const exercises = [...reviewItems, ...writing, ...words.map(cardFor), ...words];
       if (!exercises.length) return null;
       return { id: 'today', title: 'Today', exercises, review: reviewItems.length, writing: writing.length, checks: words.length, few };
     }
@@ -183,15 +191,18 @@ function fewText(s: TodaySession): string {
 }
 
 /**
- * What the Today card says: "12 items, 8 with the pen: 2 to review, 8 to write from what you have
- * studied, and 2 new words." With fewer new words left, a second sentence says so.
+ * What the Today card says: "12 items, 6 with the pen: 2 to review, 6 to write from what you have
+ * studied, and 2 new words, each shown on its card, then checked." With fewer new words left, a
+ * second sentence says so.
  */
 export function todayText(s: TodaySession, studied: boolean): string {
   const pen = s.exercises.filter(isPen).length;
   const parts = [
     ...(s.review ? [`${s.review} to review`] : []),
     ...(s.writing ? [`${s.writing} to write from ${studied ? 'what you have studied' : 'this unit'}`] : []),
-    ...(s.checks ? [count(s.checks, 'new word')] : []),
+    ...(s.checks
+      ? [`${count(s.checks, 'new word')}, ${s.checks === 1 ? 'shown on its card' : 'each shown on its card'}, then checked`]
+      : []),
   ];
   const list = parts.length > 1 ? `${parts.slice(0, -1).join(', ')}, and ${parts.at(-1)}` : parts[0];
   const text = `${count(s.exercises.length, 'item')}, ${pen} with the pen: ${list}.`;

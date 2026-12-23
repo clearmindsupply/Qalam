@@ -3,7 +3,8 @@ import { MODULES } from '../course';
 import { defaultScope, DRILLS, drillPool, isScope, studiedLessons, type Drill } from '../course/drills';
 import { useProgress } from '../course/progress';
 import { dueKeys, nextDue, useReview, whenFrom } from '../course/review';
-import { todaySet, todayText } from '../course/today';
+import { todayText } from '../course/today';
+import { todayFor, useToday } from '../course/todayStore';
 import { Icon } from '../exercises/ui';
 import { CoursePath } from './CoursePath';
 import { useFlushOnMount } from './Celebrate';
@@ -88,25 +89,37 @@ export function Home({ go, tab, scope }: { go: (route: string) => void; tab: Hom
   );
 }
 
-/** Today: one tap starts the day's session, mostly writing (see course/today.ts). On top of both tabs. */
+/**
+ * Today: one tap starts the day's session, mostly writing (see course/today.ts). On top of both tabs.
+ * The session is kept for the day (course/todayStore.ts), so the card's counts stay the same all day,
+ * and once it is finished the card says so (cold run TO-51 item 7).
+ */
 function TodayCard({ go }: { go: (route: string) => void }) {
   const progress = useProgress();
   const review = useReview();
-  // The review state is read again every minute, so the session follows the clock into a new day.
-  const session = useMemo(() => todaySet(progress, review, new Date()), [progress, review]);
+  // The stored day is read again when Today is finished and every minute, so the card follows the clock into a new day.
+  const stored = useToday();
+  const session = useMemo(() => todayFor(progress, review, new Date(), stored), [progress, review, stored]);
   if (!session) return null;
+  const what = todayText(session, session.studied);
   return (
-    <div className="today-card">
+    <div className={`today-card ${session.done ? 'is-done' : ''}`}>
       <span className="today-glyph" lang="ar" aria-hidden="true">
         اليوم
       </span>
       <div className="today-text">
-        <span className="today-label">Today</span>
-        <span className="today-what">{todayText(session, studiedLessons(progress).length > 0)}</span>
+        <span className="today-label">{session.done ? 'Today: done' : 'Today'}</span>
+        <span className="today-what">{session.done ? `Done for today. ${what}` : what}</span>
       </div>
-      <button type="button" className="btn btn-primary" onClick={() => go('today')}>
-        Start today
-      </button>
+      {session.done ? (
+        <button type="button" className="btn btn-secondary" onClick={() => go('today')}>
+          Practice again
+        </button>
+      ) : (
+        <button type="button" className="btn btn-primary" onClick={() => go('today')}>
+          Start today
+        </button>
+      )}
     </div>
   );
 }

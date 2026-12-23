@@ -7,7 +7,7 @@ import { queueCelebration } from './course/celebrations';
 import { loadProgress, recordPart } from './course/progress';
 import { dueKeys, loadReview, recordResult, reviewSet, useReview } from './course/review';
 import { rewardAnswer, rewardFinish } from './course/rewards';
-import { todaySet } from './course/today';
+import { markTodayDone, todayFor } from './course/todayStore';
 import type { Exercise } from './exercises/types';
 import { KeepRunner } from './exercises/KeepRunner';
 import { Runner, type FinishedRun } from './exercises/Runner';
@@ -84,8 +84,9 @@ function Screen() {
     return set ? { round: Number(route.split('/')[1]) || 1, set } : null;
   }, [route]);
 
-  // Today is drawn once per visit; finishing it records each answer to review like any round.
-  const today = useMemo(() => (route === 'today' ? todaySet(loadProgress(), loadReview()) : null), [route]);
+  // Today is the day's session, kept for the day; finishing it records each answer to review like any
+  // round, and the home card then says it is done (TO-52 D).
+  const today = useMemo(() => (route === 'today' ? todayFor(loadProgress(), loadReview()) : null), [route]);
   if (today) {
     return (
       <Runner
@@ -94,7 +95,10 @@ function Screen() {
         onExit={() => go(homeTab.current)}
         onAnswer={granted}
         onResult={answered}
-        onFinish={roundDone}
+        onFinish={(firstTry, total, run) => {
+          markTodayDone(today.day);
+          return roundDone(firstTry, total, run);
+        }}
         keep={() => go('keep')}
         exitLabel={homeTab.current.startsWith('practice') ? 'Back to practice' : 'Back to the course'}
       />

@@ -102,20 +102,32 @@ test("Today's new words never come from a finished New words part, and the card 
   };
   const finished = new Set(checksIn('ak1-c3', 'words-1').map((ex) => ex.key));
   const expected = todaySet(progress, {}, new Date())!;
-  const checks = expected.exercises.slice(expected.review + expected.writing);
+  const checks = expected.exercises.slice(expected.review + expected.writing + expected.checks);
   expect(checks).toHaveLength(2);
   for (const ex of checks) expect(ex.kind === 'choose' && !finished.has(ex.key), itemKey(ex)).toBe(true);
+  // Each new word's card comes before the checks (cold run TO-51 item 5, TO-52 C).
+  const cards = expected.exercises.slice(expected.review + expected.writing, expected.review + expected.writing + expected.checks);
+  expect(cards.map((ex) => (ex.kind === 'intro' ? ex.word : ex.kind))).toEqual(checks.map((ex) => (ex.kind === 'choose' ? ex.key : '')));
 
   await openWith(page, '', progress);
-  await expect(page.locator('.today-what')).toHaveText(new RegExp(`^${expected.exercises.length} items, .*, and 2 new words\\.$`));
+  await expect(page.locator('.today-what')).toHaveText(
+    new RegExp(`^${expected.exercises.length} items, .*, and 2 new words, each shown on its card, then checked\\.$`),
+  );
   await page.getByRole('button', { name: 'Start today', exact: true }).click();
   await expect(page.locator('.runner-count')).toHaveText(`0/${expected.exercises.length}`);
-  // Skip every item: each goes to review, so the queue shows what the session asked.
+  // Skip every item: each goes to review, so the queue shows what the session asked. The cards are shown on the way.
+  const shown: string[] = [];
   while ((await page.locator('.done').count()) === 0) {
+    if (await page.locator('.ex-intro').count()) {
+      shown.push((await page.locator('.intro-ar').textContent())!.trim());
+      await page.locator('.checkbar .btn-primary').click();
+      continue;
+    }
     const skip = page.getByRole('button', { name: 'Skip', exact: true });
     if (await skip.count()) await skip.first().click();
     else await page.getByRole('button', { name: 'Continue', exact: true }).click();
   }
+  expect(shown).toEqual(cards.map((ex) => (ex.kind === 'intro' ? ex.word : '')));
   const asked = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('qalam.review.v1') ?? '{}') as object));
   const chosen = asked.filter((k) => k.startsWith('choose|'));
   expect(chosen.sort()).toEqual(checks.map(itemKey).sort());
@@ -137,17 +149,21 @@ test("Today's new words never come from a finished New words part, and the card 
   const met = Object.fromEntries(['ab-u2', 'ab-u7', 'ab-u8', 'ab-u10'].map((id) => [id, { 'words-1': whole(id)['words-1'] }]));
   const lastOne: Progress = { ...one, ...met };
   s = todaySet(lastOne, {}, new Date())!;
-  expect(s.exercises.slice(s.review + s.writing).map(itemKey)).toEqual(words.filter((ex) => ex.key === 'ما هذا').map(itemKey));
+  expect(s.exercises.slice(s.review + s.writing + s.checks).map(itemKey)).toEqual(words.filter((ex) => ex.key === 'ما هذا').map(itemKey));
   await openWith(page, '', lastOne);
-  await expect(page.locator('.today-what')).toHaveText(/, and 1 new word\. No other new words are left in First conversations\.$/);
+  await expect(page.locator('.today-what')).toHaveText(
+    /, and 1 new word, shown on its card, then checked\. No other new words are left in First conversations\.$/,
+  );
 
   // Lesson 5's New words open, with 5 of its 6 checks due in Review: the one not in Review is the new word. The 5 come
   // back as new on a later day, so the card does not say that none are left (INT-3).
   const review = Object.fromEntries(words.slice(0, 5).map((ex) => [itemKey(ex), { step: 1, due: Date.now() - 60_000, misses: 1 }]));
   s = todaySet(one, review, new Date())!;
-  expect(s.exercises.slice(s.review + s.writing).map(itemKey)).toEqual([itemKey(words[5])]);
+  expect(s.exercises.slice(s.review + s.writing + s.checks).map(itemKey)).toEqual([itemKey(words[5])]);
   await openWith(page, '', one, review);
-  await expect(page.locator('.today-what')).toHaveText(/: 5 to review, \d+ to write from what you have studied, and 1 new word\.$/);
+  await expect(page.locator('.today-what')).toHaveText(
+    /: \d to review, \d+ to write from what you have studied, and 1 new word, shown on its card, then checked\.$/,
+  );
   await page.getByRole('button', { name: 'Start today', exact: true }).click();
   await expect(page.locator('.runner-count')).toHaveText(`0/${s.exercises.length}`);
 
@@ -168,6 +184,46 @@ test("Today's new words never come from a finished New words part, and the card 
   // A new learner: unit 1 has no New words, and the later units' words wait for those units (R-114).
   await openWith(page, '', {});
   await expect(page.locator('.today-what')).toHaveText(/ to write from this unit\. New words come in a later unit\.$/);
+});
+
+/**
+ * Cold run TO-51 item 7 (TO-52 D): after "Today complete" the card still said "12 items, 10 with the pen
+ * ... Start today", and later that day "9 with the pen". Now the card says Today is done, with the same
+ * counts, all day: after a reload, and after Review and the course have changed.
+ */
+test('after Today is done the card says so, and its counts stay the same all day', async ({ page }) => {
+  const progress: Progress = { 'm1-l1': whole('m1-l1'), 'm1-l2': whole('m1-l2') };
+  const due = drillPool('words', 'm1-l2').slice(0, 2);
+  const review = Object.fromEntries(due.map((ex) => [itemKey(ex), { step: 1, due: Date.now() - 60_000, misses: 1 }]));
+  await openWith(page, '', progress, review);
+  const what = page.locator('.today-what');
+  const text = (await what.textContent())!;
+  expect(text).toMatch(/^12 items, \d+ with the pen: 2 to review, /);
+  await page.getByRole('button', { name: 'Start today', exact: true }).click();
+  while ((await page.locator('.done').count()) === 0) {
+    if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click();
+    else await page.getByRole('button', { name: 'Skip', exact: true }).first().click();
+  }
+  await finishWith(page, 'Back to the course');
+  await expect(page.locator('.today-card')).toHaveClass(/is-done/);
+  await expect(page.locator('.today-label')).toHaveText('Today: done');
+  await expect(what).toHaveText(`Done for today. ${text}`);
+  await expect(page.getByRole('button', { name: 'Practice again', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start today', exact: true })).toHaveCount(0);
+  // Later the same day: Review has changed (the skipped items are due) and a part more is finished.
+  await page.evaluate(() => {
+    const p = JSON.parse(localStorage.getItem('qalam.course.v1') ?? '{}');
+    p['m1-l3'] = { written: { best: 1, total: 1, at: '2026-12-01T00:00:00.000Z' } };
+    localStorage.setItem('qalam.course.v1', JSON.stringify(p));
+  });
+  await page.reload();
+  await page.waitForFunction(() => '__qalam' in window && document.fonts.status === 'loaded');
+  await expect(what).toHaveText(`Done for today. ${text}`);
+  await page.getByRole('tab', { name: /Practice/ }).click();
+  await expect(page.locator('.today-what')).toHaveText(`Done for today. ${text}`);
+  // Practice again plays the same session.
+  await page.getByRole('button', { name: 'Practice again', exact: true }).click();
+  await expect(page.locator('.runner-count')).toHaveText('0/12');
 });
 
 test('Practice opens on what the learner has studied, and a lesson can be picked within a module', async ({ page }) => {
