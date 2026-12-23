@@ -1,0 +1,20 @@
+slice wrote: npx playwright test tests/e2e/wrote.spec.ts --workers=1 (tree /tmp/ivv55 = git archive f938324)
+start 18:27:03 UTC load 2.01 2.11 1.93, end 18:29:05 UTC load 2.51 2.19 1.97, exit 0
+
+
+Running 12 tests using 1 worker
+
+  ✓   1 [chromium] › tests/e2e/wrote.spec.ts:163:1 › the word written for من is in the lesson scope of "أنا من مصر", and is not one of its targets (275ms)
+  ✓   2 [chromium] › tests/e2e/wrote.spec.ts:190:5 › at 1368x912 › AF-9: a flow-writing miss written as another lesson word names it, and the item is decided as any miss (16.1s)
+  ✓   3 [chromium] › tests/e2e/wrote.spec.ts:243:5 › at 1368x912 › AF-9: a miss the recognizer is not sure of shows no row: a scribble, then a lesson word it cannot tell apart (11.8s)
+  ✓   4 [chromium] › tests/e2e/wrote.spec.ts:263:5 › at 1368x912 › AF-9: the row never names a target the ink was scored against (two targets for word 1) (7.6s)
+  ✓   5 [chromium] › tests/e2e/wrote.spec.ts:190:5 › at 390x844 › AF-9: a flow-writing miss written as another lesson word names it, and the item is decided as any miss (13.8s)
+  ✓   6 [chromium] › tests/e2e/wrote.spec.ts:243:5 › at 390x844 › AF-9: a miss the recognizer is not sure of shows no row: a scribble, then a lesson word it cannot tell apart (10.2s)
+  ✓   7 [chromium] › tests/e2e/wrote.spec.ts:263:5 › at 390x844 › AF-9: the row never names a target the ink was scored against (two targets for word 1) (5.9s)
+  ✓   8 [chromium] › tests/e2e/wrote.spec.ts:287:3 › at 1368x912 › AF-9: a miss found as the learner writes on waits for the pen to rest; no run goes on while the pen is down (8.8s)
+  ✓   9 [chromium] › tests/e2e/wrote.spec.ts:331:3 › at 1368x912 › AF-9: a pen-down while the recognizer runs stops it at once; as Try again it clears the miss, and no row comes (9.3s)
+  ✓  10 [chromium] › tests/e2e/wrote.spec.ts:358:3 › at 1368x912 › AF-9: with the lesson word models built, a retry missed as another lesson word is named too (11.6s)
+  ✓  11 [chromium] › tests/e2e/wrote.spec.ts:380:3 › at 1368x912 › AF-9: a single word names the word written; the pen starting the retry clears it, and a scribble names nothing (17.0s)
+  ✓  12 [chromium] › tests/e2e/wrote.spec.ts:424:1 › F-7 at 390x844, TO-32 IV&V F-2: a single word with the You wrote row keeps 240 px of pad and the whole ink in view, and the slip scrolls inside the bar (6.5s)
+
+  12 passed (2.0m)

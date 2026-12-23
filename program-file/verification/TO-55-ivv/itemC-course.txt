@@ -1,0 +1,5 @@
+m1-l1 compose: [{"cue":"Say “Hello.”","ar":"السلام عليكم","say":"السَّلامُ عَلَيْكُم","en":"Hello."},{"cue":"Say “And hello to you. I'm fine, thank God.”","ar":"وعليكم السلام أنا بخير الحمد لله","say":"وَعَلَيْكُمُ السَّلام أَنا بِخَيْر الحَمْدُ لِلّه","en":"And hello to you. I'm fine, thank God."},{"cue":"Ask “How are you?” (to a man)","ar":"كيف حالك","say":"كَيْفَ حالُك","en":"How are you? (to a man)"},{"cue":"Say “Fine, thanks.”","ar":"بخير شكرا","say":"بِخَيْر شُكْرًا","en":"Fine, thanks."}]
+ab-u4 t:د c:ذ t:ر c:ز c:أخت c:خبز c:إذا r:ورد c:٣ c:٧
+ab-u7 t:ف t:ق c:ك c:ل t:لا c:كتاب c:طلاب c:طالب طويل r:قلب r:صديق جديد
+ak1-c13 words-2 {"kind":"intro","word":"إن","say":"إِنَّ","tr":"inna","en":"that (after قال)","example":{"ar":"قال إن الجو بارد","say":"قالَ إِنَّ الجَوّ بارِد","en":"He said that the weather is cold."}}
+ak1-c13 written: t:قررت أن أبقى هنا | c:قررت أن أبقى هنا لأن الحياة هنا جميلة | c:قال إن الجو بارد | c:لم أسافر إلى مصر | c:أظن أن الحياة جميلة | c:أشتاق إلى بلدي | r:أعرف أن العمل صعب | r:لم أرجع إلى مصر

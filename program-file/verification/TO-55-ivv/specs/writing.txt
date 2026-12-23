@@ -1,0 +1,12 @@
+slice writing: npx playwright test tests/e2e/writing.spec.ts --workers=1 (tree /tmp/ivv55 = git archive f938324)
+start 17:09:13 UTC load 2.92 3.06 2.34, end 17:09:32 UTC load 3.05 3.08 2.36, exit 0
+
+
+Running 4 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/writing.spec.ts:4:1 › tracing ب with the pen passes and shows the model (3.8s)
+  ✓  2 [chromium] › tests/e2e/writing.spec.ts:13:1 › copying ث as ت is flagged as a different letter (4.4s)
+  ✓  3 [chromium] › tests/e2e/writing.spec.ts:27:1 › Show me animates and the next stroke clears it (4.6s)
+  ✓  4 [chromium] › tests/e2e/writing.spec.ts:49:1 › pen check: eraser, undo, and palm rejection (4.6s)
+
+  4 passed (18.6s)

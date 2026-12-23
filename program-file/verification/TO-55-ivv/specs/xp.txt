@@ -1,0 +1,25 @@
+slice xp: npx playwright test tests/e2e/xp.spec.ts --workers=1 (tree /tmp/ivv55 = git archive f938324)
+start 16:58:59 UTC load 2.42 1.67 1.38, end 17:01:07 UTC load 3.07 2.10 1.57, exit 0
+
+
+Running 17 tests using 1 worker
+
+  ✓   1 [chromium] › tests/e2e/xp.spec.ts:74:3 › at 1440, a right first answer pops its XP and opens the goal drawer, clear of the pad and the bar (9.9s)
+  ✓   2 [chromium] › tests/e2e/xp.spec.ts:74:3 › at 390, a right first answer pops its XP and opens the goal drawer, clear of the pad and the bar (6.5s)
+  ✓   3 [chromium] › tests/e2e/xp.spec.ts:148:3 › at 360x780, crossing the goal bursts inside the top bar and never widens the page (6.8s)
+  ✓   4 [chromium] › tests/e2e/xp.spec.ts:148:3 › at 390x844, crossing the goal bursts inside the top bar and never widens the page (7.0s)
+  ✓   5 [chromium] › tests/e2e/xp.spec.ts:148:3 › at 1440x960, crossing the goal bursts inside the top bar and never widens the page (11.2s)
+  ✓   6 [chromium] › tests/e2e/xp.spec.ts:221:1 › F-9: the complete screen XP earned equals the XP added to the stats (17.5s)
+  ✓   7 [chromium] › tests/e2e/xp.spec.ts:244:1 › F-10: in Keep writing a right first try adds its XP before Continue is pressed (12.7s)
+  ✓   8 [chromium] › tests/e2e/xp.spec.ts:299:1 › RT-16: match goes on after mistakes, offers Show answer from the second, and earns nothing (5.2s)
+  ✓   9 [chromium] › tests/e2e/xp.spec.ts:335:1 › RT-16: Show answer matches the pairs left for you (2.0s)
+  ✓  10 [chromium] › tests/e2e/xp.spec.ts:352:3 › with reduced motion from the OS setting, nothing runs 100 ms after a right answer (6.6s)
+  ✓  11 [chromium] › tests/e2e/xp.spec.ts:352:3 › with reduced motion from Settings, Motion, Reduced, nothing runs 100 ms after a right answer (6.2s)
+  ✓  12 [chromium] › tests/e2e/xp.spec.ts:385:3 › at 390x844 the goal drawer stops short of the item counter, which stays in view (40A-27) (3.0s)
+  ✓  13 [chromium] › tests/e2e/xp.spec.ts:385:3 › at 1368x912 the goal drawer stops short of the item counter, which stays in view (40A-27) (3.1s)
+  ✓  14 [chromium] › tests/e2e/xp.spec.ts:410:1 › at 390x844 the narrow goal drawer keeps its XP unit, below and past the goal, and fits (TO-42B F-3) (10.3s)
+  ✓  15 [chromium] › tests/e2e/xp.spec.ts:455:1 › past the goal the stats bar and the drawer show the day's XP without "of 60" (40B-15) (4.5s)
+  ✓  16 [chromium] › tests/e2e/xp.spec.ts:478:1 › the part summary says the goal as the stats bar does, past the goal and below it (R-100, TO-42A I) (3.5s)
+  ✓  17 [chromium] › tests/e2e/xp.spec.ts:509:1 › a part with every item skipped gets no praise and no XP; one answer brings them back (8.3s)
+
+  17 passed (2.1m)

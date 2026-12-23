@@ -1,0 +1,23 @@
+slice path: npx playwright test tests/e2e/path.spec.ts --workers=1 (tree /tmp/ivv55 = git archive f938324)
+start 18:24:16 UTC load 2.19 2.15 1.90, end 18:25:43 UTC load 2.58 2.24 1.95, exit 0
+
+
+Running 15 tests using 1 worker
+
+  ✓   1 [chromium] › tests/e2e/path.spec.ts:67:1 › every unit has one node per part, named for its unit, part, and state (16.7s)
+  ✓   2 [chromium] › tests/e2e/path.spec.ts:98:1 › focus rings on the path are ink, so they stand out from the sheet and the saffron card (1.1s)
+  ✓   3 [chromium] › tests/e2e/path.spec.ts:130:1 › the next node is marked, and Show on path and Continue both land focus on it (1.7s)
+  ✓   4 [chromium] › tests/e2e/path.spec.ts:163:1 › keyboard: Tab enters each row once, and arrow keys, Home, and End reach every node (40.1s)
+  ✓   5 [chromium] › tests/e2e/path.spec.ts:206:1 › a finished part shows as done on the path, with focus back on its node (5.2s)
+  ✓   6 [chromium] › tests/e2e/path.spec.ts:235:1 › a unit title opens the lesson page, and focus comes back to the title (875ms)
+  ✓   7 [chromium] › tests/e2e/path.spec.ts:244:1 › a collapsed module expands, and the path remembers which modules are open (1.7s)
+  ✓   8 [chromium] › tests/e2e/path.spec.ts:270:1 › with every part done, the top card says so and leads to practice (1.4s)
+  ✓   9 [chromium] › tests/e2e/path.spec.ts:309:1 › the path fits the window: 10 nodes on one line, a 56px hit area, and no sideways scroll on the page (1.4s)
+  ✓  10 [chromium] › tests/e2e/path.spec.ts:341:1 › Continue picks up where each kind of learner left off: Alif Baa, First conversations, Al-Kitaab (40B-09) (3.1s)
+  ✓  11 [chromium] › tests/e2e/path.spec.ts:380:1 › replaying a finished part in another module does not move Continue, and old progress still resumes (R-101 F-2) (3.4s)
+  ✓  12 [chromium] › tests/e2e/path.spec.ts:443:1 › a row fades only over what it hides, up to 56 px, and a row that just overflows fits with its last label whole (TO-42B F-4) (1.7s)
+  ✓  13 [chromium] › tests/e2e/path.spec.ts:498:1 › at 390x844 a row with more parts than fit fades at its edge, starts at its next part, and scrolls by pen (40B-17) (2.0s)
+  ✓  14 [chromium] › tests/e2e/path.spec.ts:573:1 › at 1368x912 every row fits, so none fades (40B-17) (2.0s)
+  ✓  15 [chromium] › tests/e2e/path.spec.ts:588:3 › with a touch screen › at 390x844 a finger swipe scrolls a path row, never the page, and the left edge fades in (40B-17) (1.9s)
+
+  15 passed (1.4m)

@@ -1,0 +1,22 @@
+slice flow-9: npx playwright test tests/e2e/flow.spec.ts --shard=9/10 --workers=1 (tree /tmp/ivv55 = git archive f938324)
+start 18:14:58 UTC load 1.13 1.34 1.60, end 18:17:02 UTC load 1.88 1.55 1.64, exit 0
+
+
+Running 14 tests using 1 worker, shard 9 of 10
+
+  ✓   1 [chromium] › tests/e2e/flow.spec.ts:1672:5 › at 390x844 › AF-6: items that used to stop at a shorter answer wait for Done (m1-l5 نعم, m1-l1 بخير) (12.0s)
+  ✓   2 [chromium] › tests/e2e/flow.spec.ts:1696:5 › at 390x844 › TO-53 D: Show me draws on every kind of writing item, Listen and answer included (10.5s)
+  ✓   3 [chromium] › tests/e2e/flow.spec.ts:1731:5 › at 390x844 › TO-53 G: the Hint's Arabic word does not touch its speaker button (3.1s)
+  ✓   4 [chromium] › tests/e2e/flow.spec.ts:1762:5 › at 390x844 › TO-53 H: on "I worked at a bank." the line highlights عملت and a miss on word 1 is explained against عملت (6.8s)
+  ✓   5 [chromium] › tests/e2e/flow.spec.ts:1783:5 › at 390x844 › TO-53 F: skipping a dictation shows the sentence played and its meaning, then Continue moves on (3.8s)
+  ✓   6 [chromium] › tests/e2e/flow.spec.ts:1820:5 › at 390x844 › TO-53 C: Listen and answer shows the Hint's answer length, and the short and long answers still count (21.8s)
+  ✓   7 [chromium] › tests/e2e/flow.spec.ts:1847:5 › at 390x844 › AF-5: with "Check words as I write" off, nothing is checked by itself and Check word sets the word (5.6s)
+  ✓   8 [chromium] › tests/e2e/flow.spec.ts:1871:5 › at 390x844 › reduced motion: the print is drawn at once, with no sweep and no running animation (5.1s)
+  ✓   9 [chromium] › tests/e2e/flow.spec.ts:1885:1 › R-98: a stroke cancelled mid-word on a single word pad is erased and never scored; the strokes before it stay (6.8s)
+  ✓  10 [chromium] › tests/e2e/flow.spec.ts:1958:1 › AF-5: the two settings sit under Grading, persist, travel in the progress file, and come back with it (1.9s)
+  ✓  11 [chromium] › tests/e2e/flow.spec.ts:2010:1 › R-71 (5): the sentence answer line has no stray ruled line when it wraps at 390 px (1.1s)
+  ✓  12 [chromium] › tests/e2e/flow.spec.ts:2031:3 › at 1368x912 › TO-42A fix round 1, F-6: a done sentence with 1 of 2 words right on the first try shows 50 in the green of its bar (10.2s)
+  ✓  13 [chromium] › tests/e2e/flow.spec.ts:2066:5 › at 1368x912 › TO-42A fix round 2, N-1: الحديقة then صغيرة, the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves (18.5s)
+  ✓  14 [chromium] › tests/e2e/flow.spec.ts:2066:5 › at 1368x912 › TO-42A fix round 2, N-1: أنت then على, the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves (13.9s)
+
+  14 passed (2.1m)

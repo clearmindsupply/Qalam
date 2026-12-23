@@ -1,0 +1,17 @@
+slice cw-1: npx playwright test tests/e2e/course-writing.spec.ts --shard=1/6 --workers=1 (tree /tmp/ivv55 = git archive f938324)
+start 17:14:55 UTC load 4.84 3.76 2.83, end 17:16:27 UTC load 3.69 3.73 2.91, exit 0
+
+
+Running 9 tests using 1 worker, shard 1 of 6
+
+  ✓  1 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Letters and sounds: Sounds, script, ا و ي (3.9s)
+  ✓  2 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Letters and sounds: ب ت ث (6.7s)
+  ✓  3 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Letters and sounds: ج ح خ (8.4s)
+  ✓  4 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Letters and sounds: Hamza, numbers, د ذ ر ز (10.5s)
+  ✓  5 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Letters and sounds: Shadda, س ش ص ض (11.0s)
+  ✓  6 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Letters and sounds: ة ط ظ ع غ (11.0s)
+  ✓  7 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Letters and sounds: ف ق ك ل (12.6s)
+  ✓  8 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Letters and sounds: م ن ه, more hamza (12.1s)
+  ✓  9 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Letters and sounds: The definite article (11.6s)
+
+  9 passed (1.5m)

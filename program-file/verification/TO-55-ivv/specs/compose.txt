@@ -1,0 +1,12 @@
+slice compose: npx playwright test tests/e2e/compose.spec.ts --workers=1 (tree /tmp/ivv55 = git archive f938324)
+start 18:26:41 UTC load 2.09 2.14 1.93, end 18:27:03 UTC load 2.01 2.11 1.93, exit 0
+
+
+Running 4 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/compose.spec.ts:43:1 › without a key: write, compare with the lesson, mark each sentence, and the part is done (4.4s)
+  ✓  2 [chromium] › tests/e2e/compose.spec.ts:104:1 › the last part leads to the next lesson, and Write again starts a fresh page (6.5s)
+  ✓  3 [chromium] › tests/e2e/compose.spec.ts:177:1 › with a key: Claude reads the page with the free-write request, then the learner compares and finishes (3.7s)
+  ✓  4 [chromium] › tests/e2e/compose.spec.ts:219:1 › Write about it gives a plain task line, not the goal's grammar, and speaks nothing on opening (40B-13) (5.1s)
+
+  4 passed (21.5s)

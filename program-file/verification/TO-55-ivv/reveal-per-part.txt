@@ -1,0 +1,2 @@
+{"written":{"items":365,"reveal":0},"drag":{"items":321,"reveal":0},"listen":{"items":305,"reveal":305},"together":{"items":371,"reveal":132},"words-1":{"items":1107,"reveal":0},"words-2":{"items":1009,"reveal":0},"words-3":{"items":800,"reveal":0},"compose":{"items":38,"reveal":0},"words-4":{"items":701,"reveal":0},"words-5":{"items":357,"reveal":0}}
+Write parts: 48, starting with a Trace: 48

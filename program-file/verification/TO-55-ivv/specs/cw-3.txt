@@ -1,0 +1,17 @@
+slice cw-3: npx playwright test tests/e2e/course-writing.spec.ts --shard=3/6 --workers=1 (tree /tmp/ivv55 = git archive f938324)
+start 17:18:20 UTC load 4.24 4.08 3.14, end 17:21:10 UTC load 2.32 3.19 2.95, exit 0
+
+
+Running 9 tests using 1 worker, shard 3 of 6
+
+  ✓  1 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: Food and drink (21.5s)
+  ✓  2 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: Hot summers, cold winters (23.7s)
+  ✓  3 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: Free time (20.8s)
+  ✓  4 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: The oldest and the youngest (19.1s)
+  ✓  5 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: What I studied (15.8s)
+  ✓  6 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: My day (19.3s)
+  ✓  7 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: Where the family lives (16.6s)
+  ✓  8 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: Friends (17.1s)
+  ✓  9 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: A big decision (13.0s)
+
+  9 passed (2.8m)

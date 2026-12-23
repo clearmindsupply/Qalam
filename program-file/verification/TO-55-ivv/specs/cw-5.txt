@@ -1,0 +1,17 @@
+slice cw-5: npx playwright test tests/e2e/course-writing.spec.ts --shard=5/6 --workers=1 (tree /tmp/ivv55 = git archive f938324)
+start 17:24:32 UTC load 1.68 2.46 2.71, end 17:28:01 UTC load 1.47 2.05 2.50, exit 0
+
+
+Running 9 tests using 1 worker, shard 5 of 6
+
+  ✓  1 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Two: In the news (22.1s)
+  ✓  2 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Two: University today (23.0s)
+  ✓  3 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Three: Writers and their books (28.4s)
+  ✓  4 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Three: Women, work and the law (24.0s)
+  ✓  5 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Three: Old tales today (25.9s)
+  ✓  6 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Three: Endowments and public institutions (23.3s)
+  ✓  7 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Three: A new generation (24.6s)
+  ✓  8 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Three: Arabic today and tomorrow (16.9s)
+  ✓  9 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Three: Religion and public life (19.5s)
+
+  9 passed (3.5m)

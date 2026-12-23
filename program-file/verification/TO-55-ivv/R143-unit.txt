@@ -1,0 +1,15 @@
+# R-143 unit checks on the f938324 archive (2026-12-23T17:20:11Z, load 1.94 3.31 2.97)
+ ✓ src/course/course.test.ts (23 tests) 754ms
+ ✓ src/core/stored.test.ts (8 tests) 1003ms
+   ✓ stored values are checked one entry at a time (RT-02) > every loader starts cleanly over hostile storage  987ms
+ ✓ src/course/today.test.ts (20 tests) 1105ms
+   ✓ Today > is at least half pen items, whatever is due and whatever has been studied  572ms
+   ✓ Today > new words (R-106) > never offers a word from a finished New words part, in any unit with more than one  344ms
+ ✓ src/core/backup.test.ts (14 tests) 229ms
+ ✓ src/course/todayStore.test.ts (5 tests) 408ms
+ ✓ src/course/badges.test.ts (25 tests) 100ms
+ ✓ src/course/celebrations.test.ts (8 tests) 35ms
+ ✓ src/script/arabic.test.ts (5 tests) 5ms
+ Test Files  8 passed (8)
+      Tests  108 passed (108)
+EXIT 0

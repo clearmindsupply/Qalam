@@ -1,0 +1,6 @@
+recognize.spec:490 alone on f938324 round 3: start load 1.08 1.28 1.59, end load 1.51 1.36 1.60, exit 1
+CPU: median 200, p90 274, max 290 ms. Wall: median 179, p90 265, max 284 ms. Longest step (wall): median 63, p90 104, max 122 ms.
+  ✘  1 [chromium] › tests/e2e/recognize.spec.ts:490:3 › recognizer on synthetic ink (AF-9) › a run takes under 250 ms at lesson scope with a shortlist of 3, models built beforehand (123ms)
+    Received:   273.8149999999987
+    test-results/recognize-recognizer-on-sy-68ffb-f-3-models-built-beforehand-chromium/test-failed-1.png
+  1 failed

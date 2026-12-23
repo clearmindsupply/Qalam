@@ -1,0 +1,22 @@
+slice flow-6: npx playwright test tests/e2e/flow.spec.ts --shard=6/10 --workers=1 (tree /tmp/ivv55 = git archive f938324)
+start 18:01:31 UTC load 1.80 2.07 2.10, end 18:04:45 UTC load 1.54 1.68 1.93, exit 0
+
+
+Running 14 tests using 1 worker, shard 6 of 10
+
+  ✓   1 [chromium] › tests/e2e/flow.spec.ts:683:5 › at 390x844 › AF-4, TO-28 F-1 d: the hamza written last, after a 1.5 s look, is not cut off (4.4s)
+  ✓   2 [chromium] › tests/e2e/flow.spec.ts:697:5 › at 390x844 › TO-53 A: Show me this word draws أنا alif first, its hamza after the alif, and the dot last (4.9s)
+  ✓   3 [chromium] › tests/e2e/flow.spec.ts:720:7 › at 390x844 › TO-53 A: أنا then طالب copied in Show me's order, written on at once, are both right on the first try (13.8s)
+  ✓   4 [chromium] › tests/e2e/flow.spec.ts:720:7 › at 390x844 › TO-53 A: أنا then أمريكية copied in Show me's order, written on at once, are both right on the first try (18.4s)
+  ✓   5 [chromium] › tests/e2e/flow.spec.ts:720:7 › at 390x844 › TO-53 A: أنا then أسكن copied in Show me's order, written on at once, are both right on the first try (18.0s)
+  ✓   6 [chromium] › tests/e2e/flow.spec.ts:763:5 › at 390x844 › AF-4, TO-28 F-1 c: a wide gap inside one word: the last part joins because it raises the score (3.8s)
+  ✓   7 [chromium] › tests/e2e/flow.spec.ts:782:5 › at 390x844 › AF-4, R-77 F-13: a last letter drawn from its far end stays in the word (3.7s)
+  ✓   8 [chromium] › tests/e2e/flow.spec.ts:798:5 › at 390x844 › AF-4, IV&V Probe M: ما written right, then the next word 0.6F to its left at once, with نعم possible: ما is set right at once (4.1s)
+  ✓   9 [chromium] › tests/e2e/flow.spec.ts:819:5 › at 390x844 › AF-4, IV&V Probe H2: آلاف with the alif apart and a flat madda, a 1.5 s look before the ف dot, is not cut (8.7s)
+  ✓  10 [chromium] › tests/e2e/flow.spec.ts:854:7 › at 390x844 › AF-4, IV&V Probe B3: لسلا letter by letter with 0.09F joins, a 1.5 s look before م: cut on Normal (TO-28's stated residual) (4.2s)
+  ✓  11 [chromium] › tests/e2e/flow.spec.ts:854:7 › at 390x844 › AF-4, IV&V Probe B3: لسلا letter by letter with 0.09F joins, a 1.5 s look before م: kept on Long (6.5s)
+  ✓  12 [chromium] › tests/e2e/flow.spec.ts:912:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: لا at 0.75x, 1x and 1.3x is set right by the pause (under the floor: by the cued Check word) and by the next word's first stroke (37.3s)
+  ✓  13 [chromium] › tests/e2e/flow.spec.ts:912:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: ما at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke (34.9s)
+  ✓  14 [chromium] › tests/e2e/flow.spec.ts:912:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: لم at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke (28.3s)
+
+  14 passed (3.2m)

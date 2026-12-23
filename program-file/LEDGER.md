@@ -487,3 +487,10 @@
 2026-12-23 15:31 | LOOP | PM | HEARTBEAT | TO-55 merge committed (f938324), seat running its checks (15 data files); load 2; next heartbeat in 90 minutes
 2026-12-23 16:53 | TO-55 | ENGINEERING | REPORTED | DONE | f938324 (7 conflicts resolved; 3 non-conflicting skip loops moved to skipItem; MINOR-1, MINOR-2 and two wording fixes); vitest 844; 19 specs, 375 tests green at --workers=1; written-record credit 726 of 726 against TO-53's reorder
 2026-12-23 16:53 | TO-55 | IVV | DISPATCHED | round 1 | model=opus
+2026-12-23 17:02 | LOOP | PM | HEARTBEAT | TO-55 IV&V running (11 files); Surface not connected; next heartbeat in 90 minutes
+2026-12-23 18:33 | LOOP | PM | HEARTBEAT | TO-55 IV&V at its timing re-runs (25 files); worker restart, IV&V auto-resumed; next heartbeat in 90 minutes
+2026-12-23 18:41 | TO-55 | IVV | IVV-PASS | round 1 PASS WITH FINDINGS | MINOR-1 (position-to-key mapping unpinned) to TO-54 item L | verification/TO-55-ivv.md
+2026-12-23 18:41 | TO-55 | PM | MERGED | wt/FLOW 580cb56 (f938324; src, dist, tests equal f938324) | R-146
+2026-12-23 18:41 | PROGRAM | PM | RELEASED | pushed 000ecd9..580cb56 to origin feat/flow-writing
+2026-12-23 18:41 | TO-53, TO-55 | PM | CLOSED | R-146
+2026-12-23 18:41 | TO-54 | ENGINEERING | DISPATCHED | model=opus | brief=task-orders/TO-54.md | base 580cb56

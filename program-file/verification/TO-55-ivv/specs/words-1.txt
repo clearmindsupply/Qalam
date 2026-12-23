@@ -1,0 +1,15 @@
+slice words-1: npx playwright test tests/e2e/words.spec.ts --shard=1/2 --workers=1 (tree /tmp/ivv55 = git archive f938324)
+start 17:05:23 UTC load 3.14 3.05 2.13, end 17:08:56 UTC load 3.19 3.11 2.34, exit 0
+
+
+Running 7 tests using 1 worker, shard 1 of 2
+
+  ✓  1 [chromium] › tests/e2e/words.spec.ts:211:3 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 1: the first card is shown and spoken, Copy follows it, and words 1 and 2 are copied with the pen (25.3s)
+  ✓  2 [chromium] › tests/e2e/words.spec.ts:255:5 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 2: words 3 and 4 are copied with the pen (25.2s)
+  ✓  3 [chromium] › tests/e2e/words.spec.ts:255:5 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 3: words 5 and 6 are copied with the pen (33.1s)
+  ✓  4 [chromium] › tests/e2e/words.spec.ts:267:3 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 4: checks are graded, a wrong one names the answer and the pick, and words 1 and 2 are written from memory (34.4s)
+  ✓  5 [chromium] › tests/e2e/words.spec.ts:285:5 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 5: words 3 and 4 are written from memory (29.4s)
+  ✓  6 [chromium] › tests/e2e/words.spec.ts:285:5 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 6: words 5 and 6 are written from memory (34.0s)
+  ✓  7 [chromium] › tests/e2e/words.spec.ts:297:3 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 7: the part is scored and marked done, a word passed with the pen counts, and Review holds its misses (28.7s)
+
+  7 passed (3.5m)

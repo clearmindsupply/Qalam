@@ -1,0 +1,9 @@
+f938324 r1 exit 1 CPU: median 189, p90 238, max 266 ms load 0.38 1.51 1.75
+8cc5dd4 r1 exit 1 CPU: median 203, p90 268, max 289 ms load 0.81 1.45 1.72
+26a42a0 r1 exit 1 CPU: median 204, p90 246, max 254 ms load 1.03 1.43 1.70
+f938324 r2 exit 1 CPU: median 198, p90 247, max 346 ms load 1.20 1.41 1.68
+8cc5dd4 r2 exit 1 CPU: median 198, p90 286, max 325 ms load 1.05 1.34 1.64
+26a42a0 r2 exit 1 CPU: median 177, p90 271, max 329 ms load 1.16 1.33 1.62
+f938324 r3 exit 1 CPU: median 200, p90 274, max 290 ms load 1.08 1.28 1.59
+8cc5dd4 r3 exit 1 CPU: median 212, p90 268, max 302 ms load 1.51 1.36 1.60
+26a42a0 r3 exit 1 CPU: median 189, p90 275, max 299 ms load 1.34 1.33 1.58

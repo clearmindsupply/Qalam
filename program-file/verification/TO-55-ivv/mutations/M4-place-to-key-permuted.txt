@@ -1,0 +1,23 @@
+# M4: src/App.tsx (2026-12-23T17:16:12Z, load 3.87 3.77 2.91)
+mutated: - run.wrote.map((i) => itemKey(exercises[i])),
+         + run.wrote.map((i) => itemKey(exercises[exercises.length - 1 - i])),
+built mutated dist: e1f34d86f97d8b53
+== vitest (badges, stored, backup, progress)
+ Test Files  3 passed (3)
+      Tests  47 passed (47)
+== gamify spec
+  ✓  1 [chromium] › tests/e2e/gamify.spec.ts:53:1 › Keep writing runs past 20 items without asking a text again inside its cooldown, then sums up (19.5s)
+  ✓  2 [chromium] › tests/e2e/gamify.spec.ts:136:1 › skipping every item of Write earns no letters badge; writing each letter with the pen does (6.1s)
+  ✓  3 [chromium] › tests/e2e/gamify.spec.ts:153:1 › a badge unlock opens a dialog that takes focus, keeps Tab inside, and closes on Escape (30.7s)
+  ✓  4 [chromium] › tests/e2e/gamify.spec.ts:212:1 › the streak counts a day at 10 XP, carries into the next day, and ends after a missed day (13.3s)
+  ✓  5 [chromium] › tests/e2e/gamify.spec.ts:266:3 › with reduced motion from the OS setting, the complete screen and a badge show their final state at once (4.9s)
+  ✓  6 [chromium] › tests/e2e/gamify.spec.ts:266:3 › with reduced motion from Settings, Motion, Reduced, the complete screen and a badge show their final state at once (5.2s)
+  ✓  7 [chromium] › tests/e2e/gamify.spec.ts:302:1 › at 390 by 844, a long streak, a met 120 XP goal, level 22 and 24 badges fit without sideways scroll (TO-20 F1) (2.4s)
+  ✓  8 [chromium] › tests/e2e/gamify.spec.ts:374:1 › at 390 by 844, the daily goal pill shows its number beside the ring, on Home and in a part (1.2s)
+  8 passed (1.4m)
+== IV&V probe penSentenceWrite on the mutated build (1368)
+penSentenceWrite NOT OK {"ok":false,"written":[{"text":"هي مصرية","sub":"Trace “She is Egyptian.” (hiya miṣriyya).","ok":true,"state":"correct","title":"Excellent","words":[{"t":"هي","s
+record wrote: ["write|copy||أسكن في شيكاغو", "write|recall||ماذا تدرسين"] | badge: جملSentences writtenNot yet2 of 10 sentences
+reverted: dist cdea0f4b025127c9043b6bb9eb48bc213e9cbaa39c12f4fec150c5cbbf8783ad
+reverted: src identical to the f938324 archive
+end 2026-12-23T17:18:32Z, load 3.97 4.02 3.14

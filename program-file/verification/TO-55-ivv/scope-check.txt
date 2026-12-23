@@ -1,0 +1,151 @@
+##### CHANGELOG.md
+-- TO-53 change vs merge-over-TO-52 (< only in TO-53, > only in merge):
+7c7,9
+< +- Write now starts with its easiest item, a Trace, before the long Copy, in all 38 Write parts of First conversations (lessons 1 to 5) and Al-Kitaab (Part One chapters 1 to 13, Part Two and Part Three lessons 1 to 10). Only the order changed: the items, the answers that count and your best scores are the same, and nothing starts over in Review. On the day you update, Today, Keep writing and Practice rounds may draw other items than before.
+---
+> +- Today's 2 new words now come only from New words parts you have not finished. A word whose New words part you finished is never offered as new; when your unit has none left, they come from the next units of the same module. When fewer than 2 are left, Today shows what is left and its card says so, for example "No other new words are left in Al-Kitaab Part One." In Letters and sounds, Today does not take words from a unit after the one Continue is in, and its card says "New words come in a later unit." Words of a New words part you have not finished that Review asks today are not new that day, but they still count as left, since they come back as new on a later day. So while Review holds some of them, the card no longer says that none are left, and in Letters and sounds it no longer sends you to a later unit while your own unit still has words.
+> +- Write now starts with its easiest item, a Trace, before the long Copy, in all 38 Write parts of First conversations (lessons 1 to 5) and Al-Kitaab (Part One chapters 1 to 13, Part Two and Part Three lessons 1 to 10). Only the order changed: the items, the answers that count and your best scores are the same, and nothing starts over in Review. First conversations lesson 1's Write about it, whose cues follow its Write items, now starts with "Hello." instead of the reply, with the same four cues. On the day you update, Today, Keep writing and Practice rounds may draw other items than your earlier version did.
+> -- Today's 2 new words now come only from New words parts you have not finished. A word whose New words part you finished is never offered as new; when your unit has none left, they come from the next units of the same module. When fewer than 2 are left, Today shows what is left and its card says so, for example "No other new words are left in Al-Kitaab Part One." In Letters and sounds, Today does not take words from a unit after the one Continue is in, and its card says "The next new words come in a later unit." Words of a New words part you have not finished that Review asks today are not new that day, but they still count as left, since they come back as new on a later day. So while Review holds some of them, the card no longer says that none are left, and in Letters and sounds it no longer sends you to a later unit while your own unit still has words.
+-- TO-52 change vs merge-over-TO-53:
+11a12
+> +- Today's 2 new words now come only from New words parts you have not finished. A word whose New words part you finished is never offered as new; when your unit has none left, they come from the next units of the same module. When fewer than 2 are left, Today shows what is left and its card says so, for example "No other new words are left in Al-Kitaab Part One." In Letters and sounds, Today does not take words from a unit after the one Continue is in, and its card says "New words come in a later unit." Words of a New words part you have not finished that Review asks today are not new that day, but they still count as left, since they come back as new on a later day. So while Review holds some of them, the card no longer says that none are left, and in Letters and sounds it no longer sends you to a later unit while your own unit still has words.
+14a16,17
+> +- Write now starts with its easiest item, a Trace, before the long Copy, in all 38 Write parts of First conversations (lessons 1 to 5) and Al-Kitaab (Part One chapters 1 to 13, Part Two and Part Three lessons 1 to 10). Only the order changed: the items, the answers that count and your best scores are the same, and nothing starts over in Review. First conversations lesson 1's Write about it, whose cues follow its Write items, now starts with "Hello." instead of the reply, with the same four cues. On the day you update, Today, Keep writing and Practice rounds may draw other items than your earlier version did.
+> -- Today's 2 new words now come only from New words parts you have not finished. A word whose New words part you finished is never offered as new; when your unit has none left, they come from the next units of the same module. When fewer than 2 are left, Today shows what is left and its card says so, for example "No other new words are left in Al-Kitaab Part One." In Letters and sounds, Today does not take words from a unit after the one Continue is in, and its card says "The next new words come in a later unit." Words of a New words part you have not finished that Review asks today are not new that day, but they still count as left, since they come back as new on a later day. So while Review holds some of them, the card no longer says that none are left, and in Letters and sounds it no longer sends you to a later unit while your own unit still has words.
+15a19
+> -- Write now starts with its easiest item, a Trace, before the long Copy, in all 38 Write parts of First conversations (lessons 1 to 5) and Al-Kitaab (Part One chapters 1 to 13, Part Two and Part Three lessons 1 to 10). Only the order changed: the items, the answers that count and your best scores are the same, and nothing starts over in Review. On the day you update, Today, Keep writing and Practice rounds may draw other items than before.
+##### docs/features.md
+-- TO-53 change vs merge-over-TO-52 (< only in TO-53, > only in merge):
+3c3
+< +- Every lesson starts with **New words** (see [New words](#new-words)), then four parts: **Write** (trace, copy, then write from memory: it starts with a trace, its easiest item; units 4 and 7 of Letters and sounds trace a letter and then copy its look-alike, pair by pair), **Drag and drop** (build sentences in both directions, match meanings, build words from letters), **Listen and write** (hear a word and write it, or hear a question and write your answer; see [Listening items](#listening-items)), and **All together** (a mixed round that brings back earlier lessons). Conversation lessons then close with **Write about it** (see [Write about it](#write-about-it)).
+---
+> +- Every lesson starts with **New words** (see [New words](#new-words)), then four parts: **Write** (trace, copy, then write from memory: it starts with a trace, its easiest item; unit 4 of Letters and sounds traces a letter and then copies its look-alike, pair by pair, and unit 7 traces ف and ق, copies ك and ل, then traces لا), **Drag and drop** (build sentences in both directions, match meanings, build words from letters), **Listen and write** (hear a word and write it, or hear a question and write your answer; see [Listening items](#listening-items)), and **All together** (a mixed round that brings back earlier lessons). Conversation lessons then close with **Write about it** (see [Write about it](#write-about-it)).
+-- TO-52 change vs merge-over-TO-53:
+4a5
+> +- Every lesson starts with **New words** (see [New words](#new-words)), then four parts: **Write** (trace, copy, then write from memory: it starts with a trace, its easiest item; unit 4 of Letters and sounds traces a letter and then copies its look-alike, pair by pair, and unit 7 traces ف and ق, copies ك and ل, then traces لا), **Drag and drop** (build sentences in both directions, match meanings, build words from letters), **Listen and write** (hear a word and write it, or hear a question and write your answer; see [Listening items](#listening-items)), and **All together** (a mixed round that brings back earlier lessons). Conversation lessons then close with **Write about it** (see [Write about it](#write-about-it)).
+14a16
+> -- Every lesson starts with **New words** (see [New words](#new-words)), then four parts: **Write** (trace, copy, then write from memory: it starts with a trace, its easiest item; units 4 and 7 of Letters and sounds trace a letter and then copy its look-alike, pair by pair), **Drag and drop** (build sentences in both directions, match meanings, build words from letters), **Listen and write** (hear a word and write it, or hear a question and write your answer; see [Listening items](#listening-items)), and **All together** (a mixed round that brings back earlier lessons). Conversation lessons then close with **Write about it** (see [Write about it](#write-about-it)).
+##### src/course/alkitaab1b.ts
+-- TO-53 change vs merge-over-TO-52 (< only in TO-53, > only in merge):
+0a1,2
+> +      // The New words card for إن takes this, its own example, not قررت أن أبقى هنا with أن: a card's example is
+> +      // chosen by vocabulary key, whatever the order of these items (40B-06).
+8a11
+> -      // Before قررت أن أبقى هنا, so the New words card for إن takes this, its own example, not أن (40B-06).
+-- TO-52 change vs merge-over-TO-53:
+0a1,3
+> +      // The New words card for إن takes this, its own example, not قررت أن أبقى هنا with أن: a card's example is
+> +      // chosen by vocabulary key, whatever the order of these items (40B-06).
+> -      // Before قررت أن أبقى هنا, so the New words card for إن takes this, its own example, not أن (40B-06).
+##### tests/e2e/celebrate.spec.ts
+-- TO-53 change vs merge-over-TO-52 (< only in TO-53, > only in merge):
+2c2
+< +import { checkWordsByHand, FAKE_SPEECH, open, penSession, skipItem, spoken, writeOnPad } from './helpers';
+---
+> +import { answerOne, checkWordsByHand, FAKE_SPEECH, open, penSession, skipItem, spoken, writeAllWithPen, writeOnPad } from './helpers';
+4c4
+< -import { FAKE_SPEECH, open, penSession, spoken, writeOnPad, checkWordsByHand } from './helpers';
+---
+> -import { answerOne, FAKE_SPEECH, open, penSession, spoken, writeAllWithPen, writeOnPad, checkWordsByHand } from './helpers';
+-- TO-52 change vs merge-over-TO-53:
+36c36
+< +import { answerOne, FAKE_SPEECH, open, penSession, spoken, writeAllWithPen, writeOnPad, checkWordsByHand } from './helpers';
+---
+> +import { answerOne, checkWordsByHand, FAKE_SPEECH, open, penSession, skipItem, spoken, writeAllWithPen, writeOnPad } from './helpers';
+41c41
+< -import { FAKE_SPEECH, open, penSession, spoken, writeOnPad, checkWordsByHand } from './helpers';
+---
+> -import { checkWordsByHand, FAKE_SPEECH, open, penSession, skipItem, spoken, writeOnPad } from './helpers';
+##### tests/e2e/gamify.spec.ts
+-- TO-53 change vs merge-over-TO-52 (< only in TO-53, > only in merge):
+0a1,2
+> +      // A dictation's Skip shows what was said, then Continue (TO-53 F).
+> +      await skipItem(page);
+3c5,6
+< +import { FAKE_SPEECH, open, pastCelebrations, skipItem } from './helpers';
+---
+> +import { answerOne, FAKE_SPEECH, open, pastCelebrations, penSession, skipItem, writeAllWithPen, writeOnPad } from './helpers';
+> -      await page.getByRole('button', { name: 'Skip', exact: true }).click();
+6c9
+< -import { FAKE_SPEECH, open, pastCelebrations } from './helpers';
+---
+> -import { answerOne, FAKE_SPEECH, open, pastCelebrations, penSession, writeAllWithPen, writeOnPad } from './helpers';
+-- TO-52 change vs merge-over-TO-53:
+6a7
+> +      // A dictation's Skip shows what was said, then Continue (TO-53 F).
+8c9
+< +      await page.getByRole('button', { name: 'Skip', exact: true }).click();
+---
+> +      await skipItem(page);
+109c110
+< +import { answerOne, FAKE_SPEECH, open, pastCelebrations, penSession, writeAllWithPen, writeOnPad } from './helpers';
+---
+> +import { answerOne, FAKE_SPEECH, open, pastCelebrations, penSession, skipItem, writeAllWithPen, writeOnPad } from './helpers';
+124c125
+< -import { FAKE_SPEECH, open, pastCelebrations } from './helpers';
+---
+> -import { FAKE_SPEECH, open, pastCelebrations, skipItem } from './helpers';
+##### tests/e2e/helpers.ts
+-- TO-53 change vs merge-over-TO-52 (< only in TO-53, > only in merge):
+1a2,3
+> +      // A listening item's Skip shows what was said first (TO-53 F); skipItem presses its Continue too.
+> +      await skipItem(page);
+13a16
+> -      await bar.getByRole('button', { name: 'Skip', exact: true }).click();
+-- TO-52 change vs merge-over-TO-53:
+19a20
+> +      // A listening item's Skip shows what was said first (TO-53 F); skipItem presses its Continue too.
+24d24
+< +      await bar.getByRole('button', { name: 'Skip', exact: true }).click();
+27a28
+> +      await skipItem(page);
+##### tests/e2e/today.spec.ts
+-- TO-53 change vs merge-over-TO-52 (< only in TO-53, > only in merge):
+0a1,2
+> +    else await skipItem(page);
+> +    else await skipItem(page);
+2c4,6
+< +import { FAKE_SPEECH, finishWith, open, skipItem } from './helpers';
+---
+> +import { answerOne, FAKE_SPEECH, finishWith, open, skipItem } from './helpers';
+> -    else await page.getByRole('button', { name: 'Skip', exact: true }).first().click();
+> -    else await page.getByRole('button', { name: 'Skip', exact: true }).first().click();
+4c8
+< -import { FAKE_SPEECH, open, finishWith } from './helpers';
+---
+> -import { answerOne, FAKE_SPEECH, open, finishWith } from './helpers';
+-- TO-52 change vs merge-over-TO-53:
+9,10c9,10
+< +    else await page.getByRole('button', { name: 'Skip', exact: true }).first().click();
+< +    else await page.getByRole('button', { name: 'Skip', exact: true }).first().click();
+---
+> +    else await skipItem(page);
+> +    else await skipItem(page);
+93c93
+< +import { answerOne, FAKE_SPEECH, open, finishWith } from './helpers';
+---
+> +import { answerOne, FAKE_SPEECH, finishWith, open, skipItem } from './helpers';
+107c107
+< -import { FAKE_SPEECH, open, finishWith } from './helpers';
+---
+> -import { FAKE_SPEECH, finishWith, open, skipItem } from './helpers';
+##### tests/e2e/xp.spec.ts
+-- TO-53 change vs merge-over-TO-52 (< only in TO-53, > only in merge):
+5c5
+< +import { checkWordsByHand, FAKE_SPEECH, open, penSession, skipItem, writeOnPad } from './helpers';
+---
+> +import { checkWordsByHand, FAKE_SPEECH, open, pastCelebrations, penSession, penStroke, skipItem, writeOnPad } from './helpers';
+10c10
+< -import { FAKE_SPEECH, open, penSession, writeOnPad, checkWordsByHand } from './helpers';
+---
+> -import { FAKE_SPEECH, open, pastCelebrations, penSession, penStroke, writeOnPad, checkWordsByHand } from './helpers';
+-- TO-52 change vs merge-over-TO-53:
+52c52
+< +import { FAKE_SPEECH, open, pastCelebrations, penSession, penStroke, writeOnPad, checkWordsByHand } from './helpers';
+---
+> +import { checkWordsByHand, FAKE_SPEECH, open, pastCelebrations, penSession, penStroke, skipItem, writeOnPad } from './helpers';
+56c56
+< -import { FAKE_SPEECH, open, penSession, writeOnPad, checkWordsByHand } from './helpers';
+---
+> -import { checkWordsByHand, FAKE_SPEECH, open, penSession, skipItem, writeOnPad } from './helpers';
+files checked: 74

@@ -1,0 +1,14 @@
+slice words-2: npx playwright test tests/e2e/words.spec.ts --shard=2/2 --workers=1 (tree /tmp/ivv55 = git archive f938324)
+start 17:08:56 UTC load 3.19 3.11 2.34, end 17:09:13 UTC load 2.92 3.06 2.34, exit 0
+
+
+Running 6 tests using 1 worker, shard 2 of 2
+
+  ✓  1 [chromium] › tests/e2e/words.spec.ts:337:1 › a choose item works from the keyboard: number keys pick, Enter checks, Enter continues (2.6s)
+  ✓  2 [chromium] › tests/e2e/words.spec.ts:360:1 › a hearing item plays its word, and with no Arabic voice it asks by meaning instead (6.1s)
+  ✓  3 [chromium] › tests/e2e/words.spec.ts:398:1 › the Word quiz drill runs a round of choose items (2.5s)
+  ✓  4 [chromium] › tests/e2e/words.spec.ts:430:1 › Settings shows the version and the source fingerprint (787ms)
+  ✓  5 [chromium] › tests/e2e/words.spec.ts:437:1 › progress saves to a file and loads back, and the Claude key is never in the file (2.2s)
+  ✓  6 [chromium] › tests/e2e/words.spec.ts:525:1 › a progress file the browser cannot read says so, changes nothing and leaves no unhandled error (Q-06) (680ms)
+
+  6 passed (16.4s)

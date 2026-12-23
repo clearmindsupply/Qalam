@@ -1,0 +1,68 @@
+# M2-skip-shows-nothing: src/exercises/WritingExercise.tsx (2026-12-23T17:12:47Z, load 4.07 3.37 2.59)
+mutated: - if (!ex.reveal) return onDone(false);
+         + return onDone(false);
+built mutated dist: db33fa6a8faedf3c
+  ✘  2 [chromium] › tests/e2e/flow.spec.ts:1783:5 › at 390x844 › TO-53 F: skipping a dictation shows the sentence played and its meaning, then Continue moves on (6.5s)
+  1) [chromium] › tests/e2e/flow.spec.ts:1783:5 › at 1368x912 › TO-53 F: skipping a dictation shows the sentence played and its meaning, then Continue moves on 
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Locator:  locator('.checkbar')
+    Expected: "wrong"
+    Received: "idle"
+    Timeout:  5000ms
+    Call log:
+      - Expect "toHaveAttribute" locator('.checkbar') with timeout 5000ms
+      - waiting for locator('.checkbar')
+        14 × locator resolved to <footer class="checkbar " data-state="idle">…</footer>
+           - unexpected value "idle"
+      1788 |       const sub = await page.locator('.ex-sub').textContent();
+      1789 |       await bar(page).getByRole('button', { name: 'Skip', exact: true }).click();
+    > 1790 |       await expect(bar(page)).toHaveAttribute('data-state', 'wrong');
+           |                               ^
+      1791 |       await expect(page.locator('.result-title')).toHaveText('Skipped');
+      1792 |       await expect(page.locator('.reveal-ar')).toHaveText(dictation.ex.reveal!.ar);
+      1793 |       await expect(page.locator('.reveal-en')).toHaveText(dictation.ex.reveal!.en);
+        at /tmp/ivv55-mut/tests/e2e/flow.spec.ts:1790:31
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/flow-at-1368x912-TO-53-F-s-ca3bf-ning-then-Continue-moves-on-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/flow-at-1368x912-TO-53-F-s-ca3bf-ning-then-Continue-moves-on-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/flow-at-1368x912-TO-53-F-s-ca3bf-ning-then-Continue-moves-on-chromium/trace.zip
+    Usage:
+        npx playwright show-trace test-results/flow-at-1368x912-TO-53-F-s-ca3bf-ning-then-Continue-moves-on-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  2) [chromium] › tests/e2e/flow.spec.ts:1783:5 › at 390x844 › TO-53 F: skipping a dictation shows the sentence played and its meaning, then Continue moves on 
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Locator:  locator('.checkbar')
+    Expected: "wrong"
+    Received: "idle"
+    Timeout:  5000ms
+    Call log:
+      - Expect "toHaveAttribute" locator('.checkbar') with timeout 5000ms
+      - waiting for locator('.checkbar')
+        14 × locator resolved to <footer class="checkbar " data-state="idle">…</footer>
+           - unexpected value "idle"
+      1788 |       const sub = await page.locator('.ex-sub').textContent();
+      1789 |       await bar(page).getByRole('button', { name: 'Skip', exact: true }).click();
+    > 1790 |       await expect(bar(page)).toHaveAttribute('data-state', 'wrong');
+           |                               ^
+      1791 |       await expect(page.locator('.result-title')).toHaveText('Skipped');
+      1792 |       await expect(page.locator('.reveal-ar')).toHaveText(dictation.ex.reveal!.ar);
+      1793 |       await expect(page.locator('.reveal-en')).toHaveText(dictation.ex.reveal!.en);
+        at /tmp/ivv55-mut/tests/e2e/flow.spec.ts:1790:31
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/flow-at-390x844-TO-53-F-sk-b89ce-ning-then-Continue-moves-on-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/flow-at-390x844-TO-53-F-sk-b89ce-ning-then-Continue-moves-on-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/flow-at-390x844-TO-53-F-sk-b89ce-ning-then-Continue-moves-on-chromium/trace.zip
+    Usage:
+        npx playwright show-trace test-results/flow-at-390x844-TO-53-F-sk-b89ce-ning-then-Continue-moves-on-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  2 failed
+    [chromium] › tests/e2e/flow.spec.ts:1783:5 › at 1368x912 › TO-53 F: skipping a dictation shows the sentence played and its meaning, then Continue moves on 
+    [chromium] › tests/e2e/flow.spec.ts:1783:5 › at 390x844 › TO-53 F: skipping a dictation shows the sentence played and its meaning, then Continue moves on 
+playwright exit 1
+reverted: dist cdea0f4b025127c9043b6bb9eb48bc213e9cbaa39c12f4fec150c5cbbf8783ad
+reverted: src identical to the f938324 archive
+end 2026-12-23T17:13:16Z, load 3.40 3.30 2.60

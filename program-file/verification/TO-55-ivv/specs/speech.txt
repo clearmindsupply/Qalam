@@ -1,0 +1,18 @@
+slice speech: npx playwright test tests/e2e/speech.spec.ts --workers=1 (tree /tmp/ivv55 = git archive f938324)
+start 18:23:41 UTC load 2.49 2.20 1.90, end 18:24:16 UTC load 2.19 2.15 1.90, exit 0
+
+
+Running 10 tests using 1 worker
+
+  ✓   1 [chromium] › tests/e2e/speech.spec.ts:8:1 › letters are spoken by name, transliteration is not spoken (953ms)
+  ✓   2 [chromium] › tests/e2e/speech.spec.ts:18:1 › Match cards that say a sound, such as "th as in think", are not spoken; meanings are (1.1s)
+  ✓   3 [chromium] › tests/e2e/speech.spec.ts:33:1 › word tiles are spoken from vowelled text, then the full sentence after checking (1.6s)
+  ✓   4 [chromium] › tests/e2e/speech.spec.ts:41:1 › English tiles are spoken in an English voice (798ms)
+  ✓   5 [chromium] › tests/e2e/speech.spec.ts:48:1 › building a word speaks each letter name, then the word (1.3s)
+  ✓   6 [chromium] › tests/e2e/speech.spec.ts:55:1 › the writing pad says what was written after checking (4.5s)
+  ✓   7 [chromium] › tests/e2e/speech.spec.ts:64:1 › nothing is spoken automatically when spoken feedback is off (886ms)
+  ✓   8 [chromium] › tests/e2e/speech.spec.ts:72:1 › a word said after a check never talks over the next item, however soon Continue comes (11.3s)
+  ✓   9 [chromium] › tests/e2e/speech.spec.ts:121:1 › 40A-25: Continue pressed just after the last word still gets the whole sentence spoken in full, before the next item plays (7.5s)
+  ✓  10 [chromium] › tests/e2e/speech.spec.ts:151:1 › 40C-23: drag and drop, Continue pressed at once after Check still speaks the whole sentence (2.8s)
+
+  10 passed (34.0s)

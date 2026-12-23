@@ -1,0 +1,15 @@
+slice dragdrop: npx playwright test tests/e2e/dragdrop.spec.ts --workers=1 (tree /tmp/ivv55 = git archive f938324)
+start 18:29:05 UTC load 2.51 2.19 1.97, end 18:29:19 UTC load 2.41 2.18 1.97, exit 0
+
+
+Running 7 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/dragdrop.spec.ts:4:1 › word bank: tap one tile, drag another into place right to left (1.5s)
+  ✓  2 [chromium] › tests/e2e/dragdrop.spec.ts:20:1 › word bank: English answer, reorder by dragging, tap to remove (3.0s)
+  ✓  3 [chromium] › tests/e2e/dragdrop.spec.ts:40:1 › word bank: works with touch and with the keyboard (1.1s)
+  ✓  4 [chromium] › tests/e2e/dragdrop.spec.ts:59:1 › match pairs: wrong pair counts a mistake, drag and tap complete it (1.7s)
+  ✓  5 [chromium] › tests/e2e/dragdrop.spec.ts:91:1 › build a word: right only after Try again counts as a miss (R-52) (2.8s)
+  ✓  6 [chromium] › tests/e2e/dragdrop.spec.ts:120:1 › build a word: letters join as they are placed (1.4s)
+  ✓  7 [chromium] › tests/e2e/dragdrop.spec.ts:134:1 › build a word: dropping on a filled slot swaps the letter back to the bank (980ms)
+
+  7 passed (13.4s)
