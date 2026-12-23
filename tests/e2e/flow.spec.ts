@@ -2009,8 +2009,11 @@ test('AF-5: the two settings sit under Grading, persist, travel in the progress 
 
 test('R-71 (5): the sentence answer line has no stray ruled line when it wraps at 390 px', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  // "مرحبا اسمي آدم أنا من أمريكا", copied (m1-l4): six words wrap to two rows at 390 px.
-  await open(page, 'course/m1-l4/written');
+  // "مرحبا اسمي آدم أنا من أمريكا", copied (m1-l4): six words wrap to two rows at 390 px. Found by its
+  // text: Write now starts with its Trace (TO-53 item E).
+  const route = 'course/m1-l4/written';
+  await open(page, route);
+  await skipTo(page, itemAt(route, withText('مرحبا اسمي آدم أنا من أمريكا')));
   const line = page.locator('.answer-line');
   await expect(page.locator('.aword')).toHaveCount(6);
   const rows = await page.locator('.aword').evaluateAll((els) => new Set(els.map((e) => Math.round(e.getBoundingClientRect().top))).size);
