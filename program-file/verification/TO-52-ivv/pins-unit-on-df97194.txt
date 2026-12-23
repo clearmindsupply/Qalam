@@ -1,0 +1,873 @@
+
+ RUN  v3.2.7 /tmp/ivv52p
+
+ ❯ src/course/today.test.ts (20 tests | 11 failed) 893ms
+   × Today > is at least half pen items, whatever is due and whatever has been studied 244ms
+     → one part, 0 tap and 0 pen items due: expected 14 to be 12 // Object.is equality
+   × Today > runs about 12 items: Review first, then writing, then 2 new words, each card before its check 4ms
+     → expected [ 3, 7, 2 ] to deeply equal [ 3, 5, 2 ]
+   × Today > makes room for writing when Review holds many tap items 2ms
+     → expected [ 4, 6, 2 ] to deeply equal [ 2, 6, 2 ]
+   ✓ Today > writes only from lessons with progress, and takes the checks from the current unit 2ms
+   ✓ Today > finds the current unit where Continue points, even out of course order 2ms
+   ✓ Today > takes an Al-Kitaab learner's new words from their chapter, and an Alif Baa learner's from their unit (R-100) 5ms
+   ✓ Today > new words (R-106) > never offers a word from a finished New words part: IV&V's learner, on any day 70ms
+   ✓ Today > new words (R-106) > never offers a word from a finished New words part, in any unit with more than one  472ms
+   ✓ Today > new words (R-106) > leaves out a word met in another unit: باب and بيت, finished in Alif Baa unit 2, are not new in lesson 5 36ms
+   × Today > new words (R-106) > goes on to the next unit of the module when the current unit's New words are done 2ms
+     → expected '12 items, 10 with the pen: 10 to writ…' to match /and 2 new words, each shown on its ca…/
+   ✓ Today > new words (R-106) > takes an Alif Baa learner back to an earlier unit with words left, never on to a later unit (R-114) 16ms
+   × Today > new words (R-106) > says a learner who went ahead in Alif Baa waits for a later unit, not for letters they have not learned (TO-49 IV&V F-2) 2ms
+     → expected '12 items, 12 with the pen: 12 to writ…' to match /\. New words come in a later unit\.$/
+   × Today > new words (R-106) > says the same to an in-order learner in unit 8, though unit 9 teaches no new letters (TO-49 IV&V F-3) 5ms
+     → expected '12 items, 12 with the pen: 12 to writ…' to match /\. New words come in a later unit\.$/
+   × Today > new words (R-106) > shows what remains when fewer than 2 are left, and the card says so plainly 9ms
+     → expected [] to deeply equal [ 'choose|meaning|ما هذا' ]
+   × Today > new words (R-106) > counts the words Review holds today as left: IV&V's learner in Alif Baa unit 8, on day 1 and day 2 (INT-3) 4ms
+     → expected '12 items, 8 with the pen: 3 to review…' to match /, and 1 new word, shown on its card, …/
+   × Today > new words (R-106) > says a later unit's words wait for it while Review holds the last of them today, never that none are left (INT-3) 3ms
+     → expected '12 items, 7 with the pen: 5 to review…' to match /\. New words come in a later unit\.$/
+   ✓ Today > starts a new learner on the first unit 1ms
+   ✓ Today > is the same all day and different the next day 4ms
+   × Today > describes itself on the card 5ms
+     → expected '12 items, 8 with the pen: 2 to review…' to be '12 items, 6 with the pen: 2 to review…' // Object.is equality
+   × Today > shows each new word's card before its check, and the card is that word 3ms
+     → one part: كيف حالك: expected undefined to be defined
+ ❯ src/core/stored.test.ts (7 tests | 1 failed) 1185ms
+   ✓ stored values are checked one entry at a time (RT-02) > readStored gives undefined for missing or unreadable values 2ms
+   ✓ stored values are checked one entry at a time (RT-02) > progress keeps sound entries, even for lessons this copy does not know, and drops the rest 1ms
+   ✓ stored values are checked one entry at a time (RT-02) > the review queue drops the entries that blanked Home and Practice 0ms
+   ✓ stored values are checked one entry at a time (RT-02) > each setting falls back on its own, so one bad value does not reset the others 1ms
+   ✓ stored values are checked one entry at a time (RT-02) > every loader starts cleanly over hostile storage  1148ms
+   × the written items on a part record > keeps a sound list, each place once and in order 27ms
+     → expected undefined to deeply equal [ +0, 1, 3 ]
+   ✓ the written items on a part record > drops an unsound list and keeps the record, which then counts as one saved before 2ms
+ ❯ src/core/backup.test.ts (14 tests | 1 failed) 202ms
+   ✓ progress backup > holds progress, the review queue, and settings, but never the Claude key 111ms
+   × progress backup > keeps which writing items were written with the pen, through a save and a load (TO-52 A) 33ms
+     → expected undefined to deeply equal [ +0, 2 ]
+   ✓ progress backup > round-trips: save, clear, load gives back the same progress, review, and settings 6ms
+   ✓ progress backup > a key inside a file is ignored, and the device key stays 5ms
+   ✓ progress backup > refuses files that are not progress files, newer versions, malformed versions, and damaged data 5ms
+   ✓ progress backup > keeps only lessons, parts, and review items the course has, with sound numbers, and counts what it leaves out 1ms
+   ✓ progress backup > carries each part's first finish, and a file from before first finishes loads with its last finishes (R-101 F-2) 1ms
+   ✓ progress backup > settings outside what the Settings screen offers, and unsafe Claude options, fall back 5ms
+   ✓ progress backup > version 2 round-trips XP, days, Keep writing counters, badges, and the goal and motion settings 5ms
+   ✓ progress backup > a version 1 file still loads, and leaves this device's stats, badges, daily goal and Motion as they are 4ms
+   ✓ progress backup > carries "Check words as I write" and its pause, and cleans bad values (AF-5) 9ms
+   ✓ progress backup > a file from before the flow settings leaves this device's values as they are (R-62 F-2 rule) 6ms
+   ✓ progress backup > checks the stats and badges in a version 2 file 2ms
+   ✓ progress backup > names the file by date 0ms
+ ❯ src/course/badges.test.ts (23 tests | 6 failed) 92ms
+   ✓ the badge set (spec 4) > has 24 badges in table order with unique ids 4ms
+   × the badge set (spec 4) > takes the letter groups from the course, and they cover all 28 letters 10ms
+     → expected 'Finish Write in Unit 1.' to be 'Write each of these letters with the …' // Object.is equality
+   ✓ the badge set (spec 4) > names module badges from MODULES 0ms
+   ✓ the badge set (spec 4) > keeps every top tier at most 90 percent of what the course holds (open point 14.3, TO-20 F3) 3ms
+   ✓ the badge set (spec 4) > gives tiered badges their looks by tier 0ms
+   ✓ badge values (spec 4.2) > counts a letter group when its Write part is done, and all 28 when every group is 1ms
+   ✓ badge values (spec 4.2) > counts words learned once each, from finished New words parts and Keep writing 1ms
+   ✓ badge values (spec 4.2) > counts sentences outside New words parts only, plus Keep writing sentences (TO-20 F3) 1ms
+   ✓ badge values (spec 4.2) > counts perfect parts only among parts the lesson has, never Write about it (TO-20 F4) 1ms
+   ✓ badge values (spec 4.2) > counts complete units and modules 2ms
+   ✓ badge values (spec 4.2) > reads habits from stats: longest streak, goal days, Keep writing items and best run 0ms
+   × badge values (spec 4.2) > writes unlock sentences, with "New badge." for one-off badges and the next level for tiered ones (TO-20 F11) 34ms
+     → expected 'Finish Write about it in 1 lesson.' to be 'Finish Write about it in 1 lesson, wi…' // Object.is equality
+   ✓ badge store and unlocking (spec 3.6, 4.6) > validates the store per key 2ms
+   ✓ badge store and unlocking (spec 3.6, 4.6) > on first run stores what is earned so far silently, and the new-badge dot shows until Achievements is opened 4ms
+   ✓ badge store and unlocking (spec 3.6, 4.6) > stores new tiers with their times and queues one overlay per badge at its highest tier 15ms
+   ✓ badge store and unlocking (spec 3.6, 4.6) > stays silent when asked (a loaded progress file) 4ms
+   ✓ badge store and unlocking (spec 3.6, 4.6) > every lesson id the badges read exists 1ms
+   ✓ only items written with the pen and passed count as written (TO-52 A) > every letter group can be earned: each of its letters is a letter of its own in its Write part 1ms
+   × only items written with the pen and passed count as written (TO-52 A) > a Write part finished with every item skipped earns no letter badge; each letter written earns it 3ms
+     → lettersWritten is not a function
+   × only items written with the pen and passed count as written (TO-52 A) > counts sentences written with the pen and passed, never skipped ones 2ms
+     → expected 7 to be +0 // Object.is equality
+   × only items written with the pen and passed count as written (TO-52 A) > keeps what each run wrote, across replays, and starts again when the part itself changed 1ms
+     → expected undefined to deeply equal [ +0, 1 ]
+   ✓ only items written with the pen and passed count as written (TO-52 A) > a record saved before stays as it counted after a replay, never lowered by it 1ms
+   × only items written with the pen and passed count as written (TO-52 A) > Write about it counts a lesson only with a sentence marked "I wrote this" 1ms
+     → expected 1 to be +0 // Object.is equality
+ ❯ src/ai/claude.test.ts (30 tests | 4 failed) 43ms
+   ✓ callClaude > sends the documented headers for a browser request 6ms
+   ✓ callClaude > adds the workspace header only when one is set 1ms
+   ✓ callClaude > refuses to send without a key 2ms
+   ✓ callClaude > maps HTTP 401 (invalid x-api-key) to a plain message 1ms
+   ✓ callClaude > maps HTTP 401 (CORS requests are not allowed for this Organization) to a plain message 1ms
+   ✓ callClaude > maps HTTP 400 (This API key is not scoped to a workspace, so this request must include the anthropic-workspace-id header) to a plain message 1ms
+   ✓ callClaude > maps HTTP 429 (rate limited) to a plain message 1ms
+   ✓ callClaude > maps HTTP 529 (Overloaded) to a plain message 0ms
+   ✓ callClaude > maps HTTP 500 (oops) to a plain message 1ms
+   ✓ callClaude > maps HTTP 400 (messages: field required) to a plain message 1ms
+   ✓ callClaude > reports network failures 0ms
+   × callClaude > under Test connection, HTTP 401 (invalid x-api-key) says what to check above it 7ms
+     → inSettings is not a function
+   × callClaude > under Test connection, HTTP 400 (this request must include the anthropic-workspace-id header) says what to check above it 1ms
+     → inSettings is not a function
+   × callClaude > under Test connection, HTTP 404 () says what to check above it 1ms
+     → inSettings is not a function
+   × callClaude > under Test connection, no key says to add it above 1ms
+     → inSettings is not a function
+   ✓ textOf > skips thinking blocks and returns the text 0ms
+   ✓ textOf > turns refusals and cut-off replies into errors 1ms
+   ✓ estimateCost > uses list prices for Sonnet and Opus and gives no estimate for Haiku 0ms
+   ✓ where the key is kept (ruling R-54, red team RT-01) > typing the key and using it touches no Web Storage at all 1ms
+   ✓ where the key is kept (ruling R-54, red team RT-01) > no call reads the key from Web Storage or writes it there, whatever is changed 2ms
+   ✓ where the key is kept (ruling R-54, red team RT-01) > the key is gone when the page loads again, as after a reload 3ms
+   ✓ where the key is kept (ruling R-54, red team RT-01) > a page that plants a key or turns "remember" back on gets nothing, and the key is not read 1ms
+   ✓ where the key is kept (ruling R-54, red team RT-01) > deletes the key on load: 0.1.0 and test builds 1 and 2, "remember" on (the default): the key in localStorage 0ms
+   ✓ where the key is kept (ruling R-54, red team RT-01) > deletes the key on load: 0.1.0 and test builds 1 and 2, "remember" off: the key in sessionStorage 0ms
+   ✓ where the key is kept (ruling R-54, red team RT-01) > deletes the key on load: test build 3: the key in sessionStorage, the options in localStorage 0ms
+   ✓ where the key is kept (ruling R-54, red team RT-01) > deletes the key on load: "remember" on, then off: an old key left in localStorage and another in sessionStorage 0ms
+   ✓ where the key is kept (ruling R-54, red team RT-01) > also cleans unreadable or hostile config values, and a planted key under the old name in either store 1ms
+   ✓ where the key is kept (ruling R-54, red team RT-01) > runs the migration when the app starts, and does not take a key left in this window 4ms
+   ✓ where the key is kept (ruling R-54, red team RT-01) > drops a key that was saved as the Workspace ID, on load and from a loaded file (IV&V B, F-2) 2ms
+   ✓ where the key is kept (ruling R-54, red team RT-01) > keeps the key in memory when storage is blocked 1ms
+ ❯ src/exercises/explain.test.ts (28 tests | 6 failed) 49ms
+   ✓ choose templates > meaning: the answer and what the pick means 4ms
+   ✓ choose templates > arabic and heard, with the first different letter for heard 1ms
+   ✓ choose templates > firstLetterDiff counts the article and skips spaces 1ms
+   ✓ word bank, letter builder, match > tileDiff finds an extra, a missing, and an out-of-place tile against the closest answer 1ms
+   × word bank, letter builder, match > word bank rows in Arabic and in English 12ms
+     → expected 'أنا بخير (anā bi-khayr) means “I am f…' to be 'أنا بخير (anā bi-khayr) means “I am f…' // Object.is equality
+   ✓ word bank, letter builder, match > letter builder: the letter in the wrong place, or one not in the word 1ms
+   ✓ word bank, letter builder, match > match note names both pairs 0ms
+   ✓ pen templates and the Why row > a New words recall (audio, no reveal) is Recall, never "You heard" (F-2) 2ms
+   × pen templates and the Why row > a dictation is Listen and write 1ms
+     → expected 'You heard بَيْت, “A house.”.' to be 'You heard بَيْت, “A house.”' // Object.is equality
+   ✓ pen templates and the Why row > a confused letter names what the ink looks like, with its dots 1ms
+   ✓ pen templates and the Why row > a sentence word has its own Answer row, counted from 1 0ms
+   × pen templates and the Why row > missing fields drop their clause, never "undefined" (F-6) 1ms
+     → expected 'بيت كبير means “A big house.”.' to be 'بيت كبير means “A big house.”' // Object.is equality
+   ✓ You wrote (AF-9) > names the word the recognizer read, with its transliteration and meaning from VOCAB 1ms
+   ✓ You wrote (AF-9) > a word of the item itself takes the item’s vowelled form and key 0ms
+   ✓ You wrote (AF-9) > a word VOCAB does not have is shown on its own, still with its speaker button 1ms
+   ✓ You wrote (AF-9) > a letter is shown with its name and spoken by name 0ms
+   ✓ You wrote (AF-9) > no row when nothing is named, and never the target the ink just missed 1ms
+   ✓ You wrote (AF-9) > the slip shows the row with a speaker button, as other Arabic in the slip has 7ms
+   ✓ You wrote (AF-9) > plain copy: no em dash, no exclamation mark 1ms
+   ✓ TO-42A: the slip under a named word, the dot count, sentence words and quoted English > a dot count reads "Your ink has", never a second "You wrote" (TO-32 IV&V F-1) 1ms
+   ✓ TO-42A: the slip under a named word, the dot count, sentence words and quoted English > ink named as another course word gets no dot coaching (40B-08, 40C-26) 1ms
+   ✓ TO-42A: the slip under a named word, the dot count, sentence words and quoted English > ink the pad refused as another course word (G1, R-113) says which word it looks like, with no dot coaching 1ms
+   ✓ TO-42A: the slip under a named word, the dot count, sentence words and quoted English > a sentence word without its own key gets its transliteration and meaning, or the phrase’s (40A-24) 2ms
+   ✓ TO-42A: the slip under a named word, the dot count, sentence words and quoted English > the full stop follows the word, before its speaker button (40A-24) 1ms
+   × TO-42A: the slip under a named word, the dot count, sentence words and quoted English > English is quoted with its note after the closing quote, and a speaker tag the prompt covers is left out (R-104) 1ms
+     → expected 'You heard هَلْ أَنْتَ طالِب, “Are you…' to be 'You heard هَلْ أَنْتَ طالِب, “Are you…' // Object.is equality
+   ✓ copy rules > uses no em dash and no exclamation mark, and leaves ARABIC_LETTER_NAMES and describe() as they were (F-11) 1ms
+   × one full stop after a quote (cold run TO-51 item 13, TO-52 G) > drops the full stop after a quote that ends in its own mark, and keeps it after one that does not 1ms
+     → oneStop is not a function
+   × one full stop after a quote (cold run TO-51 item 13, TO-52 G) > a Build a sentence slip says what its English means with one full stop 1ms
+     → expected 'أنا طالب مصري means “I\'m an Egyptian…' to be 'أنا طالب مصري means “I\'m an Egyptian…' // Object.is equality
+ ❯ src/course/celebrations.test.ts (8 tests | 1 failed) 56ms
+   ✓ celebration queue (spec 5.0) > plays streak, then level, then badges in table order, at most 3 badges a flush 7ms
+   ✓ celebration queue (spec 5.0) > keeps one entry per badge at its highest tier, one level-up spanning both, one streak 0ms
+   ✓ celebration queue (spec 5.0) > takes one kind out (Keep writing shows the streak as a toast) and drains the rest in order 1ms
+   ✓ rewards (spec 3.1, 3.5) > grants item XP for a right first try and nothing for a miss, counting items and pen items 18ms
+   ✓ rewards (spec 3.1, 3.5) > gives +5 a finish, +5 more for a perfect course part, and Write about it +5 and 3 a sentence 11ms
+   × rewards (spec 3.1, 3.5) > gives nothing for a finish where nothing was answered, and +5 once anything was, right or wrong 15ms
+     → expected 5 to be +0 // Object.is equality
+   ✓ the unit moment (addendum 5.0, 5.3) > plays between streak and level, and is dropped beside a units or module badge 1ms
+   ✓ the unit moment (addendum 5.0, 5.3) > triggers only on the step from not complete to complete 1ms
+ ❯ src/audio/speech.test.ts (15 tests | 4 failed) 14ms
+   ✓ speechFor > reads a single letter by its name 2ms
+   ✓ speechFor > reads a letter with a vowel mark by its name too 0ms
+   ✓ speechFor > has a name for all 28 letters plus hamza, tāʾ marbūṭa and alif maqṣūra 1ms
+   ✓ speechFor > reads known words and sentences from their vowelled form 0ms
+   ✓ speechFor > prefers a supplied vowelled form 0ms
+   ✓ speechFor > ignores a supplied form that has no vowel marks 0ms
+   ✓ speechFor > falls back to the text itself for unknown words 0ms
+   ✓ speechFor > speaks English words in English 0ms
+   ✓ speechFor > does not speak transliteration or empty text 0ms
+   ✓ sayChoice says whether it spoke (MER-02-flow 8.1: the chime plays only when the word was not spoken) > true when an Arabic voice speaks the word 1ms
+   ✓ sayChoice says whether it spoke (MER-02-flow 8.1: the chime plays only when the word was not spoken) > false with the setting off, or with no Arabic voice 0ms
+   × opening audio waits for a page over the app > plays on time with no page open 6ms
+     → holdOpenings is not a function
+   × opening audio waits for a page over the app > waits while a page is open, then plays once, shortly after it closes 1ms
+     → holdOpenings is not a function
+     → holdOpenings is not a function
+   × opening audio waits for a page over the app > an item left while the page is open never plays 0ms
+     → holdOpenings is not a function
+     → holdOpenings is not a function
+   × opening audio waits for a page over the app > a second page opening before the first one is let go holds it again 0ms
+     → holdOpenings is not a function
+     → holdOpenings is not a function
+ ❯ src/core/settings.test.ts (9 tests | 3 failed) 18ms
+   ✓ flow writing settings (MER-02-flow 7.3, AF-5) > checks words as I write by default, with the Normal pause 2ms
+   ✓ flow writing settings (MER-02-flow 7.3, AF-5) > keeps the values the Settings screen offers 0ms
+   ✓ flow writing settings (MER-02-flow 7.3, AF-5) > cleans anything else back to the default 0ms
+   ✓ flow writing settings (MER-02-flow 7.3, AF-5) > stores a change and reads it back 0ms
+   × a setting changes only when the learner changes it (TO-52 F) > a change in a window opened earlier keeps what another window saved since 8ms
+     → expected { Object (penStyle, nibSize, ...) } to match object { autoCheck: true, …(2) }
+(10 matching properties omitted from actual)
+   × a setting changes only when the learner changes it (TO-52 F) > turned off in one window, it stays off when the other window saves something else 1ms
+     → expected { penStyle: 'pen', nibSize: 8, …(11) } to match object { autoCheck: false, dailyGoal: 30 }
+(11 matching properties omitted from actual)
+   × a setting changes only when the learner changes it (TO-52 F) > another window's save is read at once, so this window shows it 2ms
+     → expected true to be false // Object.is equality
+   ✓ a setting changes only when the learner changes it (TO-52 F) > a stored value that is not sound is read as its default, never as off 0ms
+   ✓ a setting changes only when the learner changes it (TO-52 F) > with nothing stored (storage cleared), a change keeps the values this window has 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/course/todayStore.test.ts [ src/course/todayStore.test.ts ]
+Error: Failed to resolve import "./todayStore" from "src/course/todayStore.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /tmp/ivv52p/src/course/todayStore.test.ts:7:74
+  4  |  import { itemKey } from "./review";
+  5  |  import { todaySet, todayText } from "./today";
+  6  |  import { cleanToday, loadToday, markTodayDone, TODAY_KEY, todayFor } from "./todayStore";
+     |                                                                             ^
+  7  |  const AT = "2026-12-01T00:00:00.000Z";
+  8  |  const MORNING = /* @__PURE__ */ new Date("2026-12-06T08:00:00");
+ ❯ TransformPluginContext._formatError ../../home/claude/wt/FLOW/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49258:41
+ ❯ TransformPluginContext.error ../../home/claude/wt/FLOW/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49253:16
+ ❯ normalizeUrl ../../home/claude/wt/FLOW/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64307:23
+ ❯ ../../home/claude/wt/FLOW/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64439:39
+ ❯ TransformPluginContext.transform ../../home/claude/wt/FLOW/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64366:7
+ ❯ PluginContainer.transform ../../home/claude/wt/FLOW/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49099:18
+ ❯ loadAndTransform ../../home/claude/wt/FLOW/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51978:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/42]⎯
+
+ FAIL  src/exercises/match.test.ts [ src/exercises/match.test.ts ]
+Error: Failed to resolve import "./match" from "src/exercises/match.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /tmp/ivv52p/src/exercises/match.test.ts:5:28
+  3  |  import { LETTER_SOUNDS, matchSounds } from "../course/letters";
+  4  |  import { speechFor } from "../audio/speech";
+  5  |  import { isSoundCard } from "./match";
+     |                               ^
+  6  |  describe("Match cards that say how a letter or word sounds are not spoken", () => {
+  7  |    const matches = MODULES.flatMap((m) => m.lessons.flatMap((l) => Object.values(l.parts).flat())).filter(
+ ❯ TransformPluginContext._formatError ../../home/claude/wt/FLOW/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49258:41
+ ❯ TransformPluginContext.error ../../home/claude/wt/FLOW/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49253:16
+ ❯ normalizeUrl ../../home/claude/wt/FLOW/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64307:23
+ ❯ ../../home/claude/wt/FLOW/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64439:39
+ ❯ TransformPluginContext.transform ../../home/claude/wt/FLOW/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64366:7
+ ❯ PluginContainer.transform ../../home/claude/wt/FLOW/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49099:18
+ ❯ loadAndTransform ../../home/claude/wt/FLOW/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51978:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/42]⎯
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 37 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/ai/claude.test.ts > callClaude > under Test connection, HTTP 401 (invalid x-api-key) says what to check above it
+ FAIL  src/ai/claude.test.ts > callClaude > under Test connection, HTTP 400 (this request must include the anthropic-workspace-id header) says what to check above it
+ FAIL  src/ai/claude.test.ts > callClaude > under Test connection, HTTP 404 () says what to check above it
+TypeError: inSettings is not a function
+ ❯ src/ai/claude.test.ts:98:12
+     96|     const err = await callClaude({}).catch((e) => e);
+     97|     expect(err.message).toMatch(/in Settings/);
+     98|     expect(inSettings(err.message)).toBe(shown);
+       |            ^
+     99|   });
+    100| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/42]⎯
+
+ FAIL  src/ai/claude.test.ts > callClaude > under Test connection, no key says to add it above
+TypeError: inSettings is not a function
+ ❯ src/ai/claude.test.ts:104:12
+    102|     updateClaude({ apiKey: '' });
+    103|     const err = await callClaude({}).catch((e) => e);
+    104|     expect(inSettings(err.message)).toBe('Add your Claude API key abov…
+       |            ^
+    105|   });
+    106| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/42]⎯
+
+ FAIL  src/audio/speech.test.ts > opening audio waits for a page over the app > plays on time with no page open
+ FAIL  src/audio/speech.test.ts > opening audio waits for a page over the app > waits while a page is open, then plays once, shortly after it closes
+ FAIL  src/audio/speech.test.ts > opening audio waits for a page over the app > an item left while the page is open never plays
+ FAIL  src/audio/speech.test.ts > opening audio waits for a page over the app > a second page opening before the first one is let go holds it again
+TypeError: holdOpenings is not a function
+ ❯ src/audio/speech.test.ts:91:5
+     89| describe('opening audio waits for a page over the app', () => {
+     90|   afterEach(() => {
+     91|     holdOpenings(false);
+       |     ^
+     92|     vi.useRealTimers();
+     93|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/42]⎯
+
+ FAIL  src/audio/speech.test.ts > opening audio waits for a page over the app > waits while a page is open, then plays once, shortly after it closes
+TypeError: holdOpenings is not a function
+ ❯ src/audio/speech.test.ts:108:5
+    106|     vi.useFakeTimers();
+    107|     const fn = vi.fn();
+    108|     holdOpenings(true);
+       |     ^
+    109|     afterClosing(fn, 350);
+    110|     vi.advanceTimersByTime(10_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/42]⎯
+
+ FAIL  src/audio/speech.test.ts > opening audio waits for a page over the app > an item left while the page is open never plays
+TypeError: holdOpenings is not a function
+ ❯ src/audio/speech.test.ts:124:5
+    122|     vi.useFakeTimers();
+    123|     const fn = vi.fn();
+    124|     holdOpenings(true);
+       |     ^
+    125|     const cancel = afterClosing(fn, 350);
+    126|     vi.advanceTimersByTime(400);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/42]⎯
+
+ FAIL  src/audio/speech.test.ts > opening audio waits for a page over the app > a second page opening before the first one is let go holds it again
+TypeError: holdOpenings is not a function
+ ❯ src/audio/speech.test.ts:136:5
+    134|     vi.useFakeTimers();
+    135|     const fn = vi.fn();
+    136|     holdOpenings(true);
+       |     ^
+    137|     afterClosing(fn, 350);
+    138|     vi.advanceTimersByTime(400);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/42]⎯
+
+ FAIL  src/core/backup.test.ts > progress backup > keeps which writing items were written with the pen, through a save and a load (TO-52 A)
+AssertionError: expected undefined to deeply equal [ +0, 2 ]
+
+[32m- Expected:[39m 
+[
+  0,
+  2,
+]
+
+[31m+ Received:[39m 
+undefined
+
+ ❯ src/core/backup.test.ts:73:64
+     71|     recordPart('m1-l1', 'written', 1, 6, new Date('2026-12-01T10:05:00…
+     72|     const r = parseBackup(serializeBackup(makeBackup()));
+     73|     expect(r.ok && r.backup.progress['m1-l1']?.written?.wrote).toEqual…
+       |                                                                ^
+     74|     const bad = JSON.parse(serializeBackup(makeBackup()));
+     75|     bad.progress['m1-l1'].written.wrote = ['x'];
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/42]⎯
+
+ FAIL  src/core/settings.test.ts > a setting changes only when the learner changes it (TO-52 F) > a change in a window opened earlier keeps what another window saved since
+AssertionError: expected { Object (penStyle, nibSize, ...) } to match object { autoCheck: true, …(2) }
+(10 matching properties omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "autoCheck": true,[39m
+[32m-   "checkPause": "long",[39m
+[31m+   "autoCheck": false,[39m
+[31m+   "checkPause": "normal",[39m
+[2m    "penStyle": "qalam",[22m
+[2m  }[22m
+
+ ❯ src/core/settings.test.ts:61:27
+     59|     for (const patch of [{ penStyle: 'qalam' }, { dailyGoal: 90 }, { m…
+     60|       updateSettings(patch);
+     61|       expect(storedNow()).toMatchObject({ autoCheck: true, checkPause:…
+       |                           ^
+     62|       expect(getSettings()).toMatchObject({ autoCheck: true, checkPaus…
+     63|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/42]⎯
+
+ FAIL  src/core/settings.test.ts > a setting changes only when the learner changes it (TO-52 F) > turned off in one window, it stays off when the other window saves something else
+AssertionError: expected { penStyle: 'pen', nibSize: 8, …(11) } to match object { autoCheck: false, dailyGoal: 30 }
+(11 matching properties omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "autoCheck": false,[39m
+[31m+   "autoCheck": true,[39m
+[2m    "dailyGoal": 30,[22m
+[2m  }[22m
+
+ ❯ src/core/settings.test.ts:69:25
+     67|     otherWindow({ autoCheck: false }, false);
+     68|     updateSettings({ dailyGoal: 30 });
+     69|     expect(storedNow()).toMatchObject({ autoCheck: false, dailyGoal: 3…
+       |                         ^
+     70|   });
+     71| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/42]⎯
+
+ FAIL  src/core/settings.test.ts > a setting changes only when the learner changes it (TO-52 F) > another window's save is read at once, so this window shows it
+AssertionError: expected true to be false // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- false[39m
+[31m+ true[39m
+
+ ❯ src/core/settings.test.ts:75:37
+     73|     expect(getSettings().autoCheck).toBe(true);
+     74|     otherWindow({ autoCheck: false });
+     75|     expect(getSettings().autoCheck).toBe(false);
+       |                                     ^
+     76|     otherWindow({ autoCheck: true });
+     77|     expect(getSettings().autoCheck).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/42]⎯
+
+ FAIL  src/core/stored.test.ts > the written items on a part record > keeps a sound list, each place once and in order
+AssertionError: expected undefined to deeply equal [ +0, 1, 3 ]
+
+[32m- Expected:[39m 
+[
+  0,
+  1,
+  3,
+]
+
+[31m+ Received:[39m 
+undefined
+
+ ❯ src/core/stored.test.ts:121:56
+    119|   const rec = (wrote: unknown) => cleanProgress({ 'm1-l1': { written: …
+    120|   it('keeps a sound list, each place once and in order', () => {
+    121|     expect(rec([3, 0, 3, 1])['m1-l1']?.written?.wrote).toEqual([0, 1, …
+       |                                                        ^
+    122|     expect(rec([])['m1-l1']?.written?.wrote).toEqual([]);
+    123|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/42]⎯
+
+ FAIL  src/course/badges.test.ts > the badge set (spec 4) > takes the letter groups from the course, and they cover all 28 letters
+AssertionError: expected 'Finish Write in Unit 1.' to be 'Write each of these letters with the …' // Object.is equality
+
+Expected: [32m"[7mWrite each of these letters with the pen in the Write part of[27m Unit 1."[39m
+Received: [31m"[7mFinish Write in[27m Unit 1."[39m
+
+ ❯ src/course/badges.test.ts:98:49
+     96|     expect(findBadge('letters-ab-u5')!.glyph).toEqual({ ar: ['س ش', 'ص…
+     97|     expect(findBadge('letters-ab-u4')!.glyph).toEqual({ ar: 'د ذ ر ز',…
+     98|     expect(findBadge('letters-ab-u1')!.rule(1)).toBe('Write each of th…
+       |                                                 ^
+     99|   });
+    100| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/42]⎯
+
+ FAIL  src/course/badges.test.ts > badge values (spec 4.2) > writes unlock sentences, with "New badge." for one-off badges and the next level for tiered ones (TO-20 F11)
+AssertionError: expected 'Finish Write about it in 1 lesson.' to be 'Finish Write about it in 1 lesson, wi…' // Object.is equality
+
+Expected: [32m"Finish Write about it in 1 lesson[7m, with a sentence marked "I wrote this"[27m."[39m
+Received: [31m"Finish Write about it in 1 lesson."[39m
+
+ ❯ src/course/badges.test.ts:219:43
+    217|     );
+    218|     expect(findBadge('keep')!.rule(3000)).toBe('Write 3,000 items in K…
+    219|     expect(findBadge('compose')!.rule(1)).toBe('Finish Write about it …
+       |                                           ^
+    220|     expect(findBadge('units')!.rule(1)).toBe('Finish every part of a u…
+    221|     expect(findBadge('goal')!.rule(1)).toBe('Meet your daily goal once…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/42]⎯
+
+ FAIL  src/course/badges.test.ts > only items written with the pen and passed count as written (TO-52 A) > a Write part finished with every item skipped earns no letter badge; each letter written earns it
+TypeError: lettersWritten is not a function
+ ❯ src/course/badges.test.ts:329:12
+    327|     const total = gradedCount(items('ab-u2', 'written'));
+    328|     const rec = (wrote: number[]): Progress => ({ 'ab-u2': { written: …
+    329|     expect(lettersWritten(rec([]), g)).toBe(false);
+       |            ^
+    330|     expect(value('letters-ab-u2', ctx(rec([])))).toBe(0);
+    331|     // Two of the three letters is not every letter.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/42]⎯
+
+ FAIL  src/course/badges.test.ts > only items written with the pen and passed count as written (TO-52 A) > counts sentences written with the pen and passed, never skipped ones
+AssertionError: expected 7 to be +0 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 0[39m
+[31m+ 7[39m
+
+ ❯ src/course/badges.test.ts:348:74
+    346|     const total = gradedCount(l.parts.written);
+    347|     const rec = (wrote: number[]): Progress => ({ 'm1-l2': { written: …
+    348|     expect(sentencesWritten({ progress: rec([]), stats: emptyStats() }…
+       |                                                                          ^
+    349|     expect(sentencesWritten({ progress: rec(sentences.slice(0, 1)), st…
+    350|     expect(sentencesWritten({ progress: rec(sentences), stats: emptySt…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/42]⎯
+
+ FAIL  src/course/badges.test.ts > only items written with the pen and passed count as written (TO-52 A) > keeps what each run wrote, across replays, and starts again when the part itself changed
+AssertionError: expected undefined to deeply equal [ +0, 1 ]
+
+[32m- Expected:[39m 
+[
+  0,
+  1,
+]
+
+[31m+ Received:[39m 
+undefined
+
+ ❯ src/course/badges.test.ts:365:59
+    363|     recordPart('m1-l2', 'written', 1, total, new Date(AT), [b]);
+    364|     recordPart('m1-l2', 'written', 0, total, new Date(AT), [a]);
+    365|     expect(loadBadgesProgress()['m1-l2']?.written?.wrote).toEqual([a, …
+       |                                                           ^
+    366|     // Another total: the part changed, so its places do too.
+    367|     recordPart('m1-l2', 'written', 0, total + 1, new Date(AT), [a]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/42]⎯
+
+ FAIL  src/course/badges.test.ts > only items written with the pen and passed count as written (TO-52 A) > Write about it counts a lesson only with a sentence marked "I wrote this"
+AssertionError: expected 1 to be +0 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 0[39m
+[31m+ 1[39m
+
+ ❯ src/course/badges.test.ts:383:41
+    381|   it('Write about it counts a lesson only with a sentence marked "I wr…
+    382|     const p = (best: number): Progress => ({ 'm1-l1': { compose: { bes…
+    383|     expect(value('compose', ctx(p(0)))).toBe(0);
+       |                                         ^
+    384|     expect(value('compose', ctx(p(1)))).toBe(1);
+    385|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/42]⎯
+
+ FAIL  src/course/celebrations.test.ts > rewards (spec 3.1, 3.5) > gives nothing for a finish where nothing was answered, and +5 once anything was, right or wrong
+AssertionError: expected 5 to be +0 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 0[39m
+[31m+ 5[39m
+
+ ❯ src/course/celebrations.test.ts:108:39
+    106|   // Cold run TO-51 item 12 (TO-52 B): a part where every item was ski…
+    107|   it('gives nothing for a finish where nothing was answered, and +5 on…
+    108|     expect(finishXp('part', 0, 7, 0)).toBe(0);
+       |                                       ^
+    109|     expect(finishXp('round', 0, 12, 0)).toBe(0);
+    110|     expect(finishXp('part', 0, 7, 1)).toBe(5);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/42]⎯
+
+ FAIL  src/course/today.test.ts > Today > is at least half pen items, whatever is due and whatever has been studied
+AssertionError: one part, 0 tap and 0 pen items due: expected 14 to be 12 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 12[39m
+[31m+ 14[39m
+
+ ❯ src/course/today.test.ts:57:62
+     55|           expect(s.checks, where).toBeLessThanOrEqual(TODAY_CHECKS);
+     56|           // Each new word is two items: its card, then its check (TO-…
+     57|           expect(s.review + s.writing + 2 * s.checks, where).toBe(s.ex…
+       |                                                              ^
+     58|           // No item twice.
+     59|           expect(new Set(s.exercises.map(itemKey)).size, where).toBe(s…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/42]⎯
+
+ FAIL  src/course/today.test.ts > Today > runs about 12 items: Review first, then writing, then 2 new words, each card before its check
+AssertionError: expected [ 3, 7, 2 ] to deeply equal [ 3, 5, 2 ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    3,[22m
+[32m-   5,[39m
+[31m+   7,[39m
+[2m    2,[22m
+[2m  ][22m
+
+ ❯ src/course/today.test.ts:68:45
+     66|     const s = todaySet(progress, dueOf(due), DAY)!;
+     67|     expect(s.exercises).toHaveLength(TODAY_SIZE);
+     68|     expect([s.review, s.writing, s.checks]).toEqual([3, 5, 2]);
+       |                                             ^
+     69|     expect(s.exercises.slice(0, 3).map(itemKey)).toEqual(expect.arrayC…
+     70|     const writing = s.exercises.slice(3, 8);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/42]⎯
+
+ FAIL  src/course/today.test.ts > Today > makes room for writing when Review holds many tap items
+AssertionError: expected [ 4, 6, 2 ] to deeply equal [ 2, 6, 2 ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   2,[39m
+[31m+   4,[39m
+[2m    6,[22m
+[2m    2,[22m
+[2m  ][22m
+
+ ❯ src/course/today.test.ts:82:45
+     80|     const s = todaySet(PROGRESSES['a module'], dueOf(tapItems.slice(0,…
+     81|     expect(s.exercises).toHaveLength(TODAY_SIZE);
+     82|     expect([s.review, s.writing, s.checks]).toEqual([2, 6, 2]);
+       |                                             ^
+     83|   });
+     84| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/42]⎯
+
+ FAIL  src/course/today.test.ts > Today > new words (R-106) > goes on to the next unit of the module when the current unit's New words are done
+AssertionError: expected '12 items, 10 with the pen: 10 to writ…' to match /and 2 new words, each shown on its ca…/
+
+[32m- Expected:[39m 
+/and 2 new words, each shown on its card, then checked\.$/
+
+[31m+ Received:[39m 
+"12 items, 10 with the pen: 10 to write from what you have studied, and 2 new words."
+
+ ❯ src/course/today.test.ts:216:36
+    214|         for (const ex of checks) expect(next.has(ex.key), ex.key).toBe…
+    215|         expect(s.few).toBeNull();
+    216|         expect(todayText(s, true)).toMatch(/and 2 new words, each show…
+       |                                    ^
+    217|       }
+    218|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/42]⎯
+
+ FAIL  src/course/today.test.ts > Today > new words (R-106) > says a learner who went ahead in Alif Baa waits for a later unit, not for letters they have not learned (TO-49 IV&V F-2)
+AssertionError: expected '12 items, 12 with the pen: 12 to writ…' to match /\. New words come in a later unit\.$/
+
+[32m- Expected:[39m 
+/\. New words come in a later unit\.$/
+
+[31m+ Received:[39m 
+"12 items, 12 with the pen: 12 to write from what you have studied. The next new words come in a later unit."
+
+ ❯ src/course/today.test.ts:249:20
+    247|       // The card says only where the words are, which is true here to…
+    248|       const text = todayText(s, true);
+    249|       expect(text).toMatch(/\. New words come in a later unit\.$/);
+       |                    ^
+    250|       expect(text).not.toMatch(/letters/);
+    251|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/42]⎯
+
+ FAIL  src/course/today.test.ts > Today > new words (R-106) > says the same to an in-order learner in unit 8, though unit 9 teaches no new letters (TO-49 IV&V F-3)
+AssertionError: expected '12 items, 12 with the pen: 12 to writ…' to match /\. New words come in a later unit\.$/
+
+[32m- Expected:[39m 
+/\. New words come in a later unit\.$/
+
+[31m+ Received:[39m 
+"12 items, 12 with the pen: 12 to write from what you have studied. The next new words come in a later unit."
+
+ ❯ src/course/today.test.ts:262:20
+    260|       expect(s.few).toEqual({ left: 0, module: 'Letters and sounds', l…
+    261|       const text = todayText(s, true);
+    262|       expect(text).toMatch(/\. New words come in a later unit\.$/);
+       |                    ^
+    263|       expect(text).not.toMatch(/letters/);
+    264|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/42]⎯
+
+ FAIL  src/course/today.test.ts > Today > new words (R-106) > shows what remains when fewer than 2 are left, and the card says so plainly
+AssertionError: expected [] to deeply equal [ 'choose|meaning|ما هذا' ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "choose|meaning|ما هذا",[39m
+[32m- ][39m
+[31m+ [][39m
+
+ ❯ src/course/today.test.ts:303:79
+    301|       s = todaySet(lastOne, {}, DAY)!;
+    302|       expect(s.checks).toBe(1);
+    303|       expect(s.exercises.slice(s.review + s.writing + s.checks).map(it…
+       |                                                                               ^
+    304|         words.filter((ex) => ex.key === 'ما هذا').map(itemKey),
+    305|       );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/42]⎯
+
+ FAIL  src/course/today.test.ts > Today > new words (R-106) > counts the words Review holds today as left: IV&V's learner in Alif Baa unit 8, on day 1 and day 2 (INT-3)
+AssertionError: expected '12 items, 8 with the pen: 3 to review…' to match /, and 1 new word, shown on its card, …/
+
+[32m- Expected:[39m 
+/, and 1 new word, shown on its card, then checked\.$/
+
+[31m+ Received:[39m 
+"12 items, 8 with the pen: 3 to review, 8 to write from what you have studied, and 1 new word."
+
+ ❯ src/course/today.test.ts:377:34
+    375|       expect([s.review, s.checks]).toEqual([3, 1]);
+    376|       expect(s.few).toEqual({ left: 4, module: 'Letters and sounds', l…
+    377|       expect(todayText(s, true)).toMatch(/, and 1 new word, shown on i…
+       |                                  ^
+    378| 
+    379|       // Answered right on day 1, the 4 are next due 3 days on. Day 2:…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/42]⎯
+
+ FAIL  src/course/today.test.ts > Today > new words (R-106) > says a later unit's words wait for it while Review holds the last of them today, never that none are left (INT-3)
+AssertionError: expected '12 items, 7 with the pen: 5 to review…' to match /\. New words come in a later unit\.$/
+
+[32m- Expected:[39m 
+/\. New words come in a later unit\.$/
+
+[31m+ Received:[39m 
+"12 items, 7 with the pen: 5 to review, and 7 to write from what you have studied. The next new words come in a later unit."
+
+ ❯ src/course/today.test.ts:410:34
+    408|       expect(s.checks).toBe(0);
+    409|       expect(s.few).toEqual({ left: 0, module: 'Letters and sounds', l…
+    410|       expect(todayText(s, true)).toMatch(/\. New words come in a later…
+       |                                  ^
+    411|     });
+    412|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/42]⎯
+
+ FAIL  src/course/today.test.ts > Today > describes itself on the card
+AssertionError: expected '12 items, 8 with the pen: 2 to review…' to be '12 items, 6 with the pen: 2 to review…' // Object.is equality
+
+Expected: [32m"12 items, [7m6[27m with the pen: 2 to review, [7m6[27m to write from what you have studied, and 2 new words[7m, each shown on its card, then checked[27m."[39m
+Received: [31m"12 items, [7m8[27m with the pen: 2 to review, [7m8[27m to write from what you have studied, and 2 new words."[39m
+
+ ❯ src/course/today.test.ts:433:32
+    431|   it('describes itself on the card', () => {
+    432|     const s = todaySet(PROGRESSES['a module'], dueOf(tapItems.slice(0,…
+    433|     expect(todayText(s, true)).toBe(
+       |                                ^
+    434|       '12 items, 6 with the pen: 2 to review, 6 to write from what you…
+    435|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/42]⎯
+
+ FAIL  src/course/today.test.ts > Today > shows each new word's card before its check, and the card is that word
+AssertionError: one part: كيف حالك: expected undefined to be defined
+ ❯ src/course/today.test.ts:451:44
+    449|       for (const { ex, i } of checks) {
+    450|         const card = s.exercises.slice(0, i).find((x) => x.kind === 'i…
+    451|         expect(card, `${name}: ${ex.key}`).toBeDefined();
+       |                                            ^
+    452|         expect(card?.kind === 'intro' && card.en, ex.key).toBe(entry(e…
+    453|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/42]⎯
+
+ FAIL  src/exercises/explain.test.ts > word bank, letter builder, match > word bank rows in Arabic and in English
+AssertionError: expected 'أنا بخير (anā bi-khayr) means “I am f…' to be 'أنا بخير (anā bi-khayr) means “I am f…' // Object.is equality
+
+Expected: [32m"أنا بخير (anā bi-khayr) means “I am fine.”"[39m
+Received: [31m"أنا بخير (anā bi-khayr) means “I am fine.”[7m.[27m"[39m
+
+ ❯ src/exercises/explain.test.ts:114:34
+    112|     };
+    113|     const rows = explain(ar, { kind: 'wordbank', tiles: ['أنا', 'بيت']…
+    114|     expect(text(rows, 'answer')).toBe(`أنا بخير (${entry('أنا').tr} ${…
+       |                                  ^
+    115|     expect(text(rows, 'yours')).toBe('أنا بيت');
+    116|     expect(text(rows, 'why')).toBe(`بيت is not in this sentence. It me…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/42]⎯
+
+ FAIL  src/exercises/explain.test.ts > pen templates and the Why row > a dictation is Listen and write
+AssertionError: expected 'You heard بَيْت, “A house.”.' to be 'You heard بَيْت, “A house.”' // Object.is equality
+
+Expected: [32m"You heard بَيْت, “A house.”"[39m
+Received: [31m"You heard بَيْت, “A house.”[7m.[27m"[39m
+
+ ❯ src/exercises/explain.test.ts:174:34
+    172|     const ex = dictate(S('A house.', 'بيت'));
+    173|     const rows = explain(ex, { kind: 'write', result: result(), target…
+    174|     expect(text(rows, 'answer')).toBe(`You heard ${ex.reveal!.ar}, “A …
+       |                                  ^
+    175|     expect(text(rows, 'why')).toBe('Compare with the green model and t…
+    176|     expect(text(explain(ex, { kind: 'write', result: result(), target:…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/42]⎯
+
+ FAIL  src/exercises/explain.test.ts > pen templates and the Why row > missing fields drop their clause, never "undefined" (F-6)
+AssertionError: expected 'بيت كبير means “A big house.”.' to be 'بيت كبير means “A big house.”' // Object.is equality
+
+Expected: [32m"بيت كبير means “A big house.”"[39m
+Received: [31m"بيت كبير means “A big house.”[7m.[27m"[39m
+
+ ❯ src/exercises/explain.test.ts:221:121
+    219|     }
+    220|     const noKeys: WriteExercise = { kind: 'write', mode: 'copy', text:…
+    221|     expect(text(explain(noKeys, { kind: 'write', result: result(), tar…
+       |                                                                                                                         ^
+    222|       'بيت كبير means “A big house.”',
+    223|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/42]⎯
+
+ FAIL  src/exercises/explain.test.ts > TO-42A: the slip under a named word, the dot count, sentence words and quoted English > English is quoted with its note after the closing quote, and a speaker tag the prompt covers is left out (R-104)
+AssertionError: expected 'You heard هَلْ أَنْتَ طالِب, “Are you…' to be 'You heard هَلْ أَنْتَ طالِب, “Are you…' // Object.is equality
+
+Expected: [32m"You heard هَلْ أَنْتَ طالِب, “Are you a student?” (to a man). One answer is نَعَم أَنا طالِب, “Yes, I'm a student.”"[39m
+Received: [31m"You heard هَلْ أَنْتَ طالِب, “Are you a student?” (to a man). One answer is نَعَم أَنا طالِب, “Yes, I'm a student.”[7m.[27m"[39m
+
+ ❯ src/exercises/explain.test.ts:419:34
+    417|     };
+    418|     const rows = explain(ex, { kind: 'write', result: result(), target…
+    419|     expect(text(rows, 'answer')).toBe(
+       |                                  ^
+    420|       `You heard هَلْ أَنْتَ طالِب, “Are you a student?” (to a man). O…
+    421|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/42]⎯
+
+ FAIL  src/exercises/explain.test.ts > one full stop after a quote (cold run TO-51 item 13, TO-52 G) > drops the full stop after a quote that ends in its own mark, and keeps it after one that does not
+TypeError: oneStop is not a function
+ ❯ src/exercises/explain.test.ts:439:21
+    437| group('one full stop after a quote (cold run TO-51 item 13, TO-52 G)',…
+    438|   it('drops the full stop after a quote that ends in its own mark, and…
+    439|     expect(bitsText(oneStop(['means ', '“I am fine.”', '.']))).toBe('m…
+       |                     ^
+    440|     expect(bitsText(oneStop(['means “Are you a student?”.']))).toBe('m…
+    441|     expect(bitsText(oneStop(['means ', '“a house”', '.']))).toBe('mean…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/42]⎯
+
+ FAIL  src/exercises/explain.test.ts > one full stop after a quote (cold run TO-51 item 13, TO-52 G) > a Build a sentence slip says what its English means with one full stop
+AssertionError: expected 'أنا طالب مصري means “I\'m an Egyptian…' to be 'أنا طالب مصري means “I\'m an Egyptian…' // Object.is equality
+
+Expected: [32m"أنا طالب مصري means “I'm an Egyptian student.”"[39m
+Received: [31m"أنا طالب مصري means “I'm an Egyptian student.”[7m.[27m"[39m
+
+ ❯ src/exercises/explain.test.ts:457:34
+    455|     };
+    456|     const rows = explain(ex, { kind: 'wordbank', tiles: ['أنا', 'كبير'…
+    457|     expect(text(rows, 'answer')).toBe("أنا طالب مصري means “I'm an Egy…
+       |                                  ^
+    458|     expect(explainText(rows)).not.toMatch(/[.?!]”\./);
+    459|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[37/42]⎯
+
+
+ Test Files  11 failed (11)
+      Tests  37 failed | 117 passed (154)
+   Start at  06:55:43
+   Duration  14.29s (transform 1.15s, setup 0ms, collect 4.00s, tests 2.55s, environment 4.58s, prepare 1.13s)
+

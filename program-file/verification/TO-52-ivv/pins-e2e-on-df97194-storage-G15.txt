@@ -1,0 +1,48 @@
+load: 3.68 3.51 3.37 2/304 23097
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › tests/e2e/storage.spec.ts:323:1 › a key Claude refuses: Test connection says to check the key above, not "in Settings"
+  1) [chromium] › tests/e2e/storage.spec.ts:323:1 › a key Claude refuses: Test connection says to check the key above, not "in Settings" 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  locator('.msg-bad')
+    Expected: "Claude did not accept the API key. Check the key above."
+    Received: "Claude did not accept the API key. Check it in Settings."
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" locator('.msg-bad') with timeout 5000ms
+      - waiting for locator('.msg-bad')
+        14 × locator resolved to <small role="status" class="msg-bad">Claude did not accept the API key. Check it in Se…</small>
+           - unexpected value "Claude did not accept the API key. Check it in Settings."
+
+
+      334 |   await page.getByRole('button', { name: 'Test connection' }).click();
+      335 |   const msg = page.locator('.msg-bad');
+    > 336 |   await expect(msg).toHaveText('Claude did not accept the API key. Check the key above.');
+          |                     ^
+      337 |   await expect(msg).not.toContainText('in Settings');
+      338 | });
+      339 |
+        at /tmp/ivv52p/tests/e2e/storage.spec.ts:336:21
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/storage-a-key-Claude-refus-208dd--key-above-not-in-Settings--chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/storage-a-key-Claude-refus-208dd--key-above-not-in-Settings--chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/storage-a-key-Claude-refus-208dd--key-above-not-in-Settings--chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/storage-a-key-Claude-refus-208dd--key-above-not-in-Settings--chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [chromium] › tests/e2e/storage.spec.ts:323:1 › a key Claude refuses: Test connection says to check the key above, not "in Settings" 
+exit 1

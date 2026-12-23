@@ -1,0 +1,15 @@
+head 7bd95ff speech shard 1/1 start 12:07:29 load 1.68 2.47 3.00
+Running 10 tests using 1 worker, shard 1 of 1
+[1/10] [chromium] › tests/e2e/speech.spec.ts:8:1 › letters are spoken by name, transliteration is not spoken
+[2/10] [chromium] › tests/e2e/speech.spec.ts:18:1 › Match cards that say a sound, such as "th as in think", are not spoken; meanings are
+[3/10] [chromium] › tests/e2e/speech.spec.ts:33:1 › word tiles are spoken from vowelled text, then the full sentence after checking
+[4/10] [chromium] › tests/e2e/speech.spec.ts:41:1 › English tiles are spoken in an English voice
+[5/10] [chromium] › tests/e2e/speech.spec.ts:48:1 › building a word speaks each letter name, then the word
+[6/10] [chromium] › tests/e2e/speech.spec.ts:55:1 › the writing pad says what was written after checking
+[7/10] [chromium] › tests/e2e/speech.spec.ts:64:1 › nothing is spoken automatically when spoken feedback is off
+[8/10] [chromium] › tests/e2e/speech.spec.ts:72:1 › a word said after a check never talks over the next item, however soon Continue comes
+[9/10] [chromium] › tests/e2e/speech.spec.ts:121:1 › 40A-25: Continue pressed just after the last word still gets the whole sentence spoken in full, before the next item plays
+[10/10] [chromium] › tests/e2e/speech.spec.ts:151:1 › 40C-23: drag and drop, Continue pressed at once after Check still speaks the whole sentence
+  10 passed (47.9s)
+end 12:08:18 load 3.25 2.78 3.08
+exit 0

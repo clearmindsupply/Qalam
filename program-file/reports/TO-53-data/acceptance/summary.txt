@@ -11,3 +11,28 @@
 09:42Z ae0859c 20-course-writing-2 rc=0 358s load 3.11->4.02  18 passed (5.9m);
 11:08Z ae0859c 20-course-writing-3 rc=124 590s load 0.13->5.48 
 11:14Z ae0859c 30-flow-1 rc=0 353s load 5.48->4.01  24 passed (5.9m);
+11:23Z ae0859c 30-flow-2 rc=124 590s load 4.01->4.63 
+11:27Z ae0859c 30-flow-3 rc=0 220s load 4.63->4.29  23 passed (3.6m);
+11:36Z ae0859c 30-flow-4 rc=0 537s load 4.29->2.74  23 passed (8.9m);
+11:42Z ae0859c 30-flow-5 rc=0 360s load 2.74->2.78  23 passed (6.0m);
+11:51Z ae0859c 30-flow-6 rc=1 550s load 2.78->3.54  1 failed; 22 passed (9.1m);
+11:52Z ae0859c 40-answers-ab rc=0 19s load 3.54->3.54  1 passed (18.3s);
+11:53Z ae0859c 40-answers-m1 rc=1 109s load 3.54->4.41  1 failed;
+11:53Z 26a42a0 32-flow-R71-5-after-fix rc=0 1 passed (alone, after the item E test fix; shard 6's other 22 passed at ae0859c)
+11:58Z ae0859c 40-answers-ak1 rc=0 279s load 4.41->2.72  1 passed (4.6m);
+12:01Z ae0859c 40-answers-ak2 rc=0 170s load 2.72->4.23  1 passed (2.8m);
+12:05Z ae0859c 40-answers-ak3 rc=0 219s load 4.23->2.19  1 passed (3.6m);
+12:05Z ALL SLICES DONE
+12:06Z 26a42a0 14-recognize-rest rc=0 73s load 2.19->1.37  5 passed (1.2m);
+12:06Z 26a42a0 15-recognize490-head rc=1 41s load 1.37->1.18  1 failed;
+12:07Z 26a42a0 16-recognize490-df97194 rc=1 45s load 1.18->2.04  1 failed;
+12:13Z 26a42a0 50-course-today-wrote rc=0 330s load 2.04->5.68  37 passed (5.5m);
+12:15Z 26a42a0 51-path rc=0 128s load 5.68->5.35  15 passed (2.1m);
+12:17Z 26a42a0 52-xp rc=0 152s load 5.35->5.69  16 passed (2.5m);
+12:20Z 26a42a0 53-gamify-celebrate rc=0 175s load 5.69->6.47  15 passed (2.9m);
+12:26Z 26a42a0 54-dragdrop-speech-words rc=0 340s load 6.47->6.53  29 passed (5.6m);
+12:26Z ACCEPT2 DONE
+12:29Z 26a42a0 31-flow-2-rest rc=0 156s load 5.76->4.32  7 passed (2.6m);
+12:30Z 26a42a0 41-answers-m1-rerun rc=0 82s load 4.32->3.03  1 passed (1.3m);
+12:33Z 26a42a0 21-course-writing-listen-answer rc=0 175s load 3.03->4.84  1 passed (2.9m);
+12:33Z ACCEPT3 DONE

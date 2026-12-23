@@ -1,0 +1,46 @@
+load: 3.10 3.38 3.32 3/301 22033
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › tests/e2e/gamify.spec.ts:52:1 › Keep writing runs past 20 items without asking a text again inside its cooldown, then sums up
+  1) [chromium] › tests/e2e/gamify.spec.ts:52:1 › Keep writing runs past 20 items without asking a text again inside its cooldown, then sums up 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Keep writing: 0 written' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Keep writing: 0 written' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Keep writing: 0 written' })
+
+
+      85 |   // Skipped items are not written (cold run TO-51 item 1, TO-52 A): "0 written", and the Keep writing badge's count stays.
+      86 |   expect(written).toBe(24);
+    > 87 |   await expect(page.getByRole('heading', { name: 'Keep writing: 0 written' })).toBeVisible();
+         |                                                                                ^
+      88 |   await expect(page.locator('.tile-stat.is-first .sr-only')).toHaveText('0%');
+      89 |   // Every item skipped: no praise word (cold run TO-51 item 12, TO-52 B).
+      90 |   await expect(page.locator('.done-word')).toHaveCount(0);
+        at /tmp/ivv52p/tests/e2e/gamify.spec.ts:87:80
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/gamify-Keep-writing-runs-p-6b26f-e-its-cooldown-then-sums-up-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/gamify-Keep-writing-runs-p-6b26f-e-its-cooldown-then-sums-up-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/gamify-Keep-writing-runs-p-6b26f-e-its-cooldown-then-sums-up-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/gamify-Keep-writing-runs-p-6b26f-e-its-cooldown-then-sums-up-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [chromium] › tests/e2e/gamify.spec.ts:52:1 › Keep writing runs past 20 items without asking a text again inside its cooldown, then sums up 
+exit 1

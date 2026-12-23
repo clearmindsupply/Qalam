@@ -1,0 +1,49 @@
+load: 3.65 3.50 3.37 2/304 22935
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › tests/e2e/storage.spec.ts:295:1 › a second window does not turn Check words as I write back off when it saves another setting
+  1) [chromium] › tests/e2e/storage.spec.ts:295:1 › a second window does not turn Check words as I write back off when it saves another setting 
+
+    Error: expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "autoCheck": true,
+    +   "autoCheck": false,
+        "dailyGoal": 90,
+      }
+
+      313 |   await older.locator('#goal').getByRole('button', { name: 'Change' }).click();
+      314 |   await older.getByRole('radio', { name: /90 XP a day/ }).click();
+    > 315 |   expect(await settingsAt(older)).toMatchObject({ autoCheck: true, dailyGoal: 90 });
+          |                                   ^
+      316 |   // Both windows show it on, after a reload too.
+      317 |   await expect(toggle).toBeChecked();
+      318 |   await newer.reload();
+        at /tmp/ivv52p/tests/e2e/storage.spec.ts:315:35
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/storage-a-second-window-do-f3e12-en-it-saves-another-setting-chromium/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/storage-a-second-window-do-f3e12-en-it-saves-another-setting-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/storage-a-second-window-do-f3e12-en-it-saves-another-setting-chromium/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/storage-a-second-window-do-f3e12-en-it-saves-another-setting-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/storage-a-second-window-do-f3e12-en-it-saves-another-setting-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [chromium] › tests/e2e/storage.spec.ts:295:1 › a second window does not turn Check words as I write back off when it saves another setting 
+exit 1

@@ -1,0 +1,10 @@
+head 7bd95ff celebrate shard 2/2 start 12:12:17 load 4.54 4.53 3.81
+Running 5 tests using 1 worker, shard 2 of 2
+[1/5] [chromium] › tests/e2e/celebrate.spec.ts:196:1 › a perfect course part gets the teacher’s mark beside ممتاز
+[2/5] [chromium] › tests/e2e/celebrate.spec.ts:295:1 › every overlay kind: no burst piece before its start, and Escape still closes it after a tap on the page
+[3/5] [chromium] › tests/e2e/celebrate.spec.ts:371:1 › the badge detail dialog on Achievements closes on Escape after a tap inside it
+[4/5] [chromium] › tests/e2e/celebrate.spec.ts:384:1 › no burst piece shows before its start: the run chip at 5 in a row, the goal drawer, the path node
+[5/5] [chromium] › tests/e2e/celebrate.spec.ts:430:1 › an item that opens under a level page speaks only once the page is closed
+  5 passed (2.0m)
+end 12:14:20 load 5.03 4.75 3.98
+exit 0

@@ -1,0 +1,14 @@
+import { launch, context, open, go, ls, HEAD, BASE } from './lib.mjs';
+const b = await launch();
+const ctx = await context(b);
+const p = await ctx.newPage();
+await open(p, BASE, '');
+await p.evaluate(() => localStorage.setItem('ivv.probe', 'from-base'));
+await open(p, HEAD, '');
+console.log('shared localStorage across file paths:', await p.evaluate(() => localStorage.getItem('ivv.probe')));
+console.log('version line:', await p.evaluate(() => document.title));
+await go(p, 'settings');
+console.log((await p.locator('body').innerText()).match(/Version [^\n]*/)?.[0]);
+await open(p, BASE, 'settings');
+console.log((await p.locator('body').innerText()).match(/Version [^\n]*/)?.[0]);
+await b.close();

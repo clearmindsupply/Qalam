@@ -1,0 +1,46 @@
+load: 3.88 3.54 3.37 4/302 22196
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › tests/e2e/gamify.spec.ts:346:1 › at 390 by 844, the daily goal pill shows its number beside the ring, on Home and in a part
+  1) [chromium] › tests/e2e/gamify.spec.ts:346:1 › at 390 by 844, the daily goal pill shows its number beside the ring, on Home and in a part 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.home-stats-narrow .pill-goal').locator('.pill-short')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('.home-stats-narrow .pill-goal').locator('.pill-short') with timeout 5000ms
+      - waiting for locator('.home-stats-narrow .pill-goal').locator('.pill-short')
+
+
+      348 |   await open(page);
+      349 |   const pill = page.locator('.home-stats-narrow .pill-goal');
+    > 350 |   await expect(pill.locator('.pill-short')).toBeVisible();
+          |                                             ^
+      351 |   await expect(pill.locator('.pill-short')).toHaveText('0/60');
+      352 |   await expect(pill).toHaveAttribute('aria-label', 'Daily goal: 0 of 60 XP today');
+      353 |   await page.goto(page.url().replace(/#.*$/, '#/course/ab-u2/drag'));
+        at /tmp/ivv52p/tests/e2e/gamify.spec.ts:350:45
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/gamify-at-390-by-844-the-d-9acea--ring-on-Home-and-in-a-part-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/gamify-at-390-by-844-the-d-9acea--ring-on-Home-and-in-a-part-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/gamify-at-390-by-844-the-d-9acea--ring-on-Home-and-in-a-part-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/gamify-at-390-by-844-the-d-9acea--ring-on-Home-and-in-a-part-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [chromium] › tests/e2e/gamify.spec.ts:346:1 › at 390 by 844, the daily goal pill shows its number beside the ring, on Home and in a part 
+exit 1

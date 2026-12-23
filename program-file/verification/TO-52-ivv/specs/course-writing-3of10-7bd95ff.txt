@@ -1,0 +1,10 @@
+head 7bd95ff course-writing shard 3/10 start 12:27:56 load 4.92 5.48 5.01
+Running 5 tests using 1 worker, shard 3 of 10
+[1/5] [chromium] › tests/e2e/course-writing.spec.ts:116:5 › First conversations: Greetings
+[2/5] [chromium] › tests/e2e/course-writing.spec.ts:116:5 › First conversations: Names
+[3/5] [chromium] › tests/e2e/course-writing.spec.ts:116:5 › First conversations: Do you speak Arabic?
+[4/5] [chromium] › tests/e2e/course-writing.spec.ts:116:5 › First conversations: Where are you from?
+[5/5] [chromium] › tests/e2e/course-writing.spec.ts:116:5 › First conversations: What's this?
+  5 passed (39.3s)
+end 12:28:36 load 4.87 5.41 5.01
+exit 0

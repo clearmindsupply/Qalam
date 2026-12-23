@@ -1,0 +1,14 @@
+head 7bd95ff xp shard 1/2 start 12:14:20 load 5.03 4.75 3.98
+Running 9 tests using 1 worker, shard 1 of 2
+[1/9] [chromium] › tests/e2e/xp.spec.ts:74:3 › at 1440, a right first answer pops its XP and opens the goal drawer, clear of the pad and the bar
+[2/9] [chromium] › tests/e2e/xp.spec.ts:74:3 › at 390, a right first answer pops its XP and opens the goal drawer, clear of the pad and the bar
+[3/9] [chromium] › tests/e2e/xp.spec.ts:148:3 › at 360x780, crossing the goal bursts inside the top bar and never widens the page
+[4/9] [chromium] › tests/e2e/xp.spec.ts:148:3 › at 390x844, crossing the goal bursts inside the top bar and never widens the page
+[5/9] [chromium] › tests/e2e/xp.spec.ts:148:3 › at 1440x960, crossing the goal bursts inside the top bar and never widens the page
+[6/9] [chromium] › tests/e2e/xp.spec.ts:221:1 › F-9: the complete screen XP earned equals the XP added to the stats
+[7/9] [chromium] › tests/e2e/xp.spec.ts:244:1 › F-10: in Keep writing a right first try adds its XP before Continue is pressed
+[8/9] [chromium] › tests/e2e/xp.spec.ts:299:1 › RT-16: match goes on after mistakes, offers Show answer from the second, and earns nothing
+[9/9] [chromium] › tests/e2e/xp.spec.ts:335:1 › RT-16: Show answer matches the pairs left for you
+  9 passed (1.6m)
+end 12:16:00 load 6.10 5.13 4.19
+exit 0

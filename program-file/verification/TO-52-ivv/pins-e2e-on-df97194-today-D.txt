@@ -1,0 +1,48 @@
+load: 3.22 3.41 3.33 2/304 22786
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › tests/e2e/today.spec.ts:194:1 › after Today is done the card says so, and its counts stay the same all day
+  1) [chromium] › tests/e2e/today.spec.ts:194:1 › after Today is done the card says so, and its counts stay the same all day 
+
+    Error: expect(locator).toHaveClass(expected) failed
+
+    Locator: locator('.today-card')
+    Expected pattern: /is-done/
+    Received string:  "today-card"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveClass" locator('.today-card') with timeout 5000ms
+      - waiting for locator('.today-card')
+        14 × locator resolved to <div class="today-card">…</div>
+           - unexpected value "today-card"
+
+
+      206 |   }
+      207 |   await finishWith(page, 'Back to the course');
+    > 208 |   await expect(page.locator('.today-card')).toHaveClass(/is-done/);
+          |                                             ^
+      209 |   await expect(page.locator('.today-label')).toHaveText('Today: done');
+      210 |   await expect(what).toHaveText(`Done for today. ${text}`);
+      211 |   await expect(page.getByRole('button', { name: 'Practice again', exact: true })).toBeVisible();
+        at /tmp/ivv52p/tests/e2e/today.spec.ts:208:45
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/today-after-Today-is-done--e04f4-ounts-stay-the-same-all-day-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/today-after-Today-is-done--e04f4-ounts-stay-the-same-all-day-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/today-after-Today-is-done--e04f4-ounts-stay-the-same-all-day-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/today-after-Today-is-done--e04f4-ounts-stay-the-same-all-day-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [chromium] › tests/e2e/today.spec.ts:194:1 › after Today is done the card says so, and its counts stay the same all day 
+exit 1

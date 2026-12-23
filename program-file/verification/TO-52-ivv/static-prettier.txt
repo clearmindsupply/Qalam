@@ -1,0 +1,8 @@
+ 06:22:28 up 25 min,  0 user,  load average: 3.92, 3.25, 2.93
+Checking formatting...
+All matched files use Prettier code style!
+
+real	0m16.201s
+user	0m15.767s
+sys	0m0.441s
+exit 0

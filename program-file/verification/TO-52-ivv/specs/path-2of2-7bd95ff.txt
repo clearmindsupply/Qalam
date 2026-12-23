@@ -1,0 +1,12 @@
+head 7bd95ff path shard 2/2 start 12:19:11 load 5.54 5.46 4.51
+Running 7 tests using 1 worker, shard 2 of 2
+[1/7] [chromium] › tests/e2e/path.spec.ts:309:1 › the path fits the window: 10 nodes on one line, a 56px hit area, and no sideways scroll on the page
+[2/7] [chromium] › tests/e2e/path.spec.ts:341:1 › Continue picks up where each kind of learner left off: Alif Baa, First conversations, Al-Kitaab (40B-09)
+[3/7] [chromium] › tests/e2e/path.spec.ts:380:1 › replaying a finished part in another module does not move Continue, and old progress still resumes (R-101 F-2)
+[4/7] [chromium] › tests/e2e/path.spec.ts:443:1 › a row fades only over what it hides, up to 56 px, and a row that just overflows fits with its last label whole (TO-42B F-4)
+[5/7] [chromium] › tests/e2e/path.spec.ts:498:1 › at 390x844 a row with more parts than fit fades at its edge, starts at its next part, and scrolls by pen (40B-17)
+[6/7] [chromium] › tests/e2e/path.spec.ts:573:1 › at 1368x912 every row fits, so none fades (40B-17)
+[7/7] [chromium] › tests/e2e/path.spec.ts:588:3 › with a touch screen › at 390x844 a finger swipe scrolls a path row, never the page, and the left edge fades in (40B-17)
+  7 passed (27.1s)
+end 12:19:39 load 6.14 5.62 4.60
+exit 0

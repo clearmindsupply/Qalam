@@ -1,0 +1,8 @@
+head 7bd95ff words shard 3/4 start 12:25:53 load 5.39 5.65 4.98
+Running 3 tests using 1 worker, shard 3 of 4
+[1/3] [chromium] › tests/e2e/words.spec.ts:337:1 › a choose item works from the keyboard: number keys pick, Enter checks, Enter continues
+[2/3] [chromium] › tests/e2e/words.spec.ts:360:1 › a hearing item plays its word, and with no Arabic voice it asks by meaning instead
+[3/3] [chromium] › tests/e2e/words.spec.ts:398:1 › the Word quiz drill runs a round of choose items
+  3 passed (18.8s)
+end 12:26:13 load 5.50 5.64 4.99
+exit 0

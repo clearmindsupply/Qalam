@@ -1,0 +1,9 @@
+head 7bd95ff compose shard 1/1 start 12:17:04 load 6.25 5.42 4.36
+Running 4 tests using 1 worker, shard 1 of 1
+[1/4] [chromium] › tests/e2e/compose.spec.ts:43:1 › without a key: write, compare with the lesson, mark each sentence, and the part is done
+[2/4] [chromium] › tests/e2e/compose.spec.ts:104:1 › the last part leads to the next lesson, and Write again starts a fresh page
+[3/4] [chromium] › tests/e2e/compose.spec.ts:177:1 › with a key: Claude reads the page with the free-write request, then the learner compares and finishes
+[4/4] [chromium] › tests/e2e/compose.spec.ts:219:1 › Write about it gives a plain task line, not the goal's grammar, and speaks nothing on opening (40B-13)
+  4 passed (30.0s)
+end 12:17:35 load 5.89 5.41 4.39
+exit 0

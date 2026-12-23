@@ -1,0 +1,50 @@
+load: 3.59 3.49 3.36 2/304 22345
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › tests/e2e/celebrate.spec.ts:430:1 › an item that opens under a level page speaks only once the page is closed
+  1) [chromium] › tests/e2e/celebrate.spec.ts:430:1 › an item that opens under a level page speaks only once the page is closed 
+
+    Error: nothing plays under the page
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 7
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "lang": "ar-SA",
+    +     "text": "أَلِف",
+    +     "voice": "hamed",
+    +   },
+    + ]
+
+      441 |   await expect(page.locator('.ex-write')).toBeAttached();
+      442 |   await page.waitForTimeout(1500);
+    > 443 |   expect(await spoken(page), 'nothing plays under the page').toEqual([]);
+          |                                                              ^
+      444 |   await dialog.getByRole('button', { name: 'Continue' }).click();
+      445 |   await expect(page.locator('.celebrate')).toHaveCount(0);
+      446 |   await expect.poll(async () => (await spoken(page)).length).toBe(1);
+        at /tmp/ivv52p/tests/e2e/celebrate.spec.ts:443:62
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/celebrate-an-item-that-ope-aba70-nly-once-the-page-is-closed-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/celebrate-an-item-that-ope-aba70-nly-once-the-page-is-closed-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/celebrate-an-item-that-ope-aba70-nly-once-the-page-is-closed-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/celebrate-an-item-that-ope-aba70-nly-once-the-page-is-closed-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [chromium] › tests/e2e/celebrate.spec.ts:430:1 › an item that opens under a level page speaks only once the page is closed 
+exit 1

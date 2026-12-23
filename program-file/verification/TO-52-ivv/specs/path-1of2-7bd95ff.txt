@@ -1,0 +1,13 @@
+head 7bd95ff path shard 1/2 start 12:17:35 load 5.89 5.41 4.39
+Running 8 tests using 1 worker, shard 1 of 2
+[1/8] [chromium] › tests/e2e/path.spec.ts:67:1 › every unit has one node per part, named for its unit, part, and state
+[2/8] [chromium] › tests/e2e/path.spec.ts:98:1 › focus rings on the path are ink, so they stand out from the sheet and the saffron card
+[3/8] [chromium] › tests/e2e/path.spec.ts:130:1 › the next node is marked, and Show on path and Continue both land focus on it
+[4/8] [chromium] › tests/e2e/path.spec.ts:163:1 › keyboard: Tab enters each row once, and arrow keys, Home, and End reach every node
+[5/8] [chromium] › tests/e2e/path.spec.ts:206:1 › a finished part shows as done on the path, with focus back on its node
+[6/8] [chromium] › tests/e2e/path.spec.ts:235:1 › a unit title opens the lesson page, and focus comes back to the title
+[7/8] [chromium] › tests/e2e/path.spec.ts:244:1 › a collapsed module expands, and the path remembers which modules are open
+[8/8] [chromium] › tests/e2e/path.spec.ts:270:1 › with every part done, the top card says so and leads to practice
+  8 passed (1.6m)
+end 12:19:10 load 5.54 5.46 4.51
+exit 0

@@ -1,0 +1,13 @@
+head 7bd95ff storage shard 1/1 start 12:08:18 load 3.25 2.78 3.08
+Running 8 tests using 1 worker, shard 1 of 1
+[1/8] [chromium] › tests/e2e/storage.spec.ts:68:1 › the key is kept in memory only: no storage holds it, app routes keep it, and a reload drops it
+[2/8] [chromium] › tests/e2e/storage.spec.ts:156:1 › leaving Qalam and coming back, by a new open or by back, does not bring the key back
+[3/8] [chromium] › tests/e2e/storage.spec.ts:176:1 › a page that frames Qalam cannot read the key typed into it
+[4/8] [chromium] › tests/e2e/storage.spec.ts:207:1 › a key an earlier version saved is deleted on load, from either store
+[5/8] [chromium] › tests/e2e/storage.spec.ts:277:3 › no screen goes blank over hostile storage: wrong types
+[6/8] [chromium] › tests/e2e/storage.spec.ts:277:3 › no screen goes blank over hostile storage: unreadable JSON
+[7/8] [chromium] › tests/e2e/storage.spec.ts:295:1 › a second window does not turn Check words as I write back off when it saves another setting
+[8/8] [chromium] › tests/e2e/storage.spec.ts:323:1 › a key Claude refuses: Test connection says to check the key above, not "in Settings"
+  8 passed (42.9s)
+end 12:09:02 load 6.49 3.70 3.38
+exit 0

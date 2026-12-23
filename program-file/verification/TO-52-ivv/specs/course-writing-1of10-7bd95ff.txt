@@ -1,0 +1,10 @@
+head 7bd95ff course-writing shard 1/10 start 12:26:21 load 6.53 5.87 5.07
+Running 5 tests using 1 worker, shard 1 of 10
+[1/5] [chromium] › tests/e2e/course-writing.spec.ts:116:5 › Letters and sounds: Sounds, script, ا و ي
+[2/5] [chromium] › tests/e2e/course-writing.spec.ts:116:5 › Letters and sounds: ب ت ث
+[3/5] [chromium] › tests/e2e/course-writing.spec.ts:116:5 › Letters and sounds: ج ح خ
+[4/5] [chromium] › tests/e2e/course-writing.spec.ts:116:5 › Letters and sounds: Hamza, numbers, د ذ ر ز
+[5/5] [chromium] › tests/e2e/course-writing.spec.ts:116:5 › Letters and sounds: Shadda, س ش ص ض
+  5 passed (38.6s)
+end 12:27:01 load 5.27 5.60 5.02
+exit 0

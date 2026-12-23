@@ -1,0 +1,8 @@
+{"tag":"base","case":"two pages queued, dictation","route":"course/ak1-c2/listen","pages":["1 3 Level 3 You have 300 XP. Level 4 is ","جمل Sentences written Level 1 of 5. You "],"spokenUnder":["أَبِي مُهَنْدِس"],"spokenCountAfterEachClose":[1,1],"spokenAll":["UNDER أَبِي مُهَنْدِس"]}
+{"tag":"base","case":"two pages queued, card","route":"course/ak1-c2/words-1","pages":["1 3 Level 3 You have 300 XP. Level 4 is ","جمل Sentences written Level 1 of 5. You "],"spokenUnder":["وَحْدِي"],"spokenCountAfterEachClose":[1,1],"spokenAll":["UNDER وَحْدِي"]}
+{"tag":"base","case":"no page: a dictation opens","spoken":["422 ms أَبِي مُهَنْدِس"]}
+{"tag":"base","case":"B: praise word in the DOM at any moment after an all-skipped finish","praiseSeenMutations":2}
+{"tag":"head","case":"two pages queued, dictation","route":"course/ak1-c2/listen","pages":["1 3 Level 3 You have 300 XP. Level 4 is ","جمل Sentences written Level 1 of 5. You "],"spokenUnder":[],"spokenCountAfterEachClose":[0,1],"spokenAll":["clear أَبِي مُهَنْدِس"]}
+{"tag":"head","case":"two pages queued, card","route":"course/ak1-c2/words-1","pages":["1 3 Level 3 You have 300 XP. Level 4 is ","جمل Sentences written Level 1 of 5. You "],"spokenUnder":[],"spokenCountAfterEachClose":[0,1],"spokenAll":["clear وَحْدِي"]}
+{"tag":"head","case":"no page: a dictation opens","spoken":["413 ms أَبِي مُهَنْدِس"]}
+{"tag":"head","case":"B: praise word in the DOM at any moment after an all-skipped finish","praiseSeenMutations":1}

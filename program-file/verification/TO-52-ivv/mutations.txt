@@ -1,0 +1,55 @@
+### M2 settings: write the window's whole copy again: >   current = { ...current, ...patch }; 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/core/settings.test.ts > a setting changes only when the learner changes it (TO-52 F) > a change in a window opened earlier keeps what another window saved since
+AssertionError: expected { Object (penStyle, nibSize, ...) } to match object { autoCheck: true, …(2) }
+ FAIL  src/core/settings.test.ts > a setting changes only when the learner changes it (TO-52 F) > turned off in one window, it stays off when the other window saves something else
+AssertionError: expected { penStyle: 'pen', nibSize: 8, …(11) } to match object { autoCheck: false, dailyGoal: 30 }
+      Tests  2 failed | 7 passed (9)
+reverted: identical-to-7bd95ff
+### M3 speech: never hold an opening: >     if (false && held) { 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/audio/speech.test.ts > opening audio waits for a page over the app > waits while a page is open, then plays once, shortly after it closes
+AssertionError: expected "spy" to not be called at all, but actually been called 1 times[90m
+ FAIL  src/audio/speech.test.ts > opening audio waits for a page over the app > an item left while the page is open never plays
+AssertionError: expected "spy" to not be called at all, but actually been called 1 times[90m
+ FAIL  src/audio/speech.test.ts > opening audio waits for a page over the app > a second page opening before the first one is let go holds it again
+AssertionError: expected "spy" to not be called at all, but actually been called 1 times[90m
+      Tests  3 failed | 12 passed (15)
+reverted: identical-to-7bd95ff
+### M4 today: no cards before the checks: >       const exercises = [...reviewItems, ...writing, ...words]; 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/course/today.test.ts > Today > is at least half pen items, whatever is due and whatever has been studied
+AssertionError: one part, 0 tap and 0 pen items due: expected 12 to be 10 // Object.is equality
+ FAIL  src/course/today.test.ts > Today > runs about 12 items: Review first, then writing, then 2 new words, each card before its check
+AssertionError: expected [ { kind: 'choose', …(7) }, …(9) ] to have a length of 12 but got 10
+ FAIL  src/course/today.test.ts > Today > makes room for writing when Review holds many tap items
+AssertionError: expected [ { kind: 'choose', …(7) }, …(9) ] to have a length of 12 but got 10
+ FAIL  src/course/today.test.ts > Today > new words (R-106) > shows what remains when fewer than 2 are left, and the card says so plainly
+reverted: identical-to-7bd95ff
+### M5 rewards: finish XP whatever was answered: >   false ? 0 : FINISH_XP + (kind === 'part' && total > 0 && firstTry === total ? PERFECT_XP : 0); 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/course/celebrations.test.ts > rewards (spec 3.1, 3.5) > gives nothing for a finish where nothing was answered, and +5 once anything was, right or wrong
+AssertionError: expected 5 to be +0 // Object.is equality
+      Tests  1 failed | 7 passed (8)
+reverted: identical-to-7bd95ff
+### M1 run.ts: a skipped writing item counts as written: 55:export const passedWithPen = (ex: Exercise, ok: boolean) => ok === ok && ex.kind === "write";
+build exit 0
+    Error: expect(locator).toBeVisible() failed
+    Expected: visible
+    Error: element(s) not found
+    > 87 |   await expect(page.getByRole('heading', { name: 'Keep writing: 0 written' })).toBeVisible();
+    test-results/gamify-Keep-writing-runs-p-6b26f-e-its-cooldown-then-sums-up-chromium/test-failed-1.png
+    Error: expect(locator).toHaveCount(expected) failed
+    Expected: 0
+    Received: 1
+    > 117 |   await expect(page.locator('.celebrate')).toHaveCount(0);
+    test-results/gamify-skipping-every-item-2b64a-ch-letter-with-the-pen-does-chromium/test-failed-1.png
+  2 failed
+reverted: identical-to-7bd95ff
+### M6 KeepRunner: a written and passed item is never counted (positive path): >       items: k.items + (ok ? 0 : 0), >     const written = session.written + (passedWithPen(cur, ok) ? 0 : 0); 
+build exit 0
+[1/2] [chromium] › tests/e2e/flow.spec.ts:2089:3 › outside a lesson, with the default settings (IV&V F-2) › Keep writing: a sentence is written with no Check press, and its XP is added before Continue
+[2/2] [chromium] › tests/e2e/gamify.spec.ts:52:1 › Keep writing runs past 20 items without asking a text again inside its cooldown, then sums up
+  2 passed (45.2s)
+      Tests  387 passed (387)
+reverted: identical-to-7bd95ff

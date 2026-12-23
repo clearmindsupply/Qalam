@@ -13,3 +13,4 @@
 - 09:20Z D test commit ae0859c. Next: screenshots, full slices, report.
 - 09:23Z acceptance slices running: /home/claude/to53-scratch/accept.sh (then accept2.sh for the other specs whose Skip clicks moved to skipItem). Results in TO-53-data/acceptance/summary.txt; rerun the script after a restart, it skips slices with a .done marker.
 - 10:58Z host restarted ~10:57Z; resuming acceptance slices from disk (course-writing-3, flow 1-6, answers, then accept2).
+- 12:34Z all acceptance slices on disk; report final.

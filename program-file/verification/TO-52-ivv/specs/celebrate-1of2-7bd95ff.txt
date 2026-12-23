@@ -1,0 +1,10 @@
+head 7bd95ff celebrate shard 1/2 start 12:11:26 load 5.85 4.71 3.82
+Running 5 tests using 1 worker, shard 1 of 2
+[1/5] [chromium] › tests/e2e/celebrate.spec.ts:96:1 › finishing the last part of a lesson opens Unit complete after the footer action
+[2/5] [chromium] › tests/e2e/celebrate.spec.ts:122:3 › with reduced motion from the OS setting, Unit complete is final at first paint
+[3/5] [chromium] › tests/e2e/celebrate.spec.ts:122:3 › with reduced motion from Settings, Motion, Reduced, Unit complete is final at first paint
+[4/5] [chromium] › tests/e2e/celebrate.spec.ts:143:1 › a 14 day streak plays the milestone form; a 5 day streak does not
+[5/5] [chromium] › tests/e2e/celebrate.spec.ts:168:1 › at 360x780, the complete screen crossing the goal bursts from its check without widening the page
+  5 passed (49.5s)
+end 12:12:17 load 4.54 4.53 3.81
+exit 0

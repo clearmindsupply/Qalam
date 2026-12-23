@@ -1,0 +1,6 @@
+ 06:21:33 up 24 min,  0 user,  load average: 2.86, 2.96, 2.82
+
+real	0m18.425s
+user	0m17.235s
+sys	0m0.485s
+exit 0

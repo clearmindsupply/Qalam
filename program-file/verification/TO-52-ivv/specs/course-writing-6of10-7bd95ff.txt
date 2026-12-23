@@ -1,0 +1,10 @@
+head 7bd95ff course-writing shard 6/10 start 12:31:57 load 4.13 4.60 4.74
+Running 5 tests using 1 worker, shard 6 of 10
+[1/5] [chromium] › tests/e2e/course-writing.spec.ts:116:5 › Al-Kitaab Part One: Friends
+[2/5] [chromium] › tests/e2e/course-writing.spec.ts:116:5 › Al-Kitaab Part One: A big decision
+[3/5] [chromium] › tests/e2e/course-writing.spec.ts:116:5 › Al-Kitaab Part One: Why I stayed
+[4/5] [chromium] › tests/e2e/course-writing.spec.ts:116:5 › Al-Kitaab Part Two: Finding a home
+[5/5] [chromium] › tests/e2e/course-writing.spec.ts:116:5 › Al-Kitaab Part Two: From here and from there
+  5 passed (1.8m)
+end 12:33:44 load 3.75 4.45 4.68
+exit 0

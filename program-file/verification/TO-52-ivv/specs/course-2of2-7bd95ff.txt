@@ -1,0 +1,14 @@
+head 7bd95ff course shard 2/2 start 12:20:13 load 6.52 5.77 4.68
+Running 9 tests using 1 worker, shard 2 of 2
+[1/9] [chromium] › tests/e2e/course.spec.ts:201:1 › listen and answer accepts any of the listed answers, word by word
+[2/9] [chromium] › tests/e2e/course.spec.ts:226:1 › a full sentence is written one word at a time: a wrong word is shown, retried, or filled in
+[3/9] [chromium] › tests/e2e/course.spec.ts:279:1 › missed items come back in review on both tabs
+[4/9] [chromium] › tests/e2e/course.spec.ts:305:1 › the review card says when the next review is
+[5/9] [chromium] › tests/e2e/course.spec.ts:317:1 › finishing a part marks it done on the lesson and on the path
+[6/9] [chromium] › tests/e2e/course.spec.ts:340:1 › All together leads to Write about it, and the last letters unit leads to the next lesson
+[7/9] [chromium] › tests/e2e/course.spec.ts:363:1 › the lesson page names its unit as its module does, and lists only the words the unit teaches (40B-14, 40A-14)
+[8/9] [chromium] › tests/e2e/course.spec.ts:388:1 › the lesson page says under its title what Write about it asks, in the same plain words (TO-49 D)
+[9/9] [chromium] › tests/e2e/course.spec.ts:415:1 › a part summary reads cleanly after a title that ends in "?", and the last part of a unit leads to the next unit (40A-27, 40B-14)
+  9 passed (1.4m)
+end 12:21:38 load 6.36 5.89 4.82
+exit 0

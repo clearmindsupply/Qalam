@@ -1,0 +1,48 @@
+load: 3.51 3.47 3.35 3/302 22494
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › tests/e2e/xp.spec.ts:502:1 › a part with every item skipped gets no praise and no XP; one answer brings them back
+  1) [chromium] › tests/e2e/xp.spec.ts:502:1 › a part with every item skipped gets no praise and no XP; one answer brings them back 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('.done-word')
+    Expected: 0
+    Received: 1
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" locator('.done-word') with timeout 5000ms
+      - waiting for locator('.done-word')
+        14 × locator resolved to 1 element
+           - unexpected value "1"
+
+
+      508 |   };
+      509 |   await skipAll();
+    > 510 |   await expect(page.locator('.done-word')).toHaveCount(0);
+          |                                            ^
+      511 |   await expect(page.locator('.done-underline')).toHaveCount(0);
+      512 |   await expect(page.locator('.done-note')).toHaveText('Every item was skipped, so there is no XP this time.');
+      513 |   await expect(page.locator('.tile-stat.is-xp .sr-only')).toHaveText('+0');
+        at /tmp/ivv52p/tests/e2e/xp.spec.ts:510:44
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/xp-a-part-with-every-item--0932c-one-answer-brings-them-back-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/xp-a-part-with-every-item--0932c-one-answer-brings-them-back-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/xp-a-part-with-every-item--0932c-one-answer-brings-them-back-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/xp-a-part-with-every-item--0932c-one-answer-brings-them-back-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [chromium] › tests/e2e/xp.spec.ts:502:1 › a part with every item skipped gets no praise and no XP; one answer brings them back 
+exit 1

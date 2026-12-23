@@ -1,0 +1,53 @@
+load: 3.49 3.48 3.36 4/305 23342
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › tests/e2e/speech.spec.ts:18:1 › Match cards that say a sound, such as "th as in think", are not spoken; meanings are
+  1) [chromium] › tests/e2e/speech.spec.ts:18:1 › Match cards that say a sound, such as "th as in think", are not spoken; meanings are 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 12
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "lang": "en-US",
+    +     "text": "th as in think",
+    +     "voice": "aria",
+    +   },
+    +   Object {
+    +     "lang": "en-US",
+    +     "text": "long a",
+    +     "voice": "aria",
+    +   },
+    + ]
+
+      23 |     await match.locator('.match-col').nth(1).getByRole('button', { name: sound, exact: true }).click();
+      24 |   await page.waitForTimeout(150);
+    > 25 |   expect((await spoken(page)).filter((s) => s.lang.startsWith('en'))).toEqual([]);
+         |                                                                       ^
+      26 |   // A match of Arabic words with their English meanings: a meaning card is spoken in English.
+      27 |   await open(page, 'run/match');
+      28 |   await page.getByRole('button', { name: 'Skip', exact: true }).click();
+        at /tmp/ivv52p/tests/e2e/speech.spec.ts:25:71
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/speech-Match-cards-that-sa-6499c-are-not-spoken-meanings-are-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/speech-Match-cards-that-sa-6499c-are-not-spoken-meanings-are-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/speech-Match-cards-that-sa-6499c-are-not-spoken-meanings-are-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/speech-Match-cards-that-sa-6499c-are-not-spoken-meanings-are-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [chromium] › tests/e2e/speech.spec.ts:18:1 › Match cards that say a sound, such as "th as in think", are not spoken; meanings are 
+exit 1
