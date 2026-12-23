@@ -1360,6 +1360,7 @@ export function WritingExercise({
     const strokes = p.strokes();
     if (!strokes.length) return;
     let best: Attempt | null = null;
+    let own: Attempt | null = null;
     let bestMs = 0;
     for (const tg of targets) {
       const tl = tg.text === current ? L1 : layoutLine(L1.w, L1.h, tg.text, script);
@@ -1368,6 +1369,7 @@ export function WritingExercise({
       const ms = performance.now() - t0;
       if (!result) continue;
       const ok = result.score >= pass;
+      if (tg.text === ex.text) own = { target: tg, result, layout: tl, ok };
       if (!best || Number(ok) > Number(best.ok) || (ok === best.ok && result.score > best.result.score)) {
         best = { target: tg, result, layout: tl, ok };
         bestMs = ms;
@@ -1376,7 +1378,9 @@ export function WritingExercise({
     if (!best) return;
     stopDemo();
     if (!best.ok) {
-      grade(best, strokes, L1);
+      // Copy and Trace show the item's own word: a miss is explained against it, never against another accepted
+      // answer the ink happened to fit better (TO-54 item K, R-145; the sentence line does the same since TO-53 H).
+      grade((ex.mode !== 'recall' && own) || best, strokes, L1);
       return;
     }
     // G1 (R-113): the scorer accepted; the recognizer may still name another course word. The grade
