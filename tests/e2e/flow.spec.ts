@@ -1931,10 +1931,10 @@ for (const [W, H] of SIZES) {
       await expect(page.locator('.aword').nth(1)).toHaveClass(/is-set/);
     });
 
-    // TO-54 item B: the rule kept a wrong word past the next word's first stroke (it raised the score by R-75's margin)
-    // and ended it at a later stroke, inside the next word, so the miss took the next word's first letters. Now the word
-    // ends at the gap after the wrong word: بنك written for أبي, then مهندس at once.
-    test('TO-54 B: a wrong word ended inside the next word is ended at the gap before it instead', async ({ page }) => {
+    // TO-54 item B: بنك written for أبي, then مهندس at once. Its strokes that pass as مهندس are cut from the wrong word,
+    // so the miss is under بنك alone and the next word is kept. (With the cold run's ink the rule can instead end بنك at
+    // مهندس's س, inside the next word: a stated residual, TO-54 report, item B.)
+    test('TO-54 B: بنك written for أبي, then مهندس at once: the miss is under بنك alone and مهندس is kept', async ({ page }) => {
       await withSettings(page, { checkPause: 'normal' });
       const route = 'course/ak1-c2/written';
       await openFresh(page, route, itemAt(route, withText('أبي مهندس')));

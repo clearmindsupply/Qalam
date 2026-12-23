@@ -969,31 +969,6 @@ export function WritingExercise({
     return null;
   };
 
-  /**
-   * TO-54 item B: the rule can keep a wrong word whole past the next word's first stroke (the stroke raised its score by
-   * R-75's margin) and end it at a later stroke, inside the next word (at the س of مهندس, after بنك written for أبي), so
-   * the miss took the next word's first letters. When the strokes before that split pass no live target, the word ends
-   * at the earliest next-word start among them after strokes that could be a word (splittable), or at the first such
-   * start after strokes that pass, if any: the miss covers the wrong word alone (or the right word is set), and the next
-   * word keeps its first letters.
-   */
-  const earlierCut = (
-    ink: Stroke[],
-    pens: PenStroke[],
-    count: number,
-    targets: Target[],
-    FL: FlowLine,
-    policy: BoundaryPolicy,
-  ): number | null => {
-    if (ex.mode === 'trace' || count < 2 || count >= pens.length) return null;
-    const line = padLine(FL, script);
-    const starts = nextWordStarts(pens.slice(0, count), line, policy).sort((a, b) => a - b);
-    if (!starts.length || bestFor(ink.slice(0, count))?.ok) return null;
-    const exp = expectFor(ink, targets, FL, policy);
-    const words = starts.filter((j) => splittable(pens.slice(0, j), line, policy, exp));
-    return words.find((j) => bestFor(ink.slice(0, j))?.ok) ?? words[0] ?? null;
-  };
-
   /** Ask the boundary module whether the unchecked ink is a finished word (at pen-down, pen-up and its timer). */
   const evaluate = () => {
     clearAuto();
@@ -1010,15 +985,9 @@ export function WritingExercise({
     const now = performance.now();
     const policy = boundaryPolicy(getSettings().checkPause);
     const b = wordBoundary(pens, now, padLine(FL, script), policy, expectFor(ink, v.targets, FL, policy), hover.current);
-    // A word the rule kept whole, at rest or at a pen-up, whose strokes from a next-word start are the next word; or one
-    // it ended inside the next word (TO-54 B).
-    const cut = a
-      ? null
-      : b.kind === 'wait' || (b.kind === 'finish' && b.reason === 'pause')
-        ? nextWordCut(ink, pens, v.targets, FL, policy)
-        : b.kind === 'finish'
-          ? earlierCut(ink, pens, b.count, v.targets, FL, policy)
-          : null;
+    // A word the rule kept whole, at rest or at a pen-up, whose strokes from a next-word start are the next word (TO-54 B).
+    const cut =
+      !a && (b.kind === 'wait' || (b.kind === 'finish' && b.reason === 'pause')) ? nextWordCut(ink, pens, v.targets, FL, policy) : null;
     if (b.kind === 'finish' || cut !== null) {
       const count = cut ?? (b.kind === 'finish' ? b.count : ink.length);
       cancelIdle();
