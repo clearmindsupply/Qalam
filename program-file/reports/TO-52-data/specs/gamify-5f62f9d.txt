@@ -1,0 +1,7 @@
+head 5f62f9d start 09:42:00 load 4.09 3.90 3.89
+  1) [chromium] › tests/e2e/gamify.spec.ts:184:1 › the streak counts a day at 10 XP, carries into the next day, and ends after a missed day 
+    Error: the part ended before anything could be answered (/drill/match/ab/1, try 0)
+    test-results/gamify-the-streak-counts-a-1cac4-and-ends-after-a-missed-day-chromium/test-failed-1.png
+  1 failed
+  7 passed (1.1m)
+end 09:43:08 load 3.98 3.88 3.89

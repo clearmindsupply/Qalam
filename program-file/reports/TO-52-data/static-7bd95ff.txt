@@ -1,0 +1,8 @@
+head 7bd95ff 11:10:46
+tsc: ok
+eslint .: ok
+All matched files use Prettier code style!
+ Test Files  64 passed (64)
+      Tests  838 passed (838)
+✓ built in 4.16s
+dist: equals the committed dist (no change after build)

@@ -1,0 +1,4 @@
+head 5f62f9d start 09:38:10 load 3.12 3.55 3.80
+[17/17] [chromium] › tests/e2e/xp.spec.ts:502:1 › a part with every item skipped gets no praise and no XP; one answer brings them back
+  17 passed (2.3m)
+end 09:40:29 load 4.17 3.79 3.85

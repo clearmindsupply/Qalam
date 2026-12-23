@@ -1,0 +1,4 @@
+head 7bd95ff start 11:04:25 load 4.12 2.98 1.38
+[7/7] [chromium] › tests/e2e/words.spec.ts:297:3 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 7: the part is scored and marked done, a word passed with the pen counts, and Review holds its misses
+  7 passed (4.3m)
+end 11:08:43 load 5.64 4.40 2.36

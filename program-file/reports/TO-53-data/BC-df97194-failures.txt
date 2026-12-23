@@ -1,0 +1,110 @@
+Error: course/m1-l1/listen item 3 "Answer that you are fine.": 4 slots, the Hint says بخير and 2 more
+Error: course/m1-l3/written item 2 "أفهم قليلا": line "أنا أفهم قليلا", next "أنا", label "Writing pad. Copy أفهم"
+course/ak1-c1/listen item 4 "Answer as a man: you are American.": 3 slots, the Hint says أنا and 1 more
+course/ak1-c1/listen item 5 "Answer that you live in Washington.": 4 slots, the Hint says أسكن and 2 more
+course/ak1-c1/listen item 6 "Answer as Mona: you study Arabic.": 3 slots, the Hint says أدرس and 1 more
+course/ak1-c1/written item 5 "أسكن في شيكاغو": line "أنا أسكن في شيكاغو", next "أنا", label "Writing pad. Copy أسكن"
+course/ak1-c10/listen item 3 "Answer in a full sentence: you want to visit your family.": 7 slots, the Hint says أريد and 3 more
+course/ak1-c10/listen item 5 "Answer in a full sentence: you prefer to live in a house.": 6 slots, the Hint says أفضل and 4 more
+course/ak1-c10/written item 5 "أفضل أن أسكن في بيت": line "أنا أفضل أن أسكن في بيت", next "أنا", label "Writing pad. Copy أفضل"
+course/ak1-c11/listen item 3 "Answer that she is the student who lives with you.": 6 slots, the Hint says هي and 4 more
+course/ak1-c11/listen item 5 "Answer as a man: you are a little shy.": 4 slots, the Hint says أنا and 2 more
+course/ak1-c11/written item 1 "أشعر بالسعادة أحيانا": line "أنا أشعر بالسعادة أحيانا", next "أنا", label "Writing pad. Trace أشعر"
+course/ak1-c12/listen item 3 "Answer in a full sentence: you will travel to Egypt.": 7 slots, the Hint says سأسافر and 2 more
+course/ak1-c12/listen item 4 "Answer no, in a full sentence: you won't travel in the summer.": 6 slots, the Hint says لن and 3 more
+course/ak1-c12/written item 2 "سأسافر إلى مصر": line "أنا سوف أسافر إلى مصر", next "أنا", label "Writing pad. Copy سأسافر"
+course/ak1-c13/listen item 3 "Answer no with لم, in a full sentence: you didn't travel to Egypt.": 6 slots, the Hint says لم and 3 more
+course/ak1-c13/listen item 4 "Answer in a full sentence: he said that the weather is cold.": 5 slots, the Hint says قال and 3 more
+course/ak1-c13/listen item 5 "Answer no, in a full sentence: you believe that life here is easy.": 7 slots, the Hint says أعتقد and 4 more
+course/ak1-c13/written item 1 "قال إن الجو بارد": line "هو قال إن الجو بارد", next "هو", label "Writing pad. Copy قال"
+course/ak1-c13/written item 2 "قررت أن أبقى هنا": line "أنا قررت أن أبقى هنا", next "أنا", label "Writing pad. Trace قررت"
+course/ak1-c13/written item 3 "لم أسافر إلى مصر": line "أنا لم أسافر إلى مصر", next "أنا", label "Writing pad. Copy لم"
+course/ak1-c13/written item 4 "أظن أن الحياة جميلة": line "أنا أظن أن الحياة جميلة", next "أنا", label "Writing pad. Copy أظن"
+course/ak1-c2/listen item 4 "Answer no: you live alone.": 4 slots, the Hint says أسكن and 1 more
+course/ak1-c2/listen item 5 "Answer that you work at a bank.": 4 slots, the Hint says أعمل and 2 more
+course/ak1-c2/listen item 6 "Answer that you clean the house alone.": 4 slots, the Hint says أنظف and 2 more
+course/ak1-c2/written item 1 "أسكن وحدي": line "أنا أسكن وحدي", next "أنا", label "Writing pad. Trace أسكن"
+course/ak1-c2/written item 4 "أنظف البيت وحدي": line "أنا أنظف البيت وحدي", next "أنا", label "Writing pad. Copy أنظف"
+course/ak1-c3/listen item 5 "Answer no, in a full sentence: your mother's family is small.": 4 slots, the Hint says عائلة and 2 more
+course/ak1-c3/listen item 7 "Answer yes: your mother's brother is married.": 3 slots, the Hint says خالي and 1 more
+course/ak1-c4/listen item 4 "Say what you drink: tea.": 3 slots, the Hint says أشرب and 1 more
+course/ak1-c4/listen item 5 "Answer no, in a full sentence: you don't drink coffee.": 5 slots, the Hint says لا and 2 more
+course/ak1-c4/listen item 6 "Answer as Mona: you eat hummus with bread.": 5 slots, the Hint says آكل and 3 more
+course/ak1-c4/written item 1 "أشرب الشاي": line "أنا أشرب الشاي", next "أنا", label "Writing pad. Trace أشرب"
+course/ak1-c4/written item 2 "لا أشرب القهوة": line "أنا لا أشرب القهوة", next "أنا", label "Writing pad. Copy لا"
+course/ak1-c4/written item 4 "أحب الأكل المصري": line "أنا أحب الأكل المصري", next "أنا", label "Writing pad. Copy أحب"
+course/ak1-c5/listen item 7 "Answer no, in a full sentence: you don't like summer.": 5 slots, the Hint says لا and 2 more
+course/ak1-c5/listen item 8 "Answer no, in a full sentence: you don't like rain.": 5 slots, the Hint says لا and 2 more
+course/ak1-c6/listen item 4 "Answer that you like reading.": 6 slots, the Hint says أحب and 1 more
+course/ak1-c6/listen item 5 "Answer that your cousin is a teaching assistant.": 3 slots, the Hint says هو and 1 more
+course/ak1-c6/listen item 6 "Answer that it is because you like travel.": 6 slots, the Hint says لأني and 2 more
+course/ak1-c6/written item 1 "أحب القراءة": line "أنا أحب القراءة", next "أنا", label "Writing pad. Trace أحب"
+course/ak1-c7/listen item 4 "Answer yes, in a full sentence: you are the oldest of your brothers and sisters.": 4 slots, the Hint says أنا and 2 more
+course/ak1-c7/listen item 5 "Answer yes: you study every day.": 5 slots, the Hint says أذاكر and 2 more
+course/ak1-c7/written item 5 "أذاكر كل يوم": line "أنا أذاكر كل يوم", next "أنا", label "Writing pad. Copy أذاكر"
+course/ak1-c8/listen item 4 "Answer in a full sentence: you studied business.": 3 slots, the Hint says درست and 1 more
+course/ak1-c8/listen item 5 "Answer no, in a full sentence: you didn't travel last year.": 6 slots, the Hint says ما and 3 more
+course/ak1-c8/written item 1 "درست التجارة": line "أنا درست التجارة", next "أنا", label "Writing pad. Trace درست"
+course/ak1-c8/written item 2 "عملت في بنك": line "أنا عملت في بنك", next "أنا", label "Writing pad. Copy عملت"
+course/ak1-c9/listen item 3 "Answer that you wake up at six.": 4 slots, the Hint says أستيقظ and 2 more
+course/ak1-c9/listen item 4 "Answer that you go to work in the evening.": 5 slots, the Hint says أذهب and 3 more
+course/ak1-c9/listen item 5 "Answer that you come back home at seven.": 6 slots, the Hint says أعود and 4 more
+course/ak1-c9/written item 1 "أستيقظ الساعة السادسة": line "أنا أستيقظ الساعة السادسة", next "أنا", label "Writing pad. Trace أستيقظ"
+course/ak1-c9/written item 4 "أعود إلى البيت الساعة السابعة": line "أنا أعود إلى البيت الساعة السابعة", next "أنا", label "Writing pad. Copy أعود"
+course/ak2-l1/listen item 5 "Answer that you hope to find an apartment near the university.": 8 slots, the Hint says أتمنى and 6 more
+course/ak2-l1/listen item 6 "Answer yes, in a full sentence: you have a car.": 3 slots, the Hint says عندي and 1 more
+course/ak2-l1/written item 0 "أتمنى أن أجد شقة قريبة من الجامعة": line "أنا أتمنى أن أجد شقة قريبة من الجامعة", next "أنا", label "Writing pad. Copy أتمنى"
+course/ak2-l10/listen item 4 "Answer that you were accepted at Cairo University.": 5 slots, the Hint says قبلت and 3 more
+course/ak2-l10/listen item 5 "Answer that classes end at four o'clock.": 5 slots, the Hint says تنتهي and 3 more
+course/ak2-l10/written item 4 "تنتهي المحاضرات الساعة الرابعة": line "تنتهي المحاضرات في الساعة الرابعة", next "تنتهي", label "Writing pad. Copy تنتهي"
+course/ak2-l2/listen item 5 "Answer yes, in a full sentence: you still speak Arabic with your mother.": 8 slots, the Hint says ما and 5 more
+course/ak2-l2/written item 3 "ما زلت أتكلم العربية مع أمي": line "أنا ما زلت أتكلم العربية مع أمي", next "أنا", label "Writing pad. Copy ما"
+course/ak2-l3/listen item 4 "Answer that you want to buy a gift for your mother.": 6 slots, the Hint says أريد and 4 more
+course/ak2-l3/listen item 5 "Answer that you prefer red.": 3 slots, the Hint says أفضل and 1 more
+course/ak2-l3/listen item 6 "Answer as a man, in a full sentence: you arrived at the market late today.": 6 slots, the Hint says وصلت and 4 more
+course/ak2-l3/written item 0 "أريد أن أشتري هدية لأمي": line "أنا أريد أن أشتري هدية لأمي", next "أنا", label "Writing pad. Copy أريد"
+course/ak2-l3/written item 1 "أفضل الأحمر": line "أنا أفضل الأحمر", next "أنا", label "Writing pad. Trace أفضل"
+course/ak2-l3/written item 2 "وصلت إلى السوق متأخرا اليوم": line "أنا وصلت إلى السوق متأخرا اليوم", next "أنا", label "Writing pad. Copy وصلت"
+course/ak2-l4/listen item 6 "Answer for the group: we are putting the invitation cards in the envelopes.": 6 slots, the Hint says نضع and 4 more
+course/ak2-l4/listen item 7 "Answer yes, in a full sentence: you need help.": 5 slots, the Hint says نعم and 3 more
+course/ak2-l5/listen item 4 "Answer no, in a full sentence: your friend did not reply.": 4 slots, the Hint says لم and 2 more
+course/ak2-l5/listen item 6 "Answer yes for the two of you, in a full sentence: we laughed a lot.": 4 slots, the Hint says ضحكنا and 1 more
+course/ak2-l6/listen item 3 "Answer that you chose it because the university is excellent.": 6 slots, the Hint says لأن and 2 more
+course/ak2-l6/listen item 4 "Answer yes, in a full sentence: you have a passport.": 4 slots, the Hint says عندي and 2 more
+course/ak2-l6/listen item 5 "Answer yes, in a full sentence: you have a visa.": 3 slots, the Hint says عندي and 1 more
+course/ak2-l7/listen item 4 "Answer that you were born in Amman.": 4 slots, the Hint says ولدت and 2 more
+course/ak2-l7/listen item 5 "Answer that you speak three languages.": 4 slots, the Hint says أتكلم and 2 more
+course/ak2-l7/written item 1 "ولدت في عمان": line "أنا ولدت في عمان", next "أنا", label "Writing pad. Trace ولدت"
+course/ak2-l7/written item 2 "أتكلم ثلاث لغات": line "أنا أتكلم ثلاث لغات", next "أنا", label "Writing pad. Copy أتكلم"
+course/ak2-l8/listen item 4 "Answer yes as a man, in a full sentence: you are fasting today.": 4 slots, the Hint says أنا and 2 more
+course/ak2-l9/listen item 3 "Answer that you read the news on your phone.": 5 slots, the Hint says أقرأ and 3 more
+course/ak2-l9/listen item 4 "Answer no, in a full sentence: it is not political news.": 5 slots, the Hint says هذا and 3 more
+course/ak2-l9/listen item 5 "Answer yes, in a full sentence: your brother is still a student.": 5 slots, the Hint says ما and 3 more
+course/ak3-l1/listen item 5 "Answer yes, in a full sentence: you have read it twice.": 6 slots, the Hint says قد and 4 more
+course/ak3-l1/listen item 6 "Answer as Rana: you will write a short summary of each novel.": 6 slots, the Hint says سأكتب and 4 more
+course/ak3-l10/listen item 3 "Answer as Lina, in a full sentence: you sort the waste at home.": 5 slots, the Hint says أفصل and 3 more
+course/ak3-l10/listen item 5 "Answer for the group: we plant them out of care for the environment.": 6 slots, the Hint says نزرع and 4 more
+course/ak3-l10/listen item 6 "Answer no, in a full sentence: water is scarce in the region.": 5 slots, the Hint says المياه and 3 more
+course/ak3-l10/written item 4 "أفصل النفايات في البيت": line "أنا أفصل النفايات في البيت", next "أنا", label "Writing pad. Copy أفصل"
+course/ak3-l2/listen item 5 "Answer no, in a full sentence: the share differs from country to country.": 7 slots, the Hint says النسبة and 5 more
+course/ak3-l2/listen item 6 "Answer with the lawyer's view: some laws should change.": 7 slots, the Hint says بعض and 4 more
+course/ak3-l3/listen item 5 "Answer yes, in a full sentence: the storyteller is still around.": 5 slots, the Hint says ما and 3 more
+course/ak3-l4/listen item 6 "Answer yes, in a full sentence: the students benefit from the library.": 5 slots, the Hint says يستفيد and 3 more
+course/ak3-l4/written item 3 "لم أكن أعرف كل هذا": line "أنا لم أكن أعرف كل هذا", next "أنا", label "Writing pad. Copy لم"
+course/ak3-l5/listen item 5 "Answer yes, in a full sentence: young people have many worries.": 4 slots, the Hint says للشباب and 2 more
+course/ak3-l5/listen item 6 "Answer no, in a full sentence: you haven't found a job yet.": 7 slots, the Hint says لم and 4 more
+course/ak3-l5/listen item 7 "Answer in a full sentence: you volunteer with your friends at a charity.": 7 slots, the Hint says أتطوع and 5 more
+course/ak3-l5/written item 2 "لم أجد عملا حتى الآن": line "أنا لم أجد عملا حتى الآن", next "أنا", label "Writing pad. Copy لم"
+course/ak3-l5/written item 4 "أتطوع مع أصدقائي في جمعية خيرية": line "أنا أتطوع مع أصدقائي في جمعية خيرية", next "أنا", label "Writing pad. Copy أتطوع"
+course/ak3-l6/listen item 3 "Answer no, in a full sentence: standard Arabic will not die.": 4 slots, the Hint says لن and 2 more
+course/ak3-l6/listen item 6 "Answer yes, in a full sentence: the dialects differ a great deal.": 5 slots, the Hint says تختلف and 3 more
+course/ak3-l7/listen item 5 "Answer no, in a full sentence: the topic is not easy.": 4 slots, the Hint says ليس and 2 more
+course/ak3-l8/listen item 5 "Answer as Lina, in a full sentence: you translate articles from French into Arabic.": 7 slots, the Hint says أترجم and 5 more
+course/ak3-l8/listen item 6 "Answer yes, in a full sentence: globalization has benefits and harms.": 4 slots, the Hint says للعولمة and 2 more
+course/ak3-l9/listen item 4 "Answer as Lina: you took part out of a wish to get to know people.": 7 slots, the Hint says شاركت and 5 more
+course/ak3-l9/written item 0 "شاركت في المبادرة رغبة في التعارف": line "أنا شاركت في المبادرة رغبة في التعارف", next "أنا", label "Writing pad. Copy شاركت"
+course/ak3-l9/written item 4 "ندفع الضرائب احتراما للقانون": line "نحن ندفع الضرائب احتراما للقانون", next "نحن", label "Writing pad. Copy ندفع"
+course/m1-l3/listen item 3 "Answer that you understand a little.": 5 slots, the Hint says أفهم and 1 more
+course/m1-l3/listen item 4 "Answer in a full sentence: you don't understand.": 4 slots, the Hint says لا and 1 more
+course/m1-l3/written item 3 "لا أفهم": line "أنا لا أفهم", next "أنا", label "Writing pad. Copy لا"
+course/m1-l4/listen item 5 "Answer as Layla, no: you are from Alexandria.": 4 slots, the Hint says لا and 2 more

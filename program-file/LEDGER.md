@@ -461,3 +461,8 @@
 2026-12-23 08:47 | TO-51 | USER | REPORTED | pen pass DONE WITH LIMITS; five measures at both sizes; friction 19 to 27; friction 2 confirmed with the pen | reports/TO-51-coldrun.md
 2026-12-23 08:47 | TO-51 | PM | RULING | R-140 (22 and part of 20 to TO-53; 19 to 21 and 23 to 27 to a new engine order TO-54 after TO-53 merges)
 2026-12-23 08:47 | TO-54 | ENGINEERING | WRITTEN | task-orders/TO-54.md (sentence line and pad gate after the pen pass); dispatch after TO-53 merges
+2026-12-23 09:26 | LOOP | PM | HEARTBEAT | TO-52 at 5 commits, TO-53 at 7 commits, both running; load 3.9; disk 60 GB free; next heartbeat in 90 minutes
+2026-12-23 10:58 | LOOP | PM | RESTART | host restarted about 10:57Z; TO-52 (7 commits, gamify.spec edit uncommitted) and TO-53 (7 commits, draft report, slices running) stopped and were resumed by message; next heartbeat in 90 minutes
+2026-12-23 11:17 | TO-52 | ENGINEERING | REPORTED | DONE WITH LIMITS | 7bd95ff; items A to G fixed and pinned (each fails on df97194); vitest 838; specs green at --workers=1; dist equals a fresh build at all 6 src commits
+2026-12-23 11:17 | TO-52 | PM | RULING | R-141
+2026-12-23 11:17 | TO-52 | IVV | DISPATCHED | round 1 | model=opus

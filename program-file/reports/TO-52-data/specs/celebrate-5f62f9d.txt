@@ -1,0 +1,3 @@
+head 5f62f9d start 09:43:08 load 3.98 3.88 3.89
+  10 passed (2.4m)
+end 09:45:36 load 3.90 3.87 3.89
