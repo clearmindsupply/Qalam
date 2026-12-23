@@ -266,6 +266,9 @@ test('at 390 by 844, a long streak, a met 120 XP goal, level 22 and 24 badges fi
   await expect(page.locator('.home-stats-narrow .pill-level .pill-narrow')).toHaveText('Lv 22');
   await expect(page.locator('.home-stats-narrow .pill-level .pill-wide')).toBeHidden();
   await expect(page.locator('.home-stats-narrow .pill-goal .pill-text')).toBeHidden();
+  // The goal pill shows its number beside the ring (cold run TO-51 item 14, TO-52 G).
+  await expect(page.locator('.home-stats-narrow .pill-goal .pill-short')).toBeVisible();
+  await expect(page.locator('.home-stats-narrow .pill-goal .pill-short')).toHaveText('130 XP');
   expect(await sideways(page), 'Home').toBe(0);
 
   for (const route of ['course/ab-u1/written', 'keep', 'achievements']) {
@@ -278,4 +281,20 @@ test('at 390 by 844, a long streak, a met 120 XP goal, level 22 and 24 badges fi
   }
   await expect(page.getByRole('heading', { name: 'Achievements', level: 1 })).toBeVisible();
   await expect(page.locator('.letters-row li')).toHaveCount(9);
+});
+
+// Cold run TO-51 item 14 (TO-52 G): on the phone, before any XP, the goal pill was an empty ring with no number.
+test('at 390 by 844, the daily goal pill shows its number beside the ring, on Home and in a part', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page);
+  const pill = page.locator('.home-stats-narrow .pill-goal');
+  await expect(pill.locator('.pill-short')).toBeVisible();
+  await expect(pill.locator('.pill-short')).toHaveText('0/60');
+  await expect(pill).toHaveAttribute('aria-label', 'Daily goal: 0 of 60 XP today');
+  await page.goto(page.url().replace(/#.*$/, '#/course/ab-u2/drag'));
+  await ready(page);
+  await expect(page.locator('.runner-top .pill-goal .pill-short')).toHaveText('0/60');
+  const top = await page.locator('.runner-top').evaluate((el) => [el.scrollWidth, el.clientWidth]);
+  expect(top[0]).toBeLessThanOrEqual(top[1]);
+  expect(await sideways(page)).toBe(0);
 });

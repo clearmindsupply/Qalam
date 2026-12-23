@@ -459,12 +459,34 @@ function writeRows(ex: WriteExercise, given: Extract<Given, { kind: 'write' }>, 
   return rows;
 }
 
+/**
+ * One full stop where a quote ends a sentence: a quoted English that ends in its own full stop, question
+ * mark or exclamation mark takes no second one after the closing quote: means “I'm an Egyptian student.”
+ * ends there (cold run TO-51 item 13).
+ */
+export function oneStop(bits: Bit[]): Bit[] {
+  const out: Bit[] = [];
+  for (const b of bits) {
+    if (typeof b !== 'string') {
+      out.push(b);
+      continue;
+    }
+    let s = b.replace(/([.?!]”)\./g, '$1');
+    const prev = out.at(-1);
+    if (typeof prev === 'string' && /[.?!]”$/.test(prev) && s.startsWith('.')) s = s.slice(1);
+    if (s) out.push(s);
+  }
+  return out;
+}
+
+const stopped = (rows: ExplainRow[]): ExplainRow[] => rows.map((r) => ({ ...r, bits: oneStop(r.bits) }));
+
 /** The rows of an explanation, all of them; the slip shows the Answer row only at the first miss and after Show answer. */
 export function explain(ex: Exercise, given: Given, script: ScriptConfig): ExplainRow[] {
-  if (ex.kind === 'choose' && given.kind === 'choose') return chooseRows(ex, given.picked, given.asked ?? ex.variant, script);
-  if (ex.kind === 'wordbank' && given.kind === 'wordbank') return wordbankRows(ex, given.tiles);
-  if (ex.kind === 'build' && given.kind === 'build') return buildRows(ex, given.letters);
-  if (ex.kind === 'write' && given.kind === 'write') return writeRows(ex, given, script);
+  if (ex.kind === 'choose' && given.kind === 'choose') return stopped(chooseRows(ex, given.picked, given.asked ?? ex.variant, script));
+  if (ex.kind === 'wordbank' && given.kind === 'wordbank') return stopped(wordbankRows(ex, given.tiles));
+  if (ex.kind === 'build' && given.kind === 'build') return stopped(buildRows(ex, given.letters));
+  if (ex.kind === 'write' && given.kind === 'write') return stopped(writeRows(ex, given, script));
   return [];
 }
 
@@ -473,7 +495,7 @@ export function matchNote(ex: MatchExercise, a: number, b: number): Bit[] {
   const pa = ex.pairs[a],
     pb = ex.pairs[b];
   if (!pa || !pb) return ['Not a pair.'];
-  return ['Not a pair. ', arPlain(pa.say ?? pa.a), ` is ${quoted(pa.b)}. ${quoted(pb.b)} is `, arPlain(pb.say ?? pb.a), '.'];
+  return oneStop(['Not a pair. ', arPlain(pa.say ?? pa.a), ` is ${quoted(pa.b)}. ${quoted(pb.b)} is `, arPlain(pb.say ?? pb.a), '.']);
 }
 
 /** Plain text of bits (Arabic kept, buttons dropped), for the live region. */

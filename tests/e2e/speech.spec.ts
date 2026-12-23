@@ -12,6 +12,24 @@ test('letters are spoken by name, transliteration is not spoken', async ({ page 
   expect(await spoken(page)).toEqual([{ text: 'ثَاء', lang: 'ar-SA', voice: 'hamed' }]);
 });
 
+// Cold run TO-51 item 16 (TO-52 G): a sound card with vowels in it ("th as in think", "long a") was read
+// aloud in English, while "b" and "t" stayed silent. Sound and transliteration cards stay silent;
+// a meaning card is still spoken in English.
+test('Match cards that say a sound, such as "th as in think", are not spoken; meanings are', async ({ page }) => {
+  await open(page, 'course/ab-u2/drag');
+  const match = page.locator('.ex-match');
+  await expect(match).toBeVisible();
+  for (const sound of ['th as in think', 'long a', 'b'])
+    await match.locator('.match-col').nth(1).getByRole('button', { name: sound, exact: true }).click();
+  await page.waitForTimeout(150);
+  expect((await spoken(page)).filter((s) => s.lang.startsWith('en'))).toEqual([]);
+  // A match of Arabic words with their English meanings: a meaning card is spoken in English.
+  await open(page, 'run/match');
+  await page.getByRole('button', { name: 'Skip', exact: true }).click();
+  await page.locator('.ex-match .match-col').nth(1).getByRole('button').first().click();
+  await expect.poll(async () => (await spoken(page)).at(-1)?.lang).toBe('en-US');
+});
+
 test('word tiles are spoken from vowelled text, then the full sentence after checking', async ({ page }) => {
   await open(page, 'run/wordbank');
   await page.locator('.bank').getByRole('button', { name: 'أنا', exact: true }).click();

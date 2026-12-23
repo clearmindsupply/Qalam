@@ -176,7 +176,8 @@ function fewText(s: TodaySession): string {
   if (few?.left !== s.checks) return '';
   // It names only where the words are, which holds in every case: a learner may have gone ahead and
   // written a later unit's letters (TO-49 IV&V F-2), and a later unit may teach no letters, as unit 9 (F-3).
-  if (few.letters) return 'The next new words come in a later unit.';
+  // It reads as well before any lesson as after one, so it never says "next" (cold run TO-51 item 18).
+  if (few.letters) return 'New words come in a later unit.';
   const where = few.module ? ` in ${few.module}` : '';
   return s.checks ? `No other new words are left${where}.` : `No new words are left${where}.`;
 }

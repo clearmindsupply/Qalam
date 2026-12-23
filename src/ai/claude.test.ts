@@ -7,6 +7,7 @@ import {
   ClaudeError,
   estimateCost,
   getClaude,
+  inSettings,
   loadClaudeConfig,
   looksLikeKey,
   OLD_KEY,
@@ -79,6 +80,28 @@ describe('callClaude', () => {
   it('reports network failures', async () => {
     fetchMock.mockImplementation(() => Promise.reject(new TypeError('Failed to fetch')));
     await expect(callClaude({})).rejects.toMatchObject({ kind: 'network' });
+  });
+
+  // Cold run TO-51 item 15 (TO-52 G): Test connection sits in Settings, so its errors never say "in Settings".
+  it.each([
+    [401, 'invalid x-api-key', 'Claude did not accept the API key. Check the key above.'],
+    [
+      400,
+      'this request must include the anthropic-workspace-id header',
+      'This key needs a workspace ID. Add it above, or create a key scoped to one workspace.',
+    ],
+    [404, '', 'Not found. Check the model and workspace above.'],
+  ])('under Test connection, HTTP %i (%s) says what to check above it', async (status, message, shown) => {
+    fetchMock.mockImplementation(() => ok({ type: 'error', error: { type: 'x', message } }, status));
+    const err = await callClaude({}).catch((e) => e);
+    expect(err.message).toMatch(/in Settings/);
+    expect(inSettings(err.message)).toBe(shown);
+  });
+
+  it('under Test connection, no key says to add it above', async () => {
+    updateClaude({ apiKey: '' });
+    const err = await callClaude({}).catch((e) => e);
+    expect(inSettings(err.message)).toBe('Add your Claude API key above first.');
   });
 });
 

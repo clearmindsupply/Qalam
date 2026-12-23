@@ -243,7 +243,7 @@ describe('Today', () => {
       expect(s.few).toEqual({ left: 0, module: 'Letters and sounds', letters: true });
       // The card says only where the words are, which is true here too: this learner has already written unit 3's letters.
       const text = todayText(s, true);
-      expect(text).toMatch(/\. The next new words come in a later unit\.$/);
+      expect(text).toMatch(/\. New words come in a later unit\.$/);
       expect(text).not.toMatch(/letters/);
     });
 
@@ -256,7 +256,7 @@ describe('Today', () => {
       expect(s.checks).toBe(0);
       expect(s.few).toEqual({ left: 0, module: 'Letters and sounds', letters: true });
       const text = todayText(s, true);
-      expect(text).toMatch(/\. The next new words come in a later unit\.$/);
+      expect(text).toMatch(/\. New words come in a later unit\.$/);
       expect(text).not.toMatch(/letters/);
     });
 
@@ -317,15 +317,14 @@ describe('Today', () => {
       s = todaySet(ab, {}, DAY)!;
       expect(s.checks).toBe(0);
       expect(s.few).toEqual({ left: 0, module: 'Letters and sounds', letters: true });
-      expect(todayText(s, true)).toMatch(/\. The next new words come in a later unit\.$/);
+      expect(todayText(s, true)).toMatch(/\. New words come in a later unit\.$/);
 
-      // A new learner: unit 1 has no New words, and the later units' words wait for those units (R-114).
+      // A new learner: unit 1 has no New words, and the later units' words wait for those units (R-114). The line
+      // reads naturally before any lesson: it never says "the next new words" (cold run TO-51 item 18, TO-52 G).
       s = todaySet({}, {}, DAY)!;
       expect(s.checks).toBe(0);
       expect(s.few?.letters).toBe(true);
-      expect(todayText(s, false)).toMatch(
-        /^\d+ items, \d+ with the pen: \d+ to write from this unit\. The next new words come in a later unit\.$/,
-      );
+      expect(todayText(s, false)).toMatch(/^\d+ items, \d+ with the pen: \d+ to write from this unit\. New words come in a later unit\.$/);
 
       // Every part done: no module to draw from.
       s = todaySet(progressOf(ALL_LESSONS.map((l) => whole(l.id))), {}, DAY)!;
@@ -399,7 +398,7 @@ describe('Today', () => {
       const s = todaySet(progress, dueOf(words), DAY)!;
       expect(s.checks).toBe(0);
       expect(s.few).toEqual({ left: 0, module: 'Letters and sounds', letters: true });
-      expect(todayText(s, true)).toMatch(/\. The next new words come in a later unit\.$/);
+      expect(todayText(s, true)).toMatch(/\. New words come in a later unit\.$/);
     });
   });
 

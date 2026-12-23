@@ -167,7 +167,7 @@ test("Today's new words never come from a finished New words part, and the card 
 
   // A new learner: unit 1 has no New words, and the later units' words wait for those units (R-114).
   await openWith(page, '', {});
-  await expect(page.locator('.today-what')).toHaveText(/ to write from this unit\. The next new words come in a later unit\.$/);
+  await expect(page.locator('.today-what')).toHaveText(/ to write from this unit\. New words come in a later unit\.$/);
 });
 
 test('Practice opens on what the learner has studied, and a lesson can be picked within a module', async ({ page }) => {

@@ -3436,7 +3436,8 @@ input[role='switch']:checked::before {
   font-size: 15px;
 }
 
-.pill-narrow {
+.pill-narrow,
+.pill-short {
   display: none;
 }
 
@@ -3468,12 +3469,23 @@ input[role='switch']:checked::before {
 }
 
 @media (max-width: 760px) {
-  /* TO-20 F1: the goal pill is the ring alone, the level pill is short; names keep the numbers. */
+  /*
+   * TO-20 F1: the goal pill is the ring alone, the level pill is short; names keep the numbers. On Home and
+   * in a lesson's bar the ring has its short number beside it (TO-52 G); a titled screen's bar has no room.
+   */
   .pill-goal .pill-text {
     display: none;
   }
   .pill-goal {
     padding: 0 7px;
+  }
+  .home-stats-narrow .pill-goal .pill-short,
+  .stats-bar.is-compact .pill-goal .pill-short {
+    display: inline;
+  }
+  .home-stats-narrow .pill-goal,
+  .stats-bar.is-compact .pill-goal {
+    padding: 0 10px 0 7px;
   }
   .pill-wide {
     display: none;

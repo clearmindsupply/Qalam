@@ -318,3 +318,21 @@ test('a second window does not turn Check words as I write back off when it save
   await newer.reload();
   await expect(newer.getByRole('switch', { name: /Check words as I write/ })).toBeChecked();
 });
+
+// Cold run TO-51 item 15 (TO-52 G): a failed Test connection, inside Settings, said "Check it in Settings".
+test('a key Claude refuses: Test connection says to check the key above, not "in Settings"', async ({ page }) => {
+  await page.route(API, (route) =>
+    route.fulfill({
+      status: 401,
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify({ type: 'error', error: { type: 'authentication_error', message: 'invalid x-api-key' } }),
+    }),
+  );
+  await open(page, 'settings');
+  await page.getByPlaceholder('sk-ant-api…').fill(KEY);
+  await page.getByRole('button', { name: 'Test connection' }).click();
+  const msg = page.locator('.msg-bad');
+  await expect(msg).toHaveText('Claude did not accept the API key. Check the key above.');
+  await expect(msg).not.toContainText('in Settings');
+});
