@@ -78,7 +78,8 @@ test('a new learner gets Today from the first unit, and can finish it', async ({
     if (await skip.count()) await skip.first().click();
     else await page.getByRole('button', { name: 'Continue' }).click();
   }
-  await expect(page.getByRole('heading', { name: 'Today complete' })).toBeVisible();
+  // Every item skipped: the summary does not call Today complete (R-143).
+  await expect(page.getByRole('heading', { name: 'Today: every item skipped' })).toBeVisible();
   await finishWith(page, 'Back to the course');
   await expect(page).toHaveURL(/#\/$/);
   // Skipped items went to review, like any round.
@@ -243,6 +244,8 @@ test('a Today with every item skipped is not done: the card keeps offering it', 
     else await page.getByRole('button', { name: 'Skip', exact: true }).first().click();
   }
   await expect(page.locator('.done-word')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Today: every item skipped' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Today complete' })).toHaveCount(0);
   await expect(page.locator('.done-note')).toHaveText('Every item was skipped, so there is no XP this time, and Today is not done yet.');
   await finishWith(page, 'Back to the course');
   await expect(page.locator('.today-card')).not.toHaveClass(/is-done/);

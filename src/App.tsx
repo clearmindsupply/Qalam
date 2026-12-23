@@ -101,7 +101,7 @@ function Screen() {
           return roundDone(firstTry, total, run);
         }}
         keep={() => go('keep')}
-        skippedNote={TODAY_NOT_DONE}
+        skipped={TODAY_NOT_DONE}
         exitLabel={homeTab.current.startsWith('practice') ? 'Back to practice' : 'Back to the course'}
       />
     );

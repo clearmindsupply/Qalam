@@ -73,8 +73,8 @@ export interface RunnerProps {
   keep?: () => void;
   /** A course part: a perfect one gets the teacher's mark (addendum 5.6) */
   part?: boolean;
-  /** What the summary says when every item was skipped, in place of NOTHING_ANSWERED (Today) */
-  skippedNote?: string;
+  /** The summary's heading and note when every item was skipped, in place of "<title> complete" and NOTHING_ANSWERED (Today) */
+  skipped?: { title: string; note: string };
 }
 
 /** What a finished run holds, beyond its first-try count. */
@@ -88,24 +88,16 @@ export interface FinishedRun {
 /** What the summary says when every item was skipped: no praise word, no XP (cold run TO-51 item 12). */
 export const NOTHING_ANSWERED = 'Every item was skipped, so there is no XP this time.';
 
-/** Today's summary when every item was skipped: Today is not done (TO-52 IV&V F-7, R-143). */
-export const TODAY_NOT_DONE = 'Every item was skipped, so there is no XP this time, and Today is not done yet.';
+/** Today's summary when every item was skipped: Today is not done, so it does not say "complete" (TO-52 IV&V F-7, R-143). */
+export const TODAY_NOT_DONE = {
+  title: 'Today: every item skipped',
+  note: 'Every item was skipped, so there is no XP this time, and Today is not done yet.',
+};
 
 /** Today's XP so far. */
 const dayXp = () => loadStats().days[dayKey()]?.xp ?? 0;
 
-export function Runner({
-  set,
-  onExit,
-  onAnswer,
-  onResult,
-  onFinish,
-  exitLabel = 'Back to start',
-  next,
-  keep,
-  part,
-  skippedNote,
-}: RunnerProps) {
+export function Runner({ set, onExit, onAnswer, onResult, onFinish, exitLabel = 'Back to start', next, keep, part, skipped }: RunnerProps) {
   const [run, setRun] = useState(() => startRun(set.exercises));
   /** When this run started, the XP it has earned, today's XP when it started, and when it finished. */
   const [session, setSession] = useState(() => ({ start: Date.now(), xp: 0, dayStart: dayXp(), end: 0 }));
@@ -217,10 +209,10 @@ export function Runner({
 
       {finished ? (
         <CompleteScreen
-          title={`${set.title} complete`}
+          title={skippedAll && skipped ? skipped.title : `${set.title} complete`}
           perfect={graded > 0 && firstTry === graded}
           praise={!skippedAll}
-          note={skippedAll ? (skippedNote ?? NOTHING_ANSWERED) : undefined}
+          note={skippedAll ? (skipped?.note ?? NOTHING_ANSWERED) : undefined}
           mark={part}
           tiles={[
             { kind: 'xp', label: 'XP earned', value: session.xp, format: (n) => `+${n}` },
