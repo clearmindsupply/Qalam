@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { findLesson, partSet } from '../../src/course';
 import type { MatchExercise } from '../../src/exercises/types';
-import { FAKE_SPEECH, open, penSession, writeOnPad, checkWordsByHand } from './helpers';
+import { checkWordsByHand, FAKE_SPEECH, open, penSession, skipItem, writeOnPad } from './helpers';
 
 /**
  * Scoring feedback in a lesson (MER-02 gamify addendum v2, sections 4 and 8): the XP pop and the
@@ -59,7 +59,7 @@ async function toPen(page: Page) {
   for (let guard = 0; guard < 60; guard++) {
     if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click();
     else if ((await page.locator('.ex-write').count()) && !(await page.locator('.answer-line').count())) return;
-    else await page.locator('.checkbar').getByRole('button', { name: 'Skip', exact: true }).click();
+    else await skipItem(page);
   }
   throw new Error('no pen item');
 }
@@ -232,8 +232,8 @@ test('F-9: the complete screen XP earned equals the XP added to the stats', asyn
         await writeOnPad(page, c, ex.text);
         await page.getByRole('button', { name: 'Check', exact: true }).click();
         await page.locator('.checkbar').getByRole('button', { name: 'Continue' }).click();
-      } else await page.getByRole('button', { name: 'Skip', exact: true }).click();
-    } else await page.getByRole('button', { name: 'Skip', exact: true }).first().click();
+      } else await skipItem(page);
+    } else await skipItem(page);
   }
   await expect(page.locator('.done')).toBeVisible();
   const tile = await page.locator('.tile-stat.is-xp .sr-only').textContent();
@@ -471,7 +471,7 @@ test('the part summary says the goal as the stats bar does, past the goal and be
   const toSummary = async () => {
     for (let guard = 0; guard < 80 && (await page.locator('.done').count()) === 0; guard++) {
       if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click();
-      else await page.getByRole('button', { name: 'Skip', exact: true }).first().click();
+      else await skipItem(page);
     }
     await expect(page.locator('.done')).toBeVisible();
   };

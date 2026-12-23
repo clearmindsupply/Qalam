@@ -289,3 +289,16 @@ export const checkWordsByHand = (page: Page) =>
     }
     localStorage.setItem(k, JSON.stringify({ ...cur, autoCheck: false }));
   });
+
+/**
+ * Skip the item on screen. An item that plays its Arabic (Listen and write, Listen and answer) first
+ * shows what was said and what it means, with Continue (TO-53 item F): that is pressed too, so the next
+ * item is on screen when this returns.
+ */
+export async function skipItem(page: Page) {
+  const bar = page.locator('.checkbar');
+  await bar.getByRole('button', { name: 'Skip', exact: true }).first().click();
+  // count() does not wait: after the last item there is no bar at all.
+  if (await bar.locator('.result-title', { hasText: /^Skipped$/ }).count())
+    await bar.getByRole('button', { name: 'Continue', exact: true }).click();
+}

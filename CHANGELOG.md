@@ -188,6 +188,7 @@ Version 0.2.0: the full course on a path, New words in every lesson, and a Windo
 - Show me draws a word in the order to write it: each letter's body first, then the hamza or madda on it, and the dots last. أنا now starts with its alif. Before, it drew the hamza first, and a learner who copied that order while writing on, as in أنا أمريكية, could have the hamza joined to the word before and both words marked wrong.
 - A Copy or Trace item that also accepts a longer answer now shows its own sentence as the model, the one its prompt and transliteration name. Part One, chapter 1, Write asked you to copy “I live in Chicago.” (askun fī shīkāghū) but showed أنا أسكن في شيكاغو with أنا to write first; it now shows أسكن في شيكاغو, as the prompt says. 35 Copy and Trace items across the course did this, most of them with أنا added. The longer answer still counts: write أنا first and the model follows it.
 - Listen and answer shows as many slots as the Hint's answer has words: 3 for “Answer that you live in Washington.” (أسكن في واشنطن), not the 4 of the longest answer. The short answer في واشنطن and the long one with أنا still count, and once the first word is written the slots follow the answer you are writing.
+- Skipping a Listen and write or Listen and answer item now shows what was said and what it means, as a check does, and for Listen and answer one answer, before the next item. Press Continue to go on. A skipped item still counts as missed.
 
 ### Known limits
 

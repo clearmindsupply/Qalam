@@ -3,7 +3,7 @@ import { MODULES } from '../../src/course';
 import { hintStart } from '../../src/exercises/hint';
 import type { WriteExercise } from '../../src/exercises/types';
 import { splitWords } from '../../src/writing/sentence';
-import { open } from './helpers';
+import { open, skipItem } from './helpers';
 
 /**
  * Every word the course asks learners to write must be scoreable. Sentences are written one
@@ -220,16 +220,12 @@ const sentenceItems = (keep: (ex: WriteExercise) => boolean) => {
 const otherAnswers = (ex: WriteExercise) =>
   (ex.answers ?? []).length > 0 && [ex.text, ...ex.answers!.map((a) => a.text)].some((t) => splitWords(t).length > 1);
 
-/** Move on from the item on screen: Skip, then Continue where Skip shows what was said first. */
+/** Move on from the item on screen: Skip, and Continue where Skip shows what was said first (skipItem). */
 async function stepOn(page: Page) {
   // The runner mounts each item afresh: mark this one, and wait for an unmarked one.
   await page.locator('.runner-main').evaluate((el) => el.setAttribute('data-left', ''));
-  await page.locator('.checkbar').getByRole('button', { name: 'Skip', exact: true }).click();
-  const next = page.locator('.runner-main:not([data-left])');
-  const shown = page.locator('.checkbar').getByRole('button', { name: 'Continue', exact: true });
-  await expect(next.or(shown).first()).toBeVisible();
-  if (!(await next.count())) await shown.click();
-  await expect(next).toBeVisible();
+  await skipItem(page);
+  await expect(page.locator('.runner-main:not([data-left])')).toBeVisible();
 }
 
 /** Walk each part to its items, in order, and run `check` on each. */

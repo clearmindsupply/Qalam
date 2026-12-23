@@ -12,7 +12,7 @@ import {
   unitName,
   type NodeState,
 } from '../../src/screens/path';
-import { FAKE_SPEECH, open, finishWith, penDrag, penStroke } from './helpers';
+import { FAKE_SPEECH, finishWith, open, penDrag, penStroke, skipItem } from './helpers';
 
 /** The Course tab path: banners, unit rows, one node per part, the next node, keyboard and focus. */
 
@@ -217,7 +217,7 @@ test('a finished part shows as done on the path, with focus back on its node', a
     .getByRole('button', { name: nodeAriaLabel(m, lesson, listen, 'not started') })
     .click();
   await expect(page).toHaveURL(new RegExp(`#/course/${lesson.id}/listen$`));
-  while ((await page.locator('.done').count()) === 0) await page.getByRole('button', { name: 'Skip' }).click();
+  while ((await page.locator('.done').count()) === 0) await skipItem(page);
   await finishWith(page, 'Back to lesson');
   await page.getByRole('button', { name: 'Course' }).click();
 
@@ -399,7 +399,7 @@ test('replaying a finished part in another module does not move Continue, and ol
   // Replay Alif Baa unit 1's All together today.
   await page.evaluate(() => (window.location.hash = '/course/ab-u1/together'));
   await expect(page.locator('.runner-count')).toBeVisible();
-  while ((await page.locator('.done').count()) === 0) await page.getByRole('button', { name: 'Skip', exact: true }).first().click();
+  while ((await page.locator('.done').count()) === 0) await skipItem(page);
   await finishWith(page, 'Back to lesson');
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('qalam.course.v1')!)['ab-u1'].together);
   // The replay moved its last finish to today and kept the old finish as its first.

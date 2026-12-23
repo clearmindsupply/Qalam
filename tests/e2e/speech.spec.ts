@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { FAKE_SPEECH, flowGeom, lineInk, open, penSession, spoken, writeOnPad, writePadPaths } from './helpers';
+import { FAKE_SPEECH, flowGeom, lineInk, open, penSession, skipItem, spoken, writeOnPad, writePadPaths } from './helpers';
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(FAKE_SPEECH);
@@ -22,7 +22,7 @@ test('word tiles are spoken from vowelled text, then the full sentence after che
 
 test('English tiles are spoken in an English voice', async ({ page }) => {
   await open(page, 'run/wordbank');
-  await page.getByRole('button', { name: 'Skip' }).click();
+  await skipItem(page);
   await page.locator('.bank').getByRole('button', { name: 'book', exact: true }).click();
   expect(await spoken(page)).toEqual([{ text: 'book', lang: 'en-US', voice: 'aria' }]);
 });

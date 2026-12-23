@@ -4,7 +4,7 @@ import { gradedCount } from '../../src/exercises/run';
 import { drillPool } from '../../src/course/drills';
 import { itemKey } from '../../src/course/review';
 import { isPen, todaySet } from '../../src/course/today';
-import { FAKE_SPEECH, open, finishWith } from './helpers';
+import { FAKE_SPEECH, finishWith, open, skipItem } from './helpers';
 
 /** Home: the Today session on both tabs, Practice scopes, one h1, and a phone-width window. */
 
@@ -61,7 +61,7 @@ test('Today sits on top of both tabs and runs about 12 items, at least half with
   await expect(page.locator('.runner-count')).toHaveText('0/12');
   // Review first: the two due checks, then writing.
   await expect(page.locator('.choose-opt').first()).toBeVisible();
-  for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Skip' }).first().click();
+  for (let i = 0; i < 2; i++) await skipItem(page);
   await expect(page.locator('.pad')).toBeVisible();
   // Leaving goes back to the tab Today was started from.
   await page.getByRole('button', { name: 'Close lesson' }).click();

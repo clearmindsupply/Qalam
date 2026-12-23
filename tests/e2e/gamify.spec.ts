@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { findLesson, partsOf } from '../../src/course';
 import { COOLDOWN } from '../../src/course/keep';
 import { gradedCount } from '../../src/exercises/run';
-import { FAKE_SPEECH, open, pastCelebrations } from './helpers';
+import { FAKE_SPEECH, open, pastCelebrations, skipItem } from './helpers';
 
 /** MER-02-gamify: Keep writing, badge unlocks, the streak over days, reduced motion, and the 390px budget (TO-20 F1). */
 
@@ -40,7 +40,7 @@ const whole = (id: string) => {
 async function skipToEnd(page: Page) {
   for (let guard = 0; guard < 80 && (await page.locator('.done').count()) === 0; guard++) {
     if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click();
-    else await page.getByRole('button', { name: 'Skip', exact: true }).first().click();
+    else await skipItem(page);
   }
   await expect(page.locator('.done')).toBeVisible();
 }
@@ -63,7 +63,7 @@ test('Keep writing runs past 20 items without asking a text again inside its coo
       await page.getByRole('button', { name: 'Write it' }).click();
     }
     await expect(page.locator('.ex-write')).toBeVisible();
-    await page.getByRole('button', { name: 'Skip', exact: true }).click();
+    await skipItem(page);
     written++;
   }
   expect(slots.length).toBeGreaterThan(20);

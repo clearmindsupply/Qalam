@@ -266,6 +266,8 @@ export function WritingExercise({
   const [reward, setReward] = useState<Reward | null>(null);
   const [pop, setPop] = useState<PopAt | null>(null);
   const [hintOpen, setHintOpen] = useState(false);
+  /** Skip was pressed on an item that plays its Arabic: what was said shows before the next item (TO-53 item F) */
+  const [skipShown, setSkipShown] = useState(false);
   const hintId = `hint-${useId().replace(/:/g, '')}`;
   const later = useLater();
   /** "You wrote X" (AF-9): the course word the recognizer named for the miss on show, or null */
@@ -481,7 +483,7 @@ export function WritingExercise({
   const w1 = !!attempt && phase === 'wrong' && canRetry(t);
   const sState = !!attempt && phase === 'wrong' && t.shown;
   const w2 = !!attempt && phase === 'wrong' && !w1 && !sState;
-  const locked = finished || !!attempt || gating;
+  const locked = finished || !!attempt || gating || skipShown;
   const result = finishedView || !!attempt;
   const unchecked = inkIds.filter((id) => !held.includes(id));
   const offers = multi && !finished && !attempt && t.n === 0 && view.offers;
@@ -1425,6 +1427,23 @@ export function WritingExercise({
     decideSentence(s, wordsRef.current.length - 1, 0);
   };
 
+  /**
+   * Skip. An item that plays its Arabic (Listen and write, Listen and answer) first shows what was said
+   * and what it means, as a check does, and Continue moves on (cold run item 11). Others move on at once.
+   */
+  const skip = () => {
+    if (!ex.reveal) return onDone(false);
+    interrupt();
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    cancelWrote(null);
+    gateRun.current?.cancel();
+    gateRun.current = null;
+    setGating(false);
+    stopDemo();
+    setSkipShown(true);
+  };
+
   const finish = () => {
     cancelWrote();
     // A closing sentence not played yet plays now, so Continue never drops it (40A-25).
@@ -1586,7 +1605,8 @@ export function WritingExercise({
         <>
           {' '}
           <span className="reveal-answer">
-            Answer: <bdi lang="ar">{multi ? matched?.text : attempt?.target.text}</bdi>
+            {skipShown ? 'One answer: ' : 'Answer: '}
+            <bdi lang="ar">{skipShown ? ex.text : multi ? matched?.text : attempt?.target.text}</bdi>
           </span>
         </>
       ) : null}
@@ -1594,7 +1614,16 @@ export function WritingExercise({
   );
 
   let bar: Parameters<typeof CheckBar>[0];
-  if (finishedView) {
+  if (skipShown) {
+    // Skipped: what was said and what it means, then on to the next item, which counts this one as missed.
+    bar = {
+      state: 'wrong',
+      onContinue: () => onDone(false),
+      actions: [{ label: 'Continue', run: () => onDone(false), kind: 'primary' }],
+      title: 'Skipped',
+      detail: reveal,
+    };
+  } else if (finishedView) {
     const all = sentenceFirst(sent);
     // The ring agrees with the count (40C-21): every word right on the first try shows the handwriting
     // score; a word that took its retry shows the share of words right on the first try, in the done
@@ -1689,7 +1718,7 @@ export function WritingExercise({
       // R-91: a small word that passes, rested on, is never checked by itself; Check word pulses instead.
       checkClass: checkCued && unchecked.length > 0 ? 'is-cued' : undefined,
       idleLive: checkCued && unchecked.length > 0 ? 'Tap Check word to check this word.' : '',
-      onSkip: () => onDone(false),
+      onSkip: skip,
       onContinue: () => onDone(false),
       idleActions: offers ? [{ label: 'Done', run: done, kind: 'secondary', className: 'flow-done' }] : [],
       aside: onRetry ? (
@@ -1707,7 +1736,7 @@ export function WritingExercise({
       canCheck: inkIds.length > 0 && !gating,
       checkLabel: 'Check',
       onCheck: check,
-      onSkip: () => onDone(false),
+      onSkip: skip,
       onContinue: () => onDone(false),
     };
   }

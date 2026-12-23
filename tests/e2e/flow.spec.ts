@@ -13,6 +13,7 @@ import {
   pen,
   penSession,
   penStroke,
+  skipItem,
   spoken,
   writeLineWord,
   writePadPaths,
@@ -129,7 +130,7 @@ const HARAKAT = /[ً-ْٰ]/g;
 
 /** Skip items until the write item whose prompt or title matches is on screen. */
 async function skipTo(page: Page, n: number) {
-  for (let i = 0; i < n; i++) await bar(page).getByRole('button', { name: 'Skip', exact: true }).click();
+  for (let i = 0; i < n; i++) await skipItem(page);
 }
 
 /** A lesson part's write item chosen by its own text or prompt, from the course data, never by its position. */
@@ -707,15 +708,19 @@ for (const [W, H] of SIZES) {
     });
 
     // And a learner who copies that order, writing on without resting the pen, is not marked wrong on the
-    // next word. Each word's order comes from Show me itself; the second word's Show me is read once أنا is
-    // set, then the item opens afresh and both words are written at once, the next 0.39F to the left.
+    // next word. Each word's order comes from Show me itself; the second word's Show me is read once the
+    // first word is set, then the item opens afresh and both words are written at once, the next 0.39F to
+    // the left. أسكن (R-140, pen pass friction 22) is the second word of an answer the Copy item "I live in
+    // Chicago." also accepts, so أنا's order there is read where أنا is a model's first word.
     for (const s of [
       { route: 'course/ak1-c1/written', text: 'أنا طالب مصري وأسكن في واشنطن', words: ['أنا', 'طالب'] },
       { route: 'course/ak1-c1/written', text: 'أنا أمريكية', words: ['أنا', 'أمريكية'] },
+      { route: 'course/ak1-c1/written', text: 'أسكن في شيكاغو', words: ['أنا', 'أسكن'], firstFrom: 'أنا أمريكية' },
     ])
       test(`TO-53 A: ${s.words.join(' then ')} copied in Show me's order, written on at once, are both right on the first try`, async ({
         page,
       }) => {
+        test.setTimeout(90_000);
         const skip = itemAt(s.route, withText(s.text));
         // The second word's Show me, read where it plays once the first word is set.
         await openFresh(page, s.route, skip);
@@ -724,11 +729,17 @@ for (const [W, H] of SIZES) {
         await expect(typedWord(page, s.words[0])).toBeAttached({ timeout: 8000 });
         await page.waitForTimeout(500);
         const second = await showMeParts(page);
+        // The first word's Show me, where it is the word to write first.
+        let first: ShownPart[] | undefined;
+        if (s.firstFrom) {
+          await openFresh(page, s.route, itemAt(s.route, withText(s.firstFrom)));
+          first = await showMeParts(page);
+        }
         // Now afresh: Show me for the first word, then both words in Show me's order, at once.
         await openFresh(page, s.route, skip);
         c = await penSession(page);
         const g = await flowGeom(page);
-        const first = await showMeParts(page);
+        first ??= await showMeParts(page);
         const a = await lineInk(page, s.words[0], g.F, g.nextRight, g.baseline, 1.05);
         const one = inPartsOrder([...a.bodies, ...a.dots], first);
         const b = await lineInk(page, s.words[1], g.F, boxOf(one).x0 - 0.39 * g.F, g.baseline, 1.05);
@@ -1378,8 +1389,7 @@ for (const [W, H] of SIZES) {
       const review = await page.evaluate(() => JSON.parse(localStorage.getItem('qalam.review.v1') ?? '{}'));
       const entry = Object.entries(review).find(([key]) => key.includes('أنا من مصر')) as [string, { misses: number }] | undefined;
       expect(entry?.[1].misses).toBe(1);
-      for (let guard = 0; guard < 30 && !(await page.locator('.runner-main > .retry-note').count()); guard++)
-        await bar(page).getByRole('button', { name: 'Skip', exact: true }).click();
+      for (let guard = 0; guard < 30 && !(await page.locator('.runner-main > .retry-note').count()); guard++) await skipItem(page);
       await expect(page.locator('.runner-main > .retry-note')).toHaveText('Another try at one you missed.');
     });
 
@@ -1679,6 +1689,42 @@ for (const [W, H] of SIZES) {
       }
     });
 
+    // TO-53 item F (cold run item 11): Skip on an item that plays its Arabic shows what was said and what it
+    // means, as a check does, before the next item. Listen and answer also shows one answer.
+    test('TO-53 F: skipping a dictation shows the sentence played and its meaning, then Continue moves on', async ({ page }) => {
+      const route = 'course/ak1-c1/listen';
+      const dictation = itemOf(route, (ex) => ex.title === 'Listen and write');
+      const answer = itemOf(route, withPrompt('Answer that you live in Washington.'));
+      await openFresh(page, route, dictation.at);
+      const sub = await page.locator('.ex-sub').textContent();
+      await bar(page).getByRole('button', { name: 'Skip', exact: true }).click();
+      await expect(bar(page)).toHaveAttribute('data-state', 'wrong');
+      await expect(page.locator('.result-title')).toHaveText('Skipped');
+      await expect(page.locator('.reveal-ar')).toHaveText(dictation.ex.reveal!.ar);
+      await expect(page.locator('.reveal-en')).toHaveText(dictation.ex.reveal!.en);
+      await expect(page.locator('.reveal-answer')).toHaveCount(0);
+      // Still this item, locked: nothing more is written or checked on it.
+      await expect(page.locator('.ex-sub')).toHaveText(sub!);
+      await expect(page.getByRole('button', { name: /^Show me/ })).toBeDisabled();
+      await expect(bar(page).getByRole('button', { name: 'Continue' })).toBeFocused();
+      const shown = await page.locator('.runner-main').elementHandle();
+      await page.keyboard.press('Enter');
+      await page.waitForFunction((el) => !el?.isConnected, shown);
+      // A skip is a miss, as before: the item is in Review.
+      const review = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('qalam.review.v1') ?? '{}') as object));
+      expect(review.some((k) => k.endsWith(`|${dictation.ex.text}`))).toBe(true);
+
+      // Listen and answer: the question heard, its meaning, and one answer.
+      await openFresh(page, route, answer.at);
+      await bar(page).getByRole('button', { name: 'Skip', exact: true }).click();
+      await expect(page.locator('.result-title')).toHaveText('Skipped');
+      await expect(page.locator('.reveal-ar')).toHaveText(answer.ex.reveal!.ar);
+      await expect(page.locator('.reveal-en')).toHaveText(answer.ex.reveal!.en);
+      await expect(page.locator('.reveal-answer')).toHaveText(`One answer: ${answer.ex.text}`);
+      await bar(page).getByRole('button', { name: 'Continue' }).click();
+      await expect(page.locator('.ex-sub')).not.toHaveText(answer.ex.prompt);
+    });
+
     // TO-53 item C (cold run item 4): Listen and answer's line shows as many slots as the Hint's answer has
     // words, never the longest answer's; the short answer and the longer one still count, and the line
     // follows the longer one once its first word is written.
@@ -1754,7 +1800,7 @@ test('R-98: a stroke cancelled mid-word on a single word pad is erased and never
   await open(page, route);
   for (let i = 0; i < at; i++) {
     if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click();
-    else await bar(page).getByRole('button', { name: 'Skip', exact: true }).click();
+    else await skipItem(page);
   }
   await expect(page.locator('.ex-write .pad:not(.is-flow)')).toBeVisible();
   await page.evaluate(() =>
@@ -2274,8 +2320,7 @@ test.describe('outside a lesson, with the default settings (IV&V F-2)', () => {
         if (words && words.length > 1 && words.every(Boolean)) return words;
       }
       if (await page.locator('.ex-intro').count()) await bar(page).locator('.btn-primary').click();
-      else if (await bar(page).getByRole('button', { name: 'Skip', exact: true }).count())
-        await bar(page).getByRole('button', { name: 'Skip', exact: true }).click();
+      else if (await bar(page).getByRole('button', { name: 'Skip', exact: true }).count()) await skipItem(page);
       else await bar(page).locator('.btn-primary').click();
       await page.waitForTimeout(150);
     }
@@ -2331,7 +2376,7 @@ test.describe('outside a lesson, with the default settings (IV&V F-2)', () => {
     await expect(page.locator('.runner-count')).toHaveText(`0/${items.length}`);
     for (let i = 0; i < at; i++) {
       const shown = await page.locator('.runner-main').elementHandle();
-      await page.getByRole('button', { name: 'Skip', exact: true }).click();
+      await skipItem(page);
       await page.waitForFunction((el) => !el?.isConnected, shown);
     }
     await expect(page.locator('.pad.is-flow')).toBeVisible();
