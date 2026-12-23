@@ -113,3 +113,28 @@ describe('stored values are checked one entry at a time (RT-02)', () => {
     }
   });
 });
+
+// TO-52 A: a part's record keeps which writing items were written with the pen and passed, by review key.
+describe('the written items on a part record', () => {
+  const rec = (wrote: unknown) =>
+    cleanProgress({
+      'm1-l1': { written: { best: 1, total: 6, at: '2026-12-01T00:00:00.000Z', ...(wrote === undefined ? {} : { wrote }) } },
+    });
+  it('keeps a sound list of keys, each once and sorted', () => {
+    expect(rec(['write|recall||مرحبا', 'write|copy||أنا', 'write|copy||أنا'])['m1-l1']?.written?.wrote).toEqual([
+      'write|copy||أنا',
+      'write|recall||مرحبا',
+    ]);
+    expect(rec([])['m1-l1']?.written?.wrote).toEqual([]);
+  });
+  it('reads an unsound list, places included (TO-52 IV&V F-3), as nothing written, and keeps the record', () => {
+    for (const bad of ['a,b', [1, 2], [''], ['ok', 3], ['x\n'], { 0: 'a' }, null, Array(1001).fill('k')]) {
+      const r = rec(bad)['m1-l1']?.written;
+      expect(r, JSON.stringify(bad)).toBeDefined();
+      expect(r?.wrote, JSON.stringify(bad)).toEqual([]);
+    }
+  });
+  it('a record with no list is one saved before Qalam kept it', () => {
+    expect(rec(undefined)['m1-l1']?.written).not.toHaveProperty('wrote');
+  });
+});

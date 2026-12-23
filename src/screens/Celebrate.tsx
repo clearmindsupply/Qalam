@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
+import { holdOpenings } from '../audio/speech';
 import { reducedMotion } from '../core/motion';
 import { findLesson, partsOf, unitLabelOf } from '../course';
 import { ALPHABET_28, BADGE_IDS, ctxNow, findBadge, lessonComplete, lookOf, STREAK_TIERS, tierNumber, unlockText } from '../course/badges';
@@ -28,7 +29,11 @@ interface Playing {
 
 let playing: Playing | null = null;
 const listeners = new Set<() => void>();
-const emit = () => listeners.forEach((l) => l());
+const emit = () => {
+  // An item opened under the page waits to speak until the page closes (cold run TO-51 item 6).
+  holdOpenings(playing !== null);
+  listeners.forEach((l) => l());
+};
 const subscribe = (cb: () => void) => {
   listeners.add(cb);
   return () => {

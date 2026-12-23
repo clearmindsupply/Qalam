@@ -231,6 +231,14 @@ export function textOf(resp: MessageResponse): string {
   return resp.content?.find((b) => b.type === 'text')?.text ?? '';
 }
 
+/**
+ * An error as Settings shows it, under Test connection: the fields it names are just above, so it
+ * never says "in Settings" (cold run TO-51 item 15). "Check it in Settings." names the key.
+ */
+export function inSettings(message: string): string {
+  return message.replace(/\bCheck it in Settings\./g, 'Check the key above.').replace(/ in Settings\b/g, ' above');
+}
+
 export async function testConnection(): Promise<string> {
   const r = await callClaude({
     model: cfg.model,

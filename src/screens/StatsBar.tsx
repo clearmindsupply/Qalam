@@ -9,8 +9,9 @@ import { DROP_PATH, DROP_SHINE, Seal } from './Seal';
 /**
  * The stats bar (gamify spec 3.7): streak, daily goal, level and badges, on every screen. Every pill
  * opens the Achievements page at its section. Compact shows the streak and goal only. At 760px and
- * under the goal pill is the ring alone and the level pill reads "Lv 12" (TO-20 F1); the numbers
- * stay in each pill's accessible name.
+ * under the goal pill is the ring alone and the level pill reads "Lv 12" (TO-20 F1); on Home and in
+ * the compact bar the ring keeps its short number, "40/60" (TO-52 G). The numbers stay in each pill's
+ * accessible name.
  */
 
 /** The streak drop: filled once today counts, an outline until then. */
@@ -81,6 +82,12 @@ export const goalName = (xp: number, goal: number) =>
 
 /** The goal pill's text: "40 of 60 XP" on the way, "247 XP today" once met (40B-15). The ring's check says it is met. */
 export const goalText = (xp: number, goal: number) => (xp >= goal ? `${xp} XP today` : `${xp} of ${goal} XP`);
+
+/**
+ * The goal pill's number at phone width, where "40 of 60 XP" does not fit beside the other pills:
+ * "40/60" on the way, "247 XP" once met (cold run TO-51 item 14: the ring alone showed no number).
+ */
+export const goalShort = (xp: number, goal: number) => (xp >= goal ? `${xp} XP` : `${xp}/${goal}`);
 
 /** Everything the bar shows, worked out once. */
 export function useProgressStats() {
@@ -334,6 +341,9 @@ export function StatsBar({
         <GoalRing xp={xp} goal={goal} />
         <span className="pill-text" aria-hidden="true">
           {goalText(xp, goal)}
+        </span>
+        <span className="pill-short" aria-hidden="true">
+          {goalShort(xp, goal)}
         </span>
       </button>
       {mode !== 'compact' && (

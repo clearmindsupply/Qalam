@@ -1,5 +1,15 @@
 import { useRef, useState, type ChangeEvent } from 'react';
-import { ClaudeError, looksLikeKey, MODELS, testConnection, updateClaude, useClaude, type ClaudeModel, type Effort } from '../ai/claude';
+import {
+  ClaudeError,
+  inSettings,
+  looksLikeKey,
+  MODELS,
+  testConnection,
+  updateClaude,
+  useClaude,
+  type ClaudeModel,
+  type Effort,
+} from '../ai/claude';
 import { clearProfile, useProfile } from '../ai/profile';
 import { speak, useVoices } from '../audio/tts';
 import {
@@ -155,7 +165,7 @@ function ClaudeSection() {
       const reply = await testConnection();
       setTest({ state: 'ok', msg: `Connected. Claude replied: ${reply}` });
     } catch (e) {
-      setTest({ state: 'fail', msg: e instanceof ClaudeError ? e.message : 'The test did not go through.' });
+      setTest({ state: 'fail', msg: e instanceof ClaudeError ? inSettings(e.message) : 'The test did not go through.' });
     }
   };
   return (

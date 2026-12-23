@@ -8,7 +8,7 @@ import { ChooseExercise } from './ChooseExercise';
 import { IntroCard, type IntroNext } from './IntroCard';
 import { LetterBuilder } from './LetterBuilder';
 import { MatchPairs } from './MatchPairs';
-import { advance, gradedCount, isGraded, startRun } from './run';
+import { advance, gradedCount, isGraded, passedWithPen, startRun } from './run';
 import { nextCombo, type Reward } from './tries';
 import { WordBank } from './WordBank';
 import { WritingExercise } from './WritingExercise';
@@ -59,8 +59,12 @@ export interface RunnerProps {
   onAnswer?: (ex: Exercise, ok: boolean) => { xp: number; grant: GrantResult } | null;
   /** Called with each first-try answer when the item is finished (retries and intro cards are not reported): review. */
   onResult?: (ex: Exercise, ok: boolean) => void;
-  /** Called once each time the set is finished, with graded items only (intro cards are not answers). Returns the XP it earned. */
-  onFinish?: (firstTry: number, total: number) => number | void;
+  /**
+   * Called once each time the set is finished, with graded items only (intro cards are not answers),
+   * and what the run holds: `answered`, the answers the learner gave, right or wrong (a Skip is none).
+   * Returns the XP it earned.
+   */
+  onFinish?: (firstTry: number, total: number, run: FinishedRun) => number | void;
   /** Label for the button that leaves after finishing */
   exitLabel?: string;
   /** Optional button to move on after finishing */
@@ -69,12 +73,31 @@ export interface RunnerProps {
   keep?: () => void;
   /** A course part: a perfect one gets the teacher's mark (addendum 5.6) */
   part?: boolean;
+  /** The summary's heading and note when every item was skipped, in place of "<title> complete" and NOTHING_ANSWERED (Today) */
+  skipped?: { title: string; note: string };
 }
+
+/** What a finished run holds, beyond its first-try count. */
+export interface FinishedRun {
+  /** Answers the learner gave (a check, a finished match), right or wrong, retries included; a Skip is not one */
+  answered: number;
+  /** Places in the set of the writing items written with the pen and passed in this run (TO-52 A) */
+  wrote: number[];
+}
+
+/** What the summary says when every item was skipped: no praise word, no XP (cold run TO-51 item 12). */
+export const NOTHING_ANSWERED = 'Every item was skipped, so there is no XP this time.';
+
+/** Today's summary when every item was skipped: Today is not done, so it does not say "complete" (TO-52 IV&V F-7, R-143). */
+export const TODAY_NOT_DONE = {
+  title: 'Today: every item skipped',
+  note: 'Every item was skipped, so there is no XP this time, and Today is not done yet.',
+};
 
 /** Today's XP so far. */
 const dayXp = () => loadStats().days[dayKey()]?.xp ?? 0;
 
-export function Runner({ set, onExit, onAnswer, onResult, onFinish, exitLabel = 'Back to start', next, keep, part }: RunnerProps) {
+export function Runner({ set, onExit, onAnswer, onResult, onFinish, exitLabel = 'Back to start', next, keep, part, skipped }: RunnerProps) {
   const [run, setRun] = useState(() => startRun(set.exercises));
   /** When this run started, the XP it has earned, today's XP when it started, and when it finished. */
   const [session, setSession] = useState(() => ({ start: Date.now(), xp: 0, dayStart: dayXp(), end: 0 }));
@@ -83,6 +106,12 @@ export function Runner({ set, onExit, onAnswer, onResult, onFinish, exitLabel = 
   const combo = useRef(0);
   /** The appearance whose first answer has been taken (its queue key) */
   const answeredKey = useRef<string | null>(null);
+  /** Answers the learner gave in this run: an exercise's own check, never the miss a Skip stands for */
+  const answers = useRef(0);
+  /** The same count for rendering, so the summary knows at its first frame whether anything was answered */
+  const [answeredN, setAnswered] = useState(0);
+  /** Writing items written with the pen and passed in this run, by their place in the set */
+  const wrote = useRef(new Set<number>());
   const [drawer, setDrawer] = useState<DrawerEvent | null>(null);
   const { queue, pos, firstTry, done: doneCount } = run;
   // The bar and the counter move with every card; the score counts answers only.
@@ -108,16 +137,26 @@ export function Runner({ set, onExit, onAnswer, onResult, onFinish, exitLabel = 
     return { xp, combo: combo.current, goalMet: g?.goalMet };
   };
 
+  /** An exercise reports an answer the learner gave. */
+  const given = (ok: boolean): Reward | null => {
+    answers.current++;
+    setAnswered((n) => n + 1);
+    return answer(ok);
+  };
+
   const onDone = (ok: boolean) => {
     const cur = queue[pos];
     // An item ended without an answer (Skip) still has its first answer: a miss.
     if (cur && !cur.retry && isGraded(cur.ex) && answeredKey.current !== cur.key) answer(false);
+    if (cur && passedWithPen(cur.ex, ok)) wrote.current.add(cur.index);
     const { state, report } = advance(run, ok);
     setRun(state);
     if (report) onResult?.(cur.ex, ok);
   };
 
   const finished = pos >= queue.length;
+  // Nothing was answered: every graded item was skipped (cold run TO-51 item 12).
+  const skippedAll = finished && graded > 0 && answeredN === 0;
   const progress = Math.min(1, doneCount / total);
 
   const reported = useRef(false);
@@ -128,12 +167,15 @@ export function Runner({ set, onExit, onAnswer, onResult, onFinish, exitLabel = 
     }
     if (reported.current) return;
     reported.current = true;
-    const xp = onFinish?.(firstTry, graded);
+    const xp = onFinish?.(firstTry, graded, { answered: answers.current, wrote: [...wrote.current].sort((a, b) => a - b) });
     setSession((s) => ({ ...s, xp: s.xp + (xp || 0), end: Date.now() }));
   }, [finished, firstTry, graded, onFinish]);
 
   const again = () => {
     combo.current = 0;
+    answers.current = 0;
+    setAnswered(0);
+    wrote.current = new Set();
     setRun(startRun(set.exercises, '-again'));
     setSession({ start: Date.now(), xp: 0, dayStart: dayXp(), end: 0 });
   };
@@ -167,12 +209,14 @@ export function Runner({ set, onExit, onAnswer, onResult, onFinish, exitLabel = 
 
       {finished ? (
         <CompleteScreen
-          title={`${set.title} complete`}
+          title={skippedAll && skipped ? skipped.title : `${set.title} complete`}
           perfect={graded > 0 && firstTry === graded}
+          praise={!skippedAll}
+          note={skippedAll ? (skipped?.note ?? NOTHING_ANSWERED) : undefined}
           mark={part}
           tiles={[
             { kind: 'xp', label: 'XP earned', value: session.xp, format: (n) => `+${n}` },
-            ...(graded > 0
+            ...(graded > 0 && !skippedAll
               ? [
                   {
                     kind: 'first',
@@ -193,7 +237,7 @@ export function Runner({ set, onExit, onAnswer, onResult, onFinish, exitLabel = 
       ) : (
         <main className="runner-main" key={queue[pos].key}>
           {queue[pos].retry && <p className="retry-note">Another try at one you missed.</p>}
-          {render(queue[pos].ex, onDone, answer, {
+          {render(queue[pos].ex, onDone, given, {
             index: intros.indexOf(queue[pos].ex) + 1,
             count: intros.length,
             next: nextOf(queue[pos + 1]?.ex),

@@ -34,7 +34,10 @@ export interface DayStat {
 }
 
 export interface KeepStats {
-  /** Pen items answered in Keep writing */
+  /**
+   * Pen items written and passed in Keep writing (TO-52 A). Counts saved before then also hold
+   * items that were answered wrong or skipped; they are kept, as no one can tell them apart.
+   */
   items: number;
   /** Of those, right on the first try */
   right: number;

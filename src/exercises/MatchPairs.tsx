@@ -6,6 +6,7 @@ import { useDragEngine } from '../dnd/useDragEngine';
 import { useFlip } from '../dnd/useFlip';
 import { matchNote, type Bit } from './explain';
 import { Bits } from './ExplainSlip';
+import { isSoundCard } from './match';
 import { matchOffersShowAnswer, matchReported, type Reward } from './tries';
 import type { MatchExercise } from './types';
 import { CheckBar } from './ui';
@@ -75,7 +76,8 @@ export function MatchPairs({
     return () => clearTimeout(t);
   }, [flash]);
 
-  const voice = (c: Card) => sayChoice(c.text, c.say);
+  // A card that says how its pair sounds is not read out (a letter's sound, a transliteration).
+  const voice = (c: Card) => (c.side === 'b' && isSoundCard(ex, c.pair) ? false : sayChoice(c.text, c.say));
 
   const attempt = (x: string, y: string) => {
     const a = byId.get(x)!,

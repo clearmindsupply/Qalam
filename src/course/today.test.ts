@@ -6,6 +6,7 @@ import { wordsDone } from './keep';
 import type { Progress } from './progress';
 import { itemKey, type ReviewState } from './review';
 import { currentLesson, dayKey, isPen, TODAY_CHECKS, TODAY_REVIEW, TODAY_SIZE, todaySet, todayText } from './today';
+import { entry } from './vocab';
 import { isWordsPartId } from './words';
 
 const AT = '2026-12-01T00:00:00.000Z';
@@ -52,31 +53,33 @@ describe('Today', () => {
           expect(s.exercises.length, where).toBeLessThanOrEqual(TODAY_SIZE);
           expect(s.review, where).toBeLessThanOrEqual(TODAY_REVIEW);
           expect(s.checks, where).toBeLessThanOrEqual(TODAY_CHECKS);
-          expect(s.review + s.writing + s.checks, where).toBe(s.exercises.length);
+          // Each new word is two items: its card, then its check (TO-52 C).
+          expect(s.review + s.writing + 2 * s.checks, where).toBe(s.exercises.length);
           // No item twice.
           expect(new Set(s.exercises.map(itemKey)).size, where).toBe(s.exercises.length);
         }
   });
 
-  it('runs about 12 items: Review first, then writing, then 2 New words checks', () => {
+  it('runs about 12 items: Review first, then writing, then 2 new words, each card before its check', () => {
     const progress = PROGRESSES['a module'];
     const due = [...tapItems.slice(0, 2), ...penReview.slice(0, 1)];
     const s = todaySet(progress, dueOf(due), DAY)!;
     expect(s.exercises).toHaveLength(TODAY_SIZE);
-    expect([s.review, s.writing, s.checks]).toEqual([3, 7, 2]);
+    expect([s.review, s.writing, s.checks]).toEqual([3, 5, 2]);
     expect(s.exercises.slice(0, 3).map(itemKey)).toEqual(expect.arrayContaining(due.map(itemKey)));
-    const writing = s.exercises.slice(3, 10);
+    const writing = s.exercises.slice(3, 8);
     expect(writing.every((ex) => ex.kind === 'write' && ex.mode === 'recall')).toBe(true);
     // Writing alternates between memory (an English cue) and dictation (audio).
-    expect(writing.filter((ex) => ex.kind === 'write' && ex.audio).length).toBeGreaterThanOrEqual(3);
-    expect(writing.filter((ex) => ex.kind === 'write' && !ex.audio).length).toBeGreaterThanOrEqual(3);
+    expect(writing.filter((ex) => ex.kind === 'write' && ex.audio).length).toBeGreaterThanOrEqual(2);
+    expect(writing.filter((ex) => ex.kind === 'write' && !ex.audio).length).toBeGreaterThanOrEqual(2);
+    expect(s.exercises.slice(8, 10).every((ex) => ex.kind === 'intro')).toBe(true);
     expect(s.exercises.slice(10).every((ex) => ex.kind === 'choose')).toBe(true);
   });
 
   it('makes room for writing when Review holds many tap items', () => {
     const s = todaySet(PROGRESSES['a module'], dueOf(tapItems.slice(0, 5)), DAY)!;
     expect(s.exercises).toHaveLength(TODAY_SIZE);
-    expect([s.review, s.writing, s.checks]).toEqual([4, 6, 2]);
+    expect([s.review, s.writing, s.checks]).toEqual([2, 6, 2]);
   });
 
   it('writes only from lessons with progress, and takes the checks from the current unit', () => {
@@ -210,7 +213,7 @@ describe('Today', () => {
         expect(checks).toHaveLength(TODAY_CHECKS);
         for (const ex of checks) expect(next.has(ex.key), ex.key).toBe(true);
         expect(s.few).toBeNull();
-        expect(todayText(s, true)).toMatch(/and 2 new words\.$/);
+        expect(todayText(s, true)).toMatch(/and 2 new words, each shown on its card, then checked\.$/);
       }
     });
 
@@ -243,7 +246,7 @@ describe('Today', () => {
       expect(s.few).toEqual({ left: 0, module: 'Letters and sounds', letters: true });
       // The card says only where the words are, which is true here too: this learner has already written unit 3's letters.
       const text = todayText(s, true);
-      expect(text).toMatch(/\. The next new words come in a later unit\.$/);
+      expect(text).toMatch(/\. New words come in a later unit\.$/);
       expect(text).not.toMatch(/letters/);
     });
 
@@ -256,7 +259,7 @@ describe('Today', () => {
       expect(s.checks).toBe(0);
       expect(s.few).toEqual({ left: 0, module: 'Letters and sounds', letters: true });
       const text = todayText(s, true);
-      expect(text).toMatch(/\. The next new words come in a later unit\.$/);
+      expect(text).toMatch(/\. New words come in a later unit\.$/);
       expect(text).not.toMatch(/letters/);
     });
 
@@ -297,19 +300,27 @@ describe('Today', () => {
       expect(currentLesson(lastOne)?.id).toBe('m1-l5');
       s = todaySet(lastOne, {}, DAY)!;
       expect(s.checks).toBe(1);
-      expect(s.exercises.slice(s.review + s.writing).map(itemKey)).toEqual(words.filter((ex) => ex.key === 'ما هذا').map(itemKey));
+      expect(s.exercises.slice(s.review + s.writing + s.checks).map(itemKey)).toEqual(
+        words.filter((ex) => ex.key === 'ما هذا').map(itemKey),
+      );
       expect(s.few).toEqual({ left: 1, module: 'First conversations', letters: false });
-      expect(todayText(s, true)).toMatch(/, and 1 new word\. No other new words are left in First conversations\.$/);
+      expect(todayText(s, true)).toMatch(
+        /, and 1 new word, shown on its card, then checked\. No other new words are left in First conversations\.$/,
+      );
 
       // Lesson 5's New words open, and Review asks 5 of its 6 checks today: those 5 come back as new on a later
       // day, so they are left too, and the card does not say that none are (INT-3).
       const review = dueOf(words.slice(0, 5));
       s = todaySet(one, review, DAY)!;
       expect(s.checks).toBe(1);
-      // Review's 5 come first; the new word is last.
-      expect(s.exercises.slice(s.review + s.writing).map(itemKey)).toEqual([itemKey(words[5])]);
+      // Review comes first: 4 of the 5 due, since with the new word's card the pen-half rule sets one tap item
+      // aside; the new word is last, after its card.
+      expect([s.review, s.writing, s.checks]).toEqual([4, 6, 1]);
+      expect(s.exercises.slice(s.review + s.writing).map(itemKey)).toEqual([`intro|${words[5].key}`, itemKey(words[5])]);
       expect(s.few).toEqual({ left: 6, module: 'First conversations', letters: false });
-      expect(todayText(s, true)).toMatch(/: 5 to review, \d+ to write from what you have studied, and 1 new word\.$/);
+      expect(todayText(s, true)).toBe(
+        '12 items, 6 with the pen: 4 to review, 6 to write from what you have studied, and 1 new word, shown on its card, then checked.',
+      );
 
       // Alif Baa unit 2's New words done, its Write open: unit 3's words wait for unit 3 (R-114).
       const ab = progressOf([whole('ab-u1'), wordsOnly('ab-u2')]);
@@ -317,15 +328,14 @@ describe('Today', () => {
       s = todaySet(ab, {}, DAY)!;
       expect(s.checks).toBe(0);
       expect(s.few).toEqual({ left: 0, module: 'Letters and sounds', letters: true });
-      expect(todayText(s, true)).toMatch(/\. The next new words come in a later unit\.$/);
+      expect(todayText(s, true)).toMatch(/\. New words come in a later unit\.$/);
 
-      // A new learner: unit 1 has no New words, and the later units' words wait for those units (R-114).
+      // A new learner: unit 1 has no New words, and the later units' words wait for those units (R-114). The line
+      // reads naturally before any lesson: it never says "the next new words" (cold run TO-51 item 18, TO-52 G).
       s = todaySet({}, {}, DAY)!;
       expect(s.checks).toBe(0);
       expect(s.few?.letters).toBe(true);
-      expect(todayText(s, false)).toMatch(
-        /^\d+ items, \d+ with the pen: \d+ to write from this unit\. The next new words come in a later unit\.$/,
-      );
+      expect(todayText(s, false)).toMatch(/^\d+ items, \d+ with the pen: \d+ to write from this unit\. New words come in a later unit\.$/);
 
       // Every part done: no module to draw from.
       s = todaySet(progressOf(ALL_LESSONS.map((l) => whole(l.id))), {}, DAY)!;
@@ -366,16 +376,16 @@ describe('Today', () => {
       s = todaySet(progress, Object.fromEntries(Object.entries(reviewAt(1, day1.getTime() - 3_600_000)).slice(0, 3)), day1)!;
       expect([s.review, s.checks]).toEqual([3, 1]);
       expect(s.few).toEqual({ left: 4, module: 'Letters and sounds', letters: true });
-      expect(todayText(s, true)).toMatch(/, and 1 new word\.$/);
+      expect(todayText(s, true)).toMatch(/, and 1 new word, shown on its card, then checked\.$/);
 
       // Answered right on day 1, the 4 are next due 3 days on. Day 2: they come back as new, from unit 8.
       s = todaySet(progress, reviewAt(2, day1.getTime() + 3 * 86_400_000), day2)!;
       expect([s.review, s.checks]).toEqual([0, 2]);
       const unit8 = keysIn('ab-u8', 'words-3');
-      for (const ex of s.exercises.slice(s.writing)) expect(ex.kind === 'choose' && unit8.has(ex.key), itemKey(ex)).toBe(true);
+      for (const ex of s.exercises.slice(s.writing + s.checks)) expect(ex.kind === 'choose' && unit8.has(ex.key), itemKey(ex)).toBe(true);
       expect(s.few).toBeNull();
       text = todayText(s, true);
-      expect(text).toMatch(/, and 2 new words\.$/);
+      expect(text).toMatch(/, and 2 new words, each shown on its card, then checked\.$/);
       expect(text).not.toMatch(/later unit|left/);
     });
 
@@ -399,7 +409,7 @@ describe('Today', () => {
       const s = todaySet(progress, dueOf(words), DAY)!;
       expect(s.checks).toBe(0);
       expect(s.few).toEqual({ left: 0, module: 'Letters and sounds', letters: true });
-      expect(todayText(s, true)).toMatch(/\. The next new words come in a later unit\.$/);
+      expect(todayText(s, true)).toMatch(/\. New words come in a later unit\.$/);
     });
   });
 
@@ -422,8 +432,27 @@ describe('Today', () => {
 
   it('describes itself on the card', () => {
     const s = todaySet(PROGRESSES['a module'], dueOf(tapItems.slice(0, 2)), DAY)!;
-    expect(todayText(s, true)).toBe('12 items, 8 with the pen: 2 to review, 8 to write from what you have studied, and 2 new words.');
+    expect(todayText(s, true)).toBe(
+      '12 items, 6 with the pen: 2 to review, 6 to write from what you have studied, and 2 new words, each shown on its card, then checked.',
+    );
     const fresh = todaySet({}, {}, DAY)!;
     expect(todayText(fresh, false)).toMatch(/^\d+ items, \d+ with the pen: \d+ to write from this unit/);
+  });
+
+  /**
+   * Cold run TO-51 item 5 (TO-52 C): Today's checks asked about words never shown ("What does this word
+   * mean? البَرْلَمان" from a lesson not started). Each new word's card now comes first, as in New words.
+   */
+  it("shows each new word's card before its check, and the card is that word", () => {
+    for (const [name, progress] of Object.entries(PROGRESSES)) {
+      const s = todaySet(progress, {}, DAY)!;
+      const checks = s.exercises.flatMap((ex, i) => (ex.kind === 'choose' ? [{ ex, i }] : []));
+      expect(checks.length, name).toBe(s.checks);
+      for (const { ex, i } of checks) {
+        const card = s.exercises.slice(0, i).find((x) => x.kind === 'intro' && x.word === ex.key.split('|')[0]);
+        expect(card, `${name}: ${ex.key}`).toBeDefined();
+        expect(card?.kind === 'intro' && card.en, ex.key).toBe(entry(ex.key).en);
+      }
+    }
   });
 });

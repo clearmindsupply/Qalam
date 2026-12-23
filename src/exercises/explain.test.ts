@@ -12,6 +12,7 @@ import type { ScoreResult } from '../writing/scorer';
 import {
   bitsText,
   dotMap,
+  oneStop,
   explain,
   explainText,
   firstLetterDiff,
@@ -110,7 +111,7 @@ group('word bank, letter builder, match', () => {
       answerSay: 'أَنا بِخَيْر',
     };
     const rows = explain(ar, { kind: 'wordbank', tiles: ['أنا', 'بيت'] }, arabic);
-    expect(text(rows, 'answer')).toBe(`أنا بخير (${entry('أنا').tr} ${entry('بخير').tr}) means “I am fine.”.`);
+    expect(text(rows, 'answer')).toBe(`أنا بخير (${entry('أنا').tr} ${entry('بخير').tr}) means “I am fine.”`);
     expect(text(rows, 'yours')).toBe('أنا بيت');
     expect(text(rows, 'why')).toBe(`بيت is not in this sentence. It means “${entry('بيت').en}”.`);
     const en: Exercise = {
@@ -170,7 +171,7 @@ group('pen templates and the Why row', () => {
   it('a dictation is Listen and write', () => {
     const ex = dictate(S('A house.', 'بيت'));
     const rows = explain(ex, { kind: 'write', result: result(), target: { text: ex.text, say: ex.say, keys: ex.keys } }, arabic);
-    expect(text(rows, 'answer')).toBe(`You heard ${ex.reveal!.ar}, “A house.”.`);
+    expect(text(rows, 'answer')).toBe(`You heard ${ex.reveal!.ar}, “A house.”`);
     expect(text(rows, 'why')).toBe('Compare with the green model and try again.');
     expect(text(explain(ex, { kind: 'write', result: result(), target: { text: ex.text }, retried: true }, arabic), 'why')).toBe(
       'Compare with the green model.',
@@ -218,7 +219,7 @@ group('pen templates and the Why row', () => {
     }
     const noKeys: WriteExercise = { kind: 'write', mode: 'copy', text: 'بيت كبير', prompt: '', en: 'A big house.' };
     expect(text(explain(noKeys, { kind: 'write', result: result(), target: { text: noKeys.text } }, arabic), 'answer')).toBe(
-      'بيت كبير means “A big house.”.',
+      'بيت كبير means “A big house.”',
     );
   });
 });
@@ -416,7 +417,7 @@ group('TO-42A: the slip under a named word, the dot count, sentence words and qu
     };
     const rows = explain(ex, { kind: 'write', result: result(), target: { text: ex.text, say: ex.say } }, arabic);
     expect(text(rows, 'answer')).toBe(
-      `You heard هَلْ أَنْتَ طالِب, “Are you a student?” (to a man). One answer is نَعَم أَنا طالِب, “Yes, I'm a student.”.`,
+      `You heard هَلْ أَنْتَ طالِب, “Are you a student?” (to a man). One answer is نَعَم أَنا طالِب, “Yes, I'm a student.”`,
     );
   });
 });
@@ -430,5 +431,30 @@ group('copy rules', () => {
     expect(all).not.toMatch(/[—–!]/);
     expect(Object.keys(ARABIC_LETTER_NAMES)).toHaveLength(28);
     expect(describe('ى')).toBe('ى, the long a at the end of a word sound');
+  });
+});
+
+group('one full stop after a quote (cold run TO-51 item 13, TO-52 G)', () => {
+  it('drops the full stop after a quote that ends in its own mark, and keeps it after one that does not', () => {
+    expect(bitsText(oneStop(['means ', '“I am fine.”', '.']))).toBe('means “I am fine.”');
+    expect(bitsText(oneStop(['means “Are you a student?”.']))).toBe('means “Are you a student?”');
+    expect(bitsText(oneStop(['means ', '“a house”', '.']))).toBe('means “a house”.');
+    // A full stop after Arabic, or after a note that follows the quote, stays.
+    expect(bitsText(oneStop(['“A house.” (to a man)', '.']))).toBe('“A house.” (to a man).');
+    expect(bitsText(oneStop([{ ar: 'بيت' }, '.']))).toBe('بيت.');
+  });
+
+  it('a Build a sentence slip says what its English means with one full stop', () => {
+    const ex: Exercise = {
+      kind: 'wordbank',
+      prompt: "I'm an Egyptian student.",
+      promptLang: 'en',
+      answerLang: 'ar',
+      tiles: ['أنا', 'طالب', 'مصري', 'كبير'],
+      answers: [['أنا', 'طالب', 'مصري']],
+    };
+    const rows = explain(ex, { kind: 'wordbank', tiles: ['أنا', 'كبير', 'مصري'] }, arabic);
+    expect(text(rows, 'answer')).toBe("أنا طالب مصري means “I'm an Egyptian student.”");
+    expect(explainText(rows)).not.toMatch(/[.?!]”\./);
   });
 });

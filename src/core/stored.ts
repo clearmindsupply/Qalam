@@ -114,7 +114,23 @@ export const cleanFirst = (first: unknown, at: string): { first?: string } =>
 /** A part result with sound numbers, or null. A best above the total is clamped, as a loaded file is. */
 function cleanPart(r: unknown): PartResult | null {
   if (!isObj(r) || !isInt(r.total, 0, 10_000) || !isInt(r.best, 0, 10_000) || !isDate(r.at)) return null;
-  return { best: Math.min(r.best, r.total), total: r.total, at: r.at, ...cleanFirst(r.first, r.at) };
+  return { best: Math.min(r.best, r.total), total: r.total, at: r.at, ...cleanFirst(r.first, r.at), ...cleanWrote(r.wrote) };
+}
+
+/** A part holds a few dozen items; a review key is at most a few hundred characters (a match item). */
+const MAX_WROTE = 1000;
+const MAX_WROTE_KEY = 4000;
+
+/**
+ * A part's writing items written with the pen (TO-52 A): review keys, each once, sorted. No list at
+ * all is a record saved before Qalam kept one, which counts every writing item as written. A list
+ * that is there but not sound (hostile data, or the places an unreleased build stored, TO-52 IV&V
+ * F-3) is read as nothing written: it never credits an item it cannot name.
+ */
+export function cleanWrote(v: unknown): { wrote?: string[] } {
+  if (v === undefined) return {};
+  if (!Array.isArray(v) || v.length > MAX_WROTE || !v.every((x) => isText(x, MAX_WROTE_KEY) && x.length > 0)) return { wrote: [] };
+  return { wrote: [...new Set(v as string[])].sort() };
 }
 
 /**

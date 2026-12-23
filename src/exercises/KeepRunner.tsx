@@ -10,6 +10,8 @@ import { dayKey } from '../course/today';
 import { getSettings } from '../core/settings';
 import { Drop, StatsBar, type DrawerEvent } from '../screens/StatsBar';
 import { CompleteScreen } from './CompleteScreen';
+import { passedWithPen } from './run';
+import { NOTHING_ANSWERED } from './Runner';
 import { IntroCard } from './IntroCard';
 import type { Reward } from './tries';
 import type { WriteExercise } from './types';
@@ -35,6 +37,11 @@ interface Toast {
 
 interface Session {
   xp: number;
+  /** Answers the learner gave (a check); a Skip is not one */
+  answered: number;
+  /** Items ended, skipped ones too: what "Right first try" is out of */
+  ended: number;
+  /** Items written with the pen and passed (TO-52 A): what "N written" counts */
   written: number;
   right: number;
   run: number;
@@ -71,7 +78,17 @@ export function KeepRunner({ focus, onExit }: { focus?: string; onExit: () => vo
   const [slot, setSlot] = useState<KeepSlot>(serve);
   const [step, setStep] = useState(0);
   const [summary, setSummary] = useState(false);
-  const [session, setSession] = useState<Session>(() => ({ xp: 0, written: 0, right: 0, run: 0, best: 0, dayStart: dayXp(), missed: [] }));
+  const [session, setSession] = useState<Session>(() => ({
+    xp: 0,
+    answered: 0,
+    ended: 0,
+    written: 0,
+    right: 0,
+    run: 0,
+    best: 0,
+    dayStart: dayXp(),
+    missed: [],
+  }));
   const [toast, setToast] = useState<Toast | null>(null);
   const [gain, setGain] = useState<{ id: number; xp: number } | null>(null);
   const [comboOut, setComboOut] = useState(0);
@@ -138,7 +155,8 @@ export function KeepRunner({ focus, onExit }: { focus?: string; onExit: () => vo
     counted.current = true;
     updateKeep((k) => ({
       ...k,
-      items: k.items + 1,
+      // Written with the pen and passed (TO-52 A); a skip or a miss is not a written item.
+      items: k.items + (ok ? 1 : 0),
       right: k.right + (first ? 1 : 0),
       sentences: k.sentences + (ok && wordCount(cur.text) >= 2 ? 1 : 0),
       words: k.words + (ok && slot.kind === 'recall' ? 1 : 0),
@@ -159,6 +177,12 @@ export function KeepRunner({ focus, onExit }: { focus?: string; onExit: () => vo
     return { xp, combo: run, note, pop: false, goalMet: g.goalMet };
   };
 
+  /** The exercise reports an answer the learner gave. */
+  const given = (ok: boolean): Reward | null => {
+    setSession((p) => ({ ...p, answered: p.answered + 1 }));
+    return answerNow(ok);
+  };
+
   const onDone = (ok: boolean) => {
     const cur = slot.items[step];
     if (cur.kind !== 'write') return next();
@@ -166,11 +190,13 @@ export function KeepRunner({ focus, onExit }: { focus?: string; onExit: () => vo
     if (answeredKey.current !== itemKey) answerNow(false);
     const s = state.current!;
     answerKeep(s, slot, cur, ok);
-    const written = session.written + 1;
+    // Only an item written with the pen and passed is written (cold run TO-51 item 1, TO-52 A).
+    const written = session.written + (passedWithPen(cur, ok) ? 1 : 0);
     if (!retry) recordResult(cur, ok);
-    if (MILESTONES.includes(written)) setToast({ id: ++ids.current, text: `${written} written` });
+    if (written > session.written && MILESTONES.includes(written)) setToast({ id: ++ids.current, text: `${written} written` });
     setSession((p) => ({
       ...p,
+      ended: p.ended + 1,
       written,
       missed: ok ? p.missed : [...p.missed.filter((m) => m.text !== cur.text), cur],
     }));
@@ -187,15 +213,17 @@ export function KeepRunner({ focus, onExit }: { focus?: string; onExit: () => vo
         </header>
         <CompleteScreen
           title={`Keep writing: ${session.written} written`}
-          perfect={session.written > 0 && session.right === session.written}
+          perfect={session.ended > 0 && session.right === session.ended}
+          praise={session.answered > 0}
+          note={session.answered === 0 && session.ended > 0 ? NOTHING_ANSWERED : undefined}
           tiles={[
             { kind: 'xp', label: 'XP earned', value: session.xp, format: (n) => `+${n}` },
-            ...(session.written
+            ...(session.ended
               ? [
                   {
                     kind: 'first' as const,
                     label: 'Right first try',
-                    value: Math.round((100 * session.right) / session.written),
+                    value: Math.round((100 * session.right) / session.ended),
                     format: (n: number) => `${n}%`,
                   },
                 ]
@@ -280,7 +308,7 @@ export function KeepRunner({ focus, onExit }: { focus?: string; onExit: () => vo
         {ex.kind === 'intro' ? (
           <IntroCard ex={ex} index={1} count={1} next="write" title="New word" onDone={onDone} />
         ) : ex.kind === 'write' ? (
-          <WritingExercise ex={ex} onDone={onDone} onAnswer={answerNow} />
+          <WritingExercise ex={ex} onDone={onDone} onAnswer={given} />
         ) : null}
       </main>
     </div>

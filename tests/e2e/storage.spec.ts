@@ -286,3 +286,53 @@ for (const [name, values] of [
       await page.close();
     }
   });
+
+/**
+ * Cold run TO-51 item 9 (TO-52 F): Check words as I write was found off when the learner never turned
+ * it off. Two Qalam windows in one Edge profile share the stored settings; each kept its own copy from
+ * when it opened, and any change in the older one (here the daily goal) wrote that whole copy back.
+ */
+test('a second window does not turn Check words as I write back off when it saves another setting', async ({ context }) => {
+  const settingsAt = (p: Page) =>
+    p.evaluate(() => JSON.parse(localStorage.getItem('qalam.settings.v1') ?? '{}') as Record<string, unknown>);
+  const older = await context.newPage();
+  await open(older, 'achievements/goal');
+  // The learner had it off for a while in that window.
+  await older.evaluate(() => localStorage.setItem('qalam.settings.v1', JSON.stringify({ autoCheck: false })));
+  await older.reload();
+  await older.waitForFunction(() => '__qalam' in window && document.fonts.status === 'loaded');
+  // Later, in a second window, they turn it back on.
+  const newer = await context.newPage();
+  await open(newer, 'settings');
+  const toggle = newer.getByRole('switch', { name: /Check words as I write/ });
+  await expect(toggle).not.toBeChecked();
+  await toggle.click();
+  await expect(toggle).toBeChecked();
+  expect(await settingsAt(newer)).toMatchObject({ autoCheck: true });
+  // The first window picks a daily goal: only the goal changes.
+  await older.locator('#goal').getByRole('button', { name: 'Change' }).click();
+  await older.getByRole('radio', { name: /90 XP a day/ }).click();
+  expect(await settingsAt(older)).toMatchObject({ autoCheck: true, dailyGoal: 90 });
+  // Both windows show it on, after a reload too.
+  await expect(toggle).toBeChecked();
+  await newer.reload();
+  await expect(newer.getByRole('switch', { name: /Check words as I write/ })).toBeChecked();
+});
+
+// Cold run TO-51 item 15 (TO-52 G): a failed Test connection, inside Settings, said "Check it in Settings".
+test('a key Claude refuses: Test connection says to check the key above, not "in Settings"', async ({ page }) => {
+  await page.route(API, (route) =>
+    route.fulfill({
+      status: 401,
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify({ type: 'error', error: { type: 'authentication_error', message: 'invalid x-api-key' } }),
+    }),
+  );
+  await open(page, 'settings');
+  await page.getByPlaceholder('sk-ant-api…').fill(KEY);
+  await page.getByRole('button', { name: 'Test connection' }).click();
+  const msg = page.locator('.msg-bad');
+  await expect(msg).toHaveText('Claude did not accept the API key. Check the key above.');
+  await expect(msg).not.toContainText('in Settings');
+});

@@ -1,4 +1,4 @@
-import type { CDPSession, Locator, Page } from '@playwright/test';
+import { expect, type CDPSession, type Locator, type Page } from '@playwright/test';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -289,3 +289,96 @@ export const checkWordsByHand = (page: Page) =>
     }
     localStorage.setItem(k, JSON.stringify({ ...cur, autoCheck: false }));
   });
+
+/**
+ * Give one answer in a part, right or wrong, skipping what comes before it: a stroke checked on a
+ * single item's pad, word bank or letter tiles, a word check's first option, or a match played out. A part where nothing was
+ * answered earns no finish XP and no praise word (TO-52 B), so specs that need those answer once
+ * and then skip. Returns the kind answered.
+ */
+export async function answerOne(page: Page): Promise<string> {
+  const bar = page.locator('.checkbar');
+  for (let guard = 0; guard < 40; guard++) {
+    if (await page.locator('.done').count())
+      throw new Error(`the part ended before anything could be answered (${page.url().split('#')[1]}, try ${guard})`);
+    if (await page.locator('.ex-intro').count()) {
+      await bar.locator('.btn-primary').click();
+      continue;
+    }
+    let kind = '';
+    if ((await page.locator('.ex-write').count()) && !(await page.locator('.answer-line').count())) {
+      const c = await page.context().newCDPSession(page);
+      const check = bar.getByRole('button', { name: 'Check', exact: true });
+      // The pad takes ink once it is laid out; a stroke that lands before that is drawn again.
+      for (let i = 0; i < 5 && (await check.isDisabled()); i++) {
+        await page.waitForTimeout(300);
+        const box = (await page.locator('.pad').boundingBox())!;
+        await penStroke(c, [
+          [box.x + box.width * 0.3, box.y + box.height * 0.3],
+          [box.x + box.width * 0.36, box.y + box.height * 0.33],
+          [box.x + box.width * 0.42, box.y + box.height * 0.3],
+        ]);
+        await check.isEnabled({ timeout: 1500 }).catch(() => false);
+      }
+      kind = 'pad';
+    } else if (await page.locator('.bank button').count()) {
+      // A word bank checks one tile; a word to build checks once every slot is filled.
+      const check = bar.getByRole('button', { name: 'Check', exact: true });
+      for (let i = 0; i < 10 && (await check.isDisabled()) && (await page.locator('.bank button').count()); i++)
+        await page.locator('.bank button').first().click();
+      kind = 'tiles';
+    } else if (await page.locator('.choose-opt').count()) {
+      await page.locator('.choose-opt').first().click();
+      kind = 'choose';
+    }
+    if (!kind && (await page.locator('.ex-match').count())) {
+      // Pair the first open card with the last open one until the board is done or Show answer is offered.
+      const open = (col: number) => page.locator('.ex-match .match-col').nth(col).locator('button:not([disabled])');
+      for (let i = 0; i < 20 && (await bar.getAttribute('data-state')) !== 'correct'; i++) {
+        const show = page.getByRole('button', { name: 'Show answer' });
+        if (await show.count()) {
+          await show.first().click();
+          continue;
+        }
+        await open(0).first().click();
+        await open(1).last().click();
+        await page.waitForTimeout(80);
+      }
+      await bar.getByRole('button', { name: 'Continue' }).click();
+      return 'match';
+    }
+    if (!kind) {
+      await bar.getByRole('button', { name: 'Skip', exact: true }).click();
+      continue;
+    }
+    await bar.getByRole('button', { name: 'Check', exact: true }).click();
+    await page.waitForFunction(() => /^(wrong|correct)$/.test(document.querySelector('.checkbar')?.getAttribute('data-state') ?? ''));
+    await bar.getByRole('button', { name: 'Continue' }).click();
+    return kind;
+  }
+  throw new Error('nothing to answer');
+}
+
+/**
+ * Write every item of a part of letters and single words with the pen, each right on its first check,
+ * to the complete screen. `items` are the part's writing items, found by their prompt on screen.
+ */
+export async function writeAllWithPen(page: Page, items: { prompt: string; text: string }[]) {
+  const c = await page.context().newCDPSession(page);
+  for (let guard = 0; guard < 30 && !(await page.locator('.done').count()); guard++) {
+    if (await page.locator('.ex-intro').count()) {
+      await page.locator('.checkbar .btn-primary').click();
+      continue;
+    }
+    await page.locator('.ex-write .ex-sub').waitFor();
+    const prompt = await page.locator('.ex-write .ex-sub').textContent();
+    const ex = items.find((e) => e.prompt === prompt);
+    if (!ex) throw new Error(`no item for ${prompt}`);
+    await page.waitForTimeout(150);
+    await writeOnPad(page, c, ex.text);
+    await page.getByRole('button', { name: 'Check', exact: true }).click();
+    await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'correct');
+    await page.locator('.checkbar').getByRole('button', { name: 'Continue' }).click();
+  }
+  await expect(page.locator('.done')).toBeVisible();
+}

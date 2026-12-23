@@ -28,7 +28,7 @@ The home screen has two tabs, Course and Practice, with Today at the top of both
 
 ### Today
 
-- One tap starts the day's session of about 12 items: due review, writing from memory and from dictation, and 2 new word checks. It stays the same all day.
+- One tap starts the day's session of up to 12 items: due review, writing from memory and from dictation, and 2 new words, each shown on its card before it is checked. While there is little to draw from, as on your first day, it is shorter. It stays the same all day, and once it is done its card says so.
 
 ### Course
 
@@ -64,7 +64,7 @@ The home screen has two tabs, Course and Practice, with Today at the top of both
 
 ### Across the app
 
-- A bar on every screen shows your streak, daily goal, level and badges, and opens Achievements.
+- A bar on every screen shows your streak, daily goal, level and badges, and opens Achievements. From this version on, badges and counts of what you write, such as a letter group or Sentences written, count only what you write with the pen and pass, not what you skip. Parts you finished before this version still count as they did, since Qalam did not keep then which items were skipped.
 - The pen pad has pressure ink, palm rejection, the eraser end, undo, and notebook guide lines.
 - Sentences are written on one line with no button to press: each word is checked when you rest the pen or start the next word. A right word turns from ink into print where you wrote it and is spoken, and you keep writing beside it. Check word still checks at once, and Settings can turn the automatic check off. When what you have written is already a full answer and a longer one is possible, Done finishes the item.
 - Every letter and word is scored on its shape and its dots.

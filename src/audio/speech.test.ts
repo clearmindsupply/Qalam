@@ -1,6 +1,6 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_SETTINGS, updateSettings } from '../core/settings';
-import { LETTER_NAMES_AR, sayChoice, speechFor } from './speech';
+import { afterClosing, holdOpenings, LETTER_NAMES_AR, RELEASE_MS, sayChoice, speechFor } from './speech';
 
 describe('speechFor', () => {
   it('reads a single letter by its name', () => {
@@ -79,5 +79,69 @@ describe('sayChoice says whether it spoke (MER-02-flow 8.1: the chime plays only
     install([{ lang: 'en-US', name: 'Aria', voiceURI: 'aria' }]);
     expect(sayChoice('كتاب')).toBe(false);
     expect(spoken).toEqual([]);
+  });
+});
+
+/**
+ * Cold run TO-51 item 6 (TO-52 E): an item that opened under a badge, level or goal page played its
+ * opening audio there, unseen, and never again. Opening audio now waits for the page to close.
+ */
+describe('opening audio waits for a page over the app', () => {
+  afterEach(() => {
+    holdOpenings(false);
+    vi.useRealTimers();
+  });
+
+  it('plays on time with no page open', () => {
+    vi.useFakeTimers();
+    const fn = vi.fn();
+    afterClosing(fn, 350);
+    vi.advanceTimersByTime(349);
+    expect(fn).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(fn).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits while a page is open, then plays once, shortly after it closes', () => {
+    vi.useFakeTimers();
+    const fn = vi.fn();
+    holdOpenings(true);
+    afterClosing(fn, 350);
+    vi.advanceTimersByTime(10_000);
+    expect(fn).not.toHaveBeenCalled();
+    holdOpenings(false);
+    vi.advanceTimersByTime(RELEASE_MS - 1);
+    expect(fn).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(fn).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(10_000);
+    expect(fn).toHaveBeenCalledTimes(1);
+  });
+
+  it('an item left while the page is open never plays', () => {
+    vi.useFakeTimers();
+    const fn = vi.fn();
+    holdOpenings(true);
+    const cancel = afterClosing(fn, 350);
+    vi.advanceTimersByTime(400);
+    cancel();
+    holdOpenings(false);
+    vi.advanceTimersByTime(RELEASE_MS + 10);
+    expect(fn).not.toHaveBeenCalled();
+  });
+
+  it('a second page opening before the first one is let go holds it again', () => {
+    vi.useFakeTimers();
+    const fn = vi.fn();
+    holdOpenings(true);
+    afterClosing(fn, 350);
+    vi.advanceTimersByTime(400);
+    holdOpenings(false);
+    holdOpenings(true);
+    vi.advanceTimersByTime(RELEASE_MS + 10);
+    expect(fn).not.toHaveBeenCalled();
+    holdOpenings(false);
+    vi.advanceTimersByTime(RELEASE_MS);
+    expect(fn).toHaveBeenCalledTimes(1);
   });
 });

@@ -5,12 +5,12 @@ import { drillSet, findDrill, type DrillId } from './course/drills';
 import { completesUnit } from './course/badges';
 import { queueCelebration } from './course/celebrations';
 import { loadProgress, recordPart } from './course/progress';
-import { dueKeys, loadReview, recordResult, reviewSet, useReview } from './course/review';
+import { dueKeys, itemKey, loadReview, recordResult, reviewSet, useReview } from './course/review';
 import { rewardAnswer, rewardFinish } from './course/rewards';
-import { todaySet } from './course/today';
+import { markTodayDone, todayFor } from './course/todayStore';
 import type { Exercise } from './exercises/types';
 import { KeepRunner } from './exercises/KeepRunner';
-import { Runner } from './exercises/Runner';
+import { Runner, TODAY_NOT_DONE, type FinishedRun } from './exercises/Runner';
 import { Compose } from './screens/Compose';
 import { FreeWrite } from './screens/FreeWrite';
 import { Home } from './screens/Home';
@@ -57,8 +57,8 @@ const granted = (ex: Exercise, ok: boolean) => rewardAnswer(ex, ok);
 /** A first-try answer, when the item is finished: the review queue as before. */
 const answered = (ex: Exercise, ok: boolean) => recordResult(ex, ok);
 
-/** A finished drill round, review round or Today session: +5. */
-const roundDone = (firstTry: number, total: number) => rewardFinish('round', firstTry, total);
+/** A finished drill round, review round or Today session: +5, unless every item was skipped. */
+const roundDone = (firstTry: number, total: number, run: FinishedRun) => rewardFinish('round', firstTry, total, new Date(), run.answered);
 
 /** The screen for the current route. */
 function Screen() {
@@ -84,8 +84,9 @@ function Screen() {
     return set ? { round: Number(route.split('/')[1]) || 1, set } : null;
   }, [route]);
 
-  // Today is drawn once per visit; finishing it records each answer to review like any round.
-  const today = useMemo(() => (route === 'today' ? todaySet(loadProgress(), loadReview()) : null), [route]);
+  // Today is the day's session, kept for the day; finishing it records each answer to review like any
+  // round, and, when anything was answered, the home card then says it is done (TO-52 D).
+  const today = useMemo(() => (route === 'today' ? todayFor(loadProgress(), loadReview()) : null), [route]);
   if (today) {
     return (
       <Runner
@@ -94,8 +95,13 @@ function Screen() {
         onExit={() => go(homeTab.current)}
         onAnswer={granted}
         onResult={answered}
-        onFinish={roundDone}
+        onFinish={(firstTry, total, run) => {
+          // A session with every item skipped is not done: the card keeps offering it (TO-52 IV&V F-7, R-143).
+          if (run.answered > 0) markTodayDone(today.day);
+          return roundDone(firstTry, total, run);
+        }}
         keep={() => go('keep')}
+        skipped={TODAY_NOT_DONE}
         exitLabel={homeTab.current.startsWith('practice') ? 'Back to practice' : 'Back to the course'}
       />
     );
@@ -155,13 +161,22 @@ function Screen() {
           part
           onAnswer={granted}
           onResult={answered}
-          onFinish={(firstTry, total) => {
+          onFinish={(firstTry, total, run) => {
             const before = loadProgress();
-            recordPart(lessonId, part, firstTry, total);
+            // Written items by key, so a part reordered by a later build still credits the same items.
+            const exercises = partSet(found.lesson, part).exercises;
+            recordPart(
+              lessonId,
+              part,
+              firstTry,
+              total,
+              new Date(),
+              run.wrote.map((i) => itemKey(exercises[i])),
+            );
             // The unit moment (addendum 5.3): this part finished the lesson.
             if (completesUnit(before, loadProgress(), lessonId)) queueCelebration({ kind: 'moment', id: `unit:${lessonId}` });
             markJustDone(lessonId, part);
-            return rewardFinish('part', firstTry, total);
+            return rewardFinish('part', firstTry, total, new Date(), run.answered);
           }}
           keep={() => go(`keep/${lessonId}`)}
           next={

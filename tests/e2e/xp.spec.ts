@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { findLesson, partSet } from '../../src/course';
 import type { MatchExercise } from '../../src/exercises/types';
-import { FAKE_SPEECH, open, penSession, writeOnPad, checkWordsByHand } from './helpers';
+import { FAKE_SPEECH, open, pastCelebrations, penSession, penStroke, writeOnPad, checkWordsByHand } from './helpers';
 
 /**
  * Scoring feedback in a lesson (MER-02 gamify addendum v2, sections 4 and 8): the XP pop and the
@@ -435,8 +435,17 @@ test('at 390x844 the narrow goal drawer keeps its XP unit, below and past the go
   await expect(page.locator('.goal-drawer')).toHaveClass(/is-narrow/);
   await expect(page.locator('.goal-drawer .drawer-num')).toHaveText(`${await dayXp(page)} XP`);
   await fits();
-  // A three-digit goal: "120 of 120 XP" would not fit, so the short form, still with its unit.
+  // A three-digit goal. With the goal number on the pill at 390 (TO-52 G) the lesson bar's drawer is about
+  // 170 px wide, so the long form fits: "41 of 120 XP".
   await openAt(page, 'course/ab-u2/drag', 40, { 'qalam.settings.v1': { dailyGoal: 120 } });
+  await matchAll(page);
+  await expect(page.locator('.goal-drawer')).toHaveClass(/is-narrow/);
+  await expect(page.locator('.goal-drawer .drawer-num')).toHaveText(`${await dayXp(page)} of 120 XP`);
+  await fits();
+  // Where "120 of 120 XP" would not fit the face (held here to 96 px, as a narrower bar would), the short
+  // form, still with its unit: "41/120 XP" (TO-52 IV&V F-4).
+  await openAt(page, 'course/ab-u2/drag', 40, { 'qalam.settings.v1': { dailyGoal: 120 } });
+  await page.addStyleTag({ content: '.goal-drawer-face { max-width: 96px; }' });
   await matchAll(page);
   await expect(page.locator('.goal-drawer')).toHaveClass(/is-narrow/);
   await expect(page.locator('.goal-drawer .drawer-num')).toHaveText(`${await dayXp(page)}/120 XP`);
@@ -490,4 +499,47 @@ test('the part summary says the goal as the stats bar does, past the goal and be
   expect(below).toBeLessThan(60);
   await expect(page.locator('.done-goal-num')).toHaveText(`${below} of 60 XP`);
   await expect(page.locator('.done-goal .goal-bar')).toHaveAttribute('aria-label', `Daily goal: ${below} of 60 XP today`);
+});
+
+/**
+ * Cold run TO-51 item 12 (TO-52 B): a part where every item was skipped said أحسنت, "+5 XP" and
+ * "First try 0%". Nothing answered: no praise word and no XP, and the summary says why. One answer,
+ * even a wrong one, brings the praise word and the finish bonus back.
+ */
+test('a part with every item skipped gets no praise and no XP; one answer brings them back', async ({ page }) => {
+  await openAt(page, 'course/ab-u1/written', 0);
+  const skipAll = async () => {
+    for (let guard = 0; guard < 30 && !(await page.locator('.done').count()); guard++)
+      await page.locator('.checkbar').getByRole('button', { name: 'Skip', exact: true }).click();
+    await expect(page.locator('.done')).toBeVisible();
+  };
+  await skipAll();
+  await expect(page.locator('.done-word')).toHaveCount(0);
+  await expect(page.locator('.done-underline')).toHaveCount(0);
+  await expect(page.locator('.done-note')).toHaveText('Every item was skipped, so there is no XP this time.');
+  await expect(page.locator('.tile-stat.is-xp .sr-only')).toHaveText('+0');
+  await expect(page.locator('.tile-stat.is-first')).toHaveCount(0);
+  expect(await dayXp(page)).toBe(0);
+  await page.waitForTimeout(1300);
+  await expect(page.locator('canvas.confetti')).toHaveCount(0);
+
+  // Practice again: one wrong answer, then skip the rest.
+  await page.locator('.done-foot').getByRole('button', { name: 'Practice again' }).click();
+  await pastCelebrations(page);
+  const c = await penSession(page);
+  const box = (await page.locator('.pad').boundingBox())!;
+  await penStroke(c, [
+    [box.x + box.width * 0.3, box.y + box.height * 0.3],
+    [box.x + box.width * 0.35, box.y + box.height * 0.32],
+    [box.x + box.width * 0.4, box.y + box.height * 0.3],
+  ]);
+  await page.locator('.checkbar').getByRole('button', { name: 'Check', exact: true }).click();
+  await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'wrong');
+  await page.locator('.checkbar').getByRole('button', { name: 'Continue' }).click();
+  await skipAll();
+  await expect(page.locator('.done-word')).toHaveText('أحسنت');
+  await expect(page.locator('.done-note')).toHaveCount(0);
+  await expect(page.locator('.tile-stat.is-xp .sr-only')).toHaveText('+5');
+  await expect(page.locator('.tile-stat.is-first .sr-only')).toHaveText('0%');
+  expect(await dayXp(page)).toBe(5);
 });

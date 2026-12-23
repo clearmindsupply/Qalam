@@ -102,6 +102,19 @@ describe('rewards (spec 3.1, 3.5)', () => {
     // 24 XP crossed 10 today: the streak overlay is queued.
     expect(pendingCelebrations()).toContainEqual({ kind: 'streak' });
   });
+
+  // Cold run TO-51 item 12 (TO-52 B): a part where every item was skipped earned +5 and أحسنت.
+  it('gives nothing for a finish where nothing was answered, and +5 once anything was, right or wrong', () => {
+    expect(finishXp('part', 0, 7, 0)).toBe(0);
+    expect(finishXp('round', 0, 12, 0)).toBe(0);
+    expect(finishXp('part', 0, 7, 1)).toBe(5);
+    expect(finishXp('part', 7, 7, 7)).toBe(10);
+    const now = new Date(2026, 11, 8, 9);
+    expect(rewardFinish('part', 0, 7, now, 0)).toBe(0);
+    expect(loadStats().days[dayKey(now)]?.xp ?? 0).toBe(0);
+    expect(rewardFinish('round', 0, 12, now, 2)).toBe(5);
+    expect(loadStats().days[dayKey(now)]?.xp).toBe(5);
+  });
 });
 
 describe('the unit moment (addendum 5.0, 5.3)', () => {
