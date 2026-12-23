@@ -84,19 +84,42 @@ export function cleanSettings(v: unknown): Settings {
 
 let current: Settings = cleanSettings(readStored(KEY));
 const listeners = new Set<() => void>();
+const notify = () => listeners.forEach((l) => l());
+
+/**
+ * What is stored now, or this window's copy when nothing can be read. Every Qalam window in the
+ * profile shares the stored settings, and each kept its own copy from when it opened.
+ */
+const stored = (): Settings => {
+  const raw = readStored(KEY);
+  return raw === undefined ? current : cleanSettings(raw);
+};
+
+// Another window saved settings: this one reads them again, so its screens and its next change start from them.
+if (typeof window !== 'undefined')
+  window.addEventListener('storage', (e) => {
+    if (e.key !== KEY && e.key !== null) return;
+    current = stored();
+    notify();
+  });
 
 export function getSettings(): Settings {
   return current;
 }
 
+/**
+ * Change the settings named in `patch` and keep every other one as stored. A window opened before
+ * another window changed a setting must not write its old copy back over it (cold run TO-51 item 9:
+ * a pen style or daily goal tap in such a window turned Check words as I write back off).
+ */
 export function updateSettings(patch: Partial<Settings>) {
-  current = { ...current, ...patch };
+  current = { ...stored(), ...patch };
   try {
     localStorage.setItem(KEY, JSON.stringify(current));
   } catch {
     /* storage unavailable: keep in memory */
   }
-  listeners.forEach((l) => l());
+  notify();
 }
 
 /** Call `cb` after every settings change; returns the unsubscribe. */
@@ -108,13 +131,5 @@ export function subscribeSettings(cb: () => void): () => void {
 }
 
 export function useSettings(): Settings {
-  return useSyncExternalStore(
-    (cb) => {
-      listeners.add(cb);
-      return () => {
-        listeners.delete(cb);
-      };
-    },
-    () => current,
-  );
+  return useSyncExternalStore(subscribeSettings, () => current);
 }
