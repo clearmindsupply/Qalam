@@ -1,0 +1,3 @@
+{"t":"2026-12-23T13:45:31.699Z","load":"7.04 7.44 7.42","kind":"H","commit":"bf8bce1","size":"1368x912","wrong":"أبي","line":"عملت في بنك","highlighted":"عملت","slip":"AnswerWord 1 is أَنا (anā), “I”.","named":"أنا","agree":false}
+{"t":"2026-12-23T13:45:43.182Z","load":"6.79 7.38 7.40","kind":"H","commit":"bf8bce1","size":"1368x912","wrong":"كبيرة","line":"عملت في بنك","highlighted":"عملت","slip":"AnswerWord 1 is عَمِلْتُ (ʿamiltu), “I worked”.","named":"عملت","agree":true}
+{"t":"2026-12-23T13:45:43.183Z","load":"6.79 7.38 7.40","kind":"end","errors":[]}

@@ -1,0 +1,8 @@
+# words-4of4: /tmp/ivv52r2 words.spec.ts --shard=4/4 start 14:36:41 load 5.15 6.12 6.69
+Running 3 tests using 1 worker, shard 4 of 4
+[1/3] [chromium] › tests/e2e/words.spec.ts:430:1 › Settings shows the version and the source fingerprint
+[2/3] [chromium] › tests/e2e/words.spec.ts:437:1 › progress saves to a file and loads back, and the Claude key is never in the file
+[3/3] [chromium] › tests/e2e/words.spec.ts:525:1 › a progress file the browser cannot read says so, changes nothing and leaves no unhandled error (Q-06)
+  3 passed (11.8s)
+end 14:36:55 load 4.89 6.03 6.65
+EXIT 0

@@ -1,0 +1,27 @@
+# mutation diff:
+100c100
+<           if (run.answered > 0) markTodayDone(today.day);
+---
+>           markTodayDone(today.day);
+# build start 14:14:27 load 8.44 6.83 6.46
+build exit 0
+# today F-7 test start 14:14:34 load 8.64 6.90 6.48
+[1/1] [chromium] › tests/e2e/today.spec.ts:237:1 › a Today with every item skipped is not done: the card keeps offering it
+  1) [chromium] › tests/e2e/today.spec.ts:237:1 › a Today with every item skipped is not done: the card keeps offering it 
+    Error: expect(locator).not.toHaveClass(expected) failed
+    Locator: locator('.today-card')
+    Expected pattern: not /is-done/
+    Received string: "today-card is-done"
+        14 × locator resolved to <div class="today-card is-done">…</div>
+           - unexpected value "today-card is-done"
+      249 |   await expect(page.locator('.done-note')).toHaveText('Every item was skipped, so there is no XP this time, and Today is not done yet.');
+    > 251 |   await expect(page.locator('.today-card')).not.toHaveClass(/is-done/);
+      252 |   await expect(page.locator('.today-label')).toHaveText('Today');
+      253 |   await expect(page.locator('.today-what')).toHaveText(text);
+      254 |   await expect(page.getByRole('button', { name: 'Start today', exact: true })).toBeVisible();
+    test-results/today-a-Today-with-every-i-54888--the-card-keeps-offering-it-chromium/test-failed-1.png
+    Error Context: test-results/today-a-Today-with-every-i-54888--the-card-keeps-offering-it-chromium/error-context.md
+  1 failed
+    [chromium] › tests/e2e/today.spec.ts:237:1 › a Today with every item skipped is not done: the card keeps offering it 
+playwright exit 1  end 14:14:57 load 7.26 6.73 6.44
+DONE

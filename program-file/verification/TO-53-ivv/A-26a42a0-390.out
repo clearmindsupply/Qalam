@@ -1,0 +1,10 @@
+0 أنا then طالب RIGHT | أنا[body@30 mark@65 body@112 mark@156] ; طالب[body@22 body@30 body@42 body@79 body@87 body@103 mark@142] | idle 
+1 أنا then أمريكية RIGHT | أنا[body@26 mark@69 body@125 mark@170] ; أمريكية[body@22 mark@58 body@90 body@103 body@105 body@157 body@163 body@173 body@177 mark@212 mark@234 mark@257 mark@280 mark@303 mark@325] | correct 
+2 أنا then أسكن RIGHT | أنا[body@26 mark@69 body@125 mark@170] ; أسكن[body@24 mark@65 body@100 body@108 body@116 body@126 mark@172] | idle 
+3 من then أمريكا RIGHT | من[body@16 body@40 mark@96] ; أمريكا[body@24 mark@63 body@97 body@111 body@113 body@170 body@183 mark@215 mark@238] | correct 
+4 نذهب then إلى RIGHT | نذهب[body@23 body@74 body@82 body@99 mark@136 mark@159 mark@181] ; إلى[body@29 mark@73 body@106 body@119] | idle 
+5 عائلة then أبي RIGHT | عائلة[body@15 body@23 body@67 body@75 mark@108 mark@133 mark@151] ; أبي[body@28 mark@71 body@117 mark@167 mark@190 mark@213] | idle 
+6 عندي then مئة RIGHT | عندي[body@16 body@25 body@33 body@79 body@88 mark@117 mark@136 mark@158] ; مئة[body@19 body@38 body@50 body@53 mark@94 mark@120 mark@143] | idle 
+7 هي then أشهر RIGHT | هي[body@21 body@31 body@41 mark@97 mark@119] ; أشهر[body@26 mark@67 body@104 body@112 body@120 body@131 mark@172 mark@178 mark@218] | idle 
+8 سوف then أعمل RIGHT | سوف[body@18 body@26 body@34 body@84 body@95 mark@137] ; أعمل[body@25 mark@66 body@106 body@117 body@127 body@136] | idle 
+9 آدم then أنا RIGHT | آدم[body@18 body@104 body@160 body@169] ; أنا[body@32 mark@79 body@135 mark@180] | idle 

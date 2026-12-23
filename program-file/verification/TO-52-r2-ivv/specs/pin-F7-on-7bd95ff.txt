@@ -1,0 +1,61 @@
+# pin-F7-on-7bd95ff: /tmp/ivv52r2-base today-head.spec.ts -g every item skipped is not done|a new learner gets Today start 14:11:03 load 8.09 6.27 6.28
+Running 2 tests using 1 worker
+[1/2] [chromium] › tests/e2e/today-head.spec.ts:71:1 › a new learner gets Today from the first unit, and can finish it
+  1) [chromium] › tests/e2e/today-head.spec.ts:71:1 › a new learner gets Today from the first unit, and can finish it 
+    Error: expect(locator).toBeVisible() failed
+    Locator: getByRole('heading', { name: 'Today: every item skipped' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Today: every item skipped' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Today: every item skipped' })
+      80 |   }
+      81 |   // Every item skipped: the summary does not call Today complete (R-143).
+    > 82 |   await expect(page.getByRole('heading', { name: 'Today: every item skipped' })).toBeVisible();
+         |                                                                                  ^
+      83 |   await finishWith(page, 'Back to the course');
+      84 |   await expect(page).toHaveURL(/#\/$/);
+      85 |   // Skipped items went to review, like any round.
+        at /tmp/ivv52r2-base/tests/e2e/today-head.spec.ts:82:82
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/today-head-a-new-learner-g-f6c16-irst-unit-and-can-finish-it-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/today-head-a-new-learner-g-f6c16-irst-unit-and-can-finish-it-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/today-head-a-new-learner-g-f6c16-irst-unit-and-can-finish-it-chromium/trace.zip
+    Usage:
+        npx playwright show-trace test-results/today-head-a-new-learner-g-f6c16-irst-unit-and-can-finish-it-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+[2/2] [chromium] › tests/e2e/today-head.spec.ts:237:1 › a Today with every item skipped is not done: the card keeps offering it
+  2) [chromium] › tests/e2e/today-head.spec.ts:237:1 › a Today with every item skipped is not done: the card keeps offering it 
+    Error: expect(locator).toBeVisible() failed
+    Locator: getByRole('heading', { name: 'Today: every item skipped' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Today: every item skipped' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Today: every item skipped' })
+      245 |   }
+      246 |   await expect(page.locator('.done-word')).toHaveCount(0);
+    > 247 |   await expect(page.getByRole('heading', { name: 'Today: every item skipped' })).toBeVisible();
+          |                                                                                  ^
+      248 |   await expect(page.getByRole('heading', { name: 'Today complete' })).toHaveCount(0);
+      249 |   await expect(page.locator('.done-note')).toHaveText('Every item was skipped, so there is no XP this time, and Today is not done yet.');
+      250 |   await finishWith(page, 'Back to the course');
+        at /tmp/ivv52r2-base/tests/e2e/today-head.spec.ts:247:82
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/today-head-a-Today-with-ev-ab43c--the-card-keeps-offering-it-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/today-head-a-Today-with-ev-ab43c--the-card-keeps-offering-it-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/today-head-a-Today-with-ev-ab43c--the-card-keeps-offering-it-chromium/trace.zip
+    Usage:
+        npx playwright show-trace test-results/today-head-a-Today-with-ev-ab43c--the-card-keeps-offering-it-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  2 failed
+    [chromium] › tests/e2e/today-head.spec.ts:71:1 › a new learner gets Today from the first unit, and can finish it 
+    [chromium] › tests/e2e/today-head.spec.ts:237:1 › a Today with every item skipped is not done: the card keeps offering it 
+end 14:11:34 load 7.48 6.27 6.27
+EXIT 1

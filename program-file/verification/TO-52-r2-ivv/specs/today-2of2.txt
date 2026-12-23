@@ -1,0 +1,9 @@
+# today-2of2: /tmp/ivv52r2 today.spec.ts --shard=2/2 start 14:15:57 load 8.27 7.07 6.57
+Running 4 tests using 1 worker, shard 2 of 2
+[1/4] [chromium] › tests/e2e/today.spec.ts:237:1 › a Today with every item skipped is not done: the card keeps offering it
+[2/4] [chromium] › tests/e2e/today.spec.ts:260:1 › Practice opens on what the learner has studied, and a lesson can be picked within a module
+[3/4] [chromium] › tests/e2e/today.spec.ts:303:1 › the Course tab's Review card keeps its text readable, and Review now clear of it, on a phone (R-106)
+[4/4] [chromium] › tests/e2e/today.spec.ts:347:1 › Home has one h1, the app name, and no sideways scroll on a phone
+  4 passed (36.3s)
+end 14:16:36 load 7.97 7.16 6.62
+EXIT 0

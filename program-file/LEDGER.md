@@ -473,3 +473,10 @@
 2026-12-23 12:44 | TO-52 | IVV | IVV-PASS | round 1 PASS WITH FINDINGS | F-1 to F-7 MINOR; F-3 conflicts with TO-53's reorder | verification/TO-52-ivv.md
 2026-12-23 12:44 | TO-52 | PM | RULING | R-143 (fix round before merge; F-7: all-skipped Today is not done)
 2026-12-23 12:44 | TO-52 | ENGINEERING | FIX-ROUND 1 | same seat
+2026-12-23 13:57 | TO-52 | ENGINEERING | REPORTED | fix round 1 | ba1c095 (5cecbd9 F-1 to F-7, 802cb2d test, ba1c095 F-7 heading); written record keyed by review key; vitest 841; specs green
+2026-12-23 13:57 | TO-52 | IVV | DISPATCHED | round 2 (scoped: 7bd95ff..ba1c095) | model=opus
+2026-12-23 14:00 | LOOP | PM | HEARTBEAT | TO-53 IV&V running (141 files), TO-52 round 2 IV&V just started; load 6; next heartbeat in 90 minutes
+2026-12-23 14:49 | TO-52 | IVV | IVV-PASS | round 2 PASS WITH FINDINGS | F-1 to F-7 FIXED; N-1, N-2 MINOR to TO-54 item J | verification/TO-52-r2-ivv.md
+2026-12-23 14:49 | TO-52 | PM | MERGED | wt/FLOW dd24142 (ba1c095; src, dist, tests identical to ba1c095; vitest 841) | R-144
+2026-12-23 14:49 | PROGRAM | PM | RELEASED | pushed to origin feat/flow-writing (dd24142)
+2026-12-23 14:49 | TO-52 | PM | CLOSED | R-144

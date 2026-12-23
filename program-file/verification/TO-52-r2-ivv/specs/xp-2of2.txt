@@ -1,0 +1,13 @@
+# xp-2of2: /tmp/ivv52r2 xp.spec.ts --shard=2/2 start 14:18:57 load 8.96 7.86 6.96
+Running 8 tests using 1 worker, shard 2 of 2
+[1/8] [chromium] › tests/e2e/xp.spec.ts:352:3 › with reduced motion from the OS setting, nothing runs 100 ms after a right answer
+[2/8] [chromium] › tests/e2e/xp.spec.ts:352:3 › with reduced motion from Settings, Motion, Reduced, nothing runs 100 ms after a right answer
+[3/8] [chromium] › tests/e2e/xp.spec.ts:385:3 › at 390x844 the goal drawer stops short of the item counter, which stays in view (40A-27)
+[4/8] [chromium] › tests/e2e/xp.spec.ts:385:3 › at 1368x912 the goal drawer stops short of the item counter, which stays in view (40A-27)
+[5/8] [chromium] › tests/e2e/xp.spec.ts:410:1 › at 390x844 the narrow goal drawer keeps its XP unit, below and past the goal, and fits (TO-42B F-3)
+[6/8] [chromium] › tests/e2e/xp.spec.ts:455:1 › past the goal the stats bar and the drawer show the day's XP without "of 60" (40B-15)
+[7/8] [chromium] › tests/e2e/xp.spec.ts:478:1 › the part summary says the goal as the stats bar does, past the goal and below it (R-100, TO-42A I)
+[8/8] [chromium] › tests/e2e/xp.spec.ts:509:1 › a part with every item skipped gets no praise and no XP; one answer brings them back
+  8 passed (1.4m)
+end 14:20:22 load 7.04 7.58 6.95
+EXIT 0

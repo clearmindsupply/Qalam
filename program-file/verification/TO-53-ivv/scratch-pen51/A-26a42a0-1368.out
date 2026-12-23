@@ -1,0 +1,9 @@
+0 أنا then طالب RIGHT | أنا[body@32 mark@81 body@140 mark@181] ; طالب[body@22 body@31 body@43 body@85 body@104 mark@142] | idle 
+1 أنا then أمريكية WRONG | أنا[body@30 mark@79 body@138 mark@179] ; أمريكية[mark@60 body@93 body@105 body@107 body@160 body@160 body@175 body@181 mark@211 mark@234 mark@258 mark@281 mark@303 mark@326] | wrong AnswerWord 1 is أَنا (anā), “I”.
+2 أنا then أسكن RIGHT | أنا[body@30 mark@79 body@138 mark@179] ; أسكن[body@24 mark@65 body@102 body@111 body@119 body@125 body@134 mark@173] | idle 
+3 آدم then أنا RIGHT | آدم[body@67? body@107 body@158 body@177] ; أنا[body@32 mark@80 body@139 mark@180] | idle 
+4 ERROR Error: phase1: أنا not set
+5 ERROR Error: cdpSession.send: Target page, context or browser has been closed
+6 ERROR Error: page.goto: Target page, context or browser has been closed
+7 ERROR Error: page.goto: Target page, context or browser has been closed
+8 ERROR Error: page.goto: Target page, context or browser has been closed

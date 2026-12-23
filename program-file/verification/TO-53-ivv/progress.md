@@ -1,2 +1,13 @@
 # TO-53 IV&V progress (resume: skip steps with results on disk)
 - 12:36 UTC start; uptime 1:38 at start
+- 12:52Z slices.sh started (resumable; rerun /root/ivv53-tools/slices.sh after restart)
+- 13:00Z A head 1368 done (10/10 right); A df97194 1368 started
+- 13:10Z A df97194 1368 done (8 wrong, 2 right as expected)
+- 13:30Z B walk 1368 done: head 0 of 1229, df97194 35 (= seat's list)
+- 13:38Z C walk 1368 done: head 0/161, df97194 97 (75 listen = seat + 22 together)
+- 13:42Z C walk head 390 done: 0/161, gap 10
+- 14:14Z DFGH both sizes done; slip probe head 1368 done (line 45/45 agree; single 7/8, الشاي names شاي)
+- 14:21Z p02 flow TO-53 pins on df97194: 14 failed (right reasons), 4 passed (D x2, أنا→طالب x2)
+- 14:32Z mutations M1-M4 done; scratch /tmp/ivv53-mut deleted
+- 14:43Z A head 390: 10/10 right
+- 14:46Z C2 pen head 1368: 8/8 answers accepted; A df97194 390 started

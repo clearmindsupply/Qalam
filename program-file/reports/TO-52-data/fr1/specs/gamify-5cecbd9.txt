@@ -1,0 +1,9 @@
+head 5cecbd9 start 13:04:08 load 7.53 6.19 4.80
+  1) [chromium] › tests/e2e/gamify.spec.ts:151:1 › a badge unlock opens a dialog that takes focus, keeps Tab inside, and closes on Escape 
+    Error: expect(received).toEqual(expected) // deep equality
+    - Expected  - 7
+    + Received  + 7
+    test-results/gamify-a-badge-unlock-open-0eeb1-inside-and-closes-on-Escape-chromium/test-failed-1.png
+  1 failed
+  7 passed (2.0m)
+end 13:06:06 load 8.55 6.85 5.20

@@ -1,16 +1,10 @@
-file:///root/ivv53-tools/probeA.mjs:107
-      orders.push({ from, { word: sp.words[j], current: cur, order: desc(ord), firstIsMark: ord[0].s.mark, markBeforeBody: ord.findIndex((t) => t.s.mark) < ord.map((t) => !t.s.mark).lastIndexOf(true), seq: ord.map((t) => t.i) });
-                          ^
-
-SyntaxError: Unexpected token '{'
-    at compileSourceTextModule (node:internal/modules/esm/utils:346:16)
-    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:110:18)
-    at #translate (node:internal/modules/esm/loader:559:20)
-    at afterLoad (node:internal/modules/esm/loader:612:29)
-    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:617:12)
-    at #createModuleJob (node:internal/modules/esm/loader:640:36)
-    at #getJobFromResolveResult (node:internal/modules/esm/loader:353:34)
-    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:321:41)
-    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:680:25)
-
-Node.js v22.24.0
+0 أنا then طالب RIGHT | أنا[body@31 mark@79 body@138 mark@181] ; طالب[body@20 body@28 body@41 body@74 body@83 body@100 mark@139] | idle 
+1 أنا then أمريكية RIGHT | أنا[body@26 mark@73 body@132 mark@175] ; أمريكية[body@22 mark@62 body@95 body@107 body@110 body@163 body@164 body@179 body@183 mark@214 mark@238 mark@261 mark@285 mark@306 mark@329] | correct 
+2 أنا then أسكن RIGHT | أنا[body@26 mark@73 body@132 mark@175] ; أسكن[body@24 mark@64 body@101 body@118 body@125 body@134 mark@172] | idle 
+3 من then أمريكا RIGHT | من[body@20 body@39 body@48 mark@95] ; أمريكا[body@23 mark@64 body@99 body@111 body@114 body@173 body@179 mark@217 mark@240] | correct 
+4 نذهب then إلى RIGHT | نذهب[body@24 body@77 body@87 body@101 mark@134 mark@157 mark@180] ; إلى[body@27 mark@72 body@103 body@122] | idle 
+5 عائلة then أبي RIGHT | عائلة[body@22 body@40 body@87 body@98 mark@136 mark@149 mark@167] ; أبي[body@26 mark@67 body@115 mark@165 mark@188 mark@207] | idle 
+6 عندي then مئة RIGHT | عندي[body@15 body@22 body@30 body@75 body@81 mark@112 mark@125 mark@135] ; مئة[body@10 body@17 body@24 body@30 mark@58 mark@78 mark@99] | idle 
+7 هي then أشهر RIGHT | هي[body@20 body@28 body@37 mark@79 mark@96] ; أشهر[body@11 mark@41 body@61 body@66 body@73 body@83 body@85 mark@121 mark@144 mark@166] | idle 
+8 سوف then أعمل RIGHT | سوف[body@15 body@22 body@27 body@58 body@63 mark@88] ; أعمل[body@13 mark@37 body@60 body@68 body@78 body@85] | idle 
+9 آدم then أنا RIGHT | آدم[body@68? body@106 body@158 body@168] ; أنا[body@29 mark@78 body@136 mark@175] | idle 

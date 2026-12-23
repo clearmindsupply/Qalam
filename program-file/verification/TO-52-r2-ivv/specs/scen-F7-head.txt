@@ -1,0 +1,9 @@
+# scen-F7-head: /tmp/ivv52r2 ivv-r2.spec.ts -g F-7 start 14:06:55 load 2.83 4.85 5.99
+Running 4 tests using 1 worker
+[1/4] [chromium] › tests/e2e/ivv-r2.spec.ts:70:5 › F-7 head 1368x912 newLearner
+[2/4] [chromium] › tests/e2e/ivv-r2.spec.ts:70:5 › F-7 head 1368x912 ak1Started
+[3/4] [chromium] › tests/e2e/ivv-r2.spec.ts:70:5 › F-7 head 390x844 newLearner
+[4/4] [chromium] › tests/e2e/ivv-r2.spec.ts:70:5 › F-7 head 390x844 ak1Started
+  4 passed (1.4m)
+end 14:08:18 load 5.10 5.12 5.99
+EXIT 0

@@ -1,0 +1,9 @@
+# today-1of2: /tmp/ivv52r2 today.spec.ts --shard=1/2 start 14:14:57 load 7.26 6.73 6.44
+Running 4 tests using 1 worker, shard 1 of 2
+[1/4] [chromium] › tests/e2e/today.spec.ts:42:1 › Today sits on top of both tabs and runs about 12 items, at least half with the pen
+[2/4] [chromium] › tests/e2e/today.spec.ts:71:1 › a new learner gets Today from the first unit, and can finish it
+[3/4] [chromium] › tests/e2e/today.spec.ts:89:1 › Today's new words never come from a finished New words part, and the card says when fewer are left (R-106)
+[4/4] [chromium] › tests/e2e/today.spec.ts:195:1 › after Today is done the card says so, and its counts stay the same all day
+  4 passed (59.3s)
+end 14:15:57 load 8.27 7.07 6.57
+EXIT 0

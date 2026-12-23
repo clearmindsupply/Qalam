@@ -1,0 +1,62 @@
+# 2026-12-23T14:00:13Z load: 6.56 5.88 6.59 cmd: npx vitest run
+ ✓ src/course/keep.test.ts (13 tests) 529ms
+ ✓ src/course/listening.test.ts (13 tests) 357ms
+ ✓ src/course/pool.test.ts (6 tests) 380ms
+ ✓ src/course/todayStore.test.ts (5 tests) 475ms
+ ✓ src/course/content-ak3.test.ts (22 tests) 603ms
+ ✓ src/core/backup.test.ts (14 tests) 214ms
+ ✓ src/main.test.ts (3 tests) 275ms
+ ✓ src/App.test.ts (1 test) 246ms
+ ✓ src/course/stores.test.ts (32 tests) 236ms
+ ✓ src/course/joins.test.ts (6 tests) 331ms
+ ✓ src/writing/boundary.test.ts (73 tests) 353ms
+ ✓ src/course/compose.test.ts (20 tests) 147ms
+ ✓ src/course/notes.test.ts (5 tests) 180ms
+ ✓ src/course/taught.test.ts (5 tests) 37ms
+ ✓ src/course/review.test.ts (9 tests) 202ms
+ ✓ src/course/wordbank-tr.test.ts (3 tests) 133ms
+ ✓ src/exercises/tries.test.ts (20 tests) 122ms
+ ✓ src/course/celebrations.test.ts (8 tests) 41ms
+ ✓ src/exercises/match.test.ts (2 tests) 136ms
+ ✓ src/exercises/hint.test.ts (7 tests) 78ms
+ ✓ src/screens/path.test.ts (24 tests) 55ms
+ ✓ src/screens/ErrorBoundary.test.ts (2 tests) 56ms
+ ✓ src/course/stats.test.ts (15 tests) 112ms
+ ✓ src/course/ak2-content.test.ts (20 tests) 28ms
+ ✓ src/course/badges.test.ts (25 tests) 103ms
+ ✓ src/course/ak1-content.test.ts (19 tests) 144ms
+ ✓ src/core/fonts.test.ts (4 tests) 60ms
+ ✓ src/ai/claude.test.ts (30 tests) 55ms
+ ✓ src/platform/web.test.ts (34 tests) 83ms
+ ✓ src/screens/milestone.test.ts (4 tests) 45ms
+ ✓ src/writing/recognizeRun.test.ts (8 tests) 74ms
+ ✓ src/writing/padGate.test.ts (16 tests) 76ms
+ ✓ src/audio/tts.test.ts (10 tests) 59ms
+ ✓ src/ai/profile.test.ts (10 tests) 56ms
+ ✓ src/ai/audit.test.ts (12 tests) 41ms
+ ✓ src/core/settings.test.ts (9 tests) 17ms
+ ✓ src/screens/seal.test.ts (4 tests) 23ms
+ ✓ src/exercises/explain.test.ts (28 tests) 73ms
+ ✓ src/exercises/later.test.ts (4 tests) 60ms
+ ✓ src/writing/flowLine.test.ts (16 tests) 21ms
+ ✓ src/writing/layout.test.ts (7 tests) 63ms
+ ✓ src/course/vocab.test.ts (3 tests) 24ms
+ ✓ src/ai/practice.test.ts (3 tests) 8ms
+ ✓ src/platform/voices.test.ts (16 tests) 14ms
+ ✓ src/course/progress.test.ts (10 tests) 22ms
+ ✓ src/audio/speech.test.ts (15 tests) 32ms
+ ✓ src/ink/render.test.ts (6 tests) 17ms
+ ✓ src/core/motion.test.ts (2 tests) 18ms
+ ✓ src/writing/sentence.test.ts (4 tests) 13ms
+ ✓ src/script/arabic.test.ts (3 tests) 20ms
+ ✓ src/ai/resize.test.ts (6 tests) 7ms
+ ✓ src/platform/index.test.ts (6 tests) 9ms
+ ✓ src/writing/raster.test.ts (5 tests) 18ms
+ ✓ src/platform/mirror.test.ts (3 tests) 10ms
+
+ Test Files  64 passed (64)
+      Tests  841 passed (841)
+   Start at  09:00:14
+   Duration  132.08s (transform 4.54s, setup 0ms, collect 33.72s, tests 30.10s, environment 41.73s, prepare 8.88s)
+
+EXIT 0 at 2026-12-23T14:02:27Z load: 7.55 6.29 6.63

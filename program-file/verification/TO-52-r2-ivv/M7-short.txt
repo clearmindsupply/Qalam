@@ -1,0 +1,23 @@
+# mutation diff:
+244c244
+<     setShort(g.getBoundingClientRect().width > room);
+---
+>     setShort(false && g.getBoundingClientRect().width > room);
+# build start 14:13:47 load 7.88 6.54 6.35
+build exit 0
+# xp 390 drawer test start 14:13:54 load 7.74 6.55 6.36
+[1/1] [chromium] › tests/e2e/xp.spec.ts:410:1 › at 390x844 the narrow goal drawer keeps its XP unit, below and past the goal, and fits (TO-42B F-3)
+  1) [chromium] › tests/e2e/xp.spec.ts:410:1 › at 390x844 the narrow goal drawer keeps its XP unit, below and past the goal, and fits (TO-42B F-3) 
+    Error: expect(locator).toHaveText(expected) failed
+    Expected: "41/120 XP"
+    Error: element(s) not found
+          - unexpected value "40 of 120 XP"
+          - unexpected value "41 of 120 XP"
+      450 |   await expect(page.locator('.goal-drawer')).toHaveClass(/is-narrow/);
+    > 451 |   await expect(page.locator('.goal-drawer .drawer-num')).toHaveText(`${await dayXp(page)}/120 XP`);
+    test-results/xp-at-390x844-the-narrow-g-c4acb-e-goal-and-fits-TO-42B-F-3--chromium/test-failed-1.png
+    Error Context: test-results/xp-at-390x844-the-narrow-g-c4acb-e-goal-and-fits-TO-42B-F-3--chromium/error-context.md
+  1 failed
+    [chromium] › tests/e2e/xp.spec.ts:410:1 › at 390x844 the narrow goal drawer keeps its XP unit, below and past the goal, and fits (TO-42B F-3) 
+playwright exit 1  end 14:14:26 load 8.44 6.83 6.46
+DONE

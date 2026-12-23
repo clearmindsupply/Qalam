@@ -1,0 +1,9 @@
+# gamify-1of2: /tmp/ivv52r2 gamify.spec.ts --shard=1/2 start 14:20:23 load 7.04 7.58 6.95
+Running 4 tests using 1 worker, shard 1 of 2
+[1/4] [chromium] › tests/e2e/gamify.spec.ts:53:1 › Keep writing runs past 20 items without asking a text again inside its cooldown, then sums up
+[2/4] [chromium] › tests/e2e/gamify.spec.ts:135:1 › skipping every item of Write earns no letters badge; writing each letter with the pen does
+[3/4] [chromium] › tests/e2e/gamify.spec.ts:152:1 › a badge unlock opens a dialog that takes focus, keeps Tab inside, and closes on Escape
+[4/4] [chromium] › tests/e2e/gamify.spec.ts:211:1 › the streak counts a day at 10 XP, carries into the next day, and ends after a missed day
+  4 passed (1.6m)
+end 14:22:00 load 7.17 7.55 7.01
+EXIT 0

@@ -1,0 +1,14 @@
+7bd95ff with fix-round tests 13:02:20
+   × the written items on a part record > keeps a sound list of keys, each once and sorted 30ms
+   × the written items on a part record > reads an unsound list, places included (TO-52 IV&V F-3), as nothing written, and keeps the record 1ms
+   × only items written with the pen and passed count as written (TO-52 A) > a Write part finished with every item skipped earns no letter badge; each letter written earns it 24ms
+   × only items written with the pen and passed count as written (TO-52 A) > counts sentences written with the pen and passed, never skipped ones 5ms
+   × only items written with the pen and passed count as written (TO-52 A) > keeps what each run wrote, across replays, and starts again when the part itself changed 2ms
+   × only items written with the pen and passed count as written (TO-52 A) > credits the same items when a later build reorders the part at the same length 2ms
+   × only items written with the pen and passed count as written (TO-52 A) > a stored list of places (the unreleased 7bd95ff build) or any unsound list counts nothing as written 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  7 failed | 26 passed (33)
+  ✘  1 [chromium] › tests/e2e/today.spec.ts:236:1 › a Today with every item skipped is not done: the card keeps offering it (15.6s)
+    Error: expect(locator).toHaveText(expected) failed
+    Expected: "Every item was skipped, so there is no XP this time, and Today is not done yet."
+    Received: "Every item was skipped, so there is no XP this time."

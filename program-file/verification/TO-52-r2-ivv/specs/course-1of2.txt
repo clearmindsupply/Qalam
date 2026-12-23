@@ -1,0 +1,15 @@
+# course-1of2: /tmp/ivv52r2 course.spec.ts --shard=1/2 start 14:27:37 load 7.56 7.43 7.12
+Running 10 tests using 1 worker, shard 1 of 2
+[1/10] [chromium] › tests/e2e/course.spec.ts:15:1 › home shows the course path by module, and a unit title opens its conversation and parts
+[2/10] [chromium] › tests/e2e/course.spec.ts:40:1 › each part row says what that part does, and counts its items as the item counter does (40A-14)
+[3/10] [chromium] › tests/e2e/course.spec.ts:76:1 › the top card starts at the first unfinished part
+[4/10] [chromium] › tests/e2e/course.spec.ts:90:1 › the practice tab has a button for every practice method
+[5/10] [chromium] › tests/e2e/course.spec.ts:111:1 › a practice drill runs a round from the chosen module, then offers a new round
+[6/10] [chromium] › tests/e2e/course.spec.ts:127:1 › arrow keys move between the home tabs
+[7/10] [chromium] › tests/e2e/course.spec.ts:135:1 › the conversation plays line by line in a man’s and a woman’s voice
+[8/10] [chromium] › tests/e2e/course.spec.ts:150:1 › transliteration and English can be hidden
+[9/10] [chromium] › tests/e2e/course.spec.ts:162:1 › a new word plays from its vowelled form
+[10/10] [chromium] › tests/e2e/course.spec.ts:168:1 › listen and write: the audio plays, the words stay hidden, and each word is set as it passes
+  10 passed (47.7s)
+end 14:28:25 load 6.99 7.28 7.09
+EXIT 0

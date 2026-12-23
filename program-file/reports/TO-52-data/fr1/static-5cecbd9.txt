@@ -1,0 +1,8 @@
+head 5cecbd9 12:58:52 load 4.58 4.94 4.06
+tsc: ok
+eslint .: ok
+All matched files use Prettier code style!
+ Test Files  64 passed (64)
+      Tests  841 passed (841)
+✓ built in 5.33s
+fresh build equals the committed dist

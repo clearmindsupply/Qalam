@@ -113,3 +113,43 @@ The full log is reports/TO-52-data/evidence.md. For the df97194 runs, new tests 
 
 - TO-53 resumed at the same time and edits WritingExercise.tsx. My A and B counts depend on its onDone/onAnswer contract (onDone(true) only for a first-check pass of that appearance; onAnswer only for a learner's check). If TO-53 changes that contract, A and B need a look at merge time.
 - CHANGELOG.md, README.md and docs/features.md are likely touched by TO-53 too, so expect merge conflicts in the Fixed list and in the Today and Speech sections.
+
+## FIX ROUND 1 (R-143, verification/TO-52-ivv.md)
+
+STATUS: DONE. All seven findings are fixed on wt/TO-52, 3 commits on 7bd95ff. Head is ba1c095, not pushed.
+
+| Commit | What |
+|---|---|
+| 5cecbd9 | F-1 to F-7 |
+| 802cb2d | test: the badge dialog test reads the written record by key |
+| ba1c095 | F-7: a skipped Today's summary is headed "Today: every item skipped" |
+
+Data is in reports/TO-52-data/fr1/: evidence.md, specs/, static-*.txt, pins-on-7bd95ff.txt and shots/.
+
+- **F-3 (written items by key).** A part's record now lists its written items by review key (`itemKey`), not by place. App maps the Runner's places to keys when a part finishes. A build that reorders a part, as TO-53 puts Trace first in 38 Write parts, still credits the same items. An item whose mode or text changed is not credited, and never stands in for another item.
+  - What happens to records saved by 7bd95ff-era code: none exist outside tests, since 7bd95ff never shipped. Its lists of places are now read as nothing written (`cleanWrote`: a list that is present but not sound counts nothing). A record with no list at all is still one saved before this build, and counts every writing item.
+  - Pinned in badges.test.ts by a part reversed in order, a mode change and a list of places; stored.test.ts and backup.test.ts cover the list itself.
+  - At the TO-53 merge, re-run badges.test, today and gamify against TO-53's order, as R-143 says.
+- **F-1 (Keep writing's positive count).** gamify.spec now writes one word with the pen after the skips and expects "Keep writing: 1 written" and keep.items 1. It fails under IV&V's mutation M6 (checked, then reverted).
+- **F-4 (exact pins).**
+  - xp.spec pins "41 of 120 XP" exactly where the long form fits, and "41/120 XP" exactly with the drawer face held to 96 px. The short form cannot be reached in a real lesson bar at 360 to 390: with the goal number on the pill, the drawer is about 170 px wide at all three widths I measured. So the 96 px hold stands in for a narrower bar.
+  - today.test.ts and today.spec.ts pin the exact review count: 4 of the 5 due, since the card's place sets one tap item aside.
+- **F-5.** The README says "From this version on, badges and counts of what you write ... not what you skip. Parts you finished before this version still count as they did, since Qalam did not keep then which items were skipped."
+- **F-6.** The CHANGELOG gives Keep writing only the praise part. The +5 bonus applies to parts, rounds and Today.
+- **F-2.** New Known limits line: every copy of Qalam opened from disk in one Edge profile shares one storage. An older copy that finishes a part saves progress without the written record, and every writing item of the finished parts then counts again. features.md says the same.
+- **F-7.** A Today session with nothing answered is not marked done; `markTodayDone` runs only when `run.answered > 0`.
+  - Its summary is headed "Today: every item skipped", not "Today complete", and says "Every item was skipped, so there is no XP this time, and Today is not done yet."
+  - The card keeps "Today", the same counts and Start today, after a reload too.
+  - Parts and rounds keep "<title> complete", because a skipped part is still recorded as finished.
+  - Pinned in today.spec, which fails on 7bd95ff. The "done" test now answers one item first.
+- **IV&V's B observation.** The Runner keeps the answer count in state, so a skipped summary never renders أحسنت, not even for one frame. There is no separate pin.
+- **Checks.**
+  - tsc, eslint ., prettier --check ., vitest (64 files, 841 tests) and the build are green on ba1c095.
+  - dist equals a fresh build at 5cecbd9 and ba1c095; 802cb2d changes no src/.
+  - Specs at --workers=1, load 4.6 to 10.8 with no synthetic load:
+    - On ba1c095: today 8, xp 17, gamify 8, celebrate 10.
+    - On 802cb2d: speech 10, course 19, path 15, words 13 (two shards, the first 6.3 min), storage 8. Its src/ differs from ba1c095 only in Today's skipped heading.
+  - All pass. One gamify failure on 5cecbd9 (the dialog test still expected places) was fixed in 802cb2d.
+- **Concerns.**
+  - The ba1c095 heading change touches Runner.tsx and App.tsx, both outside TO-53's files. TO-53 may still meet CHANGELOG, README and features.md conflicts at merge, as R-141 expects.
+  - With keys, an item TO-53 changes in mode (copy to trace) loses its credit on records saved before the reorder. That is an undercount, never an overcount.

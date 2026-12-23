@@ -1,0 +1,39 @@
+{
+ "lesson": "m1-l2|written",
+ "writes": 7,
+ "sentences": 7,
+ "total": 7,
+ "places": {
+  "loaded": [],
+  "writtenIn": 0,
+  "sentencesWritten": 0
+ },
+ "placesThenReplayOne": {
+  "wrote": [
+   "write|copy||مرحبا اسمي سامي أنا طالب أيضا"
+  ],
+  "sentencesWritten": 1
+ },
+ "none": {
+  "hasList": false,
+  "writtenIn": 7,
+  "sentencesWritten": 7
+ },
+ "noneThenReplaySkipped": {
+  "hasList": false,
+  "sentencesWritten": 7
+ },
+ "backup": {
+  "places": [],
+  "none": false
+ },
+ "keyedTotalChange": {
+  "before": 7,
+  "afterReplayNothingWritten": 0,
+  "wrote": []
+ },
+ "legacyTotalChange": {
+  "before": 7,
+  "afterReplayOneWritten": 1
+ }
+}

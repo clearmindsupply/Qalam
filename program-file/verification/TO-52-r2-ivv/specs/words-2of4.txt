@@ -1,0 +1,8 @@
+# words-2of4: /tmp/ivv52r2 words.spec.ts --shard=2/4 start 14:33:48 load 6.68 7.03 7.04
+Running 3 tests using 1 worker, shard 2 of 4
+[1/3] [chromium] › tests/e2e/words.spec.ts:285:5 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 5: words 3 and 4 are written from memory
+[2/3] [chromium] › tests/e2e/words.spec.ts:285:5 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 6: words 5 and 6 are written from memory
+[3/3] [chromium] › tests/e2e/words.spec.ts:297:3 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 7: the part is scored and marked done, a word passed with the pen counts, and Review holds its misses
+  3 passed (2.4m)
+end 14:36:16 load 4.52 6.11 6.70
+EXIT 0

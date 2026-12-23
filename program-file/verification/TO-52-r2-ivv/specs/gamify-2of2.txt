@@ -1,0 +1,9 @@
+# gamify-2of2: /tmp/ivv52r2 gamify.spec.ts --shard=2/2 start 14:22:00 load 7.17 7.55 7.01
+Running 4 tests using 1 worker, shard 2 of 2
+[1/4] [chromium] › tests/e2e/gamify.spec.ts:265:3 › with reduced motion from the OS setting, the complete screen and a badge show their final state at once
+[2/4] [chromium] › tests/e2e/gamify.spec.ts:265:3 › with reduced motion from Settings, Motion, Reduced, the complete screen and a badge show their final state at once
+[3/4] [chromium] › tests/e2e/gamify.spec.ts:301:1 › at 390 by 844, a long streak, a met 120 XP goal, level 22 and 24 badges fit without sideways scroll (TO-20 F1)
+[4/4] [chromium] › tests/e2e/gamify.spec.ts:373:1 › at 390 by 844, the daily goal pill shows its number beside the ring, on Home and in a part
+  4 passed (27.5s)
+end 14:22:29 load 7.85 7.69 7.07
+EXIT 0

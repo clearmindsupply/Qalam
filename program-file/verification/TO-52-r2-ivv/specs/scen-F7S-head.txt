@@ -1,0 +1,26 @@
+# scen-F7S-head start 14:42:53 load 2.67 3.36 5.20
+Running 1 test using 1 worker
+[1/1] [chromium] › tests/e2e/ivv-r2.spec.ts:256:1 › F-7S head 1368x912 summary Practice again after a done Today
+  1) [chromium] › tests/e2e/ivv-r2.spec.ts:256:1 › F-7S head 1368x912 summary Practice again after a done Today 
+    Error: expect(received).not.toContain(expected) // indexOf
+    Expected substring: not "Today is not done yet"
+    Received string:        "Every item was skipped, so there is no XP this time, and Today is not done yet."
+      273 |   log(`F7R-${TREE}.jsonl`, { N: `F7S-${TREE}-1368`, first, recFirst, replay, after });
+      274 |   expect.soft(after.done).toBe(true);
+    > 275 |   expect.soft(replay.note ?? '').not.toContain('Today is not done yet');
+          |                                      ^
+      276 | });
+      277 |
+        at /tmp/ivv52r2/tests/e2e/ivv-r2.spec.ts:275:38
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/ivv-r2-F-7S-head-1368x912--c18ca-ce-again-after-a-done-Today-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/ivv-r2-F-7S-head-1368x912--c18ca-ce-again-after-a-done-Today-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/ivv-r2-F-7S-head-1368x912--c18ca-ce-again-after-a-done-Today-chromium/trace.zip
+    Usage:
+        npx playwright show-trace test-results/ivv-r2-F-7S-head-1368x912--c18ca-ce-again-after-a-done-Today-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  1 failed
+    [chromium] › tests/e2e/ivv-r2.spec.ts:256:1 › F-7S head 1368x912 summary Practice again after a done Today 
+end 14:43:17

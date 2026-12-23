@@ -1,0 +1,4 @@
+0 أنا then طالب RIGHT | أنا[mark@16 body@69 body@121 mark@149] ; طالب[body@18 body@26 body@38 body@75 body@84 body@101 mark@140] | idle 
+1 أنا then أمريكية WRONG | أنا[mark@14 body@56 body@122 mark@166] ; أمريكية[mark@17 body@69 body@112 body@120 body@122 body@174 body@180 body@191 body@194 mark@229 mark@251 mark@273 mark@297 mark@319 mark@341] | wrong AnswerWord 1 is أَنا (anā), “I”.
+2 أنا then أسكن WRONG | أنا[mark@20? body@114? body@160? mark@1000000000?] ; أسكن[mark@17 body@70 body@118 body@126 body@134 body@143 mark@189] | wrong AnswerWord 1 is أَسْكُن (askun), “I live”.
+3 من then أمريكا WRONG | من[body@19 body@43 mark@99] ; أمريكا[mark@16 body@70 body@115 body@129 body@131 body@188 body@203 mark@235 mark@259] | wrong AnswerWord 2 is مِنْ (min), “from”.

@@ -1,0 +1,30 @@
+# mutation diff:
+159c159
+<       items: k.items + (ok ? 1 : 0),
+---
+>       items: k.items + (ok ? 0 : 0),
+194c194
+<     const written = session.written + (passedWithPen(cur, ok) ? 1 : 0);
+---
+>     const written = session.written + (passedWithPen(cur, ok) ? 0 : 0);
+# build start 14:12:55 load 6.56 6.15 6.22
+build exit 0
+# gamify Keep writing test start 14:13:05 load 6.71 6.19 6.24
+[1/1] [chromium] › tests/e2e/gamify.spec.ts:53:1 › Keep writing runs past 20 items without asking a text again inside its cooldown, then sums up
+  1) [chromium] › tests/e2e/gamify.spec.ts:53:1 › Keep writing runs past 20 items without asking a text again inside its cooldown, then sums up 
+    Error: expect(locator).toBeVisible() failed
+    Locator: getByRole('heading', { name: 'Keep writing: 1 written' })
+    Expected: visible
+    Error: element(s) not found
+      - Expect "toBeVisible" getByRole('heading', { name: 'Keep writing: 1 written' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Keep writing: 1 written' })
+      119 |   expect(wrote).not.toBe('');
+    > 121 |   await expect(page.getByRole('heading', { name: 'Keep writing: 1 written' })).toBeVisible();
+      122 |   await expect(page.locator('.done-word')).toBeVisible();
+      123 |   expect((await stored(page, 'qalam.stats.v1')).keep).toMatchObject({ items: 1 });
+    test-results/gamify-Keep-writing-runs-p-6b26f-e-its-cooldown-then-sums-up-chromium/test-failed-1.png
+    Error Context: test-results/gamify-Keep-writing-runs-p-6b26f-e-its-cooldown-then-sums-up-chromium/error-context.md
+  1 failed
+    [chromium] › tests/e2e/gamify.spec.ts:53:1 › Keep writing runs past 20 items without asking a text again inside its cooldown, then sums up 
+playwright exit 1  end 14:13:46 load 7.88 6.54 6.35
+DONE

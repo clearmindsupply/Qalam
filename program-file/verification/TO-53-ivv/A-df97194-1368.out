@@ -1,0 +1,10 @@
+0 أنا then طالب RIGHT | أنا[mark@11 body@63 body@123 mark@157] ; طالب[body@21 body@29 body@41 body@75 body@83 body@101 mark@139] | idle 
+1 أنا then أمريكية WRONG | أنا[mark@13 body@64 body@132 mark@175] ; أمريكية[mark@13 body@65 body@108 body@120 body@123 body@176 body@177 body@192 body@197 mark@228 mark@251 mark@274 mark@297 mark@319 mark@341] | wrong AnswerWord 1 is أَنا (anā), “I”.
+2 أنا then أسكن WRONG | أنا[mark@15? body@55? body@158? mark@1000000000?] ; أسكن[mark@15 body@64 body@114 body@131 body@138 body@148 mark@186] | wrong AnswerWord 1 is أَسْكُن (askun), “I live”.
+3 من then أمريكا WRONG | من[body@21 body@40 body@49 mark@95] ; أمريكا[mark@13 body@66 body@112 body@125 body@128 body@187 body@193 mark@231 mark@254] | wrong AnswerWord 2 is مِنْ (min), “from”.
+4 نذهب then إلى WRONG | نذهب[body@23 body@76 body@86 body@94 mark@131 mark@154 mark@174] ; إلى[mark@17 body@74 body@124 body@141] | wrong AnswerWord 5 is نَذْهَب (nadhhab), “we go”.
+5 عائلة then أبي WRONG | عائلة[body@16 body@28 body@59 body@68 mark@102 mark@131 mark@150] ; أبي[mark@15 body@73 body@137 mark@186 mark@209 mark@231] | wrong AnswerWord 1 is عائِلَةُ (ʿāʾila), “family”.
+6 عندي then مئة RIGHT | عندي[body@14 body@23 body@33 body@84 body@89 mark@121 mark@135 mark@149] ; مئة[body@13 body@22 body@34 body@37 mark@72 mark@107 mark@131] | idle 
+7 هي then أشهر WRONG | هي[body@20 body@28 body@37 mark@80 mark@97] ; أشهر[mark@9 body@49 body@88 body@95 body@104 body@114 body@116 mark@151 mark@175 mark@197] | wrong AnswerWord 1 is هِيَ (hiya), “she”.
+8 سوف then أعمل WRONG | سوف[body@15 body@22 body@31 body@66 body@75 mark@110] ; أعمل[mark@11 body@67 body@120 body@132 body@142 body@146] | wrong AnswerWord 1 is سَوْفَ (sawfa), “will”.
+9 آدم then أنا WRONG | آدم[body@13? body@127 body@177 body@187] ; أنا[mark@16 body@80 body@160 mark@203] | wrong AnswerWord 3 is آدَم (Ādam), “Adam (a name)”.

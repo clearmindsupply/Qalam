@@ -1,0 +1,83 @@
+# scen-F7-base: /tmp/ivv52r2-base ivv-r2.spec.ts -g F-7 start 14:08:18 load 5.10 5.12 5.99
+      125 |       }
+      126 |       expect.soft(count2).toBe(count);
+      127 |       expect.soft(rec1).toEqual(rec0);
+        at /tmp/ivv52r2-base/tests/e2e/ivv-r2.spec.ts:124:32
+    Error: expect(received).toBe(expected) // Object.is equality
+    Expected: false
+    Received: true
+      119 |       expect.soft(recSkipped?.done).toBe(false);
+      120 |       for (const c of [afterSkip, afterReload]) {
+    > 121 |         expect.soft(c.done).toBe(false);
+          |                             ^
+      122 |         expect.soft(c.label).toBe('Today');
+      123 |         expect.soft(c.what).toBe(before.what);
+      124 |         expect.soft(c.buttons).toContain('Start today');
+        at /tmp/ivv52r2-base/tests/e2e/ivv-r2.spec.ts:121:29
+    Error: expect(received).toBe(expected) // Object.is equality
+    Expected: "Today"
+    Received: "Today: done"
+      120 |       for (const c of [afterSkip, afterReload]) {
+      121 |         expect.soft(c.done).toBe(false);
+    > 122 |         expect.soft(c.label).toBe('Today');
+          |                              ^
+      123 |         expect.soft(c.what).toBe(before.what);
+      124 |         expect.soft(c.buttons).toContain('Start today');
+      125 |       }
+        at /tmp/ivv52r2-base/tests/e2e/ivv-r2.spec.ts:122:30
+    Error: expect(received).toBe(expected) // Object.is equality
+    Expected: "12 items, 8 with the pen: 8 to write from what you have studied, and 2 new words, each shown on its card, then checked."
+    Received: "Done for today. 12 items, 8 with the pen: 8 to write from what you have studied, and 2 new words, each shown on its card, then checked."
+      121 |         expect.soft(c.done).toBe(false);
+      122 |         expect.soft(c.label).toBe('Today');
+    > 123 |         expect.soft(c.what).toBe(before.what);
+          |                             ^
+      124 |         expect.soft(c.buttons).toContain('Start today');
+      125 |       }
+      126 |       expect.soft(count2).toBe(count);
+        at /tmp/ivv52r2-base/tests/e2e/ivv-r2.spec.ts:123:29
+    Error: expect(received).toContain(expected) // indexOf
+    Expected value: "Start today"
+    Received array: ["Practice again"]
+      122 |         expect.soft(c.label).toBe('Today');
+      123 |         expect.soft(c.what).toBe(before.what);
+    > 124 |         expect.soft(c.buttons).toContain('Start today');
+          |                                ^
+      125 |       }
+      126 |       expect.soft(count2).toBe(count);
+      127 |       expect.soft(rec1).toEqual(rec0);
+        at /tmp/ivv52r2-base/tests/e2e/ivv-r2.spec.ts:124:32
+    Error: expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 1
+      Object {
+        "day": "2026-12-23",
+    -   "done": false,
+    +   "done": true,
+        "keys": 319,
+        "n": 10,
+      }
+      125 |       }
+      126 |       expect.soft(count2).toBe(count);
+    > 127 |       expect.soft(rec1).toEqual(rec0);
+          |                         ^
+      128 |       expect.soft(sumOne.heading).toBe('Today complete');
+      129 |       expect.soft(sumOne.praise).toBe(1);
+      130 |       for (const c of [afterOne, afterOneReload]) {
+        at /tmp/ivv52r2-base/tests/e2e/ivv-r2.spec.ts:127:25
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/ivv-r2-F-7-base-390x844-ak1Started-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/ivv-r2-F-7-base-390x844-ak1Started-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/ivv-r2-F-7-base-390x844-ak1Started-chromium/trace.zip
+    Usage:
+        npx playwright show-trace test-results/ivv-r2-F-7-base-390x844-ak1Started-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  4 failed
+    [chromium] › tests/e2e/ivv-r2.spec.ts:70:5 › F-7 base 1368x912 newLearner ──────────────────────
+    [chromium] › tests/e2e/ivv-r2.spec.ts:70:5 › F-7 base 1368x912 ak1Started ──────────────────────
+    [chromium] › tests/e2e/ivv-r2.spec.ts:70:5 › F-7 base 390x844 newLearner ───────────────────────
+    [chromium] › tests/e2e/ivv-r2.spec.ts:70:5 › F-7 base 390x844 ak1Started ───────────────────────
+end 14:09:51 load 6.30 5.57 6.07
+EXIT 1

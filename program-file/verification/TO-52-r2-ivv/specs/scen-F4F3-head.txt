@@ -1,0 +1,7 @@
+# scen-F4F3-head: /tmp/ivv52r2 ivv-r2.spec.ts -g F-4|F-3 start 14:09:51 load 6.30 5.57 6.07
+Running 2 tests using 1 worker
+[1/2] [chromium] › tests/e2e/ivv-r2.spec.ts:144:1 › F-4 head drawer widths
+[2/2] [chromium] › tests/e2e/ivv-r2.spec.ts:197:1 › F-3 head stored lists in the app
+  2 passed (1.2m)
+end 14:11:03 load 8.09 6.27 6.28
+EXIT 0

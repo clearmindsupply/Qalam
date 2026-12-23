@@ -1,0 +1,4 @@
+head ba1c095 start 13:45:50 load 6.74 7.35 7.39
+[5/8] [chromium] › tests/e2e/today.spec.ts:237:1 › a Today with every item skipped is not done: the card keeps offering it
+  8 passed (1.3m)
+end 13:47:09 load 6.71 7.15 7.31
