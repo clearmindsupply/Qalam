@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { findLesson, partsOf } from '../../src/course';
 import { COOLDOWN } from '../../src/course/keep';
+import { itemKey } from '../../src/course/review';
 import { gradedCount } from '../../src/exercises/run';
 import { answerOne, FAKE_SPEECH, open, pastCelebrations, penSession, writeAllWithPen, writeOnPad } from './helpers';
 
@@ -187,7 +188,10 @@ test('a badge unlock opens a dialog that takes focus, keeps Tab inside, and clos
   // The badge is stored, with the new-badge dot until Achievements is opened (Perfect parts was there before).
   expect((await stored(page, 'qalam.badges.v1')).earned['letters-ab-u1']).toMatchObject({ tier: 1 });
   // Each of the part's writing items is on its record as written with the pen.
-  expect((await stored(page, 'qalam.course.v1'))['ab-u1'].written.wrote).toEqual(writeItems('ab-u1', 'written').map((_, i) => i));
+  // By review key (TO-52 IV&V F-3), so a later build that reorders the part still credits the same items.
+  expect((await stored(page, 'qalam.course.v1'))['ab-u1'].written.wrote).toEqual(
+    (findLesson('ab-u1')!.lesson.parts.written ?? []).map((e) => itemKey(e)).sort(),
+  );
   await expect(page.getByRole('button', { name: 'Badges: 2 earned, new' })).toBeVisible();
   await page.getByRole('button', { name: 'Badges: 2 earned, new' }).click();
   await expect(page).toHaveURL(/#\/achievements\/badges$/);
