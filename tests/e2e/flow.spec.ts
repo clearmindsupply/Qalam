@@ -1931,6 +1931,28 @@ for (const [W, H] of SIZES) {
       await expect(page.locator('.aword').nth(1)).toHaveClass(/is-set/);
     });
 
+    // TO-54 item B: the rule kept a wrong word past the next word's first stroke (it raised the score by R-75's margin)
+    // and ended it at a later stroke, inside the next word, so the miss took the next word's first letters. Now the word
+    // ends at the gap after the wrong word: بنك written for أبي, then مهندس at once.
+    test('TO-54 B: a wrong word ended inside the next word is ended at the gap before it instead', async ({ page }) => {
+      await withSettings(page, { checkPause: 'normal' });
+      const route = 'course/ak1-c2/written';
+      await openFresh(page, route, itemAt(route, withText('أبي مهندس')));
+      const c = await penSession(page);
+      const g = await flowGeom(page);
+      const wrong = await lineInk(page, 'بنك', g.F, g.nextRight, g.baseline, 1);
+      const first = [...wrong.bodies, ...wrong.dots];
+      const next = await lineInk(page, 'مهندس', g.F, boxOf(first).x0 - 0.3 * g.F, g.baseline, 1);
+      await writePadPaths(page, c, [...first, ...next.bodies, ...next.dots]);
+      await expect(bar(page)).toHaveAttribute('data-state', 'wrong', { timeout: 8000 });
+      // The red line is under بنك alone.
+      const cue = await page.locator('.flow-cue.is-miss').evaluate((e) => parseFloat((e as HTMLElement).style.left));
+      expect(cue).toBeGreaterThan(boxOf(first).x0 - 0.1 * g.F);
+      await bar(page).getByRole('button', { name: 'Skip word' }).click();
+      await expect(typedWord(page, 'مهندس')).toBeAttached({ timeout: 6000 });
+      await expect(page.locator('.aword').nth(1)).toHaveClass(/is-set/);
+    });
+
     // TO-54 item B, the guard: a right word written wide, its alif apart from the rest, is not cut where its own rest
     // begins, though that rest also passes as the next word (المطبخ at 1.3 of the line's size, then أكبر, in the D2 replay).
     test('TO-54 B: المطبخ written wide then أكبر at once: المطبخ is set right, its rest kept', async ({ page }) => {
