@@ -1208,14 +1208,15 @@ for (const [W, H] of SIZES) {
       const la = handOrder(await lineInk(page, 'لا', g.F, g.nextRight, g.baseline, 1), g.F);
       const ink = await lineInk(page, 'هذا', g.F, boxOf(la).x0 - 0.39 * g.F, g.baseline, 1.05);
       // The skeleton drops the tail of ذ, which leaves its alif 0.4F away where print has 0.09F, past the
-      // 0.25F gap (TO-28 F-1 c). A hand that writes the tail ends near the alif: write the alif 0.12F from ذ.
+      // 0.25F gap (TO-28 F-1 c). A hand writes the tail, which ends near the alif: write it along the line from
+      // the foot of ذ to 0.12F short of the alif. (Moving the alif onto the tail's place instead, as before
+      // TO-56, made ink that fits هذ better than هذا, which the last-letter check refuses.)
       const alif = ink.bodies.reduce((a, q) => (boxOf([q]).x1 < boxOf([a]).x1 ? q : a));
-      const rest = boxOf(ink.bodies.filter((q) => q !== alif));
-      const dx = rest.x0 - boxOf([alif]).x1 - 0.12 * g.F;
-      const hadha = handOrder(
-        { bodies: ink.bodies.map((q) => (q === alif ? q.map(([x, y]): Pt => [x + dx, y]) : q)), dots: ink.dots },
-        g.F,
-      );
+      const dhal = ink.bodies.filter((q) => q !== alif).reduce((a, q) => (boxOf([q]).x0 < boxOf([a]).x0 ? q : a));
+      const foot = dhal.reduce((a, p) => (p[1] > a[1] || (p[1] === a[1] && p[0] < a[0]) ? p : a));
+      const tail: Pt[] = [foot];
+      for (let x = foot[0] - 3; x > boxOf([alif]).x1 + 0.12 * g.F; x -= 3) tail.push([x, foot[1]]);
+      const hadha = handOrder({ bodies: ink.bodies.flatMap((q) => (q === dhal ? [q, tail] : [q])), dots: ink.dots }, g.F);
       const n0 = (await rec(page)).ups.length;
       await writePadPaths(page, c, [...la, ...hadha]);
       const a = await nextSet(page, 0);
