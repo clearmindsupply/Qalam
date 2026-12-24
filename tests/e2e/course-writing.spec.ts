@@ -58,15 +58,18 @@ async function scoreAll(page: import('@playwright/test').Page, cases: Case[]) {
         [4400, 1540],
         [5500, 1925],
       ];
-      const size =
-        c.mode === 'trace'
-          ? [W, H]
-          : (sizes.find(([w, h]) => fsAt(w, h) >= 260 && dotsAt(w, h) === want) ?? sizes.find(([w, h]) => dotsAt(w, h) === want) ?? [W, H]);
+      const size = sizes.find(([w, h]) => fsAt(w, h) >= 260 && dotsAt(w, h) === want) ??
+        sizes.find(([w, h]) => dotsAt(w, h) === want) ?? [W, H];
       const src = q.skeletonStrokes(c.drawn, size[0], size[1]);
       const L = q.layoutLine(W, H, c.target, q.arabic);
       const em = src.layout.fontSize;
       // The wobble is in model pixels, so scale it with the drawing size.
       const k = c.mode === 'trace' ? 1 : size[0] / 1700;
+      // Trace compares in place, so traced ink is drawn large too (at the pad's size the skeleton drops short pieces,
+      // such as the last alif of هذا, which a pen would never leave out: TO-56) and then laid on the pad's model.
+      const g = c.mode === 'trace' ? L.fontSize / src.layout.fontSize : 1;
+      const place = (x: number, y: number) =>
+        c.mode === 'trace' ? [L.centerX + (x - src.layout.centerX) * g, L.baseline + (y - src.layout.baseline) * g] : [x, y];
       const strokes = src.parts.map((pp: { x: number; y: number }[], i: number) => {
         const dot = pp.length <= 25;
         // Dots above move further up and dots below further down, so a moved dot never lands on a letter.
@@ -77,12 +80,15 @@ async function scoreAll(page: import('@playwright/test').Page, cases: Case[]) {
           kind: 'pen',
           points: pp
             .filter((_, j) => j % 2 === 0)
-            .map((p, j) => ({
-              x: p.x + sx + k * (6 * Math.sin(p.y / (23 * k)) + (rnd() - 0.5) * 3),
-              y: p.y + sy + k * (6 * Math.sin(p.x / (31 * k)) + (rnd() - 0.5) * 3),
-              p: 0.5,
-              t: j,
-            })),
+            .map((p0, j) => {
+              const [x, y] = place(p0.x + sx, p0.y + sy);
+              return {
+                x: x + k * (6 * Math.sin(p0.y / (23 * k)) + (rnd() - 0.5) * 3),
+                y: y + k * (6 * Math.sin(p0.x / (31 * k)) + (rnd() - 0.5) * 3),
+                p: 0.5,
+                t: j,
+              };
+            }),
         };
       });
       const r = q.scoreWriting({ strokes, text: c.target, layout: L, script: q.arabic, mode: c.mode, names: q.names, passScore: 60 });
