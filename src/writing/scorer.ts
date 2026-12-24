@@ -35,6 +35,11 @@ export interface ScoreResult {
   hints: string[];
   confusedWith: string | null;
   dots: DotCheck | null;
+  /**
+   * Of this call's time, the ms the last-letter check took (TO-56; 0 when it did not run). The rest is what a scorer
+   * call that ranks candidates takes, since ranking leaves the check out: the pad gate plans its steps by that.
+   */
+  lastLetterMs?: number;
 }
 
 export interface RefInfo {
@@ -584,7 +589,9 @@ export function scoreWriting(inp: ScoreInput): ScoreResult | null {
   if (dots?.hint && !confusedWith) hints.push(dots.hint);
 
   // A word without its last letter does not pass (TO-56): checked only once the ink passes.
+  const t0 = score >= pass ? performance.now() : 0;
   const missingLast = score >= pass ? lastLetterMissing(strokes, inkBox, inp, fit) : null;
+  const lastLetterMs = score >= pass ? performance.now() - t0 : 0;
   if (missingLast) {
     score = Math.min(Math.round(score * 0.85), pass - 1);
     hints.push(`The last letter, ${missingLast}, is missing. Finish the word.`);
@@ -618,6 +625,7 @@ export function scoreWriting(inp: ScoreInput): ScoreResult | null {
     hints,
     confusedWith,
     dots,
+    lastLetterMs,
   };
 }
 
