@@ -1512,15 +1512,15 @@ export function WritingExercise({
     settleFrom.current = null;
     commitFlowWord(sentRef.current, target, 0, { last, strokes: missed, skipped: true });
     if (!last && back.length && p) {
-      // The held strokes stay only as far as they make the next word (TO-54 IV&V F-2): all of them when they pass it;
-      // from a next-word start on, when those pass it and the strokes before are the rest of a miss the line cut short;
-      // none otherwise, so the rest of a wrong word, or a word begun and not finished, is never checked as the next word.
-      const kept = keptAfterSkip(p.strokes().filter((x) => back.includes(x.id)));
+      // The held strokes are the start of the next word. When the rest of a miss the line cut short comes before the
+      // next word's strokes, it fades: the strokes stay from the next-word start whose strokes pass as the next word
+      // (TO-54 IV&V F-2). When they pass as the next word, they are checked by themselves after a rest counted from Skip
+      // word, since the learner stopped writing to read the miss (TO-54 item C, cold run friction 23). Otherwise they
+      // stay as they are, the start of a word still being written, checked with what comes next.
+      const { kept, passes } = keptAfterSkip(p.strokes().filter((x) => back.includes(x.id)));
       const gone = back.filter((id) => !kept.includes(id));
       if (gone.length) addFade(p.takeStrokes(gone));
-      // The next word's strokes are checked by themselves, as any word at rest is, after a rest counted from Skip word,
-      // since the learner stopped writing to read the miss (TO-54 item C, cold run friction 23).
-      if (kept.length) {
+      if (passes) {
         const t = performance.now();
         for (const id of kept) ups.current.set(id, t);
         lastUp.current = t;
@@ -1530,16 +1530,17 @@ export function WritingExercise({
     }
   };
 
-  /** Which of these held strokes (in order) make the next word, by id: see skipWord. Asked after the skipped word is set. */
-  const keptAfterSkip = (held: Stroke[]): number[] => {
+  /** What stays of the held strokes after Skip word: all, or from the next-word start whose strokes pass as the next word. */
+  const keptAfterSkip = (held: Stroke[]): { kept: number[]; passes: boolean } => {
     const FL = Lref.current;
     const next = sentenceView(candidates, wordsRef.current).targets;
-    const passes = (ss: Stroke[]) => ss.length > 0 && next.some((tg) => !!scoreTarget(ss, tg)?.ok);
-    if (!held.length || !next.length || !FL.w) return [];
-    if (passes(held)) return held.map((x) => x.id);
+    const all = held.map((x) => x.id);
+    const ok = (ss: Stroke[]) => ss.length > 0 && next.some((tg) => !!scoreTarget(ss, tg)?.ok);
+    if (!held.length || !next.length || !FL.w) return { kept: all, passes: false };
+    if (ok(held)) return { kept: all, passes: true };
     const pens = held.map((x) => penStrokeOf(x, ups.current.get(x.id) ?? x.points[x.points.length - 1].t));
-    const j = nextWordStarts(pens, padLine(FL, script), boundaryPolicy(getSettings().checkPause)).find((k) => passes(held.slice(k)));
-    return j === undefined ? [] : held.slice(j).map((x) => x.id);
+    const j = nextWordStarts(pens, padLine(FL, script), boundaryPolicy(getSettings().checkPause)).find((k) => ok(held.slice(k)));
+    return j === undefined ? { kept: all, passes: false } : { kept: held.slice(j).map((x) => x.id), passes: true };
   };
 
   /** Done (6.2): the sentence ends with the words set; unchecked ink is dropped, never checked. */

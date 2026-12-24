@@ -2066,15 +2066,14 @@ for (const [W, H] of SIZES) {
       test(`TO-54 IV&V F-2: ${wrong} written for ${text.split(' ')[0]} is cut short, and after Skip word ${text.split(' ')[1]} written at once is set`, async ({
         page,
       }) => {
-        await withSettings(page, { checkPause: 'normal' });
+        // The long pause, so a slow host's late pen events never rest the pen between the two words.
+        await withSettings(page, { checkPause: 'long' });
         await openFresh(page, route, itemAt(route, withText(text)));
         const c = await penSession(page);
         const g = await flowGeom(page);
         const next = text.split(' ')[1];
         const first = await bodyFirstInk(page, wrong, g, g.nextRight, 1.3);
-        await writePadPaths(page, c, first, { gapMs: 150 });
-        await page.waitForTimeout(200);
-        await writePadPaths(page, c, await bodyFirstInk(page, next, g, boxOf(first).x0 - 0.3 * g.F, 1.3), { gapMs: 150 });
+        await writePadPaths(page, c, [...first, ...(await bodyFirstInk(page, next, g, boxOf(first).x0 - 0.3 * g.F, 1.3))]);
         await expect(bar(page)).toHaveAttribute('data-state', 'wrong', { timeout: 8000 });
         // Cut short: the miss marks less than two thirds of the wrong word's ink.
         const cue = await page.locator('.flow-cue.is-miss').evaluate((e) => parseFloat((e as HTMLElement).style.width));
