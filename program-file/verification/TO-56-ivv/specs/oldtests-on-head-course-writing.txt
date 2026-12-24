@@ -1,0 +1,31 @@
+# 2026-12-24T20:51:46Z tree /tmp/ivv56mixo (b7d97f6 app + ecef2f7 tests for answers, course-writing, flow) dist 35f170152992b58c load 7.39 7.17 7.29
+# npx playwright test tests/e2e/course-writing.spec.ts --workers=1 --output=/tmp/ivv56-out-oldtests-on-head-course-writing -g First conversations: What.s this\?|Writers and their books
+Running 2 tests using 1 worker
+  ✘  1 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › First conversations: What's this? (9.2s)
+  ✓  2 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Three: Writers and their books (1.0m)
+  1) [chromium] › tests/e2e/course-writing.spec.ts:118:5 › First conversations: What's this? ───────
+    Error: trace هذا  {"size":[1100,480],"fs":279,"P":"1.00","R":"0.71","modelDots":1,"drawnDots":1,"taps":1}
+    expect(received).toBeGreaterThanOrEqual(expected)
+    Expected: >= 60
+    Received:    59
+      123 |         items.map(([mode, t]) => ({ drawn: t, target: t, mode })),
+      124 |       );
+    > 125 |       for (const r of res) expect(r.score, `${r.mode} ${r.target} ${r.dotHints} ${r.diag}`).toBeGreaterThanOrEqual(60);
+          |                                                                                             ^
+      126 |     });
+      127 |   }
+      128 | }
+        at /tmp/ivv56mixo/tests/e2e/course-writing.spec.ts:125:93
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../ivv56-out-oldtests-on-head-course-writing/course-writing-First-conversations-What-s-this--chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../ivv56-out-oldtests-on-head-course-writing/course-writing-First-conversations-What-s-this--chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../ivv56-out-oldtests-on-head-course-writing/course-writing-First-conversations-What-s-this--chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../ivv56-out-oldtests-on-head-course-writing/course-writing-First-conversations-What-s-this--chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  1 failed
+    [chromium] › tests/e2e/course-writing.spec.ts:118:5 › First conversations: What's this? ────────
+  1 passed (1.3m)
+EXIT 1 at 2026-12-24T20:53:05Z load 7.19 7.18 7.28

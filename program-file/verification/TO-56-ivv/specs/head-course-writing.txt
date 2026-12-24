@@ -1,0 +1,133 @@
+# 2026-12-24T19:11:48Z tree /tmp/ivv56 (b7d97f6) dist 35f170152992b58c load 8.19 7.05 4.69
+# npx playwright test tests/e2e/course-writing.spec.ts --workers=1   --output=/tmp/ivv56-out-head-course-writing
+Running 53 tests using 1 worker
+  ✓   1 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Letters and sounds: Sounds, script, ا و ي (8.3s)
+  ✓   2 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Letters and sounds: ب ت ث (13.5s)
+  ✓   3 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Letters and sounds: ج ح خ (20.7s)
+  ✓   4 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Letters and sounds: Hamza, numbers, د ذ ر ز (22.3s)
+  ✓   5 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Letters and sounds: Shadda, س ش ص ض (19.0s)
+  ✓   6 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Letters and sounds: ة ط ظ ع غ (15.8s)
+  ✓   7 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Letters and sounds: ف ق ك ل (22.1s)
+  ✓   8 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Letters and sounds: م ن ه, more hamza (21.1s)
+  ✓   9 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Letters and sounds: The definite article (22.7s)
+  ✓  10 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Letters and sounds: ى, dagger alif, tanwīn (22.0s)
+  ✓  11 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › First conversations: Greetings (22.5s)
+  ✓  12 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › First conversations: Names (18.4s)
+  ✓  13 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › First conversations: Do you speak Arabic? (17.1s)
+  ✓  14 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › First conversations: Where are you from? (12.8s)
+  ✓  15 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › First conversations: What's this? (11.2s)
+  ✓  16 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part One: Who you are, where you live (57.5s)
+  ✓  17 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part One: On my own (39.1s)
+  ✓  18 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part One: My father's family (45.5s)
+  ✓  19 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part One: Food and drink (44.5s)
+  ✓  20 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part One: Hot summers, cold winters (50.8s)
+  ✓  21 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part One: Free time (24.5s)
+  ✓  22 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part One: The oldest and the youngest (19.1s)
+  ✓  23 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part One: What I studied (18.1s)
+  ✓  24 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part One: My day (20.2s)
+  ✓  25 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part One: Where the family lives (16.7s)
+  ✓  26 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part One: Friends (18.9s)
+  ✓  27 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part One: A big decision (15.1s)
+  ✓  28 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part One: Why I stayed (14.0s)
+  ✓  29 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Two: Finding a home (29.6s)
+  ✓  30 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Two: From here and from there (27.4s)
+  ✓  31 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Two: A day at the market (24.8s)
+  ✓  32 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Two: An invitation to a wedding (26.4s)
+  ✓  33 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Two: A misunderstanding (26.7s)
+  ✓  34 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Two: Why people emigrate (31.3s)
+  ✓  35 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Two: Long journeys (25.0s)
+  ✓  36 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Two: Holidays and feasts (31.1s)
+  ✘  37 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Two: In the news (1.4m)
+  ✘  38 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Two: University today (1.4m)
+  ✘  39 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: Writers and their books (1.8m)
+  ✘  40 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: Women, work and the law (1.5m)
+  ✘  41 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: Old tales today (1.7m)
+  ✓  42 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: Endowments and public institutions (1.0m)
+  ✓  43 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: A new generation (1.1m)
+  ✓  44 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: Arabic today and tomorrow (45.0s)
+  ✓  45 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: Religion and public life (48.3s)
+  ✓  46 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: A smaller world (56.3s)
+  ✓  47 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: Citizens and neighbors (55.3s)
+  ✓  48 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: A greener future (58.6s)
+  ✓  49 [chromium] › tests/e2e/course-writing.spec.ts:139:1 › Show me draws every course word, starts it with a body and draws each hamza or madda straight after its body (25.0s)
+  ✓  50 [chromium] › tests/e2e/course-writing.spec.ts:179:1 › dots a little off their spot are not called misplaced (13.9s)
+  ✓  51 [chromium] › tests/e2e/course-writing.spec.ts:191:1 › a different word does not pass (9.4s)
+  ✓  52 [chromium] › tests/e2e/course-writing.spec.ts:256:3 › the answer line names the item's own sentence (TO-53 items B and C) › every Copy and Trace item that also takes another answer shows its own sentence, first word and label (2.0m)
+  ✓  53 [chromium] › tests/e2e/course-writing.spec.ts:273:3 › the answer line names the item's own sentence (TO-53 items B and C) › every Listen and answer item in a Listen and write part shows as many slots as the Hint's answer has words (5.9m)
+  1) [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Two: In the news ─────────
+    Test timeout of 81000ms exceeded.
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../ivv56-out-head-course-writing/course-writing-Al-Kitaab-Part-Two-In-the-news-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../ivv56-out-head-course-writing/course-writing-Al-Kitaab-Part-Two-In-the-news-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../ivv56-out-head-course-writing/course-writing-Al-Kitaab-Part-Two-In-the-news-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../ivv56-out-head-course-writing/course-writing-Al-Kitaab-Part-Two-In-the-news-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  2) [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Two: University today ────
+    Test timeout of 79800ms exceeded.
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../ivv56-out-head-course-writing/course-writing-Al-Kitaab-Part-Two-University-today-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../ivv56-out-head-course-writing/course-writing-Al-Kitaab-Part-Two-University-today-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../ivv56-out-head-course-writing/course-writing-Al-Kitaab-Part-Two-University-today-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../ivv56-out-head-course-writing/course-writing-Al-Kitaab-Part-Two-University-today-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  3) [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: Writers and their books 
+    Test timeout of 97200ms exceeded.
+    Error: page.evaluate: Test timeout of 97200ms exceeded.
+      32 |
+      33 | async function scoreAll(page: import('@playwright/test').Page, cases: Case[]) {
+    > 34 |   return page.evaluate((cases) => {
+         |               ^
+      35 |     // Roughly the writing pad's size on the Surface in landscape.
+      36 |     const W = 1100,
+      37 |       H = 480;
+        at scoreAll (/tmp/ivv56/tests/e2e/course-writing.spec.ts:34:15)
+        at /tmp/ivv56/tests/e2e/course-writing.spec.ts:127:25
+    Error Context: ../ivv56-out-head-course-writing/course-writing-Al-Kitaab-Part-Three-Writers-and-their-books-chromium/error-context.md
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../ivv56-out-head-course-writing/course-writing-Al-Kitaab-Part-Three-Writers-and-their-books-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../ivv56-out-head-course-writing/course-writing-Al-Kitaab-Part-Three-Writers-and-their-books-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  4) [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: Women, work and the law 
+    Test timeout of 87000ms exceeded.
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../ivv56-out-head-course-writing/course-writing-Al-Kitaab-Part-Three-Women-work-and-the-law-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../ivv56-out-head-course-writing/course-writing-Al-Kitaab-Part-Three-Women-work-and-the-law-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../ivv56-out-head-course-writing/course-writing-Al-Kitaab-Part-Three-Women-work-and-the-law-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../ivv56-out-head-course-writing/course-writing-Al-Kitaab-Part-Three-Women-work-and-the-law-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  5) [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: Old tales today ───
+    Test timeout of 90000ms exceeded.
+    Error: page.evaluate: Test timeout of 90000ms exceeded.
+      32 |
+      33 | async function scoreAll(page: import('@playwright/test').Page, cases: Case[]) {
+    > 34 |   return page.evaluate((cases) => {
+         |               ^
+      35 |     // Roughly the writing pad's size on the Surface in landscape.
+      36 |     const W = 1100,
+      37 |       H = 480;
+        at scoreAll (/tmp/ivv56/tests/e2e/course-writing.spec.ts:34:15)
+        at /tmp/ivv56/tests/e2e/course-writing.spec.ts:127:25
+    Error Context: ../ivv56-out-head-course-writing/course-writing-Al-Kitaab-Part-Three-Old-tales-today-chromium/error-context.md
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../ivv56-out-head-course-writing/course-writing-Al-Kitaab-Part-Three-Old-tales-today-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../ivv56-out-head-course-writing/course-writing-Al-Kitaab-Part-Three-Old-tales-today-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  5 failed
+    [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Two: In the news ──────────
+    [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Two: University today ─────
+    [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: Writers and their books 
+    [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: Women, work and the law 
+    [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: Old tales today ────
+  48 passed (38.0m)
+EXIT 1 at 2026-12-24T19:49:48Z load 7.59 7.71 7.18

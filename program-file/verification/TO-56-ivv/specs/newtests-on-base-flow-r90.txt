@@ -1,0 +1,67 @@
+# 2026-12-24T20:40:46Z tree /tmp/ivv56mixb (b7d97f6 tests + ecef2f7 dist) dist 99fe905b26bd76f4 load 7.68 7.63 7.36
+# npx playwright test tests/e2e/flow.spec.ts --workers=1 --output=/tmp/ivv56-out-newtests-on-base-flow-r90 -g R-90 .stated residual
+Running 4 tests using 1 worker
+  ✓  1 [chromium] › tests/e2e/flow.spec.ts:1323:5 › at 1368x912 › R-90 (stated residual): a look longer than the promised wait checks the part already written, on Normal (1.5m)
+  ✓  2 [chromium] › tests/e2e/flow.spec.ts:1339:5 › at 1368x912 › R-90 (stated residual): the Long pause keeps the same words whole (54.3s)
+  ✘  3 [chromium] › tests/e2e/flow.spec.ts:1323:5 › at 390x844 › R-90 (stated residual): a look longer than the promised wait checks the part already written, on Normal (56.5s)
+  ✘  4 [chromium] › tests/e2e/flow.spec.ts:1339:5 › at 390x844 › R-90 (stated residual): the Long pause keeps the same words whole (14.4s)
+  1) [chromium] › tests/e2e/flow.spec.ts:1323:5 › at 390x844 › R-90 (stated residual): a look longer than the promised wait checks the part already written, on Normal 
+    Error: لم 0.75x, 1500 ms look
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 3
+    - Array []
+    + Array [
+    +   "لم",
+    + ]
+      1332 |           await expect(page.getByRole('button', { name: 'Check word' }), at).toBeEnabled();
+      1333 |         } else {
+    > 1334 |           expect(seen, at).toEqual([]);
+           |                            ^
+      1335 |           expect(missed, at).toBe(true);
+      1336 |         }
+      1337 |       }
+        at /tmp/ivv56mixb/tests/e2e/flow.spec.ts:1334:28
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../ivv56-out-newtests-on-base-flow-r90/flow-at-390x844-R-90-state-c1a42-t-already-written-on-Normal-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../ivv56-out-newtests-on-base-flow-r90/flow-at-390x844-R-90-state-c1a42-t-already-written-on-Normal-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../ivv56-out-newtests-on-base-flow-r90/flow-at-390x844-R-90-state-c1a42-t-already-written-on-Normal-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../ivv56-out-newtests-on-base-flow-r90/flow-at-390x844-R-90-state-c1a42-t-already-written-on-Normal-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  2) [chromium] › tests/e2e/flow.spec.ts:1339:5 › at 390x844 › R-90 (stated residual): the Long pause keeps the same words whole 
+    Error: لا 1x, 1500 ms look, Long
+    expect(locator).toBeDisabled() failed
+    Locator:  getByRole('button', { name: 'Check word' })
+    Expected: disabled
+    Received: enabled
+    Timeout:  5000ms
+    Call log:
+      - لا 1x, 1500 ms look, Long getByRole('button', { name: 'Check word' }) with timeout 5000ms
+      - waiting for getByRole('button', { name: 'Check word' })
+        14 × locator resolved to <button type="button" class="btn btn-primary">Check word</button>
+           - unexpected value "enabled"
+      1352 |         expect(missed, at).toBe(false);
+      1353 |         expect((await nextSet(page, 0)).word, at).toBe(RESIDUAL[key].w);
+    > 1354 |         await expect(page.getByRole('button', { name: 'Check word' }), at).toBeDisabled();
+           |                                                                            ^
+      1355 |       }
+      1356 |     });
+      1357 |
+        at /tmp/ivv56mixb/tests/e2e/flow.spec.ts:1354:76
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../ivv56-out-newtests-on-base-flow-r90/flow-at-390x844-R-90-state-822ea--keeps-the-same-words-whole-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../ivv56-out-newtests-on-base-flow-r90/flow-at-390x844-R-90-state-822ea--keeps-the-same-words-whole-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../ivv56-out-newtests-on-base-flow-r90/flow-at-390x844-R-90-state-822ea--keeps-the-same-words-whole-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../ivv56-out-newtests-on-base-flow-r90/flow-at-390x844-R-90-state-822ea--keeps-the-same-words-whole-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  2 failed
+    [chromium] › tests/e2e/flow.spec.ts:1323:5 › at 390x844 › R-90 (stated residual): a look longer than the promised wait checks the part already written, on Normal 
+    [chromium] › tests/e2e/flow.spec.ts:1339:5 › at 390x844 › R-90 (stated residual): the Long pause keeps the same words whole 
+  2 passed (3.8m)
+EXIT 1 at 2026-12-24T20:44:34Z load 8.14 8.12 7.63

@@ -1,0 +1,6 @@
+# 2026-12-24T18:59:01Z fresh build of every commit in ecef2f7..b7d97f6 that touches src/, against its committed dist
+64c6015 build exit 0 committed 602424404faba5c8 fresh 602424404faba5c8 EQUAL load 4.19
+a5ed25f build exit 0 committed 63b861eb25ffc879 fresh 63b861eb25ffc879 EQUAL load 5.17
+c2afa3c build exit 0 committed 661a079c5d798f2d fresh 661a079c5d798f2d EQUAL load 4.96
+ba785fd build exit 0 committed 35f170152992b58c fresh 35f170152992b58c EQUAL load 5.06
+DONE

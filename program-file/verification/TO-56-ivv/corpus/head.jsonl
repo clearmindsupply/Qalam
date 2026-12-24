@@ -1,0 +1,52 @@
+{"name":"trace ب","s":1,"good":true,"score":100,"dots":true,"confusedWith":null,"ok":true,"hint":""}
+{"name":"trace ب","s":2,"good":true,"score":100,"dots":true,"confusedWith":null,"ok":true,"hint":""}
+{"name":"trace ب","s":3,"good":true,"score":100,"dots":true,"confusedWith":null,"ok":true,"hint":""}
+{"name":"trace ب with wobble","s":1,"good":true,"score":100,"dots":true,"confusedWith":null,"ok":true,"hint":""}
+{"name":"trace ب with wobble","s":2,"good":true,"score":98,"dots":true,"confusedWith":null,"ok":true,"hint":""}
+{"name":"trace ب with wobble","s":3,"good":true,"score":99,"dots":true,"confusedWith":null,"ok":true,"hint":""}
+{"name":"copy ب smaller and moved","s":1,"good":true,"score":100,"dots":true,"confusedWith":null,"ok":true,"hint":""}
+{"name":"copy ب smaller and moved","s":2,"good":true,"score":100,"dots":true,"confusedWith":null,"ok":true,"hint":""}
+{"name":"copy ب smaller and moved","s":3,"good":true,"score":100,"dots":true,"confusedWith":null,"ok":true,"hint":""}
+{"name":"copy ب stretched wide","s":1,"good":true,"score":100,"dots":true,"confusedWith":null,"ok":true,"hint":""}
+{"name":"copy ب stretched wide","s":2,"good":true,"score":100,"dots":true,"confusedWith":null,"ok":true,"hint":""}
+{"name":"copy ب stretched wide","s":3,"good":true,"score":100,"dots":true,"confusedWith":null,"ok":true,"hint":""}
+{"name":"copy ت","s":1,"good":true,"score":100,"dots":true,"confusedWith":null,"ok":true,"hint":""}
+{"name":"copy ت","s":2,"good":true,"score":100,"dots":true,"confusedWith":null,"ok":true,"hint":""}
+{"name":"copy ت","s":3,"good":true,"score":100,"dots":true,"confusedWith":null,"ok":true,"hint":""}
+{"name":"copy ث","s":1,"good":true,"score":100,"dots":true,"confusedWith":null,"ok":true,"hint":""}
+{"name":"copy ث","s":2,"good":true,"score":100,"dots":true,"confusedWith":null,"ok":true,"hint":""}
+{"name":"copy ث","s":3,"good":true,"score":100,"dots":true,"confusedWith":null,"ok":true,"hint":""}
+{"name":"copy ج narrow and warped","s":1,"good":true,"score":100,"dots":true,"confusedWith":null,"ok":true,"hint":""}
+{"name":"copy ج narrow and warped","s":2,"good":true,"score":100,"dots":true,"confusedWith":null,"ok":true,"hint":""}
+{"name":"copy ج narrow and warped","s":3,"good":true,"score":100,"dots":true,"confusedWith":null,"ok":true,"hint":""}
+{"name":"copy ا","s":1,"good":true,"score":100,"dots":true,"confusedWith":null,"ok":true,"hint":""}
+{"name":"copy ا","s":2,"good":true,"score":100,"dots":true,"confusedWith":null,"ok":true,"hint":""}
+{"name":"copy ا","s":3,"good":true,"score":100,"dots":true,"confusedWith":null,"ok":true,"hint":""}
+{"name":"copy س warped","s":1,"good":true,"score":100,"dots":true,"confusedWith":null,"ok":true,"hint":""}
+{"name":"copy س warped","s":2,"good":true,"score":100,"dots":true,"confusedWith":null,"ok":true,"hint":""}
+{"name":"copy س warped","s":3,"good":true,"score":100,"dots":true,"confusedWith":null,"ok":true,"hint":""}
+{"name":"copy باب","s":1,"good":true,"score":100,"dots":true,"confusedWith":null,"ok":true,"hint":""}
+{"name":"copy باب","s":2,"good":true,"score":100,"dots":true,"confusedWith":null,"ok":true,"hint":""}
+{"name":"copy باب","s":3,"good":true,"score":100,"dots":true,"confusedWith":null,"ok":true,"hint":""}
+{"name":"copy بيت warped","s":1,"good":true,"score":99,"dots":true,"confusedWith":null,"ok":true,"hint":""}
+{"name":"copy بيت warped","s":2,"good":true,"score":100,"dots":true,"confusedWith":null,"ok":true,"hint":""}
+{"name":"copy بيت warped","s":3,"good":true,"score":100,"dots":true,"confusedWith":null,"ok":true,"hint":""}
+{"name":"ت written as ب","s":1,"good":false,"score":45,"dots":false,"confusedWith":"ب","ok":true,"hint":"This looks more like ب (bāʾ). Check the dots."}
+{"name":"ت written as ب","s":2,"good":false,"score":45,"dots":false,"confusedWith":"ب","ok":true,"hint":"This looks more like ب (bāʾ). Check the dots."}
+{"name":"ت written as ب","s":3,"good":false,"score":45,"dots":false,"confusedWith":"ب","ok":true,"hint":"This looks more like ب (bāʾ). Check the dots."}
+{"name":"ث written as ت","s":1,"good":false,"score":45,"dots":false,"confusedWith":"ت","ok":true,"hint":"This looks more like ت (tāʾ). Check the dots."}
+{"name":"ث written as ت","s":2,"good":false,"score":45,"dots":false,"confusedWith":"ت","ok":true,"hint":"This looks more like ت (tāʾ). Check the dots."}
+{"name":"ث written as ت","s":3,"good":false,"score":45,"dots":false,"confusedWith":"ت","ok":true,"hint":"This looks more like ت (tāʾ). Check the dots."}
+{"name":"خ written as ح","s":1,"good":false,"score":45,"dots":false,"confusedWith":"ح","ok":true,"hint":"This looks more like ح (ḥāʾ). Check the dots."}
+{"name":"خ written as ح","s":2,"good":false,"score":45,"dots":false,"confusedWith":"ح","ok":true,"hint":"This looks more like ح (ḥāʾ). Check the dots."}
+{"name":"خ written as ح","s":3,"good":false,"score":45,"dots":false,"confusedWith":"ح","ok":true,"hint":"This looks more like ح (ḥāʾ). Check the dots."}
+{"name":"the wrong word باب for بيت","s":1,"good":false,"score":59,"dots":false,"confusedWith":null,"ok":true,"hint":"This word has 5 dots. You wrote 2."}
+{"name":"the wrong word باب for بيت","s":2,"good":false,"score":59,"dots":false,"confusedWith":null,"ok":true,"hint":"This word has 5 dots. You wrote 2."}
+{"name":"the wrong word باب for بيت","s":3,"good":false,"score":59,"dots":false,"confusedWith":null,"ok":true,"hint":"This word has 5 dots. You wrote 2."}
+{"name":"ب for ا","s":1,"good":false,"score":38,"dots":false,"confusedWith":null,"ok":true,"hint":"This letter has no dots."}
+{"name":"ب for ا","s":2,"good":false,"score":37,"dots":false,"confusedWith":null,"ok":true,"hint":"This letter has no dots."}
+{"name":"ب for ا","s":3,"good":false,"score":38,"dots":false,"confusedWith":null,"ok":true,"hint":"This letter has no dots."}
+{"name":"ج for ب","s":1,"good":false,"score":43,"dots":true,"confusedWith":null,"ok":true,"hint":""}
+{"name":"ج for ب","s":2,"good":false,"score":43,"dots":true,"confusedWith":null,"ok":true,"hint":""}
+{"name":"ج for ب","s":3,"good":false,"score":41,"dots":true,"confusedWith":null,"ok":true,"hint":""}
+{"kind":"end","build":"head","at":{"t":"2026-12-24T19:33:42.162Z","up":7680,"l1":9.9},"errs":[]}

@@ -1,0 +1,24 @@
+# 2026-12-24T19:02:24Z tree /tmp/ivv56 (b7d97f6) dist 35f170152992b58c load 4.32 2.98 2.08
+# npx playwright test tests/e2e/scorer.spec.ts --workers=1   --output=/tmp/ivv56-out-head-scorer
+Running 19 tests using 1 worker
+  ✓   1 [chromium] › tests/e2e/scorer.spec.ts:99:5 › correct writing passes › trace ب (2.2s)
+  ✓   2 [chromium] › tests/e2e/scorer.spec.ts:99:5 › correct writing passes › trace ب with wobble (2.0s)
+  ✓   3 [chromium] › tests/e2e/scorer.spec.ts:99:5 › correct writing passes › copy ب smaller and moved (2.0s)
+  ✓   4 [chromium] › tests/e2e/scorer.spec.ts:99:5 › correct writing passes › copy ب stretched wide (1.9s)
+  ✓   5 [chromium] › tests/e2e/scorer.spec.ts:99:5 › correct writing passes › copy ت (1.9s)
+  ✓   6 [chromium] › tests/e2e/scorer.spec.ts:99:5 › correct writing passes › copy ث (2.1s)
+  ✓   7 [chromium] › tests/e2e/scorer.spec.ts:99:5 › correct writing passes › copy ج narrow and warped (2.0s)
+  ✓   8 [chromium] › tests/e2e/scorer.spec.ts:99:5 › correct writing passes › copy ا (1.7s)
+  ✓   9 [chromium] › tests/e2e/scorer.spec.ts:99:5 › correct writing passes › copy س warped (2.1s)
+  ✓  10 [chromium] › tests/e2e/scorer.spec.ts:99:5 › correct writing passes › copy باب (2.3s)
+  ✓  11 [chromium] › tests/e2e/scorer.spec.ts:99:5 › correct writing passes › copy بيت warped (2.4s)
+  ✓  12 [chromium] › tests/e2e/scorer.spec.ts:109:3 › mistakes are caught › ت written as ب is called a different letter (2.8s)
+  ✓  13 [chromium] › tests/e2e/scorer.spec.ts:116:3 › mistakes are caught › ث written as ت is called a different letter (2.3s)
+  ✓  14 [chromium] › tests/e2e/scorer.spec.ts:123:3 › mistakes are caught › خ written as ح is called a different letter (2.5s)
+  ✓  15 [chromium] › tests/e2e/scorer.spec.ts:129:3 › mistakes are caught › a missing dot cannot pass (2.1s)
+  ✓  16 [chromium] › tests/e2e/scorer.spec.ts:137:3 › mistakes are caught › the wrong word fails on its dots (1.8s)
+  ✓  17 [chromium] › tests/e2e/scorer.spec.ts:143:3 › mistakes are caught › a different letter shape fails (2.4s)
+  ✓  18 [chromium] › tests/e2e/scorer.spec.ts:149:3 › mistakes are caught › scribbling over the area scores near zero (2.3s)
+  ✓  19 [chromium] › tests/e2e/scorer.spec.ts:154:3 › mistakes are caught › a stroke written left to right gets a direction hint (2.2s)
+  19 passed (43.4s)
+EXIT 0 at 2026-12-24T19:03:10Z load 5.50 3.49 2.29

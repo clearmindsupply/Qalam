@@ -1,0 +1,9 @@
+# 2026-12-24T23:39:12Z tree /tmp/ivv56 (b7d97f6) dist 35f170152992b58c load 2.26 1.91 2.41
+# npx playwright test tests/e2e/padgate.spec.ts --workers=1 --output=/tmp/ivv56-out-alone-padgate-head-2 -g ink of على on the pad for إلى|O-2: أسلوبها on
+Running 4 tests using 1 worker
+  ✓  1 [chromium] › tests/e2e/padgate.spec.ts:266:5 › at 1368x912 › G1: ink of على on the pad for إلى passes the scorer and is refused as على, with the retry and no XP (7.0s)
+  ✓  2 [chromium] › tests/e2e/padgate.spec.ts:343:7 › at 1368x912 › O-2: أسلوبها on "Write the word for: style" (أسلوب) is refused as أسلوبها, with no XP (17.2s)
+  ✓  3 [chromium] › tests/e2e/padgate.spec.ts:266:5 › at 390x844 › G1: ink of على on the pad for إلى passes the scorer and is refused as على, with the retry and no XP (6.6s)
+  ✓  4 [chromium] › tests/e2e/padgate.spec.ts:343:7 › at 390x844 › O-2: أسلوبها on "Write the word for: style" (أسلوب) is refused as أسلوبها, with no XP (6.7s)
+  4 passed (38.8s)
+EXIT 0 at 2026-12-24T23:39:51Z load 2.18 1.94 2.39

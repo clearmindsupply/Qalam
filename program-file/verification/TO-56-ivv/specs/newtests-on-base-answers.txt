@@ -1,0 +1,35 @@
+# 2026-12-24T20:44:34Z tree /tmp/ivv56mixb (b7d97f6 tests + ecef2f7 dist) dist 99fe905b26bd76f4 load 8.14 8.12 7.63
+# npx playwright test tests/e2e/answers.spec.ts --workers=1 --output=/tmp/ivv56-out-newtests-on-base-answers -g in ak3,
+Running 1 test using 1 worker
+  ✘  1 [chromium] › tests/e2e/answers.spec.ts:166:3 › TO-42A J: in ak3, every accepted answer of every item whose answers start with different words is taken word by word (5.5m)
+  1) [chromium] › tests/e2e/answers.spec.ts:166:3 › TO-42A J: in ak3, every accepted answer of every item whose answers start with different words is taken word by word 
+    Error: 71 items, 232 answers
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 4
+    - Array []
+    + Array [
+    +   "ak3-l4/listen item 5 \"يمول المدارس والمستشفيات\", word 2 المدارس: cut after stroke 4 of 9",
+    +   "ak3-l4/listen item 5 \"المدارس والمستشفيات\", word 1 المدارس: cut after stroke 4 of 9",
+    + ]
+      250 |       failures.map((f) => f.replace(/, set as .*$/, '')),
+      251 |       `${list.length} items, ${answers} answers`,
+    > 252 |     ).toEqual(known);
+          |       ^
+      253 |   });
+      254 |
+        at /tmp/ivv56mixb/tests/e2e/answers.spec.ts:252:7
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../ivv56-out-newtests-on-base-answers/answers-TO-42A-J-in-ak3-ev-652ee-words-is-taken-word-by-word-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../ivv56-out-newtests-on-base-answers/answers-TO-42A-J-in-ak3-ev-652ee-words-is-taken-word-by-word-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../ivv56-out-newtests-on-base-answers/answers-TO-42A-J-in-ak3-ev-652ee-words-is-taken-word-by-word-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../ivv56-out-newtests-on-base-answers/answers-TO-42A-J-in-ak3-ev-652ee-words-is-taken-word-by-word-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  Slow test file: [chromium] › tests/e2e/answers.spec.ts (5.5m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  1 failed
+    [chromium] › tests/e2e/answers.spec.ts:166:3 › TO-42A J: in ak3, every accepted answer of every item whose answers start with different words is taken word by word 
+EXIT 1 at 2026-12-24T20:50:09Z load 7.10 7.10 7.28

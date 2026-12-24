@@ -1,0 +1,7 @@
+# 2026-12-24T21:09:01Z tree /tmp/ivv56base (ecef2f7) dist 99fe905b26bd76f4 load 1.46 2.60 4.73
+# npx playwright test tests/e2e/flow.spec.ts --workers=1 --output=/tmp/ivv56-out-alone-oldpin-base -g IV&V P3: m1-l5
+Running 2 tests using 1 worker
+  ✓  1 [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 1368x912 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right (8.8s)
+  ✓  2 [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 390x844 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right (7.1s)
+  2 passed (18.4s)
+EXIT 0 at 2026-12-24T21:09:20Z load 1.90 2.62 4.69

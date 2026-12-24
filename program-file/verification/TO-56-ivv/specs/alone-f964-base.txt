@@ -1,0 +1,19 @@
+# 2026-12-24T23:26:06Z tree /tmp/ivv56mixb (b7d97f6 tests + ecef2f7 dist) dist 99fe905b26bd76f4 load 1.66 1.84 3.09
+# npx playwright test tests/e2e/flow.spec.ts --workers=1 --output=/tmp/ivv56-out-alone-f964-base -g R-87, R-90, R-91, IV&V F-1
+Running 12 tests using 1 worker
+  ✓   1 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: لا at 0.75x, 1x and 1.3x is set right by the pause (under the floor: by the cued Check word) and by the next word's first stroke (44.7s)
+  ✓   2 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: ما at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke (41.3s)
+  ✓   3 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: لم at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke (35.5s)
+  ✓   4 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: أنا at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke (29.6s)
+  ✓   5 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: لقد at 0.75x, 1x and 1.3x is set right by the pause (under the floor: by the cued Check word) and by the next word's first stroke (37.0s)
+  ✓   6 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: في at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke (37.7s)
+  ✓   7 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: لا at 0.75x, 1x and 1.3x is set right by the pause (under the floor: by the cued Check word) and by the next word's first stroke (35.8s)
+  ✓   8 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: ما at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke (34.9s)
+  ✓   9 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: لم at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke (30.5s)
+  ✓  10 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: أنا at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke (24.9s)
+  ✓  11 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: لقد at 0.75x, 1x and 1.3x is set right by the pause (under the floor: by the cued Check word) and by the next word's first stroke (30.6s)
+  ✓  12 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: في at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke (29.7s)
+  Slow test file: [chromium] › tests/e2e/flow.spec.ts (6.9m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  12 passed (6.9m)
+EXIT 0 at 2026-12-24T23:33:01Z load 1.50 1.80 2.65

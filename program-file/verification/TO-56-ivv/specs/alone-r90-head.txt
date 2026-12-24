@@ -1,0 +1,9 @@
+# 2026-12-24T23:33:01Z tree /tmp/ivv56 (b7d97f6) dist 35f170152992b58c load 1.50 1.80 2.65
+# npx playwright test tests/e2e/flow.spec.ts --workers=1 --output=/tmp/ivv56-out-alone-r90-head -g R-90 .stated residual
+Running 4 tests using 1 worker
+  ✓  1 [chromium] › tests/e2e/flow.spec.ts:1323:5 › at 1368x912 › R-90 (stated residual): a look longer than the promised wait checks the part already written, on Normal (45.6s)
+  ✓  2 [chromium] › tests/e2e/flow.spec.ts:1339:5 › at 1368x912 › R-90 (stated residual): the Long pause keeps the same words whole (31.4s)
+  ✓  3 [chromium] › tests/e2e/flow.spec.ts:1323:5 › at 390x844 › R-90 (stated residual): a look longer than the promised wait checks the part already written, on Normal (41.4s)
+  ✓  4 [chromium] › tests/e2e/flow.spec.ts:1339:5 › at 390x844 › R-90 (stated residual): the Long pause keeps the same words whole (29.6s)
+  4 passed (2.5m)
+EXIT 0 at 2026-12-24T23:35:31Z load 2.06 1.85 2.53

@@ -1,0 +1,6 @@
+# 2026-12-24T20:50:09Z tree /tmp/ivv56mixb (b7d97f6 tests + ecef2f7 dist) dist 99fe905b26bd76f4 load 7.10 7.10 7.28
+# npx playwright test tests/e2e/course-writing.spec.ts --workers=1 --output=/tmp/ivv56-out-newtests-on-base-course-writing -g Part One: Lesson 4|Part One: Lesson 6|Part One: Lesson 9|Part Two: In the news
+Running 1 test using 1 worker
+  ✓  1 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Two: In the news (38.5s)
+  1 passed (42.2s)
+EXIT 0 at 2026-12-24T20:50:53Z load 7.50 7.22 7.31

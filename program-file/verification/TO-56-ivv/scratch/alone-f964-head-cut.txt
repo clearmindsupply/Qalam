@@ -1,0 +1,2 @@
+# 2026-12-24T21:14:06Z tree /tmp/ivv56 (b7d97f6) dist 35f170152992b58c load 1.26 1.83 3.80
+# npx playwright test tests/e2e/flow.spec.ts --workers=1 --output=/tmp/ivv56-out-alone-f964-head -g R-87, R-90, R-91, IV&V F-1

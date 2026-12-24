@@ -1,0 +1,8 @@
+quiet at 21:03:08 load 1.42 4.21 6.03; lanes held: 4241
+26534
+28922
+29016
+q6 quiet at 23:19:00 load 0.02 1.29 3.67; lanes held: 17764
+20603
+26520
+q6 done at 23:40:31 load 2.31 2.01 2.40

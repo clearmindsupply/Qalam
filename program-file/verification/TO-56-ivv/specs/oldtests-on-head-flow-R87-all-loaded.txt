@@ -1,0 +1,133 @@
+# 2026-12-24T20:20:01Z tree /tmp/ivv56mixo (b7d97f6 app + ecef2f7 tests for answers, course-writing, flow) dist 35f170152992b58c load 7.23 6.73 6.86
+# npx playwright test tests/e2e/flow.spec.ts --workers=1  -g R-87, IV&V P3 --output=/tmp/ivv56-out-oldtests-on-head-flow-hadha
+Running 14 tests using 1 worker
+  ✓   1 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: لا at 0.75x, 1x and 1.3x is set right by the pause (under the floor: by the cued Check word) and by the next word's first stroke (1.6m)
+  ✓   2 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: ما at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke (1.4m)
+  ✘   3 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: لم at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke (1.1m)
+  ✓   4 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: أنا at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke (52.5s)
+  ✘   5 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: لقد at 0.75x, 1x and 1.3x is set right by the pause (under the floor: by the cued Check word) and by the next word's first stroke (45.5s)
+  ✓   6 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: في at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke (1.1m)
+  ✘   7 [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 1368x912 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right (10.9s)
+  ✓   8 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: لا at 0.75x, 1x and 1.3x is set right by the pause (under the floor: by the cued Check word) and by the next word's first stroke (1.0m)
+  ✓   9 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: ما at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke (1.0m)
+  ✓  10 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: لم at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke (48.6s)
+  ✓  11 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: أنا at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke (41.3s)
+  ✓  12 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: لقد at 0.75x, 1x and 1.3x is set right by the pause (under the floor: by the cued Check word) and by the next word's first stroke (51.7s)
+  ✘  13 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: في at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke (16.4s)
+  ✘  14 [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 390x844 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right (9.6s)
+  1) [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: لم at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke 
+    Error: لم 1.3x by next
+    expect(received).toBeLessThan(expected)
+    Expected: < 400
+    Received:   400
+      1020 |               expect(set.word, at).toBe(s.w);
+      1021 |               // At the pen-up of the next word's first stroke, long before a pause, under the floor or not (R-90).
+    > 1022 |               expect(set.t - r.ups[n0 + one.length], at).toBeLessThan(400);
+           |                                                          ^
+      1023 |             }
+      1024 |             expect((await nextSet(page, 1)).word, at).toBe(s.next);
+      1025 |             await expect(page.locator('.aword').nth(0), at).toHaveClass(/is-set/);
+        at /tmp/ivv56mixo/tests/e2e/flow.spec.ts:1022:58
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../ivv56-out-oldtests-on-head-flow-hadha/flow-at-1368x912-R-87-R-90-e82e0-he-next-word-s-first-stroke-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../ivv56-out-oldtests-on-head-flow-hadha/flow-at-1368x912-R-87-R-90-e82e0-he-next-word-s-first-stroke-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../ivv56-out-oldtests-on-head-flow-hadha/flow-at-1368x912-R-87-R-90-e82e0-he-next-word-s-first-stroke-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../ivv56-out-oldtests-on-head-flow-hadha/flow-at-1368x912-R-87-R-90-e82e0-he-next-word-s-first-stroke-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  2) [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: لقد at 0.75x, 1x and 1.3x is set right by the pause (under the floor: by the cued Check word) and by the next word's first stroke 
+    Error: لقد 1x by next
+    expect(received).toBeLessThan(expected)
+    Expected: < 400
+    Received:   477.40000000037253
+      1020 |               expect(set.word, at).toBe(s.w);
+      1021 |               // At the pen-up of the next word's first stroke, long before a pause, under the floor or not (R-90).
+    > 1022 |               expect(set.t - r.ups[n0 + one.length], at).toBeLessThan(400);
+           |                                                          ^
+      1023 |             }
+      1024 |             expect((await nextSet(page, 1)).word, at).toBe(s.next);
+      1025 |             await expect(page.locator('.aword').nth(0), at).toHaveClass(/is-set/);
+        at /tmp/ivv56mixo/tests/e2e/flow.spec.ts:1022:58
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../ivv56-out-oldtests-on-head-flow-hadha/flow-at-1368x912-R-87-R-90-8cd11-he-next-word-s-first-stroke-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../ivv56-out-oldtests-on-head-flow-hadha/flow-at-1368x912-R-87-R-90-8cd11-he-next-word-s-first-stroke-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../ivv56-out-oldtests-on-head-flow-hadha/flow-at-1368x912-R-87-R-90-8cd11-he-next-word-s-first-stroke-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../ivv56-out-oldtests-on-head-flow-hadha/flow-at-1368x912-R-87-R-90-8cd11-he-next-word-s-first-stroke-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  3) [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 1368x912 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right 
+    Error: expect(received).toBeLessThan(expected)
+    Expected: < 400
+    Received:   763.7999999988824
+      1221 |       const a = await nextSet(page, 0);
+      1222 |       expect(a.word).toBe('لا');
+    > 1223 |       expect(a.t - (await rec(page)).ups[n0 + la.length]).toBeLessThan(400);
+           |                                                           ^
+      1224 |       expect((await nextSet(page, 1)).word).toBe('هذا');
+      1225 |       await page.waitForTimeout(450);
+      1226 |       await writeLineWord(page, c, 'كتاب');
+        at /tmp/ivv56mixo/tests/e2e/flow.spec.ts:1223:59
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../ivv56-out-oldtests-on-head-flow-hadha/flow-at-1368x912-R-87-IV-V-d67f3-at-once-each-word-set-right-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../ivv56-out-oldtests-on-head-flow-hadha/flow-at-1368x912-R-87-IV-V-d67f3-at-once-each-word-set-right-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../ivv56-out-oldtests-on-head-flow-hadha/flow-at-1368x912-R-87-IV-V-d67f3-at-once-each-word-set-right-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../ivv56-out-oldtests-on-head-flow-hadha/flow-at-1368x912-R-87-IV-V-d67f3-at-once-each-word-set-right-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  4) [chromium] › tests/e2e/flow.spec.ts:964:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: في at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke 
+    Error: في 0.75x by next
+    expect(received).toBeLessThan(expected)
+    Expected: < 400
+    Received:   404
+      1020 |               expect(set.word, at).toBe(s.w);
+      1021 |               // At the pen-up of the next word's first stroke, long before a pause, under the floor or not (R-90).
+    > 1022 |               expect(set.t - r.ups[n0 + one.length], at).toBeLessThan(400);
+           |                                                          ^
+      1023 |             }
+      1024 |             expect((await nextSet(page, 1)).word, at).toBe(s.next);
+      1025 |             await expect(page.locator('.aword').nth(0), at).toHaveClass(/is-set/);
+        at /tmp/ivv56mixo/tests/e2e/flow.spec.ts:1022:58
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../ivv56-out-oldtests-on-head-flow-hadha/flow-at-390x844-R-87-R-90--d688a-he-next-word-s-first-stroke-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../ivv56-out-oldtests-on-head-flow-hadha/flow-at-390x844-R-87-R-90--d688a-he-next-word-s-first-stroke-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../ivv56-out-oldtests-on-head-flow-hadha/flow-at-390x844-R-87-R-90--d688a-he-next-word-s-first-stroke-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../ivv56-out-oldtests-on-head-flow-hadha/flow-at-390x844-R-87-R-90--d688a-he-next-word-s-first-stroke-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  5) [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 390x844 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right 
+    Error: expect(received).toBeLessThan(expected)
+    Expected: < 400
+    Received:   651.9000000003725
+      1221 |       const a = await nextSet(page, 0);
+      1222 |       expect(a.word).toBe('لا');
+    > 1223 |       expect(a.t - (await rec(page)).ups[n0 + la.length]).toBeLessThan(400);
+           |                                                           ^
+      1224 |       expect((await nextSet(page, 1)).word).toBe('هذا');
+      1225 |       await page.waitForTimeout(450);
+      1226 |       await writeLineWord(page, c, 'كتاب');
+        at /tmp/ivv56mixo/tests/e2e/flow.spec.ts:1223:59
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../ivv56-out-oldtests-on-head-flow-hadha/flow-at-390x844-R-87-IV-V--b4346-at-once-each-word-set-right-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../ivv56-out-oldtests-on-head-flow-hadha/flow-at-390x844-R-87-IV-V--b4346-at-once-each-word-set-right-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../ivv56-out-oldtests-on-head-flow-hadha/flow-at-390x844-R-87-IV-V--b4346-at-once-each-word-set-right-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../ivv56-out-oldtests-on-head-flow-hadha/flow-at-390x844-R-87-IV-V--b4346-at-once-each-word-set-right-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  5 failed
+    [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: لم at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke 
+    [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: لقد at 0.75x, 1x and 1.3x is set right by the pause (under the floor: by the cued Check word) and by the next word's first stroke 
+    [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 1368x912 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right 
+    [chromium] › tests/e2e/flow.spec.ts:964:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: في at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke 
+    [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 390x844 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right 
+  9 passed (12.2m)
+EXIT 1 at 2026-12-24T20:32:17Z load 6.88 7.22 7.09

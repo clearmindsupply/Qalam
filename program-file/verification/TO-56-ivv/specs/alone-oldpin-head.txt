@@ -1,0 +1,49 @@
+# 2026-12-24T21:08:33Z tree /tmp/ivv56mixo (b7d97f6 app + ecef2f7 tests for answers, course-writing, flow) dist 35f170152992b58c load 1.83 2.75 4.84
+# npx playwright test tests/e2e/flow.spec.ts --workers=1 --output=/tmp/ivv56-out-alone-oldpin-head -g IV&V P3: m1-l5
+Running 2 tests using 1 worker
+  ✘  1 [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 1368x912 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right (12.7s)
+  ✘  2 [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 390x844 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right (11.8s)
+  1) [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 1368x912 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right 
+    TimeoutError: page.waitForFunction: Timeout 8000ms exceeded.
+       95 | /** Wait, within a frame, until the recorder has seen more than `n` typed words; returns the newest. */
+       96 | const nextSet = async (page: Page, n: number) => {
+    >  97 |   await page.waitForFunction((k) => (window as unknown as { __flow: Rec }).__flow.sets.length > k, n, { polling: 'raf', timeout: 8000 });
+          |              ^
+       98 |   return (await rec(page)).sets[n];
+       99 | };
+      100 | /** The print width of a word at F, as the line measures it (needsLift, 2.5). */
+        at nextSet (/tmp/ivv56mixo/tests/e2e/flow.spec.ts:97:14)
+        at /tmp/ivv56mixo/tests/e2e/flow.spec.ts:1224:21
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../ivv56-out-alone-oldpin-head/flow-at-1368x912-R-87-IV-V-d67f3-at-once-each-word-set-right-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../ivv56-out-alone-oldpin-head/flow-at-1368x912-R-87-IV-V-d67f3-at-once-each-word-set-right-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../ivv56-out-alone-oldpin-head/flow-at-1368x912-R-87-IV-V-d67f3-at-once-each-word-set-right-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../ivv56-out-alone-oldpin-head/flow-at-1368x912-R-87-IV-V-d67f3-at-once-each-word-set-right-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  2) [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 390x844 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right 
+    TimeoutError: page.waitForFunction: Timeout 8000ms exceeded.
+       95 | /** Wait, within a frame, until the recorder has seen more than `n` typed words; returns the newest. */
+       96 | const nextSet = async (page: Page, n: number) => {
+    >  97 |   await page.waitForFunction((k) => (window as unknown as { __flow: Rec }).__flow.sets.length > k, n, { polling: 'raf', timeout: 8000 });
+          |              ^
+       98 |   return (await rec(page)).sets[n];
+       99 | };
+      100 | /** The print width of a word at F, as the line measures it (needsLift, 2.5). */
+        at nextSet (/tmp/ivv56mixo/tests/e2e/flow.spec.ts:97:14)
+        at /tmp/ivv56mixo/tests/e2e/flow.spec.ts:1224:21
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../ivv56-out-alone-oldpin-head/flow-at-390x844-R-87-IV-V--b4346-at-once-each-word-set-right-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../ivv56-out-alone-oldpin-head/flow-at-390x844-R-87-IV-V--b4346-at-once-each-word-set-right-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../ivv56-out-alone-oldpin-head/flow-at-390x844-R-87-IV-V--b4346-at-once-each-word-set-right-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../ivv56-out-alone-oldpin-head/flow-at-390x844-R-87-IV-V--b4346-at-once-each-word-set-right-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  2 failed
+    [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 1368x912 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right 
+    [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 390x844 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right 
+EXIT 1 at 2026-12-24T21:09:01Z load 1.46 2.60 4.73

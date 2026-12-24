@@ -1,0 +1,6 @@
+# 2026-12-24T20:50:53Z tree /tmp/ivv56mixo (b7d97f6 app + ecef2f7 tests for answers, course-writing, flow) dist 35f170152992b58c load 7.50 7.22 7.31
+# npx playwright test tests/e2e/course-writing.spec.ts --workers=1 --output=/tmp/ivv56-out-oldtests-on-head-course-writing -g Letters and sounds: Unit 1|Part One: Lesson 4|Part One: Lesson 6|Part One: Lesson 9
+Error: No tests found.
+Make sure that arguments are regular expressions matching test files.
+You may need to escape symbols like "$" or "*" and quote the arguments.
+EXIT 1 at 2026-12-24T20:50:56Z load 7.50 7.22 7.31

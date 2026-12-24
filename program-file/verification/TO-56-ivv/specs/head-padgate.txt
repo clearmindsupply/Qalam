@@ -1,0 +1,88 @@
+# 2026-12-24T20:53:10Z tree /tmp/ivv56 (b7d97f6) dist 35f170152992b58c load 6.93 7.13 7.27
+# npx playwright test tests/e2e/padgate.spec.ts --workers=1 --output=/tmp/ivv56-out-head-padgate
+Running 24 tests using 1 worker
+  ✘   1 [chromium] › tests/e2e/padgate.spec.ts:266:5 › at 1368x912 › G1: ink of على on the pad for إلى passes the scorer and is refused as على, with the retry and no XP (19.1s)
+  ✓   2 [chromium] › tests/e2e/padgate.spec.ts:296:5 › at 1368x912 › TO-54 G: the first card of a New words part builds the word models, so its first check is gated (18.7s)
+  ✓   3 [chromium] › tests/e2e/padgate.spec.ts:327:5 › at 1368x912 › G1 live: the right word on the pad is accepted, with its XP (14.3s)
+  ✘   4 [chromium] › tests/e2e/padgate.spec.ts:343:7 › at 1368x912 › O-2: أسلوبها on "Write the word for: style" (أسلوب) is refused as أسلوبها, with no XP (43.8s)
+  ✓   5 [chromium] › tests/e2e/padgate.spec.ts:343:7 › at 1368x912 › O-2: أسلوب on "Write the word for: style" (أسلوب) is accepted, with its XP (30.4s)
+  ✓   6 [chromium] › tests/e2e/padgate.spec.ts:266:5 › at 390x844 › G1: ink of على on the pad for إلى passes the scorer and is refused as على, with the retry and no XP (10.1s)
+  ✓   7 [chromium] › tests/e2e/padgate.spec.ts:296:5 › at 390x844 › TO-54 G: the first card of a New words part builds the word models, so its first check is gated (12.0s)
+  ✓   8 [chromium] › tests/e2e/padgate.spec.ts:327:5 › at 390x844 › G1 live: the right word on the pad is accepted, with its XP (8.7s)
+  ✓   9 [chromium] › tests/e2e/padgate.spec.ts:343:7 › at 390x844 › O-2: أسلوبها on "Write the word for: style" (أسلوب) is refused as أسلوبها, with no XP (11.8s)
+  ✓  10 [chromium] › tests/e2e/padgate.spec.ts:343:7 › at 390x844 › O-2: أسلوب on "Write the word for: style" (أسلوب) is accepted, with its XP (10.5s)
+  ✓  11 [chromium] › tests/e2e/padgate.spec.ts:371:5 › F-1 at 1368x912 › أمي written as the font writes it, on "Copy the word for: my mother", is accepted (16.2s)
+  ✓  12 [chromium] › tests/e2e/padgate.spec.ts:378:5 › F-1 at 1368x912 › أهلهم written as the font writes it is accepted (30.4s)
+  ✓  13 [chromium] › tests/e2e/padgate.spec.ts:371:5 › F-1 at 390x844 › أمي written as the font writes it, on "Copy the word for: my mother", is accepted (8.0s)
+  ✓  14 [chromium] › tests/e2e/padgate.spec.ts:378:5 › F-1 at 390x844 › أهلهم written as the font writes it is accepted (11.4s)
+  ✓  15 [chromium] › tests/e2e/padgate.spec.ts:387:1 › F-1 at 912x1368, the Surface in portrait: أحلام written at the pad’s own size, on "Copy the word for: dreams", is accepted (28.4s)
+  ✓  16 [chromium] › tests/e2e/padgate.spec.ts:405:5 › F-2 at 1368x912: ز with its tail run on, on "Copy zāy" is accepted (6.9s)
+  ✓  17 [chromium] › tests/e2e/padgate.spec.ts:405:5 › F-2 at 1368x912: ز with its tail run on, written 0.08 em higher, on "Copy zāy" is accepted (7.2s)
+  ✓  18 [chromium] › tests/e2e/padgate.spec.ts:405:5 › F-2 at 390x844: ز with its tail run on, on "Copy zāy" is accepted (4.6s)
+  ✓  19 [chromium] › tests/e2e/padgate.spec.ts:405:5 › F-2 at 390x844: ز with its tail run on, written 0.08 em higher, on "Copy zāy" is accepted (4.3s)
+  ✓  20 [chromium] › tests/e2e/padgate.spec.ts:405:5 › F-2 at 912x1368: ز with its tail run on, on "Copy zāy" is accepted (9.8s)
+  ✓  21 [chromium] › tests/e2e/padgate.spec.ts:405:5 › F-2 at 912x1368: ز with its tail run on, written 0.08 em higher, on "Copy zāy" is accepted (8.6s)
+  ✓  22 [chromium] › tests/e2e/padgate.spec.ts:416:1 › F-2 at 1368x912: ذ written on "Copy zāy" is graded by the scorer alone: G1 names ذ and keeps it back (4.0s)
+  ✓  23 [chromium] › tests/e2e/padgate.spec.ts:457:1 › fix round 1 regression set: none of IV&V’s 22 refused correct inks is refused (24.2s)
+  ✓  24 [chromium] › tests/e2e/padgate.spec.ts:515:1 › the 400 ms budget: a recognizer that has not answered leaves the scorer’s grade (على accepted for إلى) (9.4s)
+  1) [chromium] › tests/e2e/padgate.spec.ts:266:5 › at 1368x912 › G1: ink of على on the pad for إلى passes the scorer and is refused as على, with the retry and no XP 
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Locator:  locator('.checkbar')
+    Expected: "wrong"
+    Received: "correct"
+    Timeout:  5000ms
+    Call log:
+      - Expect "toHaveAttribute" locator('.checkbar') with timeout 5000ms
+      - waiting for locator('.checkbar')
+        13 × locator resolved to <footer class="checkbar " data-state="correct">…</footer>
+           - unexpected value "correct"
+      269 |       await writePadPaths(page, c, await probeInk(page, 'على'));
+      270 |       await checkTimed(page);
+    > 271 |       await expect(bar(page)).toHaveAttribute('data-state', 'wrong');
+          |                               ^
+      272 |       await expect(item(page)).toHaveAttribute('data-gate', 'refused');
+      273 |       const g = (await lastGate(page))!;
+      274 |       expect(g).toMatchObject({ outcome: 'refused', word: 'على', late: null });
+        at /tmp/ivv56/tests/e2e/padgate.spec.ts:271:31
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../ivv56-out-head-padgate/padgate-at-1368x912-G1-ink-cdbf0-لى-with-the-retry-and-no-XP-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../ivv56-out-head-padgate/padgate-at-1368x912-G1-ink-cdbf0-لى-with-the-retry-and-no-XP-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../ivv56-out-head-padgate/padgate-at-1368x912-G1-ink-cdbf0-لى-with-the-retry-and-no-XP-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../ivv56-out-head-padgate/padgate-at-1368x912-G1-ink-cdbf0-لى-with-the-retry-and-no-XP-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  2) [chromium] › tests/e2e/padgate.spec.ts:343:7 › at 1368x912 › O-2: أسلوبها on "Write the word for: style" (أسلوب) is refused as أسلوبها, with no XP 
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Locator:  locator('.checkbar')
+    Expected: "wrong"
+    Received: "correct"
+    Timeout:  5000ms
+    Call log:
+      - Expect "toHaveAttribute" locator('.checkbar') with timeout 5000ms
+      - waiting for locator('.checkbar')
+        14 × locator resolved to <footer class="checkbar " data-state="correct">…</footer>
+           - unexpected value "correct"
+      348 |         await writeOnPad(page, await penSession(page), written);
+      349 |         await checkTimed(page);
+    > 350 |         await expect(bar(page)).toHaveAttribute('data-state', state);
+          |                                 ^
+      351 |         if (state === 'wrong') {
+      352 |           expect(await lastGate(page)).toMatchObject({ outcome: 'refused', word: 'أسلوبها', extra: true });
+      353 |           await expect(bar(page).locator('.result-title')).toHaveText('Different word');
+        at /tmp/ivv56/tests/e2e/padgate.spec.ts:350:33
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../ivv56-out-head-padgate/padgate-at-1368x912-O-2-أس-d77cb-fused-as-أسلوبها-with-no-XP-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../ivv56-out-head-padgate/padgate-at-1368x912-O-2-أس-d77cb-fused-as-أسلوبها-with-no-XP-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../ivv56-out-head-padgate/padgate-at-1368x912-O-2-أس-d77cb-fused-as-أسلوبها-with-no-XP-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../ivv56-out-head-padgate/padgate-at-1368x912-O-2-أس-d77cb-fused-as-أسلوبها-with-no-XP-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  2 failed
+    [chromium] › tests/e2e/padgate.spec.ts:266:5 › at 1368x912 › G1: ink of على on the pad for إلى passes the scorer and is refused as على, with the retry and no XP 
+    [chromium] › tests/e2e/padgate.spec.ts:343:7 › at 1368x912 › O-2: أسلوبها on "Write the word for: style" (أسلوب) is refused as أسلوبها, with no XP 
+  22 passed (6.1m)
+EXIT 1 at 2026-12-24T20:59:14Z load 6.19 7.04 7.21

@@ -1,0 +1,37 @@
+# 2026-12-24T23:35:31Z tree /tmp/ivv56mixb (b7d97f6 tests + ecef2f7 dist) dist 99fe905b26bd76f4 load 2.06 1.85 2.53
+# npx playwright test tests/e2e/flow.spec.ts --workers=1 --output=/tmp/ivv56-out-alone-r90-base -g R-90 .stated residual
+Running 4 tests using 1 worker
+  ✓  1 [chromium] › tests/e2e/flow.spec.ts:1323:5 › at 1368x912 › R-90 (stated residual): a look longer than the promised wait checks the part already written, on Normal (46.7s)
+  ✓  2 [chromium] › tests/e2e/flow.spec.ts:1339:5 › at 1368x912 › R-90 (stated residual): the Long pause keeps the same words whole (31.7s)
+  ✘  3 [chromium] › tests/e2e/flow.spec.ts:1323:5 › at 390x844 › R-90 (stated residual): a look longer than the promised wait checks the part already written, on Normal (30.8s)
+  ✓  4 [chromium] › tests/e2e/flow.spec.ts:1339:5 › at 390x844 › R-90 (stated residual): the Long pause keeps the same words whole (29.5s)
+  1) [chromium] › tests/e2e/flow.spec.ts:1323:5 › at 390x844 › R-90 (stated residual): a look longer than the promised wait checks the part already written, on Normal 
+    Error: لم 0.75x, 1500 ms look
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 3
+    - Array []
+    + Array [
+    +   "لم",
+    + ]
+      1332 |           await expect(page.getByRole('button', { name: 'Check word' }), at).toBeEnabled();
+      1333 |         } else {
+    > 1334 |           expect(seen, at).toEqual([]);
+           |                            ^
+      1335 |           expect(missed, at).toBe(true);
+      1336 |         }
+      1337 |       }
+        at /tmp/ivv56mixb/tests/e2e/flow.spec.ts:1334:28
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../ivv56-out-alone-r90-base/flow-at-390x844-R-90-state-c1a42-t-already-written-on-Normal-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../ivv56-out-alone-r90-base/flow-at-390x844-R-90-state-c1a42-t-already-written-on-Normal-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../ivv56-out-alone-r90-base/flow-at-390x844-R-90-state-c1a42-t-already-written-on-Normal-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../ivv56-out-alone-r90-base/flow-at-390x844-R-90-state-c1a42-t-already-written-on-Normal-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  1 failed
+    [chromium] › tests/e2e/flow.spec.ts:1323:5 › at 390x844 › R-90 (stated residual): a look longer than the promised wait checks the part already written, on Normal 
+  3 passed (2.4m)
+EXIT 1 at 2026-12-24T23:37:53Z load 1.36 1.73 2.40

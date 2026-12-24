@@ -1,0 +1,14 @@
+# 2026-12-24T19:03:10Z tree /tmp/ivv56 (b7d97f6) dist 35f170152992b58c load 5.50 3.49 2.29
+# npx playwright test tests/e2e/lastletter.spec.ts --workers=1   --output=/tmp/ivv56-out-head-lastletter
+Running 9 tests using 1 worker
+  ✓  1 [chromium] › tests/e2e/lastletter.spec.ts:54:5 › a word without its last letter does not pass › أصب written for أصبح (2.8s)
+  ✓  2 [chromium] › tests/e2e/lastletter.spec.ts:54:5 › a word without its last letter does not pass › المدار written for المدارس (2.8s)
+  ✓  3 [chromium] › tests/e2e/lastletter.spec.ts:54:5 › a word without its last letter does not pass › الحم written for الحمد (3.5s)
+  ✓  4 [chromium] › tests/e2e/lastletter.spec.ts:54:5 › a word without its last letter does not pass › أن written for أنا (3.0s)
+  ✓  5 [chromium] › tests/e2e/lastletter.spec.ts:54:5 › a word without its last letter does not pass › سري written for سرير (3.0s)
+  ✓  6 [chromium] › tests/e2e/lastletter.spec.ts:67:3 › a word without its last letter does not pass › the whole word still passes, with no hint about its last letter (8.0s)
+  ✓  7 [chromium] › tests/e2e/lastletter.spec.ts:110:1 › a trace that stops one letter early does not pass, and a whole trace does (5.3s)
+  ✓  8 [chromium] › tests/e2e/lastletter.spec.ts:132:1 › on the أصبح Copy pad, أصب is a miss that names the missing letter (33.9s)
+  ✓  9 [chromium] › tests/e2e/lastletter.spec.ts:152:1 › on the أصبح Copy pad, the whole word passes (38.9s)
+  9 passed (1.8m)
+EXIT 0 at 2026-12-24T19:04:58Z load 6.77 4.75 2.90

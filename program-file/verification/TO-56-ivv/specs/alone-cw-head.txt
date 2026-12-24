@@ -1,0 +1,11 @@
+# 2026-12-24T21:09:20Z tree /tmp/ivv56 (b7d97f6) dist 35f170152992b58c load 1.90 2.62 4.69
+# npx playwright test tests/e2e/course-writing.spec.ts --workers=1 --output=/tmp/ivv56-out-alone-cw-head -g What.s this\?|Writers and their books|In the news|University today|Women, work and the law|Old tales today
+Running 6 tests using 1 worker
+  ✓  1 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › First conversations: What's this? (4.3s)
+  ✓  2 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Two: In the news (27.7s)
+  ✓  3 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Two: University today (27.1s)
+  ✓  4 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: Writers and their books (34.6s)
+  ✓  5 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: Women, work and the law (32.2s)
+  ✓  6 [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: Old tales today (32.7s)
+  6 passed (2.7m)
+EXIT 0 at 2026-12-24T21:12:00Z load 1.42 2.09 4.15

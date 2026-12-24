@@ -1,0 +1,17 @@
+# 2026-12-24T21:07:39Z tree /tmp/ivv56lat-base (b7d97f6 tests (pin logs its time) + base.html) dist 99fe905b26bd76f4 load 2.01 2.93 5.02
+# npx playwright test tests/e2e/flow.spec.ts --workers=1 --output=/tmp/ivv56-out-lat-base-3 -g IV&V P3: m1-l5 --repeat-each=3
+Running 6 tests using 1 worker
+LAT 1368x912 222 load 2.09
+  ✓  1 [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 1368x912 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right (9.2s)
+LAT 390x844 203 load 2.06
+  ✓  2 [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 390x844 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right (7.3s)
+LAT 1368x912 233 load 2.20
+  ✓  3 [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 1368x912 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right (9.2s)
+LAT 390x844 201 load 2.26
+  ✓  4 [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 390x844 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right (7.5s)
+LAT 1368x912 238 load 2.08
+  ✓  5 [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 1368x912 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right (9.3s)
+LAT 390x844 210 load 1.90
+  ✓  6 [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 390x844 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right (7.3s)
+  6 passed (52.9s)
+EXIT 0 at 2026-12-24T21:08:33Z load 1.83 2.75 4.84

@@ -1,0 +1,2 @@
+# 2026-12-24T18:50:43Z load 0.08 0.70 1.53 :: npx tsc --noEmit
+EXIT 0

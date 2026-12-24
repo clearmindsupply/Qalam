@@ -49,4 +49,5 @@ The seat gets only the README, docs/ and the built dist/index.html at the pushed
 - An engine order for whichever early or wide-word cuts show up in Cal's ink (R-131 list: الثاني, المدارس, عنده, الأطفال, هناك, عندي, يستفيدون, الدرس, الموضوع, أذاكر).
 - In the same engine order: the sentence line's settle after a miss found while writing (R-149: a gap over 0.6 s between strokes makes the next stroke Try again, the same on 580cb56) and N-2 (after B's cut shows a miss partway through the next word, hold its later strokes for the full pause; pin a next word written body first with a 0.8 s rest before its dots).
 - Host-limited timing tests for the R-89 order also include padgate.spec:416 and flow.spec:1202 (R-149).
+- In the same engine order: a cheaper fit for the shorter word in TO-56's last-letter check (R-151 MINOR-1, about 70 ms on the sentence line), measured on the Surface after Cal feels it.
 - A content pass for R-132's held items: الرأيين, محاميا, قصيرا, and سنتين after قبل.

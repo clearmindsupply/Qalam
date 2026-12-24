@@ -1,0 +1,51 @@
+# 2026-12-24T20:36:04Z tree /tmp/ivv56mixo (b7d97f6 app + ecef2f7 tests for answers, course-writing, flow) dist 35f170152992b58c load 7.89 7.52 7.23
+# npx playwright test tests/e2e/flow.spec.ts --workers=1 --output=/tmp/ivv56-out-oldtests-on-head-flow-hadha -g IV&V P3: m1-l5
+Running 2 tests using 1 worker
+  ✘  1 [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 1368x912 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right (12.4s)
+  ✘  2 [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 390x844 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right (8.6s)
+  1) [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 1368x912 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right 
+    Error: expect(received).toBeLessThan(expected)
+    Expected: < 400
+    Received:   734.0999999996275
+      1221 |       const a = await nextSet(page, 0);
+      1222 |       expect(a.word).toBe('لا');
+    > 1223 |       expect(a.t - (await rec(page)).ups[n0 + la.length]).toBeLessThan(400);
+           |                                                           ^
+      1224 |       expect((await nextSet(page, 1)).word).toBe('هذا');
+      1225 |       await page.waitForTimeout(450);
+      1226 |       await writeLineWord(page, c, 'كتاب');
+        at /tmp/ivv56mixo/tests/e2e/flow.spec.ts:1223:59
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../ivv56-out-oldtests-on-head-flow-hadha/flow-at-1368x912-R-87-IV-V-d67f3-at-once-each-word-set-right-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../ivv56-out-oldtests-on-head-flow-hadha/flow-at-1368x912-R-87-IV-V-d67f3-at-once-each-word-set-right-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../ivv56-out-oldtests-on-head-flow-hadha/flow-at-1368x912-R-87-IV-V-d67f3-at-once-each-word-set-right-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../ivv56-out-oldtests-on-head-flow-hadha/flow-at-1368x912-R-87-IV-V-d67f3-at-once-each-word-set-right-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  2) [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 390x844 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right 
+    Error: expect(received).toBeLessThan(expected)
+    Expected: < 400
+    Received:   488.5
+      1221 |       const a = await nextSet(page, 0);
+      1222 |       expect(a.word).toBe('لا');
+    > 1223 |       expect(a.t - (await rec(page)).ups[n0 + la.length]).toBeLessThan(400);
+           |                                                           ^
+      1224 |       expect((await nextSet(page, 1)).word).toBe('هذا');
+      1225 |       await page.waitForTimeout(450);
+      1226 |       await writeLineWord(page, c, 'كتاب');
+        at /tmp/ivv56mixo/tests/e2e/flow.spec.ts:1223:59
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../ivv56-out-oldtests-on-head-flow-hadha/flow-at-390x844-R-87-IV-V--b4346-at-once-each-word-set-right-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../ivv56-out-oldtests-on-head-flow-hadha/flow-at-390x844-R-87-IV-V--b4346-at-once-each-word-set-right-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../ivv56-out-oldtests-on-head-flow-hadha/flow-at-390x844-R-87-IV-V--b4346-at-once-each-word-set-right-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../ivv56-out-oldtests-on-head-flow-hadha/flow-at-390x844-R-87-IV-V--b4346-at-once-each-word-set-right-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  2 failed
+    [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 1368x912 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right 
+    [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 390x844 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right 
+EXIT 1 at 2026-12-24T20:36:33Z load 8.45 7.64 7.27

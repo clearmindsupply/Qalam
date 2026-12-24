@@ -525,3 +525,14 @@
 2026-12-24 18:48 | TO-56 | ENGINEERING | REPORTED | DONE WITH LIMITS | b7d97f6 (11 commits); dropped-last-letter 0 of 3,399 per size on course pads (about 1,390 before), K pads 6 of 108 (45 to 49); 0 right words refused reported; scorer.spec unchanged; four test edits and a 50 to 90 ms sentence-line delay for IV&V
 2026-12-24 18:48 | TO-56 | PM | RULING | R-150: report accepted for IV&V; test edits and latency to be settled by IV&V
 2026-12-24 18:48 | TO-56 | IVV | DISPATCHED | round 1 | model=opus | record due verification/TO-56-ivv.md
+2026-12-24 18:57 | LOOP | PM | HEARTBEAT | no restart (up 1:31); TO-56 IV&V round 1 past static checks (tsc, eslint, prettier, vitest, build) and ink sheets, sweeps starting; Surface not connected; next heartbeat in 90 minutes
+2026-12-24 20:28 | LOOP | PM | HEARTBEAT | no restart (up 3:02); TO-56 IV&V round 1 running sweeps, D2 and spec slices, draft record PENDING; Surface not connected; next heartbeat in 90 minutes
+2026-12-24 21:59 | TO-56 | IVV | RESUMED | round 1 agent stopped by a server stop about 21:13Z after 2h 25m with the record still PENDING; host restarted 21:59Z; results on disk kept (corpus, d2, gaps, kpads, lat, sweep, trace, tests, specs, static); told to re-run only what is missing; Surface not connected; next heartbeat in 90 minutes
+2026-12-24 23:30 | LOOP | PM | HEARTBEAT | no restart (up 1:31); TO-56 IV&V round 1 finishing spec slices, record drafted (still PENDING); Surface not connected; next heartbeat in 90 minutes
+2026-12-24 23:55 | TO-56 | IVV | IVV-PASS | round 1 PASS WITH FINDINGS (high) | all nine criteria met with IV&V's own ink; drop-last 0 of 3,399 per size; no right word refused vs ecef2f7; test edits fixed incomplete ink; MINOR-1 latency about 70 ms, MINOR-2 hint names a written last letter; OBS-1 ك extra dot at 390 | verification/TO-56-ivv.md
+2026-12-24 23:55 | TO-56 | PM | RULING | R-151: TO-56 closed; MINOR-1 to the test build 5 checklist and the engine order after it; MINOR-2 and OBS-1 to TO-57
+2026-12-24 23:55 | TO-56 | PM | CLOSED | merged at d6b97e6 (src, dist, tests, docs equal b7d97f6; dist 35f17015 as IV&V's fresh builds)
+2026-12-24 23:55 | TO-57 | ENGINEERING | DISPATCHED | model=opus | brief=task-orders/TO-57.md | worktree /home/claude/wt/TO-57 at d6b97e6
+2026-12-24 23:55 | COUNCIL-3 | DESIGN | DISPATCHED | model=opus | blind review of d6b97e6 (/home/claude/review3): A sentence line, B answers and grading | record due cross-review/council-3-design.md
+2026-12-24 23:55 | COUNCIL-3 | USER | DISPATCHED | model=opus | blind walk against AF-1 to AF-9 | record due cross-review/council-3-user.md
+2026-12-24 23:55 | COUNCIL-3 | SECURITY | DISPATCHED | model=opus | skim: network calls, API key handling, API mocks in tests, red-team follow-up | record due cross-review/security-skim-3.md
