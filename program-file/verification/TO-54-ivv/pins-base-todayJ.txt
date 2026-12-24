@@ -1,0 +1,35 @@
+# 2026-12-24T00:18:00Z load 2.04 2.04 1.44 :: tests/e2e/today.spec.ts -g finished Today played again
+Running 1 test using 1 worker
+[1/1] [chromium] › tests/e2e/today.spec.ts:264:1 › a finished Today played again and fully skipped does not say it is not done
+  1) [chromium] › tests/e2e/today.spec.ts:264:1 › a finished Today played again and fully skipped does not say it is not done 
+    Error: expect(locator).toHaveText(expected) failed
+    Locator:  locator('.done-note')
+    Expected: "Every item was skipped, so there is no XP this time. Today stays done from earlier."
+    Received: "Every item was skipped, so there is no XP this time, and Today is not done yet."
+    Timeout:  5000ms
+    Call log:
+      - Expect "toHaveText" locator('.done-note') with timeout 5000ms
+      - waiting for locator('.done-note')
+        14 × locator resolved to <p class="done-note">Every item was skipped, so there is no XP this ti…</p>
+           - unexpected value "Every item was skipped, so there is no XP this time, and Today is not done yet."
+      279 |   await skipToEnd();
+      280 |   await expect(page.getByRole('heading', { name: 'Today: every item skipped' })).toBeVisible();
+    > 281 |   await expect(page.locator('.done-note')).toHaveText(
+          |                                            ^
+      282 |     'Every item was skipped, so there is no XP this time. Today stays done from earlier.',
+      283 |   );
+      284 |   await expect(page.locator('.done-note')).not.toContainText('not done');
+        at /tmp/ivv54b/tests/e2e/today.spec.ts:281:44
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/today-a-finished-Today-pla-8fb83-does-not-say-it-is-not-done-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/today-a-finished-Today-pla-8fb83-does-not-say-it-is-not-done-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/today-a-finished-Today-pla-8fb83-does-not-say-it-is-not-done-chromium/trace.zip
+    Usage:
+        npx playwright show-trace test-results/today-a-finished-Today-pla-8fb83-does-not-say-it-is-not-done-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  1 failed
+    [chromium] › tests/e2e/today.spec.ts:264:1 › a finished Today played again and fully skipped does not say it is not done 
+EXIT 1
+# end 2026-12-24T00:18:26Z load 2.50 2.15 1.49

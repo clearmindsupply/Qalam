@@ -1,0 +1,12 @@
+# 2026-12-24T01:00:32Z load 5.25 4.58 4.39 up 6844.03 :: words 1/4
+  ✓  1 [chromium] › tests/e2e/words.spec.ts:211:3 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 1: the first card is shown and spoken, Copy follows it, and words 1 and 2 are copied with the pen (35.2s)
+  ✓  2 [chromium] › tests/e2e/words.spec.ts:255:5 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 2: words 3 and 4 are copied with the pen (30.7s)
+  ✓  3 [chromium] › tests/e2e/words.spec.ts:255:5 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 3: words 5 and 6 are copied with the pen (38.1s)
+  ✘  4 [chromium] › tests/e2e/words.spec.ts:267:3 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 4: checks are graded, a wrong one names the answer and the pick, and words 1 and 2 are written from memory (36.2s)
+    Error: browserContext.close: ENOENT: no such file or directory, open '/tmp/ivv54/test-results/.playwright-artifacts-0/traces/f477f2e0746d9d24ae5b-66c862c373300f2da0a6-recording6.trace'
+    test-results/words-New-words-each-word--a7d44-d-2-are-written-from-memory-chromium/test-failed-1.png
+    Error Context: test-results/words-New-words-each-word--a7d44-d-2-are-written-from-memory-chromium/error-context.md
+  1 failed
+  3 passed (2.4m)
+EXIT 1
+# end 2026-12-24T01:02:56Z load 6.76 5.47 4.75

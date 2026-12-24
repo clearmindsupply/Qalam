@@ -1,0 +1,11 @@
+# 2026-12-24T00:20:46Z load 4.28 2.94 1.88 :: tests/e2e/flow.spec.ts -g TO-54 (C|D|E)
+Running 6 tests using 1 worker
+[1/6] [chromium] › tests/e2e/flow.spec.ts:1976:5 › at 1368x912 › TO-54 C: after Skip word the next word written on is checked by itself
+[2/6] [chromium] › tests/e2e/flow.spec.ts:2002:5 › at 1368x912 › TO-54 D: with Check words as I write off, Check word judges two words written on as two words
+[3/6] [chromium] › tests/e2e/flow.spec.ts:2021:5 › at 1368x912 › TO-54 E: a longer wait for dots shows a dotted wait line and says why in the bar
+[4/6] [chromium] › tests/e2e/flow.spec.ts:1976:5 › at 390x844 › TO-54 C: after Skip word the next word written on is checked by itself
+[5/6] [chromium] › tests/e2e/flow.spec.ts:2002:5 › at 390x844 › TO-54 D: with Check words as I write off, Check word judges two words written on as two words
+[6/6] [chromium] › tests/e2e/flow.spec.ts:2021:5 › at 390x844 › TO-54 E: a longer wait for dots shows a dotted wait line and says why in the bar
+  6 passed (56.6s)
+EXIT 0
+# end 2026-12-24T00:21:43Z load 5.03 3.41 2.11

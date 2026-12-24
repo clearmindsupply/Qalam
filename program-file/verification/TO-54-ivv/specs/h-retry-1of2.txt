@@ -1,0 +1,10 @@
+# 2026-12-24T00:34:28Z load 4.88 4.10 3.56 up 5279.28 :: retry 1/2
+  ✓  1 [chromium] › tests/e2e/retry.spec.ts:51:1 › a wrong choice explains itself, the retry earns nothing, and the item still comes back (5.4s)
+  ✓  2 [chromium] › tests/e2e/retry.spec.ts:115:1 › a retry missed offers Show answer, which marks the answer and brings the Answer row back (3.1s)
+  ✓  3 [chromium] › tests/e2e/retry.spec.ts:146:1 › RT-15: a wrong answer through every state makes no request to the Claude API, with a key set (3.4s)
+  ✓  4 [chromium] › tests/e2e/retry.spec.ts:188:1 › a wrong pen answer shows Why, the retry clears the pad, and Show answer draws the model (4.2s)
+  ✓  5 [chromium] › tests/e2e/retry.spec.ts:218:1 › at the first miss a pen-down on the pad is Try again, and the stroke starts the retry (3.3s)
+  ✓  6 [chromium] › tests/e2e/retry.spec.ts:249:1 › RT-14: a sentence with a word fixed on its retry earns nothing, once, and comes back (12.0s)
+  6 passed (32.6s)
+EXIT 0
+# end 2026-12-24T00:35:01Z load 4.84 4.18 3.61

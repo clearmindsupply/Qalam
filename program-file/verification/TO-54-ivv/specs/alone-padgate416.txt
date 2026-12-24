@@ -1,0 +1,58 @@
+# rep 1 head 00:48:59 load 3.37
+  1 passed (8.9s)
+# rep 1 base 00:49:10 load 3.93
+  1 passed (9.0s)
+# rep 2 head 00:49:20 load 4.83
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Expected: "passed"
+    Received: "late"
+# rep 2 base 00:49:36 load 5.10
+  1 passed (9.0s)
+# rep 3 head 00:49:46 load 5.62
+  1 passed (8.8s)
+# rep 3 base 00:49:56 load 5.37
+  1 passed (8.8s)
+# rep 4 head 00:50:17 load 5.09
+  1 passed (8.5s)
+# rep 4 base 00:50:27 load 5.17
+  1 passed (8.9s)
+# rep 5 head 00:50:37 load 5.45
+  1 passed (8.5s)
+# rep 5 base 00:50:47 load 5.46
+  1 passed (7.6s)
+# rep 6 head 00:50:55 load 5.93
+  1 passed (8.1s)
+# rep 6 base 00:51:05 load 5.93
+  1 passed (7.9s)
+# rep 7 head 00:51:14 load 6.26
+  1 passed (8.0s)
+# rep 7 base 00:51:23 load 6.16
+  1 passed (7.0s)
+# rep 8 head 00:51:31 load 6.05
+  1 passed (7.8s)
+# rep 8 base 00:51:40 load 6.55
+  1 passed (8.5s)
+# rep 9 head 00:51:49 load 6.38
+  1 passed (8.5s)
+# rep 9 base 00:51:59 load 6.63
+  1 passed (7.6s)
+# rep 10 head 03:31:07 load 1.11
+  1 passed (7.1s)
+# rep 10 base 03:31:15 load 1.26
+  1 passed (6.4s)
+# rep 11 head 03:31:22 load 2.59
+  1 passed (5.9s)
+# rep 11 base 03:31:29 load 2.46
+  1 passed (6.9s)
+# rep 12 head 03:31:37 load 3.06
+  1 passed (7.7s)
+# rep 12 base 03:31:45 load 3.21
+  1 passed (7.3s)
+# rep 13 head 03:31:54 load 3.09
+  1 passed (7.2s)
+# rep 13 base 03:32:02 load 3.39
+  1 passed (6.5s)
+# rep 14 head 03:32:10 load 3.68
+  1 passed (6.4s)
+# rep 14 base 03:32:17 load 3.67
+  1 passed (5.9s)

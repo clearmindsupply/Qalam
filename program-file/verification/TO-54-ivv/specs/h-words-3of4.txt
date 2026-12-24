@@ -1,0 +1,7 @@
+# 2026-12-24T01:05:04Z load 7.73 6.14 5.08 up 7115.27 :: words 3/4
+  ✓  1 [chromium] › tests/e2e/words.spec.ts:337:1 › a choose item works from the keyboard: number keys pick, Enter checks, Enter continues (4.4s)
+  ✓  2 [chromium] › tests/e2e/words.spec.ts:360:1 › a hearing item plays its word, and with no Arabic voice it asks by meaning instead (11.2s)
+  ✓  3 [chromium] › tests/e2e/words.spec.ts:398:1 › the Word quiz drill runs a round of choose items (5.6s)
+  3 passed (24.5s)
+EXIT 0
+# end 2026-12-24T01:05:29Z load 7.33 6.19 5.13

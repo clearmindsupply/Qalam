@@ -1,0 +1,11 @@
+# 2026-12-24T00:24:32Z load 7.66 5.22 3.01 :: /tmp/ivv54m-C tests/e2e/flow.spec.ts -g TO-54 C
+[1/2] [chromium] › tests/e2e/flow.spec.ts:1976:5 › at 1368x912 › TO-54 C: after Skip word the next word written on is checked by itself
+  1) [chromium] › tests/e2e/flow.spec.ts:1976:5 › at 1368x912 › TO-54 C: after Skip word the next word written on is checked by itself 
+    TimeoutError: page.waitForFunction: Timeout 8000ms exceeded.
+[2/2] [chromium] › tests/e2e/flow.spec.ts:1976:5 › at 390x844 › TO-54 C: after Skip word the next word written on is checked by itself
+  2) [chromium] › tests/e2e/flow.spec.ts:1976:5 › at 390x844 › TO-54 C: after Skip word the next word written on is checked by itself 
+    TimeoutError: page.waitForFunction: Timeout 8000ms exceeded.
+  2 failed
+    [chromium] › tests/e2e/flow.spec.ts:1976:5 › at 1368x912 › TO-54 C: after Skip word the next word written on is checked by itself 
+    [chromium] › tests/e2e/flow.spec.ts:1976:5 › at 390x844 › TO-54 C: after Skip word the next word written on is checked by itself 
+EXIT 1

@@ -1,0 +1,15 @@
+# 2026-12-24T00:25:22Z load 7.78 5.62 3.27 :: /tmp/ivv54m-E tests/e2e/flow.spec.ts -g TO-54 E
+[1/2] [chromium] › tests/e2e/flow.spec.ts:2021:5 › at 1368x912 › TO-54 E: a longer wait for dots shows a dotted wait line and says why in the bar
+  1) [chromium] › tests/e2e/flow.spec.ts:2021:5 › at 1368x912 › TO-54 E: a longer wait for dots shows a dotted wait line and says why in the bar 
+    Error: expect(locator).toHaveClass(expected) failed
+    Expected pattern: /is-longer/
+    Error: element(s) not found
+[2/2] [chromium] › tests/e2e/flow.spec.ts:2021:5 › at 390x844 › TO-54 E: a longer wait for dots shows a dotted wait line and says why in the bar
+  2) [chromium] › tests/e2e/flow.spec.ts:2021:5 › at 390x844 › TO-54 E: a longer wait for dots shows a dotted wait line and says why in the bar 
+    Error: expect(locator).toHaveClass(expected) failed
+    Expected pattern: /is-longer/
+    Error: element(s) not found
+  2 failed
+    [chromium] › tests/e2e/flow.spec.ts:2021:5 › at 1368x912 › TO-54 E: a longer wait for dots shows a dotted wait line and says why in the bar 
+    [chromium] › tests/e2e/flow.spec.ts:2021:5 › at 390x844 › TO-54 E: a longer wait for dots shows a dotted wait line and says why in the bar 
+EXIT 1

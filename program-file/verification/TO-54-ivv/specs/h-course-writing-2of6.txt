@@ -1,0 +1,13 @@
+# 2026-12-24T01:07:29Z load 5.83 6.06 5.22 up 7260.58 :: course-writing 2/6
+  ✓  1 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Letters and sounds: ى, dagger alif, tanwīn (11.4s)
+  ✓  2 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › First conversations: Greetings (12.5s)
+  ✓  3 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › First conversations: Names (14.1s)
+  ✓  4 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › First conversations: Do you speak Arabic? (11.0s)
+  ✓  5 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › First conversations: Where are you from? (8.5s)
+  ✓  6 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › First conversations: What's this? (6.7s)
+  ✓  7 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: Who you are, where you live (28.5s)
+  ✓  8 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: On my own (27.9s)
+  ✓  9 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: My father's family (24.5s)
+  9 passed (2.5m)
+EXIT 0
+# end 2026-12-24T01:09:58Z load 6.38 6.23 5.41

@@ -1,0 +1,20 @@
+# 2026-12-24T00:26:02Z load 9.32 6.24 3.57 :: /tmp/ivv54m-B tests/e2e/flow.spec.ts -g TO-54 B
+[1/6] [chromium] › tests/e2e/flow.spec.ts:1901:5 › at 1368x912 › TO-54 B: a wrong word that kept the next word’s strokes misses at once, alone, and the next word stays
+  1) [chromium] › tests/e2e/flow.spec.ts:1901:5 › at 1368x912 › TO-54 B: a wrong word that kept the next word’s strokes misses at once, alone, and the next word stays 
+    Error: expect(received).toBeLessThan(expected)
+    Expected: < 400
+    Received:   1341.9000000003725
+[2/6] [chromium] › tests/e2e/flow.spec.ts:1937:5 › at 1368x912 › TO-54 B: بنك written for أبي, then مهندس at once: the miss is under بنك alone and مهندس is kept
+[3/6] [chromium] › tests/e2e/flow.spec.ts:1958:5 › at 1368x912 › TO-54 B: المطبخ written wide then أكبر at once: المطبخ is set right, its rest kept
+[4/6] [chromium] › tests/e2e/flow.spec.ts:1901:5 › at 390x844 › TO-54 B: a wrong word that kept the next word’s strokes misses at once, alone, and the next word stays
+  2) [chromium] › tests/e2e/flow.spec.ts:1901:5 › at 390x844 › TO-54 B: a wrong word that kept the next word’s strokes misses at once, alone, and the next word stays 
+    Error: expect(received).toBeLessThan(expected)
+    Expected: < 400
+    Received:   1251.9000000003725
+[5/6] [chromium] › tests/e2e/flow.spec.ts:1937:5 › at 390x844 › TO-54 B: بنك written for أبي, then مهندس at once: the miss is under بنك alone and مهندس is kept
+[6/6] [chromium] › tests/e2e/flow.spec.ts:1958:5 › at 390x844 › TO-54 B: المطبخ written wide then أكبر at once: المطبخ is set right, its rest kept
+  2 failed
+    [chromium] › tests/e2e/flow.spec.ts:1901:5 › at 1368x912 › TO-54 B: a wrong word that kept the next word’s strokes misses at once, alone, and the next word stays 
+    [chromium] › tests/e2e/flow.spec.ts:1901:5 › at 390x844 › TO-54 B: a wrong word that kept the next word’s strokes misses at once, alone, and the next word stays 
+  4 passed (1.1m)
+EXIT 1

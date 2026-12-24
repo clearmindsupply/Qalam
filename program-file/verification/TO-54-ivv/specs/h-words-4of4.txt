@@ -1,0 +1,7 @@
+# 2026-12-24T01:05:29Z load 7.33 6.19 5.13 up 7140.89 :: words 4/4
+  ✓  1 [chromium] › tests/e2e/words.spec.ts:430:1 › Settings shows the version and the source fingerprint (2.6s)
+  ✓  2 [chromium] › tests/e2e/words.spec.ts:437:1 › progress saves to a file and loads back, and the Claude key is never in the file (3.6s)
+  ✓  3 [chromium] › tests/e2e/words.spec.ts:525:1 › a progress file the browser cannot read says so, changes nothing and leaves no unhandled error (Q-06) (1.8s)
+  3 passed (10.6s)
+EXIT 0
+# end 2026-12-24T01:05:41Z load 7.66 6.30 5.18

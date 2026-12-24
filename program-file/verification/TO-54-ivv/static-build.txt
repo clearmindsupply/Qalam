@@ -1,0 +1,14 @@
+# build 1 2026-12-24T00:01:14Z load 1.42 1.19 1.36
+[plugin vite:singlefile] 
+
+[plugin vite:singlefile] Inlining: index-rmsRThNQ.js
+[plugin vite:singlefile] Inlining: style-DVco8xLu.css
+cec0588c0d960d770bd45618a277ddfc3e7cc8d71a9feb8c06aab401e6f51a8b  /tmp/ivv54/distb1/index.html
+# build 2 2026-12-24T00:01:17Z load 1.55 1.22 1.37
+[plugin vite:singlefile] 
+
+[plugin vite:singlefile] Inlining: index-rmsRThNQ.js
+[plugin vite:singlefile] Inlining: style-DVco8xLu.css
+cec0588c0d960d770bd45618a277ddfc3e7cc8d71a9feb8c06aab401e6f51a8b  /tmp/ivv54/distb2/index.html
+committed:
+cec0588c0d960d770bd45618a277ddfc3e7cc8d71a9feb8c06aab401e6f51a8b  /tmp/ivv54/dist/index.html

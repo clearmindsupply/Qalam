@@ -1,0 +1,8 @@
+# 2026-12-24T00:45:21Z load 4.27 4.71 4.25 up 5932.54 :: answers 3/5
+  ✘  1 [chromium] › tests/e2e/answers.spec.ts:166:3 › TO-42A J: in ak1, every accepted answer of every item whose answers start with different words is taken word by word (4.6m)
+    Error: browserContext.close: ENOENT: no such file or directory, open '/tmp/ivv54/test-results/.playwright-artifacts-0/traces/cab5f6509ee1635ef8bd-cf5847ef004f6e3862be.trace'
+    test-results/answers-TO-42A-J-in-ak1-ev-53e13-words-is-taken-word-by-word-chromium/test-failed-1.png
+    Error Context: test-results/answers-TO-42A-J-in-ak1-ev-53e13-words-is-taken-word-by-word-chromium/error-context.md
+  1 failed
+EXIT 1
+# end 2026-12-24T00:49:58Z load 5.37 4.57 4.27

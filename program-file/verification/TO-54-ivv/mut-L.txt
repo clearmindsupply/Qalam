@@ -1,0 +1,9 @@
+# 2026-12-24T00:23:22Z load 7.10 4.51 2.63 :: /tmp/ivv54m-L tests/e2e/gamify.spec.ts -g writing only ak1-c1
+[1/1] [chromium] › tests/e2e/gamify.spec.ts:228:1 › writing only ak1-c1's Trace with the pen records exactly that item, and 1 of 10 sentences
+  1) [chromium] › tests/e2e/gamify.spec.ts:228:1 › writing only ak1-c1's Trace with the pen records exactly that item, and 1 of 10 sentences 
+    Error: expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 1
+  1 failed
+    [chromium] › tests/e2e/gamify.spec.ts:228:1 › writing only ak1-c1's Trace with the pen records exactly that item, and 1 of 10 sentences 
+EXIT 1

@@ -1,0 +1,13 @@
+# 2026-12-24T01:05:41Z load 7.66 6.30 5.18 up 7152.52 :: course-writing 1/6
+  ✓  1 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Letters and sounds: Sounds, script, ا و ي (5.8s)
+  ✓  2 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Letters and sounds: ب ت ث (8.5s)
+  ✓  3 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Letters and sounds: ج ح خ (10.5s)
+  ✓  4 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Letters and sounds: Hamza, numbers, د ذ ر ز (10.5s)
+  ✓  5 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Letters and sounds: Shadda, س ش ص ض (11.4s)
+  ✓  6 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Letters and sounds: ة ط ظ ع غ (11.5s)
+  ✓  7 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Letters and sounds: ف ق ك ل (15.8s)
+  ✓  8 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Letters and sounds: م ن ه, more hamza (15.1s)
+  ✓  9 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Letters and sounds: The definite article (14.0s)
+  9 passed (1.8m)
+EXIT 0
+# end 2026-12-24T01:07:29Z load 5.83 6.06 5.22

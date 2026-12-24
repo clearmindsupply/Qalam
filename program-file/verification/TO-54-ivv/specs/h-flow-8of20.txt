@@ -1,0 +1,12 @@
+# 2026-12-24T01:51:35Z load 6.88 5.94 5.55 up 9906.19 :: flow 8/20
+  ✓  1 [chromium] › tests/e2e/flow.spec.ts:1783:5 › at 1368x912 › TO-53 F: skipping a dictation shows the sentence played and its meaning, then Continue moves on (7.1s)
+  ✓  2 [chromium] › tests/e2e/flow.spec.ts:1820:5 › at 1368x912 › TO-53 C: Listen and answer shows the Hint's answer length, and the short and long answers still count (35.9s)
+  ✓  3 [chromium] › tests/e2e/flow.spec.ts:1847:5 › at 1368x912 › AF-5: with "Check words as I write" off, nothing is checked by itself and Check word sets the word (8.7s)
+  ✓  4 [chromium] › tests/e2e/flow.spec.ts:1874:5 › at 1368x912 › TO-54 A: تخرجت then من at once, both at 0.7 of the line size: تخرجت is set right at من’s first pen-up (9.9s)
+  ✓  5 [chromium] › tests/e2e/flow.spec.ts:1901:5 › at 1368x912 › TO-54 B: a wrong word that kept the next word’s strokes misses at once, alone, and the next word stays (12.5s)
+  ✓  6 [chromium] › tests/e2e/flow.spec.ts:1937:5 › at 1368x912 › TO-54 B: بنك written for أبي, then مهندس at once: the miss is under بنك alone and مهندس is kept (9.6s)
+  ✓  7 [chromium] › tests/e2e/flow.spec.ts:1958:5 › at 1368x912 › TO-54 B: المطبخ written wide then أكبر at once: المطبخ is set right, its rest kept (13.3s)
+  ✓  8 [chromium] › tests/e2e/flow.spec.ts:1976:5 › at 1368x912 › TO-54 C: after Skip word the next word written on is checked by itself (11.0s)
+  8 passed (1.8m)
+EXIT 0
+# end 2026-12-24T01:53:27Z load 6.60 6.05 5.64

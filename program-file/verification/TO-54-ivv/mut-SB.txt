@@ -1,0 +1,11 @@
+# 2026-12-24T00:23:50Z load 7.61 4.85 2.80 :: /tmp/ivv54m-SB tests/e2e/flow.spec.ts -g TO-54 A
+[1/2] [chromium] › tests/e2e/flow.spec.ts:1874:5 › at 1368x912 › TO-54 A: تخرجت then من at once, both at 0.7 of the line size: تخرجت is set right at من’s first pen-up
+  1) [chromium] › tests/e2e/flow.spec.ts:1874:5 › at 1368x912 › TO-54 A: تخرجت then من at once, both at 0.7 of the line size: تخرجت is set right at من’s first pen-up 
+    TimeoutError: page.waitForFunction: Timeout 8000ms exceeded.
+[2/2] [chromium] › tests/e2e/flow.spec.ts:1874:5 › at 390x844 › TO-54 A: تخرجت then من at once, both at 0.7 of the line size: تخرجت is set right at من’s first pen-up
+  2) [chromium] › tests/e2e/flow.spec.ts:1874:5 › at 390x844 › TO-54 A: تخرجت then من at once, both at 0.7 of the line size: تخرجت is set right at من’s first pen-up 
+    TimeoutError: page.waitForFunction: Timeout 8000ms exceeded.
+  2 failed
+    [chromium] › tests/e2e/flow.spec.ts:1874:5 › at 1368x912 › TO-54 A: تخرجت then من at once, both at 0.7 of the line size: تخرجت is set right at من’s first pen-up 
+    [chromium] › tests/e2e/flow.spec.ts:1874:5 › at 390x844 › TO-54 A: تخرجت then من at once, both at 0.7 of the line size: تخرجت is set right at من’s first pen-up 
+EXIT 1

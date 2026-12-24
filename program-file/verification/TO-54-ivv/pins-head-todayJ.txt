@@ -1,0 +1,6 @@
+# 2026-12-24T00:22:09Z load 5.01 3.54 2.19 :: tests/e2e/today.spec.ts -g finished Today played again
+Running 1 test using 1 worker
+[1/1] [chromium] › tests/e2e/today.spec.ts:264:1 › a finished Today played again and fully skipped does not say it is not done
+  1 passed (28.5s)
+EXIT 0
+# end 2026-12-24T00:22:39Z load 6.25 4.00 2.39

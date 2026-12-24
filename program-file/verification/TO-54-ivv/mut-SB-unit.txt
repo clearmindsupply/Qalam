@@ -1,0 +1,8 @@
+   × TO-54 A: a small first stroke of the next word, on the line > tells a small body from a dot, a hamza and a tap 11ms
+     → expected false to be true // Object.is equality
+   × TO-54 A: a small first stroke of the next word, on the line > a small body past the gap ends the word before it at its pen up (it was taken into the word before) 4ms
+     → expected { kind: 'wait', reason: 'pause', …(1) } to match object { kind: 'finish', …(2) }
+   × TO-54 B: next-word starts in kept ink > never a dot, a hamza above the line, a stroke inside the gap or one still being written; a small body counts 1ms
+     → expected [] to deeply equal [ 1 ]
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  3 failed | 77 passed (80)

@@ -1,0 +1,12 @@
+# 2026-12-24T01:54:32Z load 6.34 6.00 5.64 up 10083.48 :: flow 10/20
+  ✓  1 [chromium] › tests/e2e/flow.spec.ts:546:7 › at 390x844 › AF-5: the normal pause sets a word 1200 ms after the pen-up, with the wait line from 40 percent (5.7s)
+  ✓  2 [chromium] › tests/e2e/flow.spec.ts:546:7 › at 390x844 › AF-5: the long pause sets a word 2000 ms after the pen-up, with the wait line from 40 percent (7.1s)
+  ✓  3 [chromium] › tests/e2e/flow.spec.ts:567:5 › at 390x844 › AF-4: never while the pen is down, never a dot alone, and dots added after the body are not cut off (15.5s)
+  ✓  4 [chromium] › tests/e2e/flow.spec.ts:653:5 › at 390x844 › AF-4, TO-28 F-1 a: a part written letter by letter, then a 1.5 s look before the last part, is not cut (6.7s)
+  ✓  5 [chromium] › tests/e2e/flow.spec.ts:670:5 › at 390x844 › AF-4, TO-28 F-1 b and d: أفهم with نعم also possible, its dot 1.5 s after the body and hamza, is not cut (8.7s)
+  ✓  6 [chromium] › tests/e2e/flow.spec.ts:683:5 › at 390x844 › AF-4, TO-28 F-1 d: the hamza written last, after a 1.5 s look, is not cut off (5.6s)
+  ✓  7 [chromium] › tests/e2e/flow.spec.ts:697:5 › at 390x844 › TO-53 A: Show me this word draws أنا alif first, its hamza after the alif, and the dot last (5.7s)
+  ✓  8 [chromium] › tests/e2e/flow.spec.ts:720:7 › at 390x844 › TO-53 A: أنا then طالب copied in Show me's order, written on at once, are both right on the first try (16.1s)
+  8 passed (1.2m)
+EXIT 0
+# end 2026-12-24T01:55:47Z load 4.48 5.51 5.50

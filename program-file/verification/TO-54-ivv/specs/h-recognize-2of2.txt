@@ -1,0 +1,5 @@
+# 2026-12-24T00:38:35Z load 3.91 4.34 3.81 up 5526.86 :: recognize 2/2
+  ✘  1 [chromium] › tests/e2e/recognize.spec.ts:758:1 › R-104 known failure: ink of ألعب, out of scope, is neither named nor accepted as أحب (4.0s)
+  1 passed (5.7s)
+EXIT 0
+# end 2026-12-24T00:38:42Z load 4.47 4.45 3.85

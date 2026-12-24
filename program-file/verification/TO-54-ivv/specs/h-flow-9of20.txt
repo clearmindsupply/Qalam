@@ -1,0 +1,12 @@
+# 2026-12-24T01:53:27Z load 6.60 6.05 5.64 up 10018.47 :: flow 9/20
+  ✓  1 [chromium] › tests/e2e/flow.spec.ts:2002:5 › at 1368x912 › TO-54 D: with Check words as I write off, Check word judges two words written on as two words (7.8s)
+  ✓  2 [chromium] › tests/e2e/flow.spec.ts:2021:5 › at 1368x912 › TO-54 E: a longer wait for dots shows a dotted wait line and says why in the bar (13.7s)
+  ✓  3 [chromium] › tests/e2e/flow.spec.ts:2046:5 › at 1368x912 › reduced motion: the print is drawn at once, with no sweep and no running animation (8.2s)
+  ✓  4 [chromium] › tests/e2e/flow.spec.ts:409:5 › at 390x844 › AF-1, AF-2: a whole sentence is written with no Check press, typed in place, spoken, and set in the answer line (10.9s)
+  ✓  5 [chromium] › tests/e2e/flow.spec.ts:471:5 › at 390x844 › AF-1: a stroke started past the gap to the left sets the word at that stroke's pen-up, not after the pause (5.7s)
+  ✓  6 [chromium] › tests/e2e/flow.spec.ts:512:5 › at 390x844 › F-2 e: two words spaced like print (0.39F), written without a pause, are told apart at once (5.4s)
+  ✓  7 [chromium] › tests/e2e/flow.spec.ts:529:5 › at 390x844 › R-77 F-11 (stated limit): a next word started less than 0.25F away joins the word and is checked with it at the pause (4.6s)
+  ✓  8 [chromium] › tests/e2e/flow.spec.ts:546:7 › at 390x844 › AF-5: the short pause sets a word 700 ms after the pen-up, with the wait line from 40 percent (4.8s)
+  8 passed (1.1m)
+EXIT 0
+# end 2026-12-24T01:54:32Z load 6.34 6.00 5.64

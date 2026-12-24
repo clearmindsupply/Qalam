@@ -1,0 +1,7 @@
+# 2026-12-24T00:21:43Z load 5.03 3.41 2.11 :: tests/e2e/padgate.spec.ts -g TO-54 G
+Running 2 tests using 1 worker
+[1/2] [chromium] › tests/e2e/padgate.spec.ts:296:5 › at 1368x912 › TO-54 G: the first card of a New words part builds the word models, so its first check is gated
+[2/2] [chromium] › tests/e2e/padgate.spec.ts:296:5 › at 390x844 › TO-54 G: the first card of a New words part builds the word models, so its first check is gated
+  2 passed (25.2s)
+EXIT 0
+# end 2026-12-24T00:22:09Z load 5.01 3.54 2.19

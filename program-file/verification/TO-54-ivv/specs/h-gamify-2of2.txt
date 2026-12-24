@@ -1,0 +1,8 @@
+# 2026-12-24T00:37:00Z load 5.08 4.37 3.75 up 5431.95 :: gamify 2/2
+  ✓  1 [chromium] › tests/e2e/gamify.spec.ts:307:3 › with reduced motion from the OS setting, the complete screen and a badge show their final state at once (5.0s)
+  ✓  2 [chromium] › tests/e2e/gamify.spec.ts:307:3 › with reduced motion from Settings, Motion, Reduced, the complete screen and a badge show their final state at once (4.4s)
+  ✓  3 [chromium] › tests/e2e/gamify.spec.ts:343:1 › at 390 by 844, a long streak, a met 120 XP goal, level 22 and 24 badges fit without sideways scroll (TO-20 F1) (1.9s)
+  ✓  4 [chromium] › tests/e2e/gamify.spec.ts:415:1 › at 390 by 844, the daily goal pill shows its number beside the ring, on Home and in a part (869ms)
+  4 passed (13.9s)
+EXIT 0
+# end 2026-12-24T00:37:15Z load 5.38 4.48 3.79

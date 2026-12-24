@@ -1,0 +1,89 @@
+import { expect, test } from '@playwright/test';
+import { ALL_LESSONS, findLesson, MODULES, partsOf, taughtWords } from '../../src/course';
+import { lessonLine } from '../../src/course/compose';
+import { countText, partCount, partNote } from '../../src/course/notes';
+import { pathNodes } from '../../src/screens/path';
+import {
+  checkWordsByHand,
+  FAKE_SPEECH,
+  finishWith,
+  inkPixels,
+  open,
+  penSession,
+  skipItem,
+  spoken,
+  utterances,
+  writeOnPad,
+} from './helpers';
+
+// Writing a sentence with the simulated pen takes a while, more so with tests running in parallel.
+test.describe.configure({ timeout: 90_000 });
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(FAKE_SPEECH);
+});
+
+test('a full sentence is written one word at a time: a wrong word is shown, retried, or filled in', async ({ page }) => {
+  // Sentence words checked by Check word, as this test writes them (flow.spec covers the automatic checks).
+  await checkWordsByHand(page);
+  // About 60 s alone and 84 s in a full run on the 2-core build host: 150 s is headroom for a
+  // loaded host, not a weaker check (R-45 O-3).
+  test.setTimeout(150_000);
+  await open(page, 'course/m1-l1/written');
+  // Write starts with its easiest item, a Trace (TO-53 item E); the long Copy comes next.
+  await expect(page.getByRole('heading', { name: 'Trace' })).toBeVisible();
+  await skipItem(page);
+  await expect(page.getByRole('heading', { name: 'Copy' })).toBeVisible();
+  // Copy shows the sentence in the answer line as the model, with the next word marked.
+  await expect(page.locator('.aword')).toHaveText(['وعليكم', 'السلام', 'أنا', 'بخير', 'الحمد', 'لله']);
+  await expect(page.locator('.aword').nth(0)).toHaveClass(/is-current/);
+  const checkWord = page.getByRole('button', { name: 'Check word' });
+  await expect(checkWord).toBeDisabled();
+
+  const c = await penSession(page);
+
+  const dump = async (tag: string) => { const d = await page.evaluate(() => { const w = window as unknown as { __ivt?: unknown[] }; const t = w.__ivt ?? []; w.__ivt = []; return { t, state: document.querySelector('.checkbar')?.getAttribute('data-state'), words: [...document.querySelectorAll('.aword')].map((e) => e.className.replace(/aword /, '')), slip: [...document.querySelectorAll('.slip-row')].map((e) => (e as HTMLElement).innerText.replace(/\s+/g, ' ')).join(' | ') }; }); console.log('IVT', tag, JSON.stringify(d)); };
+  await writeOnPad(page, c, 'وعليكم');
+  await checkWord.click();
+  await expect(page.locator('.aword').nth(0)).toHaveClass(/is-set/);
+  await expect(page.locator('.aword').nth(1)).toHaveClass(/is-current/);
+  expect((await spoken(page)).at(-1)?.text).toBe('وَعَلَيْكُمُ');
+
+  // A wrong word: the model shows on the pad, the right word is named (its slip row) and spoken.
+  await writeOnPad(page, c, 'شكرا');
+  await checkWord.click();
+  await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'wrong');
+  await expect(page.locator('.slip-row.is-answer')).toContainText('Word 2 is السَّلام');
+  // The green model stays over the ink, even though the result bar resizes the pad.
+  await expect.poll(() => inkPixels(page, '.pad', 3)).toBeGreaterThan(0);
+  expect((await spoken(page)).at(-1)?.text).toBe('السَّلام');
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'idle');
+  expect(await inkPixels(page)).toBe(0);
+  await writeOnPad(page, c, 'السلام');
+  await checkWord.click();
+  // Right on the second try: set, with the red underline.
+  await expect(page.locator('.aword').nth(1)).toHaveClass(/is-fixed/);
+
+  // Stuck on a word: Skip word fills it in, in red.
+  await writeOnPad(page, c, 'كتاب');
+  await checkWord.click();
+  await dump('before-skip');
+  await page.getByRole('button', { name: 'Skip word' }).click();
+  await page.waitForTimeout(2500);
+  await dump('after-skip');
+  await expect(page.locator('.aword').nth(2)).toHaveClass(/is-skipped/);
+  await expect(page.locator('.aword').nth(2)).toHaveText('أنا');
+
+  for (const w of ['بخير', 'الحمد', 'لله']) {
+    await writeOnPad(page, c, w);
+    await dump('wrote-' + w);
+    await checkWord.click({ timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(800);
+    await dump('checked-' + w);
+  }
+  await expect(page.locator('.result-title')).toHaveText('One word was filled in for you');
+  await expect(page.locator('.result-detail')).toContainText('4 of 6 words right on the first try.');
+  await expect.poll(async () => (await spoken(page)).at(-1)?.text).toBe('وَعَلَيْكُمُ السَّلام أَنا بِخَيْر الحَمْدُ لِلّه');
+});
+

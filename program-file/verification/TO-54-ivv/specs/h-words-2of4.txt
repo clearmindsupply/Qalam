@@ -1,0 +1,7 @@
+# 2026-12-24T01:02:56Z load 6.76 5.47 4.75 up 6987.61 :: words 2/4
+  ✓  1 [chromium] › tests/e2e/words.spec.ts:285:5 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 5: words 3 and 4 are written from memory (38.5s)
+  ✓  2 [chromium] › tests/e2e/words.spec.ts:285:5 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 6: words 5 and 6 are written from memory (48.9s)
+  ✓  3 [chromium] › tests/e2e/words.spec.ts:297:3 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 7: the part is scored and marked done, a word passed with the pen counts, and Review holds its misses (37.7s)
+  3 passed (2.1m)
+EXIT 0
+# end 2026-12-24T01:05:04Z load 7.73 6.14 5.08

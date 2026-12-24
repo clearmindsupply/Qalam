@@ -1,0 +1,4 @@
+# head words.spec.ts:267 01:19:45 load 3.31
+[1/1] [chromium] › tests/e2e/words.spec.ts:267:3 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 4: checks are graded, a wrong one names the answer and the pick, and words 1 and 2 are written from memory
+  1 passed (45.2s)
+# end 01:20:31 load 4.22

@@ -1,0 +1,12 @@
+# 2026-12-24T01:50:00Z load 6.34 5.70 5.45 up 9811.20 :: flow 7/20
+  ✓  1 [chromium] › tests/e2e/flow.spec.ts:1582:5 › at 1368x912 › Skip word keeps the stroke held in W1 as the start of the next word, at full ink (9.8s)
+  ✓  2 [chromium] › tests/e2e/flow.spec.ts:1598:5 › at 1368x912 › AF-6, TO-42A E: Hint shows the first word of one answer and its length; Done finishes a full shorter answer, by Enter when there is no ink (11.6s)
+  ✓  3 [chromium] › tests/e2e/flow.spec.ts:1647:5 › at 1368x912 › AF-6, TO-42A E: the Hint never repeats the prompt in English (3.7s)
+  ✓  4 [chromium] › tests/e2e/flow.spec.ts:1657:5 › at 1368x912 › AF-6: writing on past a full answer goes on to the longer one, which finishes by itself (16.5s)
+  ✓  5 [chromium] › tests/e2e/flow.spec.ts:1672:5 › at 1368x912 › AF-6: items that used to stop at a shorter answer wait for Done (m1-l5 نعم, m1-l1 بخير) (16.8s)
+  ✓  6 [chromium] › tests/e2e/flow.spec.ts:1696:5 › at 1368x912 › TO-53 D: Show me draws on every kind of writing item, Listen and answer included (17.6s)
+  ✓  7 [chromium] › tests/e2e/flow.spec.ts:1731:5 › at 1368x912 › TO-53 G: the Hint's Arabic word does not touch its speaker button (4.0s)
+  ✓  8 [chromium] › tests/e2e/flow.spec.ts:1762:5 › at 1368x912 › TO-53 H: on "I worked at a bank." the line highlights عملت and a miss on word 1 is explained against عملت (11.2s)
+  8 passed (1.6m)
+EXIT 0
+# end 2026-12-24T01:51:35Z load 6.88 5.94 5.55

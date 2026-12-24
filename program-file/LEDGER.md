@@ -501,3 +501,9 @@
 2026-12-23 23:58 | TO-54 | PM | RULING | R-147 (F not adopted; B residual a stated limit; K2 to a scorer order TO-56)
 2026-12-23 23:58 | TO-54 | IVV | DISPATCHED | round 1 | model=opus
 2026-12-23 23:58 | TO-56 | ENGINEERING | WRITTEN | task-orders/TO-56.md (scorer: a word missing its last letter is not accepted); dispatch after TO-54 merges
+2026-12-24 00:39 | LOOP | PM | HEARTBEAT | TO-54 IV&V at item A probes (53 files); worker restart, IV&V auto-resumed; Surface not checked this round; next heartbeat in 90 minutes
+2026-12-24 02:11 | LOOP | PM | HEARTBEAT | TO-54 IV&V on its measures (92 files); Surface not connected; next heartbeat in 90 minutes
+2026-12-24 03:42 | LOOP | PM | HEARTBEAT | TO-54 IV&V record drafted (opens FAIL), agent auto-resumed after a worker restart to finish; next heartbeat in 90 minutes
+2026-12-24 03:44 | TO-54 | IVV | IVV-FAIL | round 1 | F-1, F-2 BLOCKER (right words marked wrong that the base sets right); F-3 to F-7 MINOR | verification/TO-54-ivv.md
+2026-12-24 03:44 | TO-54 | PM | RULING | R-148
+2026-12-24 03:44 | TO-54 | ENGINEERING | FIX-ROUND 1 | same seat

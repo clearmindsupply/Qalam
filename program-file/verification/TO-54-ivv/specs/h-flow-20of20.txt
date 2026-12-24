@@ -1,0 +1,11 @@
+# 2026-12-24T02:19:53Z load 7.90 6.76 6.18 up 11604.38 :: flow 20/20
+  ✓  1 [chromium] › tests/e2e/flow.spec.ts:2388:3 › at 1368x912 › TO-42A fix round 1, F-1: آدم then أنا at once, at 0.9x to 1.1x and word gaps of 0.26 to 0.32F, are two words, both right on the first try (3.1m)
+  ✓  2 [chromium] › tests/e2e/flow.spec.ts:2436:3 › at 1368x912 › line full: the typed words lift when the next word would not fit, the line starts again at the margin (33.3s)
+  ✓  3 [chromium] › tests/e2e/flow.spec.ts:2478:3 › at 1368x912 › line full, narrow room (F-2): a word started during the sweep is not moved by the lift and is checked where it is (23.4s)
+  ✓  4 [chromium] › tests/e2e/flow.spec.ts:2535:3 › at 1368x912 › a pad width change keeps typed words at their distance from the margin; a new word size lifts them (10.0s)
+  ✓  5 [chromium] › tests/e2e/flow.spec.ts:2614:3 › outside a lesson, with the default settings (IV&V F-2) › Keep writing: a sentence is written with no Check press, and its XP is added before Continue (12.9s)
+  ✓  6 [chromium] › tests/e2e/flow.spec.ts:2630:3 › outside a lesson, with the default settings (IV&V F-2) › Today: a sentence is written with no Check press and earns its XP (17.6s)
+  ✓  7 [chromium] › tests/e2e/flow.spec.ts:2658:3 › outside a lesson, with the default settings (IV&V F-2) › a Copy drill: a sentence is written with no Check press and earns its XP (16.5s)
+  7 passed (5.0m)
+EXIT 0
+# end 2026-12-24T02:24:55Z load 6.48 6.39 6.16

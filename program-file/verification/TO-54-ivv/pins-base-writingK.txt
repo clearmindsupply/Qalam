@@ -1,0 +1,27 @@
+# 2026-12-24T00:18:45Z load 2.99 2.28 1.55 :: tests/e2e/writing.spec.ts -g Copy pad that takes another answer
+Running 1 test using 1 worker
+[1/1] [chromium] › tests/e2e/writing.spec.ts:86:1 › a Copy pad that takes another answer explains a miss against its own word (الشاي, not شاي)
+  1) [chromium] › tests/e2e/writing.spec.ts:86:1 › a Copy pad that takes another answer explains a miss against its own word (الشاي, not شاي) 
+    Error: expect(received).toContain(expected) // indexOf
+    Expected substring: "الشاي"
+    Received string:    "Answerشاي (shāy) means “tea”."
+      103 |   await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'wrong');
+      104 |   const answer = (await page.locator('.slip-row.is-answer').textContent()) ?? '';
+    > 105 |   expect(answer.replace(/[\u064B-\u0652\u0670]/g, '')).toContain('الشاي');
+          |                                                        ^
+      106 | });
+      107 |
+        at /tmp/ivv54b/tests/e2e/writing.spec.ts:105:56
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/writing-a-Copy-pad-that-ta-18b01-its-own-word-الشاي-not-شاي--chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/writing-a-Copy-pad-that-ta-18b01-its-own-word-الشاي-not-شاي--chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/writing-a-Copy-pad-that-ta-18b01-its-own-word-الشاي-not-شاي--chromium/trace.zip
+    Usage:
+        npx playwright show-trace test-results/writing-a-Copy-pad-that-ta-18b01-its-own-word-الشاي-not-شاي--chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  1 failed
+    [chromium] › tests/e2e/writing.spec.ts:86:1 › a Copy pad that takes another answer explains a miss against its own word (الشاي, not شاي) 
+EXIT 1
+# end 2026-12-24T00:18:59Z load 3.43 2.41 1.61

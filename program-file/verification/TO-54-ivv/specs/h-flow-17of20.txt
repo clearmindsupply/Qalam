@@ -1,0 +1,11 @@
+# 2026-12-24T02:14:04Z load 5.95 6.02 5.83 up 11256.06 :: flow 17/20
+  ✓  1 [chromium] › tests/e2e/flow.spec.ts:1847:5 › at 390x844 › AF-5: with "Check words as I write" off, nothing is checked by itself and Check word sets the word (7.4s)
+  ✓  2 [chromium] › tests/e2e/flow.spec.ts:1874:5 › at 390x844 › TO-54 A: تخرجت then من at once, both at 0.7 of the line size: تخرجت is set right at من’s first pen-up (8.5s)
+  ✓  3 [chromium] › tests/e2e/flow.spec.ts:1901:5 › at 390x844 › TO-54 B: a wrong word that kept the next word’s strokes misses at once, alone, and the next word stays (10.9s)
+  ✓  4 [chromium] › tests/e2e/flow.spec.ts:1937:5 › at 390x844 › TO-54 B: بنك written for أبي, then مهندس at once: the miss is under بنك alone and مهندس is kept (8.7s)
+  ✓  5 [chromium] › tests/e2e/flow.spec.ts:1958:5 › at 390x844 › TO-54 B: المطبخ written wide then أكبر at once: المطبخ is set right, its rest kept (10.5s)
+  ✓  6 [chromium] › tests/e2e/flow.spec.ts:1976:5 › at 390x844 › TO-54 C: after Skip word the next word written on is checked by itself (10.1s)
+  ✓  7 [chromium] › tests/e2e/flow.spec.ts:2002:5 › at 390x844 › TO-54 D: with Check words as I write off, Check word judges two words written on as two words (6.0s)
+  7 passed (1.1m)
+EXIT 0
+# end 2026-12-24T02:15:10Z load 5.83 5.97 5.83

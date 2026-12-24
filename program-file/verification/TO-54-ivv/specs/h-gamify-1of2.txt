@@ -1,0 +1,9 @@
+# 2026-12-24T00:35:47Z load 4.51 4.16 3.63 up 5358.53 :: gamify 1/2
+  ✓  1 [chromium] › tests/e2e/gamify.spec.ts:63:1 › Keep writing runs past 20 items without asking a text again inside its cooldown, then sums up (16.6s)
+  ✓  2 [chromium] › tests/e2e/gamify.spec.ts:146:1 › skipping every item of Write earns no letters badge; writing each letter with the pen does (5.2s)
+  ✓  3 [chromium] › tests/e2e/gamify.spec.ts:163:1 › a badge unlock opens a dialog that takes focus, keeps Tab inside, and closes on Escape (25.4s)
+  ✓  4 [chromium] › tests/e2e/gamify.spec.ts:228:1 › writing only ak1-c1's Trace with the pen records exactly that item, and 1 of 10 sentences (12.2s)
+  ✓  5 [chromium] › tests/e2e/gamify.spec.ts:253:1 › the streak counts a day at 10 XP, carries into the next day, and ends after a missed day (11.7s)
+  5 passed (1.2m)
+EXIT 0
+# end 2026-12-24T00:37:00Z load 5.08 4.37 3.75

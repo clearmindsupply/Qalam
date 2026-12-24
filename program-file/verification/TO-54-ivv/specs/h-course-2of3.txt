@@ -1,0 +1,17 @@
+# 2026-12-24T00:56:49Z load 4.53 4.30 4.28 up 6620.51 :: course 2/3
+  ✓  1 [chromium] › tests/e2e/course.spec.ts:161:1 › transliteration and English can be hidden (1.0s)
+  ✓  2 [chromium] › tests/e2e/course.spec.ts:173:1 › a new word plays from its vowelled form (973ms)
+  ✓  3 [chromium] › tests/e2e/course.spec.ts:179:1 › listen and write: the audio plays, the words stay hidden, and each word is set as it passes (11.5s)
+  ✓  4 [chromium] › tests/e2e/course.spec.ts:212:1 › listen and answer accepts any of the listed answers, word by word (9.4s)
+  ✘  5 [chromium] › tests/e2e/course.spec.ts:237:1 › a full sentence is written one word at a time: a wrong word is shown, retried, or filled in (2.5m)
+  ✓  6 [chromium] › tests/e2e/course.spec.ts:293:1 › missed items come back in review on both tabs (7.0s)
+    Error: apiRequestContext._wrapApiCall: ENOENT: no such file or directory, copyfile '/tmp/ivv54/test-results/.playwright-artifacts-0/traces/05abb6b8cf5ad10e7f56-a1cc8da652797ff4daa9-recording9.network' -> '/tmp/ivv54/test-results/.playwright-artifacts-0/traces/05abb6b8cf5ad10e7f56-a1cc8da652797ff4daa9-recording9-pwnetcopy-1.network'
+    Error: browserContext._wrapApiCall: ENOENT: no such file or directory, copyfile '/tmp/ivv54/test-results/.playwright-artifacts-0/traces/05abb6b8cf5ad10e7f56-a1cc8da652797ff4daa9-recording8.network' -> '/tmp/ivv54/test-results/.playwright-artifacts-0/traces/05abb6b8cf5ad10e7f56-a1cc8da652797ff4daa9-recording8-pwnetcopy-1.network'
+    Error: locator.click: Test ended.
+      288 |   await expect(page.locator('.result-title')).toHaveText('One word was filled in for you');
+      289 |   await expect(page.locator('.result-detail')).toContainText('4 of 6 words right on the first try.');
+    test-results/course-a-full-sentence-is--8fe19--shown-retried-or-filled-in-chromium/test-failed-1.png
+  1 failed
+  5 passed (3.1m)
+EXIT 1
+# end 2026-12-24T00:59:53Z load 4.91 4.43 4.33

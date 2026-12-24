@@ -1,0 +1,49 @@
+# 2026-12-24T00:13:41Z load 0.93 0.56 0.82 :: tests/e2e/flow.spec.ts -g TO-54 A
+Running 2 tests using 1 worker
+[1/2] [chromium] › tests/e2e/flow.spec.ts:1874:5 › at 1368x912 › TO-54 A: تخرجت then من at once, both at 0.7 of the line size: تخرجت is set right at من’s first pen-up
+  1) [chromium] › tests/e2e/flow.spec.ts:1874:5 › at 1368x912 › TO-54 A: تخرجت then من at once, both at 0.7 of the line size: تخرجت is set right at من’s first pen-up 
+    TimeoutError: page.waitForFunction: Timeout 8000ms exceeded.
+       95 | /** Wait, within a frame, until the recorder has seen more than `n` typed words; returns the newest. */
+       96 | const nextSet = async (page: Page, n: number) => {
+    >  97 |   await page.waitForFunction((k) => (window as unknown as { __flow: Rec }).__flow.sets.length > k, n, { polling: 'raf', timeout: 8000 });
+          |              ^
+       98 |   return (await rec(page)).sets[n];
+       99 | };
+      100 | /** The print width of a word at F, as the line measures it (needsLift, 2.5). */
+        at nextSet (/tmp/ivv54b/tests/e2e/flow.spec.ts:97:14)
+        at /tmp/ivv54b/tests/e2e/flow.spec.ts:1888:25
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/flow-at-1368x912-TO-54-A-ت-dc551--right-at-من’s-first-pen-up-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/flow-at-1368x912-TO-54-A-ت-dc551--right-at-من’s-first-pen-up-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/flow-at-1368x912-TO-54-A-ت-dc551--right-at-من’s-first-pen-up-chromium/trace.zip
+    Usage:
+        npx playwright show-trace test-results/flow-at-1368x912-TO-54-A-ت-dc551--right-at-من’s-first-pen-up-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+[2/2] [chromium] › tests/e2e/flow.spec.ts:1874:5 › at 390x844 › TO-54 A: تخرجت then من at once, both at 0.7 of the line size: تخرجت is set right at من’s first pen-up
+  2) [chromium] › tests/e2e/flow.spec.ts:1874:5 › at 390x844 › TO-54 A: تخرجت then من at once, both at 0.7 of the line size: تخرجت is set right at من’s first pen-up 
+    TimeoutError: page.waitForFunction: Timeout 8000ms exceeded.
+       95 | /** Wait, within a frame, until the recorder has seen more than `n` typed words; returns the newest. */
+       96 | const nextSet = async (page: Page, n: number) => {
+    >  97 |   await page.waitForFunction((k) => (window as unknown as { __flow: Rec }).__flow.sets.length > k, n, { polling: 'raf', timeout: 8000 });
+          |              ^
+       98 |   return (await rec(page)).sets[n];
+       99 | };
+      100 | /** The print width of a word at F, as the line measures it (needsLift, 2.5). */
+        at nextSet (/tmp/ivv54b/tests/e2e/flow.spec.ts:97:14)
+        at /tmp/ivv54b/tests/e2e/flow.spec.ts:1888:25
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/flow-at-390x844-TO-54-A-تخ-08300--right-at-من’s-first-pen-up-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/flow-at-390x844-TO-54-A-تخ-08300--right-at-من’s-first-pen-up-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/flow-at-390x844-TO-54-A-تخ-08300--right-at-من’s-first-pen-up-chromium/trace.zip
+    Usage:
+        npx playwright show-trace test-results/flow-at-390x844-TO-54-A-تخ-08300--right-at-من’s-first-pen-up-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  2 failed
+    [chromium] › tests/e2e/flow.spec.ts:1874:5 › at 1368x912 › TO-54 A: تخرجت then من at once, both at 0.7 of the line size: تخرجت is set right at من’s first pen-up 
+    [chromium] › tests/e2e/flow.spec.ts:1874:5 › at 390x844 › TO-54 A: تخرجت then من at once, both at 0.7 of the line size: تخرجت is set right at من’s first pen-up 
+EXIT 1
+# end 2026-12-24T00:14:16Z load 1.89 0.84 0.91

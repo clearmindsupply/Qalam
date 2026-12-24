@@ -1,0 +1,13 @@
+# 2026-12-24T01:35:10Z load 4.28 5.36 5.47 up 8921.32 :: flow 4/20
+  ✓  1 [chromium] › tests/e2e/flow.spec.ts:912:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: أنا at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke (37.5s)
+  ✓  2 [chromium] › tests/e2e/flow.spec.ts:912:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: لقد at 0.75x, 1x and 1.3x is set right by the pause (under the floor: by the cued Check word) and by the next word's first stroke (56.6s)
+  ✓  3 [chromium] › tests/e2e/flow.spec.ts:912:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: في at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke (55.7s)
+  ✓  4 [chromium] › tests/e2e/flow.spec.ts:998:9 › at 1368x912 › TO-42A A, 40A-01: هذا with the dot after the alif, at 0.8x, 1x and 1.3x, is one word, right on the first try (50.4s)
+  ✓  5 [chromium] › tests/e2e/flow.spec.ts:998:9 › at 1368x912 › TO-42A A, 40A-01: هذا with the dot before the alif, at 0.8x, 1x and 1.3x, is one word, right on the first try (51.1s)
+  ✓  6 [chromium] › tests/e2e/flow.spec.ts:998:9 › at 1368x912 › TO-42A A, 40A-01: جدا with the dot after the alif, at 0.8x, 1x and 1.3x, is one word, right on the first try (1.4m)
+  ✓  7 [chromium] › tests/e2e/flow.spec.ts:998:9 › at 1368x912 › TO-42A A, 40A-01: جدا with the dot before the alif, at 0.8x, 1x and 1.3x, is one word, right on the first try (1.5m)
+  ✓  8 [chromium] › tests/e2e/flow.spec.ts:1054:5 › at 1368x912 › R-98: a stroke cancelled mid-word on the line is erased and never checked; the strokes before it stay (4.7s)
+  Slow test file: [chromium] › tests/e2e/flow.spec.ts (7.2m)
+  8 passed (7.2m)
+EXIT 0
+# end 2026-12-24T01:42:25Z load 4.53 5.06 5.31

@@ -1,0 +1,63 @@
+# 2026-12-24T00:15:34Z load 4.36 2.00 1.32 :: tests/e2e/flow.spec.ts -g TO-54 (C|D|E)
+    Locator: locator('.flow-set[data-word="أنا"]')
+    Expected: attached
+    Timeout: 5000ms
+    Error: element(s) not found
+    Call log:
+      - Expect "toBeAttached" locator('.flow-set[data-word="أنا"]') with timeout 5000ms
+      - waiting for locator('.flow-set[data-word="أنا"]')
+      2009 |       await expect(page.locator('.flow-set')).toHaveCount(0);
+      2010 |       await page.getByRole('button', { name: 'Check word' }).click();
+    > 2011 |       await expect(typedWord(page, 'أنا')).toBeAttached();
+           |                                            ^
+      2012 |       await expect(typedWord(page, 'من')).toBeAttached({ timeout: 4000 });
+      2013 |       await expect(page.locator('.aword').nth(0)).toHaveClass(/is-set/);
+      2014 |       await expect(page.locator('.aword').nth(1)).toHaveClass(/is-set/);
+        at /tmp/ivv54b/tests/e2e/flow.spec.ts:2011:44
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/flow-at-390x844-TO-54-D-wi-ac035-rds-written-on-as-two-words-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/flow-at-390x844-TO-54-D-wi-ac035-rds-written-on-as-two-words-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/flow-at-390x844-TO-54-D-wi-ac035-rds-written-on-as-two-words-chromium/trace.zip
+    Usage:
+        npx playwright show-trace test-results/flow-at-390x844-TO-54-D-wi-ac035-rds-written-on-as-two-words-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+[6/6] [chromium] › tests/e2e/flow.spec.ts:2021:5 › at 390x844 › TO-54 E: a longer wait for dots shows a dotted wait line and says why in the bar
+  6) [chromium] › tests/e2e/flow.spec.ts:2021:5 › at 390x844 › TO-54 E: a longer wait for dots shows a dotted wait line and says why in the bar 
+    Error: expect(locator).toHaveClass(expected) failed
+    Locator: locator('.flow-cue.is-waiting')
+    Expected pattern: /is-longer/
+    Timeout: 3000ms
+    Error: element(s) not found
+    Call log:
+      - Expect "toHaveClass" locator('.flow-cue.is-waiting') with timeout 3000ms
+      - waiting for locator('.flow-cue.is-waiting')
+        3 × locator resolved to <i class="flow-cue is-waiting"></i>
+          - unexpected value "flow-cue is-waiting"
+      2029 |       await writePadPaths(page, c, word.bodies);
+      2030 |       const wait = page.locator('.flow-cue.is-waiting');
+    > 2031 |       await expect(wait).toHaveClass(/is-longer/, { timeout: 3000 });
+           |                          ^
+      2032 |       await expect(bar(page).locator('.flow-wait-note')).toHaveText('Waiting a little longer for any dots or hamza.');
+      2033 |       // The dots come: after the pause alone the word is set, and the note goes.
+      2034 |       await writePadPaths(page, c, word.dots);
+        at /tmp/ivv54b/tests/e2e/flow.spec.ts:2031:26
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/flow-at-390x844-TO-54-E-a--338f9-ine-and-says-why-in-the-bar-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/flow-at-390x844-TO-54-E-a--338f9-ine-and-says-why-in-the-bar-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/flow-at-390x844-TO-54-E-a--338f9-ine-and-says-why-in-the-bar-chromium/trace.zip
+    Usage:
+        npx playwright show-trace test-results/flow-at-390x844-TO-54-E-a--338f9-ine-and-says-why-in-the-bar-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  6 failed
+    [chromium] › tests/e2e/flow.spec.ts:1976:5 › at 1368x912 › TO-54 C: after Skip word the next word written on is checked by itself 
+    [chromium] › tests/e2e/flow.spec.ts:2002:5 › at 1368x912 › TO-54 D: with Check words as I write off, Check word judges two words written on as two words 
+    [chromium] › tests/e2e/flow.spec.ts:2021:5 › at 1368x912 › TO-54 E: a longer wait for dots shows a dotted wait line and says why in the bar 
+    [chromium] › tests/e2e/flow.spec.ts:1976:5 › at 390x844 › TO-54 C: after Skip word the next word written on is checked by itself 
+    [chromium] › tests/e2e/flow.spec.ts:2002:5 › at 390x844 › TO-54 D: with Check words as I write off, Check word judges two words written on as two words 
+    [chromium] › tests/e2e/flow.spec.ts:2021:5 › at 390x844 › TO-54 E: a longer wait for dots shows a dotted wait line and says why in the bar 
+EXIT 1
+# end 2026-12-24T00:16:54Z load 3.37 2.20 1.44

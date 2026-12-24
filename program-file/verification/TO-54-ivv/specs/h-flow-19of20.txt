@@ -1,0 +1,11 @@
+# 2026-12-24T02:16:29Z load 6.84 6.21 5.92 up 11400.25 :: flow 19/20
+  ✓  1 [chromium] › tests/e2e/flow.spec.ts:2241:5 › at 1368x912 › TO-42A fix round 2, N-1: أنت then على, the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves (21.1s)
+  ✓  2 [chromium] › tests/e2e/flow.spec.ts:2241:5 › at 1368x912 › TO-42A fix round 2, N-1: أخذ then الشباب, the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves (22.7s)
+  ✓  3 [chromium] › tests/e2e/flow.spec.ts:2241:5 › at 1368x912 › TO-42A fix round 2, N-1: أنا then أمريكية, the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves (23.9s)
+  ✓  4 [chromium] › tests/e2e/flow.spec.ts:2289:5 › at 1368x912 › TO-42D A, R3-1: أنا then أفهم (other answers start with other words), the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves (48.5s)
+  ✓  5 [chromium] › tests/e2e/flow.spec.ts:2289:5 › at 1368x912 › TO-42D A, R3-1: الطالبة then طويلة (other answers start with other words), the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves (26.9s)
+  ✓  6 [chromium] › tests/e2e/flow.spec.ts:2325:3 › at 1368x912 › TO-42D A, R3-1: الساعة stretched to 1.2 of its width at 1.3x (أنا and أستيقظ also possible) is one word, right on the first try (14.1s)
+  ✓  7 [chromium] › tests/e2e/flow.spec.ts:2360:3 › at 1368x912 › TO-42D B, TO-42A F-3: الفصحى, الموضوع and المياه at 1.3x, begun with a lone alif where لا is also a first word, are one word each (42.4s)
+  7 passed (3.4m)
+EXIT 0
+# end 2026-12-24T02:19:53Z load 7.90 6.76 6.18

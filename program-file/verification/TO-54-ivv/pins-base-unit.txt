@@ -1,0 +1,21 @@
+   × TO-30: the settings and the flow line > has the three pauses and the policy values of TO-28 Q3 (fix round 2) 22ms
+     → expected { Object (pauseMs, dotGraceMs, ...) } to deeply equal { Object (pauseMs, dotGraceMs, ...) }
+   × TO-54 A: a small first stroke of the next word, on the line > has the values: 0.15 em and more, its bottom within 0.12 em of the baseline 1ms
+     → expected [ undefined, undefined ] to deeply equal [ 0.15, 0.12 ]
+   × TO-54 A: a small first stroke of the next word, on the line > tells a small body from a dot, a hamza and a tap 1ms
+     → isSmallBody is not a function
+   × TO-54 A: a small first stroke of the next word, on the line > a small body past the gap ends the word before it at its pen up (it was taken into the word before) 3ms
+     → expected { kind: 'wait', reason: 'pause', …(1) } to match object { kind: 'finish', …(2) }
+   × TO-54 B: next-word starts in kept ink > lists the strokes started past the gap, on the line, the widest gap first 0ms
+     → nextWordStarts is not a function
+   × TO-54 B: next-word starts in kept ink > never a dot, a hamza above the line, a stroke inside the gap or one still being written; a small body counts 0ms
+     → nextWordStarts is not a function
+   × TO-54 B: next-word starts in kept ink > needs a body before it: a dot then a stroke is not a word and the next 0ms
+     → nextWordStarts is not a function
+   × only items written with the pen and passed count as written (TO-52 A) > keeps what each run wrote, across replays and when the part itself changed 9ms
+     → expected [ 'write|trace||أنا طالب' ] to deeply equal [ …(2) ]
+   × only items written with the pen and passed count as written (TO-52 A) > a record saved before, with no written list, stays as it is when the part changed (R-144 N-2) 1ms
+     → expected [] to be undefined
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  2 failed (2)
+      Tests  9 failed | 97 passed (106)

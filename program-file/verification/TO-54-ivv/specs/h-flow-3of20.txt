@@ -1,0 +1,12 @@
+# 2026-12-24T01:31:55Z load 4.69 5.98 5.65 up 8726.29 :: flow 3/20
+  ✓  1 [chromium] › tests/e2e/flow.spec.ts:782:5 › at 1368x912 › AF-4, R-77 F-13: a last letter drawn from its far end stays in the word (5.2s)
+  ✓  2 [chromium] › tests/e2e/flow.spec.ts:798:5 › at 1368x912 › AF-4, IV&V Probe M: ما written right, then the next word 0.6F to its left at once, with نعم possible: ما is set right at once (7.0s)
+  ✓  3 [chromium] › tests/e2e/flow.spec.ts:819:5 › at 1368x912 › AF-4, IV&V Probe H2: آلاف with the alif apart and a flat madda, a 1.5 s look before the ف dot, is not cut (11.8s)
+  ✓  4 [chromium] › tests/e2e/flow.spec.ts:854:7 › at 1368x912 › AF-4, IV&V Probe B3: لسلا letter by letter with 0.09F joins, a 1.5 s look before م: cut on Normal (TO-28's stated residual) (6.1s)
+  ✓  5 [chromium] › tests/e2e/flow.spec.ts:854:7 › at 1368x912 › AF-4, IV&V Probe B3: لسلا letter by letter with 0.09F joins, a 1.5 s look before م: kept on Long (8.5s)
+  ✓  6 [chromium] › tests/e2e/flow.spec.ts:912:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: لا at 0.75x, 1x and 1.3x is set right by the pause (under the floor: by the cued Check word) and by the next word's first stroke (58.5s)
+  ✓  7 [chromium] › tests/e2e/flow.spec.ts:912:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: ما at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke (52.0s)
+  ✓  8 [chromium] › tests/e2e/flow.spec.ts:912:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: لم at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke (43.0s)
+  8 passed (3.2m)
+EXIT 0
+# end 2026-12-24T01:35:10Z load 4.28 5.36 5.47

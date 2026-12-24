@@ -1,0 +1,14 @@
+# rep 1 base 01:21:08 load 3.80
+  1 passed (46.0s)
+# rep 1 head 01:21:55 load 5.61
+    Error: locator.click: Test timeout of 150000ms exceeded.
+      - waiting for getByRole('button', { name: 'Check word' })
+    ../ivv54out-c237-head-1/course-a-full-sentence-is--8fe19--shown-retried-or-filled-in-chromium/test-failed-1.png
+  1 failed
+# rep 2 base 01:24:34 load 4.81
+  1 passed (48.9s)
+# rep 2 head 01:25:24 load 8.70
+    Error: locator.click: Test timeout of 150000ms exceeded.
+      - waiting for getByRole('button', { name: 'Check word' })
+    ../ivv54out-c237-head-2/course-a-full-sentence-is--8fe19--shown-retried-or-filled-in-chromium/test-failed-1.png
+  1 failed
