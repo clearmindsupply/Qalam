@@ -130,6 +130,8 @@ test('a trace that stops one letter early does not pass, and a whole trace does'
 });
 
 test('on the أصبح Copy pad, أصب is a miss that names the missing letter', async ({ page }) => {
+  // Skipping to the item takes about 25 s on a quiet host; leave room for a busy one.
+  test.setTimeout(90_000);
   const items = lessonPart(findLesson('ak2-l9')!.lesson, 'words-4') ?? [];
   const ex = items.find((x) => x.kind === 'write' && x.mode === 'copy' && x.text === 'أصبح');
   if (ex?.kind !== 'write') throw new Error('no أصبح Copy pad');
@@ -148,6 +150,8 @@ test('on the أصبح Copy pad, أصب is a miss that names the missing letter',
 });
 
 test('on the أصبح Copy pad, the whole word passes', async ({ page }) => {
+  // Skipping to the item takes about 25 s on a quiet host; leave room for a busy one.
+  test.setTimeout(90_000);
   const items = lessonPart(findLesson('ak2-l9')!.lesson, 'words-4') ?? [];
   const ex = items.find((x) => x.kind === 'write' && x.mode === 'copy' && x.text === 'أصبح');
   if (ex?.kind !== 'write') throw new Error('no أصبح Copy pad');
