@@ -1,0 +1,13 @@
+START 2026-12-24T06:57:17Z head 281bf38 dist 99fe905b26bd load 3.13 3.94 4.13 1/409 21167
+Running 9 tests using 1 worker, shard 1 of 6
+[1/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Letters and sounds: Sounds, script, ا و ي
+[2/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Letters and sounds: ب ت ث
+[3/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Letters and sounds: ج ح خ
+[4/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Letters and sounds: Hamza, numbers, د ذ ر ز
+[5/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Letters and sounds: Shadda, س ش ص ض
+[6/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Letters and sounds: ة ط ظ ع غ
+[7/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Letters and sounds: ف ق ك ل
+[8/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Letters and sounds: م ن ه, more hamza
+[9/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Letters and sounds: The definite article
+  9 passed (1.2m)
+END 2026-12-24T06:58:27Z load 2.54 3.59 3.99 6/409 21813

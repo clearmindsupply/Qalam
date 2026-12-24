@@ -1,11 +1,146 @@
 # TO-54 report: the sentence line and the pad gate after the cold run's pen pass
 
-STATUS: DONE WITH LIMITS. A met (the cold run's D2 set all right on head at both sizes); B cut (1368: 13 of 36 to 3 of 43; 390: 18 of 46 to 9 of 46) with its residual reported; C, D, E fixed and pinned; F tried and not adopted, with the reason; G measured before and after; J, K part 1 and L done; K part 2 measured and reported; measures 1, 2, 4, 5 restated; every check green but recognize.spec:490, the R-134 host limit, which fails alike on 580cb56.
+STATUS (round 1, 87c496b): DONE WITH LIMITS. A met (the cold run's D2 set all right on head at both sizes); B cut (1368: 13 of 36 to 3 of 43; 390: 18 of 46 to 9 of 46) with its residual reported; C, D, E fixed and pinned; F tried and not adopted, with the reason; G measured before and after; J, K part 1 and L done; K part 2 measured and reported; measures 1, 2, 4, 5 restated; every check green but recognize.spec:490, the R-134 host limit, which fails alike on 580cb56.
 
 Branch wt/TO-54 from 580cb56, 10 commits, head 87c496b, not pushed. Data, tools and their README: reports/TO-54-data/.
 Host: 2 cores, shared; no synthetic load (R-132). The 1-minute load is given with every figure, from each run's own
 record. Many of my runs overlapped (measures, spec slices and probes), so most head figures were taken at load 2 to 8,
 against under 1 for the cold run: that is real load, recorded as it was, and it shows in the timings.
+
+## FIX ROUND 1 (R-148)
+
+STATUS (fix round 1): DONE WITH LIMITS. F-1 and F-2 fixed and pinned; the bar met: 0 right words marked wrong that
+580cb56 marks right, over the D2 set, IV&V's 281 own pairs and a sweep of 77 sentences with a short next word at 1.3, at
+both sizes; B's, C's and E's gains kept, measure 1 restated; F-3 to F-7 done. Limits and concerns at the end of this
+section.
+
+Branch wt/TO-54, four more commits from 87c496b: e076fd1, 1e357a1, 281bf38, 0d4c532. Head 0d4c532 (its dist is
+281bf38's; 0d4c532 changes CHANGELOG.md only), not pushed. Data and tools: reports/TO-54-data/fr1/ (README.md there).
+Builds measured: 281bf38's dist (99fe905b...), 580cb56's and 87c496b's. Ink: IV&V's (complete parts, one stroke per
+joined group, body then marks), with IV&V's probe and pad tools copied to fr1/tools; my round 1 measure (the cold run's
+items replayed, my ink) for measure 1 and the cold run's D2 replay. Runs overlapped (two probes and the spec slices), so
+most figures were taken at load 2 to 6; each figure carries its load. The host restarted at about 08:16 UTC on Dec 24;
+the runs it stopped (the rest of IV&V's own items at 390, item G's probe, my measures 1 and 2) were re-run from what was
+on disk, at load 0.6 to 2.6.
+
+### What changed
+
+- e076fd1 (F-1): item B's cut runs only while the boundary waits the plain pause, or at its end, with no dots, hamza
+  or parts still due by the grace (boundary.ts `gracePending`; `evaluate` in WritingExercise.tsx). A word written body
+  first, its dots after, is no longer cut and checked without them.
+- e076fd1 and 281bf38 (F-2): Check word splits off a first word only when that part passes a target; a wrong word is
+  checked whole (`firstWordOf`). At Skip word, held strokes that pass as the next word all stay; when the strokes from a
+  next-word start pass as it, the strokes before that start (the rest of a miss that was cut short) fade; held strokes
+  that do not yet pass stay as the next word's start, as on 580cb56. Item C's check after Skip word runs only on strokes
+  that pass (`keptAfterSkip`). e076fd1 first faded every held stroke that did not pass; flow.spec:1634 ("Skip word keeps
+  the stroke held in W1 as the start of the next word, at full ink") failed on it in the spec slices
+  (fr1/specs/on-1e357a1/fr1-flow-6of20.txt), and 281bf38 keeps them.
+- e076fd1 (F-3, F-6, F-7, F-4): the بنك then مهندس pin is named as C's; the comment is back above `withArabic`; Known
+  limits in the CHANGELOG and README name a wrong word cut short and what Skip word keeps; features.md and the B, C, D
+  and G lines of the CHANGELOG say what the line now does. 0d4c532 gives the phone-size G figure as measured.
+- 1e357a1 (F-5): the Runner's idle build of the lesson scope's models waits while a gate check runs (padGate.ts
+  `gateRunning`).
+
+### Evidence per finding
+
+- F-1: flow.spec "TO-54 IV&V F-1" (سأسافر, أسافر, أشتاق at 1.3, every body stroke before the hamza and dots, left to
+  rest and before إلى, x 2 sizes) passes on 281bf38 and on 580cb56 (6 of 6) and fails on 87c496b for سأسافر and أشتاق at
+  both sizes (أسافر passes there and stays as a guard) (pins-F1.txt, specs/fr1-flow-*.txt). With IV&V's probe and ink the
+  three words at 1.3, written on and left to rest, are right 12 of 12 on 281bf38 (F1/F1-final-*, load 3.7 to 5.6); on
+  87c496b سأسافر misses written on and at rest ("This word has 1 dot. Your ink has no dots.") (F1/F1-old-*). The F-1 cases
+  in IV&V's own D2 runs (سأسافر at 1.3, once at 1368 and twice at 390; القادمة at 1.3 at 1368) are right on 281bf38.
+- F-2: course.spec 19 of 19 on 281bf38, :237 included (specs/fr1-course-*.txt). IV&V's six measure 1 cases whose next
+  word missed after Skip word on 87c496b (أمي, هذه, ابن, أنا at 1368; أنا, ابن at 390) set the next word on 281bf38, 6 of
+  6 (F2/F2-final-*, load 3.3 to 4.0); measure 1 below has 0 next words missed after Skip word (87c496b: 4 of 66 and 2 of
+  118). Pins: flow.spec "TO-54 IV&V F-2" (جامعة for أنا, طالبة for ابن, at 1.3, x 2 sizes) assert the cut-short miss, Skip
+  word and the next word set by itself; 12 of 12 at load 4.3 on 281bf38, 8 of 8 fail on 87c496b (pins-F2.txt).
+- F-3: with B's cut switched off in a scratch build, "TO-54 B: a wrong word that kept the next word's strokes misses at
+  once" fails at both sizes (a real B pin), and the renamed "TO-54 C: بنك written for أبي, then مهندس" passes (mut-B.txt).
+- F-4: the CHANGELOG's G line says the first check is "usually" gated, almost always on a wide screen, and on a
+  phone-size screen "some first checks still come before it is ready (3 to 6 of 20 in testing)": IV&V's 6 of 20 on
+  87c496b, and 3 of 20 on 281bf38 with IV&V's gpad.mjs (G-fr1-390-a/b, load 0.8 to 2.6); 1368, 0 of 20 first checks and
+  0 of 42 later checks before ready (G-fr1-1368-a/b, load 1.1 to 3.1); opening medians 9 to 10 ms to the first Write it,
+  7 to 10 ms to the pad. The Known limit adds that it happens more on a phone-size screen.
+- F-5: padgate.spec:416 alternated in blocks of 5 on 1e357a1 (padGate.ts and Runner.tsx as at head), 580cb56 and
+  87c496b: 15 of 15 on each, load 0.04 to 3.94 (F5-padgate416.txt). IV&V's 2 of 15 failures on 87c496b did not occur on
+  a quiet host on any build, so the `gateRunning` pause is a mitigation, not a measured fix. padgate 24 of 24 in the
+  281bf38 slices.
+- F-6: the "Render runs of Arabic inside an English hint" comment sits above `withArabic` (WritingExercise.tsx:99);
+  WAIT_NOTE is above it, with its own comment.
+- F-7: CHANGELOG Known limits and README Known limits: a wrong word written with the next word right after it is now
+  and then cut short; the miss marks only its first letters; Try again clears the rest; after Skip word the rest fades
+  when the next word's ink passes as that word, and stays as the next word's start when Skip word is pressed before the
+  next word is written; a wrong word much narrower than the word asked for can still take the next word.
+
+### The bar: right words written on, 281bf38
+
+| Set (IV&V's ink unless named) | 1368 | 390 | Not right, and on 580cb56 |
+|---|---|---|---|
+| D2 routes (ak1-c8 to c12), all three widths | 308 of 308 pairs, 128 of 128 at rest (0.8 to 8.6) | 156 of 157 pairs, 171 of 171 at rest (0.8 to 8.6) | سأترك before عملي at 0.7, 390: misses on 580cb56 and 87c496b too (2 of its 3 dots read; IV&V found the same) |
+| IV&V's D2 pairs, by IV&V's own keys | 226 of 226 | 153 of 154 | the same سأترك |
+| IV&V's own items exactly (12 routes, IV&V's item numbers, so its widths) | 166 of 166 pairs, 71 of 71 at rest (2.4 to 5.5) | 117 of 117 pairs, 120 of 120 at rest (0.9 to 5.5) | none; IV&V had لم at 1.3 not right on 87c496b, right here |
+| IV&V's own routes, more widths (resumed slices) | 299 of 299, 125 of 125 | 275 of 275, 280 of 280 | none |
+| Short next word sweep: 77 Copy sentences of ak1 to ak3 with a short word after another word, every pair at 1.3 | 260 of 260 pairs, 138 of 138 at rest (2.0 to 6.1) | 142 of 142 pairs, 255 of 256 at rest (1.9 to 5.9) | ذلك at rest, 1.3, 390: misses alike on 580cb56, 87c496b and 281bf38 ("This word has 2 dots. Your ink has 1 dot.", the ink) (base/SW-*-dhalika) |
+| The cold run's D2 items replayed (my ink) | 23 of 23 (0.8 to 1.1) | 40 of 40 (1.1) | none |
+
+So no right word is marked wrong on 281bf38 that 580cb56 marks right in these sets. IV&V's own pairs: 281 (164 at
+1368, 117 at 390); my exact run writes the same items and records 166 and 117 pairs, since a chain that sets every word
+judges each pair it reaches.
+
+### Measure 1 restated, and the gains kept
+
+IV&V's tool, items, wrong words and widths (M1-fr1-*; 580cb56 and 87c496b from IV&V's M1-base-* and M1-head-*):
+
+| Size | Figure | 580cb56 | 87c496b | 281bf38 |
+|---|---|---|---|---|
+| 1368 | Wrong word took the next word | 19 of 66 (0.9 to 3.3) | 5 of 66 (1.5 to 6.3) | 6 of 66 (2.5 to 5.0) |
+| 1368 | After Skip word: next word set / missed / nothing held | 0 / 0 (not checked) | 58 / 4 / 4 | 61 / 0 / 5 |
+| 390 | Wrong word took the next word (two passes) | 31 of 118 (1.4 to 7.2) | 7 of 118 (4.4 to 8.0) | 8 of 118 (2.4 to 5.0) |
+| 390 | After Skip word: set / missed / nothing held | 0 / 0 (not checked) | 110 / 2 / 6 | 111 / 0 / 7 |
+
+Cut short: 4 at 1368 and 2 at 390 on all three builds. The one more taken at each size is أذاكر with كبيرة at 0.7:
+87c496b's cut caught it, 281bf38 does not, and 580cb56 takes it too; not traced.
+
+My measure (the cold run's items replayed, my ink; I-*-D1*): 1368, took the next word 3 of 43, +1 cut short (round 1
+on 11c1a80: the same; 580cb56: 13 of 36, +1), after Skip word 40 set, 0 missed, 3 with nothing held (round 1: 39, 1,
+3), load 0.8 to 1.4; 390, 9 of 46 (round 1: 9 of 46; 580cb56: 18 of 46), after Skip word 30 set, 6 missed, 10 with
+nothing held, load 0.6 to 1.6. The 6 missed next words (أنظف, أحب, لا, المدينة in D1c) miss the same way on 580cb56 when
+Check word is pressed (diag-390-D1c): this ink's next words do not pass on their own there. On 281bf38 the line no
+longer checks 4 of them by itself after Skip word (they do not pass), so 35 of 46 are checked by themselves against 39
+in round 1; the measure then presses Check word.
+
+B is kept (above); C is kept for next words that pass as the next word; E's code is unchanged, and flow.spec "TO-54 E"
+passes in the 281bf38 slices. Measures 2, 4 and 5 were not re-run beyond the bar; F-1 and F-2 touch only the cut and
+Skip word, which measures 4 and 5 (a word left to rest) do not reach.
+
+### Checks
+
+- tsc, eslint ., prettier --check . exit 0; vitest 853 of 853 (a gracePending test added) (static.txt).
+- dist equals a fresh build at every commit that touches src/: 12 of 12 EQUAL; 3084778 and 0d4c532 change no src
+  (distcheck.txt). Every commit carries both trailers (14 of 14). scorer.ts, its thresholds and scorer.spec unchanged;
+  .github and program-file untouched by the branch; nothing pushed.
+- Spec slices at --workers=1 on 281bf38's dist (specs/fr1-*.txt, load 1.9 to 7.2): flow 163 of 163 (20 slices), course
+  19 of 19, answers 5 of 5 (only its known cuts), padgate 24 of 24, writing 5 of 5, retry 11 of 11, recognize 10 of 10
+  (:490 passed this time), course-writing 53 of 53, today 9 of 9, gamify 9 of 9, words 13 of 13.
+
+### Limits and concerns
+
+- A wrong word cut short whose next word is not yet written when Skip word is pressed: its rest stays as the next word's
+  start and is checked with it (580cb56 kept it too). It is in Known limits; telling it from a next word only begun
+  would need the scorer to judge partial ink.
+- Seen while making the F-2 pin, not traced: with 150 ms rests between strokes at load 4 to 5, the miss for the wrong
+  word sometimes showed before the next word began, the 0.6 s settle ran out under late pen events, and the right next
+  word was taken as the retry and marked wrong for the word before (2 of 40 runs, a screenshot shows "You wrote أَكْبَر" in
+  the retry; 5 more of the 40 failed because the miss was not cut short that time). B's cut can show a miss at the wrong word's own last pen-up, before the next word; on 580cb56 the miss
+  waits for the next word's first pen-up or the pause. The pins now write without rests (12 of 12). This needs a trace
+  and IV&V's look; I did not change the settle.
+- C now checks by itself only held ink that passes as the next word. A next word written wrong before Skip word, or
+  only begun, waits for more ink or Check word, as on 580cb56.
+- أذاكر with كبيرة at 0.7 is taken again at both sizes (one case in each measure 1 set), untraced.
+- F-5's failure did not reproduce on any build at load up to 3.9; the mitigation is untested against it.
+- Some chain slices resumed under the n-shift in IV&V's probe and wrote items again at another width; they are extra
+  samples, listed apart in the bar. The exact own run uses IV&V's item numbers.
+- All ink is synthetic (IV&V's and mine); the owner's hand is still the test that matters.
 
 ## First: the cold run's ink was missing parts at 390
 

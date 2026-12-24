@@ -1,0 +1,34 @@
+START 2026-12-24T05:14:02Z head 1e357a1 dist dbf18d13e888 load 5.06 4.78 4.19 8/413 22030
+Running 8 tests using 1 worker, shard 6 of 20
+[1/8] [chromium] › tests/e2e/flow.spec.ts:1395:5 › at 1368x912 › AF-3, RT-14: a miss in place, the retry by pen right with no XP, decided once at the end, and back in review
+[2/8] [chromium] › tests/e2e/flow.spec.ts:1448:5 › at 1368x912 › AF-3: a retry missed gives W2, Show answer gives S, and Continue fills the word in red with no sweep
+[3/8] [chromium] › tests/e2e/flow.spec.ts:1570:5 › at 1368x912 › FLOW_SETTLE and R-73 N-1: a miss found as the next word starts shows at that stroke's pen-up, held; strokes inside the settle are held too
+[4/8] [chromium] › tests/e2e/flow.spec.ts:1594:5 › at 1368x912 › FLOW_SETTLE: Check word pressed while the pen is down shows the miss at the pen-up, and the settle holds the next stroke
+[5/8] [chromium] › tests/e2e/flow.spec.ts:1614:5 › at 1368x912 › FLOW_SETTLE: Try again by the button works at once; a retry missed by the pause gives W2 and Continue fills it in
+[6/8] [chromium] › tests/e2e/flow.spec.ts:1634:5 › at 1368x912 › Skip word keeps the stroke held in W1 as the start of the next word, at full ink
+  1) [chromium] › tests/e2e/flow.spec.ts:1634:5 › at 1368x912 › Skip word keeps the stroke held in W1 as the start of the next word, at full ink 
+    Error: expect(received).toBeGreaterThan(expected)
+    Expected: > 200
+    Received:   0
+      1644 |       await expect(bar(page)).toHaveAttribute('data-state', 'idle');
+      1645 |       await page.waitForTimeout(250);
+    > 1646 |       expect(await dryAlpha(page, boxOf([s1]))).toBeGreaterThan(200);
+           |                                                 ^
+      1647 |       await expect(page.getByRole('button', { name: 'Check word' })).toBeEnabled();
+      1648 |     });
+      1649 |
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/flow-at-1368x912-Skip-word-487ea-f-the-next-word-at-full-ink-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/flow-at-1368x912-Skip-word-487ea-f-the-next-word-at-full-ink-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/flow-at-1368x912-Skip-word-487ea-f-the-next-word-at-full-ink-chromium/trace.zip
+    Usage:
+        npx playwright show-trace test-results/flow-at-1368x912-Skip-word-487ea-f-the-next-word-at-full-ink-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+[7/8] [chromium] › tests/e2e/flow.spec.ts:1650:5 › at 1368x912 › AF-6, TO-42A E: Hint shows the first word of one answer and its length; Done finishes a full shorter answer, by Enter when there is no ink
+[8/8] [chromium] › tests/e2e/flow.spec.ts:1699:5 › at 1368x912 › AF-6, TO-42A E: the Hint never repeats the prompt in English
+  1 failed
+    [chromium] › tests/e2e/flow.spec.ts:1634:5 › at 1368x912 › Skip word keeps the stroke held in W1 as the start of the next word, at full ink 
+  7 passed (1.5m)
+END 2026-12-24T05:15:32Z load 5.80 5.06 4.35 3/413 22479

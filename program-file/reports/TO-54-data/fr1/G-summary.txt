@@ -1,0 +1,2 @@
+G 1368 fr1: parts 22; first checks before ready 0 of 20; later 0 of 42; no gate entry 0; right 62 of 62; check to grade median 74 ms; route to first Write it median 9 (6 to 37) ms; Write it to pad (first item) median 10 ms; first check at 4461 ms after opening; load 1.14 to 3.14
+G 390 fr1: parts 22; first checks before ready 3 of 20; later 0 of 42; no gate entry 0; right 62 of 62; check to grade median 70 ms; route to first Write it median 10 (6 to 47) ms; Write it to pad (first item) median 7 ms; first check at 3378 ms after opening; load 0.84 to 2.62

@@ -1,0 +1,13 @@
+START 2026-12-24T04:55:40Z head 1e357a1 dist dbf18d13e888 load 5.92 3.17 2.08 3/406 17555
+Running 9 tests using 1 worker, shard 2 of 20
+[1/9] [chromium] › tests/e2e/flow.spec.ts:722:5 › at 1368x912 › AF-4, TO-28 F-1 b and d: أفهم with نعم also possible, its dot 1.5 s after the body and hamza, is not cut
+[2/9] [chromium] › tests/e2e/flow.spec.ts:735:5 › at 1368x912 › AF-4, TO-28 F-1 d: the hamza written last, after a 1.5 s look, is not cut off
+[3/9] [chromium] › tests/e2e/flow.spec.ts:749:5 › at 1368x912 › TO-53 A: Show me this word draws أنا alif first, its hamza after the alif, and the dot last
+[4/9] [chromium] › tests/e2e/flow.spec.ts:772:7 › at 1368x912 › TO-53 A: أنا then طالب copied in Show me's order, written on at once, are both right on the first try
+[5/9] [chromium] › tests/e2e/flow.spec.ts:772:7 › at 1368x912 › TO-53 A: أنا then أمريكية copied in Show me's order, written on at once, are both right on the first try
+[6/9] [chromium] › tests/e2e/flow.spec.ts:772:7 › at 1368x912 › TO-53 A: أنا then أسكن copied in Show me's order, written on at once, are both right on the first try
+[7/9] [chromium] › tests/e2e/flow.spec.ts:815:5 › at 1368x912 › AF-4, TO-28 F-1 c: a wide gap inside one word: the last part joins because it raises the score
+[8/9] [chromium] › tests/e2e/flow.spec.ts:834:5 › at 1368x912 › AF-4, R-77 F-13: a last letter drawn from its far end stays in the word
+[9/9] [chromium] › tests/e2e/flow.spec.ts:850:5 › at 1368x912 › AF-4, IV&V Probe M: ما written right, then the next word 0.6F to its left at once, with نعم possible: ما is set right at once
+  9 passed (2.4m)
+END 2026-12-24T04:58:06Z load 8.07 5.11 2.97 4/447 18397

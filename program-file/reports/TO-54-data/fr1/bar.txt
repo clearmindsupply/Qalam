@@ -1,0 +1,10 @@
+D2 1368: items 100; pairs right 308 of 308; words at rest right 128 of 128; load 0.75 to 8.61
+D2 390: items 76; pairs right 156 of 157; words at rest right 171 of 171; load 0.75 to 8.61
+   NOT RIGHT pair سأترك > عملي k=0.7 n=24 #/course/ak1-c12/written res=miss | base=miss old=miss | Answer Word 1 is سَأَتْرُك (sa-atruk), “I will leave”. | Why This word has 3 dots. Your ink has 2 dots. Dots: ت 2 above.
+own 1368: items 100; pairs right 299 of 299; words at rest right 125 of 125; load 2.41 to 8.91
+own 390: items 127; pairs right 275 of 275; words at rest right 280 of 280; load 2.72 to 8.69
+own, IV&V items exactly 1368: items 54; pairs right 166 of 166; words at rest right 71 of 71; load 2.4 to 5.5
+own, IV&V items exactly 390: items 54; pairs right 117 of 117; words at rest right 120 of 120; load 0.87 to 5.53
+short-next 1.3 1368: items 77; pairs right 260 of 260; words at rest right 138 of 138; load 1.95 to 6.11
+short-next 1.3 390: items 77; pairs right 142 of 142; words at rest right 255 of 256; load 1.86 to 5.89
+   NOT RIGHT rest ذلك k=1.3 n=17 #/course/ak3-l7/written res=miss | base=miss old=? | Answer Word 4 is ذٰلِكَ (dhālika), “that (for a masculine word)”. | Why This word has 2 dots. Your ink has 1 dot. Dots: ذ 1 above.

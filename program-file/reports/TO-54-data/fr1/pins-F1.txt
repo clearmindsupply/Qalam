@@ -1,0 +1,6 @@
+flow.spec "TO-54 IV&V F-1" (3 words x 2 sizes; each test writes the word left to rest and, separately, before إلى), --workers=1, 2026-12-23
+ink: README hook at 208 px, touching skeleton pieces joined into one stroke per group, bodies right to left, then hamza, then dots; 150 ms between strokes, the next word 200 ms after the last mark
+new build (fix round 1, uncommitted tree at 23:12 UTC): 6 passed (1.9m), load 1.83
+87c496b dist: 4 failed (سأسافر and أشتاق at 1368 and 390), 2 passed (أسافر at both sizes), load 1.6
+580cb56 dist: 6 passed (1.8m), load 1.7
+Earlier draft of the pin (skeleton pieces as separate strokes, no gaps) failed on 580cb56 too ("This word has 1 dot. Your ink has 2 dots", the two words read as one), so it was replaced; see F1/ for IV&V's own ink on the three builds.

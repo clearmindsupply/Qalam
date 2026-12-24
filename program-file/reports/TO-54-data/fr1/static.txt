@@ -1,0 +1,10 @@
+static checks at 281bf38, 2026-12-24T05:46:24Z, load 5.45 4.33 4.21
+tsc --noEmit: exit 0
+eslint .: exit 0
+All matched files use Prettier code style!
+ Test Files  64 passed (64)
+      Tests  853 passed (853)
+scorer.ts and scorer.spec.ts unchanged since 580cb56
+.github unchanged
+commits 580cb56..HEAD: 13, each with both trailers: 13
+commits 580cb56..HEAD at 0d4c532: 14, each with both trailers: 14; 0d4c532 changes CHANGELOG.md only

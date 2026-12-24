@@ -507,3 +507,8 @@
 2026-12-24 03:44 | TO-54 | IVV | IVV-FAIL | round 1 | F-1, F-2 BLOCKER (right words marked wrong that the base sets right); F-3 to F-7 MINOR | verification/TO-54-ivv.md
 2026-12-24 03:44 | TO-54 | PM | RULING | R-148
 2026-12-24 03:44 | TO-54 | ENGINEERING | FIX-ROUND 1 | same seat
+2026-12-24 05:13 | LOOP | PM | HEARTBEAT | TO-54 fix round 1 running (e076fd1 cut only at the plain pause and split only a passing first word; 1e357a1 gate build paused during checks); next heartbeat in 90 minutes
+2026-12-24 06:45 | LOOP | PM | HEARTBEAT | TO-54 fix round 1 at three commits (281bf38 keeps held strokes after Skip word), running its short-next-word sweep; next heartbeat in 90 minutes
+2026-12-24 08:17 | LOOP | PM | RESTART | host restarted about 08:16Z; TO-54 seat stopped in fix round 1 at 281bf38 (three queued sweeps killed) and was resumed by message; next heartbeat in 90 minutes
+2026-12-24 08:55 | TO-54 | ENGINEERING | REPORTED | fix round 1 DONE WITH LIMITS | 0d4c532 (e076fd1, 1e357a1, 281bf38, 0d4c532); F-1, F-2 fixed and pinned; bar met (D2 308/308 and 156/157, own 166/166 and 117/117, sweep 260/260 and 142/142; the misses also miss on 580cb56); measure 1 6 of 66 and 8 of 118; vitest 853; concern 2 untraced (a right next word taken as a retry, 2 of 40 with 150 ms rests)
+2026-12-24 08:55 | TO-54 | IVV | DISPATCHED | round 2 (scoped: 87c496b..0d4c532; concern 2 to trace) | model=opus

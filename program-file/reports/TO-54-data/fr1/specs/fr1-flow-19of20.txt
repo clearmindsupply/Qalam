@@ -1,0 +1,12 @@
+START 2026-12-24T06:29:25Z head 281bf38 dist 99fe905b26bd load 5.29 3.82 3.99 2/412 12192
+Running 8 tests using 1 worker, shard 19 of 20
+[1/8] [chromium] › tests/e2e/flow.spec.ts:2322:3 › at 1368x912 › TO-42A fix round 1, F-6: a done sentence with 1 of 2 words right on the first try shows 50 in the green of its bar
+[2/8] [chromium] › tests/e2e/flow.spec.ts:2357:5 › at 1368x912 › TO-42A fix round 2, N-1: الحديقة then صغيرة, the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves
+[3/8] [chromium] › tests/e2e/flow.spec.ts:2357:5 › at 1368x912 › TO-42A fix round 2, N-1: أنت then على, the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves
+[4/8] [chromium] › tests/e2e/flow.spec.ts:2357:5 › at 1368x912 › TO-42A fix round 2, N-1: أخذ then الشباب, the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves
+[5/8] [chromium] › tests/e2e/flow.spec.ts:2357:5 › at 1368x912 › TO-42A fix round 2, N-1: أنا then أمريكية, the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves
+[6/8] [chromium] › tests/e2e/flow.spec.ts:2405:5 › at 1368x912 › TO-42D A, R3-1: أنا then أفهم (other answers start with other words), the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves
+[7/8] [chromium] › tests/e2e/flow.spec.ts:2405:5 › at 1368x912 › TO-42D A, R3-1: الطالبة then طويلة (other answers start with other words), the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves
+[8/8] [chromium] › tests/e2e/flow.spec.ts:2441:3 › at 1368x912 › TO-42D A, R3-1: الساعة stretched to 1.2 of its width at 1.3x (أنا and أستيقظ also possible) is one word, right on the first try
+  8 passed (2.5m)
+END 2026-12-24T06:31:55Z load 3.81 3.88 3.99 1/387 12824

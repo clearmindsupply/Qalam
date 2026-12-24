@@ -1,0 +1,6 @@
+Mutation: B's cut off (WritingExercise.tsx evaluate: `const cut = plain && false ? nextWordCut(...) : null`), built to /tmp/to54/mutB, flow.spec -g "TO-54 (B|C|IV&V F-2)", --workers=1, 2026-12-23 ~23:36 UTC, load ~1.2
+5 failed, 7 passed (2.0m)
+failed: TO-54 B "a wrong word that kept the next word's strokes misses at once, alone, and the next word stays" at 1368 and 390 (a real B pin)
+failed: TO-54 C "after Skip word the next word written on is checked by itself" at 1368 and 390 (its wrong word is cut by B)
+failed: TO-54 IV&V F-2 طالبة for ابن at 1368
+passed: TO-54 C بنك then مهندس (renamed from B to C in fix round 1, F-3: it does not depend on the cut), TO-54 B المطبخ (a guard: the cut must not fire), F-2 جامعة for أنا at both sizes and طالبة for ابن at 390 (cut short without B's cut too; the pin is about the held rest after Skip word)

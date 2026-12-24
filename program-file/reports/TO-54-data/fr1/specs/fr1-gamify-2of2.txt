@@ -1,0 +1,8 @@
+START 2026-12-24T07:17:09Z head 281bf38 dist 99fe905b26bd load 4.23 4.25 4.04 1/415 26319
+Running 4 tests using 1 worker, shard 2 of 2
+[1/4] [chromium] › tests/e2e/gamify.spec.ts:307:3 › with reduced motion from the OS setting, the complete screen and a badge show their final state at once
+[2/4] [chromium] › tests/e2e/gamify.spec.ts:307:3 › with reduced motion from Settings, Motion, Reduced, the complete screen and a badge show their final state at once
+[3/4] [chromium] › tests/e2e/gamify.spec.ts:343:1 › at 390 by 844, a long streak, a met 120 XP goal, level 22 and 24 badges fit without sideways scroll (TO-20 F1)
+[4/4] [chromium] › tests/e2e/gamify.spec.ts:415:1 › at 390 by 844, the daily goal pill shows its number beside the ring, on Home and in a part
+  4 passed (13.2s)
+END 2026-12-24T07:17:23Z load 3.91 4.17 4.01 1/416 26562

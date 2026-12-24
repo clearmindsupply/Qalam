@@ -1,0 +1,13 @@
+START 2026-12-24T07:02:47Z head 281bf38 dist 99fe905b26bd load 3.36 3.86 4.04 1/412 23301
+Running 9 tests using 1 worker, shard 4 of 6
+[1/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: Why I stayed
+[2/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Two: Finding a home
+[3/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Two: From here and from there
+[4/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Two: A day at the market
+[5/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Two: An invitation to a wedding
+[6/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Two: A misunderstanding
+[7/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Two: Why people emigrate
+[8/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Two: Long journeys
+[9/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Two: Holidays and feasts
+  9 passed (2.9m)
+END 2026-12-24T07:05:40Z load 3.26 3.58 3.90 2/422 23983

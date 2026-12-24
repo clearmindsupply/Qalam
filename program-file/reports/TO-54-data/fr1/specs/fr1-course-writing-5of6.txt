@@ -1,0 +1,13 @@
+START 2026-12-24T07:05:40Z head 281bf38 dist 99fe905b26bd load 3.26 3.58 3.90 2/422 23992
+Running 9 tests using 1 worker, shard 5 of 6
+[1/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Two: In the news
+[2/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Two: University today
+[3/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Three: Writers and their books
+[4/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Three: Women, work and the law
+[5/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Three: Old tales today
+[6/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Three: Endowments and public institutions
+[7/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Three: A new generation
+[8/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Three: Arabic today and tomorrow
+[9/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Three: Religion and public life
+  9 passed (3.7m)
+END 2026-12-24T07:09:20Z load 3.32 3.38 3.74 1/395 24657

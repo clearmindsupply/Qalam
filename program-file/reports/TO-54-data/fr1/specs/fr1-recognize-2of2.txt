@@ -1,0 +1,5 @@
+START 2026-12-24T06:57:11Z head 281bf38 dist 99fe905b26bd load 2.58 3.87 4.11 3/409 21004
+Running 1 test using 1 worker, shard 2 of 2
+[1/1] [chromium] › tests/e2e/recognize.spec.ts:758:1 › R-104 known failure: ink of ألعب, out of scope, is neither named nor accepted as أحب
+  1 passed (4.9s)
+END 2026-12-24T06:57:17Z load 3.13 3.94 4.13 2/409 21157

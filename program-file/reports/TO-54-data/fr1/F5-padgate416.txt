@@ -1,0 +1,11 @@
+padgate.spec:416 (ذ on Copy zāy, G1 holds the pair), --repeat-each=5 per block, builds alternating, --workers=1; load from /proc/loadavg before and after each block
+round 1 new:  5 passed (24.1s) | load 0.04 -> 1.35 | 04:40:42
+round 1 base:  5 passed (22.7s) | load 1.35 -> 1.76 | 04:41:05
+round 1 old:  5 passed (23.3s) | load 1.76 -> 1.98 | 04:41:29
+round 2 new:  5 passed (22.2s) | load 1.98 -> 2.04 | 04:41:52
+round 2 base:  5 passed (22.0s) | load 2.04 -> 2.62 | 04:42:15
+round 2 old:  5 passed (22.4s) | load 2.62 -> 3.04 | 04:42:38
+round 3 new:  5 passed (21.6s) | load 3.04 -> 3.94 | 04:43:01
+round 3 base:  5 passed (22.9s) | load 3.94 -> 3.31 | 04:43:24
+round 3 old:  5 passed (22.2s) | load 3.31 -> 3.26 | 04:43:47
+Result: 15 of 15 passed on each build (new head, 580cb56, 87c496b), load 0.04 to 3.94 (UTC times). The 2 of 15 failures IV&V saw on 87c496b (at load up to 9) did not occur on a quiet host on any build. The fix round keeps a mitigation: the idle build of the lesson scope's models (item G) now pauses while a gate check is running (padGate.ts gateRunning, Runner.tsx), so the two no longer share the 400 ms budget's time.
