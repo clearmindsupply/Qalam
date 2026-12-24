@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { getSettings } from '../core/settings';
+import { MODULES } from '../course';
+import { arabic } from '../script/arabic';
+import { layoutLine } from '../writing/layout';
+import { gateRunning } from '../writing/padGate';
+import { scopeFor } from '../writing/recognize';
+import { buildModelsIdle, idleSlice, type IdleBuild, type Slice } from '../writing/wordModel';
 import { loadStats, type GrantResult } from '../course/stats';
 import { dayKey } from '../course/today';
 import { CompleteScreen, formatTime, type StatTile } from './CompleteScreen';
@@ -94,11 +100,89 @@ export const TODAY_NOT_DONE = {
   note: 'Every item was skipped, so there is no XP this time, and Today is not done yet.',
 };
 
+/**
+ * The same for a Today already done earlier in the day and played again with every item skipped: it stays done, as
+ * the home card says (TO-52 IV&V N-1, R-144).
+ */
+export const TODAY_STILL_DONE = {
+  title: 'Today: every item skipped',
+  note: 'Every item was skipped, so there is no XP this time. Today stays done from earlier.',
+};
+
 /** Today's XP so far. */
 const dayXp = () => loadStats().days[dayKey()]?.xp ?? 0;
 
+/**
+ * The words whose recognizer models the set's writing items will ask for: each writing item's lesson scope
+ * (scopeFor, as WritingExercise and the pad gate take it), in item order, each word once.
+ */
+export function setScope(exercises: readonly Exercise[]): string[] {
+  const out: string[] = [],
+    seen = new Set<string>();
+  for (const ex of exercises) {
+    if (ex.kind !== 'write') continue;
+    for (const w of scopeFor([ex.text, ...(ex.answers ?? []).map((a) => a.text)], MODULES).lesson)
+      if (!seen.has(w)) {
+        seen.add(w);
+        out.push(w);
+      }
+  }
+  return out;
+}
+
+/**
+ * Build the set's word models in idle time from the moment it opens (TO-54 item G, cold run friction 27). Each writing
+ * item builds its own lesson scope as it opens, but a New words part's first pad opens a moment before the learner
+ * writes and checks, so most first checks came before the models were built and were graded by the shape check alone.
+ * Started here, the models are built while the learner reads the word's card. One word per idle slice, never while a
+ * pen or finger is down, as the item's own build does; models are cached by word, so the item's build then finds them.
+ * The layout only sets each model's dot count, which the font gives the same at any pad size.
+ */
+function useSetModels(exercises: readonly Exercise[]) {
+  // The set by its writing items' texts: cheap to compare, and the scope itself is worked out in idle time, not here,
+  // so opening the set's first item does not wait for it (the course index is built on the first call).
+  const key = exercises.map((ex) => (ex.kind === 'write' ? ex.text : '')).join('|');
+  useEffect(() => {
+    let down = false;
+    const press = () => (down = true),
+      lift = () => (down = false);
+    document.addEventListener('pointerdown', press, true);
+    document.addEventListener('pointerup', lift, true);
+    document.addEventListener('pointercancel', lift, true);
+    const slice: Slice = (fn) => {
+      let stop = () => {};
+      const tick = () => {
+        // Not while a pen or finger is down, nor while a pad's gate is deciding (TO-54 IV&V F-5).
+        if (!down && !gateRunning()) return fn();
+        const h = setTimeout(() => (stop = idleSlice(tick)), 100);
+        stop = () => clearTimeout(h);
+      };
+      stop = idleSlice(tick);
+      return () => stop();
+    };
+    let build: IdleBuild | null = null;
+    const stopScope = slice(() => {
+      const words = setScope(exercises);
+      if (words.length) build = buildModelsIdle(words, (t) => layoutLine(PREBUILD_PAD.w, PREBUILD_PAD.h, t, arabic), arabic, slice);
+    });
+    return () => {
+      stopScope();
+      build?.cancel();
+      document.removeEventListener('pointerdown', press, true);
+      document.removeEventListener('pointerup', lift, true);
+      document.removeEventListener('pointercancel', lift, true);
+    };
+    // The set's writing items, by their texts: a new set object with the same items keeps the build going.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+}
+
+/** A single word pad's size at 1368 px, for the models' dot counts (TO-54 item G). */
+const PREBUILD_PAD = { w: 700, h: 260 };
+
 export function Runner({ set, onExit, onAnswer, onResult, onFinish, exitLabel = 'Back to start', next, keep, part, skipped }: RunnerProps) {
   const [run, setRun] = useState(() => startRun(set.exercises));
+  useSetModels(set.exercises);
   /** When this run started, the XP it has earned, today's XP when it started, and when it finished. */
   const [session, setSession] = useState(() => ({ start: Date.now(), xp: 0, dayStart: dayXp(), end: 0 }));
   const [hasKeys, setHasKeys] = useState(false);

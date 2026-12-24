@@ -7,10 +7,10 @@ import { queueCelebration } from './course/celebrations';
 import { loadProgress, recordPart } from './course/progress';
 import { dueKeys, itemKey, loadReview, recordResult, reviewSet, useReview } from './course/review';
 import { rewardAnswer, rewardFinish } from './course/rewards';
-import { markTodayDone, todayFor } from './course/todayStore';
+import { markTodayDone, todayFor, useToday } from './course/todayStore';
 import type { Exercise } from './exercises/types';
 import { KeepRunner } from './exercises/KeepRunner';
-import { Runner, TODAY_NOT_DONE, type FinishedRun } from './exercises/Runner';
+import { Runner, TODAY_NOT_DONE, TODAY_STILL_DONE, type FinishedRun } from './exercises/Runner';
 import { Compose } from './screens/Compose';
 import { FreeWrite } from './screens/FreeWrite';
 import { Home } from './screens/Home';
@@ -87,7 +87,11 @@ function Screen() {
   // Today is the day's session, kept for the day; finishing it records each answer to review like any
   // round, and, when anything was answered, the home card then says it is done (TO-52 D).
   const today = useMemo(() => (route === 'today' ? todayFor(loadProgress(), loadReview()) : null), [route]);
+  // Whether the day's Today is done now, from the live store: the session above was drawn before this run,
+  // and Practice again replays it in place (TO-52 IV&V N-1, R-144).
+  const stored = useToday();
   if (today) {
+    const doneNow = stored?.day === today.day && stored.done;
     return (
       <Runner
         key={route}
@@ -101,7 +105,7 @@ function Screen() {
           return roundDone(firstTry, total, run);
         }}
         keep={() => go('keep')}
-        skipped={TODAY_NOT_DONE}
+        skipped={doneNow ? TODAY_STILL_DONE : TODAY_NOT_DONE}
         exitLabel={homeTab.current.startsWith('practice') ? 'Back to practice' : 'Back to the course'}
       />
     );

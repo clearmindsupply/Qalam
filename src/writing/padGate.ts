@@ -319,6 +319,15 @@ export function stubPadGate(deps: Partial<PadGateDeps> | null) {
   stubbed = deps;
 }
 
+/** Gate runs started and not yet decided or cancelled. */
+let running = 0;
+
+/**
+ * Whether a pad's gate is deciding now: an idle build elsewhere (the Runner's set models, TO-54 item G) waits while it
+ * does, so it never holds the recognizer's steps behind a model of its own (TO-54 IV&V F-5).
+ */
+export const gateRunning = () => running > 0;
+
 /** G1 as WritingExercise runs it at Check: the real scorer and model cache, the lesson scope of the item's texts. */
 export function gatePad(c: PadCheck): GateRun {
   const script = c.script ?? arabic;
@@ -361,7 +370,14 @@ export function gatePad(c: PadCheck): GateRun {
     },
     deps,
   );
+  running++;
+  let counted = true;
+  const settle = () => {
+    if (counted) running--;
+    counted = false;
+  };
   void run.result.then((r) => {
+    settle();
     if (!r) return;
     padGateLog.push({
       ...r,
@@ -376,5 +392,11 @@ export function gatePad(c: PadCheck): GateRun {
     });
     if (padGateLog.length > LOG_MAX) padGateLog.splice(0, padGateLog.length - LOG_MAX);
   });
-  return run;
+  return {
+    result: run.result,
+    cancel() {
+      settle();
+      run.cancel();
+    },
+  };
 }

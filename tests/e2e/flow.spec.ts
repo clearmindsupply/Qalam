@@ -224,6 +224,58 @@ const boxOf = (paths: Pt[][]) => {
   return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
 };
 
+/**
+ * A hand's strokes from the skeleton's pieces: pieces that touch (an end within `tol` of another piece) are one joined
+ * group, written as one pen stroke from its rightmost end, each next piece the one whose end is nearest. Groups are
+ * returned right to left.
+ */
+function joinedStrokes(pieces: Pt[][], tol: number): Pt[][] {
+  const near = (a: Pt[], b: Pt[]) =>
+    [a[0], a[a.length - 1]].some((e) => b.some((q) => Math.hypot(q[0] - e[0], q[1] - e[1]) <= tol)) ||
+    [b[0], b[b.length - 1]].some((e) => a.some((q) => Math.hypot(q[0] - e[0], q[1] - e[1]) <= tol));
+  const root = pieces.map((_, i) => i);
+  const find = (i: number): number => (root[i] === i ? i : (root[i] = find(root[i])));
+  for (let i = 0; i < pieces.length; i++)
+    for (let j = i + 1; j < pieces.length; j++) if (near(pieces[i], pieces[j])) root[find(i)] = find(j);
+  const groups = new Map<number, Pt[][]>();
+  pieces.forEach((p, i) => groups.set(find(i), [...(groups.get(find(i)) ?? []), p.slice()]));
+  const out = [...groups.values()].map((rest) => {
+    rest.sort((a, b) => Math.max(b[0][0], b[b.length - 1][0]) - Math.max(a[0][0], a[a.length - 1][0]));
+    let cur = rest.shift()!;
+    if (cur[0][0] < cur[cur.length - 1][0]) cur = cur.reverse();
+    while (rest.length) {
+      const e = cur[cur.length - 1];
+      let k = 0,
+        d = Infinity,
+        rev = false;
+      rest.forEach((p, i) => {
+        const a = Math.hypot(p[0][0] - e[0], p[0][1] - e[1]),
+          z = Math.hypot(p[p.length - 1][0] - e[0], p[p.length - 1][1] - e[1]);
+        if (a < d) [d, k, rev] = [a, i, false];
+        if (z < d) [d, k, rev] = [z, i, true];
+      });
+      const p = rest.splice(k, 1)[0];
+      cur = cur.concat(rev ? p.reverse() : p);
+    }
+    return cur;
+  });
+  return out.sort((a, b) => boxOf([b]).x1 - boxOf([a]).x1);
+}
+
+/**
+ * A word's ink on the line as a hand writes it: one stroke per joined group, every body first, right to left, then the
+ * hamza and the dots. Its right edge at `right`, at `scale` times the line's size.
+ */
+async function bodyFirstInk(page: Page, word: string, g: { F: number; baseline: number }, right: number, scale: number) {
+  const ink = await lineInk(page, word, g.F, right, g.baseline, scale);
+  const groups = joinedStrokes(ink.bodies, 0.06 * g.F);
+  const small = (q: Pt[]) => {
+    const b = boxOf([q]);
+    return Math.max(b.x1 - b.x0, b.y1 - b.y0) < 0.3 * g.F;
+  };
+  return [...groups.filter((q) => !small(q)), ...groups.filter(small), ...ink.dots];
+}
+
 /** A part of the model as Show me drew it: its box in pad px and the frames in which its ink first and last appeared. */
 interface ShownPart {
   box: { x0: number; x1: number; y0: number; y1: number };
@@ -1866,6 +1918,245 @@ for (const [W, H] of SIZES) {
       await expect(page.locator('.aword').nth(0)).toHaveClass(/is-set/);
       // The line types it in place and does not clear: the nuqta marks the next slot.
       await expect(page.locator('.flow-here')).toBeAttached();
+    });
+
+    // TO-54 item A (cold run friction 20): a right word written on at once was checked with the next word, and missed,
+    // when the next word's first stroke was written small, under the dot size: the م of من after تخرجت at 0.7 of the
+    // line's size. Bodies right to left, then dots, each word as a learner writes it; the next word one 0.3F gap away.
+    test('TO-54 A: تخرجت then من at once, both at 0.7 of the line size: تخرجت is set right at من’s first pen-up', async ({ page }) => {
+      await withSettings(page, { checkPause: 'normal' });
+      const route = 'course/ak1-c8/written';
+      await openFresh(page, route, itemAt(route, withText('تخرجت من الجامعة')));
+      const c = await penSession(page);
+      const g = await flowGeom(page);
+      const one = await lineInk(page, 'تخرجت', g.F, g.nextRight, g.baseline, 0.7);
+      const first = [...one.bodies, ...one.dots];
+      const two = await lineInk(page, 'من', g.F, boxOf(first).x0 - 0.3 * g.F, g.baseline, 0.7);
+      // من's first stroke, its م, is under the dot size.
+      const m = boxOf([two.bodies[0]]);
+      expect(Math.max(m.x1 - m.x0, m.y1 - m.y0)).toBeLessThan(0.3 * g.F);
+      const n0 = (await rec(page)).ups.length;
+      await writePadPaths(page, c, [...first, ...two.bodies, ...two.dots]);
+      const set = await nextSet(page, 0);
+      expect(set.word).toBe('تخرجت');
+      expect(set.t - (await rec(page)).ups[n0 + first.length]).toBeLessThan(400);
+      await expect(typedWord(page, 'من')).toBeAttached({ timeout: 8000 });
+      await expect(page.locator('.flow-cue.is-miss')).toHaveCount(0);
+      expect(await tries(page)).toBe('0 answering');
+    });
+
+    // TO-54 item B (cold run friction 19): a wrong word written on at once kept the next word's strokes when they raised
+    // its score (here التجارة's alif lifts كتب, written for درست, by 2.6 points, within its reach), so the two were
+    // checked as one at the pause, seconds late, and Skip word took the next word's ink. Now the word ends where the
+    // strokes that pass as the next word begin: the miss shows at that word's last pen-up, on the wrong word alone,
+    // and the next word's ink stays for it.
+    test('TO-54 B: a wrong word that kept the next word’s strokes misses at once, alone, and the next word stays', async ({ page }) => {
+      await withSettings(page, { checkPause: 'normal' });
+      const route = 'course/ak1-c8/written';
+      await openFresh(page, route, itemAt(route, withText('درست التجارة في جامعة القاهرة السنة الماضية')));
+      const c = await penSession(page);
+      const g = await flowGeom(page);
+      const wrong = await lineInk(page, 'كتب', g.F, g.nextRight, g.baseline, 1);
+      const first = [...wrong.bodies, ...wrong.dots];
+      const next = await lineInk(page, 'التجارة', g.F, boxOf(first).x0 - 0.4 * g.F, g.baseline, 1);
+      const missAt = page.evaluate(
+        () =>
+          new Promise<number>((done) => {
+            const tick = () => (document.querySelector('.flow-cue.is-miss') ? done(performance.now()) : requestAnimationFrame(tick));
+            tick();
+          }),
+      );
+      await writePadPaths(page, c, [...first, ...next.bodies, ...next.dots]);
+      const shown = await missAt;
+      const r = await rec(page);
+      // Shown at the next word's last pen-up, long before a pause could end it.
+      expect(shown - r.ups.at(-1)!).toBeLessThan(400);
+      await expect(bar(page)).toHaveAttribute('data-state', 'wrong');
+      // The red line is under the wrong word only.
+      const cue = await page.locator('.flow-cue.is-miss').evaluate((e) => ({ left: parseFloat((e as HTMLElement).style.left) }));
+      expect(cue.left).toBeGreaterThan(boxOf(first).x0 - 0.1 * g.F);
+      await expect(page.locator('.slip-row.is-answer')).toContainText('Word 1 is دَرَسْتُ');
+      // Skip word keeps the next word's ink as the next word, and it is set in its turn.
+      await bar(page).getByRole('button', { name: 'Skip word' }).click();
+      await expect(page.getByRole('button', { name: 'Clear' })).toBeEnabled();
+      await expect(typedWord(page, 'التجارة')).toBeAttached({ timeout: 4000 });
+      await expect(page.locator('.aword').nth(1)).toHaveClass(/is-set/);
+    });
+
+    // TO-54 item C (TO-54 IV&V F-3: this is C's pin, not B's; the next-word rule already ends بنك here): بنك written for
+    // أبي, then مهندس at once: the miss is under بنك alone, and after Skip word مهندس is checked by itself and set.
+    test('TO-54 C: بنك written for أبي, then مهندس at once: after Skip word مهندس is checked by itself and set', async ({ page }) => {
+      await withSettings(page, { checkPause: 'normal' });
+      const route = 'course/ak1-c2/written';
+      await openFresh(page, route, itemAt(route, withText('أبي مهندس')));
+      const c = await penSession(page);
+      const g = await flowGeom(page);
+      const wrong = await lineInk(page, 'بنك', g.F, g.nextRight, g.baseline, 1);
+      const first = [...wrong.bodies, ...wrong.dots];
+      const next = await lineInk(page, 'مهندس', g.F, boxOf(first).x0 - 0.3 * g.F, g.baseline, 1);
+      await writePadPaths(page, c, [...first, ...next.bodies, ...next.dots]);
+      await expect(bar(page)).toHaveAttribute('data-state', 'wrong', { timeout: 8000 });
+      // The red line is under بنك alone.
+      const cue = await page.locator('.flow-cue.is-miss').evaluate((e) => parseFloat((e as HTMLElement).style.left));
+      expect(cue).toBeGreaterThan(boxOf(first).x0 - 0.1 * g.F);
+      await bar(page).getByRole('button', { name: 'Skip word' }).click();
+      await expect(typedWord(page, 'مهندس')).toBeAttached({ timeout: 6000 });
+      await expect(page.locator('.aword').nth(1)).toHaveClass(/is-set/);
+    });
+
+    // TO-54 item B, the guard: a right word written wide, its alif apart from the rest, is not cut where its own rest
+    // begins, though that rest also passes as the next word (المطبخ at 1.3 of the line's size, then أكبر, in the D2 replay).
+    test('TO-54 B: المطبخ written wide then أكبر at once: المطبخ is set right, its rest kept', async ({ page }) => {
+      await withSettings(page, { checkPause: 'normal' });
+      const route = 'course/ak1-c10/written';
+      await openFresh(page, route, itemAt(route, withText('المطبخ أكبر من الغرفة')));
+      const c = await penSession(page);
+      const g = await flowGeom(page);
+      const one = await lineInk(page, 'المطبخ', g.F, g.nextRight, g.baseline, 1.3);
+      const first = [...one.bodies, ...one.dots];
+      const two = await lineInk(page, 'أكبر', g.F, boxOf(first).x0 - 0.3 * g.F, g.baseline, 1.3);
+      await writePadPaths(page, c, [...first, ...handOrder(two, g.F)]);
+      expect((await nextSet(page, 0)).word).toBe('المطبخ');
+      await expect(typedWord(page, 'أكبر')).toBeAttached({ timeout: 8000 });
+      await expect(page.locator('.flow-cue.is-miss')).toHaveCount(0);
+      expect(await tries(page)).toBe('0 answering');
+    });
+
+    // TO-54 IV&V F-1 (R-148): item B's cut fired at a body stroke's pen-up while the word was still being written, body
+    // first: سأسافر's فر passes as إلى, so سأسا was checked without its dots and missed. These words, written at 1.3 of the
+    // line's size with every body stroke before the dots and the hamza, are set right, left to rest and written on.
+    for (const [route, text, word] of [
+      ['course/ak1-c12/written', 'سأسافر إلى مصر', 'سأسافر'],
+      ['course/ak1-c13/written', 'لم أسافر إلى مصر', 'أسافر'],
+      ['course/ak1-c13/written', 'أشتاق إلى بلدي', 'أشتاق'],
+    ] as const)
+      test(`TO-54 IV&V F-1: ${word} at 1.3, body first, is set right left to rest and before إلى written at once`, async ({ page }) => {
+        test.setTimeout(90_000);
+        await withSettings(page, { checkPause: 'normal' });
+        const before = text.split(' ').slice(0, text.split(' ').indexOf(word));
+        for (const rest of [true, false]) {
+          await openFresh(page, route, itemAt(route, withText(text)));
+          const c = await penSession(page);
+          if (before.length) await writeAndSet(page, c, before);
+          const g = await flowGeom(page);
+          const strokes = await bodyFirstInk(page, word, g, g.nextRight, 1.3);
+          const n0 = (await rec(page)).sets.length;
+          // A hand's pace: 150 ms between strokes, the next word 200 ms after the last mark.
+          await writePadPaths(page, c, strokes, { gapMs: 150 });
+          if (!rest) {
+            const next = await bodyFirstInk(page, 'إلى', g, boxOf(strokes).x0 - 0.3 * g.F, 1.3);
+            await page.waitForTimeout(200);
+            await writePadPaths(page, c, next, { gapMs: 150 });
+          }
+          const set = await nextSet(page, n0);
+          expect(set.word, `${word}, ${rest ? 'left to rest' : 'written on'}`).toBe(word);
+          await expect(page.locator('.flow-cue.is-miss'), `${word}, ${rest ? 'left to rest' : 'written on'}`).toHaveCount(0);
+          if (!rest) await expect(typedWord(page, 'إلى')).toBeAttached({ timeout: 8000 });
+          expect(await tries(page)).toBe('0 answering');
+        }
+      });
+
+    // TO-54 IV&V F-2 (R-148): a wrong word cut short by item B's cut leaves its rest held with the next word. Skip word
+    // keeps held strokes only from where they make the next word, so the right word written next is set by itself, not
+    // checked with the rest of the wrong word.
+    for (const [route, text, wrong] of [
+      ['course/ak1-c7/written', 'أنا أكبر إخوتي', 'جامعة'],
+      ['course/ak1-c6/written', 'ابن عمي معيد', 'طالبة'],
+    ] as const)
+      test(`TO-54 IV&V F-2: ${wrong} written for ${text.split(' ')[0]} is cut short, and after Skip word ${text.split(' ')[1]} written at once is set`, async ({
+        page,
+      }) => {
+        // The long pause, so a slow host's late pen events never rest the pen between the two words.
+        await withSettings(page, { checkPause: 'long' });
+        await openFresh(page, route, itemAt(route, withText(text)));
+        const c = await penSession(page);
+        const g = await flowGeom(page);
+        const next = text.split(' ')[1];
+        const first = await bodyFirstInk(page, wrong, g, g.nextRight, 1.3);
+        await writePadPaths(page, c, [...first, ...(await bodyFirstInk(page, next, g, boxOf(first).x0 - 0.3 * g.F, 1.3))]);
+        await expect(bar(page)).toHaveAttribute('data-state', 'wrong', { timeout: 8000 });
+        // Cut short: the miss marks less than two thirds of the wrong word's ink.
+        const cue = await page.locator('.flow-cue.is-miss').evaluate((e) => parseFloat((e as HTMLElement).style.width));
+        const b = boxOf(first);
+        expect(cue).toBeLessThan((2 / 3) * (b.x1 - b.x0));
+        await bar(page).getByRole('button', { name: 'Skip word' }).click();
+        await expect(page.locator('.aword').nth(0)).toHaveClass(/is-skipped/);
+        const set = await nextSet(page, 1);
+        expect(set.word).toBe(next);
+        await expect(page.locator('.aword').nth(1)).toHaveClass(/is-set/);
+        await expect(page.locator('.flow-cue.is-miss')).toHaveCount(0);
+      });
+
+    // TO-54 item C (cold run friction 23): after Skip word, the next word's ink written on before the miss showed is
+    // checked by itself, after a rest counted from Skip word, with no Check word press.
+    test('TO-54 C: after Skip word the next word written on is checked by itself', async ({ page }) => {
+      await withSettings(page, { checkPause: 'normal' });
+      const route = 'course/ak1-c8/written';
+      await openFresh(page, route, itemAt(route, withText('درست التجارة في جامعة القاهرة السنة الماضية')));
+      const c = await penSession(page);
+      const g = await flowGeom(page);
+      // A wrong word, then the next word at once a clear gap to its left: the miss shows at its first pen-up and the
+      // rest of it is held while the learner writes on.
+      const wrong = await lineInk(page, 'كتب', g.F, g.nextRight, g.baseline, 1);
+      const first = [...wrong.bodies, ...wrong.dots];
+      const next = await lineInk(page, 'التجارة', g.F, boxOf(first).x0 - 0.4 * g.F, g.baseline, 1);
+      await writePadPaths(page, c, [...first, ...next.bodies, ...next.dots]);
+      await expect(bar(page)).toHaveAttribute('data-state', 'wrong', { timeout: 8000 });
+      await bar(page).getByRole('button', { name: 'Skip word' }).click();
+      await expect(page.locator('.aword').nth(0)).toHaveClass(/is-skipped/);
+      const skipped = await now(page);
+      // التجارة is set by itself: no Check word, no more ink.
+      const set = await nextSet(page, 1);
+      expect(set.word).toBe('التجارة');
+      expect(set.t - skipped).toBeGreaterThan(PAUSE.normal - 50);
+      expect(set.t - skipped).toBeLessThan(PAUSE.normal * 1.75 + 600);
+      await expect(page.locator('.aword').nth(1)).toHaveClass(/is-set/);
+    });
+
+    // TO-54 item D (cold run friction 24): with Check words as I write off, two words written before Check word are
+    // judged as two words, each right, not as one word that misses.
+    test('TO-54 D: with Check words as I write off, Check word judges two words written on as two words', async ({ page }) => {
+      await withSettings(page, { autoCheck: false, checkPause: 'short' });
+      await open(page, 'course/m1-l4/listen');
+      const c = await penSession(page);
+      const first = await writeLineWord(page, c, 'أنا');
+      await writeLineWord(page, c, 'من', { right: first.left - 0.4 * first.geom.F });
+      await page.waitForTimeout(3 * PAUSE.short);
+      await expect(page.locator('.flow-set')).toHaveCount(0);
+      await page.getByRole('button', { name: 'Check word' }).click();
+      await expect(typedWord(page, 'أنا')).toBeAttached();
+      await expect(typedWord(page, 'من')).toBeAttached({ timeout: 4000 });
+      await expect(page.locator('.aword').nth(0)).toHaveClass(/is-set/);
+      await expect(page.locator('.aword').nth(1)).toHaveClass(/is-set/);
+      await expect(page.locator('.flow-cue.is-miss')).toHaveCount(0);
+      expect(await tries(page)).toBe('0 answering');
+    });
+
+    // TO-54 item E (cold run friction 25): a wait made longer for dots or parts still to come (three quarters of the
+    // pause more) says why: the wait line is dotted and the bar says what it waits for. A wait of the pause alone does not.
+    test('TO-54 E: a longer wait for dots shows a dotted wait line and says why in the bar', async ({ page }) => {
+      await withSettings(page, { checkPause: 'normal' });
+      const route = 'course/ak1-c8/written';
+      await openFresh(page, route, itemAt(route, withText('تخرجت من الجامعة')));
+      const c = await penSession(page);
+      const g = await flowGeom(page);
+      const word = await lineInk(page, 'تخرجت', g.F, g.nextRight, g.baseline, 1);
+      // The body alone: its dots are still to come, so the line waits longer, and says so.
+      await writePadPaths(page, c, word.bodies);
+      const wait = page.locator('.flow-cue.is-waiting');
+      await expect(wait).toHaveClass(/is-longer/, { timeout: 3000 });
+      await expect(bar(page).locator('.flow-wait-note')).toHaveText('Waiting a little longer for any dots or hamza.');
+      // The dots come: after the pause alone the word is set, and the note goes.
+      await writePadPaths(page, c, word.dots);
+      await expect(typedWord(page, 'تخرجت')).toBeAttached({ timeout: 4000 });
+      await expect(bar(page).locator('.flow-wait-note')).toHaveCount(0);
+      // A word with every dot written waits the pause alone: a plain wait line and no note.
+      const two = await lineInk(page, 'من', g.F, (await flowGeom(page)).nextRight, g.baseline, 1);
+      await writePadPaths(page, c, [...two.bodies, ...two.dots]);
+      await expect(wait).toBeAttached({ timeout: 3000 });
+      await expect(wait).not.toHaveClass(/is-longer/);
+      await expect(bar(page).locator('.flow-wait-note')).toHaveCount(0);
+      await expect(typedWord(page, 'من')).toBeAttached({ timeout: 4000 });
     });
 
     test('reduced motion: the print is drawn at once, with no sweep and no running animation', async ({ page }) => {

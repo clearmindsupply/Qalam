@@ -3,8 +3,10 @@ import {
   boundaryPolicy,
   expectationFor,
   GAP_EM,
+  gracePending,
   inkCounts,
   isDotMark,
+  isSmallBody,
   JOIN_MARGIN,
   judgeable,
   PASS_SHARE,
@@ -17,7 +19,10 @@ import {
   WHOLE_MARGIN,
   REACH_ROOM,
   SHORT_EM,
+  SMALL_BODY_EM,
+  ON_LINE_EM,
   lastPiece,
+  nextWordStarts,
   splittable,
   withinReach,
   wordBoundary,
@@ -116,6 +121,16 @@ describe('expectationFor and inkCounts', () => {
     expect(inkCounts(ink, LINE, boundaryPolicy())).toEqual({ marks: 1, parts: 2 });
     // Parts closer than 0.08 em count as one: the count errs low, so the grace stays on (slower, never early).
     expect(inkCounts([ink[0], ink[1], stroke(0.2, 1.0, 0.5, 600, 1500)], LINE, boundaryPolicy())).toEqual({ marks: 1, parts: 1 });
+  });
+
+  it('gracePending says what the ink may still lack: marks first, then parts, nothing once both are in (TO-54 IV&V F-1)', () => {
+    const exp = expectOf([AFHAM]);
+    const body = [stroke(0, 0.12, 0.8, 0, 300), stroke(0.27, 1.0, 0.5, 600, 1500)];
+    expect(gracePending(body, LINE, boundaryPolicy(), exp)).toBe('dots');
+    expect(gracePending([...body, dot(0, 0.9, 1600)], LINE, boundaryPolicy(), exp)).toBe('dots');
+    expect(gracePending([...body, dot(0, 0.9, 1600), dot(0.8, -0.2, 1700)], LINE, boundaryPolicy(), exp)).toBeNull();
+    expect(gracePending([stroke(0, 0.12, 0.8, 0, 300), dot(0, 0.9, 400), dot(0.5, -0.2, 500)], LINE, boundaryPolicy(), exp)).toBe('parts');
+    expect(gracePending(body, LINE, boundaryPolicy())).toBeNull();
   });
 
   it('counts a flat mark as two dots on the model as on the ink: the madda of آسف (F-9)', () => {
@@ -484,6 +499,8 @@ describe('TO-30: the settings and the flow line', () => {
         minBodyEm: 0.25,
         bandEm: 0.5,
         dotEm: 0.3,
+        smallBodyEm: 0.15,
+        onLineEm: 0.12,
         hoverEm: 0.5,
         holdMaxMs: ms,
       });
@@ -1182,5 +1199,72 @@ describe('TO-42D A (R3-1): a live word the ink does not pass has a say only when
     expect(lastPiece([word, next], 1, LINE, boundaryPolicy(), { ...one(9.6), pieceFitEach: () => [{ piece: 95, before: 35 }] })).toBe(
       'whole',
     );
+  });
+});
+
+/**
+ * TO-54 item A (cold run friction 20): a right word written on at once was checked with the next word and missed when the
+ * next word's first stroke was written small, under the dot size: the م of من after تخرجت, the ع of عملت after أنا, the
+ * ز of زميل after عندي, all at 0.7 of the print's width at 390 px (10 to 14 px on a 56 px line). Such a small body on the
+ * line is weighed as the next word's start; dots, hamzas and taps still never are.
+ */
+describe('TO-54 A: a small first stroke of the next word, on the line', () => {
+  const policy = boundaryPolicy();
+  const word = stroke(0, 1.1, 0.35, 0, 600);
+  const exp = expectOf([target(1, 0, 1)], flat);
+  it('has the values: 0.15 em and more, its bottom within 0.12 em of the baseline', () => {
+    expect([SMALL_BODY_EM, ON_LINE_EM]).toEqual([0.15, 0.12]);
+  });
+  it('tells a small body from a dot, a hamza and a tap', () => {
+    // The م of من at 0.7 on a 56 px line: 10 by 10 px, sitting on the line.
+    const meem = stroke(1.1 + 0.3, 0.18, 0.18, 700, 900);
+    expect(isDotMark(meem, LINE, policy)).toBe(true);
+    expect(isSmallBody(meem, LINE, policy)).toBe(true);
+    // A dot over a tooth, a dot below the line, a hamza over an alif, a tap on the line: never.
+    expect(isSmallBody(dot(1.4, 0.3, 700), LINE, policy)).toBe(false);
+    expect(isSmallBody(dot(1.4, -0.15, 700), LINE, policy)).toBe(false);
+    expect(isSmallBody(stroke(1.4, 0.18, 0.18, 700, 900, 0.55), LINE, policy)).toBe(false);
+    expect(isSmallBody(stroke(1.4, 0.05, 0.05, 700, 760), LINE, policy)).toBe(false);
+    // A dot sitting just over the line (F-2 f's) spans under 0.15 em.
+    expect(isSmallBody(dot(1.7, 0.1, 700), LINE, policy)).toBe(false);
+    // A body stroke is not dot-sized, so it is not a small body: it is weighed as before.
+    expect(isSmallBody(stroke(1.4, 0.4, 0.4, 700, 900), LINE, policy)).toBe(false);
+  });
+  it('a small body past the gap ends the word before it at its pen up (it was taken into the word before)', () => {
+    const meem = stroke(1.1 + 0.3, 0.18, 0.18, 700, 900);
+    expect(wordBoundary([word, meem], 900, LINE, policy, exp)).toMatchObject({ kind: 'finish', reason: 'next-word', count: 1 });
+    // Inside the gap it is the same word.
+    expect(wordBoundary([word, stroke(1.1 + 0.2, 0.18, 0.18, 700, 900)], 900, LINE, policy, exp).kind).toBe('wait');
+    // When it raises the score by the margin it joins, as any stroke does.
+    expect(wordBoundary([word, meem], 900, LINE, policy, expectOf([target(1, 0, 1)], byCount(0, 70, 80))).kind).toBe('wait');
+  });
+  it('a hamza or a dot past the gap still never starts the next word', () => {
+    expect(wordBoundary([word, stroke(1.4, 0.18, 0.18, 700, 900, 0.55)], 900, LINE, policy, exp).kind).toBe('wait');
+    expect(wordBoundary([word, dot(1.4, -0.2, 700)], 900, LINE, policy, exp).kind).toBe('wait');
+  });
+});
+
+/**
+ * TO-54 item B (cold run friction 19): where the next word may have started, for the writing pad's check that the strokes
+ * from there are the next word when the rule kept a wrong word whole.
+ */
+describe('TO-54 B: next-word starts in kept ink', () => {
+  const policy = boundaryPolicy();
+  const word = stroke(0, 1.1, 0.35, 0, 600);
+  it('lists the strokes started past the gap, on the line, the widest gap first', () => {
+    const piece = stroke(1.1 + 0.3, 0.2, 0.6, 700, 800);
+    const next = stroke(1.1 + 0.3 + 0.2 + 0.5, 0.6, 0.4, 900, 1100);
+    const inside = stroke(1.1 + 0.3 + 0.2 + 0.5 + 0.6 + 0.1, 0.3, 0.3, 1200, 1300);
+    expect(nextWordStarts([word, piece, next, inside], LINE, policy)).toEqual([2, 1]);
+  });
+  it('never a dot, a hamza above the line, a stroke inside the gap or one still being written; a small body counts', () => {
+    expect(nextWordStarts([word, dot(1.6, 0.1, 700)], LINE, policy)).toEqual([]);
+    expect(nextWordStarts([word, stroke(1.4, 0.18, 0.18, 700, 900, 0.55)], LINE, policy)).toEqual([]);
+    expect(nextWordStarts([word, stroke(1.1 + 0.2, 0.5, 0.4, 700, 900)], LINE, policy)).toEqual([]);
+    expect(nextWordStarts([word, stroke(1.6, 0.5, 0.4, 700, null)], LINE, policy)).toEqual([]);
+    expect(nextWordStarts([word, stroke(1.4, 0.18, 0.18, 700, 900)], LINE, policy)).toEqual([1]);
+  });
+  it('needs a body before it: a dot then a stroke is not a word and the next', () => {
+    expect(nextWordStarts([dot(0, 0.3, 0), stroke(0.5, 0.5, 0.4, 100, 300)], LINE, policy)).toEqual([]);
   });
 });

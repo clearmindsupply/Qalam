@@ -12,7 +12,11 @@ import { arabic, ARABIC_LETTER_NAMES } from '../script/arabic';
 import {
   boundaryPolicy,
   expectationFor,
+  gracePending,
+  nextWordStarts,
+  splittable,
   wordBoundary,
+  type BoundaryPolicy,
   type Hover,
   type PenStroke,
   type TargetShape,
@@ -85,6 +89,12 @@ const WROTE_REST = 300;
 const PAD_IN_VIEW = 240;
 /** And the ink with this much room below it (TO-32 IV&V F-2), px. */
 const INK_MARGIN = 16;
+
+/** What a longer wait waits for, in the bar while its dotted wait line shows (TO-54 item E). */
+const WAIT_NOTE = {
+  dots: 'Waiting a little longer for any dots or hamza.',
+  parts: 'Waiting a little longer for the rest of the word.',
+} as const;
 
 /** Render runs of Arabic inside an English hint in the Naskh face. */
 function withArabic(text: string) {
@@ -868,8 +878,12 @@ export function WritingExercise({
 
   const uncheckedStrokes = () => (pad.current?.strokes() ?? []).filter((s) => !heldRef.current.includes(s.id));
 
-  /** Show the wait line under the unchecked ink at 0.4 of the wait, filling over the rest (section 4). */
-  const scheduleWait = (ink: Stroke[], until: number, now: number) => {
+  /**
+   * Show the wait line under the unchecked ink at 0.4 of the wait, filling over the rest (section 4). A wait made longer
+   * because the ink has fewer dots or parts than the word could have (the boundary's grace, three quarters of the pause)
+   * says so: the line is dotted and the bar says what it waits for (TO-54 item E, cold run friction 25).
+   */
+  const scheduleWait = (ink: Stroke[], until: number, now: number, why: 'pause' | 'dots' | 'parts') => {
     const lastUp = Math.max(...ink.map((s) => ups.current.get(s.id) ?? s.points[s.points.length - 1].t));
     if (cueFor.current === lastUp) return;
     if (cueTimer.current) clearTimeout(cueTimer.current);
@@ -882,6 +896,7 @@ export function WritingExercise({
       setCue({
         key: keySeq.current++,
         kind: 'waiting',
+        longer: why === 'pause' ? undefined : why,
         left: b.x0 + 4,
         width: Math.max(4, b.x1 - b.x0 - 8),
         top: Math.min(FL.h - 8, Math.max(FL.cue, b.y1 + 6)),
@@ -890,6 +905,71 @@ export function WritingExercise({
     };
     if (now >= showAt) show();
     else cueTimer.current = setTimeout(show, showAt - now);
+  };
+
+  /** What the next word can be, for the boundary: the live targets' shapes, and the item's scorer on the first `count` strokes (R-76). */
+  const expectFor = (ink: Stroke[], targets: Target[], FL: FlowLine, policy: BoundaryPolicy): WordExpectation => ({
+    ...expectationFor(
+      shapesFor(targets, FL),
+      policy,
+      (count) => shapeScoreFor(ink.slice(0, count)),
+      (count) => passesFor(ink, count),
+    ),
+    scoreEach: (count) => shapeScoresFor(ink.slice(0, count)),
+    passEach: (count) => passesEachFor(ink.slice(0, count)),
+    pieceFitEach: (ks) => pieceFitsFor(ks.map((k) => ink[k])),
+  });
+
+  /**
+   * How many of these unchecked strokes make the first word, by the next-word rule alone (no pause): the ink may hold
+   * more than one word when Check word is pressed, as with Check words as I write off (TO-54 item D, cold run
+   * friction 24). All of it when no stroke starts the next word.
+   */
+  const firstWordOf = (ink: Stroke[]): number => {
+    const FL = Lref.current;
+    const v = sentenceView(candidates, wordsRef.current);
+    if (ink.length < 2 || !FL.w || !v.targets.length) return ink.length;
+    const policy = boundaryPolicy(getSettings().checkPause);
+    const pens = ink.map((s) => penStrokeOf(s, ups.current.get(s.id) ?? s.points[s.points.length - 1].t));
+    const b = wordBoundary(pens, performance.now(), padLine(FL, script), policy, expectFor(ink, v.targets, FL, policy), null);
+    // Only a first part that passes is a word on its own; a wrong word is checked whole, as before (TO-54 IV&V F-2:
+    // كتاب written for أنا was split, and its rest was checked with the next word).
+    return b.kind === 'finish' && b.reason === 'next-word' && bestFor(ink.slice(0, b.count))?.ok ? b.count : ink.length;
+  };
+
+  /** What the word after this one can be: the next word of every answer still possible, whichever live target this word is. */
+  const nextTargetsOf = (targets: Target[]): Target[] => {
+    const out: Target[] = [];
+    for (const t of targets)
+      for (const n of sentenceView(candidates, [...wordsRef.current, { word: t.text, score: 0, firstTry: true, skipped: false }]).targets)
+        if (!out.some((o) => o.text === n.text)) out.push(n);
+    return out;
+  };
+
+  /**
+   * TO-54 item B (cold run friction 19): a wrong word written on at once could keep the next word's strokes, when they
+   * raised its score by R-75's margin or within its reach, so the two were checked together at the pause, the miss came
+   * seconds late, and Skip word took the next word's ink with it. When the ink passes no live target and the strokes
+   * from a next-word start (nextWordStarts, the widest gap first) pass a target of the next word, after strokes the
+   * next-word rule could end as a word (splittable), the word ends there,
+   * at once: it is checked by itself, and the strokes after it are the next word's (held while a miss shows, and kept
+   * by Skip word). A right word merged the same way is set right. Not in trace, where each word is written on its ghost.
+   */
+  const nextWordCut = (ink: Stroke[], pens: PenStroke[], targets: Target[], FL: FlowLine, policy: BoundaryPolicy): number | null => {
+    if (ex.mode === 'trace' || ink.length < 2) return null;
+    const starts = nextWordStarts(pens, padLine(FL, script), policy);
+    if (!starts.length) return null;
+    const next = nextTargetsOf(targets);
+    if (!next.length || bestFor(ink)?.ok) return null;
+    const line = padLine(FL, script);
+    const exp = expectFor(ink, targets, FL, policy);
+    for (const j of starts.slice(0, 2)) {
+      // The strokes before must be a word the next-word rule could end (splittable: big enough, or a pass), never a
+      // part of one: المطبخ written wide is its alif, then لمطبخ, which also passes as أكبر.
+      if (!splittable(pens.slice(0, j), line, policy, exp)) continue;
+      if (next.some((tg) => scoreTarget(ink.slice(j), tg)?.ok)) return j;
+    }
+    return null;
   };
 
   /** Ask the boundary module whether the unchecked ink is a finished word (at pen-down, pen-up and its timer). */
@@ -907,24 +987,23 @@ export function WritingExercise({
     if (a) pens.push({ down: a.t, up: null, start: { x: a.x, y: a.y }, box: { x0: a.x, y0: a.y, x1: a.x, y1: a.y }, length: 0 });
     const now = performance.now();
     const policy = boundaryPolicy(getSettings().checkPause);
-    // The score is the item's own scorer on the first `count` strokes against the live targets (R-76).
-    const exp: WordExpectation = {
-      ...expectationFor(
-        shapesFor(v.targets, FL),
-        policy,
-        (count) => shapeScoreFor(ink.slice(0, count)),
-        (count) => passesFor(ink, count),
-      ),
-      scoreEach: (count) => shapeScoresFor(ink.slice(0, count)),
-      passEach: (count) => passesEachFor(ink.slice(0, count)),
-      pieceFitEach: (ks) => pieceFitsFor(ks.map((k) => ink[k])),
-    };
-    const b = wordBoundary(pens, now, padLine(FL, script), policy, exp, hover.current);
-    if (b.kind === 'finish') {
+    const line = padLine(FL, script);
+    const exp = expectFor(ink, v.targets, FL, policy);
+    const b = wordBoundary(pens, now, line, policy, exp, hover.current);
+    // A word the rule kept whole whose strokes from a next-word start are the next word (TO-54 B), only at the plain
+    // pause: with every stroke up and no dots, hamza or parts still due by the grace, waiting or at its end. While the
+    // grace runs the word may still be being written, body first (TO-54 IV&V F-1: سأسافر, whose فر passes as إلى).
+    const plain =
+      !a &&
+      ((b.kind === 'wait' && b.reason === 'pause') ||
+        (b.kind === 'finish' && b.reason === 'pause' && !gracePending(pens, line, policy, exp)));
+    const cut = plain ? nextWordCut(ink, pens, v.targets, FL, policy) : null;
+    if (b.kind === 'finish' || cut !== null) {
+      const count = cut ?? (b.kind === 'finish' ? b.count : ink.length);
       cancelIdle();
-      flowCheck(ink.slice(0, b.count), b.reason);
+      flowCheck(ink.slice(0, count), cut !== null ? 'next-word' : b.kind === 'finish' ? b.reason : 'pause');
       // The next word started: its strokes are unchecked ink, judged in their turn.
-      if (b.count < ink.length && !attemptRef.current && !sentRef.current.done) timer.current = setTimeout(() => evaluateRef.current(), 0);
+      if (count < ink.length && !attemptRef.current && !sentRef.current.done) timer.current = setTimeout(() => evaluateRef.current(), 0);
       return;
     }
     if (b.kind === 'cue') {
@@ -937,7 +1016,7 @@ export function WritingExercise({
     if (!a) precompute(ink);
     if (b.until !== null) timer.current = setTimeout(() => evaluateRef.current(), Math.max(0, b.until - now) + 2);
     if (b.reason === 'small' || b.until === null) hideWait();
-    else scheduleWait(ink, b.until, now);
+    else scheduleWait(ink, b.until, now, b.reason);
   };
   const evaluateRef = useRef(evaluate);
   useEffect(() => {
@@ -1188,11 +1267,23 @@ export function WritingExercise({
     }
   };
 
+  /**
+   * Check word: the word in progress is checked at once. When the unchecked ink holds more than one word (written on
+   * with Check words as I write off), each is checked as its own word, in turn, as the line would have checked them
+   * (TO-54 item D): a right word is set and the next is checked; a miss holds the rest as the next word's start.
+   */
   const checkWordNow = () => {
     if (finished || attemptRef.current) return;
     interrupt();
-    flowCheck(uncheckedStrokes(), 'button');
+    const ink = uncheckedStrokes();
+    const n = firstWordOf(ink);
+    flowCheck(ink.slice(0, n), 'button');
+    if (n < ink.length && !attemptRef.current && !sentRef.current.done) timer.current = setTimeout(() => checkWordRef.current(), 0);
   };
+  const checkWordRef = useRef(checkWordNow);
+  useEffect(() => {
+    checkWordRef.current = checkWordNow;
+  });
 
   const onFlowStrokeStart = (at: StrokeStart) => {
     pauseWrote();
@@ -1285,6 +1376,7 @@ export function WritingExercise({
     const strokes = p.strokes();
     if (!strokes.length) return;
     let best: Attempt | null = null;
+    let own: Attempt | null = null;
     let bestMs = 0;
     for (const tg of targets) {
       const tl = tg.text === current ? L1 : layoutLine(L1.w, L1.h, tg.text, script);
@@ -1293,6 +1385,7 @@ export function WritingExercise({
       const ms = performance.now() - t0;
       if (!result) continue;
       const ok = result.score >= pass;
+      if (tg.text === ex.text) own = { target: tg, result, layout: tl, ok };
       if (!best || Number(ok) > Number(best.ok) || (ok === best.ok && result.score > best.result.score)) {
         best = { target: tg, result, layout: tl, ok };
         bestMs = ms;
@@ -1301,7 +1394,9 @@ export function WritingExercise({
     if (!best) return;
     stopDemo();
     if (!best.ok) {
-      grade(best, strokes, L1);
+      // Copy and Trace show the item's own word: a miss is explained against it, never against another accepted
+      // answer the ink happened to fit better (TO-54 item K, R-145; the sentence line does the same since TO-53 H).
+      grade((ex.mode !== 'recall' && own) || best, strokes, L1);
       return;
     }
     // G1 (R-113): the scorer accepted; the recognizer may still name another course word. The grade
@@ -1416,6 +1511,36 @@ export function WritingExercise({
     setCue(null);
     settleFrom.current = null;
     commitFlowWord(sentRef.current, target, 0, { last, strokes: missed, skipped: true });
+    if (!last && back.length && p) {
+      // The held strokes are the start of the next word. When the rest of a miss the line cut short comes before the
+      // next word's strokes, it fades: the strokes stay from the next-word start whose strokes pass as the next word
+      // (TO-54 IV&V F-2). When they pass as the next word, they are checked by themselves after a rest counted from Skip
+      // word, since the learner stopped writing to read the miss (TO-54 item C, cold run friction 23). Otherwise they
+      // stay as they are, the start of a word still being written, checked with what comes next.
+      const { kept, passes } = keptAfterSkip(p.strokes().filter((x) => back.includes(x.id)));
+      const gone = back.filter((id) => !kept.includes(id));
+      if (gone.length) addFade(p.takeStrokes(gone));
+      if (passes) {
+        const t = performance.now();
+        for (const id of kept) ups.current.set(id, t);
+        lastUp.current = t;
+        if (timer.current) clearTimeout(timer.current);
+        timer.current = setTimeout(() => evaluateRef.current(), 0);
+      }
+    }
+  };
+
+  /** What stays of the held strokes after Skip word: all, or from the next-word start whose strokes pass as the next word. */
+  const keptAfterSkip = (held: Stroke[]): { kept: number[]; passes: boolean } => {
+    const FL = Lref.current;
+    const next = sentenceView(candidates, wordsRef.current).targets;
+    const all = held.map((x) => x.id);
+    const ok = (ss: Stroke[]) => ss.length > 0 && next.some((tg) => !!scoreTarget(ss, tg)?.ok);
+    if (!held.length || !next.length || !FL.w) return { kept: all, passes: false };
+    if (ok(held)) return { kept: all, passes: true };
+    const pens = held.map((x) => penStrokeOf(x, ups.current.get(x.id) ?? x.points[x.points.length - 1].t));
+    const j = nextWordStarts(pens, padLine(FL, script), boundaryPolicy(getSettings().checkPause)).find((k) => ok(held.slice(k)));
+    return j === undefined ? { kept: all, passes: false } : { kept: held.slice(j).map((x) => x.id), passes: true };
   };
 
   /** Done (6.2): the sentence ends with the words set; unchecked ink is dropped, never checked. */
@@ -1730,6 +1855,10 @@ export function WritingExercise({
       ) : offers ? (
         <p className="flow-note" role="status">
           That is a full answer. Keep writing, or press Done.
+        </p>
+      ) : cue?.kind === 'waiting' && cue.longer ? (
+        <p className="flow-note flow-wait-note" role="status">
+          {WAIT_NOTE[cue.longer]}
         </p>
       ) : undefined,
     };

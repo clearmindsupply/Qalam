@@ -257,6 +257,42 @@ test('a Today with every item skipped is not done: the card keeps offering it', 
   await expect(page.getByRole('button', { name: 'Start today', exact: true })).toBeVisible();
 });
 
+/**
+ * TO-52 IV&V N-1 (ruling R-144, TO-54 item J): a Today finished earlier, played again with Practice again on its
+ * summary and every item skipped, stays done: the summary must not say "not done yet" while the card says done.
+ */
+test('a finished Today played again and fully skipped does not say it is not done', async ({ page }) => {
+  const progress: Progress = { 'm1-l1': whole('m1-l1'), 'm1-l2': whole('m1-l2') };
+  await openWith(page, '', progress);
+  await page.getByRole('button', { name: 'Start today', exact: true }).click();
+  const skipToEnd = async () => {
+    while ((await page.locator('.done').count()) === 0) {
+      if (await page.locator('.ex-intro').count()) await page.locator('.checkbar .btn-primary').click();
+      else await skipItem(page);
+    }
+  };
+  await answerOne(page);
+  await skipToEnd();
+  await expect(page.getByRole('heading', { name: 'Today complete' })).toBeVisible();
+  // Played again in place, every item skipped.
+  await page.getByRole('button', { name: 'Practice again', exact: true }).click();
+  await skipToEnd();
+  await expect(page.getByRole('heading', { name: 'Today: every item skipped' })).toBeVisible();
+  await expect(page.locator('.done-note')).toHaveText(
+    'Every item was skipped, so there is no XP this time. Today stays done from earlier.',
+  );
+  await expect(page.locator('.done-note')).not.toContainText('not done');
+  await finishWith(page, 'Back to the course');
+  await expect(page.locator('.today-card')).toHaveClass(/is-done/);
+  await expect(page.locator('.today-label')).toHaveText('Today: done');
+  // From the card's Practice again too.
+  await page.getByRole('button', { name: 'Practice again', exact: true }).click();
+  await skipToEnd();
+  await expect(page.locator('.done-note')).toHaveText(
+    'Every item was skipped, so there is no XP this time. Today stays done from earlier.',
+  );
+});
+
 test('Practice opens on what the learner has studied, and a lesson can be picked within a module', async ({ page }) => {
   // Without progress there is nothing studied: the whole course is the default.
   await open(page, 'practice');

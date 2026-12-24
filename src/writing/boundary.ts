@@ -180,6 +180,13 @@ export interface BoundaryPolicy {
   bandEm: number;
   /** A stroke smaller than this many ems that is also short counts as a dot mark */
   dotEm: number;
+  /**
+   * A dot-sized stroke that spans at least this many ems and sits on the line (`onLineEm`) is a small body: it may start
+   * the next word (TO-54 item A). A tap or a dot never spans this much.
+   */
+  smallBodyEm: number;
+  /** A small body reaches within this many ems of the baseline and rises above it, as a letter on the line does */
+  onLineEm: number;
   /** A pen hovering this close to the unchecked ink (ems) holds the timer, up to holdMaxMs past the usual deadline */
   hoverEm: number;
   holdMaxMs: number;
@@ -222,6 +229,17 @@ export const PIECE_MARGIN = 10;
 export const WHOLE_FLOOR = 80;
 export const WHOLE_MARGIN = 10;
 
+/**
+ * The small body (TO-54 item A, cold run friction 20 and part of 19). A first stroke of the next word written small,
+ * such as the م of من or the ع of عملت at 0.7 of the print's width at 390 px (10 to 14 px on a 56 px line, 0.18 to 0.25
+ * em), is under the dot size, so the next-word rule never weighed it, and the word before it was checked together with
+ * the next word at the pause, and missed. A dot-sized stroke that spans 0.15 em or more and sits on the line (its
+ * bottom within 0.12 em of the baseline, its top above it) is weighed like any other stroke. Dots and taps span less
+ * (a dot at the line's size is about 0.06 to 0.12 em), and a dot or a hamza lies above or below the line.
+ */
+export const SMALL_BODY_EM = 0.15;
+export const ON_LINE_EM = 0.12;
+
 export function boundaryPolicy(pause: PauseSetting = 'normal'): BoundaryPolicy {
   const pauseMs = PAUSE_MS[pause];
   return {
@@ -243,6 +261,8 @@ export function boundaryPolicy(pause: PauseSetting = 'normal'): BoundaryPolicy {
     minBodyEm: 0.25,
     bandEm: 0.5,
     dotEm: 0.3,
+    smallBodyEm: SMALL_BODY_EM,
+    onLineEm: ON_LINE_EM,
     hoverEm: 0.5,
     holdMaxMs: pauseMs,
   };
@@ -268,6 +288,16 @@ const unionAll = (bs: Box[]): Box => union0(bs)!;
 
 export const isDotMark = (s: PenStroke, line: PadLine, p: BoundaryPolicy) =>
   Math.max(bw(s.box), bh(s.box)) < p.dotEm * line.em && s.length < 2 * p.dotEm * line.em;
+
+/**
+ * A small body: a dot-sized stroke that spans `smallBodyEm` and sits on the line, as a small letter does (the م of من
+ * written at 0.7 of its width at 390 px). It may start the next word; a dot or a tap never does (TO-54 item A).
+ */
+export const isSmallBody = (s: PenStroke, line: PadLine, p: BoundaryPolicy) =>
+  isDotMark(s, line, p) &&
+  Math.max(bw(s.box), bh(s.box)) >= p.smallBodyEm * line.em &&
+  s.box.y1 >= line.baseline - p.onLineEm * line.em &&
+  s.box.y0 < line.baseline;
 
 /** A mark on the model: a dot-sized piece, judged by the same size rule as `isDotMark`. */
 const isMarkBox = (b: Box, fontSize: number, p: BoundaryPolicy) => Math.max(bw(b), bh(b)) < p.dotEm * fontSize;
@@ -322,6 +352,22 @@ export function inkCounts(strokes: readonly PenStroke[], line: PadLine, p: Bound
     end = Math.max(end, x1);
   }
   return { marks, parts };
+}
+
+/**
+ * What the ink may still lack, by the pause's grace: fewer marks (dots, hamza) than the most any live target has, or,
+ * with the marks there, fewer parts. While either is pending the word may still be being written (TO-54 IV&V F-1: a word
+ * written body first, its dots to come), so nothing but the pause may end it.
+ */
+export function gracePending(
+  strokes: readonly PenStroke[],
+  line: PadLine,
+  p: BoundaryPolicy,
+  expect?: WordExpectation,
+): 'dots' | 'parts' | null {
+  if (!expect) return null;
+  const ink = inkCounts(strokes, line, p);
+  return ink.marks < expect.marks ? 'dots' : ink.parts < expect.parts ? 'parts' : null;
 }
 
 /** Is this ink big enough to be the whole word: a body stroke, and 0.6 of the narrowest possible word's centreline (R-87 part 1)? */
@@ -534,6 +580,28 @@ function lastRun(strokes: readonly PenStroke[], line: PadLine, p: BoundaryPolicy
   return run.sort((a, b) => a - b);
 }
 
+/**
+ * Where the next word may have started in this ink (TO-54 item B): each stroke that the next-word rule would weigh (on
+ * the line, not a dot mark unless a small body, started past the gap beyond the ink before it, after a body stroke), by
+ * index, the widest gap first. The caller asks whether the strokes from there are the next word (WritingExercise: the
+ * ink fails this word, and they pass the next one), for a word the rule kept whole because the stroke raised its score.
+ */
+export function nextWordStarts(strokes: readonly PenStroke[], line: PadLine, policy: BoundaryPolicy): number[] {
+  const top = line.ascender - policy.bandEm * line.em,
+    bottom = line.descender + policy.bandEm * line.em;
+  const out: { j: number; gap: number }[] = [];
+  for (let j = 1; j < strokes.length; j++) {
+    const s = strokes[j];
+    if (s.up === null || (isDotMark(s, line, policy) && !isSmallBody(s, line, policy))) continue;
+    if (s.start.y < top || s.start.y > bottom) continue;
+    const before = strokes.slice(0, j);
+    if (Math.max(...before.map((b) => Math.max(bw(b.box), bh(b.box)))) < policy.minBodyEm * line.em) continue;
+    const gap = beyond(s.box, unionAll(before.map((b) => b.box)), line.dir);
+    if (gap > policy.gapEm * line.em) out.push({ j, gap });
+  }
+  return out.sort((a, b) => b.gap - a.gap || a.j - b.j).map((x) => x.j);
+}
+
 export function wordBoundary(
   strokes: readonly PenStroke[],
   now: number,
@@ -544,7 +612,7 @@ export function wordBoundary(
 ): Boundary {
   if (!strokes.length) return { kind: 'empty' };
 
-  // Next word (R-75): at the pen up of a stroke S that is not a dot mark (a stray tap, a far dot),
+  // Next word (R-75): at the pen up of a stroke S that is not a dot mark (a stray tap, a far dot; a small body on the line counts, TO-54 A),
   // starts on the line past the gap beyond the ink A before it, after A is big enough to be a word.
   // S joins A only if the best score with S beats the best score without it by the margin.
   const score = expect?.score;
@@ -554,7 +622,8 @@ export function wordBoundary(
     for (let j = 1; j < strokes.length; j++) {
       const before = strokes.slice(0, j);
       const s = strokes[j];
-      if (s.up === null || isDotMark(s, line, policy)) continue;
+      // A dot mark is never the next word's start, but a small body on the line can be (TO-54 item A).
+      if (s.up === null || (isDotMark(s, line, policy) && !isSmallBody(s, line, policy))) continue;
       if (s.start.y < top || s.start.y > bottom) continue;
       if (beyond(s.box, unionAll(before.map((b) => b.box)), line.dir) <= policy.gapEm * line.em) continue;
       if (!splittable(before, line, policy, expect)) continue;
@@ -587,10 +656,10 @@ export function wordBoundary(
   if (!big && !expect?.passes) return { kind: 'wait', reason: 'small', until: null };
 
   const lastUp = Math.max(...strokes.map((s) => s.up ?? -Infinity));
-  const ink = inkCounts(strokes, line, policy);
   // The grace follows the most demanding target: it lengthens the wait, never decides a split.
-  const dotsPending = !!expect && ink.marks < expect.marks;
-  const partsPending = !!expect && !dotsPending && ink.parts < expect.parts;
+  const pending = gracePending(strokes, line, policy, expect);
+  const dotsPending = pending === 'dots';
+  const partsPending = pending === 'parts';
   let need = policy.pauseMs + (dotsPending || partsPending ? policy.dotGraceMs : 0);
   // A pen held just over the ink is about to add something (a dot, a hamza): wait while it stays, up to a limit.
   if (hover && now - hover.t < 150) {

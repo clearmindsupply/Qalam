@@ -3,7 +3,17 @@ import { findLesson, partsOf } from '../../src/course';
 import { COOLDOWN } from '../../src/course/keep';
 import { itemKey } from '../../src/course/review';
 import { gradedCount } from '../../src/exercises/run';
-import { answerOne, FAKE_SPEECH, open, pastCelebrations, penSession, skipItem, writeAllWithPen, writeOnPad } from './helpers';
+import {
+  answerOne,
+  FAKE_SPEECH,
+  open,
+  pastCelebrations,
+  penSession,
+  skipItem,
+  writeAllWithPen,
+  writeLineWord,
+  writeOnPad,
+} from './helpers';
 
 /** MER-02-gamify: Keep writing, badge unlocks, the streak over days, reduced motion, and the 390px budget (TO-20 F1). */
 
@@ -207,6 +217,37 @@ test('a badge unlock opens a dialog that takes focus, keeps Tab inside, and clos
   await expect(detail).toHaveCount(0);
   await expect(seal).toBeFocused();
   expect(await sideways(page)).toBe(0);
+});
+
+/**
+ * TO-55 IV&V MINOR-1 (ruling R-146, TO-54 item L): the written record names the items written, by review key, through
+ * the app's mapping from the Runner's places to the part's items (App.tsx). Only ak1-c1's Trace, the first item of its
+ * Write part since TO-53 item E, is written with the pen; every other item is skipped. A reversed mapping would credit
+ * the part's last item instead.
+ */
+test("writing only ak1-c1's Trace with the pen records exactly that item, and 1 of 10 sentences", async ({ page }) => {
+  await openWith(page, 'course/ak1-c1/written', {});
+  const part = findLesson('ak1-c1')!.lesson.parts.written ?? [];
+  const trace = part[0];
+  expect(trace.kind === 'write' && trace.mode === 'trace', 'Write starts with its Trace').toBe(true);
+  if (trace.kind !== 'write') return;
+  await expect(page.locator('.ex-sub')).toHaveText(trace.prompt);
+  const c = await penSession(page);
+  // Word by word on the line, each set by the pause before the next.
+  const words = trace.text.split(' ');
+  for (const w of words) {
+    await writeLineWord(page, c, w);
+    await expect(page.locator(`.aword.is-set:has-text("${w}")`).first()).toBeAttached({ timeout: 8000 });
+    await page.waitForTimeout(450);
+  }
+  await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'correct');
+  await page.locator('.checkbar').getByRole('button', { name: 'Continue' }).click();
+  await skipToEnd(page);
+  expect((await stored(page, 'qalam.course.v1'))['ak1-c1'].written.wrote).toEqual([itemKey(trace)]);
+  await page.locator('.done-foot').getByRole('button', { name: 'Back to lesson' }).click();
+  await pastCelebrations(page);
+  await page.goto(page.url().replace(/#.*$/, '#/achievements/badges'));
+  await expect(page.locator('#badge-sentences .badge-progress')).toHaveText('1 of 10 sentences');
 });
 
 test('the streak counts a day at 10 XP, carries into the next day, and ends after a missed day', async ({ page }) => {

@@ -363,16 +363,27 @@ describe('only items written with the pen and passed count as written (TO-52 A)'
     expect(writtenIn({}, l, 'written').size).toBe(0);
   });
 
-  it('keeps what each run wrote, across replays, and starts again when the part itself changed', () => {
+  it('keeps what each run wrote, across replays and when the part itself changed', () => {
     const total = gradedCount(items('m1-l2', 'written'));
     const [a, b] = keysAt('m1-l2', 'written', writeAt('m1-l2', 'written'));
     recordPart('m1-l2', 'written', 0, total, new Date(AT), []);
     recordPart('m1-l2', 'written', 1, total, new Date(AT), [b]);
     recordPart('m1-l2', 'written', 0, total, new Date(AT), [a]);
     expect(loadBadgesProgress()['m1-l2']?.written?.wrote).toEqual([a, b].sort());
-    // Another total: the part changed, so its record starts again.
+    // Another total (TO-52 IV&V N-2, R-144): the best starts again, but the written record is by key, so it is kept.
     recordPart('m1-l2', 'written', 0, total + 1, new Date(AT), [a]);
-    expect(loadBadgesProgress()['m1-l2']?.written?.wrote).toEqual([a]);
+    expect(loadBadgesProgress()['m1-l2']?.written?.wrote).toEqual([a, b].sort());
+    expect(loadBadgesProgress()['m1-l2']?.written?.total).toBe(total + 1);
+    expect(loadBadgesProgress()['m1-l2']?.written?.best).toBe(0);
+    recordPart('m1-l2', 'written', 0, total + 1, new Date(AT), []);
+    expect(loadBadgesProgress()['m1-l2']?.written?.wrote).toEqual([a, b].sort());
+  });
+
+  it('a record saved before, with no written list, stays as it is when the part changed (R-144 N-2)', () => {
+    const total = gradedCount(items('m1-l2', 'written'));
+    localStorage.setItem('qalam.course.v1', JSON.stringify({ 'm1-l2': { written: { best: 1, total, at: AT } } }));
+    recordPart('m1-l2', 'written', 0, total + 1, new Date(AT), []);
+    expect(loadBadgesProgress()['m1-l2']?.written?.wrote).toBeUndefined();
   });
 
   it('a record saved before stays as it counted after a replay, never lowered by it', () => {
