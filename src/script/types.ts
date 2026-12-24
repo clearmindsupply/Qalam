@@ -39,6 +39,13 @@ export interface ScriptConfig {
    * strokes of its own, often a little apart (TO-42A fix round 2, R-118).
    */
   finalPiece: (word: string) => { piece: string; before: string } | null;
+  /**
+   * The word as a hand that stopped one letter early writes it: the last letter and the marks on it taken off
+   * (فطور: فطو; أصبح: أصب; أنا: أن), or null for a word of one letter. Ink that passes is also fitted to this,
+   * and ink that fits it better than the word is the word without its last letter, so it does not pass (TO-56).
+   * Null for every word: no such check.
+   */
+  withoutLastLetter: (word: string) => string | null;
   /** Letters with dots: how many and on which side, for explanations; any other letter has none */
   letterDots: Record<string, [number, 'above' | 'below']>;
   /**

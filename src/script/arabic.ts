@@ -38,6 +38,15 @@ const finalPiece = (word: string) => {
 };
 
 /**
+ * The word without its last letter, harakat and all: فطور gives فطو, أصبح أصب, أنا أن, دَرْسٌ دَرْ. The
+ * letter before then ends the word, as it would in the shorter word. Null for one letter (و, بِ).
+ */
+const withoutLastLetter = (word: string) => {
+  const letters = word.trim().match(/.[\u064B-\u0652\u0670]*/gu) ?? [];
+  return letters.length < 2 ? null : letters.slice(0, -1).join('').trimEnd() || null;
+};
+
+/**
  * The hamza and the madda off their seats: أ, إ and آ as ا, ؤ as و and ئ as ى (a dotless tooth inside a
  * word), one letter for one, so every other letter keeps its shape and place. A hand writes these marks
  * after the letter under them: the alif of أنا first, then its hamza (the README's order on the line).
@@ -97,6 +106,7 @@ export const arabic: ScriptConfig = {
   normalize,
   skeleton,
   finalPiece,
+  withoutLastLetter,
   bareSeats,
 };
 

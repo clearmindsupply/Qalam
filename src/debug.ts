@@ -8,7 +8,7 @@ import { inkShape, RECOGNIZE, rankScope, recognize, scopeFor } from './writing/r
 import { missDeps, recognizeMiss } from './writing/recognizeRun';
 import { gatePad, PAD_GATE_BUDGET, padGate, padGateLog, scopeBuildLog, stubPadGate } from './writing/padGate';
 import { buildModelsIdle, buildWordModel, cachedModel, clearWordModels, wordModels } from './writing/wordModel';
-import { dotsIn, getRefInfo, scoreWriting, singleDotArea } from './writing/scorer';
+import { dotsIn, getRefInfo, lastLetterFitFor, scoreWriting, singleDotArea } from './writing/scorer';
 import { components, makeCanvas, readBitmap, thin } from './writing/raster';
 import { demoOrder } from './writing/demo';
 
@@ -23,6 +23,8 @@ export function installDebug() {
     layoutLine,
     getRefInfo,
     scoreWriting,
+    // The last-letter check's fits (TO-56): the word and the word without its last letter, or another shorter text.
+    lastLetterFit: lastLetterFitFor,
     // The recognizer behind "You wrote X" (TO-31): its policy, scope, word models and miss runner.
     RECOGNIZE,
     scopeFor: (targets: string[]) => scopeFor(targets, MODULES),
