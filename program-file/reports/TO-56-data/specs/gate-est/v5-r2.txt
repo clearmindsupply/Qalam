@@ -1,0 +1,12 @@
+START 2026-12-24T14:55:15Z v5 dist 661a079c5d79 load 7.70 7.45 6.88 4/544 22982
+  1) [chromium] › tests/e2e/padgate.spec.ts:343:7 › at 1368x912 › O-2: أسلوبها on "Write the word for: style" (أسلوب) is refused as أسلوبها, with no XP 
+    Error: expect(locator).toHaveAttribute(expected) failed
+    ../pw-gate-v5-2/padgate-at-1368x912-O-2-أس-d77cb-fused-as-أسلوبها-with-no-XP-chromium/test-failed-1.png
+  2) [chromium] › tests/e2e/padgate.spec.ts:343:7 › at 390x844 › O-2: أسلوبها on "Write the word for: style" (أسلوب) is refused as أسلوبها, with no XP 
+    Error: expect(locator).toHaveAttribute(expected) failed
+    ../pw-gate-v5-2/padgate-at-390x844-O-2-أسل-df2e2-fused-as-أسلوبها-with-no-XP-chromium/test-failed-1.png
+  2 failed
+    [chromium] › tests/e2e/padgate.spec.ts:343:7 › at 1368x912 › O-2: أسلوبها on "Write the word for: style" (أسلوب) is refused as أسلوبها, with no XP 
+    [chromium] › tests/e2e/padgate.spec.ts:343:7 › at 390x844 › O-2: أسلوبها on "Write the word for: style" (أسلوب) is refused as أسلوبها, with no XP 
+  2 passed (1.9m)
+END 2026-12-24T14:57:09Z load 7.01 7.38 6.93 6/518 23638

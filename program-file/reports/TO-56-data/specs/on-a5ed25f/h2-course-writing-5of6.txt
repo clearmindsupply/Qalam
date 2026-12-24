@@ -1,0 +1,36 @@
+START 2026-12-24T15:19:16Z tree /home/claude/wt/TO-56 head 2c794b1 dist 63b861eb25ff load 5.76 5.24 5.32 4/534 27524
+Running 9 tests using 1 worker, shard 5 of 6
+[1/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Two: In the news
+[2/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Two: University today
+[3/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: Writers and their books
+  1) [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: Writers and their books 
+    Error: copy قد  {"size":[2400,840],"fs":279,"P":"0.99","R":"0.91","modelDots":2,"drawnDots":2,"taps":2}
+    expect(received).toBeGreaterThanOrEqual(expected)
+    Expected: >= 60
+    Received:    59
+      129 |         items.map(([mode, t]) => ({ drawn: t, target: t, mode })),
+      130 |       );
+    > 131 |       for (const r of res) expect(r.score, `${r.mode} ${r.target} ${r.dotHints} ${r.diag}`).toBeGreaterThanOrEqual(60);
+          |                                                                                             ^
+      132 |     });
+      133 |   }
+      134 | }
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../tmp/to56/pw-h2-course-writing-5/course-writing-Al-Kitaab-Part-Three-Writers-and-their-books-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../../../../tmp/to56/pw-h2-course-writing-5/course-writing-Al-Kitaab-Part-Three-Writers-and-their-books-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/to56/pw-h2-course-writing-5/course-writing-Al-Kitaab-Part-Three-Writers-and-their-books-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../../../../tmp/to56/pw-h2-course-writing-5/course-writing-Al-Kitaab-Part-Three-Writers-and-their-books-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+[4/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: Women, work and the law
+[5/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: Old tales today
+[6/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: Endowments and public institutions
+[7/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: A new generation
+[8/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: Arabic today and tomorrow
+[9/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: Religion and public life
+  1 failed
+    [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: Writers and their books 
+  8 passed (8.2m)
+END 2026-12-24T15:27:30Z load 4.42 5.12 5.32 3/388 28447

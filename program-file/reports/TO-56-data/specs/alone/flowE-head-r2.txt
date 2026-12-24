@@ -1,0 +1,5 @@
+START 2026-12-24T17:52:22Z head dist 35f170152992 load 9.49 7.61 5.08 5/453 32032
+[1/2] [chromium] › tests/e2e/flow.spec.ts:2139:5 › at 1368x912 › TO-54 E: a longer wait for dots shows a dotted wait line and says why in the bar
+[2/2] [chromium] › tests/e2e/flow.spec.ts:2139:5 › at 390x844 › TO-54 E: a longer wait for dots shows a dotted wait line and says why in the bar
+  2 passed (33.2s)
+END 2026-12-24T17:52:57Z load 9.50 7.81 5.24 7/455 32259

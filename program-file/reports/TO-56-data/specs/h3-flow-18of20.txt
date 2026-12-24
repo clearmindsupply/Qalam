@@ -1,0 +1,39 @@
+START 2026-12-24T17:35:33Z tree /home/claude/wt/TO-56 head 02c5552 dist 35f170152992 load 5.22 3.90 2.07 3/429 26812
+Running 8 tests using 1 worker, shard 18 of 20
+[1/8] [chromium] › tests/e2e/flow.spec.ts:2066:7 › at 390x844 › TO-54 IV&V F-2: طالبة written for ابن is cut short, and after Skip word عمي written at once is set
+[2/8] [chromium] › tests/e2e/flow.spec.ts:2092:5 › at 390x844 › TO-54 C: after Skip word the next word written on is checked by itself
+[3/8] [chromium] › tests/e2e/flow.spec.ts:2118:5 › at 390x844 › TO-54 D: with Check words as I write off, Check word judges two words written on as two words
+[4/8] [chromium] › tests/e2e/flow.spec.ts:2137:5 › at 390x844 › TO-54 E: a longer wait for dots shows a dotted wait line and says why in the bar
+  1) [chromium] › tests/e2e/flow.spec.ts:2137:5 › at 390x844 › TO-54 E: a longer wait for dots shows a dotted wait line and says why in the bar 
+    Error: expect(locator).toBeAttached() failed
+    Locator: locator('.flow-set[data-word="تخرجت"]')
+    Expected: attached
+    Timeout: 4000ms
+    Error: element(s) not found
+    Call log:
+      - Expect "toBeAttached" locator('.flow-set[data-word="تخرجت"]') with timeout 4000ms
+      - waiting for locator('.flow-set[data-word="تخرجت"]')
+      2149 |       // The dots come: after the pause alone the word is set, and the note goes.
+      2150 |       await writePadPaths(page, c, word.dots);
+    > 2151 |       await expect(typedWord(page, 'تخرجت')).toBeAttached({ timeout: 4000 });
+           |                                              ^
+      2152 |       await expect(bar(page).locator('.flow-wait-note')).toHaveCount(0);
+      2153 |       // A word with every dot written waits the pause alone: a plain wait line and no note.
+      2154 |       const two = await lineInk(page, 'من', g.F, (await flowGeom(page)).nextRight, g.baseline, 1);
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../tmp/to56/pw-h3-flow-18/flow-at-390x844-TO-54-E-a--338f9-ine-and-says-why-in-the-bar-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../../../../tmp/to56/pw-h3-flow-18/flow-at-390x844-TO-54-E-a--338f9-ine-and-says-why-in-the-bar-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/to56/pw-h3-flow-18/flow-at-390x844-TO-54-E-a--338f9-ine-and-says-why-in-the-bar-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../../../../tmp/to56/pw-h3-flow-18/flow-at-390x844-TO-54-E-a--338f9-ine-and-says-why-in-the-bar-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+[5/8] [chromium] › tests/e2e/flow.spec.ts:2162:5 › at 390x844 › reduced motion: the print is drawn at once, with no sweep and no running animation
+[6/8] [chromium] › tests/e2e/flow.spec.ts:2176:1 › R-98: a stroke cancelled mid-word on a single word pad is erased and never scored; the strokes before it stay
+[7/8] [chromium] › tests/e2e/flow.spec.ts:2249:1 › AF-5: the two settings sit under Grading, persist, travel in the progress file, and come back with it
+[8/8] [chromium] › tests/e2e/flow.spec.ts:2301:1 › R-71 (5): the sentence answer line has no stray ruled line when it wraps at 390 px
+  1 failed
+    [chromium] › tests/e2e/flow.spec.ts:2137:5 › at 390x844 › TO-54 E: a longer wait for dots shows a dotted wait line and says why in the bar 
+  7 passed (1.2m)
+END 2026-12-24T17:36:49Z load 5.62 4.31 2.36 3/290 27460

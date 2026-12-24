@@ -1,0 +1,12 @@
+START 2026-12-24T14:13:55Z tree /home/claude/wt/TO-56 head 64c6015 dist 602424404fab load 7.73 5.35 4.08 7/398 6212
+Running 13 tests using 1 worker, shard 1 of 1
+[1/13] [chromium] › tests/e2e/words.spec.ts:211:3 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 1: the first card is shown and spoken, Copy follows it, and words 1 and 2 are copied with the pen
+[2/13] [chromium] › tests/e2e/words.spec.ts:255:5 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 2: words 3 and 4 are copied with the pen
+[3/13] [chromium] › tests/e2e/words.spec.ts:255:5 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 3: words 5 and 6 are copied with the pen
+[4/13] [chromium] › tests/e2e/words.spec.ts:267:3 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 4: checks are graded, a wrong one names the answer and the pick, and words 1 and 2 are written from memory
+[5/13] [chromium] › tests/e2e/words.spec.ts:285:5 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 5: words 3 and 4 are written from memory
+[6/13] [chromium] › tests/e2e/words.spec.ts:285:5 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 6: words 5 and 6 are written from memory
+[7/13] [chromium] › tests/e2e/words.spec.ts:297:3 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 7: the part is scored and marked done, a word passed with the pen counts, and Review holds its misses
+[8/13] [chromium] › tests/e2e/words.spec.ts:337:1 › a choose item works from the keyboard: number keys pick, Enter checks, Enter continues
+[9/13] [chromium] › tests/e2e/words.spec.ts:360:1 › a hearing item plays its word, and with no Arabic voice it asks by meaning instead
+[10/13] [chromium] › tests/e2e/words.spec.ts:398:1 › the Word quiz drill runs a round of choose items

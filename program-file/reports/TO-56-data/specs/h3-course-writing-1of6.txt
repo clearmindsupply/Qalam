@@ -1,0 +1,13 @@
+START 2026-12-24T16:00:53Z tree /home/claude/wt/TO-56 head 02c5552 dist 35f170152992 load 5.67 5.46 5.69 3/374 8053
+Running 9 tests using 1 worker, shard 1 of 6
+[1/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Letters and sounds: Sounds, script, ا و ي
+[2/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Letters and sounds: ب ت ث
+[3/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Letters and sounds: ج ح خ
+[4/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Letters and sounds: Hamza, numbers, د ذ ر ز
+[5/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Letters and sounds: Shadda, س ش ص ض
+[6/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Letters and sounds: ة ط ظ ع غ
+[7/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Letters and sounds: ف ق ك ل
+[8/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Letters and sounds: م ن ه, more hamza
+[9/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Letters and sounds: The definite article
+  9 passed (3.0m)
+END 2026-12-24T16:03:53Z load 6.69 6.03 5.87 8/516 9026

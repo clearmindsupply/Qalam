@@ -1,0 +1,49 @@
+START 2026-12-24T14:32:19Z tree ecef2f7 (git archive) with the branch's tests/e2e/lastletter.spec.ts (90 s timeout on the pad tests), dist 99fe905b26bd load 6.46 7.40 6.52 7/518 12968
+[1/9] [chromium] › tests/e2e/lastletter.spec.ts:54:5 › a word without its last letter does not pass › أصب written for أصبح
+  1) [chromium] › tests/e2e/lastletter.spec.ts:54:5 › a word without its last letter does not pass › أصب written for أصبح 
+    Expected: < 60
+    Received:   91
+    ../pw-pins-base/lastletter-a-word-without--cbde6-t-pass-أصب-written-for-أصبح-chromium/test-failed-1.png
+[2/9] [chromium] › tests/e2e/lastletter.spec.ts:54:5 › a word without its last letter does not pass › المدار written for المدارس
+  2) [chromium] › tests/e2e/lastletter.spec.ts:54:5 › a word without its last letter does not pass › المدار written for المدارس 
+    Expected: < 60
+    Received:   83
+    ../pw-pins-base/lastletter-a-word-without--a4631--المدار-written-for-المدارس-chromium/test-failed-1.png
+[3/9] [chromium] › tests/e2e/lastletter.spec.ts:54:5 › a word without its last letter does not pass › الحم written for الحمد
+  3) [chromium] › tests/e2e/lastletter.spec.ts:54:5 › a word without its last letter does not pass › الحم written for الحمد 
+    Expected: < 60
+    Received:   93
+    ../pw-pins-base/lastletter-a-word-without--50383-pass-الحم-written-for-الحمد-chromium/test-failed-1.png
+[4/9] [chromium] › tests/e2e/lastletter.spec.ts:54:5 › a word without its last letter does not pass › أن written for أنا
+  4) [chromium] › tests/e2e/lastletter.spec.ts:54:5 › a word without its last letter does not pass › أن written for أنا 
+    Expected: < 60
+    Received:   89
+    ../pw-pins-base/lastletter-a-word-without--3e95e-not-pass-أن-written-for-أنا-chromium/test-failed-1.png
+[5/9] [chromium] › tests/e2e/lastletter.spec.ts:54:5 › a word without its last letter does not pass › سري written for سرير
+  5) [chromium] › tests/e2e/lastletter.spec.ts:54:5 › a word without its last letter does not pass › سري written for سرير 
+    Expected: < 60
+    Received:   91
+    ../pw-pins-base/lastletter-a-word-without--73967-t-pass-سري-written-for-سرير-chromium/test-failed-1.png
+[6/9] [chromium] › tests/e2e/lastletter.spec.ts:67:3 › a word without its last letter does not pass › the whole word still passes, with no hint about its last letter
+[7/9] [chromium] › tests/e2e/lastletter.spec.ts:110:1 › a trace that stops one letter early does not pass, and a whole trace does
+  6) [chromium] › tests/e2e/lastletter.spec.ts:110:1 › a trace that stops one letter early does not pass, and a whole trace does 
+    Expected: < 60
+    Received:   81
+    ../pw-pins-base/lastletter-a-trace-that-st-daefb-pass-and-a-whole-trace-does-chromium/test-failed-1.png
+[8/9] [chromium] › tests/e2e/lastletter.spec.ts:132:1 › on the أصبح Copy pad, أصب is a miss that names the missing letter
+  7) [chromium] › tests/e2e/lastletter.spec.ts:132:1 › on the أصبح Copy pad, أصب is a miss that names the missing letter 
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Expected: "wrong"
+    Received: "correct"
+    ../pw-pins-base/lastletter-on-the-أصبح-Cop-efc1b-at-names-the-missing-letter-chromium/test-failed-1.png
+[9/9] [chromium] › tests/e2e/lastletter.spec.ts:152:1 › on the أصبح Copy pad, the whole word passes
+  7 failed
+    [chromium] › tests/e2e/lastletter.spec.ts:54:5 › a word without its last letter does not pass › أصب written for أصبح 
+    [chromium] › tests/e2e/lastletter.spec.ts:54:5 › a word without its last letter does not pass › المدار written for المدارس 
+    [chromium] › tests/e2e/lastletter.spec.ts:54:5 › a word without its last letter does not pass › الحم written for الحمد 
+    [chromium] › tests/e2e/lastletter.spec.ts:54:5 › a word without its last letter does not pass › أن written for أنا 
+    [chromium] › tests/e2e/lastletter.spec.ts:54:5 › a word without its last letter does not pass › سري written for سرير 
+    [chromium] › tests/e2e/lastletter.spec.ts:110:1 › a trace that stops one letter early does not pass, and a whole trace does 
+    [chromium] › tests/e2e/lastletter.spec.ts:132:1 › on the أصبح Copy pad, أصب is a miss that names the missing letter 
+  2 passed (1.8m)
+END 2026-12-24T14:34:07Z load 8.88 8.11 6.88 4/541 14246

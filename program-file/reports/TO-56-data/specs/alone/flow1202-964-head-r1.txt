@@ -1,0 +1,10 @@
+START 2026-12-24T18:10:01Z head dist 35f170152992 load 2.17 2.96 4.23 1/150 3399
+  1) [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 1368x912 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right 
+    TimeoutError: page.waitForFunction: Timeout 8000ms exceeded.
+    ../../../../tmp/to56/pw-f1202-head-1/flow-at-1368x912-R-87-IV-V-d67f3-at-once-each-word-set-right-chromium/test-failed-1.png
+  2) [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 390x844 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right 
+    TimeoutError: page.waitForFunction: Timeout 8000ms exceeded.
+    ../../../../tmp/to56/pw-f1202-head-1/flow-at-390x844-R-87-IV-V--b4346-at-once-each-word-set-right-chromium/test-failed-1.png
+  2 failed
+  2 passed (1.9m)
+END 2026-12-24T18:11:57Z load 1.74 2.62 3.96 1/150 3767

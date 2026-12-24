@@ -1,0 +1,9 @@
+START 2026-12-24T15:50:00Z tree /home/claude/wt/TO-56 head 02c5552 dist 35f170152992 load 6.59 6.12 6.01 3/398 5242
+Running 5 tests using 1 worker, shard 2 of 2
+[1/5] [chromium] › tests/e2e/retry.spec.ts:323:3 › F-7 (R-71): a sentence word keeps the whole writing line in place in W1, W2 and S at 390x844
+[2/5] [chromium] › tests/e2e/retry.spec.ts:323:3 › F-7 (R-71): a sentence word keeps the whole writing line in place in W1, W2 and S at 360x780
+[3/5] [chromium] › tests/e2e/retry.spec.ts:384:1 › F-7: a single long word keeps 240 px of pad in W1, W2 and S at 390x844
+[4/5] [chromium] › tests/e2e/retry.spec.ts:415:1 › RT-6: an item skipped before any answer counts one answer, a miss, and earns nothing
+[5/5] [chromium] › tests/e2e/retry.spec.ts:424:1 › RT-7: a re-queued appearance gets its own retry, and earns nothing either way
+  5 passed (1.1m)
+END 2026-12-24T15:51:05Z load 6.31 6.12 6.02 6/398 5646

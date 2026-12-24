@@ -1,0 +1,36 @@
+START 2026-12-24T15:09:51Z tree /home/claude/wt/TO-56 head 2c794b1 dist 63b861eb25ff load 4.37 4.87 5.60 2/398 25775
+Running 9 tests using 1 worker, shard 3 of 6
+[1/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: Food and drink
+[2/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: Hot summers, cold winters
+[3/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: Free time
+[4/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: The oldest and the youngest
+[5/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: What I studied
+[6/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: My day
+[7/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: Where the family lives
+  1) [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: Where the family lives 
+    Error: trace هذا  {"size":[1100,480],"fs":279,"P":"1.00","R":"0.71","modelDots":1,"drawnDots":1,"taps":1}
+    expect(received).toBeGreaterThanOrEqual(expected)
+    Expected: >= 60
+    Received:    59
+      123 |         items.map(([mode, t]) => ({ drawn: t, target: t, mode })),
+      124 |       );
+    > 125 |       for (const r of res) expect(r.score, `${r.mode} ${r.target} ${r.dotHints} ${r.diag}`).toBeGreaterThanOrEqual(60);
+          |                                                                                             ^
+      126 |     });
+      127 |   }
+      128 | }
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../tmp/to56/pw-h2-course-writing-3/course-writing-Al-Kitaab-Part-One-Where-the-family-lives-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../../../../tmp/to56/pw-h2-course-writing-3/course-writing-Al-Kitaab-Part-One-Where-the-family-lives-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/to56/pw-h2-course-writing-3/course-writing-Al-Kitaab-Part-One-Where-the-family-lives-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../../../../tmp/to56/pw-h2-course-writing-3/course-writing-Al-Kitaab-Part-One-Where-the-family-lives-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+[8/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: Friends
+[9/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: A big decision
+  1 failed
+    [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: Where the family lives 
+  8 passed (3.6m)
+END 2026-12-24T15:13:29Z load 4.43 4.54 5.30 3/381 26352

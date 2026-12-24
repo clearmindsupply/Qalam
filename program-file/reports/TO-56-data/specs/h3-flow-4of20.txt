@@ -1,0 +1,14 @@
+START 2026-12-24T17:54:42Z tree /home/claude/wt/TO-56 head ae935ee dist 35f170152992 load 6.44 7.24 5.31 6/306 32479
+Running 8 tests using 1 worker, shard 4 of 20
+[1/8] [chromium] › tests/e2e/flow.spec.ts:1050:9 › at 1368x912 › TO-42A A, 40A-01: هذا with the dot after the alif, at 0.8x, 1x and 1.3x, is one word, right on the first try
+[2/8] [chromium] › tests/e2e/flow.spec.ts:1050:9 › at 1368x912 › TO-42A A, 40A-01: هذا with the dot before the alif, at 0.8x, 1x and 1.3x, is one word, right on the first try
+[3/8] [chromium] › tests/e2e/flow.spec.ts:1050:9 › at 1368x912 › TO-42A A, 40A-01: جدا with the dot after the alif, at 0.8x, 1x and 1.3x, is one word, right on the first try
+[4/8] [chromium] › tests/e2e/flow.spec.ts:1050:9 › at 1368x912 › TO-42A A, 40A-01: جدا with the dot before the alif, at 0.8x, 1x and 1.3x, is one word, right on the first try
+[5/8] [chromium] › tests/e2e/flow.spec.ts:1106:5 › at 1368x912 › R-98: a stroke cancelled mid-word on the line is erased and never checked; the strokes before it stay
+[6/8] [chromium] › tests/e2e/flow.spec.ts:1158:7 › at 1368x912 › TO-42A J, 40C-02 and 40C-03: course/ak2-l5/together "هذا سوء تفاهم بسيط" takes every accepted answer, word by word
+[7/8] [chromium] › tests/e2e/flow.spec.ts:1158:7 › at 1368x912 › TO-42A J, 40C-02 and 40C-03: course/ak2-l9/listen "هذا ليس خبرا سياسيا" takes every accepted answer, word by word
+[8/8] [chromium] › tests/e2e/flow.spec.ts:1158:7 › at 1368x912 › TO-42A J, 40C-02 and 40C-03: course/ak2-l1/listen "عندي سيارة" takes every accepted answer, word by word
+  Slow test file: [chromium] › tests/e2e/flow.spec.ts (7.4m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  8 passed (7.5m)
+END 2026-12-24T18:02:12Z load 5.44 5.87 5.35 2/304 2128

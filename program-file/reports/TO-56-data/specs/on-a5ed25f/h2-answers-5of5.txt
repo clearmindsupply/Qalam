@@ -1,0 +1,33 @@
+START 2026-12-24T15:00:09Z tree /home/claude/wt/TO-56 head c2afa3c dist 63b861eb25ff load 3.92 5.82 6.40 5/391 24131
+Running 1 test using 1 worker, shard 5 of 5
+[1/1] [chromium] › tests/e2e/answers.spec.ts:166:3 › TO-42A J: in ak3, every accepted answer of every item whose answers start with different words is taken word by word
+  1) [chromium] › tests/e2e/answers.spec.ts:166:3 › TO-42A J: in ak3, every accepted answer of every item whose answers start with different words is taken word by word 
+    Error: 71 items, 232 answers
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 4
+    + Received  + 1
+    - Array [
+    -   "ak3-l4/listen item 5 \"يمول المدارس والمستشفيات\", word 2 المدارس: cut after stroke 4 of 9",
+    -   "ak3-l4/listen item 5 \"المدارس والمستشفيات\", word 1 المدارس: cut after stroke 4 of 9",
+    - ]
+    + Array []
+      250 |       failures.map((f) => f.replace(/, set as .*$/, '')),
+      251 |       `${list.length} items, ${answers} answers`,
+    > 252 |     ).toEqual(known);
+          |       ^
+      253 |   });
+      254 |
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../tmp/to56/pw-h2-answers-5/answers-TO-42A-J-in-ak3-ev-652ee-words-is-taken-word-by-word-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../../../../tmp/to56/pw-h2-answers-5/answers-TO-42A-J-in-ak3-ev-652ee-words-is-taken-word-by-word-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/to56/pw-h2-answers-5/answers-TO-42A-J-in-ak3-ev-652ee-words-is-taken-word-by-word-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../../../../tmp/to56/pw-h2-answers-5/answers-TO-42A-J-in-ak3-ev-652ee-words-is-taken-word-by-word-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  Slow test file: [chromium] › tests/e2e/answers.spec.ts (5.2m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  1 failed
+    [chromium] › tests/e2e/answers.spec.ts:166:3 › TO-42A J: in ak3, every accepted answer of every item whose answers start with different words is taken word by word 
+END 2026-12-24T15:05:26Z load 4.58 4.86 5.79 3/393 24615

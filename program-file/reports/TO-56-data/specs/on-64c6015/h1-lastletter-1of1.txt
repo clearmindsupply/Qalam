@@ -1,0 +1,12 @@
+START 2026-12-24T14:11:27Z tree /home/claude/wt/TO-56 head 64c6015 dist 602424404fab load 4.57 3.67 3.40 6/494 5422
+Running 8 tests using 1 worker, shard 1 of 1
+[1/8] [chromium] › tests/e2e/lastletter.spec.ts:53:5 › a word without its last letter does not pass › أصب written for أصبح
+[2/8] [chromium] › tests/e2e/lastletter.spec.ts:53:5 › a word without its last letter does not pass › المدار written for المدارس
+[3/8] [chromium] › tests/e2e/lastletter.spec.ts:53:5 › a word without its last letter does not pass › الحم written for الحمد
+[4/8] [chromium] › tests/e2e/lastletter.spec.ts:53:5 › a word without its last letter does not pass › أن written for أنا
+[5/8] [chromium] › tests/e2e/lastletter.spec.ts:53:5 › a word without its last letter does not pass › سري written for سرير
+[6/8] [chromium] › tests/e2e/lastletter.spec.ts:66:3 › a word without its last letter does not pass › the whole word still passes, with no hint about its last letter
+[7/8] [chromium] › tests/e2e/lastletter.spec.ts:77:1 › on the أصبح Copy pad, أصب is a miss that names the missing letter
+[8/8] [chromium] › tests/e2e/lastletter.spec.ts:95:1 › on the أصبح Copy pad, the whole word passes
+  8 passed (1.5m)
+END 2026-12-24T14:12:59Z load 7.01 4.79 3.83 3/382 5888

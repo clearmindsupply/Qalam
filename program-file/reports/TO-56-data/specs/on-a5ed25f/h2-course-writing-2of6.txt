@@ -1,0 +1,36 @@
+START 2026-12-24T15:07:22Z tree /home/claude/wt/TO-56 head 2c794b1 dist 63b861eb25ff load 6.58 5.46 5.90 2/398 25174
+Running 9 tests using 1 worker, shard 2 of 6
+[1/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Letters and sounds: ى, dagger alif, tanwīn
+[2/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › First conversations: Greetings
+[3/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › First conversations: Names
+[4/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › First conversations: Do you speak Arabic?
+[5/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › First conversations: Where are you from?
+[6/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › First conversations: What's this?
+  1) [chromium] › tests/e2e/course-writing.spec.ts:118:5 › First conversations: What's this? ───────
+    Error: trace هذا  {"size":[1100,480],"fs":279,"P":"1.00","R":"0.71","modelDots":1,"drawnDots":1,"taps":1}
+    expect(received).toBeGreaterThanOrEqual(expected)
+    Expected: >= 60
+    Received:    59
+      123 |         items.map(([mode, t]) => ({ drawn: t, target: t, mode })),
+      124 |       );
+    > 125 |       for (const r of res) expect(r.score, `${r.mode} ${r.target} ${r.dotHints} ${r.diag}`).toBeGreaterThanOrEqual(60);
+          |                                                                                             ^
+      126 |     });
+      127 |   }
+      128 | }
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../tmp/to56/pw-h2-course-writing-2/course-writing-First-conversations-What-s-this--chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../../../../tmp/to56/pw-h2-course-writing-2/course-writing-First-conversations-What-s-this--chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/to56/pw-h2-course-writing-2/course-writing-First-conversations-What-s-this--chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../../../../tmp/to56/pw-h2-course-writing-2/course-writing-First-conversations-What-s-this--chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+[7/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: Who you are, where you live
+[8/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: On my own
+[9/9] [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: My father's family
+  1 failed
+    [chromium] › tests/e2e/course-writing.spec.ts:118:5 › First conversations: What's this? ────────
+  8 passed (2.5m)
+END 2026-12-24T15:09:51Z load 4.37 4.87 5.60 4/398 25765

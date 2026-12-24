@@ -1,0 +1,12 @@
+START 2026-12-24T17:56:44Z tree /home/claude/wt/TO-56 head ae935ee dist 35f170152992 load 6.28 6.74 5.36 8/302 660
+Running 8 tests using 1 worker, shard 10 of 20
+[1/8] [chromium] › tests/e2e/flow.spec.ts:581:5 › at 390x844 › R-77 F-11 (stated limit): a next word started less than 0.25F away joins the word and is checked with it at the pause
+[2/8] [chromium] › tests/e2e/flow.spec.ts:598:7 › at 390x844 › AF-5: the short pause sets a word 700 ms after the pen-up, with the wait line from 40 percent
+[3/8] [chromium] › tests/e2e/flow.spec.ts:598:7 › at 390x844 › AF-5: the normal pause sets a word 1200 ms after the pen-up, with the wait line from 40 percent
+[4/8] [chromium] › tests/e2e/flow.spec.ts:598:7 › at 390x844 › AF-5: the long pause sets a word 2000 ms after the pen-up, with the wait line from 40 percent
+[5/8] [chromium] › tests/e2e/flow.spec.ts:619:5 › at 390x844 › AF-4: never while the pen is down, never a dot alone, and dots added after the body are not cut off
+[6/8] [chromium] › tests/e2e/flow.spec.ts:705:5 › at 390x844 › AF-4, TO-28 F-1 a: a part written letter by letter, then a 1.5 s look before the last part, is not cut
+[7/8] [chromium] › tests/e2e/flow.spec.ts:722:5 › at 390x844 › AF-4, TO-28 F-1 b and d: أفهم with نعم also possible, its dot 1.5 s after the body and hamza, is not cut
+[8/8] [chromium] › tests/e2e/flow.spec.ts:735:5 › at 390x844 › AF-4, TO-28 F-1 d: the hamza written last, after a 1.5 s look, is not cut off
+  8 passed (58.9s)
+END 2026-12-24T17:57:44Z load 5.33 6.38 5.32 5/302 1001

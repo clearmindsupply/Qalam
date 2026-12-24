@@ -1,0 +1,13 @@
+START 2026-12-24T15:51:44Z tree /home/claude/wt/TO-56 head 02c5552 dist 35f170152992 load 6.99 6.33 6.09 5/396 6065
+Running 9 tests using 1 worker, shard 2 of 2
+[1/9] [chromium] › tests/e2e/course.spec.ts:212:1 › listen and answer accepts any of the listed answers, word by word
+[2/9] [chromium] › tests/e2e/course.spec.ts:237:1 › a full sentence is written one word at a time: a wrong word is shown, retried, or filled in
+[3/9] [chromium] › tests/e2e/course.spec.ts:293:1 › missed items come back in review on both tabs
+[4/9] [chromium] › tests/e2e/course.spec.ts:318:1 › the review card says when the next review is
+[5/9] [chromium] › tests/e2e/course.spec.ts:330:1 › finishing a part marks it done on the lesson and on the path
+[6/9] [chromium] › tests/e2e/course.spec.ts:352:1 › All together leads to Write about it, and the last letters unit leads to the next lesson
+[7/9] [chromium] › tests/e2e/course.spec.ts:375:1 › the lesson page names its unit as its module does, and lists only the words the unit teaches (40B-14, 40A-14)
+[8/9] [chromium] › tests/e2e/course.spec.ts:400:1 › the lesson page says under its title what Write about it asks, in the same plain words (TO-49 D)
+[9/9] [chromium] › tests/e2e/course.spec.ts:427:1 › a part summary reads cleanly after a title that ends in "?", and the last part of a unit leads to the next unit (40A-27, 40B-14)
+  9 passed (1.5m)
+END 2026-12-24T15:53:14Z load 5.62 6.03 6.00 2/398 6442

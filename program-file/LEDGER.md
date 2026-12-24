@@ -519,3 +519,9 @@
 2026-12-24 13:17 | TO-54 | PM | RULING | R-149: TO-54 closed; N-1 to TO-56 item G; N-2 and the settle to the engine order after test build 5 and the owner's checklist; padgate.spec:416 and flow.spec:1202 to R-89
 2026-12-24 13:17 | TO-54 | PM | CLOSED | merged at ecef2f7 (src, dist, tests, docs equal 0d4c532; dist 99fe905b as IV&V's fresh builds)
 2026-12-24 13:18 | TO-56 | ENGINEERING | DISPATCHED | model=opus | brief=task-orders/TO-56.md | worktree /home/claude/wt/TO-56 at ecef2f7
+2026-12-24 14:23 | LOOP | PM | HEARTBEAT | no restart (up 1:31); TO-56 at a5ed25f (3 commits: N-1 README, two scorer fixes), sweeps and traces running; next heartbeat in 90 minutes
+2026-12-24 15:54 | LOOP | PM | HEARTBEAT | no restart (up 3:02); TO-56 at 02c5552 (9 commits incl. scorer fixes, a padgate timing fix and test changes in answers, course-writing and scorer pins for IV&V to judge); 912 sweep and spec slices running; Surface not connected; next heartbeat in 90 minutes
+2026-12-24 17:26 | TO-56 | ENGINEERING | RESUMED | stopped by a server stop about 16:40Z after 3h 21m without a final report; host restarted 17:25Z; head 02c5552 (9 commits), draft report and data on disk; three killed runs (lane A, final spec slices, reverse flow slices) to re-run only where missing; next heartbeat in 90 minutes
+2026-12-24 18:48 | TO-56 | ENGINEERING | REPORTED | DONE WITH LIMITS | b7d97f6 (11 commits); dropped-last-letter 0 of 3,399 per size on course pads (about 1,390 before), K pads 6 of 108 (45 to 49); 0 right words refused reported; scorer.spec unchanged; four test edits and a 50 to 90 ms sentence-line delay for IV&V
+2026-12-24 18:48 | TO-56 | PM | RULING | R-150: report accepted for IV&V; test edits and latency to be settled by IV&V
+2026-12-24 18:48 | TO-56 | IVV | DISPATCHED | round 1 | model=opus | record due verification/TO-56-ivv.md

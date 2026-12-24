@@ -1,0 +1,5 @@
+START 2026-12-24T17:36:20Z tree /home/claude/wt/TO-56 head 02c5552 dist 35f170152992 load 5.18 4.10 2.23 7/444 27070
+Running 1 test using 1 worker, shard 4 of 5
+[1/1] [chromium] › tests/e2e/answers.spec.ts:166:3 › TO-42A J: in ak2, every accepted answer of every item whose answers start with different words is taken word by word
+  1 passed (3.8m)
+END 2026-12-24T17:40:08Z load 3.12 3.90 2.59 1/308 28363

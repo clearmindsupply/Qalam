@@ -1,0 +1,12 @@
+START 2026-12-24T15:45:51Z tree /home/claude/wt/TO-56 head 02c5552 dist 35f170152992 load 5.70 6.21 6.01 3/397 4053
+Running 8 tests using 1 worker, shard 2 of 3
+[1/8] [chromium] › tests/e2e/padgate.spec.ts:343:7 › at 390x844 › O-2: أسلوبها on "Write the word for: style" (أسلوب) is refused as أسلوبها, with no XP
+[2/8] [chromium] › tests/e2e/padgate.spec.ts:343:7 › at 390x844 › O-2: أسلوب on "Write the word for: style" (أسلوب) is accepted, with its XP
+[3/8] [chromium] › tests/e2e/padgate.spec.ts:371:5 › F-1 at 1368x912 › أمي written as the font writes it, on "Copy the word for: my mother", is accepted
+[4/8] [chromium] › tests/e2e/padgate.spec.ts:378:5 › F-1 at 1368x912 › أهلهم written as the font writes it is accepted
+[5/8] [chromium] › tests/e2e/padgate.spec.ts:371:5 › F-1 at 390x844 › أمي written as the font writes it, on "Copy the word for: my mother", is accepted
+[6/8] [chromium] › tests/e2e/padgate.spec.ts:378:5 › F-1 at 390x844 › أهلهم written as the font writes it is accepted
+[7/8] [chromium] › tests/e2e/padgate.spec.ts:387:1 › F-1 at 912x1368, the Surface in portrait: أحلام written at the pad’s own size, on "Copy the word for: dreams", is accepted
+[8/8] [chromium] › tests/e2e/padgate.spec.ts:405:5 › F-2 at 1368x912: ز with its tail run on, on "Copy zāy" is accepted
+  8 passed (1.9m)
+END 2026-12-24T15:47:48Z load 5.87 6.16 6.02 6/386 4541

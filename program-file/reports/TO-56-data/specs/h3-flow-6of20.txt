@@ -1,0 +1,12 @@
+START 2026-12-24T18:03:07Z tree /home/claude/wt/TO-56 head ae935ee dist 35f170152992 load 6.50 6.09 5.46 3/304 2438
+Running 8 tests using 1 worker, shard 6 of 20
+[1/8] [chromium] › tests/e2e/flow.spec.ts:1397:5 › at 1368x912 › AF-3, RT-14: a miss in place, the retry by pen right with no XP, decided once at the end, and back in review
+[2/8] [chromium] › tests/e2e/flow.spec.ts:1450:5 › at 1368x912 › AF-3: a retry missed gives W2, Show answer gives S, and Continue fills the word in red with no sweep
+[3/8] [chromium] › tests/e2e/flow.spec.ts:1572:5 › at 1368x912 › FLOW_SETTLE and R-73 N-1: a miss found as the next word starts shows at that stroke's pen-up, held; strokes inside the settle are held too
+[4/8] [chromium] › tests/e2e/flow.spec.ts:1596:5 › at 1368x912 › FLOW_SETTLE: Check word pressed while the pen is down shows the miss at the pen-up, and the settle holds the next stroke
+[5/8] [chromium] › tests/e2e/flow.spec.ts:1616:5 › at 1368x912 › FLOW_SETTLE: Try again by the button works at once; a retry missed by the pause gives W2 and Continue fills it in
+[6/8] [chromium] › tests/e2e/flow.spec.ts:1636:5 › at 1368x912 › Skip word keeps the stroke held in W1 as the start of the next word, at full ink
+[7/8] [chromium] › tests/e2e/flow.spec.ts:1652:5 › at 1368x912 › AF-6, TO-42A E: Hint shows the first word of one answer and its length; Done finishes a full shorter answer, by Enter when there is no ink
+[8/8] [chromium] › tests/e2e/flow.spec.ts:1701:5 › at 1368x912 › AF-6, TO-42A E: the Hint never repeats the prompt in English
+  8 passed (1.4m)
+END 2026-12-24T18:04:35Z load 5.58 5.83 5.42 6/294 2986

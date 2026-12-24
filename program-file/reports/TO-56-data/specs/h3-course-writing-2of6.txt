@@ -1,0 +1,13 @@
+START 2026-12-24T16:03:53Z tree /home/claude/wt/TO-56 head 02c5552 dist 35f170152992 load 6.69 6.03 5.87 4/516 9036
+Running 9 tests using 1 worker, shard 2 of 6
+[1/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Letters and sounds: ى, dagger alif, tanwīn
+[2/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › First conversations: Greetings
+[3/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › First conversations: Names
+[4/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › First conversations: Do you speak Arabic?
+[5/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › First conversations: Where are you from?
+[6/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › First conversations: What's this?
+[7/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part One: Who you are, where you live
+[8/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part One: On my own
+[9/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part One: My father's family
+  9 passed (4.1m)
+END 2026-12-24T16:08:01Z load 6.88 6.50 6.10 4/378 10160

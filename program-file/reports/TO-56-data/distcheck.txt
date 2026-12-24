@@ -1,0 +1,11 @@
+2e6af42 docs(readme): name the narrow wrong word that can take the next word (R-149 N-1) | no src change
+64c6015 fix(scorer): a word missing its last letter does not pass | fresh 602424404faba5c8 committed 602424404faba5c8 | EQUAL
+a5ed25f fix(scorer): a trace that stops one letter early does not pass | fresh 63b861eb25ffc879 committed 63b861eb25ffc879 | EQUAL
+9d31cc9 test(scorer): give the last-letter pad pins room on a busy host | no src change
+c2afa3c fix(padgate): plan the gate's steps by the scorer's time without the last-letter check | fresh 661a079c5d798f2d committed 661a079c5d798f2d | EQUAL
+2c794b1 test(answers): the two المدارس cuts are gone | no src change
+82f596e test(course-writing): draw traced words large, then lay them on the model | no src change
+ba785fd fix(scorer): a one-letter shorter word must fit clearly better | fresh 35f170152992b58c committed 35f170152992b58c | EQUAL
+02c5552 docs: a word missing its last letter is not accepted | no src change
+ae935ee test(flow): لم at 390 is now a miss in the R-90 residual, not set | no src change
+b7d97f6 test(flow): write ذ's tail in the لا هذا كتاب pin instead of moving the alif | no src change

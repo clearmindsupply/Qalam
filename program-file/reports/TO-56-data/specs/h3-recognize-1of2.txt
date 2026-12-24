@@ -1,0 +1,62 @@
+START 2026-12-24T15:53:14Z tree /home/claude/wt/TO-56 head 02c5552 dist 35f170152992 load 5.62 6.03 6.00 3/398 6453
+[chromium] › tests/e2e/recognize.spec.ts:434:3 › recognizer on synthetic ink (AF-9) › ink of a word removed from the scope names nothing
+Out of scope: 0 of 24 named (none).
+[3/9] [chromium] › tests/e2e/recognize.spec.ts:442:3 › recognizer on synthetic ink (AF-9) › with exclude, the missed target is never named, even when its own ink is written
+[chromium] › tests/e2e/recognize.spec.ts:442:3 › recognizer on synthetic ink (AF-9) › with exclude, the missed target is never named, even when its own ink is written
+┌─────────┬───────────┬────────────┬─────┬───────┬────────────────────────────────────┬───────────┐
+│ (index) │ t         │ seed       │ own │ kept  │ keptShortlist                      │ open      │
+├─────────┼───────────┼────────────┼─────┼───────┼────────────────────────────────────┼───────────┤
+│ 0       │ 'حبيب'    │ 55130240   │ 98  │ null  │ [ 'جيب', 'بحث', 'بيت' ]            │ 'حبيب'    │
+│ 1       │ 'حبيب'    │ 99         │ 98  │ 'جيب' │ [ 'جيب', 'بيت', 'بحث' ]            │ null      │
+│ 2       │ 'جميلة'   │ 1708980303 │ 97  │ null  │ [ 'طويلة', 'البيت', 'البنت' ]      │ 'جميلة'   │
+│ 3       │ 'جميلة'   │ 99         │ 98  │ null  │ [ 'طويلة', 'البيت', 'جميل' ]       │ 'جميلة'   │
+│ 4       │ 'هذا'     │ 1803543    │ 96  │ null  │ [ 'يا', 'مرحبا', 'ما' ]            │ null      │
+│ 5       │ 'هذا'     │ 99         │ 95  │ null  │ [ 'يا', 'مرحبا', 'ما' ]            │ null      │
+│ 6       │ 'هوايتي'  │ 66020580   │ 97  │ null  │ [ 'ساعتين', 'العربية', 'الرياضة' ] │ 'هوايتي'  │
+│ 7       │ 'هوايتي'  │ 99         │ 96  │ null  │ [ 'ساعتين', 'العربية', 'الرياضة' ] │ 'هوايتي'  │
+│ 8       │ 'سأدرس'   │ 1714405530 │ 97  │ null  │ [ 'سأسافر', 'الحمد', 'وأسكن' ]     │ 'سأدرس'   │
+│ 9       │ 'سأدرس'   │ 99         │ 93  │ null  │ [ 'سأترك', 'شارع', 'هي' ]          │ null      │
+│ 10      │ 'ضحكنا'   │ 1717493862 │ 98  │ null  │ [ 'الساعة', 'أصدقاء', 'متأكد' ]    │ 'ضحكنا'   │
+│ 11      │ 'ضحكنا'   │ 99         │ 97  │ null  │ [ 'قليلا', 'أحيانا', 'طالبة' ]     │ 'ضحكنا'   │
+│ 12      │ 'أكثر'    │ 54857325   │ 98  │ null  │ [ 'أشهر', 'في', 'لقد' ]            │ 'أكثر'    │
+│ 13      │ 'أكثر'    │ 99         │ 95  │ null  │ [ 'أشهر', 'في', 'لقد' ]            │ 'أكثر'    │
+│ 14      │ 'استطلاع' │ 964825456  │ 94  │ null  │ [ 'آخرون', 'عملي', 'وجدنا' ]       │ null      │
+│ 15      │ 'استطلاع' │ 99         │ 96  │ null  │ [ 'الصورة', 'آخرون', 'النواب' ]    │ 'استطلاع' │
+└─────────┴───────────┴────────────┴─────┴───────┴────────────────────────────────────┴───────────┘
+Ink of an excluded target named as another word: 1 of 16, حبيب (seed 99, 98 against itself) as جيب.
+[4/9] [chromium] › tests/e2e/recognize.spec.ts:490:3 › recognizer on synthetic ink (AF-9) › a run takes under 250 ms at lesson scope with a shortlist of 3, models built beforehand
+[chromium] › tests/e2e/recognize.spec.ts:490:3 › recognizer on synthetic ink (AF-9) › a run takes under 250 ms at lesson scope with a shortlist of 3, models built beforehand
+Per run, 24 runs, lesson scopes of 11 to 148 words, load average 4.83 on 2 CPUs.
+CPU: median 147, p90 211, max 273 ms. Wall: median 205, p90 263, max 362 ms. Longest step (wall): median 73, p90 111, max 146 ms.
+  1) [chromium] › tests/e2e/recognize.spec.ts:490:3 › recognizer on synthetic ink (AF-9) › a run takes under 250 ms at lesson scope with a shortlist of 3, models built beforehand 
+    Error: ak3-l7 الموضوع
+    expect(received).toBeLessThan(expected)
+    Expected: < 250
+    Received:   272.72999999999956
+      499 |       expect(r.built, 'models were built in idle time').toBe(0);
+      500 |       expect(r.steps).toBe(r.calls + 1);
+    > 501 |       expect(r.cpuMs, `${r.lesson} ${r.ink}`).toBeLessThan(250);
+          |                                               ^
+      502 |     }
+      503 |   });
+      504 |
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../tmp/to56/pw-h3-recognize-1/recognize-recognizer-on-sy-68ffb-f-3-models-built-beforehand-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../../../../tmp/to56/pw-h3-recognize-1/recognize-recognizer-on-sy-68ffb-f-3-models-built-beforehand-chromium/error-context.md
+    Error Context: ../../../../tmp/to56/pw-h3-recognize-1/recognize-recognizer-on-sy-68ffb-f-3-models-built-beforehand-chromium/error-context.md
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/to56/pw-h3-recognize-1/recognize-recognizer-on-sy-68ffb-f-3-models-built-beforehand-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../../../../tmp/to56/pw-h3-recognize-1/recognize-recognizer-on-sy-68ffb-f-3-models-built-beforehand-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+[5/9] [chromium] › tests/e2e/recognize.spec.ts:505:3 › recognizer on synthetic ink (AF-9) › the runner yields between scorer calls, cancels on pen down, and never accepts
+[6/9] [chromium] › tests/e2e/recognize.spec.ts:581:3 › recognizer on synthetic ink (AF-9) › the explain row names the written word only when the recognizer is confident
+[7/9] [chromium] › tests/e2e/recognize.spec.ts:621:3 › recognizer on synthetic ink (AF-9) › letters: ranking without the look-alike check names the same letters, in under 250 ms
+[8/9] [chromium] › tests/e2e/recognize.spec.ts:704:3 › recognizer on synthetic ink (AF-9) › with no models built, a run builds them one per macrotask and each step stays short
+[9/9] [chromium] › tests/e2e/recognize.spec.ts:743:3 › recognizer on synthetic ink (AF-9) › makes no network request: everything is read from the page itself
+  1 failed
+    [chromium] › tests/e2e/recognize.spec.ts:490:3 › recognizer on synthetic ink (AF-9) › a run takes under 250 ms at lesson scope with a shortlist of 3, models built beforehand 
+  5 did not run
+  3 passed (1.1m)
+END 2026-12-24T15:54:22Z load 4.83 5.71 5.89 2/403 6619

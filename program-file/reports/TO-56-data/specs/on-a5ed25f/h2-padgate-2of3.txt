@@ -1,0 +1,41 @@
+START 2026-12-24T14:35:11Z tree /home/claude/wt/TO-56 head 9d31cc9 dist 63b861eb25ff load 6.31 7.47 6.74 3/395 14594
+Running 8 tests using 1 worker, shard 2 of 3
+[1/8] [chromium] › tests/e2e/padgate.spec.ts:343:7 › at 390x844 › O-2: أسلوبها on "Write the word for: style" (أسلوب) is refused as أسلوبها, with no XP
+  1) [chromium] › tests/e2e/padgate.spec.ts:343:7 › at 390x844 › O-2: أسلوبها on "Write the word for: style" (أسلوب) is refused as أسلوبها, with no XP 
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Locator:  locator('.checkbar')
+    Expected: "wrong"
+    Received: "correct"
+    Timeout:  5000ms
+    Call log:
+      - Expect "toHaveAttribute" locator('.checkbar') with timeout 5000ms
+      - waiting for locator('.checkbar')
+        14 × locator resolved to <footer class="checkbar " data-state="correct">…</footer>
+           - unexpected value "correct"
+      348 |         await writeOnPad(page, await penSession(page), written);
+      349 |         await checkTimed(page);
+    > 350 |         await expect(bar(page)).toHaveAttribute('data-state', state);
+          |                                 ^
+      351 |         if (state === 'wrong') {
+      352 |           expect(await lastGate(page)).toMatchObject({ outcome: 'refused', word: 'أسلوبها', extra: true });
+      353 |           await expect(bar(page).locator('.result-title')).toHaveText('Different word');
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../tmp/to56/pw-h2-padgate-2/padgate-at-390x844-O-2-أسل-df2e2-fused-as-أسلوبها-with-no-XP-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../../../../tmp/to56/pw-h2-padgate-2/padgate-at-390x844-O-2-أسل-df2e2-fused-as-أسلوبها-with-no-XP-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/to56/pw-h2-padgate-2/padgate-at-390x844-O-2-أسل-df2e2-fused-as-أسلوبها-with-no-XP-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../../../../tmp/to56/pw-h2-padgate-2/padgate-at-390x844-O-2-أسل-df2e2-fused-as-أسلوبها-with-no-XP-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+[2/8] [chromium] › tests/e2e/padgate.spec.ts:343:7 › at 390x844 › O-2: أسلوب on "Write the word for: style" (أسلوب) is accepted, with its XP
+[3/8] [chromium] › tests/e2e/padgate.spec.ts:371:5 › F-1 at 1368x912 › أمي written as the font writes it, on "Copy the word for: my mother", is accepted
+[4/8] [chromium] › tests/e2e/padgate.spec.ts:378:5 › F-1 at 1368x912 › أهلهم written as the font writes it is accepted
+[5/8] [chromium] › tests/e2e/padgate.spec.ts:371:5 › F-1 at 390x844 › أمي written as the font writes it, on "Copy the word for: my mother", is accepted
+[6/8] [chromium] › tests/e2e/padgate.spec.ts:378:5 › F-1 at 390x844 › أهلهم written as the font writes it is accepted
+[7/8] [chromium] › tests/e2e/padgate.spec.ts:387:1 › F-1 at 912x1368, the Surface in portrait: أحلام written at the pad’s own size, on "Copy the word for: dreams", is accepted
+[8/8] [chromium] › tests/e2e/padgate.spec.ts:405:5 › F-2 at 1368x912: ز with its tail run on, on "Copy zāy" is accepted
+  1 failed
+    [chromium] › tests/e2e/padgate.spec.ts:343:7 › at 390x844 › O-2: أسلوبها on "Write the word for: style" (أسلوب) is refused as أسلوبها, with no XP 
+  7 passed (1.9m)
+END 2026-12-24T14:37:04Z load 5.40 6.92 6.63 3/392 15199

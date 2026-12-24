@@ -1,0 +1,4 @@
+START 2026-12-24T16:04:32Z head dist 35f170152992 load 6.87 6.17 5.92 6/518 9354
+CPU: median 148, p90 198, max 242 ms. Wall: median 314, p90 439, max 568 ms. Longest step (wall): median 110, p90 164, max 204 ms.
+  1 passed (1.1m)
+END 2026-12-24T16:05:38Z load 6.77 6.24 5.96 5/516 9605

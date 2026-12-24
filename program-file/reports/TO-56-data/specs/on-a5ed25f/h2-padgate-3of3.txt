@@ -1,0 +1,41 @@
+START 2026-12-24T14:37:04Z tree /home/claude/wt/TO-56 head 9d31cc9 dist 63b861eb25ff load 5.40 6.92 6.63 4/392 15209
+Running 8 tests using 1 worker, shard 3 of 3
+[1/8] [chromium] › tests/e2e/padgate.spec.ts:405:5 › F-2 at 1368x912: ز with its tail run on, written 0.08 em higher, on "Copy zāy" is accepted
+[2/8] [chromium] › tests/e2e/padgate.spec.ts:405:5 › F-2 at 390x844: ز with its tail run on, on "Copy zāy" is accepted
+[3/8] [chromium] › tests/e2e/padgate.spec.ts:405:5 › F-2 at 390x844: ز with its tail run on, written 0.08 em higher, on "Copy zāy" is accepted
+[4/8] [chromium] › tests/e2e/padgate.spec.ts:405:5 › F-2 at 912x1368: ز with its tail run on, on "Copy zāy" is accepted
+[5/8] [chromium] › tests/e2e/padgate.spec.ts:405:5 › F-2 at 912x1368: ز with its tail run on, written 0.08 em higher, on "Copy zāy" is accepted
+[6/8] [chromium] › tests/e2e/padgate.spec.ts:416:1 › F-2 at 1368x912: ذ written on "Copy zāy" is graded by the scorer alone: G1 names ذ and keeps it back
+  1) [chromium] › tests/e2e/padgate.spec.ts:416:1 › F-2 at 1368x912: ذ written on "Copy zāy" is graded by the scorer alone: G1 names ذ and keeps it back 
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Locator:  locator('.ex-write')
+    Expected: "passed"
+    Received: "late"
+    Timeout:  5000ms
+    Call log:
+      - Expect "toHaveAttribute" locator('.ex-write') with timeout 5000ms
+      - waiting for locator('.ex-write')
+        14 × locator resolved to <div data-gate="late" data-models-ms="0" class="ex ex-write" data-models="ready">…</div>
+           - unexpected value "late"
+      421 |   await checkTimed(page);
+      422 |   await expect(bar(page)).toHaveAttribute('data-state', 'correct');
+    > 423 |   await expect(item(page)).toHaveAttribute('data-gate', 'passed');
+          |                            ^
+      424 |   expect(await lastGate(page)).toMatchObject({ word: null, held: 'pair', best: 'ذ' });
+      425 | });
+      426 |
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../tmp/to56/pw-h2-padgate-3/padgate-F-2-at-1368x912-ذ--0fa67-1-names-ذ-and-keeps-it-back-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../../../../tmp/to56/pw-h2-padgate-3/padgate-F-2-at-1368x912-ذ--0fa67-1-names-ذ-and-keeps-it-back-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/to56/pw-h2-padgate-3/padgate-F-2-at-1368x912-ذ--0fa67-1-names-ذ-and-keeps-it-back-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../../../../tmp/to56/pw-h2-padgate-3/padgate-F-2-at-1368x912-ذ--0fa67-1-names-ذ-and-keeps-it-back-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+[7/8] [chromium] › tests/e2e/padgate.spec.ts:457:1 › fix round 1 regression set: none of IV&V’s 22 refused correct inks is refused
+[8/8] [chromium] › tests/e2e/padgate.spec.ts:515:1 › the 400 ms budget: a recognizer that has not answered leaves the scorer’s grade (على accepted for إلى)
+  1 failed
+    [chromium] › tests/e2e/padgate.spec.ts:416:1 › F-2 at 1368x912: ذ written on "Copy zāy" is graded by the scorer alone: G1 names ذ and keeps it back 
+  7 passed (1.4m)
+END 2026-12-24T14:38:31Z load 5.14 6.43 6.48 5/391 15669

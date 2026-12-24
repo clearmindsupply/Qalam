@@ -1,0 +1,23 @@
+START 2026-12-24T14:10:34Z tree /home/claude/wt/TO-56 head 64c6015 dist 602424404fab load 3.20 3.26 3.26 3/378 4512
+Running 19 tests using 1 worker, shard 1 of 1
+[1/19] [chromium] › tests/e2e/scorer.spec.ts:99:5 › correct writing passes › trace ب
+[2/19] [chromium] › tests/e2e/scorer.spec.ts:99:5 › correct writing passes › trace ب with wobble
+[3/19] [chromium] › tests/e2e/scorer.spec.ts:99:5 › correct writing passes › copy ب smaller and moved
+[4/19] [chromium] › tests/e2e/scorer.spec.ts:99:5 › correct writing passes › copy ب stretched wide
+[5/19] [chromium] › tests/e2e/scorer.spec.ts:99:5 › correct writing passes › copy ت
+[6/19] [chromium] › tests/e2e/scorer.spec.ts:99:5 › correct writing passes › copy ث
+[7/19] [chromium] › tests/e2e/scorer.spec.ts:99:5 › correct writing passes › copy ج narrow and warped
+[8/19] [chromium] › tests/e2e/scorer.spec.ts:99:5 › correct writing passes › copy ا
+[9/19] [chromium] › tests/e2e/scorer.spec.ts:99:5 › correct writing passes › copy س warped
+[10/19] [chromium] › tests/e2e/scorer.spec.ts:99:5 › correct writing passes › copy باب
+[11/19] [chromium] › tests/e2e/scorer.spec.ts:99:5 › correct writing passes › copy بيت warped
+[12/19] [chromium] › tests/e2e/scorer.spec.ts:109:3 › mistakes are caught › ت written as ب is called a different letter
+[13/19] [chromium] › tests/e2e/scorer.spec.ts:116:3 › mistakes are caught › ث written as ت is called a different letter
+[14/19] [chromium] › tests/e2e/scorer.spec.ts:123:3 › mistakes are caught › خ written as ح is called a different letter
+[15/19] [chromium] › tests/e2e/scorer.spec.ts:129:3 › mistakes are caught › a missing dot cannot pass
+[16/19] [chromium] › tests/e2e/scorer.spec.ts:137:3 › mistakes are caught › the wrong word fails on its dots
+[17/19] [chromium] › tests/e2e/scorer.spec.ts:143:3 › mistakes are caught › a different letter shape fails
+[18/19] [chromium] › tests/e2e/scorer.spec.ts:149:3 › mistakes are caught › scribbling over the area scores near zero
+[19/19] [chromium] › tests/e2e/scorer.spec.ts:154:3 › mistakes are caught › a stroke written left to right gets a direction hint
+  19 passed (51.5s)
+END 2026-12-24T14:11:27Z load 4.57 3.67 3.40 6/494 5411

@@ -1,0 +1,14 @@
+START 2026-12-24T18:29:50Z tree /home/claude/wt/TO-56 head b7d97f6 dist 35f170152992 load 2.58 2.10 2.53 1/147 7214 (re-run of h3-flow-5of20 after ae935ee and b7d97f6)
+
+Running 8 tests using 1 worker, shard 5 of 20
+
+[1/8] [chromium] › tests/e2e/flow.spec.ts:1158:7 › at 1368x912 › TO-42A J, 40C-02 and 40C-03: course/ak2-l6/listen "عندي جواز سفر" takes every accepted answer, word by word
+[2/8] [chromium] › tests/e2e/flow.spec.ts:1158:7 › at 1368x912 › TO-42A J, 40C-02 and 40C-03: course/ak2-l6/listen "عندي تأشيرة" takes every accepted answer, word by word
+[3/8] [chromium] › tests/e2e/flow.spec.ts:1185:5 › at 1368x912 › R-91: with reduced motion the cue is a still ring on Check word, with no pulse
+[4/8] [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 1368x912 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right
+[5/8] [chromium] › tests/e2e/flow.spec.ts:1302:5 › at 1368x912 › R-104 concern 2 (TO-47 IV&V F-2): on the m1-l3 copy "لا أفهم", which also takes أنا, the first word waits P + 0.75P
+[6/8] [chromium] › tests/e2e/flow.spec.ts:1323:5 › at 1368x912 › R-90 (stated residual): a look longer than the promised wait checks the part already written, on Normal
+[7/8] [chromium] › tests/e2e/flow.spec.ts:1339:5 › at 1368x912 › R-90 (stated residual): the Long pause keeps the same words whole
+[8/8] [chromium] › tests/e2e/flow.spec.ts:1362:5 › at 1368x912 › R-91 (stated residual): the first stroke of لا or ما at 0.75x with a 2.5 s look cues Check word, which sets the word from that stroke
+  8 passed (2.8m)
+END 2026-12-24T18:32:37Z load 2.20 2.18 2.49 1/149 7564

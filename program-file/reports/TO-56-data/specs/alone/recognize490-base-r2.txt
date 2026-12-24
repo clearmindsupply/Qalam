@@ -1,0 +1,4 @@
+START 2026-12-24T16:03:25Z base dist 99fe905b26bd load 6.90 5.99 5.85 5/517 8850
+CPU: median 152, p90 209, max 234 ms. Wall: median 321, p90 469, max 476 ms. Longest step (wall): median 110, p90 164, max 197 ms.
+  1 passed (1.1m)
+END 2026-12-24T16:04:32Z load 6.87 6.17 5.92 5/518 9339

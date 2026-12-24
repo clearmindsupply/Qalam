@@ -1,0 +1,14 @@
+START 2026-12-24T18:35:09Z tree /home/claude/wt/TO-56 head b7d97f6 dist 35f170152992 load 1.46 1.95 2.36 1/149 7944 (re-run of h3-flow-18of20 after ae935ee and b7d97f6)
+
+Running 8 tests using 1 worker, shard 18 of 20
+
+[1/8] [chromium] › tests/e2e/flow.spec.ts:2069:7 › at 390x844 › TO-54 IV&V F-2: طالبة written for ابن is cut short, and after Skip word عمي written at once is set
+[2/8] [chromium] › tests/e2e/flow.spec.ts:2095:5 › at 390x844 › TO-54 C: after Skip word the next word written on is checked by itself
+[3/8] [chromium] › tests/e2e/flow.spec.ts:2121:5 › at 390x844 › TO-54 D: with Check words as I write off, Check word judges two words written on as two words
+[4/8] [chromium] › tests/e2e/flow.spec.ts:2140:5 › at 390x844 › TO-54 E: a longer wait for dots shows a dotted wait line and says why in the bar
+[5/8] [chromium] › tests/e2e/flow.spec.ts:2165:5 › at 390x844 › reduced motion: the print is drawn at once, with no sweep and no running animation
+[6/8] [chromium] › tests/e2e/flow.spec.ts:2179:1 › R-98: a stroke cancelled mid-word on a single word pad is erased and never scored; the strokes before it stay
+[7/8] [chromium] › tests/e2e/flow.spec.ts:2252:1 › AF-5: the two settings sit under Grading, persist, travel in the progress file, and come back with it
+[8/8] [chromium] › tests/e2e/flow.spec.ts:2304:1 › R-71 (5): the sentence answer line has no stray ruled line when it wraps at 390 px
+  8 passed (44.7s)
+END 2026-12-24T18:35:54Z load 2.25 2.09 2.39 4/152 8288

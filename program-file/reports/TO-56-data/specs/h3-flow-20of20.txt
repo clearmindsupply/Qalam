@@ -1,0 +1,14 @@
+START 2026-12-24T17:26:40Z tree /home/claude/wt/TO-56 head 02c5552 dist 35f170152992 load 0.12 0.03 0.01 3/179 25526
+Running 8 tests using 1 worker, shard 20 of 20
+[1/8] [chromium] › tests/e2e/flow.spec.ts:2476:3 › at 1368x912 › TO-42D B, TO-42A F-3: الفصحى, الموضوع and المياه at 1.3x, begun with a lone alif where لا is also a first word, are one word each
+[2/8] [chromium] › tests/e2e/flow.spec.ts:2504:3 › at 1368x912 › TO-42A fix round 1, F-1: آدم then أنا at once, at 0.9x to 1.1x and word gaps of 0.26 to 0.32F, are two words, both right on the first try
+[3/8] [chromium] › tests/e2e/flow.spec.ts:2552:3 › at 1368x912 › line full: the typed words lift when the next word would not fit, the line starts again at the margin
+[4/8] [chromium] › tests/e2e/flow.spec.ts:2594:3 › at 1368x912 › line full, narrow room (F-2): a word started during the sweep is not moved by the lift and is checked where it is
+[5/8] [chromium] › tests/e2e/flow.spec.ts:2651:3 › at 1368x912 › a pad width change keeps typed words at their distance from the margin; a new word size lifts them
+[6/8] [chromium] › tests/e2e/flow.spec.ts:2730:3 › outside a lesson, with the default settings (IV&V F-2) › Keep writing: a sentence is written with no Check press, and its XP is added before Continue
+[7/8] [chromium] › tests/e2e/flow.spec.ts:2746:3 › outside a lesson, with the default settings (IV&V F-2) › Today: a sentence is written with no Check press and earns its XP
+[8/8] [chromium] › tests/e2e/flow.spec.ts:2774:3 › outside a lesson, with the default settings (IV&V F-2) › a Copy drill: a sentence is written with no Check press and earns its XP
+  Slow test file: [chromium] › tests/e2e/flow.spec.ts (5.8m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  8 passed (5.9m)
+END 2026-12-24T17:32:35Z load 3.69 3.09 1.48 5/291 26277

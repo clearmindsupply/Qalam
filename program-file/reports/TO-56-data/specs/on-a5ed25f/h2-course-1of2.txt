@@ -1,0 +1,14 @@
+START 2026-12-24T14:40:19Z tree /home/claude/wt/TO-56 head 9d31cc9 dist 63b861eb25ff load 5.32 6.05 6.34 2/377 16397
+Running 10 tests using 1 worker, shard 1 of 2
+[1/10] [chromium] › tests/e2e/course.spec.ts:26:1 › home shows the course path by module, and a unit title opens its conversation and parts
+[2/10] [chromium] › tests/e2e/course.spec.ts:51:1 › each part row says what that part does, and counts its items as the item counter does (40A-14)
+[3/10] [chromium] › tests/e2e/course.spec.ts:87:1 › the top card starts at the first unfinished part
+[4/10] [chromium] › tests/e2e/course.spec.ts:101:1 › the practice tab has a button for every practice method
+[5/10] [chromium] › tests/e2e/course.spec.ts:122:1 › a practice drill runs a round from the chosen module, then offers a new round
+[6/10] [chromium] › tests/e2e/course.spec.ts:138:1 › arrow keys move between the home tabs
+[7/10] [chromium] › tests/e2e/course.spec.ts:146:1 › the conversation plays line by line in a man’s and a woman’s voice
+[8/10] [chromium] › tests/e2e/course.spec.ts:161:1 › transliteration and English can be hidden
+[9/10] [chromium] › tests/e2e/course.spec.ts:173:1 › a new word plays from its vowelled form
+[10/10] [chromium] › tests/e2e/course.spec.ts:179:1 › listen and write: the audio plays, the words stay hidden, and each word is set as it passes
+  10 passed (39.1s)
+END 2026-12-24T14:40:59Z load 5.33 5.95 6.29 5/390 16798

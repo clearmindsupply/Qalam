@@ -1,0 +1,60 @@
+START 2026-12-24T17:41:05Z tree /home/claude/wt/TO-56 head 02c5552 dist 35f170152992 load 3.75 3.98 2.70 2/291 28720
+Running 8 tests using 1 worker, shard 14 of 20
+[1/8] [chromium] › tests/e2e/flow.spec.ts:1158:7 › at 390x844 › TO-42A J, 40C-02 and 40C-03: course/ak2-l6/listen "عندي جواز سفر" takes every accepted answer, word by word
+[2/8] [chromium] › tests/e2e/flow.spec.ts:1158:7 › at 390x844 › TO-42A J, 40C-02 and 40C-03: course/ak2-l6/listen "عندي تأشيرة" takes every accepted answer, word by word
+[3/8] [chromium] › tests/e2e/flow.spec.ts:1185:5 › at 390x844 › R-91: with reduced motion the cue is a still ring on Check word, with no pulse
+[4/8] [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 390x844 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right
+  1) [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 390x844 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right 
+    Error: expect(received).toBeLessThan(expected)
+    Expected: < 400
+    Received:   418.30000000004657
+      1221 |       const a = await nextSet(page, 0);
+      1222 |       expect(a.word).toBe('لا');
+    > 1223 |       expect(a.t - (await rec(page)).ups[n0 + la.length]).toBeLessThan(400);
+           |                                                           ^
+      1224 |       expect((await nextSet(page, 1)).word).toBe('هذا');
+      1225 |       await page.waitForTimeout(450);
+      1226 |       await writeLineWord(page, c, 'كتاب');
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../tmp/to56/pw-h3-flow-14/flow-at-390x844-R-87-IV-V--b4346-at-once-each-word-set-right-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../../../../tmp/to56/pw-h3-flow-14/flow-at-390x844-R-87-IV-V--b4346-at-once-each-word-set-right-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/to56/pw-h3-flow-14/flow-at-390x844-R-87-IV-V--b4346-at-once-each-word-set-right-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../../../../tmp/to56/pw-h3-flow-14/flow-at-390x844-R-87-IV-V--b4346-at-once-each-word-set-right-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+[5/8] [chromium] › tests/e2e/flow.spec.ts:1299:5 › at 390x844 › R-104 concern 2 (TO-47 IV&V F-2): on the m1-l3 copy "لا أفهم", which also takes أنا, the first word waits P + 0.75P
+[6/8] [chromium] › tests/e2e/flow.spec.ts:1320:5 › at 390x844 › R-90 (stated residual): a look longer than the promised wait checks the part already written, on Normal
+  2) [chromium] › tests/e2e/flow.spec.ts:1320:5 › at 390x844 › R-90 (stated residual): a look longer than the promised wait checks the part already written, on Normal 
+    Error: لم 0.75x, 1500 ms look
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 3
+    + Received  + 1
+    - Array [
+    -   "لم",
+    - ]
+    + Array []
+      1325 |         if (then === 'set') {
+      1326 |           // The part passes as the word: set before the rest was written, which stays as unchecked ink.
+    > 1327 |           expect(seen, at).toEqual([RESIDUAL[key].w]);
+           |                            ^
+      1328 |           expect(missed, at).toBe(false);
+      1329 |           await expect(page.getByRole('button', { name: 'Check word' }), at).toBeEnabled();
+      1330 |         } else {
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../tmp/to56/pw-h3-flow-14/flow-at-390x844-R-90-state-c1a42-t-already-written-on-Normal-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../../../../tmp/to56/pw-h3-flow-14/flow-at-390x844-R-90-state-c1a42-t-already-written-on-Normal-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/to56/pw-h3-flow-14/flow-at-390x844-R-90-state-c1a42-t-already-written-on-Normal-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../../../../tmp/to56/pw-h3-flow-14/flow-at-390x844-R-90-state-c1a42-t-already-written-on-Normal-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+[7/8] [chromium] › tests/e2e/flow.spec.ts:1336:5 › at 390x844 › R-90 (stated residual): the Long pause keeps the same words whole
+[8/8] [chromium] › tests/e2e/flow.spec.ts:1359:5 › at 390x844 › R-91 (stated residual): the first stroke of لا or ما at 0.75x with a 2.5 s look cues Check word, which sets the word from that stroke
+  2 failed
+    [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 390x844 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right 
+    [chromium] › tests/e2e/flow.spec.ts:1320:5 › at 390x844 › R-90 (stated residual): a look longer than the promised wait checks the part already written, on Normal 
+  6 passed (2.6m)
+END 2026-12-24T17:43:42Z load 3.97 4.00 2.91 2/294 29276

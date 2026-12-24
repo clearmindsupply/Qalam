@@ -1,0 +1,12 @@
+START 2026-12-24T17:57:44Z tree /home/claude/wt/TO-56 head ae935ee dist 35f170152992 load 5.33 6.38 5.32 7/302 1013
+Running 8 tests using 1 worker, shard 9 of 20
+[1/8] [chromium] › tests/e2e/flow.spec.ts:2068:7 › at 1368x912 › TO-54 IV&V F-2: طالبة written for ابن is cut short, and after Skip word عمي written at once is set
+[2/8] [chromium] › tests/e2e/flow.spec.ts:2094:5 › at 1368x912 › TO-54 C: after Skip word the next word written on is checked by itself
+[3/8] [chromium] › tests/e2e/flow.spec.ts:2120:5 › at 1368x912 › TO-54 D: with Check words as I write off, Check word judges two words written on as two words
+[4/8] [chromium] › tests/e2e/flow.spec.ts:2139:5 › at 1368x912 › TO-54 E: a longer wait for dots shows a dotted wait line and says why in the bar
+[5/8] [chromium] › tests/e2e/flow.spec.ts:2164:5 › at 1368x912 › reduced motion: the print is drawn at once, with no sweep and no running animation
+[6/8] [chromium] › tests/e2e/flow.spec.ts:461:5 › at 390x844 › AF-1, AF-2: a whole sentence is written with no Check press, typed in place, spoken, and set in the answer line
+[7/8] [chromium] › tests/e2e/flow.spec.ts:523:5 › at 390x844 › AF-1: a stroke started past the gap to the left sets the word at that stroke's pen-up, not after the pause
+[8/8] [chromium] › tests/e2e/flow.spec.ts:564:5 › at 390x844 › F-2 e: two words spaced like print (0.39F), written without a pause, are told apart at once
+  8 passed (1.3m)
+END 2026-12-24T17:59:01Z load 5.03 5.99 5.27 1/298 1382

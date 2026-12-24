@@ -1,0 +1,12 @@
+START 2026-12-24T14:53:05Z a5ed25f dist 63b861eb25ff load 8.14 7.13 6.70 7/537 22383
+  1) [chromium] › tests/e2e/padgate.spec.ts:266:5 › at 1368x912 › G1: ink of على on the pad for إلى passes the scorer and is refused as على, with the retry and no XP 
+    Error: expect(locator).toHaveAttribute(expected) failed
+    ../../../../tmp/to56/pw-gate-a5ed25f-2/padgate-at-1368x912-G1-ink-cdbf0-لى-with-the-retry-and-no-XP-chromium/test-failed-1.png
+  2) [chromium] › tests/e2e/padgate.spec.ts:343:7 › at 1368x912 › O-2: أسلوبها on "Write the word for: style" (أسلوب) is refused as أسلوبها, with no XP 
+    Error: expect(locator).toHaveAttribute(expected) failed
+    ../../../../tmp/to56/pw-gate-a5ed25f-2/padgate-at-1368x912-O-2-أس-d77cb-fused-as-أسلوبها-with-no-XP-chromium/test-failed-1.png
+  3) [chromium] › tests/e2e/padgate.spec.ts:266:5 › at 390x844 › G1: ink of على on the pad for إلى passes the scorer and is refused as على, with the retry and no XP 
+    Error: expect(locator).toHaveAttribute(expected) failed
+    ../../../../tmp/to56/pw-gate-a5ed25f-2/padgate-at-390x844-G1-ink--67c78-لى-with-the-retry-and-no-XP-chromium/test-failed-1.png
+  4) [chromium] › tests/e2e/padgate.spec.ts:343:7 › at 390x844 › O-2: أسلوبها on "Write the word for: style" (أسلوب) is refused as أسلوبها, with no XP 
+END 2026-12-24T14:55:15Z load 7.70 7.45 6.88 3/544 22968

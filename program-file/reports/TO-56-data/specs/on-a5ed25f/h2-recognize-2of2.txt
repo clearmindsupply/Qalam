@@ -1,0 +1,5 @@
+START 2026-12-24T14:31:56Z tree /home/claude/wt/TO-56 head a5ed25f dist 63b861eb25ff load 6.71 7.52 6.53 6/394 12616
+Running 1 test using 1 worker, shard 2 of 2
+[1/1] [chromium] › tests/e2e/recognize.spec.ts:758:1 › R-104 known failure: ink of ألعب, out of scope, is neither named nor accepted as أحب
+  1 passed (12.6s)
+END 2026-12-24T14:32:11Z load 6.72 7.48 6.53 5/406 12799

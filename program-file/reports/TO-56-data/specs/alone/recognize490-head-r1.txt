@@ -1,0 +1,6 @@
+START 2026-12-24T16:02:16Z head dist 35f170152992 load 6.17 5.66 5.74 6/516 8506
+CPU: median 156, p90 218, max 262 ms. Wall: median 332, p90 459, max 502 ms. Longest step (wall): median 125, p90 181, max 205 ms.
+    Received:   261.9379999999983
+    ../../../../tmp/to56/pw-r490-head-1/recognize-recognizer-on-sy-68ffb-f-3-models-built-beforehand-chromium/test-failed-1.png
+  1 failed
+END 2026-12-24T16:03:25Z load 6.90 5.99 5.85 7/517 8835

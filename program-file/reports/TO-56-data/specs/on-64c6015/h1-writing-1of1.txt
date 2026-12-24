@@ -1,0 +1,9 @@
+START 2026-12-24T14:12:59Z tree /home/claude/wt/TO-56 head 64c6015 dist 602424404fab load 7.01 4.79 3.83 3/382 5899
+Running 5 tests using 1 worker, shard 1 of 1
+[1/5] [chromium] › tests/e2e/writing.spec.ts:5:1 › tracing ب with the pen passes and shows the model
+[2/5] [chromium] › tests/e2e/writing.spec.ts:14:1 › copying ث as ت is flagged as a different letter
+[3/5] [chromium] › tests/e2e/writing.spec.ts:28:1 › Show me animates and the next stroke clears it
+[4/5] [chromium] › tests/e2e/writing.spec.ts:50:1 › pen check: eraser, undo, and palm rejection
+[5/5] [chromium] › tests/e2e/writing.spec.ts:86:1 › a Copy pad that takes another answer explains a miss against its own word (الشاي, not شاي)
+  5 passed (54.8s)
+END 2026-12-24T14:13:55Z load 7.73 5.35 4.08 7/398 6201

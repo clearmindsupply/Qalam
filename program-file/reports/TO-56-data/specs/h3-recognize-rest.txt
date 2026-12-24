@@ -1,0 +1,32 @@
+START 2026-12-24T17:34:40Z head 02c5552 dist 35f170152992 load 4.00 3.47 1.83 3/435 26592 (recognize.spec without :490, which the slice's failure stopped)
+│ 14      │ '٧' │ null   │ null │ 116   │ 164    │ 95        │ '٧ 100, ٣ 91'   │
+│ 15      │ '٤' │ '٤'    │ '٤'  │ 130   │ 159    │ 93        │ '٤ 100, ٣ 82'   │
+│ 16      │ '٨' │ null   │ null │ 93    │ 110    │ 117       │ '٨ 100, ٤ 92'   │
+│ 17      │ 'س' │ null   │ null │ 123   │ 231    │ 208       │ 'س 95, ص 91'    │
+│ 18      │ 'ش' │ 'ش'    │ 'ش'  │ 116   │ 139    │ 209       │ 'ش 97, شاي 59'  │
+│ 19      │ 'ص' │ null   │ null │ 142   │ 261    │ 218       │ 'ص 99, س 95'    │
+│ 20      │ 'ض' │ 'ض'    │ 'ض'  │ 114   │ 230    │ 237       │ 'ض 99, ص 59'    │
+│ 21      │ 'ع' │ 'ع'    │ 'ع'  │ 172   │ 242    │ 221       │ 'ع 100, ط 81'   │
+│ 22      │ 'غ' │ 'غ'    │ 'غ'  │ 145   │ 170    │ 206       │ 'غ 100, ظ 79'   │
+│ 23      │ 'ط' │ 'ط'    │ 'ط'  │ 110   │ 179    │ 267       │ 'ط 98, ع 76'    │
+│ 24      │ 'ظ' │ 'ظ'    │ 'ظ'  │ 136   │ 271    │ 250       │ 'ظ 97, غ 85'    │
+│ 25      │ 'ف' │ 'ف'    │ 'ف'  │ 101   │ 171    │ 161       │ 'ف 97, ق 59'    │
+│ 26      │ 'ق' │ 'ق'    │ 'ق'  │ 141   │ 222    │ 177       │ 'ق 97, ك 59'    │
+│ 27      │ 'ك' │ null   │ null │ 103   │ 110    │ 134       │ 'ك 100, لا 94'  │
+│ 28      │ 'ل' │ 'ل'    │ 'ل'  │ 90    │ 142    │ 130       │ 'ل 100, ك 90'   │
+│ 29      │ 'م' │ 'م'    │ 'م'  │ 121   │ 194    │ 132       │ 'م 100, ه 79'   │
+│ 30      │ 'ن' │ 'ن'    │ 'ن'  │ 92    │ 139    │ 85        │ 'ن 95, أنا 59'  │
+│ 31      │ 'ه' │ null   │ null │ 106   │ 175    │ 148       │ 'ه 92, ماء 65'  │
+│ 32      │ 'ى' │ 'ى'    │ 'ى'  │ 133   │ 215    │ 160       │ 'ى 96, أهلا 64' │
+└─────────┴─────┴────────┴──────┴───────┴────────┴───────────┴─────────────────┘
+
+Letters, CPU per run: ranking script median 116, p90 142, max 192 ms; with the look-alike check median 160, p90 317, max 465 ms. Wall, ranking script: median 179, p90 242, max 278 ms.
+
+[7/9] [chromium] › tests/e2e/recognize.spec.ts:704:3 › recognizer on synthetic ink (AF-9) › with no models built, a run builds them one per macrotask and each step stays short
+[chromium] › tests/e2e/recognize.spec.ts:704:3 › recognizer on synthetic ink (AF-9) › with no models built, a run builds them one per macrotask and each step stays short
+Cold run: 95 words in scope, 94 models built during the run, 98 steps, wall 6283 ms, longest step 159 ms.
+
+[8/9] [chromium] › tests/e2e/recognize.spec.ts:743:3 › recognizer on synthetic ink (AF-9) › makes no network request: everything is read from the page itself
+[9/9] [chromium] › tests/e2e/recognize.spec.ts:758:1 › R-104 known failure: ink of ألعب, out of scope, is neither named nor accepted as أحب
+  9 passed (2.1m)
+END 2026-12-24T17:36:45Z load 5.50 4.26 2.34 4/438 27429
