@@ -1,0 +1,14 @@
+# 2026-12-24T11:29:20Z load 7.23 5.40 4.10 up 11570.18 :: flow 3/20
+  ✓  1 [chromium] › tests/e2e/flow.spec.ts:871:5 › at 1368x912 › AF-4, IV&V Probe H2: آلاف with the alif apart and a flat madda, a 1.5 s look before the ف dot, is not cut (12.5s)
+  ✓  2 [chromium] › tests/e2e/flow.spec.ts:906:7 › at 1368x912 › AF-4, IV&V Probe B3: لسلا letter by letter with 0.09F joins, a 1.5 s look before م: cut on Normal (TO-28's stated residual) (6.5s)
+  ✓  3 [chromium] › tests/e2e/flow.spec.ts:906:7 › at 1368x912 › AF-4, IV&V Probe B3: لسلا letter by letter with 0.09F joins, a 1.5 s look before م: kept on Long (8.3s)
+  ✓  4 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: لا at 0.75x, 1x and 1.3x is set right by the pause (under the floor: by the cued Check word) and by the next word's first stroke (1.0m)
+  ✓  5 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: ما at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke (52.3s)
+  ✓  6 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: لم at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke (47.4s)
+  ✓  7 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: أنا at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke (35.8s)
+  ✓  8 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: لقد at 0.75x, 1x and 1.3x is set right by the pause (under the floor: by the cued Check word) and by the next word's first stroke (48.5s)
+  ✓  9 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: في at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke (46.9s)
+  Slow test file: [chromium] › tests/e2e/flow.spec.ts (5.3m)
+  9 passed (5.4m)
+EXIT 0
+# end 2026-12-24T11:34:43Z load 5.45 5.75 4.66

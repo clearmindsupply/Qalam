@@ -1,0 +1,43 @@
+# 2026-12-24T09:03:42Z load 2.93 1.01 0.78 :: npx vitest run
+ ✓ src/exercises/match.test.ts (2 tests) 33ms
+ ✓ src/ai/claude.test.ts (30 tests) 33ms
+ ✓ src/screens/ErrorBoundary.test.ts (2 tests) 45ms
+ ✓ src/writing/recognizeRun.test.ts (8 tests) 57ms
+ ✓ src/screens/milestone.test.ts (4 tests) 21ms
+ ✓ src/writing/padGate.test.ts (16 tests) 60ms
+ ✓ src/course/celebrations.test.ts (8 tests) 58ms
+ ✓ src/course/stats.test.ts (15 tests) 39ms
+ ✓ src/core/fonts.test.ts (4 tests) 28ms
+ ✓ src/platform/web.test.ts (34 tests) 51ms
+ ✓ src/course/progress.test.ts (10 tests) 9ms
+ ✓ src/exercises/later.test.ts (4 tests) 21ms
+ ✓ src/core/settings.test.ts (9 tests) 16ms
+ ✓ src/exercises/explain.test.ts (28 tests) 25ms
+ ✓ src/ai/profile.test.ts (10 tests) 16ms
+ ✓ src/writing/flowLine.test.ts (16 tests) 14ms
+ ✓ src/audio/tts.test.ts (10 tests) 28ms
+ ✓ src/course/ak2-content.test.ts (20 tests) 24ms
+ ✓ src/ai/audit.test.ts (12 tests) 17ms
+ ✓ src/course/vocab.test.ts (3 tests) 14ms
+ ✓ src/exercises/hint.test.ts (7 tests) 14ms
+ ✓ src/core/motion.test.ts (2 tests) 5ms
+ ✓ src/screens/seal.test.ts (4 tests) 9ms
+ ✓ src/platform/voices.test.ts (16 tests) 6ms
+ ✓ src/ink/render.test.ts (6 tests) 13ms
+ ✓ src/ai/practice.test.ts (3 tests) 5ms
+ ✓ src/writing/layout.test.ts (7 tests) 11ms
+ ✓ src/audio/speech.test.ts (15 tests) 10ms
+ ✓ src/writing/raster.test.ts (5 tests) 4ms
+ ✓ src/writing/sentence.test.ts (4 tests) 11ms
+ ✓ src/platform/mirror.test.ts (3 tests) 4ms
+ ✓ src/script/arabic.test.ts (5 tests) 6ms
+ ✓ src/platform/index.test.ts (6 tests) 4ms
+ ✓ src/ai/resize.test.ts (6 tests) 4ms
+
+ Test Files  64 passed (64)
+      Tests  853 passed (853)
+   Start at  04:03:42
+   Duration  72.52s (transform 2.41s, setup 0ms, collect 19.12s, tests 17.42s, environment 22.42s, prepare 4.47s)
+
+EXIT 0
+# end 2026-12-24T09:04:55Z load 3.02 1.45 0.96

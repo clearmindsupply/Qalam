@@ -1,0 +1,8 @@
+# 2026-12-24T09:07:26Z load 3.73 2.52 1.45 :: /tmp/ivv54r2 tests/e2e/flow.spec.ts -g TO-54 IV&V F-2
+  ✓  1 [chromium] › tests/e2e/flow.spec.ts:2066:7 › at 1368x912 › TO-54 IV&V F-2: جامعة written for أنا is cut short, and after Skip word أكبر written at once is set (10.3s)
+  ✓  2 [chromium] › tests/e2e/flow.spec.ts:2066:7 › at 1368x912 › TO-54 IV&V F-2: طالبة written for ابن is cut short, and after Skip word عمي written at once is set (10.7s)
+  ✓  3 [chromium] › tests/e2e/flow.spec.ts:2066:7 › at 390x844 › TO-54 IV&V F-2: جامعة written for أنا is cut short, and after Skip word أكبر written at once is set (7.3s)
+  ✓  4 [chromium] › tests/e2e/flow.spec.ts:2066:7 › at 390x844 › TO-54 IV&V F-2: طالبة written for ابن is cut short, and after Skip word عمي written at once is set (8.3s)
+  4 passed (38.4s)
+EXIT 0
+# end 2026-12-24T09:08:05Z load 3.04 2.47 1.48

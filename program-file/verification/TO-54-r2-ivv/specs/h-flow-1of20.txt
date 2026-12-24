@@ -1,0 +1,13 @@
+# 2026-12-24T11:26:13Z load 5.14 4.48 3.61 up 11384.02 :: flow 1/20
+  ✓  1 [chromium] › tests/e2e/flow.spec.ts:461:5 › at 1368x912 › AF-1, AF-2: a whole sentence is written with no Check press, typed in place, spoken, and set in the answer line (12.5s)
+  ✓  2 [chromium] › tests/e2e/flow.spec.ts:523:5 › at 1368x912 › AF-1: a stroke started past the gap to the left sets the word at that stroke's pen-up, not after the pause (6.8s)
+  ✓  3 [chromium] › tests/e2e/flow.spec.ts:564:5 › at 1368x912 › F-2 e: two words spaced like print (0.39F), written without a pause, are told apart at once (7.1s)
+  ✓  4 [chromium] › tests/e2e/flow.spec.ts:581:5 › at 1368x912 › R-77 F-11 (stated limit): a next word started less than 0.25F away joins the word and is checked with it at the pause (4.9s)
+  ✓  5 [chromium] › tests/e2e/flow.spec.ts:598:7 › at 1368x912 › AF-5: the short pause sets a word 700 ms after the pen-up, with the wait line from 40 percent (5.4s)
+  ✓  6 [chromium] › tests/e2e/flow.spec.ts:598:7 › at 1368x912 › AF-5: the normal pause sets a word 1200 ms after the pen-up, with the wait line from 40 percent (5.7s)
+  ✓  7 [chromium] › tests/e2e/flow.spec.ts:598:7 › at 1368x912 › AF-5: the long pause sets a word 2000 ms after the pen-up, with the wait line from 40 percent (7.0s)
+  ✓  8 [chromium] › tests/e2e/flow.spec.ts:619:5 › at 1368x912 › AF-4: never while the pen is down, never a dot alone, and dots added after the body are not cut off (15.8s)
+  ✓  9 [chromium] › tests/e2e/flow.spec.ts:705:5 › at 1368x912 › AF-4, TO-28 F-1 a: a part written letter by letter, then a 1.5 s look before the last part, is not cut (7.7s)
+  9 passed (1.3m)
+EXIT 0
+# end 2026-12-24T11:27:29Z load 4.07 4.34 3.63

@@ -1,0 +1,13 @@
+# 2026-12-24T09:16:17Z load 3.85 2.89 2.07 up 3587.43 :: today 1/1
+  ✓  1 [chromium] › tests/e2e/today.spec.ts:42:1 › Today sits on top of both tabs and runs about 12 items, at least half with the pen (2.7s)
+  ✓  2 [chromium] › tests/e2e/today.spec.ts:71:1 › a new learner gets Today from the first unit, and can finish it (3.3s)
+  ✓  3 [chromium] › tests/e2e/today.spec.ts:89:1 › Today's new words never come from a finished New words part, and the card says when fewer are left (R-106) (15.3s)
+  ✓  4 [chromium] › tests/e2e/today.spec.ts:195:1 › after Today is done the card says so, and its counts stay the same all day (8.0s)
+  ✓  5 [chromium] › tests/e2e/today.spec.ts:237:1 › a Today with every item skipped is not done: the card keeps offering it (8.6s)
+  ✓  6 [chromium] › tests/e2e/today.spec.ts:264:1 › a finished Today played again and fully skipped does not say it is not done (15.6s)
+  ✓  7 [chromium] › tests/e2e/today.spec.ts:296:1 › Practice opens on what the learner has studied, and a lesson can be picked within a module (3.0s)
+  ✓  8 [chromium] › tests/e2e/today.spec.ts:339:1 › the Course tab's Review card keeps its text readable, and Review now clear of it, on a phone (R-106) (2.2s)
+  ✓  9 [chromium] › tests/e2e/today.spec.ts:383:1 › Home has one h1, the app name, and no sideways scroll on a phone (2.3s)
+  9 passed (1.0m)
+EXIT 0
+# end 2026-12-24T09:17:20Z load 3.55 2.98 2.15

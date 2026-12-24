@@ -1,0 +1,13 @@
+# 2026-12-24T11:34:43Z load 5.45 5.75 4.66 up 11893.16 :: flow 4/20
+  ✓  1 [chromium] › tests/e2e/flow.spec.ts:1050:9 › at 1368x912 › TO-42A A, 40A-01: هذا with the dot after the alif, at 0.8x, 1x and 1.3x, is one word, right on the first try (48.5s)
+  ✓  2 [chromium] › tests/e2e/flow.spec.ts:1050:9 › at 1368x912 › TO-42A A, 40A-01: هذا with the dot before the alif, at 0.8x, 1x and 1.3x, is one word, right on the first try (48.6s)
+  ✓  3 [chromium] › tests/e2e/flow.spec.ts:1050:9 › at 1368x912 › TO-42A A, 40A-01: جدا with the dot after the alif, at 0.8x, 1x and 1.3x, is one word, right on the first try (1.4m)
+  ✓  4 [chromium] › tests/e2e/flow.spec.ts:1050:9 › at 1368x912 › TO-42A A, 40A-01: جدا with the dot before the alif, at 0.8x, 1x and 1.3x, is one word, right on the first try (1.4m)
+  ✓  5 [chromium] › tests/e2e/flow.spec.ts:1106:5 › at 1368x912 › R-98: a stroke cancelled mid-word on the line is erased and never checked; the strokes before it stay (3.9s)
+  ✓  6 [chromium] › tests/e2e/flow.spec.ts:1158:7 › at 1368x912 › TO-42A J, 40C-02 and 40C-03: course/ak2-l5/together "هذا سوء تفاهم بسيط" takes every accepted answer, word by word (32.5s)
+  ✓  7 [chromium] › tests/e2e/flow.spec.ts:1158:7 › at 1368x912 › TO-42A J, 40C-02 and 40C-03: course/ak2-l9/listen "هذا ليس خبرا سياسيا" takes every accepted answer, word by word (1.6m)
+  ✓  8 [chromium] › tests/e2e/flow.spec.ts:1158:7 › at 1368x912 › TO-42A J, 40C-02 and 40C-03: course/ak2-l1/listen "عندي سيارة" takes every accepted answer, word by word (30.2s)
+  Slow test file: [chromium] › tests/e2e/flow.spec.ts (7.1m)
+  8 passed (7.2m)
+EXIT 0
+# end 2026-12-24T11:41:55Z load 6.17 5.77 5.04

@@ -1,0 +1,12 @@
+# 2026-12-24T11:50:18Z load 4.80 5.65 5.39 up 12828.83 :: flow 9/20
+  ✓  1 [chromium] › tests/e2e/flow.spec.ts:2066:7 › at 1368x912 › TO-54 IV&V F-2: طالبة written for ابن is cut short, and after Skip word عمي written at once is set (10.6s)
+  ✓  2 [chromium] › tests/e2e/flow.spec.ts:2092:5 › at 1368x912 › TO-54 C: after Skip word the next word written on is checked by itself (9.2s)
+  ✓  3 [chromium] › tests/e2e/flow.spec.ts:2118:5 › at 1368x912 › TO-54 D: with Check words as I write off, Check word judges two words written on as two words (6.3s)
+  ✓  4 [chromium] › tests/e2e/flow.spec.ts:2137:5 › at 1368x912 › TO-54 E: a longer wait for dots shows a dotted wait line and says why in the bar (11.1s)
+  ✓  5 [chromium] › tests/e2e/flow.spec.ts:2162:5 › at 1368x912 › reduced motion: the print is drawn at once, with no sweep and no running animation (6.2s)
+  ✓  6 [chromium] › tests/e2e/flow.spec.ts:461:5 › at 390x844 › AF-1, AF-2: a whole sentence is written with no Check press, typed in place, spoken, and set in the answer line (9.1s)
+  ✓  7 [chromium] › tests/e2e/flow.spec.ts:523:5 › at 390x844 › AF-1: a stroke started past the gap to the left sets the word at that stroke's pen-up, not after the pause (5.6s)
+  ✓  8 [chromium] › tests/e2e/flow.spec.ts:564:5 › at 390x844 › F-2 e: two words spaced like print (0.39F), written without a pause, are told apart at once (4.7s)
+  8 passed (1.1m)
+EXIT 0
+# end 2026-12-24T11:51:24Z load 4.82 5.52 5.36

@@ -1,0 +1,79 @@
+# rep 1 head 10:43:10 load 6.37
+  1 passed (13.5s)
+# rep 1 base 10:43:29 load 6.32
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Expected: "passed"
+    Received: "late"
+    > 423 |   await expect(item(page)).toHaveAttribute('data-gate', 'passed');
+# rep 2 head 10:43:45 load 7.73
+  1 passed (13.6s)
+# rep 2 base 10:44:03 load 9.09
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Expected: "passed"
+    Received: "late"
+    > 423 |   await expect(item(page)).toHaveAttribute('data-gate', 'passed');
+# rep 3 head 10:44:27 load 9.95
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Expected: "passed"
+    Received: "late"
+    > 423 |   await expect(item(page)).toHaveAttribute('data-gate', 'passed');
+# rep 3 base 10:44:48 load 8.87
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Expected: "passed"
+    Received: "late"
+    > 423 |   await expect(item(page)).toHaveAttribute('data-gate', 'passed');
+# rep 4 head 10:45:01 load 9.09
+  1 passed (11.9s)
+# rep 4 base 10:45:22 load 10.13
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Expected: "passed"
+    Received: "late"
+    > 423 |   await expect(item(page)).toHaveAttribute('data-gate', 'passed');
+# rep 5 head 10:45:36 load 9.17
+  1 passed (12.2s)
+# rep 5 base 10:46:00 load 8.32
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Expected: "passed"
+    Received: "late"
+    > 423 |   await expect(item(page)).toHaveAttribute('data-gate', 'passed');
+# rep 6 head 10:46:18 load 9.33
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Expected: "passed"
+    Received: "late"
+    > 423 |   await expect(item(page)).toHaveAttribute('data-gate', 'passed');
+# rep 6 base 10:46:44 load 10.02
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Expected: "passed"
+    Received: "late"
+    > 423 |   await expect(item(page)).toHaveAttribute('data-gate', 'passed');
+# rep 7 head 10:47:08 load 11.45
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Expected: "passed"
+    Received: "late"
+    > 423 |   await expect(item(page)).toHaveAttribute('data-gate', 'passed');
+# rep 7 base 10:47:30 load 10.26
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Expected: "passed"
+    Received: "late"
+    > 423 |   await expect(item(page)).toHaveAttribute('data-gate', 'passed');
+# rep 8 head 10:47:52 load 11.26
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Expected: "passed"
+    Received: "late"
+    > 423 |   await expect(item(page)).toHaveAttribute('data-gate', 'passed');
+# rep 8 base 10:48:11 load 10.57
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Expected: "passed"
+    Received: "late"
+    > 423 |   await expect(item(page)).toHaveAttribute('data-gate', 'passed');
+# rep 9 head 10:48:26 load 10.06
+  1 passed (13.4s)
+# rep 9 base 10:48:40 load 9.29
+  1 passed (12.8s)
+# rep 10 head 10:48:59 load 7.96
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Expected: "passed"
+    Received: "late"
+    > 423 |   await expect(item(page)).toHaveAttribute('data-gate', 'passed');
+# rep 10 base 10:49:13 load 8.45
+  1 passed (13.2s)

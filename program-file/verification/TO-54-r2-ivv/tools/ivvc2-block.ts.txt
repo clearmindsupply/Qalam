@@ -1,0 +1,78 @@
+
+// IV&V TO-54 r2, concern 2 (scratch, never committed): the F-2 pin's two pairs, its ink (bodyFirstInk at 1.3), written
+// with a rest of IVV_RESTS ms between every stroke and between the words, Normal pause. Records what happened; no asserts.
+for (const [W, H] of SIZES) {
+  test.describe(`IVVC2 at ${W}x${H}`, () => {
+    test.beforeEach(async ({ page }) => {
+      await page.setViewportSize({ width: W, height: H });
+    });
+    for (const rest of (process.env.IVV_RESTS ?? '100,150,200,250,300').split(',').map(Number))
+      for (const [route, text, wrong] of [
+        ['course/ak1-c7/written', 'أنا أكبر إخوتي', 'جامعة'],
+        ['course/ak1-c6/written', 'ابن عمي معيد', 'طالبة'],
+      ] as const)
+        test(`IVVC2 rest ${rest} ${wrong} for ${text}`, async ({ page }) => {
+          test.setTimeout(150_000);
+          await withSettings(page, { checkPause: 'normal' });
+          for (let rep = 0; rep < Number(process.env.IVV_REPS ?? 2); rep++) {
+            await openFresh(page, route, itemAt(route, withText(text)));
+            const c = await penSession(page);
+            const g = await flowGeom(page);
+            const next = text.split(' ')[1];
+            const first = await bodyFirstInk(page, wrong, g, g.nextRight, 1.3);
+            const second = await bodyFirstInk(page, next, g, boxOf(first).x0 - 0.3 * g.F, 1.3);
+            await page.evaluate(() => {
+              const w = window as unknown as { __ivpe: unknown[] };
+              w.__ivpe = [];
+              document.addEventListener('pointerdown', (e) => w.__ivpe.push(['d', Math.round(e.timeStamp)]), true);
+              document.addEventListener('pointerup', (e) => w.__ivpe.push(['u', Math.round(e.timeStamp)]), true);
+              new MutationObserver(() => {
+                if (document.querySelector('.flow-cue.is-miss') && !w.__ivpe.some((x) => (x as unknown[])[0] === 'miss'))
+                  w.__ivpe.push(['miss', Math.round(performance.now())]);
+              }).observe(document.body, { subtree: true, childList: true });
+            });
+            const load0 = readFileSync('/proc/loadavg', 'utf8').split(' ')[0];
+            await writePadPaths(page, c, [...first, ...second], { gapMs: rest });
+            const wrongShown = await bar(page)
+              .getAttribute('data-state')
+              .then(async () => {
+                for (let i = 0; i < 80; i++) {
+                  if ((await bar(page).getAttribute('data-state')) === 'wrong') return true;
+                  await page.waitForTimeout(100);
+                }
+                return false;
+              });
+            await page.waitForTimeout(3000);
+            const tries1 = await page.locator('.ex-write').getAttribute('data-tries');
+            const btns = await bar(page).locator('.checkbar-actions .btn').allInnerTexts();
+            const cueW = await page
+              .locator('.flow-cue.is-miss')
+              .evaluate((e) => parseFloat((e as HTMLElement).style.width))
+              .catch(() => null);
+            const barText = (await bar(page).innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 300);
+            const pe = await page.evaluate(() => (window as unknown as { __ivpe: unknown[] }).__ivpe);
+            let after: string | null = null;
+            if (btns.includes('Skip word')) {
+              await bar(page).getByRole('button', { name: 'Skip word' }).click();
+              after = 'none';
+              for (let i = 0; i < 60; i++) {
+                if (await page.locator('.aword').nth(1).evaluate((e) => /is-set/.test(e.className)).catch(() => false)) {
+                  after = 'set';
+                  break;
+                }
+                if ((await bar(page).getAttribute('data-state')) === 'wrong') {
+                  after = 'miss';
+                  break;
+                }
+                await page.waitForTimeout(100);
+              }
+            }
+            const b = boxOf(first);
+            appendFileSync(
+              process.env.IVV_OUT!,
+              JSON.stringify({ W, rest, wrong, text, rep, load0, load1: readFileSync('/proc/loadavg', 'utf8').split(' ')[0], wrongShown, tries1, btns, cueW, wrongW: Math.round(b.x1 - b.x0), cutShort: cueW !== null && cueW < (2 / 3) * (b.x1 - b.x0), retrySpent: btns.includes('Show answer'), youWrote: /You wrote/.test(barText), barText, after, pe }) + '\n',
+            );
+          }
+        });
+  });
+}

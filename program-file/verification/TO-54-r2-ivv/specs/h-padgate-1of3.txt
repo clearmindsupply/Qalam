@@ -1,0 +1,12 @@
+# 2026-12-24T09:21:13Z load 2.88 3.24 2.47 up 3884.00 :: padgate 1/3
+  ✓  1 [chromium] › tests/e2e/padgate.spec.ts:266:5 › at 1368x912 › G1: ink of على on the pad for إلى passes the scorer and is refused as على, with the retry and no XP (7.5s)
+  ✓  2 [chromium] › tests/e2e/padgate.spec.ts:296:5 › at 1368x912 › TO-54 G: the first card of a New words part builds the word models, so its first check is gated (10.0s)
+  ✓  3 [chromium] › tests/e2e/padgate.spec.ts:327:5 › at 1368x912 › G1 live: the right word on the pad is accepted, with its XP (6.6s)
+  ✓  4 [chromium] › tests/e2e/padgate.spec.ts:343:7 › at 1368x912 › O-2: أسلوبها on "Write the word for: style" (أسلوب) is refused as أسلوبها, with no XP (19.4s)
+  ✓  5 [chromium] › tests/e2e/padgate.spec.ts:343:7 › at 1368x912 › O-2: أسلوب on "Write the word for: style" (أسلوب) is accepted, with its XP (14.9s)
+  ✓  6 [chromium] › tests/e2e/padgate.spec.ts:266:5 › at 390x844 › G1: ink of على on the pad for إلى passes the scorer and is refused as على, with the retry and no XP (7.1s)
+  ✓  7 [chromium] › tests/e2e/padgate.spec.ts:296:5 › at 390x844 › TO-54 G: the first card of a New words part builds the word models, so its first check is gated (9.3s)
+  ✓  8 [chromium] › tests/e2e/padgate.spec.ts:327:5 › at 390x844 › G1 live: the right word on the pad is accepted, with its XP (6.6s)
+  8 passed (1.4m)
+EXIT 0
+# end 2026-12-24T09:22:38Z load 2.38 3.01 2.45

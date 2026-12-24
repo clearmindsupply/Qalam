@@ -1,0 +1,12 @@
+# 2026-12-24T09:22:38Z load 2.38 3.01 2.45 up 3968.13 :: padgate 2/3
+  ✓  1 [chromium] › tests/e2e/padgate.spec.ts:343:7 › at 390x844 › O-2: أسلوبها on "Write the word for: style" (أسلوب) is refused as أسلوبها, with no XP (7.9s)
+  ✓  2 [chromium] › tests/e2e/padgate.spec.ts:343:7 › at 390x844 › O-2: أسلوب on "Write the word for: style" (أسلوب) is accepted, with its XP (6.6s)
+  ✓  3 [chromium] › tests/e2e/padgate.spec.ts:371:5 › F-1 at 1368x912 › أمي written as the font writes it, on "Copy the word for: my mother", is accepted (8.2s)
+  ✓  4 [chromium] › tests/e2e/padgate.spec.ts:378:5 › F-1 at 1368x912 › أهلهم written as the font writes it is accepted (16.6s)
+  ✓  5 [chromium] › tests/e2e/padgate.spec.ts:371:5 › F-1 at 390x844 › أمي written as the font writes it, on "Copy the word for: my mother", is accepted (5.1s)
+  ✓  6 [chromium] › tests/e2e/padgate.spec.ts:378:5 › F-1 at 390x844 › أهلهم written as the font writes it is accepted (9.2s)
+  ✓  7 [chromium] › tests/e2e/padgate.spec.ts:387:1 › F-1 at 912x1368, the Surface in portrait: أحلام written at the pad’s own size, on "Copy the word for: dreams", is accepted (14.5s)
+  ✓  8 [chromium] › tests/e2e/padgate.spec.ts:405:5 › F-2 at 1368x912: ز with its tail run on, on "Copy zāy" is accepted (3.6s)
+  8 passed (1.2m)
+EXIT 0
+# end 2026-12-24T09:23:51Z load 3.21 3.13 2.54

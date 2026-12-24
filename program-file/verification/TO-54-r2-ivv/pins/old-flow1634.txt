@@ -1,0 +1,6 @@
+# 2026-12-24T09:14:41Z load 1.08 2.21 1.78 :: /tmp/ivv54r2-old tests/e2e/flow.spec.ts:1634
+  ✓  1 [chromium] › tests/e2e/flow.spec.ts:1634:5 › at 1368x912 › Skip word keeps the stroke held in W1 as the start of the next word, at full ink (7.3s)
+  ✓  2 [chromium] › tests/e2e/flow.spec.ts:1634:5 › at 390x844 › Skip word keeps the stroke held in W1 as the start of the next word, at full ink (6.5s)
+  2 passed (15.3s)
+EXIT 0
+# end 2026-12-24T09:14:57Z load 1.98 2.35 1.83

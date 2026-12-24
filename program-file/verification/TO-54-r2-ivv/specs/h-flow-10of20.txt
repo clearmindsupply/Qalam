@@ -1,0 +1,12 @@
+# 2026-12-24T11:51:24Z load 4.82 5.52 5.36 up 12894.47 :: flow 10/20
+  ✓  1 [chromium] › tests/e2e/flow.spec.ts:581:5 › at 390x844 › R-77 F-11 (stated limit): a next word started less than 0.25F away joins the word and is checked with it at the pause (3.9s)
+  ✓  2 [chromium] › tests/e2e/flow.spec.ts:598:7 › at 390x844 › AF-5: the short pause sets a word 700 ms after the pen-up, with the wait line from 40 percent (3.4s)
+  ✓  3 [chromium] › tests/e2e/flow.spec.ts:598:7 › at 390x844 › AF-5: the normal pause sets a word 1200 ms after the pen-up, with the wait line from 40 percent (4.4s)
+  ✓  4 [chromium] › tests/e2e/flow.spec.ts:598:7 › at 390x844 › AF-5: the long pause sets a word 2000 ms after the pen-up, with the wait line from 40 percent (5.3s)
+  ✓  5 [chromium] › tests/e2e/flow.spec.ts:619:5 › at 390x844 › AF-4: never while the pen is down, never a dot alone, and dots added after the body are not cut off (13.7s)
+  ✓  6 [chromium] › tests/e2e/flow.spec.ts:705:5 › at 390x844 › AF-4, TO-28 F-1 a: a part written letter by letter, then a 1.5 s look before the last part, is not cut (5.5s)
+  ✓  7 [chromium] › tests/e2e/flow.spec.ts:722:5 › at 390x844 › AF-4, TO-28 F-1 b and d: أفهم with نعم also possible, its dot 1.5 s after the body and hamza, is not cut (7.7s)
+  ✓  8 [chromium] › tests/e2e/flow.spec.ts:735:5 › at 390x844 › AF-4, TO-28 F-1 d: the hamza written last, after a 1.5 s look, is not cut off (4.5s)
+  8 passed (50.8s)
+EXIT 0
+# end 2026-12-24T11:52:15Z load 4.83 5.37 5.32

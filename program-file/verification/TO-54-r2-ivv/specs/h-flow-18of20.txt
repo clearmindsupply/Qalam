@@ -1,0 +1,12 @@
+# 2026-12-24T12:58:43Z load 1.78 0.98 0.41 up 429.69 :: flow 18/20
+  ✓  1 [chromium] › tests/e2e/flow.spec.ts:2066:7 › at 390x844 › TO-54 IV&V F-2: طالبة written for ابن is cut short, and after Skip word عمي written at once is set (7.5s)
+  ✓  2 [chromium] › tests/e2e/flow.spec.ts:2092:5 › at 390x844 › TO-54 C: after Skip word the next word written on is checked by itself (6.4s)
+  ✓  3 [chromium] › tests/e2e/flow.spec.ts:2118:5 › at 390x844 › TO-54 D: with Check words as I write off, Check word judges two words written on as two words (4.6s)
+  ✓  4 [chromium] › tests/e2e/flow.spec.ts:2137:5 › at 390x844 › TO-54 E: a longer wait for dots shows a dotted wait line and says why in the bar (8.9s)
+  ✓  5 [chromium] › tests/e2e/flow.spec.ts:2162:5 › at 390x844 › reduced motion: the print is drawn at once, with no sweep and no running animation (4.7s)
+  ✓  6 [chromium] › tests/e2e/flow.spec.ts:2176:1 › R-98: a stroke cancelled mid-word on a single word pad is erased and never scored; the strokes before it stay (5.7s)
+  ✓  7 [chromium] › tests/e2e/flow.spec.ts:2249:1 › AF-5: the two settings sit under Grading, persist, travel in the progress file, and come back with it (1.7s)
+  ✓  8 [chromium] › tests/e2e/flow.spec.ts:2301:1 › R-71 (5): the sentence answer line has no stray ruled line when it wraps at 390 px (907ms)
+  8 passed (42.3s)
+EXIT 0
+# end 2026-12-24T12:59:26Z load 2.05 1.17 0.51

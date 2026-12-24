@@ -1,0 +1,12 @@
+# 2026-12-24T12:56:06Z load 0.58 0.32 0.13 up 272.50 :: flow 16/20
+  ✓  1 [chromium] › tests/e2e/flow.spec.ts:1709:5 › at 390x844 › AF-6: writing on past a full answer goes on to the longer one, which finishes by itself (10.0s)
+  ✓  2 [chromium] › tests/e2e/flow.spec.ts:1724:5 › at 390x844 › AF-6: items that used to stop at a shorter answer wait for Done (m1-l5 نعم, m1-l1 بخير) (11.4s)
+  ✓  3 [chromium] › tests/e2e/flow.spec.ts:1748:5 › at 390x844 › TO-53 D: Show me draws on every kind of writing item, Listen and answer included (9.7s)
+  ✓  4 [chromium] › tests/e2e/flow.spec.ts:1783:5 › at 390x844 › TO-53 G: the Hint's Arabic word does not touch its speaker button (3.2s)
+  ✓  5 [chromium] › tests/e2e/flow.spec.ts:1814:5 › at 390x844 › TO-53 H: on "I worked at a bank." the line highlights عملت and a miss on word 1 is explained against عملت (6.6s)
+  ✓  6 [chromium] › tests/e2e/flow.spec.ts:1835:5 › at 390x844 › TO-53 F: skipping a dictation shows the sentence played and its meaning, then Continue moves on (4.4s)
+  ✓  7 [chromium] › tests/e2e/flow.spec.ts:1872:5 › at 390x844 › TO-53 C: Listen and answer shows the Hint's answer length, and the short and long answers still count (22.3s)
+  ✓  8 [chromium] › tests/e2e/flow.spec.ts:1899:5 › at 390x844 › AF-5: with "Check words as I write" off, nothing is checked by itself and Check word sets the word (5.1s)
+  8 passed (1.2m)
+EXIT 0
+# end 2026-12-24T12:57:21Z load 1.23 0.61 0.25

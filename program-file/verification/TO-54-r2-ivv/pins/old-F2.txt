@@ -1,0 +1,20 @@
+# 2026-12-24T09:10:56Z load 3.29 2.73 1.74 :: /tmp/ivv54r2-old tests/e2e/flow.spec.ts -g TO-54 IV&V F-2
+  ✘  1 [chromium] › tests/e2e/flow.spec.ts:2066:7 › at 1368x912 › TO-54 IV&V F-2: جامعة written for أنا is cut short, and after Skip word أكبر written at once is set (16.7s)
+  ✘  2 [chromium] › tests/e2e/flow.spec.ts:2066:7 › at 1368x912 › TO-54 IV&V F-2: طالبة written for ابن is cut short, and after Skip word عمي written at once is set (17.1s)
+  ✘  3 [chromium] › tests/e2e/flow.spec.ts:2066:7 › at 390x844 › TO-54 IV&V F-2: جامعة written for أنا is cut short, and after Skip word أكبر written at once is set (13.9s)
+  ✘  4 [chromium] › tests/e2e/flow.spec.ts:2066:7 › at 390x844 › TO-54 IV&V F-2: طالبة written for ابن is cut short, and after Skip word عمي written at once is set (14.3s)
+    TimeoutError: page.waitForFunction: Timeout 8000ms exceeded.
+    ../ivv54r2-out/old-F2/flow-at-1368x912-TO-54-IV--a0b20-أكبر-written-at-once-is-set-chromium/test-failed-1.png
+    Error Context: ../ivv54r2-out/old-F2/flow-at-1368x912-TO-54-IV--a0b20-أكبر-written-at-once-is-set-chromium/error-context.md
+    TimeoutError: page.waitForFunction: Timeout 8000ms exceeded.
+    ../ivv54r2-out/old-F2/flow-at-1368x912-TO-54-IV--52c5b--عمي-written-at-once-is-set-chromium/test-failed-1.png
+    Error Context: ../ivv54r2-out/old-F2/flow-at-1368x912-TO-54-IV--52c5b--عمي-written-at-once-is-set-chromium/error-context.md
+    TimeoutError: page.waitForFunction: Timeout 8000ms exceeded.
+    ../ivv54r2-out/old-F2/flow-at-390x844-TO-54-IV-V-d38d7-أكبر-written-at-once-is-set-chromium/test-failed-1.png
+    Error Context: ../ivv54r2-out/old-F2/flow-at-390x844-TO-54-IV-V-d38d7-أكبر-written-at-once-is-set-chromium/error-context.md
+    TimeoutError: page.waitForFunction: Timeout 8000ms exceeded.
+    ../ivv54r2-out/old-F2/flow-at-390x844-TO-54-IV-V-fa94f--عمي-written-at-once-is-set-chromium/test-failed-1.png
+    Error Context: ../ivv54r2-out/old-F2/flow-at-390x844-TO-54-IV-V-fa94f--عمي-written-at-once-is-set-chromium/error-context.md
+  4 failed
+EXIT 1
+# end 2026-12-24T09:12:06Z load 3.24 2.86 1.86

@@ -1,0 +1,6 @@
+            - heading "Copy" [level=2] [ref=e27]
+          - button "Show me this word" [disabled] [ref=e62]
+                  - text: Word 1 is
+                - generic [ref=e88]: You wrote
+        - status [ref=e103]: "Different word. Answer: Word 1 is سَأُسافِر (sa-usāfir), “I will travel”. You wrote: ما (mā), “what”. Why: That is a different word. Compare it with the green model and try again. Retries earn no XP. Try again, or continue."
+old-F1/flow-at-1368x912-TO-54-IV--29669--before-إلى-written-at-once-chromium/

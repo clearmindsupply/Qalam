@@ -1,0 +1,9 @@
+# 2026-12-24T09:17:52Z load 3.93 3.12 2.23 up 3683.08 :: retry 2/2
+  ✓  1 [chromium] › tests/e2e/retry.spec.ts:323:3 › F-7 (R-71): a sentence word keeps the whole writing line in place in W1, W2 and S at 390x844 (14.4s)
+  ✓  2 [chromium] › tests/e2e/retry.spec.ts:323:3 › F-7 (R-71): a sentence word keeps the whole writing line in place in W1, W2 and S at 360x780 (13.5s)
+  ✓  3 [chromium] › tests/e2e/retry.spec.ts:384:1 › F-7: a single long word keeps 240 px of pad in W1, W2 and S at 390x844 (5.2s)
+  ✓  4 [chromium] › tests/e2e/retry.spec.ts:415:1 › RT-6: an item skipped before any answer counts one answer, a miss, and earns nothing (2.7s)
+  ✓  5 [chromium] › tests/e2e/retry.spec.ts:424:1 › RT-7: a re-queued appearance gets its own retry, and earns nothing either way (4.6s)
+  5 passed (41.3s)
+EXIT 0
+# end 2026-12-24T09:18:34Z load 4.05 3.24 2.31

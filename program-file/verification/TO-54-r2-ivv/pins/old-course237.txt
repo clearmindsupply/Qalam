@@ -1,0 +1,8 @@
+# 2026-12-24T09:12:06Z load 3.24 2.86 1.86 :: /tmp/ivv54r2-old tests/e2e/course.spec.ts:237
+  ✘  1 [chromium] › tests/e2e/course.spec.ts:237:1 › a full sentence is written one word at a time: a wrong word is shown, retried, or filled in (2.5m)
+    Error: locator.click: Test timeout of 150000ms exceeded.
+    ../ivv54r2-out/old-course237/course-a-full-sentence-is--8fe19--shown-retried-or-filled-in-chromium/test-failed-1.png
+    Error Context: ../ivv54r2-out/old-course237/course-a-full-sentence-is--8fe19--shown-retried-or-filled-in-chromium/error-context.md
+  1 failed
+EXIT 1
+# end 2026-12-24T09:14:41Z load 1.08 2.21 1.78

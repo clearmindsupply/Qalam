@@ -1,0 +1,40 @@
+# rep 1 head 10:35:29 load 0.84
+  1 passed (5.0s)
+# rep 1 base 10:35:35 load 0.93
+  1 passed (4.9s)
+# rep 2 head 10:35:40 load 1.02
+  1 passed (4.9s)
+# rep 2 base 10:35:46 load 1.09
+  1 passed (4.7s)
+# rep 3 head 10:35:51 load 1.55
+  1 passed (4.7s)
+# rep 3 base 10:35:57 load 1.75
+  1 passed (5.1s)
+# rep 4 head 10:36:03 load 1.93
+  1 passed (4.6s)
+# rep 4 base 10:36:08 load 2.18
+  1 passed (4.6s)
+# rep 5 head 10:36:13 load 2.40
+  1 passed (4.3s)
+# rep 5 base 10:36:18 load 2.61
+  1 passed (4.6s)
+# rep 6 head 10:36:23 load 2.48
+  1 passed (4.3s)
+# rep 6 base 10:36:28 load 2.44
+  1 passed (4.3s)
+# rep 7 head 10:36:34 load 2.33
+  1 passed (4.6s)
+# rep 7 base 10:36:39 load 2.30
+  1 passed (4.6s)
+# rep 8 head 10:36:44 load 2.36
+  1 passed (4.2s)
+# rep 8 base 10:36:49 load 2.33
+  1 passed (4.6s)
+# rep 9 head 10:36:54 load 2.38
+  1 passed (4.5s)
+# rep 9 base 10:36:59 load 3.31
+  1 passed (4.2s)
+# rep 10 head 10:37:04 load 3.61
+  1 passed (4.4s)
+# rep 10 base 10:37:10 load 4.52
+  1 passed (4.5s)

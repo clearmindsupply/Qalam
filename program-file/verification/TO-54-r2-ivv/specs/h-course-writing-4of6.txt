@@ -1,0 +1,14 @@
+# 2026-12-24T10:40:22Z load 6.52 3.96 2.27 up 8632.91 :: course-writing 4/6
+  ✓  1 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: Why I stayed (16.1s)
+  ✓  2 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Two: Finding a home (32.3s)
+  ✓  3 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Two: From here and from there (29.9s)
+  ✓  4 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Two: A day at the market (29.3s)
+  ✓  5 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Two: An invitation to a wedding (29.9s)
+  ✓  6 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Two: A misunderstanding (42.1s)
+  ✓  7 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Two: Why people emigrate (49.3s)
+  ✓  8 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Two: Long journeys (40.7s)
+  ✓  9 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Two: Holidays and feasts (46.2s)
+  Slow test file: [chromium] › tests/e2e/course-writing.spec.ts (5.3m)
+  9 passed (5.3m)
+EXIT 0
+# end 2026-12-24T10:45:42Z load 9.10 6.72 3.89

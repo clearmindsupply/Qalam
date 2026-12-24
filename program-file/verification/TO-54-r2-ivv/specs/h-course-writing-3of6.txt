@@ -1,0 +1,13 @@
+# 2026-12-24T10:37:11Z load 4.52 2.05 1.42 up 8441.78 :: course-writing 3/6
+  ✓  1 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: Food and drink (20.0s)
+  ✓  2 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: Hot summers, cold winters (26.3s)
+  ✓  3 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: Free time (24.9s)
+  ✓  4 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: The oldest and the youngest (21.3s)
+  ✓  5 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: What I studied (17.5s)
+  ✓  6 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: My day (21.0s)
+  ✓  7 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: Where the family lives (17.4s)
+  ✓  8 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: Friends (22.1s)
+  ✓  9 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part One: A big decision (17.8s)
+  9 passed (3.2m)
+EXIT 0
+# end 2026-12-24T10:40:22Z load 6.52 3.96 2.27

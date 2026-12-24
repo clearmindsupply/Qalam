@@ -1,0 +1,10 @@
+# 2026-12-24T09:35:53Z load 2.67 2.50 2.48 up 4763.52 :: course 3/3
+  ✓  1 [chromium] › tests/e2e/course.spec.ts:318:1 › the review card says when the next review is (979ms)
+  ✓  2 [chromium] › tests/e2e/course.spec.ts:330:1 › finishing a part marks it done on the lesson and on the path (4.4s)
+  ✓  3 [chromium] › tests/e2e/course.spec.ts:352:1 › All together leads to Write about it, and the last letters unit leads to the next lesson (7.7s)
+  ✓  4 [chromium] › tests/e2e/course.spec.ts:375:1 › the lesson page names its unit as its module does, and lists only the words the unit teaches (40B-14, 40A-14) (863ms)
+  ✓  5 [chromium] › tests/e2e/course.spec.ts:400:1 › the lesson page says under its title what Write about it asks, in the same plain words (TO-49 D) (1.4s)
+  ✓  6 [chromium] › tests/e2e/course.spec.ts:427:1 › a part summary reads cleanly after a title that ends in "?", and the last part of a unit leads to the next unit (40A-27, 40B-14) (6.1s)
+  6 passed (22.8s)
+EXIT 0
+# end 2026-12-24T09:36:16Z load 3.20 2.64 2.53

@@ -1,0 +1,10 @@
+# 2026-12-24T09:34:59Z load 2.04 2.34 2.43 up 4709.41 :: course 2/3
+  ✓  1 [chromium] › tests/e2e/course.spec.ts:161:1 › transliteration and English can be hidden (846ms)
+  ✓  2 [chromium] › tests/e2e/course.spec.ts:173:1 › a new word plays from its vowelled form (733ms)
+  ✓  3 [chromium] › tests/e2e/course.spec.ts:179:1 › listen and write: the audio plays, the words stay hidden, and each word is set as it passes (10.7s)
+  ✓  4 [chromium] › tests/e2e/course.spec.ts:212:1 › listen and answer accepts any of the listed answers, word by word (8.6s)
+  ✓  5 [chromium] › tests/e2e/course.spec.ts:237:1 › a full sentence is written one word at a time: a wrong word is shown, retried, or filled in (28.0s)
+  ✓  6 [chromium] › tests/e2e/course.spec.ts:293:1 › missed items come back in review on both tabs (2.9s)
+  6 passed (53.4s)
+EXIT 0
+# end 2026-12-24T09:35:53Z load 2.67 2.50 2.48

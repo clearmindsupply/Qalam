@@ -1,0 +1,14 @@
+# build 1 2026-12-24T09:04:55Z load 3.02 1.45 0.96
+[plugin vite:singlefile] 
+
+[plugin vite:singlefile] Inlining: index-D0n57dfq.js
+[plugin vite:singlefile] Inlining: style-DVco8xLu.css
+99fe905b26bd76f4a953b3942e68878ae5365cd586aed838cd8ea992e2c6d568  /tmp/ivv54r2/distb1/index.html
+# build 2 2026-12-24T09:04:58Z load 3.41 1.56 1.00
+[plugin vite:singlefile] 
+
+[plugin vite:singlefile] Inlining: index-D0n57dfq.js
+[plugin vite:singlefile] Inlining: style-DVco8xLu.css
+99fe905b26bd76f4a953b3942e68878ae5365cd586aed838cd8ea992e2c6d568  /tmp/ivv54r2/distb2/index.html
+committed:
+99fe905b26bd76f4a953b3942e68878ae5365cd586aed838cd8ea992e2c6d568  /tmp/ivv54r2/dist/index.html

@@ -1,0 +1,5 @@
+# 2026-12-24T09:08:05Z load 3.04 2.47 1.48 :: /tmp/ivv54r2 tests/e2e/course.spec.ts:237
+  ✓  1 [chromium] › tests/e2e/course.spec.ts:237:1 › a full sentence is written one word at a time: a wrong word is shown, retried, or filled in (30.3s)
+  1 passed (32.0s)
+EXIT 0
+# end 2026-12-24T09:08:38Z load 2.81 2.50 1.52

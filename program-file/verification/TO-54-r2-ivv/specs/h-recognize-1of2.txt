@@ -1,0 +1,13 @@
+# 2026-12-24T09:19:54Z load 4.44 3.55 2.50 up 3804.73 :: recognize 1/2
+  ✓  1 [chromium] › tests/e2e/recognize.spec.ts:408:3 › recognizer on synthetic ink (AF-9) › ink of a lesson word, scored as a miss against a different target, names that word and no other (2.2s)
+  ✓  2 [chromium] › tests/e2e/recognize.spec.ts:434:3 › recognizer on synthetic ink (AF-9) › ink of a word removed from the scope names nothing (2ms)
+  ✓  3 [chromium] › tests/e2e/recognize.spec.ts:442:3 › recognizer on synthetic ink (AF-9) › with exclude, the missed target is never named, even when its own ink is written (9.2s)
+  ✓  4 [chromium] › tests/e2e/recognize.spec.ts:490:3 › recognizer on synthetic ink (AF-9) › a run takes under 250 ms at lesson scope with a shortlist of 3, models built beforehand (19ms)
+  ✓  5 [chromium] › tests/e2e/recognize.spec.ts:505:3 › recognizer on synthetic ink (AF-9) › the runner yields between scorer calls, cancels on pen down, and never accepts (784ms)
+  ✓  6 [chromium] › tests/e2e/recognize.spec.ts:581:3 › recognizer on synthetic ink (AF-9) › the explain row names the written word only when the recognizer is confident (931ms)
+  ✓  7 [chromium] › tests/e2e/recognize.spec.ts:621:3 › recognizer on synthetic ink (AF-9) › letters: ranking without the look-alike check names the same letters, in under 250 ms (19.1s)
+  ✓  8 [chromium] › tests/e2e/recognize.spec.ts:704:3 › recognizer on synthetic ink (AF-9) › with no models built, a run builds them one per macrotask and each step stays short (4.6s)
+  ✓  9 [chromium] › tests/e2e/recognize.spec.ts:743:3 › recognizer on synthetic ink (AF-9) › makes no network request: everything is read from the page itself (3ms)
+  9 passed (1.2m)
+EXIT 0
+# end 2026-12-24T09:21:07Z load 3.22 3.31 2.48

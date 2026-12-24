@@ -1,0 +1,21 @@
+# 2026-12-24T09:14:57Z load 1.98 2.35 1.83 :: /tmp/ivv54r2m-B tests/e2e/flow.spec.ts -g TO-54 (B|C: بنك)
+  ✘  1 [chromium] › tests/e2e/flow.spec.ts:1953:5 › at 1368x912 › TO-54 B: a wrong word that kept the next word’s strokes misses at once, alone, and the next word stays (7.9s)
+  ✓  2 [chromium] › tests/e2e/flow.spec.ts:1988:5 › at 1368x912 › TO-54 C: بنك written for أبي, then مهندس at once: after Skip word مهندس is checked by itself and set (7.9s)
+  ✓  3 [chromium] › tests/e2e/flow.spec.ts:2009:5 › at 1368x912 › TO-54 B: المطبخ written wide then أكبر at once: المطبخ is set right, its rest kept (10.2s)
+  ✘  4 [chromium] › tests/e2e/flow.spec.ts:1953:5 › at 390x844 › TO-54 B: a wrong word that kept the next word’s strokes misses at once, alone, and the next word stays (5.4s)
+  ✓  5 [chromium] › tests/e2e/flow.spec.ts:1988:5 › at 390x844 › TO-54 C: بنك written for أبي, then مهندس at once: after Skip word مهندس is checked by itself and set (6.1s)
+  ✓  6 [chromium] › tests/e2e/flow.spec.ts:2009:5 › at 390x844 › TO-54 B: المطبخ written wide then أكبر at once: المطبخ is set right, its rest kept (7.4s)
+    Error: expect(received).toBeLessThan(expected)
+    Expected: < 400
+    Received:   1287.1999999997206
+    ../ivv54r2-out/mutB-flowB/flow-at-1368x912-TO-54-B-a-2be33-one-and-the-next-word-stays-chromium/test-failed-1.png
+    Error Context: ../ivv54r2-out/mutB-flowB/flow-at-1368x912-TO-54-B-a-2be33-one-and-the-next-word-stays-chromium/error-context.md
+    Error: expect(received).toBeLessThan(expected)
+    Expected: < 400
+    Received:   1232.8999999999069
+    ../ivv54r2-out/mutB-flowB/flow-at-390x844-TO-54-B-a--99de0-one-and-the-next-word-stays-chromium/test-failed-1.png
+    Error Context: ../ivv54r2-out/mutB-flowB/flow-at-390x844-TO-54-B-a--99de0-one-and-the-next-word-stays-chromium/error-context.md
+  2 failed
+  4 passed (51.2s)
+EXIT 1
+# end 2026-12-24T09:15:49Z load 3.41 2.73 1.99

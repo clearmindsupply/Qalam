@@ -1,0 +1,14 @@
+# 2026-12-24T10:45:42Z load 9.10 6.72 3.89 up 8952.69 :: course-writing 5/6
+  ✓  1 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Two: In the news (55.1s)
+  ✓  2 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Two: University today (55.4s)
+  ✓  3 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Three: Writers and their books (1.1m)
+  ✓  4 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Three: Women, work and the law (46.7s)
+  ✓  5 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Three: Old tales today (36.1s)
+  ✓  6 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Three: Endowments and public institutions (33.0s)
+  ✓  7 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Three: A new generation (33.7s)
+  ✓  8 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Three: Arabic today and tomorrow (25.1s)
+  ✓  9 [chromium] › tests/e2e/course-writing.spec.ts:118:5 › Al-Kitaab Part Three: Religion and public life (30.2s)
+  Slow test file: [chromium] › tests/e2e/course-writing.spec.ts (6.3m)
+  9 passed (6.4m)
+EXIT 0
+# end 2026-12-24T11:19:44Z load 1.81 2.13 2.71

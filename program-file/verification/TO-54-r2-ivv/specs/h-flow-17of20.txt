@@ -1,0 +1,12 @@
+# 2026-12-24T12:57:21Z load 1.23 0.61 0.25 up 347.32 :: flow 17/20
+  ✓  1 [chromium] › tests/e2e/flow.spec.ts:1926:5 › at 390x844 › TO-54 A: تخرجت then من at once, both at 0.7 of the line size: تخرجت is set right at من’s first pen-up (5.9s)
+  ✓  2 [chromium] › tests/e2e/flow.spec.ts:1953:5 › at 390x844 › TO-54 B: a wrong word that kept the next word’s strokes misses at once, alone, and the next word stays (6.9s)
+  ✓  3 [chromium] › tests/e2e/flow.spec.ts:1988:5 › at 390x844 › TO-54 C: بنك written for أبي, then مهندس at once: after Skip word مهندس is checked by itself and set (5.3s)
+  ✓  4 [chromium] › tests/e2e/flow.spec.ts:2009:5 › at 390x844 › TO-54 B: المطبخ written wide then أكبر at once: المطبخ is set right, its rest kept (6.6s)
+  ✓  5 [chromium] › tests/e2e/flow.spec.ts:2033:7 › at 390x844 › TO-54 IV&V F-1: سأسافر at 1.3, body first, is set right left to rest and before إلى written at once (13.3s)
+  ✓  6 [chromium] › tests/e2e/flow.spec.ts:2033:7 › at 390x844 › TO-54 IV&V F-1: أسافر at 1.3, body first, is set right left to rest and before إلى written at once (19.9s)
+  ✓  7 [chromium] › tests/e2e/flow.spec.ts:2033:7 › at 390x844 › TO-54 IV&V F-1: أشتاق at 1.3, body first, is set right left to rest and before إلى written at once (15.6s)
+  ✓  8 [chromium] › tests/e2e/flow.spec.ts:2066:7 › at 390x844 › TO-54 IV&V F-2: جامعة written for أنا is cut short, and after Skip word أكبر written at once is set (6.6s)
+  8 passed (1.4m)
+EXIT 0
+# end 2026-12-24T12:58:43Z load 1.78 0.98 0.41

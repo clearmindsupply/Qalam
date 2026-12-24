@@ -47,4 +47,6 @@ The seat gets only the README, docs/ and the built dist/index.html at the pushed
 - R-81 toolchain upgrade, in its own chore order. It must show that the scorer specs and dist behave the same.
 - R-89 code-quality part 2: Q-02, Q-05 and Q-10 refactors, plus the two absolute-time tests this host cannot meet (recognize.spec:490, flow.spec:1952; R-134, R-137).
 - An engine order for whichever early or wide-word cuts show up in Cal's ink (R-131 list: الثاني, المدارس, عنده, الأطفال, هناك, عندي, يستفيدون, الدرس, الموضوع, أذاكر).
+- In the same engine order: the sentence line's settle after a miss found while writing (R-149: a gap over 0.6 s between strokes makes the next stroke Try again, the same on 580cb56) and N-2 (after B's cut shows a miss partway through the next word, hold its later strokes for the full pause; pin a next word written body first with a 0.8 s rest before its dots).
+- Host-limited timing tests for the R-89 order also include padgate.spec:416 and flow.spec:1202 (R-149).
 - A content pass for R-132's held items: الرأيين, محاميا, قصيرا, and سنتين after قبل.

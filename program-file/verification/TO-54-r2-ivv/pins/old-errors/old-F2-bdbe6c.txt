@@ -1,0 +1,5 @@
+            - heading "Copy" [level=2] [ref=e27]
+                  - text: Word 2 is
+                  - text: This word has 2 dots. Your ink has 3 dots.
+        - status [ref=e75]: "Check the dots. Answer: Word 2 is عَمِّي (ʿammī), “my uncle (father's brother)”. Why: This word has 2 dots. Your ink has 3 dots. Dots: ي 2 below. Retries earn no XP. Try again, or continue."
+old-F2/flow-at-390x844-TO-54-IV-V-fa94f--عمي-written-at-once-is-set-chromium/

@@ -512,3 +512,10 @@
 2026-12-24 08:17 | LOOP | PM | RESTART | host restarted about 08:16Z; TO-54 seat stopped in fix round 1 at 281bf38 (three queued sweeps killed) and was resumed by message; next heartbeat in 90 minutes
 2026-12-24 08:55 | TO-54 | ENGINEERING | REPORTED | fix round 1 DONE WITH LIMITS | 0d4c532 (e076fd1, 1e357a1, 281bf38, 0d4c532); F-1, F-2 fixed and pinned; bar met (D2 308/308 and 156/157, own 166/166 and 117/117, sweep 260/260 and 142/142; the misses also miss on 580cb56); measure 1 6 of 66 and 8 of 118; vitest 853; concern 2 untraced (a right next word taken as a retry, 2 of 40 with 150 ms rests)
 2026-12-24 08:55 | TO-54 | IVV | DISPATCHED | round 2 (scoped: 87c496b..0d4c532; concern 2 to trace) | model=opus
+2026-12-24 09:48 | LOOP | PM | HEARTBEAT | TO-54 round 2 IV&V running (concern 2 trace lane started); next heartbeat in 90 minutes
+2026-12-24 11:20 | LOOP | PM | HEARTBEAT | no restart (up 3:03); TO-54 round 2 IV&V summarizing measure 1 (22 result items on disk); Surface not connected; next heartbeat in 90 minutes
+2026-12-24 12:51 | TO-54 | IVV | RESUMED | round 2 agent stopped by a server stop about 12:04Z after 3h 8m without a record; host restarted 12:51Z; results on disk kept (bar, specs, static, F1, F2, F5, C1, C2, M1, G, pins); told to re-run only what is missing
+2026-12-24 13:17 | TO-54 | IVV | IVV-PASS | round 2 PASS WITH FINDINGS (high) | F-1 to F-6 fixed, F-7 partly; bar met (0 right words marked wrong vs 580cb56); concern 2 traced to FLOW_SETTLE, same on 580cb56; N-1, N-2 MINOR | verification/TO-54-r2-ivv.md
+2026-12-24 13:17 | TO-54 | PM | RULING | R-149: TO-54 closed; N-1 to TO-56 item G; N-2 and the settle to the engine order after test build 5 and the owner's checklist; padgate.spec:416 and flow.spec:1202 to R-89
+2026-12-24 13:17 | TO-54 | PM | CLOSED | merged at ecef2f7 (src, dist, tests, docs equal 0d4c532; dist 99fe905b as IV&V's fresh builds)
+2026-12-24 13:18 | TO-56 | ENGINEERING | DISPATCHED | model=opus | brief=task-orders/TO-56.md | worktree /home/claude/wt/TO-56 at ecef2f7

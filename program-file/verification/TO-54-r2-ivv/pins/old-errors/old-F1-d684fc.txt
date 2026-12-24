@@ -1,0 +1,5 @@
+            - heading "Copy" [level=2] [ref=e27]
+                  - text: Word 1 is
+                  - text: This word has 1 dot. Your ink has no dots.
+        - status [ref=e75]: "Check the dots. Answer: Word 1 is سَأُسافِر (sa-usāfir), “I will travel”. Why: This word has 1 dot. Your ink has no dots. Dots: ف 1 above. Retries earn no XP. Try again, or continue."
+old-F1/flow-at-390x844-TO-54-IV-V-03c0d--before-إلى-written-at-once-chromium/

@@ -1,0 +1,11 @@
+# 2026-12-24T09:34:47Z load 2.25 2.40 2.45 up 4697.16 :: course 1/3
+  ✓  1 [chromium] › tests/e2e/course.spec.ts:26:1 › home shows the course path by module, and a unit title opens its conversation and parts (1.1s)
+  ✓  2 [chromium] › tests/e2e/course.spec.ts:51:1 › each part row says what that part does, and counts its items as the item counter does (40A-14) (1.2s)
+  ✓  3 [chromium] › tests/e2e/course.spec.ts:87:1 › the top card starts at the first unfinished part (997ms)
+  ✓  4 [chromium] › tests/e2e/course.spec.ts:101:1 › the practice tab has a button for every practice method (794ms)
+  ✓  5 [chromium] › tests/e2e/course.spec.ts:122:1 › a practice drill runs a round from the chosen module, then offers a new round (1.8s)
+  ✓  6 [chromium] › tests/e2e/course.spec.ts:138:1 › arrow keys move between the home tabs (737ms)
+  ✓  7 [chromium] › tests/e2e/course.spec.ts:146:1 › the conversation plays line by line in a man’s and a woman’s voice (3.4s)
+  7 passed (11.6s)
+EXIT 0
+# end 2026-12-24T09:34:59Z load 2.04 2.34 2.43
