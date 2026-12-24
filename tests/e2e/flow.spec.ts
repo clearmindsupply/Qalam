@@ -1232,9 +1232,11 @@ for (const [W, H] of SIZES) {
 
     // The stated residual (R-90, R-91; fix round 2's slow-writer probe): a word written stroke by stroke
     // with a look longer than the wait the rules promise (P, or P + 0.75P while marks or parts are
-    // pending) is checked at the pause once the part already written is over the floor. In 18 of these
+    // pending) is checked at the pause once the part already written is over the floor. In 16 of these
     // 20 runs (10 here at each size) the part passes as the word and is set, the rest left as unchecked
-    // ink; in 2 (لقد) it is a miss. The Long pause covers a look up to its pause (2 s), and up to 3.5 s
+    // ink; in 4 it is a miss: لقد at both sizes, and since TO-56 لم at 390x844, whose part before the look
+    // (every body stroke but the last) fits لم without its last letter better than لم, so the last-letter
+    // check refuses it instead of setting it. The Long pause covers a look up to its pause (2 s), and up to 3.5 s
     // while marks or parts are pending. The items are the SHORT pins' items, found by their Arabic text,
     // each with the pinned word as its only first word, so the promised wait is P (TO-47).
     const RESIDUAL = {
@@ -1262,8 +1264,8 @@ for (const [W, H] of SIZES) {
       ['la', 1.3, 2500, 'set'],
       ['ma', 1.3, 1500, 'set'],
       ['ma', 1.3, 2500, 'set'],
-      ['lam', 0.75, 1500, 'set'],
-      ['lam', 0.75, 2500, 'set'],
+      ['lam', 0.75, 1500, W === 390 ? 'miss' : 'set'],
+      ['lam', 0.75, 2500, W === 390 ? 'miss' : 'set'],
       ['ana', 0.75, 2500, 'set'],
       ['laqad', 1.3, 2500, 'miss'],
     ];
