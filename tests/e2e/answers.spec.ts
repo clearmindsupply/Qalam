@@ -17,11 +17,11 @@ import { flowGeom, lineInk, open, skipItem, type Pt } from './helpers';
  * ghost. flow.spec writes the 40C-02 and 40C-03 items themselves in the app, at both sizes.
  */
 
-/** Answers cut short at the line's size by R-87 part 2, as on 5114e65 (see the test's note). */
-const KNOWN = [
-  'ak3:ak3-l4/listen item 5 "يمول المدارس والمستشفيات", word 2 المدارس: cut after stroke 4 of 9',
-  'ak3:ak3-l4/listen item 5 "المدارس والمستشفيات", word 1 المدارس: cut after stroke 4 of 9',
-];
+/**
+ * Answers cut short at the line's size (see the test's note). The two المدارس cuts, known since TO-42A fix round 2,
+ * are gone since TO-56 (the last-letter check): the replay now takes both answers whole.
+ */
+const KNOWN: string[] = [];
 
 interface Multi {
   lesson: string;
@@ -241,10 +241,10 @@ for (const m of MODULES)
         }
       }
     test.info().annotations.push({ type: 'checked', description: `${list.length} items, ${answers} answers, ${words} words in ${m.id}` });
-    // Known since TO-42A fix round 2 (R-118: ink that passes a live word keeps R-75's margin): المدارس's
-    // first 4 strokes pass as المدارس (62), and its next stroke, the alif after د, raises the score by
-    // less than R-75's 8, so the word ends there, as on 5114e65. R-87 part 2, with F-3's 1.3x cases
-    // (R-117: TO-42D). Any other failure, or these no longer failing, fails the test.
+    // Known from TO-42A fix round 2 to TO-54 (R-118: ink that passes a live word keeps R-75's margin): المدارس's
+    // first 4 strokes passed as المدارس (62), and its next stroke, the alif after د, raised the score by less
+    // than R-75's 8, so the word ended there. Since TO-56 (R-147), ink that fits the word without its last letter
+    // better than the word does not pass, and those 4 strokes no longer end the word. Any failure fails the test.
     const known = KNOWN.filter((k) => k.startsWith(`${m.id}:`)).map((k) => k.slice(m.id.length + 1));
     expect(
       failures.map((f) => f.replace(/, set as .*$/, '')),
