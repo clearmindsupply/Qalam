@@ -354,6 +354,22 @@ export function inkCounts(strokes: readonly PenStroke[], line: PadLine, p: Bound
   return { marks, parts };
 }
 
+/**
+ * What the ink may still lack, by the pause's grace: fewer marks (dots, hamza) than the most any live target has, or,
+ * with the marks there, fewer parts. While either is pending the word may still be being written (TO-54 IV&V F-1: a word
+ * written body first, its dots to come), so nothing but the pause may end it.
+ */
+export function gracePending(
+  strokes: readonly PenStroke[],
+  line: PadLine,
+  p: BoundaryPolicy,
+  expect?: WordExpectation,
+): 'dots' | 'parts' | null {
+  if (!expect) return null;
+  const ink = inkCounts(strokes, line, p);
+  return ink.marks < expect.marks ? 'dots' : ink.parts < expect.parts ? 'parts' : null;
+}
+
 /** Is this ink big enough to be the whole word: a body stroke, and 0.6 of the narrowest possible word's centreline (R-87 part 1)? */
 export function judgeable(strokes: readonly PenStroke[], line: PadLine, p: BoundaryPolicy, expect?: WordExpectation) {
   if (!strokes.length) return false;
@@ -640,10 +656,10 @@ export function wordBoundary(
   if (!big && !expect?.passes) return { kind: 'wait', reason: 'small', until: null };
 
   const lastUp = Math.max(...strokes.map((s) => s.up ?? -Infinity));
-  const ink = inkCounts(strokes, line, policy);
   // The grace follows the most demanding target: it lengthens the wait, never decides a split.
-  const dotsPending = !!expect && ink.marks < expect.marks;
-  const partsPending = !!expect && !dotsPending && ink.parts < expect.parts;
+  const pending = gracePending(strokes, line, policy, expect);
+  const dotsPending = pending === 'dots';
+  const partsPending = pending === 'parts';
   let need = policy.pauseMs + (dotsPending || partsPending ? policy.dotGraceMs : 0);
   // A pen held just over the ink is about to add something (a dot, a hamza): wait while it stays, up to a limit.
   if (hover && now - hover.t < 150) {

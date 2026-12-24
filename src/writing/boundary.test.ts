@@ -3,6 +3,7 @@ import {
   boundaryPolicy,
   expectationFor,
   GAP_EM,
+  gracePending,
   inkCounts,
   isDotMark,
   isSmallBody,
@@ -120,6 +121,16 @@ describe('expectationFor and inkCounts', () => {
     expect(inkCounts(ink, LINE, boundaryPolicy())).toEqual({ marks: 1, parts: 2 });
     // Parts closer than 0.08 em count as one: the count errs low, so the grace stays on (slower, never early).
     expect(inkCounts([ink[0], ink[1], stroke(0.2, 1.0, 0.5, 600, 1500)], LINE, boundaryPolicy())).toEqual({ marks: 1, parts: 1 });
+  });
+
+  it('gracePending says what the ink may still lack: marks first, then parts, nothing once both are in (TO-54 IV&V F-1)', () => {
+    const exp = expectOf([AFHAM]);
+    const body = [stroke(0, 0.12, 0.8, 0, 300), stroke(0.27, 1.0, 0.5, 600, 1500)];
+    expect(gracePending(body, LINE, boundaryPolicy(), exp)).toBe('dots');
+    expect(gracePending([...body, dot(0, 0.9, 1600)], LINE, boundaryPolicy(), exp)).toBe('dots');
+    expect(gracePending([...body, dot(0, 0.9, 1600), dot(0.8, -0.2, 1700)], LINE, boundaryPolicy(), exp)).toBeNull();
+    expect(gracePending([stroke(0, 0.12, 0.8, 0, 300), dot(0, 0.9, 400), dot(0.5, -0.2, 500)], LINE, boundaryPolicy(), exp)).toBe('parts');
+    expect(gracePending(body, LINE, boundaryPolicy())).toBeNull();
   });
 
   it('counts a flat mark as two dots on the model as on the ink: the madda of آسف (F-9)', () => {

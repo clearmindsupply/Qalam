@@ -12,6 +12,7 @@ import { arabic, ARABIC_LETTER_NAMES } from '../script/arabic';
 import {
   boundaryPolicy,
   expectationFor,
+  gracePending,
   nextWordStarts,
   splittable,
   wordBoundary,
@@ -89,13 +90,13 @@ const PAD_IN_VIEW = 240;
 /** And the ink with this much room below it (TO-32 IV&V F-2), px. */
 const INK_MARGIN = 16;
 
-/** Render runs of Arabic inside an English hint in the Naskh face. */
 /** What a longer wait waits for, in the bar while its dotted wait line shows (TO-54 item E). */
 const WAIT_NOTE = {
   dots: 'Waiting a little longer for any dots or hamza.',
   parts: 'Waiting a little longer for the rest of the word.',
 } as const;
 
+/** Render runs of Arabic inside an English hint in the Naskh face. */
 function withArabic(text: string) {
   return text.split(/([؀-ۿ]+)/).map((part, i) =>
     /[؀-ۿ]/.test(part) ? (
@@ -931,7 +932,9 @@ export function WritingExercise({
     const policy = boundaryPolicy(getSettings().checkPause);
     const pens = ink.map((s) => penStrokeOf(s, ups.current.get(s.id) ?? s.points[s.points.length - 1].t));
     const b = wordBoundary(pens, performance.now(), padLine(FL, script), policy, expectFor(ink, v.targets, FL, policy), null);
-    return b.kind === 'finish' && b.reason === 'next-word' ? b.count : ink.length;
+    // Only a first part that passes is a word on its own; a wrong word is checked whole, as before (TO-54 IV&V F-2:
+    // كتاب written for أنا was split, and its rest was checked with the next word).
+    return b.kind === 'finish' && b.reason === 'next-word' && bestFor(ink.slice(0, b.count))?.ok ? b.count : ink.length;
   };
 
   /** What the word after this one can be: the next word of every answer still possible, whichever live target this word is. */
@@ -984,10 +987,17 @@ export function WritingExercise({
     if (a) pens.push({ down: a.t, up: null, start: { x: a.x, y: a.y }, box: { x0: a.x, y0: a.y, x1: a.x, y1: a.y }, length: 0 });
     const now = performance.now();
     const policy = boundaryPolicy(getSettings().checkPause);
-    const b = wordBoundary(pens, now, padLine(FL, script), policy, expectFor(ink, v.targets, FL, policy), hover.current);
-    // A word the rule kept whole, at rest or at a pen-up, whose strokes from a next-word start are the next word (TO-54 B).
-    const cut =
-      !a && (b.kind === 'wait' || (b.kind === 'finish' && b.reason === 'pause')) ? nextWordCut(ink, pens, v.targets, FL, policy) : null;
+    const line = padLine(FL, script);
+    const exp = expectFor(ink, v.targets, FL, policy);
+    const b = wordBoundary(pens, now, line, policy, exp, hover.current);
+    // A word the rule kept whole whose strokes from a next-word start are the next word (TO-54 B), only at the plain
+    // pause: with every stroke up and no dots, hamza or parts still due by the grace, waiting or at its end. While the
+    // grace runs the word may still be being written, body first (TO-54 IV&V F-1: سأسافر, whose فر passes as إلى).
+    const plain =
+      !a &&
+      ((b.kind === 'wait' && b.reason === 'pause') ||
+        (b.kind === 'finish' && b.reason === 'pause' && !gracePending(pens, line, policy, exp)));
+    const cut = plain ? nextWordCut(ink, pens, v.targets, FL, policy) : null;
     if (b.kind === 'finish' || cut !== null) {
       const count = cut ?? (b.kind === 'finish' ? b.count : ink.length);
       cancelIdle();
@@ -1501,15 +1511,35 @@ export function WritingExercise({
     setCue(null);
     settleFrom.current = null;
     commitFlowWord(sentRef.current, target, 0, { last, strokes: missed, skipped: true });
-    // The held strokes are the next word's start: they are checked by themselves, as any word at rest is, after a rest
-    // counted from Skip word, since the learner stopped writing to read the miss (TO-54 item C, cold run friction 23).
     if (!last && back.length && p) {
-      const t = performance.now();
-      for (const id of back) ups.current.set(id, t);
-      lastUp.current = t;
-      if (timer.current) clearTimeout(timer.current);
-      timer.current = setTimeout(() => evaluateRef.current(), 0);
+      // The held strokes stay only as far as they make the next word (TO-54 IV&V F-2): all of them when they pass it;
+      // from a next-word start on, when those pass it and the strokes before are the rest of a miss the line cut short;
+      // none otherwise, so the rest of a wrong word, or a word begun and not finished, is never checked as the next word.
+      const kept = keptAfterSkip(p.strokes().filter((x) => back.includes(x.id)));
+      const gone = back.filter((id) => !kept.includes(id));
+      if (gone.length) addFade(p.takeStrokes(gone));
+      // The next word's strokes are checked by themselves, as any word at rest is, after a rest counted from Skip word,
+      // since the learner stopped writing to read the miss (TO-54 item C, cold run friction 23).
+      if (kept.length) {
+        const t = performance.now();
+        for (const id of kept) ups.current.set(id, t);
+        lastUp.current = t;
+        if (timer.current) clearTimeout(timer.current);
+        timer.current = setTimeout(() => evaluateRef.current(), 0);
+      }
     }
+  };
+
+  /** Which of these held strokes (in order) make the next word, by id: see skipWord. Asked after the skipped word is set. */
+  const keptAfterSkip = (held: Stroke[]): number[] => {
+    const FL = Lref.current;
+    const next = sentenceView(candidates, wordsRef.current).targets;
+    const passes = (ss: Stroke[]) => ss.length > 0 && next.some((tg) => !!scoreTarget(ss, tg)?.ok);
+    if (!held.length || !next.length || !FL.w) return [];
+    if (passes(held)) return held.map((x) => x.id);
+    const pens = held.map((x) => penStrokeOf(x, ups.current.get(x.id) ?? x.points[x.points.length - 1].t));
+    const j = nextWordStarts(pens, padLine(FL, script), boundaryPolicy(getSettings().checkPause)).find((k) => passes(held.slice(k)));
+    return j === undefined ? [] : held.slice(j).map((x) => x.id);
   };
 
   /** Done (6.2): the sentence ends with the words set; unchecked ink is dropped, never checked. */
