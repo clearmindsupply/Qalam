@@ -530,10 +530,21 @@ function lastLetterMissing(strokes: Stroke[], inkBox: Box, inp: ScoreInput, full
   const joined = inp.mode === 'trace' ? inp.script.withoutLastLetter(inp.text, true) : null;
   for (const shorter of joined && joined !== plain ? [joined, plain] : [plain]) {
     const f = lastLetterFit(strokes, inkBox, inp, full, shorter);
-    if (f.fit > f.own && f.dots) return inp.text.trim().slice(plain.length).trim() || null;
+    const need = [...shorter.replace(/[\s\u200D]/g, '')].length === 1 ? ONE_LETTER_MARGIN : 0;
+    if (f.fit > f.own + need && f.dots) return inp.text.trim().slice(plain.length).trim() || null;
   }
   return null;
 }
+
+/**
+ * How much better, in F, ink must fit a shorter text of one letter than the two-letter word before it counts as that
+ * letter alone. A letter on its own is drawn whole, with the full ending it never has inside a word (the bowl of ق
+ * alone, much like قد's joined د), so a two-letter word fits its first letter alone almost as well as itself when its
+ * last letter is written short: the font's skeleton of قد with the foot of its د missing fits ق better by 0.013. In
+ * TO-56's ink of every course word, whole two-letter words fit their first letter alone 0.08 or more worse than
+ * themselves, and the same words written without their last letter fit it 0.14 or more better.
+ */
+const ONE_LETTER_MARGIN = 0.05;
 
 /**
  * The last-letter check's numbers for ink against a word and a shorter text (window.__qalam.lastLetterFit, for
