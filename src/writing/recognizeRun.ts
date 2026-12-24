@@ -75,11 +75,14 @@ const ranking = new WeakMap<ScriptConfig, ScriptConfig>();
  * only at 95 or more), and it makes a letter candidate cost three to five fits instead of one.
  * Measured on all 33 written letters of Alif Baa: the same naming with and without it, at a
  * third of the time for the ب and ج groups (TO-31 report). Acceptance never uses this.
+ * It also leaves out the last-letter check (TO-56), which re-fits passing ink to the word without its last
+ * letter: G1 then weighs every candidate as it did before that check, against the target's accept score,
+ * and a candidate costs one fit, so the gate's 400 ms budget is spent as before.
  */
 export function rankingScript(script: ScriptConfig): ScriptConfig {
   let s = ranking.get(script);
   if (!s) {
-    s = { ...script, confusables: [] };
+    s = { ...script, confusables: [], withoutLastLetter: () => null };
     ranking.set(script, s);
   }
   return s;

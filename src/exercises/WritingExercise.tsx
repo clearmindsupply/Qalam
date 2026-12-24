@@ -1382,7 +1382,9 @@ export function WritingExercise({
       const tl = tg.text === current ? L1 : layoutLine(L1.w, L1.h, tg.text, script);
       const t0 = performance.now();
       const result = scoreWriting({ ...opts, strokes, text: tg.text, layout: tl });
-      const ms = performance.now() - t0;
+      // The gate expects each candidate to take what this call took without the last-letter check (TO-56), which
+      // ranking leaves out.
+      const ms = performance.now() - t0 - (result?.lastLetterMs ?? 0);
       if (!result) continue;
       const ok = result.score >= pass;
       if (tg.text === ex.text) own = { target: tg, result, layout: tl, ok };

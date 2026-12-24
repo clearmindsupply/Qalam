@@ -27,6 +27,34 @@ describe('arabic.finalPiece: the last piece of a word and the piece before it (T
   });
 });
 
+describe('arabic.withoutLastLetter: the word as a hand that stopped one letter early writes it (TO-56)', () => {
+  it('takes off the last letter', () => {
+    expect(arabic.withoutLastLetter('فطور')).toBe('فطو');
+    expect(arabic.withoutLastLetter('أصبح')).toBe('أصب');
+    expect(arabic.withoutLastLetter('المدارس')).toBe('المدار');
+    expect(arabic.withoutLastLetter('الحمد')).toBe('الحم');
+    expect(arabic.withoutLastLetter('أنا')).toBe('أن');
+    expect(arabic.withoutLastLetter('سنة')).toBe('سن');
+    expect(arabic.withoutLastLetter('من')).toBe('م');
+  });
+
+  it('takes the marks on the last letter with it, and gives null for one letter', () => {
+    expect(arabic.withoutLastLetter('دَرْسٌ')).toBe('دَرْ');
+    expect(arabic.withoutLastLetter('فَطُورٌ')).toBe('فَطُو');
+    expect(['و', 'بِ', 'ب', ''].map((w) => arabic.withoutLastLetter(w))).toEqual([null, null, null, null]);
+  });
+
+  it('joined, keeps a letter that joins the next in its joining form, for a trace on the model', () => {
+    expect(arabic.withoutLastLetter('أصبح', true)).toBe('أصب\u200D');
+    expect(arabic.withoutLastLetter('الحمد', true)).toBe('الحم\u200D');
+    // ا, د, ر, و and the like never join the next, so nothing is added.
+    expect(arabic.withoutLastLetter('فطور', true)).toBe('فطو');
+    expect(arabic.withoutLastLetter('ماذا', true)).toBe('ماذ');
+    expect(arabic.withoutLastLetter('من', true)).toBe('م\u200D');
+    expect(arabic.withoutLastLetter('و', true)).toBeNull();
+  });
+});
+
 describe('arabic.bareSeats: the hamza and madda off their seats, for Show me (TO-53 item A)', () => {
   it('writes each seat as its bare letter, one letter for one', () => {
     expect(arabic.bareSeats('أنا')).toBe('انا');

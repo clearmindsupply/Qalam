@@ -81,11 +81,14 @@ const input = (over: Partial<MissInput> = {}): MissInput => ({
 });
 
 describe('rankingScript', () => {
-  it('is the same script without the look-alike letter check, made once', () => {
+  it('is the same script without the look-alike letter check or the last-letter check, made once', () => {
     const r = rankingScript(arabic);
     expect(r.confusables).toEqual([]);
     expect(arabic.confusables.length).toBeGreaterThan(0);
-    expect({ ...r, confusables: arabic.confusables }).toEqual(arabic);
+    // TO-56: candidates are ranked without the last-letter check, so G1 weighs them as before it.
+    expect(r.withoutLastLetter('فطور')).toBeNull();
+    expect(arabic.withoutLastLetter('فطور')).toBe('فطو');
+    expect({ ...r, confusables: arabic.confusables, withoutLastLetter: arabic.withoutLastLetter }).toEqual(arabic);
     expect(rankingScript(arabic)).toBe(r);
   });
 });

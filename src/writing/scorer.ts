@@ -1,7 +1,7 @@
 import { apply, bcx, bcy, bdiag, bh, bw, compose, IDENT, invert, union, unionAll, type Box, type Sim } from '../core/geom';
 import { strokeBox, strokeLength, strokesBox, type InkPoint, type Stroke } from '../ink/types';
 import type { ScriptConfig } from '../script/types';
-import { drawText, layoutLine, type LineLayout } from './layout';
+import { drawText, layoutLine, textWidth, type LineLayout } from './layout';
 import { components, distanceTransform, makeCanvas, readBitmap, thin, type Bitmap, type Comp } from './raster';
 
 /**
@@ -35,6 +35,11 @@ export interface ScoreResult {
   hints: string[];
   confusedWith: string | null;
   dots: DotCheck | null;
+  /**
+   * Of this call's time, the ms the last-letter check took (TO-56; 0 when it did not run). The rest is what a scorer
+   * call that ranks candidates takes, since ranking leaves the check out: the pad gate plans its steps by that.
+   */
+  lastLetterMs?: number;
 }
 
 export interface RefInfo {
@@ -447,6 +452,113 @@ function fitTarget(strokes: Stroke[], inkBox: Box, text: string, L: LineLayout, 
 
 const shapeScore = (F: number) => Math.round(100 * Math.pow(F, 0.75));
 
+/** The share of the ink, by length, that lands on the grid once mapped by M (ink to grid); the score never sees the rest. */
+function onGrid(strokes: Stroke[], M: Sim): number {
+  let all = 0,
+    on = 0;
+  for (const s of strokes)
+    for (let i = 1; i < s.points.length; i++) {
+      const [x0, y0] = apply(M, s.points[i - 1].x, s.points[i - 1].y);
+      const [x1, y1] = apply(M, s.points[i].x, s.points[i].y);
+      const l = Math.hypot(x1 - x0, y1 - y0);
+      const mx = (x0 + x1) / 2,
+        my = (y0 + y1) / 2;
+      all += l;
+      if (mx >= 0 && my >= 0 && mx < N && my < N) on += l;
+    }
+  return all > 0 ? on / all : 1;
+}
+
+const harmonic = (P: number, R: number) => (P + R > 0 ? (2 * P * R) / (P + R) : 0);
+
+/**
+ * A fit's F with the ink it leaves off the grid counted as ink off the letter. The grid covers the model and a margin,
+ * so a fit can place ink that has no letter under it off the grid, and precision never sees it: the whole word fitted
+ * to the word without its last letter would leave that letter off the grid and keep its precision.
+ */
+function seenF(strokes: Stroke[], f: Fit): number {
+  const base = harmonic(f.ev.P, f.ev.R);
+  return base > 0 ? (f.ev.F * harmonic(f.ev.P * onGrid(strokes, compose(f.G, f.T)), f.ev.R)) / base : 0;
+}
+
+/** How well ink fits a word and the word without its last letter (TO-56), as lastLetterMissing weighs them. */
+export interface LastLetterFit {
+  shorter: string;
+  /** F of the word's fit and of the shorter word's, each with ink off the grid counted as off the letter */
+  own: number;
+  fit: number;
+  /** Whether the ink has the shorter word's dots */
+  dots: boolean;
+}
+
+/**
+ * Where the shorter text is fitted: at its own layout, for the free fit; in trace, on the model's first letters, at the
+ * word's size with its start on the word's start, since trace compares the ink in place.
+ */
+function shorterLayout(inp: ScoreInput, shorter: string): LineLayout {
+  const { layout: L, script, text } = inp;
+  if (inp.mode !== 'trace') return layoutLine(L.w, L.h, shorter, script);
+  const shift = (textWidth(text, script, L.fontSize) - textWidth(shorter, script, L.fontSize)) / 2;
+  return { ...L, centerX: L.centerX + (script.dir === 'rtl' ? shift : -shift) };
+}
+
+function lastLetterFit(strokes: Stroke[], inkBox: Box, inp: ScoreInput, full: Fit, shorter: string, allDots = false): LastLetterFit {
+  const { script, mode } = inp;
+  const sf = fitTarget(strokes, inkBox, shorter, shorterLayout(inp, shorter), script, mode);
+  const own = seenF(strokes, full),
+    fit = seenF(strokes, sf);
+  const single = [...shorter.replace(/\s/g, '')].length === 1;
+  // The dots matter only when the shorter word fits better (allDots: always, for the tuning hook).
+  const dots = (!allDots && fit <= own) || !script.checkDots || checkDots(strokes, sf.ref, sf.T, single, inp.dotReach).ok;
+  return { shorter, own, fit, dots };
+}
+
+/**
+ * The last letter the ink leaves out, or null (TO-56, R-147). A word written without its last letter often still
+ * passes: the free fit scales the ink up until it spans most of the model, and one letter is a small share of the
+ * word's outline, so the shape score loses only a few points (أصب scores 91 as أصبح, الحم 93 as الحمد); a trace
+ * that stops one letter early keeps most of the model covered too. Ink that passes is therefore also fitted to the
+ * word without its last letter (ScriptConfig.withoutLastLetter; in trace, in place on the model's first letters, with
+ * the letter before in its joining form and as it ends the shorter word); when it fits that better than the word,
+ * and has that word's dots, it is that shorter word. Asked only for ink that
+ * passes, so it can only turn a pass into a miss.
+ */
+function lastLetterMissing(strokes: Stroke[], inkBox: Box, inp: ScoreInput, full: Fit): string | null {
+  const plain = inp.script.withoutLastLetter(inp.text);
+  if (!plain) return null;
+  // A trace may stop with the letter before in its joining form, as on the model, or ended as in the shorter word.
+  const joined = inp.mode === 'trace' ? inp.script.withoutLastLetter(inp.text, true) : null;
+  for (const shorter of joined && joined !== plain ? [joined, plain] : [plain]) {
+    const f = lastLetterFit(strokes, inkBox, inp, full, shorter);
+    const need = [...shorter.replace(/[\s\u200D]/g, '')].length === 1 ? ONE_LETTER_MARGIN : 0;
+    if (f.fit > f.own + need && f.dots) return inp.text.trim().slice(plain.length).trim() || null;
+  }
+  return null;
+}
+
+/**
+ * How much better, in F, ink must fit a shorter text of one letter than the two-letter word before it counts as that
+ * letter alone. A letter on its own is drawn whole, with the full ending it never has inside a word (the bowl of ق
+ * alone, much like قد's joined د), so a two-letter word fits its first letter alone almost as well as itself when its
+ * last letter is written short: the font's skeleton of قد with the foot of its د missing fits ق better by 0.013. In
+ * TO-56's ink of every course word, whole two-letter words fit their first letter alone 0.08 or more worse than
+ * themselves, and the same words written without their last letter fit it 0.14 or more better.
+ */
+const ONE_LETTER_MARGIN = 0.05;
+
+/**
+ * The last-letter check's numbers for ink against a word and a shorter text (window.__qalam.lastLetterFit, for
+ * tuning): by default the word without its last letter.
+ */
+export function lastLetterFitFor(inp: ScoreInput, shorter?: string): LastLetterFit | null {
+  const strokes = inp.strokes.filter((s) => s.points.length);
+  const inkBox = strokesBox(strokes);
+  const sh = shorter ?? inp.script.withoutLastLetter(inp.text, inp.mode === 'trace');
+  if (!inkBox || !sh) return null;
+  const full = fitTarget(strokes, inkBox, inp.text, inp.layout, inp.script, inp.mode);
+  return lastLetterFit(strokes, inkBox, inp, full, sh, true);
+}
+
 export function scoreWriting(inp: ScoreInput): ScoreResult | null {
   const { text, layout: L, script, mode } = inp;
   const strokes = inp.strokes.filter((s) => s.points.length);
@@ -487,6 +599,15 @@ export function scoreWriting(inp: ScoreInput): ScoreResult | null {
   }
   if (dots?.hint && !confusedWith) hints.push(dots.hint);
 
+  // A word without its last letter does not pass (TO-56): checked only once the ink passes.
+  const t0 = score >= pass ? performance.now() : 0;
+  const missingLast = score >= pass ? lastLetterMissing(strokes, inkBox, inp, fit) : null;
+  const lastLetterMs = score >= pass ? performance.now() - t0 : 0;
+  if (missingLast) {
+    score = Math.min(Math.round(score * 0.85), pass - 1);
+    hints.push(`The last letter, ${missingLast}, is missing. Finish the word.`);
+  }
+
   // Stroke direction and order.
   const dotSet = new Set(split.dots);
   const mains = strokes.filter((s) => !dotSet.has(s));
@@ -515,6 +636,7 @@ export function scoreWriting(inp: ScoreInput): ScoreResult | null {
     hints,
     confusedWith,
     dots,
+    lastLetterMs,
   };
 }
 
