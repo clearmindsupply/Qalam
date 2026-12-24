@@ -3,6 +3,7 @@ import { getSettings } from '../core/settings';
 import { MODULES } from '../course';
 import { arabic } from '../script/arabic';
 import { layoutLine } from '../writing/layout';
+import { gateRunning } from '../writing/padGate';
 import { scopeFor } from '../writing/recognize';
 import { buildModelsIdle, idleSlice, type IdleBuild, type Slice } from '../writing/wordModel';
 import { loadStats, type GrantResult } from '../course/stats';
@@ -151,7 +152,8 @@ function useSetModels(exercises: readonly Exercise[]) {
     const slice: Slice = (fn) => {
       let stop = () => {};
       const tick = () => {
-        if (!down) return fn();
+        // Not while a pen or finger is down, nor while a pad's gate is deciding (TO-54 IV&V F-5).
+        if (!down && !gateRunning()) return fn();
         const h = setTimeout(() => (stop = idleSlice(tick)), 100);
         stop = () => clearTimeout(h);
       };
