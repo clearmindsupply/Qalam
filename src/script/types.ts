@@ -43,9 +43,11 @@ export interface ScriptConfig {
    * The word as a hand that stopped one letter early writes it: the last letter and the marks on it taken off
    * (فطور: فطو; أصبح: أصب; أنا: أن), or null for a word of one letter. Ink that passes is also fitted to this,
    * and ink that fits it better than the word is the word without its last letter, so it does not pass (TO-56).
-   * Null for every word: no such check.
+   * joined: the letter before keeps the form it has in the word, as a hand tracing the model and stopping one
+   * letter early leaves it (Arabic: a zero-width joiner after a letter that joins the next). Null for every word:
+   * no such check.
    */
-  withoutLastLetter: (word: string) => string | null;
+  withoutLastLetter: (word: string, joined?: boolean) => string | null;
   /** Letters with dots: how many and on which side, for explanations; any other letter has none */
   letterDots: Record<string, [number, 'above' | 'below']>;
   /**

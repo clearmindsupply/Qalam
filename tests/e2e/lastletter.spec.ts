@@ -6,8 +6,9 @@ import { open, penSession, skipItem, writeOnPad } from './helpers';
  * TO-56 (R-147): a word written without its last letter does not pass. Before, the free fit scaled such ink over the
  * whole model and the shape score lost only a few points, so أصب passed as أصبح (91), المدار as المدارس (83) and الحم
  * as الحمد (93). Ink
- * that passes is now also fitted to the word without its last letter, and ink that fits that better is a miss. The ink
- * here is the font's skeleton, as in scorer.spec.ts, which stays unchanged.
+ * that passes is now also fitted to the word without its last letter, and ink that fits that better is a miss; a trace
+ * is compared in place, with the shorter word on the model's first letters. The ink here is the font's skeleton, as in
+ * scorer.spec.ts, which stays unchanged.
  */
 
 interface Scored {
@@ -72,6 +73,60 @@ test.describe('a word without its last letter does not pass', () => {
         expect(r.hints.join(' ')).not.toContain('last letter');
       }
   });
+});
+
+/** A trace of the model that stops one letter early: the shorter text's skeleton on the model's first letters. */
+async function traceShort(page: Page, shorter: string, target: string): Promise<Scored> {
+  return page.evaluate(
+    ([shorter, target]) => {
+      const W = 900,
+        H = 420;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const q = (window as any).__qalam;
+      const L = q.layoutLine(W, H, target, q.arabic);
+      const src = q.skeletonStrokes(shorter, W, H);
+      const g = L.fontSize / src.layout.fontSize;
+      // the shorter text drawn at the model's size, its right edge on the model's right edge
+      const shift = (q.textWidth(target, q.arabic, L.fontSize) - q.textWidth(shorter, q.arabic, L.fontSize)) / 2;
+      const strokes = (src.parts as { x: number; y: number }[][]).map((pp, i) => ({
+        id: i + 1,
+        kind: 'pen',
+        points: pp
+          .filter((_, j) => j % 2 === 0)
+          .map((p, j) => ({
+            x: L.centerX + (p.x - src.layout.centerX) * g + shift,
+            y: L.baseline + (p.y - src.layout.baseline) * g,
+            p: 0.5,
+            t: j,
+          })),
+      }));
+      const r = q.scoreWriting({ strokes, text: target, layout: L, script: q.arabic, mode: 'trace', names: q.names, passScore: 60 });
+      return { score: r.score, hints: r.hints };
+    },
+    [shorter, target] as [string, string],
+  );
+}
+
+test('a trace that stops one letter early does not pass, and a whole trace does', async ({ page }) => {
+  await open(page);
+  // The letter before keeps its joining form, as on the model (a zero-width joiner), or ends as in the shorter word.
+  for (const [word, shorter, letter] of [
+    ['أصبح', 'أصب\u200D', 'ح'],
+    ['الحمد', 'الحم\u200D', 'د'],
+    ['سرير', 'سري\u200D', 'ر'],
+    ['أنا', 'أن\u200D', 'ا'],
+    ['أصبح', 'أصب', 'ح'],
+    ['الحمد', 'الحم', 'د'],
+  ]) {
+    const r = await traceShort(page, shorter, word);
+    expect(r.score, `${shorter} traced for ${word}: ${JSON.stringify(r)}`).toBeLessThan(PASS);
+    expect(r.hints).toContain(`The last letter, ${letter}, is missing. Finish the word.`);
+  }
+  for (const word of ['أصبح', 'الحمد', 'سرير', 'أنا']) {
+    const r = await traceShort(page, word, word);
+    expect(r.score, `${word} traced whole: ${JSON.stringify(r)}`).toBeGreaterThanOrEqual(85);
+    expect(r.hints.join(' ')).not.toContain('last letter');
+  }
 });
 
 test('on the أصبح Copy pad, أصب is a miss that names the missing letter', async ({ page }) => {

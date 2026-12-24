@@ -1,7 +1,7 @@
 import { apply, bcx, bcy, bdiag, bh, bw, compose, IDENT, invert, union, unionAll, type Box, type Sim } from '../core/geom';
 import { strokeBox, strokeLength, strokesBox, type InkPoint, type Stroke } from '../ink/types';
 import type { ScriptConfig } from '../script/types';
-import { drawText, layoutLine, type LineLayout } from './layout';
+import { drawText, layoutLine, textWidth, type LineLayout } from './layout';
 import { components, distanceTransform, makeCanvas, readBitmap, thin, type Bitmap, type Comp } from './raster';
 
 /**
@@ -486,9 +486,20 @@ export interface LastLetterFit {
   dots: boolean;
 }
 
+/**
+ * Where the shorter text is fitted: at its own layout, for the free fit; in trace, on the model's first letters, at the
+ * word's size with its start on the word's start, since trace compares the ink in place.
+ */
+function shorterLayout(inp: ScoreInput, shorter: string): LineLayout {
+  const { layout: L, script, text } = inp;
+  if (inp.mode !== 'trace') return layoutLine(L.w, L.h, shorter, script);
+  const shift = (textWidth(text, script, L.fontSize) - textWidth(shorter, script, L.fontSize)) / 2;
+  return { ...L, centerX: L.centerX + (script.dir === 'rtl' ? shift : -shift) };
+}
+
 function lastLetterFit(strokes: Stroke[], inkBox: Box, inp: ScoreInput, full: Fit, shorter: string, allDots = false): LastLetterFit {
-  const { layout: L, script, mode } = inp;
-  const sf = fitTarget(strokes, inkBox, shorter, layoutLine(L.w, L.h, shorter, script), script, mode);
+  const { script, mode } = inp;
+  const sf = fitTarget(strokes, inkBox, shorter, shorterLayout(inp, shorter), script, mode);
   const own = seenF(strokes, full),
     fit = seenF(strokes, sf);
   const single = [...shorter.replace(/\s/g, '')].length === 1;
@@ -500,17 +511,23 @@ function lastLetterFit(strokes: Stroke[], inkBox: Box, inp: ScoreInput, full: Fi
 /**
  * The last letter the ink leaves out, or null (TO-56, R-147). A word written without its last letter often still
  * passes: the free fit scales the ink up until it spans most of the model, and one letter is a small share of the
- * word's outline, so the shape score loses only a few points (أصب scores 91 as أصبح, الحم 93 as الحمد). Ink that
- * passes is therefore also fitted to the word without its last letter (ScriptConfig.withoutLastLetter); when it fits
- * that better than the word, and has that word's dots, it is that shorter word. Asked only for ink that passes, so it
- * can only turn a pass into a miss. Trace is left out: its ink is compared in place, on the model.
+ * word's outline, so the shape score loses only a few points (أصب scores 91 as أصبح, الحم 93 as الحمد); a trace
+ * that stops one letter early keeps most of the model covered too. Ink that passes is therefore also fitted to the
+ * word without its last letter (ScriptConfig.withoutLastLetter; in trace, in place on the model's first letters, with
+ * the letter before in its joining form and as it ends the shorter word); when it fits that better than the word,
+ * and has that word's dots, it is that shorter word. Asked only for ink that
+ * passes, so it can only turn a pass into a miss.
  */
 function lastLetterMissing(strokes: Stroke[], inkBox: Box, inp: ScoreInput, full: Fit): string | null {
-  if (inp.mode === 'trace') return null;
-  const shorter = inp.script.withoutLastLetter(inp.text);
-  if (!shorter) return null;
-  const f = lastLetterFit(strokes, inkBox, inp, full, shorter);
-  return f.fit > f.own && f.dots ? inp.text.trim().slice(shorter.length).trim() || null : null;
+  const plain = inp.script.withoutLastLetter(inp.text);
+  if (!plain) return null;
+  // A trace may stop with the letter before in its joining form, as on the model, or ended as in the shorter word.
+  const joined = inp.mode === 'trace' ? inp.script.withoutLastLetter(inp.text, true) : null;
+  for (const shorter of joined && joined !== plain ? [joined, plain] : [plain]) {
+    const f = lastLetterFit(strokes, inkBox, inp, full, shorter);
+    if (f.fit > f.own && f.dots) return inp.text.trim().slice(plain.length).trim() || null;
+  }
+  return null;
 }
 
 /**
@@ -520,7 +537,7 @@ function lastLetterMissing(strokes: Stroke[], inkBox: Box, inp: ScoreInput, full
 export function lastLetterFitFor(inp: ScoreInput, shorter?: string): LastLetterFit | null {
   const strokes = inp.strokes.filter((s) => s.points.length);
   const inkBox = strokesBox(strokes);
-  const sh = shorter ?? inp.script.withoutLastLetter(inp.text);
+  const sh = shorter ?? inp.script.withoutLastLetter(inp.text, inp.mode === 'trace');
   if (!inkBox || !sh) return null;
   const full = fitTarget(strokes, inkBox, inp.text, inp.layout, inp.script, inp.mode);
   return lastLetterFit(strokes, inkBox, inp, full, sh, true);

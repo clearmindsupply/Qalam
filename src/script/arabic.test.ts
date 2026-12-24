@@ -41,7 +41,17 @@ describe('arabic.withoutLastLetter: the word as a hand that stopped one letter e
   it('takes the marks on the last letter with it, and gives null for one letter', () => {
     expect(arabic.withoutLastLetter('دَرْسٌ')).toBe('دَرْ');
     expect(arabic.withoutLastLetter('فَطُورٌ')).toBe('فَطُو');
-    expect(['و', 'بِ', 'ب', ''].map(arabic.withoutLastLetter)).toEqual([null, null, null, null]);
+    expect(['و', 'بِ', 'ب', ''].map((w) => arabic.withoutLastLetter(w))).toEqual([null, null, null, null]);
+  });
+
+  it('joined, keeps a letter that joins the next in its joining form, for a trace on the model', () => {
+    expect(arabic.withoutLastLetter('أصبح', true)).toBe('أصب\u200D');
+    expect(arabic.withoutLastLetter('الحمد', true)).toBe('الحم\u200D');
+    // ا, د, ر, و and the like never join the next, so nothing is added.
+    expect(arabic.withoutLastLetter('فطور', true)).toBe('فطو');
+    expect(arabic.withoutLastLetter('ماذا', true)).toBe('ماذ');
+    expect(arabic.withoutLastLetter('من', true)).toBe('م\u200D');
+    expect(arabic.withoutLastLetter('و', true)).toBeNull();
   });
 });
 

@@ -39,11 +39,14 @@ const finalPiece = (word: string) => {
 
 /**
  * The word without its last letter, harakat and all: فطور gives فطو, أصبح أصب, أنا أن, دَرْسٌ دَرْ. The
- * letter before then ends the word, as it would in the shorter word. Null for one letter (و, بِ).
+ * letter before then ends the word, as it would in the shorter word; joined, a letter that joins the next keeps
+ * its joining form (a zero-width joiner after it: أصب‍, the ب as it is in أصبح). Null for one letter (و, بِ).
  */
-const withoutLastLetter = (word: string) => {
+const withoutLastLetter = (word: string, joined = false) => {
   const letters = word.trim().match(/.[\u064B-\u0652\u0670]*/gu) ?? [];
-  return letters.length < 2 ? null : letters.slice(0, -1).join('').trimEnd() || null;
+  const shorter = letters.length < 2 ? '' : letters.slice(0, -1).join('').trimEnd();
+  if (!shorter) return null;
+  return joined && JOINS_NEXT.test(letters[letters.length - 2][0]) ? shorter + '\u200D' : shorter;
 };
 
 /**
