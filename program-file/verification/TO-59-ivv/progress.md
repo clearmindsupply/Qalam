@@ -1,0 +1,13 @@
+# TO-59 IV&V progress (resume from here)
+- clean copies: /tmp/ivv59 (b1e5473), /tmp/ivv59base (d6b97e6), node_modules linked to wt/FLOW
+- 04:27-04:33Z static.txt, vitest.txt, build.txt done (all green; dist 5be32d58 = 2 fresh builds = fresh 156d6e8 build)
+- data/head.jsonl, base.jsonl, added.tsv, diff-summary.txt: own dump (tools /home/claude/ivv59tools/dump.ts, diff.py): 138 forms/37 respond, 63 forms/26 other lesson items, 0 removed, 0 dictation changed
+- 04:36Z lane started: /home/claude/ivv59tools/lane.sh q1.txt then q2.txt (specs/ results; lane.log). Restart: re-run same command (skips done)
+- trees: /tmp/ivv59r (sliced replay), /tmp/ivv59mixb (head tests+src, base dist)
+- 04:55Z q2.txt rewritten: probes first (penA, dict, pool, alone padgate, G1 sweep x3 sizes, hint walk), then q2-specs.txt content. Chain "./lane.sh q1.txt; ./lane.sh q2.txt" in /home/claude/ivv59tools (relaunch with nohup after a restart)
+- meaning review done (all 138 + pool forms acceptable); data/lead-closure.txt: "أنا اليوم وصلت إلى السوق متأخرا" (item A with leading أنا) NOT accepted -> MAJOR; B gap: أنا + fronted time word missing on 8 items
+- data/refused-check.txt: 1861 dictations exact; 67 meaning-changing forms refused
+- padgate run: :343 (O-2 1368) and :416 failed under load -> alone runs queued
+- 05:50Z q1 done (wrote 12, recognize 10, padgate 22/24, flow shards: 1,2(timeout),3,7(timeout) had timing fails; pins: head 3/3, base dist 3 fail at the new word). q2 probes started; q3 (flow reruns + alone pairs, lane2.sh) waits for q2.
+- AFTER A RESTART: bash /home/claude/ivv59tools/setup.sh, then cd /home/claude/ivv59tools; nohup bash -c './lane.sh q2.txt; ./lane2.sh q3.txt' &  (lane skips finished jobs; probes resume by id)
+- penA head 1368: 26 A forms: 25 right, A12 أنا اليوم وصلت إلى السوق متأخرا refused at اليوم ("Different word", shots/head-1368-A12.jpg)

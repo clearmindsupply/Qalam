@@ -10,3 +10,4 @@ Plan: B (sink grep) -> E (pause times) -> A (uncontrolled key field) -> C (netwo
 - distcheck: all 5 commits EQUAL (distcheck.txt)
 - F committed 6a43605: nbsp in pause label (390 wrap), dist 3a2076bc; AF-5 settings test passed; lane h1 slices from flow-10 on use this dist
 - 2026-12-25T04:04:32Z host restarted (uptime 0); lane h1 killed during flow-20. Restart: reruns of failed (h1r), then flow-4/flow-20/words:3 (h1), then lane h2 (other specs)
+- 2026-12-25T06:17:01Z all lanes done: h1r, h1 flow-4b/4c/20, words:3, h2 all, h2r, ab (2 rounds). Final: 438/438 at head after reruns

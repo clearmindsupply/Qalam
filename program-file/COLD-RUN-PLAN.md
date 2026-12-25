@@ -56,5 +56,6 @@ The seat gets only the README, docs/ and the built dist/index.html at the pushed
 - In the same engine order: the sentence line's settle after a miss found while writing (R-149: a gap over 0.6 s between strokes makes the next stroke Try again, the same on 580cb56) and N-2 (after B's cut shows a miss partway through the next word, hold its later strokes for the full pause; pin a next word written body first with a 0.8 s rest before its dots).
 - Host-limited timing tests for the R-89 order also include padgate.spec:416 and flow.spec:1202 (R-149).
 - In the same engine order: a cheaper fit for the shorter word in TO-56's last-letter check (R-151 MINOR-1, about 70 ms on the sentence line), measured on the Surface after Cal feels it.
+- In the same order (R-155): the launcher tries the Program Files msedge.exe paths before its by-name fallback, and tools/windows/edge.go gets a basename check (RT-07).
 - A layout order from council 3 (R-153): D-F6 and D-F7 at 390, D-F13, D-F15 and U-12 (the portrait pad), Done as the primary button, and U-11 (Skip labels).
 - A content pass for R-132's held items: الرأيين, محاميا, قصيرا, and سنتين after قبل.

@@ -551,3 +551,7 @@
 2026-12-25 04:26 | TO-59 | ENGINEERING | REPORTED | DONE WITH LIMITS | b1e5473 (3 commits); 25 council forms and 138 more accepted on 37 items plus 26 via the answer pool; 41 meaning-changing forms refused; 1,861 dictations unchanged; vitest 901; recognizer-touching specs not run
 2026-12-25 04:26 | TO-59 | PM | RULING | R-154: report accepted for IV&V; meaning review, pool spread onto Copy and Trace, and the recognizer impact to be settled by IV&V
 2026-12-25 04:26 | TO-59 | IVV | DISPATCHED | round 1 | model=opus | record due verification/TO-59-ivv.md
+2026-12-25 05:36 | LOOP | PM | HEARTBEAT | no restart (up 1:32); TO-57 at 0ef084e (10 commits) and TO-60 at 6a43605, both with report drafts, finishing; TO-59 IV&V running (17 result items); Surface not connected; next heartbeat in 90 minutes
+2026-12-25 06:18 | TO-60 | SECURITY | REPORTED | DONE WITH LIMITS | 6a43605 (6 commits); key never in attribute or snapshot; check:sinks in npm run check; default network block in both runners; launcher App Paths check (emulated); pause times from PAUSE_MS; 438 browser tests pass with timing reruns
+2026-12-25 06:18 | TO-60 | PM | RULING | R-155: report accepted for IV&V; RT-07's by-name fallback residual accepted as Low; Program Files paths and edge.go basename check to the order after test build 5
+2026-12-25 06:18 | TO-60 | IVV | DISPATCHED | round 1 | model=opus | record due verification/TO-60-ivv.md

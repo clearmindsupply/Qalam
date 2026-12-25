@@ -1,0 +1,163 @@
+1	  [chromium] › flow.spec.ts:461:5 › at 1368x912 › AF-1, AF-2: a whole sentence is written with no Check press, typed in place, spoken, and set in the answer line
+1	  [chromium] › flow.spec.ts:523:5 › at 1368x912 › AF-1: a stroke started past the gap to the left sets the word at that stroke's pen-up, not after the pause
+1	  [chromium] › flow.spec.ts:564:5 › at 1368x912 › F-2 e: two words spaced like print (0.39F), written without a pause, are told apart at once
+1	  [chromium] › flow.spec.ts:581:5 › at 1368x912 › R-77 F-11 (stated limit): a next word started less than 0.25F away joins the word and is checked with it at the pause
+1	  [chromium] › flow.spec.ts:598:7 › at 1368x912 › AF-5: the short pause sets a word 700 ms after the pen-up, with the wait line from 40 percent
+1	  [chromium] › flow.spec.ts:598:7 › at 1368x912 › AF-5: the normal pause sets a word 1200 ms after the pen-up, with the wait line from 40 percent
+1	  [chromium] › flow.spec.ts:598:7 › at 1368x912 › AF-5: the long pause sets a word 2000 ms after the pen-up, with the wait line from 40 percent
+1	  [chromium] › flow.spec.ts:619:5 › at 1368x912 › AF-4: never while the pen is down, never a dot alone, and dots added after the body are not cut off
+1	  [chromium] › flow.spec.ts:705:5 › at 1368x912 › AF-4, TO-28 F-1 a: a part written letter by letter, then a 1.5 s look before the last part, is not cut
+1	  [chromium] › flow.spec.ts:722:5 › at 1368x912 › AF-4, TO-28 F-1 b and d: أفهم with نعم also possible, its dot 1.5 s after the body and hamza, is not cut
+1	  [chromium] › flow.spec.ts:735:5 › at 1368x912 › AF-4, TO-28 F-1 d: the hamza written last, after a 1.5 s look, is not cut off
+1	  [chromium] › flow.spec.ts:749:5 › at 1368x912 › TO-53 A: Show me this word draws أنا alif first, its hamza after the alif, and the dot last
+1	  [chromium] › flow.spec.ts:772:7 › at 1368x912 › TO-53 A: أنا then طالب copied in Show me's order, written on at once, are both right on the first try
+1	  [chromium] › flow.spec.ts:772:7 › at 1368x912 › TO-53 A: أنا then أمريكية copied in Show me's order, written on at once, are both right on the first try
+1	  [chromium] › flow.spec.ts:772:7 › at 1368x912 › TO-53 A: أنا then أسكن copied in Show me's order, written on at once, are both right on the first try
+1	  [chromium] › flow.spec.ts:815:5 › at 1368x912 › AF-4, TO-28 F-1 c: a wide gap inside one word: the last part joins because it raises the score
+1	  [chromium] › flow.spec.ts:834:5 › at 1368x912 › AF-4, R-77 F-13: a last letter drawn from its far end stays in the word
+2	  [chromium] › flow.spec.ts:850:5 › at 1368x912 › AF-4, IV&V Probe M: ما written right, then the next word 0.6F to its left at once, with نعم possible: ما is set right at once
+2	  [chromium] › flow.spec.ts:871:5 › at 1368x912 › AF-4, IV&V Probe H2: آلاف with the alif apart and a flat madda, a 1.5 s look before the ف dot, is not cut
+2	  [chromium] › flow.spec.ts:906:7 › at 1368x912 › AF-4, IV&V Probe B3: لسلا letter by letter with 0.09F joins, a 1.5 s look before م: cut on Normal (TO-28's stated residual)
+2	  [chromium] › flow.spec.ts:906:7 › at 1368x912 › AF-4, IV&V Probe B3: لسلا letter by letter with 0.09F joins, a 1.5 s look before م: kept on Long
+2	  [chromium] › flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: لا at 0.75x, 1x and 1.3x is set right by the pause (under the floor: by the cued Check word) and by the next word's first stroke
+2	  [chromium] › flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: ما at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke
+2	  [chromium] › flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: لم at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke
+2	  [chromium] › flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: أنا at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke
+2	  [chromium] › flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: لقد at 0.75x, 1x and 1.3x is set right by the pause (under the floor: by the cued Check word) and by the next word's first stroke
+2	  [chromium] › flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: في at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke
+2	  [chromium] › flow.spec.ts:1050:9 › at 1368x912 › TO-42A A, 40A-01: هذا with the dot after the alif, at 0.8x, 1x and 1.3x, is one word, right on the first try
+2	  [chromium] › flow.spec.ts:1050:9 › at 1368x912 › TO-42A A, 40A-01: هذا with the dot before the alif, at 0.8x, 1x and 1.3x, is one word, right on the first try
+2	  [chromium] › flow.spec.ts:1050:9 › at 1368x912 › TO-42A A, 40A-01: جدا with the dot after the alif, at 0.8x, 1x and 1.3x, is one word, right on the first try
+2	  [chromium] › flow.spec.ts:1050:9 › at 1368x912 › TO-42A A, 40A-01: جدا with the dot before the alif, at 0.8x, 1x and 1.3x, is one word, right on the first try
+2	  [chromium] › flow.spec.ts:1106:5 › at 1368x912 › R-98: a stroke cancelled mid-word on the line is erased and never checked; the strokes before it stay
+2	  [chromium] › flow.spec.ts:1158:7 › at 1368x912 › TO-42A J, 40C-02 and 40C-03: course/ak2-l5/together "هذا سوء تفاهم بسيط" takes every accepted answer, word by word
+2	  [chromium] › flow.spec.ts:1158:7 › at 1368x912 › TO-42A J, 40C-02 and 40C-03: course/ak2-l9/listen "هذا ليس خبرا سياسيا" takes every accepted answer, word by word
+3	  [chromium] › flow.spec.ts:1158:7 › at 1368x912 › TO-42A J, 40C-02 and 40C-03: course/ak2-l1/listen "عندي سيارة" takes every accepted answer, word by word
+3	  [chromium] › flow.spec.ts:1158:7 › at 1368x912 › TO-42A J, 40C-02 and 40C-03: course/ak2-l6/listen "عندي جواز سفر" takes every accepted answer, word by word
+3	  [chromium] › flow.spec.ts:1158:7 › at 1368x912 › TO-42A J, 40C-02 and 40C-03: course/ak2-l6/listen "عندي تأشيرة" takes every accepted answer, word by word
+3	  [chromium] › flow.spec.ts:1185:5 › at 1368x912 › R-91: with reduced motion the cue is a still ring on Check word, with no pulse
+3	  [chromium] › flow.spec.ts:1202:5 › at 1368x912 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right
+3	  [chromium] › flow.spec.ts:1302:5 › at 1368x912 › R-104 concern 2 (TO-47 IV&V F-2): on the m1-l3 copy "لا أفهم", which also takes أنا, the first word waits P + 0.75P
+3	  [chromium] › flow.spec.ts:1323:5 › at 1368x912 › R-90 (stated residual): a look longer than the promised wait checks the part already written, on Normal
+3	  [chromium] › flow.spec.ts:1339:5 › at 1368x912 › R-90 (stated residual): the Long pause keeps the same words whole
+3	  [chromium] › flow.spec.ts:1362:5 › at 1368x912 › R-91 (stated residual): the first stroke of لا or ما at 0.75x with a 2.5 s look cues Check word, which sets the word from that stroke
+3	  [chromium] › flow.spec.ts:1398:5 › at 1368x912 › AF-3, RT-14: a miss in place, the retry by pen right with no XP, decided once at the end, and back in review
+3	  [chromium] › flow.spec.ts:1451:5 › at 1368x912 › AF-3: a retry missed gives W2, Show answer gives S, and Continue fills the word in red with no sweep
+3	  [chromium] › flow.spec.ts:1573:5 › at 1368x912 › FLOW_SETTLE and R-73 N-1: a miss found as the next word starts shows at that stroke's pen-up, held; strokes inside the settle are held too
+3	  [chromium] › flow.spec.ts:1597:5 › at 1368x912 › FLOW_SETTLE: Check word pressed while the pen is down shows the miss at the pen-up, and the settle holds the next stroke
+3	  [chromium] › flow.spec.ts:1617:5 › at 1368x912 › FLOW_SETTLE: Try again by the button works at once; a retry missed by the pause gives W2 and Continue fills it in
+3	  [chromium] › flow.spec.ts:1637:5 › at 1368x912 › Skip word keeps the stroke held in W1 as the start of the next word, at full ink
+3	  [chromium] › flow.spec.ts:1653:5 › at 1368x912 › AF-6, TO-42A E: Hint shows the first word of one answer and its length; Done finishes a full shorter answer, by Enter when there is no ink
+3	  [chromium] › flow.spec.ts:1702:5 › at 1368x912 › AF-6, TO-42A E: the Hint never repeats the prompt in English
+4	  [chromium] › flow.spec.ts:1712:5 › at 1368x912 › AF-6: writing on past a full answer goes on to the longer one, which finishes by itself
+4	  [chromium] › flow.spec.ts:1727:5 › at 1368x912 › AF-6: items that used to stop at a shorter answer wait for Done (m1-l5 نعم, m1-l1 بخير)
+4	  [chromium] › flow.spec.ts:1751:5 › at 1368x912 › TO-53 D: Show me draws on every kind of writing item, Listen and answer included
+4	  [chromium] › flow.spec.ts:1786:5 › at 1368x912 › TO-53 G: the Hint's Arabic word does not touch its speaker button
+4	  [chromium] › flow.spec.ts:1817:5 › at 1368x912 › TO-53 H: on "I worked at a bank." the line highlights عملت and a miss on word 1 is explained against عملت
+4	  [chromium] › flow.spec.ts:1838:5 › at 1368x912 › TO-53 F: skipping a dictation shows the sentence played and its meaning, then Continue moves on
+4	  [chromium] › flow.spec.ts:1875:5 › at 1368x912 › TO-53 C: Listen and answer shows the Hint's answer length, and the short and long answers still count
+4	  [chromium] › flow.spec.ts:1902:5 › at 1368x912 › AF-5: with "Check words as I write" off, nothing is checked by itself and Check word sets the word
+4	  [chromium] › flow.spec.ts:1929:5 › at 1368x912 › TO-54 A: تخرجت then من at once, both at 0.7 of the line size: تخرجت is set right at من’s first pen-up
+4	  [chromium] › flow.spec.ts:1956:5 › at 1368x912 › TO-54 B: a wrong word that kept the next word’s strokes misses at once, alone, and the next word stays
+4	  [chromium] › flow.spec.ts:1991:5 › at 1368x912 › TO-54 C: بنك written for أبي, then مهندس at once: after Skip word مهندس is checked by itself and set
+4	  [chromium] › flow.spec.ts:2012:5 › at 1368x912 › TO-54 B: المطبخ written wide then أكبر at once: المطبخ is set right, its rest kept
+4	  [chromium] › flow.spec.ts:2036:7 › at 1368x912 › TO-54 IV&V F-1: سأسافر at 1.3, body first, is set right left to rest and before إلى written at once
+4	  [chromium] › flow.spec.ts:2036:7 › at 1368x912 › TO-54 IV&V F-1: أسافر at 1.3, body first, is set right left to rest and before إلى written at once
+4	  [chromium] › flow.spec.ts:2036:7 › at 1368x912 › TO-54 IV&V F-1: أشتاق at 1.3, body first, is set right left to rest and before إلى written at once
+4	  [chromium] › flow.spec.ts:2069:7 › at 1368x912 › TO-54 IV&V F-2: جامعة written for أنا is cut short, and after Skip word أكبر written at once is set
+5	  [chromium] › flow.spec.ts:2069:7 › at 1368x912 › TO-54 IV&V F-2: طالبة written for ابن is cut short, and after Skip word عمي written at once is set
+5	  [chromium] › flow.spec.ts:2095:5 › at 1368x912 › TO-54 C: after Skip word the next word written on is checked by itself
+5	  [chromium] › flow.spec.ts:2121:5 › at 1368x912 › TO-54 D: with Check words as I write off, Check word judges two words written on as two words
+5	  [chromium] › flow.spec.ts:2140:5 › at 1368x912 › TO-54 E: a longer wait for dots shows a dotted wait line and says why in the bar
+5	  [chromium] › flow.spec.ts:2165:5 › at 1368x912 › reduced motion: the print is drawn at once, with no sweep and no running animation
+5	  [chromium] › flow.spec.ts:461:5 › at 390x844 › AF-1, AF-2: a whole sentence is written with no Check press, typed in place, spoken, and set in the answer line
+5	  [chromium] › flow.spec.ts:523:5 › at 390x844 › AF-1: a stroke started past the gap to the left sets the word at that stroke's pen-up, not after the pause
+5	  [chromium] › flow.spec.ts:564:5 › at 390x844 › F-2 e: two words spaced like print (0.39F), written without a pause, are told apart at once
+5	  [chromium] › flow.spec.ts:581:5 › at 390x844 › R-77 F-11 (stated limit): a next word started less than 0.25F away joins the word and is checked with it at the pause
+5	  [chromium] › flow.spec.ts:598:7 › at 390x844 › AF-5: the short pause sets a word 700 ms after the pen-up, with the wait line from 40 percent
+5	  [chromium] › flow.spec.ts:598:7 › at 390x844 › AF-5: the normal pause sets a word 1200 ms after the pen-up, with the wait line from 40 percent
+5	  [chromium] › flow.spec.ts:598:7 › at 390x844 › AF-5: the long pause sets a word 2000 ms after the pen-up, with the wait line from 40 percent
+5	  [chromium] › flow.spec.ts:619:5 › at 390x844 › AF-4: never while the pen is down, never a dot alone, and dots added after the body are not cut off
+5	  [chromium] › flow.spec.ts:705:5 › at 390x844 › AF-4, TO-28 F-1 a: a part written letter by letter, then a 1.5 s look before the last part, is not cut
+5	  [chromium] › flow.spec.ts:722:5 › at 390x844 › AF-4, TO-28 F-1 b and d: أفهم with نعم also possible, its dot 1.5 s after the body and hamza, is not cut
+5	  [chromium] › flow.spec.ts:735:5 › at 390x844 › AF-4, TO-28 F-1 d: the hamza written last, after a 1.5 s look, is not cut off
+6	  [chromium] › flow.spec.ts:749:5 › at 390x844 › TO-53 A: Show me this word draws أنا alif first, its hamza after the alif, and the dot last
+6	  [chromium] › flow.spec.ts:772:7 › at 390x844 › TO-53 A: أنا then طالب copied in Show me's order, written on at once, are both right on the first try
+6	  [chromium] › flow.spec.ts:772:7 › at 390x844 › TO-53 A: أنا then أمريكية copied in Show me's order, written on at once, are both right on the first try
+6	  [chromium] › flow.spec.ts:772:7 › at 390x844 › TO-53 A: أنا then أسكن copied in Show me's order, written on at once, are both right on the first try
+6	  [chromium] › flow.spec.ts:815:5 › at 390x844 › AF-4, TO-28 F-1 c: a wide gap inside one word: the last part joins because it raises the score
+6	  [chromium] › flow.spec.ts:834:5 › at 390x844 › AF-4, R-77 F-13: a last letter drawn from its far end stays in the word
+6	  [chromium] › flow.spec.ts:850:5 › at 390x844 › AF-4, IV&V Probe M: ما written right, then the next word 0.6F to its left at once, with نعم possible: ما is set right at once
+6	  [chromium] › flow.spec.ts:871:5 › at 390x844 › AF-4, IV&V Probe H2: آلاف with the alif apart and a flat madda, a 1.5 s look before the ف dot, is not cut
+6	  [chromium] › flow.spec.ts:906:7 › at 390x844 › AF-4, IV&V Probe B3: لسلا letter by letter with 0.09F joins, a 1.5 s look before م: cut on Normal (TO-28's stated residual)
+6	  [chromium] › flow.spec.ts:906:7 › at 390x844 › AF-4, IV&V Probe B3: لسلا letter by letter with 0.09F joins, a 1.5 s look before م: kept on Long
+6	  [chromium] › flow.spec.ts:964:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: لا at 0.75x, 1x and 1.3x is set right by the pause (under the floor: by the cued Check word) and by the next word's first stroke
+6	  [chromium] › flow.spec.ts:964:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: ما at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke
+6	  [chromium] › flow.spec.ts:964:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: لم at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke
+6	  [chromium] › flow.spec.ts:964:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: أنا at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke
+6	  [chromium] › flow.spec.ts:964:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: لقد at 0.75x, 1x and 1.3x is set right by the pause (under the floor: by the cued Check word) and by the next word's first stroke
+6	  [chromium] › flow.spec.ts:964:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: في at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke
+7	  [chromium] › flow.spec.ts:1050:9 › at 390x844 › TO-42A A, 40A-01: هذا with the dot after the alif, at 0.8x, 1x and 1.3x, is one word, right on the first try
+7	  [chromium] › flow.spec.ts:1050:9 › at 390x844 › TO-42A A, 40A-01: هذا with the dot before the alif, at 0.8x, 1x and 1.3x, is one word, right on the first try
+7	  [chromium] › flow.spec.ts:1050:9 › at 390x844 › TO-42A A, 40A-01: جدا with the dot after the alif, at 0.8x, 1x and 1.3x, is one word, right on the first try
+7	  [chromium] › flow.spec.ts:1050:9 › at 390x844 › TO-42A A, 40A-01: جدا with the dot before the alif, at 0.8x, 1x and 1.3x, is one word, right on the first try
+7	  [chromium] › flow.spec.ts:1106:5 › at 390x844 › R-98: a stroke cancelled mid-word on the line is erased and never checked; the strokes before it stay
+7	  [chromium] › flow.spec.ts:1158:7 › at 390x844 › TO-42A J, 40C-02 and 40C-03: course/ak2-l5/together "هذا سوء تفاهم بسيط" takes every accepted answer, word by word
+7	  [chromium] › flow.spec.ts:1158:7 › at 390x844 › TO-42A J, 40C-02 and 40C-03: course/ak2-l9/listen "هذا ليس خبرا سياسيا" takes every accepted answer, word by word
+7	  [chromium] › flow.spec.ts:1158:7 › at 390x844 › TO-42A J, 40C-02 and 40C-03: course/ak2-l1/listen "عندي سيارة" takes every accepted answer, word by word
+7	  [chromium] › flow.spec.ts:1158:7 › at 390x844 › TO-42A J, 40C-02 and 40C-03: course/ak2-l6/listen "عندي جواز سفر" takes every accepted answer, word by word
+7	  [chromium] › flow.spec.ts:1158:7 › at 390x844 › TO-42A J, 40C-02 and 40C-03: course/ak2-l6/listen "عندي تأشيرة" takes every accepted answer, word by word
+7	  [chromium] › flow.spec.ts:1185:5 › at 390x844 › R-91: with reduced motion the cue is a still ring on Check word, with no pulse
+7	  [chromium] › flow.spec.ts:1202:5 › at 390x844 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right
+7	  [chromium] › flow.spec.ts:1302:5 › at 390x844 › R-104 concern 2 (TO-47 IV&V F-2): on the m1-l3 copy "لا أفهم", which also takes أنا, the first word waits P + 0.75P
+7	  [chromium] › flow.spec.ts:1323:5 › at 390x844 › R-90 (stated residual): a look longer than the promised wait checks the part already written, on Normal
+7	  [chromium] › flow.spec.ts:1339:5 › at 390x844 › R-90 (stated residual): the Long pause keeps the same words whole
+7	  [chromium] › flow.spec.ts:1362:5 › at 390x844 › R-91 (stated residual): the first stroke of لا or ما at 0.75x with a 2.5 s look cues Check word, which sets the word from that stroke
+8	  [chromium] › flow.spec.ts:1398:5 › at 390x844 › AF-3, RT-14: a miss in place, the retry by pen right with no XP, decided once at the end, and back in review
+8	  [chromium] › flow.spec.ts:1451:5 › at 390x844 › AF-3: a retry missed gives W2, Show answer gives S, and Continue fills the word in red with no sweep
+8	  [chromium] › flow.spec.ts:1573:5 › at 390x844 › FLOW_SETTLE and R-73 N-1: a miss found as the next word starts shows at that stroke's pen-up, held; strokes inside the settle are held too
+8	  [chromium] › flow.spec.ts:1597:5 › at 390x844 › FLOW_SETTLE: Check word pressed while the pen is down shows the miss at the pen-up, and the settle holds the next stroke
+8	  [chromium] › flow.spec.ts:1617:5 › at 390x844 › FLOW_SETTLE: Try again by the button works at once; a retry missed by the pause gives W2 and Continue fills it in
+8	  [chromium] › flow.spec.ts:1637:5 › at 390x844 › Skip word keeps the stroke held in W1 as the start of the next word, at full ink
+8	  [chromium] › flow.spec.ts:1653:5 › at 390x844 › AF-6, TO-42A E: Hint shows the first word of one answer and its length; Done finishes a full shorter answer, by Enter when there is no ink
+8	  [chromium] › flow.spec.ts:1702:5 › at 390x844 › AF-6, TO-42A E: the Hint never repeats the prompt in English
+8	  [chromium] › flow.spec.ts:1712:5 › at 390x844 › AF-6: writing on past a full answer goes on to the longer one, which finishes by itself
+8	  [chromium] › flow.spec.ts:1727:5 › at 390x844 › AF-6: items that used to stop at a shorter answer wait for Done (m1-l5 نعم, m1-l1 بخير)
+8	  [chromium] › flow.spec.ts:1751:5 › at 390x844 › TO-53 D: Show me draws on every kind of writing item, Listen and answer included
+8	  [chromium] › flow.spec.ts:1786:5 › at 390x844 › TO-53 G: the Hint's Arabic word does not touch its speaker button
+8	  [chromium] › flow.spec.ts:1817:5 › at 390x844 › TO-53 H: on "I worked at a bank." the line highlights عملت and a miss on word 1 is explained against عملت
+8	  [chromium] › flow.spec.ts:1838:5 › at 390x844 › TO-53 F: skipping a dictation shows the sentence played and its meaning, then Continue moves on
+8	  [chromium] › flow.spec.ts:1875:5 › at 390x844 › TO-53 C: Listen and answer shows the Hint's answer length, and the short and long answers still count
+8	  [chromium] › flow.spec.ts:1902:5 › at 390x844 › AF-5: with "Check words as I write" off, nothing is checked by itself and Check word sets the word
+9	  [chromium] › flow.spec.ts:1929:5 › at 390x844 › TO-54 A: تخرجت then من at once, both at 0.7 of the line size: تخرجت is set right at من’s first pen-up
+9	  [chromium] › flow.spec.ts:1956:5 › at 390x844 › TO-54 B: a wrong word that kept the next word’s strokes misses at once, alone, and the next word stays
+9	  [chromium] › flow.spec.ts:1991:5 › at 390x844 › TO-54 C: بنك written for أبي, then مهندس at once: after Skip word مهندس is checked by itself and set
+9	  [chromium] › flow.spec.ts:2012:5 › at 390x844 › TO-54 B: المطبخ written wide then أكبر at once: المطبخ is set right, its rest kept
+9	  [chromium] › flow.spec.ts:2036:7 › at 390x844 › TO-54 IV&V F-1: سأسافر at 1.3, body first, is set right left to rest and before إلى written at once
+9	  [chromium] › flow.spec.ts:2036:7 › at 390x844 › TO-54 IV&V F-1: أسافر at 1.3, body first, is set right left to rest and before إلى written at once
+9	  [chromium] › flow.spec.ts:2036:7 › at 390x844 › TO-54 IV&V F-1: أشتاق at 1.3, body first, is set right left to rest and before إلى written at once
+9	  [chromium] › flow.spec.ts:2069:7 › at 390x844 › TO-54 IV&V F-2: جامعة written for أنا is cut short, and after Skip word أكبر written at once is set
+9	  [chromium] › flow.spec.ts:2069:7 › at 390x844 › TO-54 IV&V F-2: طالبة written for ابن is cut short, and after Skip word عمي written at once is set
+9	  [chromium] › flow.spec.ts:2095:5 › at 390x844 › TO-54 C: after Skip word the next word written on is checked by itself
+9	  [chromium] › flow.spec.ts:2121:5 › at 390x844 › TO-54 D: with Check words as I write off, Check word judges two words written on as two words
+9	  [chromium] › flow.spec.ts:2140:5 › at 390x844 › TO-54 E: a longer wait for dots shows a dotted wait line and says why in the bar
+9	  [chromium] › flow.spec.ts:2165:5 › at 390x844 › reduced motion: the print is drawn at once, with no sweep and no running animation
+9	  [chromium] › flow.spec.ts:2179:1 › R-98: a stroke cancelled mid-word on a single word pad is erased and never scored; the strokes before it stay
+9	  [chromium] › flow.spec.ts:2252:1 › AF-5: the two settings sit under Grading, persist, travel in the progress file, and come back with it
+9	  [chromium] › flow.spec.ts:2304:1 › R-71 (5): the sentence answer line has no stray ruled line when it wraps at 390 px
+10	  [chromium] › flow.spec.ts:2325:3 › at 1368x912 › TO-42A fix round 1, F-6: a done sentence with 1 of 2 words right on the first try shows 50 in the green of its bar
+10	  [chromium] › flow.spec.ts:2360:5 › at 1368x912 › TO-42A fix round 2, N-1: الحديقة then صغيرة, the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves
+10	  [chromium] › flow.spec.ts:2360:5 › at 1368x912 › TO-42A fix round 2, N-1: أنت then على, the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves
+10	  [chromium] › flow.spec.ts:2360:5 › at 1368x912 › TO-42A fix round 2, N-1: أخذ then الشباب, the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves
+10	  [chromium] › flow.spec.ts:2360:5 › at 1368x912 › TO-42A fix round 2, N-1: أنا then أمريكية, the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves
+10	  [chromium] › flow.spec.ts:2408:5 › at 1368x912 › TO-42D A, R3-1: أنا then أفهم (other answers start with other words), the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves
+10	  [chromium] › flow.spec.ts:2408:5 › at 1368x912 › TO-42D A, R3-1: الطالبة then طويلة (other answers start with other words), the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves
+10	  [chromium] › flow.spec.ts:2444:3 › at 1368x912 › TO-42D A, R3-1: الساعة stretched to 1.2 of its width at 1.3x (أنا and أستيقظ also possible) is one word, right on the first try
+10	  [chromium] › flow.spec.ts:2479:3 › at 1368x912 › TO-42D B, TO-42A F-3: الفصحى, الموضوع and المياه at 1.3x, begun with a lone alif where لا is also a first word, are one word each
+10	  [chromium] › flow.spec.ts:2507:3 › at 1368x912 › TO-42A fix round 1, F-1: آدم then أنا at once, at 0.9x to 1.1x and word gaps of 0.26 to 0.32F, are two words, both right on the first try
+10	  [chromium] › flow.spec.ts:2555:3 › at 1368x912 › line full: the typed words lift when the next word would not fit, the line starts again at the margin
+10	  [chromium] › flow.spec.ts:2597:3 › at 1368x912 › line full, narrow room (F-2): a word started during the sweep is not moved by the lift and is checked where it is
+10	  [chromium] › flow.spec.ts:2654:3 › at 1368x912 › a pad width change keeps typed words at their distance from the margin; a new word size lifts them
+10	  [chromium] › flow.spec.ts:2733:3 › outside a lesson, with the default settings (IV&V F-2) › Keep writing: a sentence is written with no Check press, and its XP is added before Continue
+10	  [chromium] › flow.spec.ts:2749:3 › outside a lesson, with the default settings (IV&V F-2) › Today: a sentence is written with no Check press and earns its XP
+10	  [chromium] › flow.spec.ts:2777:3 › outside a lesson, with the default settings (IV&V F-2) › a Copy drill: a sentence is written with no Check press and earns its XP

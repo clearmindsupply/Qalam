@@ -1,0 +1,13 @@
+START 2026-12-25T05:11:23Z tree /home/claude/wt/TO-60 head 6a43605 dist 3a2076bc9171 load 6.67 7.29 7.86 3/411 2747
+Running 9 tests using 1 worker, shard 3 of 6
+[1/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part One: Food and drink
+[2/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part One: Hot summers, cold winters
+[3/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part One: Free time
+[4/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part One: The oldest and the youngest
+[5/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part One: What I studied
+[6/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part One: My day
+[7/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part One: Where the family lives
+[8/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part One: Friends
+[9/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part One: A big decision
+  9 passed (4.1m)
+END 2026-12-25T05:15:28Z load 5.29 6.28 7.30 3/438 3775

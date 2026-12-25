@@ -1,0 +1,28 @@
+START 2026-12-25T04:29:06Z load 6.71 7.25 6.28
+ ✓ src/platform/voices.test.ts (16 tests) 9ms
+ ✓ src/exercises/later.test.ts (4 tests) 79ms
+ ✓ src/writing/flowLine.test.ts (16 tests) 23ms
+ ✓ src/ai/audit.test.ts (12 tests) 45ms
+ ✓ src/screens/seal.test.ts (4 tests) 20ms
+ ✓ src/course/progress.test.ts (10 tests) 13ms
+ ✓ src/ink/render.test.ts (6 tests) 26ms
+ ✓ src/ai/practice.test.ts (3 tests) 14ms
+ ✓ src/audio/speech.test.ts (15 tests) 23ms
+ ✓ src/course/vocab.test.ts (3 tests) 12ms
+ ✓ src/writing/layout.test.ts (7 tests) 24ms
+ ✓ src/core/motion.test.ts (2 tests) 6ms
+ ✓ src/platform/index.test.ts (6 tests) 10ms
+ ✓ src/core/settings.test.ts (9 tests) 18ms
+ ✓ src/script/arabic.test.ts (8 tests) 8ms
+ ✓ src/writing/raster.test.ts (5 tests) 6ms
+ ✓ src/platform/mirror.test.ts (3 tests) 8ms
+ ✓ src/writing/sentence.test.ts (4 tests) 22ms
+ ✓ src/ai/resize.test.ts (6 tests) 4ms
+
+ Test Files  65 passed (65)
+      Tests  901 passed (901)
+   Start at  23:29:08
+   Duration  124.86s (transform 4.54s, setup 0ms, collect 35.18s, tests 28.54s, environment 35.06s, prepare 8.52s)
+
+vitest exit 0
+END 2026-12-25T04:31:13Z load 7.02 7.18 6.38

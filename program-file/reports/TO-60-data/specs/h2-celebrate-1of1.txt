@@ -1,0 +1,14 @@
+START 2026-12-25T05:42:10Z tree /home/claude/wt/TO-60 head 6a43605 dist 3a2076bc9171 load 6.07 6.44 6.56 3/444 13084
+Running 10 tests using 1 worker, shard 1 of 1
+[1/10] [chromium] › tests/e2e/celebrate.spec.ts:96:1 › finishing the last part of a lesson opens Unit complete after the footer action
+[2/10] [chromium] › tests/e2e/celebrate.spec.ts:122:3 › with reduced motion from the OS setting, Unit complete is final at first paint
+[3/10] [chromium] › tests/e2e/celebrate.spec.ts:122:3 › with reduced motion from Settings, Motion, Reduced, Unit complete is final at first paint
+[4/10] [chromium] › tests/e2e/celebrate.spec.ts:143:1 › a 14 day streak plays the milestone form; a 5 day streak does not
+[5/10] [chromium] › tests/e2e/celebrate.spec.ts:168:1 › at 360x780, the complete screen crossing the goal bursts from its check without widening the page
+[6/10] [chromium] › tests/e2e/celebrate.spec.ts:196:1 › a perfect course part gets the teacher’s mark beside ممتاز
+[7/10] [chromium] › tests/e2e/celebrate.spec.ts:295:1 › every overlay kind: no burst piece before its start, and Escape still closes it after a tap on the page
+[8/10] [chromium] › tests/e2e/celebrate.spec.ts:371:1 › the badge detail dialog on Achievements closes on Escape after a tap inside it
+[9/10] [chromium] › tests/e2e/celebrate.spec.ts:384:1 › no burst piece shows before its start: the run chip at 5 in a row, the goal drawer, the path node
+[10/10] [chromium] › tests/e2e/celebrate.spec.ts:430:1 › an item that opens under a level page speaks only once the page is closed
+  10 passed (3.1m)
+END 2026-12-25T05:45:18Z load 8.22 7.05 6.77 2/430 13707

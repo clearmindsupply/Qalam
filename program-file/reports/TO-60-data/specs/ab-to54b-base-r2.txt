@@ -1,0 +1,5 @@
+START 2026-12-25T06:03:35Z tree /tmp/to60base-run dist 35f170152992 load 6.60 5.44 5.71 2/423 21265 grep: TO-54 B: a wrong word that kept
+[1/2] [chromium] › tests/e2e/flow.spec.ts:1956:5 › at 1368x912 › TO-54 B: a wrong word that kept the next word’s strokes misses at once, alone, and the next word stays
+[2/2] [chromium] › tests/e2e/flow.spec.ts:1956:5 › at 390x844 › TO-54 B: a wrong word that kept the next word’s strokes misses at once, alone, and the next word stays
+  2 passed (20.3s)
+END 2026-12-25T06:03:56Z load 6.63 5.53 5.73 1/423 21465

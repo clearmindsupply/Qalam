@@ -1,0 +1,176 @@
+For each Listen and answer item: leads it takes (lead + X with X also accepted), and accepted forms F with no lead where lead+F is NOT accepted
+m1-l1 listen 4 | Answer that you are fine. | leads ['أنا']
+   missing: أنا الحمد لله  (from old form)
+   missing: أنا الحمد لله بخير  (from old form)
+m1-l1 together 4 | Layla is fine and asks about you. Answer that you are fine too. | leads ['أنا']
+   missing: أنا الحمد لله  (from old form)
+   missing: أنا الحمد لله بخير  (from old form)
+m1-l2 listen 4 | Answer as Layla: your name is Layla. | leads ['أنا']
+   missing: أنا اسمي ليلى  (from old form)
+m1-l2 listen 5 | Answer as a man, yes: you are a student. | leads ['أنا', 'نعم', 'نعم أنا']
+   missing: نعم نعم  (from old form)
+   missing: نعم أنا نعم  (from old form)
+   missing: أنا نعم  (from old form)
+m1-l2 together 3 | Answer that you are fine. You can say hi first. | leads ['أنا']
+   missing: أنا الحمد لله  (from old form)
+   missing: أنا الحمد لله بخير  (from old form)
+   missing: أنا مرحبا بخير الحمد لله  (from old form)
+   missing: أنا مرحبا بخير شكرا  (from old form)
+   missing: أنا مرحبا بخير  (from old form)
+   missing: أنا مرحبا أنا بخير  (from old form)
+   missing: أنا مرحبا أنا بخير الحمد لله  (from old form)
+   missing: أنا مرحبا أنا بخير شكرا  (from old form)
+   missing: أنا مرحبا الحمد لله  (from old form)
+   missing: أنا مرحبا الحمد لله بخير  (from old form)
+m1-l3 listen 4 | Answer that you understand a little. | leads ['أنا', 'نعم', 'نعم أنا']
+   missing: نعم أنا قليلا  (from old form)
+   missing: أنا قليلا  (from old form)
+m1-l3 listen 5 | Answer in a full sentence: you don't understand. | leads ['أنا', 'لا', 'لا أنا']
+   missing: لا أنا عفوا لا أفهم  (from old form)
+   missing: لا عفوا لا أفهم  (from old form)
+   missing: أنا عفوا لا أفهم  (from old form)
+   missing: لا أنا عفوا أنا لا أفهم  (from old form)
+   missing: لا عفوا أنا لا أفهم  (from old form)
+   missing: أنا عفوا أنا لا أفهم  (from old form)
+m1-l3 together 3 | Answer that you are fine. You can return the greeting first. | leads ['أنا']
+   missing: أنا الحمد لله  (from old form)
+   missing: أنا الحمد لله بخير  (from old form)
+   missing: أنا وعليكم السلام بخير الحمد لله  (from old form)
+   missing: أنا وعليكم السلام بخير شكرا  (from old form)
+   missing: أنا وعليكم السلام بخير  (from old form)
+   missing: أنا وعليكم السلام أنا بخير  (from old form)
+   missing: أنا وعليكم السلام أنا بخير الحمد لله  (from old form)
+   missing: أنا وعليكم السلام أنا بخير شكرا  (from old form)
+   missing: أنا وعليكم السلام الحمد لله  (from old form)
+   missing: أنا وعليكم السلام الحمد لله بخير  (from old form)
+m1-l4 together 3 | Answer yes: you speak Arabic a little. | leads ['أنا', 'نعم', 'نعم أنا']
+   missing: نعم أنا قليلا  (from old form)
+   missing: أنا قليلا  (from old form)
+m1-l5 listen 4 | Answer no: this is a book. | leads ['لا']
+   missing: لا كتاب  (from old form)
+m1-l5 listen 5 | Answer yes: this is a book. | leads ['نعم']
+   missing: نعم نعم  (from old form)
+ak1-c1 listen 6 | Answer that you live in Washington. | leads ['أنا']
+   missing: أنا في واشنطن  (from old form)
+ak1-c1 listen 7 | Answer as Mona: you study Arabic. | leads ['أنا']
+   missing: أنا العربية  (from old form)
+   missing: أنا اللغة العربية  (from new form)
+ak1-c2 listen 5 | Answer no: you live alone. | leads ['أنا', 'لا', 'لا أنا']
+   missing: لا أسكن وحدي  (from old form)
+ak1-c2 listen 6 | Answer that you work at a bank. | leads ['أنا']
+   missing: أنا في بنك  (from old form)
+ak1-c4 listen 5 | Say what you drink: tea. | leads ['أنا']
+   missing: أنا الشاي  (from old form)
+   missing: أنا شاي  (from old form)
+ak1-c4 listen 7 | Answer as Mona: you eat hummus with bread. | leads ['أنا']
+   missing: أنا الحمص مع الخبز  (from old form)
+   missing: أنا الحمص والخبز  (from new form)
+ak1-c6 listen 5 | Answer that you like reading. | leads ['أنا']
+   missing: أنا القراءة  (from old form)
+ak1-c6 listen 7 | Answer that it is because you like travel. | leads ['أنا']
+   missing: أنا لأني أحب السفر  (from old form)
+ak1-c7 listen 6 | Answer yes: you study every day. | leads ['أنا', 'نعم', 'نعم أنا']
+   missing: نعم أنا كل يوم  (from old form)
+   missing: أنا كل يوم  (from old form)
+   missing: نعم أنا كل يوم أذاكر  (from new form)
+   missing: أنا كل يوم أذاكر  (from new form)
+   missing: نعم أنا كل يوم أنا أذاكر  (from new form)
+   missing: أنا كل يوم أنا أذاكر  (from new form)
+ak1-c8 listen 6 | Answer no, in a full sentence: you didn't travel last year. | leads ['أنا', 'لا', 'لا أنا']
+   missing: لا أنا السنة الماضية ما سافرت  (from old form)
+   missing: أنا السنة الماضية ما سافرت  (from old form)
+   missing: لا أنا السنة الماضية أنا ما سافرت  (from new form)
+   missing: أنا السنة الماضية أنا ما سافرت  (from new form)
+   missing: لا أنا السنة الماضية لم أسافر  (from new form)
+   missing: أنا السنة الماضية لم أسافر  (from new form)
+   missing: لا أنا السنة الماضية أنا لم أسافر  (from new form)
+   missing: أنا السنة الماضية أنا لم أسافر  (from new form)
+ak1-c9 listen 4 | Answer that you wake up at six. | leads ['أنا']
+   missing: أنا الساعة السادسة  (from old form)
+   missing: أنا في الساعة السادسة  (from new form)
+ak1-c9 listen 5 | Answer that you go to work in the evening. | leads ['أنا']
+   missing: أنا مساء  (from old form)
+   missing: أنا مساء أذهب إلى العمل  (from new form)
+   missing: أنا مساء أنا أذهب إلى العمل  (from new form)
+ak1-c9 listen 6 | Answer that you come back home at seven. | leads ['أنا']
+   missing: أنا الساعة السابعة  (from old form)
+   missing: أنا في الساعة السابعة  (from new form)
+ak1-c10 listen 4 | Answer in a full sentence: you want to visit your family. | leads ['أنا']
+   missing: أنا في الصيف أريد أن أزور عائلتي  (from new form)
+   missing: أنا في الصيف أنا أريد أن أزور عائلتي  (from new form)
+ak1-c11 listen 6 | Answer as a man: you are a little shy. | leads ['أنا', 'نعم', 'نعم أنا']
+   missing: نعم أنا قليلا  (from old form)
+   missing: أنا قليلا  (from old form)
+ak1-c12 listen 5 | Answer no, in a full sentence: you won't travel in the summer. | leads ['أنا', 'لا', 'لا أنا']
+   missing: لا أنا في الصيف لن أسافر  (from old form)
+   missing: أنا في الصيف لن أسافر  (from old form)
+   missing: لا أنا في الصيف أنا لن أسافر  (from new form)
+   missing: أنا في الصيف أنا لن أسافر  (from new form)
+ak1-c12 together 4 | Answer no: the decision is hard. | leads ['لا']
+   missing: لا صعب  (from old form)
+ak1-c13 listen 6 | Answer no, in a full sentence: you believe that life here is easy. | leads ['أنا', 'لا', 'لا أنا']
+   missing: لا أعتقد أن الحياة هنا سهلة  (from old form)
+ak1-c13 together 4 | Answer that you decided to stay here. | leads ['أنا']
+   missing: أنا أن أبقى هنا  (from old form)
+ak2-l1 listen 6 | Answer that you hope to find an apartment near the university. | leads ['أنا']
+   missing: أنا أن أجد شقة قريبة من الجامعة  (from old form)
+ak2-l1 together 4 | Answer as Salma: you and your husband settled in this neighborhood after you married. | leads ['نحن']
+   missing: نحن في هذا الحي  (from old form)
+   missing: نحن بعد الزواج استقررنا في هذا الحي  (from new form)
+   missing: نحن بعد الزواج نحن استقررنا في هذا الحي  (from new form)
+ak2-l2 listen 6 | Answer yes, in a full sentence: you still speak Arabic with your mother. | leads ['أنا', 'نعم', 'نعم أنا']
+   missing: نعم أنا ما زلت أتكلم اللغة العربية مع أمي  (from new form)
+   missing: نعم أنا ما زلت أتحدث اللغة العربية مع أمي  (from new form)
+ak2-l3 listen 5 | Answer that you want to buy a gift for your mother. | leads ['أنا']
+   missing: أنا هدية لأمي  (from old form)
+ak2-l3 listen 6 | Answer that you prefer red. | leads ['أنا']
+   missing: أنا الأحمر  (from old form)
+   missing: أنا اللون الأحمر  (from new form)
+ak2-l3 listen 7 | Answer as a man, in a full sentence: you arrived at the market late today. | leads ['أنا']
+   missing: أنا اليوم وصلت إلى السوق متأخرا  (from new form)
+   missing: أنا اليوم أنا وصلت إلى السوق متأخرا  (from new form)
+ak2-l4 listen 7 | Answer for the group: we are putting the invitation cards in the envelopes. | leads ['نحن']
+   missing: نحن بطاقات الدعوة  (from old form)
+ak2-l6 listen 4 | Answer that you chose it because the university is excellent. | leads ['أنا']
+   missing: أنا لأن الجامعة ممتازة  (from old form)
+ak2-l7 listen 5 | Answer that you were born in Amman. | leads ['أنا']
+   missing: أنا في عمان  (from old form)
+ak2-l7 listen 6 | Answer that you speak three languages. | leads ['أنا']
+   missing: أنا ثلاث لغات  (from old form)
+ak2-l7 together 4 | Answer for the group: we visited four cities. | leads ['نحن']
+   missing: نحن أربع مدن  (from old form)
+ak2-l8 listen 6 | Answer as a man: you are going to the university. | leads ['أنا']
+   missing: أنا إلى الجامعة  (from old form)
+ak2-l9 listen 4 | Answer that you read the news on your phone. | leads ['أنا']
+   missing: أنا على هاتفي  (from old form)
+ak2-l9 together 4 | Answer that you study media. | leads ['أنا']
+   missing: أنا الإعلام  (from old form)
+   missing: أنا في الجامعة أدرس الإعلام  (from new form)
+   missing: أنا في الجامعة أنا أدرس الإعلام  (from new form)
+ak2-l10 listen 5 | Answer that you were accepted at Cairo University. | leads ['أنا']
+   missing: أنا في جامعة القاهرة  (from old form)
+ak2-l10 together 4 | Answer that you want to study for a doctorate in Boston. | leads ['أنا']
+   missing: أنا الدكتوراه في بوسطن  (from old form)
+ak3-l1 listen 7 | Answer as Rana: you will write a short summary of each novel. | leads ['أنا']
+   missing: أنا ملخصا قصيرا لكل رواية  (from old form)
+   missing: أنا سأكتب لك ملخصا قصيرا لكل رواية  (from old form)
+ak3-l2 listen 6 | Answer no, in a full sentence: the share differs from country to country. | leads ['لا']
+   missing: لا تختلف النسبة من بلد إلى بلد  (from old form)
+   missing: لا تختلف من بلد إلى بلد  (from old form)
+ak3-l5 together 4 | Answer as one of the young people: we are waiting for a better future. | leads ['نحن']
+   missing: نحن مستقبلا أحسن  (from old form)
+   missing: نحن مستقبلا أفضل  (from old form)
+ak3-l6 together 4 | Answer that we need standard Arabic and the colloquial together. | leads ['نحن']
+   missing: نحن إلى الفصحى والعامية معا  (from old form)
+ak3-l8 listen 6 | Answer as Lina, in a full sentence: you translate articles from French into Arabic. | leads ['أنا']
+   missing: أنا أترجم مقالات من اللغة الفرنسية إلى اللغة العربية  (from new form)
+ak3-l9 listen 5 | Answer as Lina: you took part out of a wish to get to know people. | leads ['أنا']
+   missing: أنا رغبة في التعارف  (from old form)
+ak3-l9 together 4 | Answer for the group: we pay them out of respect for the law. | leads ['نحن']
+   missing: نحن احتراما للقانون  (from old form)
+ak3-l10 listen 4 | Answer as Lina, in a full sentence: you sort the waste at home. | leads ['أنا']
+   missing: أنا في البيت أفصل النفايات  (from new form)
+   missing: أنا في البيت أنا أفصل النفايات  (from new form)
+ak3-l10 listen 6 | Answer for the group: we plant them out of care for the environment. | leads ['نحن']
+   missing: نحن حرصا على البيئة  (from old form)
+total missing 119

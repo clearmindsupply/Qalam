@@ -1,0 +1,4 @@
+START 2026-12-25T06:05:10Z tree /home/claude/wt/TO-60 dist 3a2076bc9171 load 5.86 5.48 5.70 6/423 21811 grep: at 390x844 R-90 \(stated residual\): the Long pause
+[1/1] [chromium] › tests/e2e/flow.spec.ts:1339:5 › at 390x844 › R-90 (stated residual): the Long pause keeps the same words whole
+  1 passed (35.7s)
+END 2026-12-25T06:05:46Z load 6.29 5.65 5.75 1/426 21973

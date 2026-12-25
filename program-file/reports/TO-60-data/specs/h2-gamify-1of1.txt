@@ -1,0 +1,13 @@
+START 2026-12-25T05:45:45Z tree /home/claude/wt/TO-60 head 6a43605 dist 3a2076bc9171 load 7.34 6.94 6.74 6/429 14064
+Running 9 tests using 1 worker, shard 1 of 1
+[1/9] [chromium] › tests/e2e/gamify.spec.ts:63:1 › Keep writing runs past 20 items without asking a text again inside its cooldown, then sums up
+[2/9] [chromium] › tests/e2e/gamify.spec.ts:146:1 › skipping every item of Write earns no letters badge; writing each letter with the pen does
+[3/9] [chromium] › tests/e2e/gamify.spec.ts:163:1 › a badge unlock opens a dialog that takes focus, keeps Tab inside, and closes on Escape
+[4/9] [chromium] › tests/e2e/gamify.spec.ts:228:1 › writing only ak1-c1's Trace with the pen records exactly that item, and 1 of 10 sentences
+[5/9] [chromium] › tests/e2e/gamify.spec.ts:253:1 › the streak counts a day at 10 XP, carries into the next day, and ends after a missed day
+[6/9] [chromium] › tests/e2e/gamify.spec.ts:307:3 › with reduced motion from the OS setting, the complete screen and a badge show their final state at once
+[7/9] [chromium] › tests/e2e/gamify.spec.ts:307:3 › with reduced motion from Settings, Motion, Reduced, the complete screen and a badge show their final state at once
+[8/9] [chromium] › tests/e2e/gamify.spec.ts:343:1 › at 390 by 844, a long streak, a met 120 XP goal, level 22 and 24 badges fit without sideways scroll (TO-20 F1)
+[9/9] [chromium] › tests/e2e/gamify.spec.ts:415:1 › at 390 by 844, the daily goal pill shows its number beside the ring, on Home and in a part
+  9 passed (1.7m)
+END 2026-12-25T05:47:31Z load 6.49 6.70 6.67 2/442 14630

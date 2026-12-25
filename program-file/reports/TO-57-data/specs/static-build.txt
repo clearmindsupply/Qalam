@@ -1,0 +1,5 @@
+# 0ef084e
+computing gzip size...
+dist/index.html  1,040.55 kB │ gzip: 433.93 kB
+✓ built in 6.08s
+exit 0

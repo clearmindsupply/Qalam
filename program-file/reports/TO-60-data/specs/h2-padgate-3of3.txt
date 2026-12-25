@@ -1,0 +1,12 @@
+START 2026-12-25T05:39:18Z tree /home/claude/wt/TO-60 head 6a43605 dist 3a2076bc9171 load 6.02 6.64 6.62 2/441 11410
+Running 8 tests using 1 worker, shard 3 of 3
+[1/8] [chromium] › tests/e2e/padgate.spec.ts:405:5 › F-2 at 1368x912: ز with its tail run on, written 0.08 em higher, on "Copy zāy" is accepted
+[2/8] [chromium] › tests/e2e/padgate.spec.ts:405:5 › F-2 at 390x844: ز with its tail run on, on "Copy zāy" is accepted
+[3/8] [chromium] › tests/e2e/padgate.spec.ts:405:5 › F-2 at 390x844: ز with its tail run on, written 0.08 em higher, on "Copy zāy" is accepted
+[4/8] [chromium] › tests/e2e/padgate.spec.ts:405:5 › F-2 at 912x1368: ز with its tail run on, on "Copy zāy" is accepted
+[5/8] [chromium] › tests/e2e/padgate.spec.ts:405:5 › F-2 at 912x1368: ز with its tail run on, written 0.08 em higher, on "Copy zāy" is accepted
+[6/8] [chromium] › tests/e2e/padgate.spec.ts:416:1 › F-2 at 1368x912: ذ written on "Copy zāy" is graded by the scorer alone: G1 names ذ and keeps it back
+[7/8] [chromium] › tests/e2e/padgate.spec.ts:457:1 › fix round 1 regression set: none of IV&V’s 22 refused correct inks is refused
+[8/8] [chromium] › tests/e2e/padgate.spec.ts:515:1 › the 400 ms budget: a recognizer that has not answered leaves the scorer’s grade (على accepted for إلى)
+  8 passed (1.2m)
+END 2026-12-25T05:40:30Z load 6.66 6.77 6.67 4/443 12026

@@ -26,3 +26,7 @@ TO-57 progress log (for resuming after a host restart)
 - bpar.sh: second B lane (head-912, base short-mid x3)
 - host restart ~04:00Z; one lane: tools/laneOne.sh (resume.sh restarts it)
 - v7 gate committed 90afb08; head-final-b = v7; laneOne restarted (B head-390 fresh); to57final = 90afb08
+- v8 committed 77df5d1 (whole-letter path gated); head-final-b = v8; to57final = 77df5d1; B 390 v7 + recheck-v8
+- d2probe end/stop fix; k0 end->stop; laneD2fix.sh finishes 390 D2 after laneOne
+- laneOne and laneD2fix replaced by laneTwo.sh (390 D2 first, specs, then the rest)
+- laneTwo D2 runs now one long run a file (chunks re-walk at new widths: n not stable across runs)

@@ -1,0 +1,19 @@
+START 2026-12-25T06:01:28Z tree /tmp/to60base-run dist 35f170152992 load 5.14 5.13 5.68 4/421 19873 grep: R-87, IV&V P3: m1-l5
+[1/2] [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 1368x912 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right
+  1) [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 1368x912 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right 
+    Error: expect(received).toBeLessThan(expected)
+    Expected: < 400
+    Received:   400.20000000018626
+    ../to60/ab-ab-base/flow-at-1368x912-R-87-IV-V-d67f3-at-once-each-word-set-right-chromium/test-failed-1.png
+    Error Context: ../to60/ab-ab-base/flow-at-1368x912-R-87-IV-V-d67f3-at-once-each-word-set-right-chromium/error-context.md
+[2/2] [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 390x844 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right
+  2) [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 390x844 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right 
+    Error: expect(received).toBeLessThan(expected)
+    Expected: < 400
+    Received:   400.79999999981374
+    ../to60/ab-ab-base/flow-at-390x844-R-87-IV-V--b4346-at-once-each-word-set-right-chromium/test-failed-1.png
+    Error Context: ../to60/ab-ab-base/flow-at-390x844-R-87-IV-V--b4346-at-once-each-word-set-right-chromium/error-context.md
+  2 failed
+    [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 1368x912 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right 
+    [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 390x844 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right 
+END 2026-12-25T06:01:46Z load 4.79 5.06 5.65 6/421 20144

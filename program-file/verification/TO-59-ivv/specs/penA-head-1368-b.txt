@@ -1,0 +1,18 @@
+# 2026-12-25T05:59:50Z tree /home/claude/ivv59tools () dist  load 5.07 5.10 5.73 env []
+# node penA.mjs head 1368x912 penA-head-1368.jsonl casesA.json
+A16 right ok أنا:right أتطوع:right في:right جمعية:right خيرية:right مع:right أصدقائي:right 
+A17 right ok لم:right أجد:right عملا:right بعد:right 
+A18 right ok لا:right لم:right أجد:right عملا:right بعد:right 
+A19 right ok أنا:right لم:right أجد:right عملا:right بعد:right 
+A20 right ok لا:right أنا:right لم:right أجد:right عملا:right بعد:right 
+A21 right ok لهم:right هموم:right كثيرة:right 
+A22 other UNEXPECTED نعم:right لهم:right هموم:right كثيرة:right 
+A23 right ok بدأ:right الجيران:right يجتمعون:right كل:right شهر:right 
+A24 right ok لا:right يوجد:right فرق:right بين:right المواطنين:right أمام:right القانون:right 
+A25 right ok شاركت:right رغبة:right في:right التعارف:right 
+A26 right ok أنا:right شاركت:right رغبة:right في:right التعارف:right 
+C01 miss ok لا:right أشرب:right الشاي:miss 
+C02 miss ok هو:miss 
+C03 miss ok أسكن:right في:right شيكاغو:miss 
+C04 miss ok وصلت:right متأخرا:miss 
+EXIT 0 at 2026-12-25T06:08:57Z load 2.74 4.29 5.20

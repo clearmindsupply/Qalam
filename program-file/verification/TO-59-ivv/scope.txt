@@ -1,0 +1,39 @@
+# scope checks 2026-12-25T05:02:44Z
+files changed d6b97e6..b1e5473:
+CHANGELOG.md
+dist/index.html
+docs/features.md
+src/course/alkitaab1a.ts
+src/course/alkitaab1b.ts
+src/course/alkitaab2a.ts
+src/course/alkitaab2b.ts
+src/course/alkitaab3a.ts
+src/course/alkitaab3b.ts
+src/course/build.ts
+src/course/natural-TO59.json
+src/course/natural.test.ts
+src/course/natural.ts
+src/course/vocab-ak2a.ts
+src/course/vocab-ak2b.ts
+src/course/vocab-ak3a.ts
+src/course/vocab-ak3b.ts
+src/course/vocab.ts
+tests/e2e/answers.spec.ts
+touching .github, program-file, src/writing, src/script, src/exercises, stats.ts:
+0
+remote refs containing b1e5473:
+0
+0
+branch: wt/TO-59 head b1e5473
+worktree status:
+?? node_modules
+trailers:
+b1e5473 1 1
+8ec0297 1 1
+156d6e8 1 1
+em dashes in added lines:
+0
+dist changed only in commit touching src:
+b1e5473: src 0, dist 0
+8ec0297: src 0, dist 0
+156d6e8: src 15, dist 1

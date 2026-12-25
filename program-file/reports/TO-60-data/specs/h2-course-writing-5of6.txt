@@ -1,0 +1,15 @@
+START 2026-12-25T05:20:42Z tree /home/claude/wt/TO-60 head 6a43605 dist 3a2076bc9171 load 4.99 5.50 6.66 4/421 5342
+Running 9 tests using 1 worker, shard 5 of 6
+[1/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Two: In the news
+[2/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Two: University today
+[3/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: Writers and their books
+[4/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: Women, work and the law
+[5/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: Old tales today
+[6/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: Endowments and public institutions
+[7/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: A new generation
+[8/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: Arabic today and tomorrow
+[9/9] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: Religion and public life
+  Slow test file: [chromium] › tests/e2e/course-writing.spec.ts (5.9m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  9 passed (5.9m)
+END 2026-12-25T05:26:39Z load 4.20 5.21 6.22 1/438 6173

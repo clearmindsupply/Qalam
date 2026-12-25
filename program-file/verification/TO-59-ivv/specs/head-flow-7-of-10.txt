@@ -1,0 +1,19 @@
+# 2026-12-25T05:23:54Z tree /tmp/ivv59 (b1e5473 clean) dist 5be32d581fffdd9f load 6.44 5.90 6.60 env []
+# npx playwright test tests/e2e/flow.spec.ts --workers=1 --reporter=list --output=/tmp/ivv59-out/head-flow-7-of-10 --shard=7/10
+Running 16 tests using 1 worker, shard 7 of 10
+  ✓   1 [chromium] › tests/e2e/flow.spec.ts:1050:9 › at 390x844 › TO-42A A, 40A-01: هذا with the dot after the alif, at 0.8x, 1x and 1.3x, is one word, right on the first try (41.1s)
+  ✓   2 [chromium] › tests/e2e/flow.spec.ts:1050:9 › at 390x844 › TO-42A A, 40A-01: هذا with the dot before the alif, at 0.8x, 1x and 1.3x, is one word, right on the first try (39.9s)
+  ✓   3 [chromium] › tests/e2e/flow.spec.ts:1050:9 › at 390x844 › TO-42A A, 40A-01: جدا with the dot after the alif, at 0.8x, 1x and 1.3x, is one word, right on the first try (1.2m)
+  ✓   4 [chromium] › tests/e2e/flow.spec.ts:1050:9 › at 390x844 › TO-42A A, 40A-01: جدا with the dot before the alif, at 0.8x, 1x and 1.3x, is one word, right on the first try (1.2m)
+  ✓   5 [chromium] › tests/e2e/flow.spec.ts:1106:5 › at 390x844 › R-98: a stroke cancelled mid-word on the line is erased and never checked; the strokes before it stay (3.9s)
+  ✓   6 [chromium] › tests/e2e/flow.spec.ts:1158:7 › at 390x844 › TO-42A J, 40C-02 and 40C-03: course/ak2-l5/together "هذا سوء تفاهم بسيط" takes every accepted answer, word by word (25.7s)
+  ✓   7 [chromium] › tests/e2e/flow.spec.ts:1158:7 › at 390x844 › TO-42A J, 40C-02 and 40C-03: course/ak2-l9/listen "هذا ليس خبرا سياسيا" takes every accepted answer, word by word (1.4m)
+  ✓   8 [chromium] › tests/e2e/flow.spec.ts:1158:7 › at 390x844 › TO-42A J, 40C-02 and 40C-03: course/ak2-l1/listen "عندي سيارة" takes every accepted answer, word by word (27.3s)
+  ✓   9 [chromium] › tests/e2e/flow.spec.ts:1158:7 › at 390x844 › TO-42A J, 40C-02 and 40C-03: course/ak2-l6/listen "عندي جواز سفر" takes every accepted answer, word by word (40.5s)
+  ✓  10 [chromium] › tests/e2e/flow.spec.ts:1158:7 › at 390x844 › TO-42A J, 40C-02 and 40C-03: course/ak2-l6/listen "عندي تأشيرة" takes every accepted answer, word by word (34.1s)
+  ✓  11 [chromium] › tests/e2e/flow.spec.ts:1185:5 › at 390x844 › R-91: with reduced motion the cue is a still ring on Check word, with no pulse (6.0s)
+  ✘  12 [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 390x844 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right (8.5s)
+  ✓  13 [chromium] › tests/e2e/flow.spec.ts:1302:5 › at 390x844 › R-104 concern 2 (TO-47 IV&V F-2): on the m1-l3 copy "لا أفهم", which also takes أنا, the first word waits P + 0.75P (7.1s)
+  ✓  14 [chromium] › tests/e2e/flow.spec.ts:1323:5 › at 390x844 › R-90 (stated residual): a look longer than the promised wait checks the part already written, on Normal (1.3m)
+  ✘  15 [chromium] › tests/e2e/flow.spec.ts:1339:5 › at 390x844 › R-90 (stated residual): the Long pause keeps the same words whole (26.2s)
+EXIT 124 at 2026-12-25T05:33:44Z load 9.39 7.36 6.71

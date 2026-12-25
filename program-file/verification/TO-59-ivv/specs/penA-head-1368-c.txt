@@ -1,0 +1,9 @@
+# 2026-12-25T06:08:57Z tree /home/claude/ivv59tools () dist  load 2.74 4.29 5.20 env []
+# node penA.mjs head 1368x912 penA-head-1368.jsonl casesA.json
+C05 miss ok أريد:right شراء:right هدية:right لأبي:miss 
+C06 miss ok أفضل:right اللون:right الأزرق:miss 
+D01 right ok غدا:right عندي:right امتحان:right 
+D02 right ok لا:right يوجد:right فرق:right 
+D03 right ok في:right الساعة:right الرابعة:right تنتهي:right 
+D04 right ok اللغة:right العربية:right أسهل:right 
+EXIT 0 at 2026-12-25T06:12:02Z load 2.67 3.28 4.62

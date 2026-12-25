@@ -1,0 +1,23 @@
+# 2026-12-25T05:39:19Z tree /tmp/ivv59 (b1e5473 clean) dist 5be32d581fffdd9f load 6.02 6.64 6.62 env []
+# npx playwright test tests/e2e/flow.spec.ts --workers=1 --reporter=list --output=/tmp/ivv59-out/head-flow-10-of-10 --shard=10/10
+Running 16 tests using 1 worker, shard 10 of 10
+  ✓   1 [chromium] › tests/e2e/flow.spec.ts:2325:3 › at 1368x912 › TO-42A fix round 1, F-6: a done sentence with 1 of 2 words right on the first try shows 50 in the green of its bar (13.7s)
+  ✓   2 [chromium] › tests/e2e/flow.spec.ts:2360:5 › at 1368x912 › TO-42A fix round 2, N-1: الحديقة then صغيرة, the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves (24.7s)
+  ✓   3 [chromium] › tests/e2e/flow.spec.ts:2360:5 › at 1368x912 › TO-42A fix round 2, N-1: أنت then على, the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves (17.2s)
+  ✓   4 [chromium] › tests/e2e/flow.spec.ts:2360:5 › at 1368x912 › TO-42A fix round 2, N-1: أخذ then الشباب, the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves (20.3s)
+  ✓   5 [chromium] › tests/e2e/flow.spec.ts:2360:5 › at 1368x912 › TO-42A fix round 2, N-1: أنا then أمريكية, the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves (18.5s)
+  ✓   6 [chromium] › tests/e2e/flow.spec.ts:2408:5 › at 1368x912 › TO-42D A, R3-1: أنا then أفهم (other answers start with other words), the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves (41.7s)
+  ✓   7 [chromium] › tests/e2e/flow.spec.ts:2408:5 › at 1368x912 › TO-42D A, R3-1: الطالبة then طويلة (other answers start with other words), the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves (25.5s)
+  ✓   8 [chromium] › tests/e2e/flow.spec.ts:2444:3 › at 1368x912 › TO-42D A, R3-1: الساعة stretched to 1.2 of its width at 1.3x (أنا and أستيقظ also possible) is one word, right on the first try (10.9s)
+  ✓   9 [chromium] › tests/e2e/flow.spec.ts:2479:3 › at 1368x912 › TO-42D B, TO-42A F-3: الفصحى, الموضوع and المياه at 1.3x, begun with a lone alif where لا is also a first word, are one word each (33.9s)
+  ✓  10 [chromium] › tests/e2e/flow.spec.ts:2507:3 › at 1368x912 › TO-42A fix round 1, F-1: آدم then أنا at once, at 0.9x to 1.1x and word gaps of 0.26 to 0.32F, are two words, both right on the first try (3.3m)
+  ✓  11 [chromium] › tests/e2e/flow.spec.ts:2555:3 › at 1368x912 › line full: the typed words lift when the next word would not fit, the line starts again at the margin (36.1s)
+  ✓  12 [chromium] › tests/e2e/flow.spec.ts:2597:3 › at 1368x912 › line full, narrow room (F-2): a word started during the sweep is not moved by the lift and is checked where it is (23.5s)
+  ✓  13 [chromium] › tests/e2e/flow.spec.ts:2654:3 › at 1368x912 › a pad width change keeps typed words at their distance from the margin; a new word size lifts them (11.2s)
+  ✓  14 [chromium] › tests/e2e/flow.spec.ts:2733:3 › outside a lesson, with the default settings (IV&V F-2) › Keep writing: a sentence is written with no Check press, and its XP is added before Continue (10.9s)
+  ✓  15 [chromium] › tests/e2e/flow.spec.ts:2749:3 › outside a lesson, with the default settings (IV&V F-2) › Today: a sentence is written with no Check press and earns its XP (16.2s)
+  ✓  16 [chromium] › tests/e2e/flow.spec.ts:2777:3 › outside a lesson, with the default settings (IV&V F-2) › a Copy drill: a sentence is written with no Check press and earns its XP (16.2s)
+  Slow test file: [chromium] › tests/e2e/flow.spec.ts (8.6m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  16 passed (8.7m)
+EXIT 0 at 2026-12-25T05:47:59Z load 5.80 6.52 6.61

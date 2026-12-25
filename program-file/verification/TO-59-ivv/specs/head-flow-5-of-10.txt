@@ -1,0 +1,21 @@
+# 2026-12-25T05:15:40Z tree /tmp/ivv59 (b1e5473 clean) dist 5be32d581fffdd9f load 4.94 6.15 7.25 env []
+# npx playwright test tests/e2e/flow.spec.ts --workers=1 --reporter=list --output=/tmp/ivv59-out/head-flow-5-of-10 --shard=5/10
+Running 16 tests using 1 worker, shard 5 of 10
+  ✓   1 [chromium] › tests/e2e/flow.spec.ts:2069:7 › at 1368x912 › TO-54 IV&V F-2: طالبة written for ابن is cut short, and after Skip word عمي written at once is set (11.7s)
+  ✓   2 [chromium] › tests/e2e/flow.spec.ts:2095:5 › at 1368x912 › TO-54 C: after Skip word the next word written on is checked by itself (9.7s)
+  ✓   3 [chromium] › tests/e2e/flow.spec.ts:2121:5 › at 1368x912 › TO-54 D: with Check words as I write off, Check word judges two words written on as two words (6.8s)
+  ✓   4 [chromium] › tests/e2e/flow.spec.ts:2140:5 › at 1368x912 › TO-54 E: a longer wait for dots shows a dotted wait line and says why in the bar (12.7s)
+  ✓   5 [chromium] › tests/e2e/flow.spec.ts:2165:5 › at 1368x912 › reduced motion: the print is drawn at once, with no sweep and no running animation (7.2s)
+  ✓   6 [chromium] › tests/e2e/flow.spec.ts:461:5 › at 390x844 › AF-1, AF-2: a whole sentence is written with no Check press, typed in place, spoken, and set in the answer line (10.0s)
+  ✓   7 [chromium] › tests/e2e/flow.spec.ts:523:5 › at 390x844 › AF-1: a stroke started past the gap to the left sets the word at that stroke's pen-up, not after the pause (6.3s)
+  ✓   8 [chromium] › tests/e2e/flow.spec.ts:564:5 › at 390x844 › F-2 e: two words spaced like print (0.39F), written without a pause, are told apart at once (5.5s)
+  ✓   9 [chromium] › tests/e2e/flow.spec.ts:581:5 › at 390x844 › R-77 F-11 (stated limit): a next word started less than 0.25F away joins the word and is checked with it at the pause (3.5s)
+  ✓  10 [chromium] › tests/e2e/flow.spec.ts:598:7 › at 390x844 › AF-5: the short pause sets a word 700 ms after the pen-up, with the wait line from 40 percent (4.4s)
+  ✓  11 [chromium] › tests/e2e/flow.spec.ts:598:7 › at 390x844 › AF-5: the normal pause sets a word 1200 ms after the pen-up, with the wait line from 40 percent (5.2s)
+  ✓  12 [chromium] › tests/e2e/flow.spec.ts:598:7 › at 390x844 › AF-5: the long pause sets a word 2000 ms after the pen-up, with the wait line from 40 percent (6.2s)
+  ✓  13 [chromium] › tests/e2e/flow.spec.ts:619:5 › at 390x844 › AF-4: never while the pen is down, never a dot alone, and dots added after the body are not cut off (14.3s)
+  ✓  14 [chromium] › tests/e2e/flow.spec.ts:705:5 › at 390x844 › AF-4, TO-28 F-1 a: a part written letter by letter, then a 1.5 s look before the last part, is not cut (7.0s)
+  ✓  15 [chromium] › tests/e2e/flow.spec.ts:722:5 › at 390x844 › AF-4, TO-28 F-1 b and d: أفهم with نعم also possible, its dot 1.5 s after the body and hamza, is not cut (8.6s)
+  ✓  16 [chromium] › tests/e2e/flow.spec.ts:735:5 › at 390x844 › AF-4, TO-28 F-1 d: the hamza written last, after a 1.5 s look, is not cut off (5.5s)
+  16 passed (2.1m)
+EXIT 0 at 2026-12-25T05:17:49Z load 4.80 5.75 6.96

@@ -1,0 +1,112 @@
+# 2026-12-25T04:39:09Z tree /tmp/ivv59 (b1e5473 clean) dist 5be32d581fffdd9f load 5.68 5.84 6.02 env []
+# npx playwright test tests/e2e/recognize.spec.ts --workers=1 --reporter=list --output=/tmp/ivv59-out/head-recognize
+Running 10 tests using 1 worker
+Lesson scopes: ab-u3 11 words, 11 models in 1299 ms; ab-u9 20 words, 20 models in 1198 ms; m1-l5 34 words, 28 models in 1681 ms; ak1-c6 42 words, 40 models in 2410 ms; ak1-c12 97 words, 74 models in 4506 ms; ak2-l5 149 words, 103 models in 7407 ms; ak3-l1 75 words, 58 models in 3513 ms; ak3-l7 52 words, 44 models in 3138 ms
+┌─────────┬───────────┬────────────┬────────────┬───────────────┬──────────────┬──────┬──────┬──────┬─────────┐
+│ (index) │ lesson    │ ink        │ named      │ best          │ runnerUp     │ miss │ out  │ wall │ maxStep │
+├─────────┼───────────┼────────────┼────────────┼───────────────┼──────────────┼──────┼──────┼──────┼─────────┤
+│ 0       │ 'ab-u3'   │ 'ح'        │ 'ح'        │ 'ح 100'       │ 'ج 59'       │ 31   │ null │ 276  │ 100     │
+│ 1       │ 'ab-u3'   │ 'حب'       │ 'حب'       │ 'حب 99'       │ 'حوت 59'     │ 59   │ null │ 258  │ 104     │
+│ 2       │ 'ab-u3'   │ 'خوخ'      │ 'خوخ'      │ 'خوخ 99'      │ 'تاج 59'     │ 59   │ null │ 312  │ 117     │
+│ 3       │ 'ab-u9'   │ 'البنت'    │ null       │ 'البنت 92'    │ 'البيت 59'   │ 59   │ null │ 256  │ 90      │
+│ 4       │ 'ab-u9'   │ 'الطالب'   │ 'الطالب'   │ 'الطالب 97'   │ 'القمر 59'   │ 59   │ null │ 403  │ 136     │
+│ 5       │ 'ab-u9'   │ 'هي'       │ 'هي'       │ 'هي 100'      │ 'أخي 59'     │ 55   │ null │ 287  │ 100     │
+│ 6       │ 'm1-l5'   │ 'مدينة'    │ 'مدينة'    │ 'مدينة 96'    │ 'جميلة 59'   │ 59   │ null │ 347  │ 127     │
+│ 7       │ 'm1-l5'   │ 'باب'      │ 'باب'      │ 'باب 97'      │ 'الطاولة 59' │ 59   │ null │ 330  │ 162     │
+│ 8       │ 'm1-l5'   │ 'نعم'      │ 'نعم'      │ 'نعم 98'      │ 'هو 59'      │ 59   │ null │ 296  │ 97      │
+│ 9       │ 'ak1-c6'  │ 'أقرأ'     │ 'أقرأ'     │ 'أقرأ 99'     │ 'كرة 59'     │ 54   │ null │ 432  │ 192     │
+│ 10      │ 'ak1-c6'  │ 'في'       │ 'في'       │ 'في 99'       │ 'لأني 59'    │ 59   │ null │ 316  │ 132     │
+│ 11      │ 'ak1-c6'  │ 'معيد'     │ null       │ 'وقت 59'      │ 'المصري 59'  │ 59   │ null │ 335  │ 115     │
+│ 12      │ 'ak1-c12' │ 'أمريكا'   │ 'أمريكا'   │ 'أمريكا 97'   │ 'أترك 59'    │ 58   │ null │ 423  │ 140     │
+│ 13      │ 'ak1-c12' │ 'مبروك'    │ 'مبروك'    │ 'مبروك 99'    │ 'سوف 59'     │ 59   │ null │ 390  │ 134     │
+│ 14      │ 'ak1-c12' │ 'نعم'      │ 'نعم'      │ 'نعم 98'      │ 'هو 59'      │ 59   │ null │ 274  │ 94      │
+│ 15      │ 'ak2-l5'  │ 'الطالبة'  │ null       │ 'الطالبة 98'  │ 'طالبة 90'   │ 59   │ null │ 418  │ 143     │
+│ 16      │ 'ak2-l5'  │ 'تتصل'     │ 'تتصل'     │ 'تتصل 97'     │ 'يقول 59'    │ 59   │ null │ 405  │ 188     │
+│ 17      │ 'ak2-l5'  │ 'ما'       │ 'ما'       │ 'ما 100'      │ 'ه 82'       │ 48   │ null │ 206  │ 77      │
+│ 18      │ 'ak3-l1'  │ 'أنا'      │ 'أنا'      │ 'أنا 99'      │ 'إن 86'      │ 48   │ null │ 155  │ 47      │
+│ 19      │ 'ak3-l1'  │ 'طويلة'    │ 'طويلة'    │ 'طويلة 98'    │ 'القراءة 59' │ 59   │ null │ 285  │ 113     │
+│ 20      │ 'ak3-l1'  │ 'إن'       │ null       │ 'إن 95'       │ 'أنا 90'     │ 58   │ null │ 220  │ 75      │
+│ 21      │ 'ak3-l7'  │ 'الموضوع'  │ 'الموضوع'  │ 'الموضوع 97'  │ 'الصورة 59'  │ 59   │ null │ 289  │ 115     │
+│ 22      │ 'ak3-l7'  │ 'المشاركة' │ 'المشاركة' │ 'المشاركة 98' │ 'يختار 59'   │ 59   │ null │ 263  │ 107     │
+│ 23      │ 'ak3-l7'  │ 'كانت'     │ null       │ 'كانت 98'     │ 'اللغة 89'   │ 56   │ null │ 212  │ 86      │
+└─────────┴───────────┴────────────┴────────────┴───────────────┴──────────────┴──────┴──────┴──────┴─────────┘
+Named 19 of 24 (79.2%), every one right.
+  ✓   1 [chromium] › tests/e2e/recognize.spec.ts:408:3 › recognizer on synthetic ink (AF-9) › ink of a lesson word, scored as a miss against a different target, names that word and no other (3.4s)
+Out of scope: 0 of 24 named (none).
+  ✓   2 [chromium] › tests/e2e/recognize.spec.ts:434:3 › recognizer on synthetic ink (AF-9) › ink of a word removed from the scope names nothing (2ms)
+┌─────────┬───────────┬────────────┬─────┬───────┬────────────────────────────────────┬───────────┐
+│ (index) │ t         │ seed       │ own │ kept  │ keptShortlist                      │ open      │
+├─────────┼───────────┼────────────┼─────┼───────┼────────────────────────────────────┼───────────┤
+│ 0       │ 'حبيب'    │ 55130240   │ 98  │ null  │ [ 'جيب', 'بحث', 'بيت' ]            │ 'حبيب'    │
+│ 1       │ 'حبيب'    │ 99         │ 98  │ 'جيب' │ [ 'جيب', 'بيت', 'بحث' ]            │ null      │
+│ 2       │ 'جميلة'   │ 1708980303 │ 97  │ null  │ [ 'طويلة', 'البيت', 'البنت' ]      │ 'جميلة'   │
+│ 3       │ 'جميلة'   │ 99         │ 98  │ null  │ [ 'طويلة', 'البيت', 'جميل' ]       │ 'جميلة'   │
+│ 4       │ 'هذا'     │ 1803543    │ 96  │ null  │ [ 'يا', 'مرحبا', 'ما' ]            │ null      │
+│ 5       │ 'هذا'     │ 99         │ 95  │ null  │ [ 'يا', 'مرحبا', 'ما' ]            │ null      │
+│ 6       │ 'هوايتي'  │ 66020580   │ 97  │ null  │ [ 'ساعتين', 'العربية', 'الرياضة' ] │ 'هوايتي'  │
+│ 7       │ 'هوايتي'  │ 99         │ 96  │ null  │ [ 'ساعتين', 'العربية', 'الرياضة' ] │ 'هوايتي'  │
+│ 8       │ 'سأدرس'   │ 1714405530 │ 97  │ null  │ [ 'سأسافر', 'الحمد', 'وأسكن' ]     │ 'سأدرس'   │
+│ 9       │ 'سأدرس'   │ 99         │ 93  │ null  │ [ 'سأترك', 'شارع', 'هي' ]          │ null      │
+│ 10      │ 'ضحكنا'   │ 1717493862 │ 98  │ null  │ [ 'الساعة', 'أصدقاء', 'متأكد' ]    │ 'ضحكنا'   │
+│ 11      │ 'ضحكنا'   │ 99         │ 97  │ null  │ [ 'قليلا', 'أحيانا', 'طالبة' ]     │ 'ضحكنا'   │
+│ 12      │ 'أكثر'    │ 54857325   │ 98  │ null  │ [ 'أشهر', 'في', 'لقد' ]            │ 'أكثر'    │
+│ 13      │ 'أكثر'    │ 99         │ 95  │ null  │ [ 'أشهر', 'في', 'لقد' ]            │ 'أكثر'    │
+│ 14      │ 'استطلاع' │ 964825456  │ 94  │ null  │ [ 'آخرون', 'عملي', 'وجدنا' ]       │ null      │
+│ 15      │ 'استطلاع' │ 99         │ 96  │ null  │ [ 'الصورة', 'آخرون', 'النواب' ]    │ 'استطلاع' │
+└─────────┴───────────┴────────────┴─────┴───────┴────────────────────────────────────┴───────────┘
+Ink of an excluded target named as another word: 1 of 16, حبيب (seed 99, 98 against itself) as جيب.
+  ✓   3 [chromium] › tests/e2e/recognize.spec.ts:442:3 › recognizer on synthetic ink (AF-9) › with exclude, the missed target is never named, even when its own ink is written (16.5s)
+Per run, 24 runs, lesson scopes of 11 to 149 words, load average 6.13 on 2 CPUs.
+CPU: median 153, p90 192, max 235 ms. Wall: median 296, p90 418, max 432 ms. Longest step (wall): median 115, p90 162, max 192 ms.
+  ✓   4 [chromium] › tests/e2e/recognize.spec.ts:490:3 › recognizer on synthetic ink (AF-9) › a run takes under 250 ms at lesson scope with a shortlist of 3, models built beforehand (50ms)
+  ✓   5 [chromium] › tests/e2e/recognize.spec.ts:505:3 › recognizer on synthetic ink (AF-9) › the runner yields between scorer calls, cancels on pen down, and never accepts (1.5s)
+Answer: هذا means “this” (for a masculine word). You wrote: بَاب (bāb), “door”. Why: That is a different word. Compare it with the green model and try again.
+Answer: حبيب means “dear, beloved”. You wrote: ح (ḥāʾ). Why: Compare with the green model and try again.
+Answer: هذا means “this” (for a masculine word). Why: Compare with the green model and try again.
+Answer: هذا means “this” (for a masculine word). Why: Compare with the green model and try again.
+  ✓   6 [chromium] › tests/e2e/recognize.spec.ts:581:3 › recognizer on synthetic ink (AF-9) › the explain row names the written word only when the recognizer is confident (2.1s)
+┌─────────┬─────┬────────┬──────┬───────┬────────┬───────────┬─────────────────┐
+│ (index) │ t   │ ranked │ full │ cpuMs │ wallMs │ fullCpuMs │ best            │
+├─────────┼─────┼────────┼──────┼───────┼────────┼───────────┼─────────────────┤
+│ 0       │ 'و' │ 'و'    │ 'و'  │ 139   │ 232    │ 105       │ 'و 100, ي 59'   │
+│ 1       │ 'ي' │ 'ي'    │ 'ي'  │ 97    │ 114    │ 103       │ 'ي 98, و 59'    │
+│ 2       │ 'ا' │ 'ا'    │ 'ا'  │ 90    │ 157    │ 83        │ 'ا 100, و 68'   │
+│ 3       │ 'ب' │ 'ب'    │ 'ب'  │ 106   │ 188    │ 230       │ 'ب 98, ت 59'    │
+│ 4       │ 'ت' │ 'ت'    │ 'ت'  │ 103   │ 134    │ 199       │ 'ت 99, ث 59'    │
+│ 5       │ 'ث' │ 'ث'    │ 'ث'  │ 97    │ 163    │ 210       │ 'ث 95, ت 59'    │
+│ 6       │ 'ج' │ 'ج'    │ 'ج'  │ 127   │ 232    │ 395       │ 'ج 99, ح 59'    │
+│ 7       │ 'ح' │ 'ح'    │ 'ح'  │ 126   │ 167    │ 320       │ 'ح 100, ج 59'   │
+│ 8       │ 'خ' │ 'خ'    │ 'خ'  │ 119   │ 242    │ 337       │ 'خ 97, ج 59'    │
+│ 9       │ 'د' │ null   │ null │ 89    │ 147    │ 172       │ 'ورد 75, ر 74'  │
+│ 10      │ 'ذ' │ null   │ null │ 83    │ 159    │ 114       │ 'ز 80, إذا 32'  │
+│ 11      │ 'ر' │ 'ر'    │ 'ر'  │ 91    │ 150    │ 106       │ 'ر 98, ٧ 87'    │
+│ 12      │ 'ز' │ null   │ null │ 76    │ 83     │ 137       │ 'ز 90, أب 52'   │
+│ 13      │ '٣' │ null   │ null │ 141   │ 195    │ 121       │ '٣ 95, ٤ 93'    │
+│ 14      │ '٧' │ null   │ null │ 141   │ 218    │ 181       │ '٧ 100, ٣ 91'   │
+│ 15      │ '٤' │ '٤'    │ '٤'  │ 145   │ 226    │ 135       │ '٤ 100, ٣ 82'   │
+│ 16      │ '٨' │ null   │ null │ 143   │ 205    │ 93        │ '٨ 100, ٤ 92'   │
+│ 17      │ 'س' │ null   │ null │ 150   │ 250    │ 222       │ 'س 95, ص 91'    │
+│ 18      │ 'ش' │ 'ش'    │ 'ش'  │ 118   │ 238    │ 137       │ 'ش 97, شاي 59'  │
+│ 19      │ 'ص' │ null   │ null │ 115   │ 241    │ 252       │ 'ص 99, س 95'    │
+│ 20      │ 'ض' │ 'ض'    │ 'ض'  │ 103   │ 135    │ 214       │ 'ض 99, ص 59'    │
+│ 21      │ 'ع' │ 'ع'    │ 'ع'  │ 105   │ 163    │ 211       │ 'ع 100, ط 81'   │
+│ 22      │ 'غ' │ 'غ'    │ 'غ'  │ 130   │ 209    │ 193       │ 'غ 100, ظ 79'   │
+│ 23      │ 'ط' │ 'ط'    │ 'ط'  │ 104   │ 121    │ 228       │ 'ط 98, ع 76'    │
+│ 24      │ 'ظ' │ 'ظ'    │ 'ظ'  │ 118   │ 136    │ 209       │ 'ظ 97, غ 85'    │
+│ 25      │ 'ف' │ 'ف'    │ 'ف'  │ 93    │ 133    │ 158       │ 'ف 97, ق 59'    │
+│ 26      │ 'ق' │ 'ق'    │ 'ق'  │ 104   │ 122    │ 172       │ 'ق 97, ك 59'    │
+│ 27      │ 'ك' │ null   │ null │ 103   │ 143    │ 134       │ 'ك 100, لا 94'  │
+│ 28      │ 'ل' │ 'ل'    │ 'ل'  │ 88    │ 143    │ 119       │ 'ل 100, ك 90'   │
+│ 29      │ 'م' │ 'م'    │ 'م'  │ 99    │ 216    │ 128       │ 'م 100, ه 79'   │
+│ 30      │ 'ن' │ 'ن'    │ 'ن'  │ 107   │ 209    │ 83        │ 'ن 95, أنا 59'  │
+│ 31      │ 'ه' │ null   │ null │ 104   │ 186    │ 156       │ 'ه 92, ماء 65'  │
+│ 32      │ 'ى' │ 'ى'    │ 'ى'  │ 104   │ 159    │ 161       │ 'ى 96, أهلا 64' │
+└─────────┴─────┴────────┴──────┴───────┴────────┴───────────┴─────────────────┘
+Letters, CPU per run: ranking script median 104, p90 141, max 150 ms; with the look-alike check median 161, p90 252, max 395 ms. Wall, ranking script: median 163, p90 238, max 250 ms.
+  ✓   7 [chromium] › tests/e2e/recognize.spec.ts:621:3 › recognizer on synthetic ink (AF-9) › letters: ranking without the look-alike check names the same letters, in under 250 ms (28.7s)
+Cold run: 97 words in scope, 96 models built during the run, 100 steps, wall 6334 ms, longest step 145 ms.
+  ✓   8 [chromium] › tests/e2e/recognize.spec.ts:704:3 › recognizer on synthetic ink (AF-9) › with no models built, a run builds them one per macrotask and each step stays short (6.7s)
+  ✓   9 [chromium] › tests/e2e/recognize.spec.ts:743:3 › recognizer on synthetic ink (AF-9) › makes no network request: everything is read from the page itself (2ms)
+  ✘  10 [chromium] › tests/e2e/recognize.spec.ts:758:1 › R-104 known failure: ink of ألعب, out of scope, is neither named nor accepted as أحب (5.9s)
+  10 passed (2.1m)
+EXIT 0 at 2026-12-25T04:41:13Z load 5.56 5.80 5.99

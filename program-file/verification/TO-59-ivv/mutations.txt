@@ -1,0 +1,103 @@
+== M1-dictate-takes-an-answer (04:56:55, load 9.03)
+ ❯ src/course/listening.test.ts (13 tests | 1 failed) 1206ms
+   × listening audit (TO-29) > 2. no dictation, in lessons or made by asMode, accepts anything it does not play 426ms
+ ❯ src/course/natural.test.ts (45 tests | 2 failed) 250ms
+   × TO-59 C, AF-7: dictation is unchanged and accepts only the sentence it plays > every dictation, in lessons and made for drills, Today and Keep writing, is as it was at d6b97e6 60ms
+   × TO-59 C, AF-7: dictation is unchanged and accepts only the sentence it plays > every dictation accepts its own sentence and nothing else 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/course/listening.test.ts > listening audit (TO-29) > 2. no dictation, in lessons or made by asMode, accepts anything it does not play
+ FAIL  src/course/natural.test.ts > TO-59 C, AF-7: dictation is unchanged and accepts only the sentence it plays > every dictation, in lessons and made for drills, Today and Keep writing, is as it was at d6b97e6
+ FAIL  src/course/natural.test.ts > TO-59 C, AF-7: dictation is unchanged and accepts only the sentence it plays > every dictation accepts its own sentence and nothing else
+ Test Files  2 failed (2)
+      Tests  3 failed | 55 passed (58)
+
+== M2-pool-reaches-dictation (04:57:08, load 9.91)
+ ❯ src/course/listening.test.ts (13 tests | 1 failed) 822ms
+   × listening audit (TO-29) > 2. no dictation, in lessons or made by asMode, accepts anything it does not play 226ms
+ ❯ src/course/natural.test.ts (45 tests | 2 failed) 221ms
+   × TO-59 C, AF-7: dictation is unchanged and accepts only the sentence it plays > every dictation, in lessons and made for drills, Today and Keep writing, is as it was at d6b97e6 33ms
+   × TO-59 C, AF-7: dictation is unchanged and accepts only the sentence it plays > every dictation accepts its own sentence and nothing else 29ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/course/listening.test.ts > listening audit (TO-29) > 2. no dictation, in lessons or made by asMode, accepts anything it does not play
+ FAIL  src/course/natural.test.ts > TO-59 C, AF-7: dictation is unchanged and accepts only the sentence it plays > every dictation, in lessons and made for drills, Today and Keep writing, is as it was at d6b97e6
+ FAIL  src/course/natural.test.ts > TO-59 C, AF-7: dictation is unchanged and accepts only the sentence it plays > every dictation accepts its own sentence and nothing else
+ Test Files  2 failed (2)
+      Tests  3 failed | 55 passed (58)
+
+== M3-asMode-dictation-keeps-answers (04:57:21, load 10.44)
+ ❯ src/course/listening.test.ts (13 tests | 1 failed) 924ms
+   × listening audit (TO-29) > 2. no dictation, in lessons or made by asMode, accepts anything it does not play 324ms
+ ❯ src/course/natural.test.ts (45 tests | 2 failed) 177ms
+   × TO-59 C, AF-7: dictation is unchanged and accepts only the sentence it plays > every dictation, in lessons and made for drills, Today and Keep writing, is as it was at d6b97e6 34ms
+   × TO-59 C, AF-7: dictation is unchanged and accepts only the sentence it plays > every dictation accepts its own sentence and nothing else 8ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/course/listening.test.ts > listening audit (TO-29) > 2. no dictation, in lessons or made by asMode, accepts anything it does not play
+ FAIL  src/course/natural.test.ts > TO-59 C, AF-7: dictation is unchanged and accepts only the sentence it plays > every dictation, in lessons and made for drills, Today and Keep writing, is as it was at d6b97e6
+ FAIL  src/course/natural.test.ts > TO-59 C, AF-7: dictation is unchanged and accepts only the sentence it plays > every dictation accepts its own sentence and nothing else
+ Test Files  2 failed (2)
+      Tests  3 failed | 55 passed (58)
+
+== M4-dictation-sentence-changed (04:57:33, load 10.68)
+ ❯ src/course/natural.test.ts (45 tests | 1 failed) 377ms
+   × TO-59 C, AF-7: dictation is unchanged and accepts only the sentence it plays > every dictation, in lessons and made for drills, Today and Keep writing, is as it was at d6b97e6 63ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/course/natural.test.ts > TO-59 C, AF-7: dictation is unchanged and accepts only the sentence it plays > every dictation, in lessons and made for drills, Today and Keep writing, is as it was at d6b97e6
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 57 passed (58)
+
+== M5-respond-without-hint (04:57:46, load 10.84)
+ ❯ src/course/natural.test.ts (45 tests | 2 failed) 301ms
+   × TO-59 D: Hints and the answer line > every Listen and answer item has a Hint, and it still shows its model’s first word and length 24ms
+   × naturalForms, the rule (TO-59 B) > respond() keeps the model first and the Hint on it, and a dictation takes none of it 7ms
+ ❯ src/course/listening.test.ts (13 tests | 2 failed) 709ms
+   × listening audit (TO-29) > 3. every Listen and answer item has a Hint and a prompt that says what to answer 115ms
+   × each listening check fails on a broken copy > 3. a Listen and answer item with no hint, no prompt, an em dash, or a prompt that does not say what to answer 7ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/course/listening.test.ts > listening audit (TO-29) > 3. every Listen and answer item has a Hint and a prompt that says what to answer
+ FAIL  src/course/listening.test.ts > each listening check fails on a broken copy > 3. a Listen and answer item with no hint, no prompt, an em dash, or a prompt that does not say what to answer
+ FAIL  src/course/natural.test.ts > TO-59 D: Hints and the answer line > every Listen and answer item has a Hint, and it still shows its model’s first word and length
+ FAIL  src/course/natural.test.ts > naturalForms, the rule (TO-59 B) > respond() keeps the model first and the Hint on it, and a dictation takes none of it
+ Test Files  2 failed (2)
+      Tests  4 failed | 54 passed (58)
+
+== M6-council-form-dropped (04:57:58, load 10.88)
+ ❯ src/course/natural.test.ts (45 tests | 4 failed) 316ms
+   × TO-59 A: every natural form council 3 refused is accepted where it says what the prompt asks > ak2-l3 listen: buy a gift for your mother 40ms
+   × TO-59 B: the forms added to each Listen and answer item, as listed in the fixture > takes every answer it took before, every form listed as added, and nothing else; the model and prompt are as before 21ms
+   × TO-59 B: the forms added to each Listen and answer item, as listed in the fixture > gives every added form VOCAB keys, a vowelled form word for word, and at most eight words 22ms
+   × TO-59 B: the forms added to each Listen and answer item, as listed in the fixture > lists the other writing items that took the new forms through the answer pool, and they take them 9ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/course/natural.test.ts > TO-59 A: every natural form council 3 refused is accepted where it says what the prompt asks > ak2-l3 listen: buy a gift for your mother
+ FAIL  src/course/natural.test.ts > TO-59 B: the forms added to each Listen and answer item, as listed in the fixture > takes every answer it took before, every form listed as added, and nothing else; the model and prompt are as before
+ FAIL  src/course/natural.test.ts > TO-59 B: the forms added to each Listen and answer item, as listed in the fixture > gives every added form VOCAB keys, a vowelled form word for word, and at most eight words
+ FAIL  src/course/natural.test.ts > TO-59 B: the forms added to each Listen and answer item, as listed in the fixture > lists the other writing items that took the new forms through the answer pool, and they take them
+ Test Files  1 failed | 1 passed (2)
+      Tests  4 failed | 54 passed (58)
+
+== M7-meaning-changing-rewrite (04:58:14, load 11.19)
+ ❯ src/course/natural.test.ts (45 tests | 2 failed) 381ms
+   × TO-59 C: a form that says something else, or leaves out what the prompt asks for, stays refused > ak1-c4 listen: you don't drink coffee 34ms
+   × TO-59 B: the forms added to each Listen and answer item, as listed in the fixture > takes every answer it took before, every form listed as added, and nothing else; the model and prompt are as before 29ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/course/natural.test.ts > TO-59 C: a form that says something else, or leaves out what the prompt asks for, stays refused > ak1-c4 listen: you don't drink coffee
+ FAIL  src/course/natural.test.ts > TO-59 B: the forms added to each Listen and answer item, as listed in the fixture > takes every answer it took before, every form listed as added, and nothing else; the model and prompt are as before
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 56 passed (58)
+
+== M8-model-changed-by-rewrite (04:58:29, load 11.79)
+ ❯ src/course/natural.test.ts (45 tests | 6 failed) 267ms
+   × TO-59 B: the forms added to each Listen and answer item, as listed in the fixture > takes every answer it took before, every form listed as added, and nothing else; the model and prompt are as before 30ms
+   × TO-59 B: the forms added to each Listen and answer item, as listed in the fixture > gives every added form VOCAB keys, a vowelled form word for word, and at most eight words 3ms
+   × TO-59 D: Hints and the answer line > every Listen and answer item has a Hint, and it still shows its model’s first word and length 12ms
+   × TO-59 E, AF-3: XP is unchanged > every Listen and answer item earns 1 plus its model’s words, up to 6, whichever accepted answer is written 7ms
+   × TO-59 C, AF-7: dictation is unchanged and accepts only the sentence it plays > every dictation, in lessons and made for drills, Today and Keep writing, is as it was at d6b97e6 3ms
+   × naturalForms, the rule (TO-59 B) > respond() keeps the model first and the Hint on it, and a dictation takes none of it 20ms
+ ❯ src/course/listening.test.ts (13 tests | 2 failed) 860ms
+   × listening audit (TO-29) > 3. every Listen and answer item has a Hint and a prompt that says what to answer 77ms
+   × each listening check fails on a broken copy > 6. a recall, trace or copy item that keeps a short answer, or an answer with no English, as asMode did before R-70 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/course/listening.test.ts > listening audit (TO-29) > 3. every Listen and answer item has a Hint and a prompt that says what to answer
+ FAIL  src/course/listening.test.ts > each listening check fails on a broken copy > 6. a recall, trace or copy item that keeps a short answer, or an answer with no English, as asMode did before R-70
+ FAIL  src/course/natural.test.ts > TO-59 B: the forms added to each Listen and answer item, as listed in the fixture > takes every answer it took before, every form listed as added, and nothing else; the model and prompt are as before
+
+done

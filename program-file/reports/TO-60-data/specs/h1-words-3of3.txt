@@ -1,0 +1,8 @@
+START 2026-12-25T04:34:38Z tree /home/claude/wt/TO-60 head 6a43605 dist 3a2076bc9171 load 5.11 6.44 6.26 3/272 21005
+Running 4 tests using 1 worker, shard 3 of 3
+[1/4] [chromium] › tests/e2e/words.spec.ts:398:1 › the Word quiz drill runs a round of choose items
+[2/4] [chromium] › tests/e2e/words.spec.ts:430:1 › Settings shows the version and the source fingerprint
+[3/4] [chromium] › tests/e2e/words.spec.ts:437:1 › progress saves to a file and loads back, and the Claude key is never in the file
+[4/4] [chromium] › tests/e2e/words.spec.ts:525:1 › a progress file the browser cannot read says so, changes nothing and leaves no unhandled error (Q-06)
+  4 passed (9.3s)
+END 2026-12-25T04:34:48Z load 4.86 6.35 6.23 3/271 21245

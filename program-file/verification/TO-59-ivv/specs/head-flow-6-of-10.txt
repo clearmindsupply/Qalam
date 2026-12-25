@@ -1,0 +1,23 @@
+# 2026-12-25T05:17:49Z tree /tmp/ivv59 (b1e5473 clean) dist 5be32d581fffdd9f load 4.80 5.75 6.96 env []
+# npx playwright test tests/e2e/flow.spec.ts --workers=1 --reporter=list --output=/tmp/ivv59-out/head-flow-6-of-10 --shard=6/10
+Running 16 tests using 1 worker, shard 6 of 10
+  ✓   1 [chromium] › tests/e2e/flow.spec.ts:749:5 › at 390x844 › TO-53 A: Show me this word draws أنا alif first, its hamza after the alif, and the dot last (7.0s)
+  ✓   2 [chromium] › tests/e2e/flow.spec.ts:772:7 › at 390x844 › TO-53 A: أنا then طالب copied in Show me's order, written on at once, are both right on the first try (17.3s)
+  ✓   3 [chromium] › tests/e2e/flow.spec.ts:772:7 › at 390x844 › TO-53 A: أنا then أمريكية copied in Show me's order, written on at once, are both right on the first try (22.5s)
+  ✓   4 [chromium] › tests/e2e/flow.spec.ts:772:7 › at 390x844 › TO-53 A: أنا then أسكن copied in Show me's order, written on at once, are both right on the first try (23.6s)
+  ✓   5 [chromium] › tests/e2e/flow.spec.ts:815:5 › at 390x844 › AF-4, TO-28 F-1 c: a wide gap inside one word: the last part joins because it raises the score (5.7s)
+  ✓   6 [chromium] › tests/e2e/flow.spec.ts:834:5 › at 390x844 › AF-4, R-77 F-13: a last letter drawn from its far end stays in the word (4.8s)
+  ✓   7 [chromium] › tests/e2e/flow.spec.ts:850:5 › at 390x844 › AF-4, IV&V Probe M: ما written right, then the next word 0.6F to its left at once, with نعم possible: ما is set right at once (6.6s)
+  ✓   8 [chromium] › tests/e2e/flow.spec.ts:871:5 › at 390x844 › AF-4, IV&V Probe H2: آلاف with the alif apart and a flat madda, a 1.5 s look before the ف dot, is not cut (11.7s)
+  ✓   9 [chromium] › tests/e2e/flow.spec.ts:906:7 › at 390x844 › AF-4, IV&V Probe B3: لسلا letter by letter with 0.09F joins, a 1.5 s look before م: cut on Normal (TO-28's stated residual) (5.4s)
+  ✓  10 [chromium] › tests/e2e/flow.spec.ts:906:7 › at 390x844 › AF-4, IV&V Probe B3: لسلا letter by letter with 0.09F joins, a 1.5 s look before م: kept on Long (7.7s)
+  ✓  11 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: لا at 0.75x, 1x and 1.3x is set right by the pause (under the floor: by the cued Check word) and by the next word's first stroke (51.3s)
+  ✓  12 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: ما at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke (49.3s)
+  ✓  13 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: لم at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke (38.1s)
+  ✓  14 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: أنا at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke (32.0s)
+  ✓  15 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: لقد at 0.75x, 1x and 1.3x is set right by the pause (under the floor: by the cued Check word) and by the next word's first stroke (39.8s)
+  ✓  16 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: في at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke (38.0s)
+  Slow test file: [chromium] › tests/e2e/flow.spec.ts (6.0m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  16 passed (6.1m)
+EXIT 0 at 2026-12-25T05:23:54Z load 6.44 5.90 6.60

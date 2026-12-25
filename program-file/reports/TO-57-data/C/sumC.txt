@@ -2,6 +2,8 @@
   right: 3498 inks; refused base 0, head 0; refused on head only []; accepted on head only 0: []
   drop-last: 3399 inks on 1166 words; accepted (scorer, pad) base 0, 0; head 0, 0; accepted on head, refused on base: 0 []; refused on head only 0
   cut-last: 2115 inks on 1166 words; accepted (scorer, pad) base 309, 309; head 309, 309; accepted on head, refused on base: 0 []; refused on head only 0
+  drop-first: 1137 inks on 389 words; accepted (scorer, pad) base 719, 696; head 719, 719; accepted on head, refused on base: 23 [('سأترك', 0.7, 66, '', 66), ('سأترك', 1, 75, '', 75), ('سأترك', 1.3, 73, '', 73), ('معا', 0.7, 88, '', 88), ('معا', 1, 87, '', 87), ('معا', 1.3, 87, '', 87), ('عام', 0.7, 71, '', 71), ('عام', 1, 68, '', 68), ('عام', 1.3, 71, '', 71), ('سأرى', 0.7, 68, '', 68), ('سأرى', 1, 68, '', 68), ('سأرى', 1.3, 67, '', 67)]; refused on head only 0
+  drop-mid: 1095 inks on 389 words; accepted (scorer, pad) base 535, 526; head 535, 535; accepted on head, refused on base: 9 [('معي', 0.7, 89, '', 89), ('معي', 1, 89, '', 89), ('معي', 1.3, 89, '', 89), ('معا', 0.7, 83, '', 83), ('معا', 1, 82, '', 82), ('معا', 1.3, 83, '', 83), ('آلاف', 0.7, 84, '', 84), ('آلاف', 1, 86, '', 86), ('آلاف', 1.3, 86, '', 86)]; refused on head only 0
 == 390: head words 1166 complete True; base words 1166; load while sweeping 3.14 to 9.09 (median 5.83)
   right: 3498 inks; refused base 6, head 0; refused on head only []; accepted on head only 6: [('حالك', 1, 59, '0/1', 100), ('حالك', 1.3, 59, '0/1', 100), ('يشارك', 0.7, 59, '5/6', 100), ('يشارك', 1, 59, '5/6', 100), ('الاستهلاك', 0.7, 59, '2/3', 99), ('الاستهلاك', 1, 59, '2/3', 99)]
   drop-last: 3399 inks on 1166 words; accepted (scorer, pad) base 0, 0; head 0, 0; accepted on head, refused on base: 0 []; refused on head only 0
@@ -12,5 +14,5 @@
   right: 3498 inks; refused base 0, head 0; refused on head only []; accepted on head only 0: []
   drop-last: 3399 inks on 1166 words; accepted (scorer, pad) base 0, 0; head 0, 0; accepted on head, refused on base: 0 []; refused on head only 0
   cut-last: 2115 inks on 1166 words; accepted (scorer, pad) base 315, 315; head 315, 315; accepted on head, refused on base: 0 []; refused on head only 0
-  drop-first: 1035 inks on 355 words; accepted (scorer, pad) base 656, 656; head 656, 656; accepted on head, refused on base: 0 []; refused on head only 0
-  drop-mid: 993 inks on 355 words; accepted (scorer, pad) base 493, 493; head 493, 493; accepted on head, refused on base: 0 []; refused on head only 0
+  drop-first: 1137 inks on 389 words; accepted (scorer, pad) base 718, 718; head 718, 718; accepted on head, refused on base: 0 []; refused on head only 0
+  drop-mid: 1095 inks on 389 words; accepted (scorer, pad) base 535, 535; head 535, 535; accepted on head, refused on base: 0 []; refused on head only 0

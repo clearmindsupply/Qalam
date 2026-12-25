@@ -1,0 +1,19 @@
+START 2026-12-25T05:47:31Z tree /home/claude/wt/TO-60 head 6a43605 dist 3a2076bc9171 load 6.49 6.70 6.67 3/442 14641
+Running 15 tests using 1 worker, shard 1 of 1
+[1/15] [chromium] › tests/e2e/path.spec.ts:67:1 › every unit has one node per part, named for its unit, part, and state
+[2/15] [chromium] › tests/e2e/path.spec.ts:98:1 › focus rings on the path are ink, so they stand out from the sheet and the saffron card
+[3/15] [chromium] › tests/e2e/path.spec.ts:130:1 › the next node is marked, and Show on path and Continue both land focus on it
+[4/15] [chromium] › tests/e2e/path.spec.ts:163:1 › keyboard: Tab enters each row once, and arrow keys, Home, and End reach every node
+[5/15] [chromium] › tests/e2e/path.spec.ts:206:1 › a finished part shows as done on the path, with focus back on its node
+[6/15] [chromium] › tests/e2e/path.spec.ts:235:1 › a unit title opens the lesson page, and focus comes back to the title
+[7/15] [chromium] › tests/e2e/path.spec.ts:244:1 › a collapsed module expands, and the path remembers which modules are open
+[8/15] [chromium] › tests/e2e/path.spec.ts:270:1 › with every part done, the top card says so and leads to practice
+[9/15] [chromium] › tests/e2e/path.spec.ts:309:1 › the path fits the window: 10 nodes on one line, a 56px hit area, and no sideways scroll on the page
+[10/15] [chromium] › tests/e2e/path.spec.ts:341:1 › Continue picks up where each kind of learner left off: Alif Baa, First conversations, Al-Kitaab (40B-09)
+[11/15] [chromium] › tests/e2e/path.spec.ts:380:1 › replaying a finished part in another module does not move Continue, and old progress still resumes (R-101 F-2)
+[12/15] [chromium] › tests/e2e/path.spec.ts:443:1 › a row fades only over what it hides, up to 56 px, and a row that just overflows fits with its last label whole (TO-42B F-4)
+[13/15] [chromium] › tests/e2e/path.spec.ts:498:1 › at 390x844 a row with more parts than fit fades at its edge, starts at its next part, and scrolls by pen (40B-17)
+[14/15] [chromium] › tests/e2e/path.spec.ts:573:1 › at 1368x912 every row fits, so none fades (40B-17)
+[15/15] [chromium] › tests/e2e/path.spec.ts:588:3 › with a touch screen › at 390x844 a finger swipe scrolls a path row, never the page, and the left edge fades in (40B-17)
+  15 passed (1.8m)
+END 2026-12-25T05:49:21Z load 5.80 6.33 6.53 1/443 15601

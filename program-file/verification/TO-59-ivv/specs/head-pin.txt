@@ -1,0 +1,8 @@
+# 2026-12-25T05:47:59Z tree /tmp/ivv59 (b1e5473 clean) dist 5be32d581fffdd9f load 5.80 6.52 6.61 env []
+# npx playwright test tests/e2e/answers.spec.ts --workers=1 --reporter=list --output=/tmp/ivv59-out/head-pin -g TO-59:
+Running 3 tests using 1 worker
+  ✓  1 [chromium] › tests/e2e/answers.spec.ts:273:5 › TO-59: natural answers council 3 saw refused are set when written with the pen › course/ak1-c1/listen: أدرس اللغة العربية (21.6s)
+  ✓  2 [chromium] › tests/e2e/answers.spec.ts:273:5 › TO-59: natural answers council 3 saw refused are set when written with the pen › course/ak2-l3/listen: أفضل اللون الأحمر (19.9s)
+  ✓  3 [chromium] › tests/e2e/answers.spec.ts:273:5 › TO-59: natural answers council 3 saw refused are set when written with the pen › course/ak3-l5/listen: لم أجد عملا بعد (22.2s)
+  3 passed (1.1m)
+EXIT 0 at 2026-12-25T05:49:06Z load 5.51 6.31 6.53

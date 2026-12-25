@@ -1,0 +1,32 @@
+START 2026-12-25T05:52:11Z tree /home/claude/wt/TO-60 head 6a43605 dist 3a2076bc9171 load 4.20 5.73 6.29 3/423 17187
+Running 6 tests using 1 worker, shard 2 of 2
+[1/6] [chromium] › tests/e2e/wrote.spec.ts:263:5 › at 390x844 › AF-9: the row never names a target the ink was scored against (two targets for word 1)
+[2/6] [chromium] › tests/e2e/wrote.spec.ts:287:3 › at 1368x912 › AF-9: a miss found as the learner writes on waits for the pen to rest; no run goes on while the pen is down
+[3/6] [chromium] › tests/e2e/wrote.spec.ts:331:3 › at 1368x912 › AF-9: a pen-down while the recognizer runs stops it at once; as Try again it clears the miss, and no row comes
+  1) [chromium] › tests/e2e/wrote.spec.ts:331:3 › at 1368x912 › AF-9: a pen-down while the recognizer runs stops it at once; as Try again it clears the miss, and no row comes 
+    Error: expect(received).toBe(expected) // Object.is equality
+    Expected: "running"
+    Received: "silent"
+      346 |     const down = w.downs.at(-1)!;
+      347 |     const before = w.states.filter((s) => s.t < down).at(-1)!;
+    > 348 |     expect(before.s).toBe('running');
+          |                      ^
+      349 |     const at = w.states.find((s) => s.t >= down)!;
+      350 |     expect(at.s).toBe('paused');
+      351 |     // Stopped in the pen-down's own handler: the state changed before the pen-up.
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../tmp/to60/pw-h2-wrote-2/wrote-at-1368x912-AF-9-a-p-e707a-s-the-miss-and-no-row-comes-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../../../../tmp/to60/pw-h2-wrote-2/wrote-at-1368x912-AF-9-a-p-e707a-s-the-miss-and-no-row-comes-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/to60/pw-h2-wrote-2/wrote-at-1368x912-AF-9-a-p-e707a-s-the-miss-and-no-row-comes-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../../../../tmp/to60/pw-h2-wrote-2/wrote-at-1368x912-AF-9-a-p-e707a-s-the-miss-and-no-row-comes-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+[4/6] [chromium] › tests/e2e/wrote.spec.ts:358:3 › at 1368x912 › AF-9: with the lesson word models built, a retry missed as another lesson word is named too
+[5/6] [chromium] › tests/e2e/wrote.spec.ts:380:3 › at 1368x912 › AF-9: a single word names the word written; the pen starting the retry clears it, and a scribble names nothing
+[6/6] [chromium] › tests/e2e/wrote.spec.ts:424:1 › F-7 at 390x844, TO-32 IV&V F-2: a single word with the You wrote row keeps 240 px of pad and the whole ink in view, and the slip scrolls inside the bar
+  1 failed
+    [chromium] › tests/e2e/wrote.spec.ts:331:3 › at 1368x912 › AF-9: a pen-down while the recognizer runs stops it at once; as Try again it clears the miss, and no row comes 
+  5 passed (1.1m)
+END 2026-12-25T05:53:18Z load 4.74 5.55 6.18 6/403 17731

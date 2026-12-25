@@ -24,8 +24,31 @@ def q(v):
 def bins(v):
     edges = [(0, 0.0005), (0.0005, 0.3), (0.3, 0.7), (0.7, 1.0001)]
     return ', '.join('%s to %s: %d' % (a if a else 0, round(b, 2), sum(1 for t in v if a <= t < b)) for a, b in edges)
+def overlay(sz):
+    # The head files were run on interim builds of the final rule (1368 and 912: bae48e8's; 390: 90afb08's). The two
+    # later changes (90afb08, 77df5d1) only remove ways a stroke counts, so only an unnamed miss can change; every such ink
+    # that could (refused by the check with the shorter word fitting at 0.99 or more; at 390, every unnamed short-middle
+    # miss) was scored again on the final build: recheck-v7.txt, recheck-v8-<size>.txt. Their names replace the file's.
+    o = {}
+    files = [(B + 'recheck-v7.txt', True), (B + f'recheck-v8-{sz}.txt', False)]
+    for f, sectioned in files:
+        if not os.path.exists(f): continue
+        cur = None
+        for l in open(f):
+            l = l.strip()
+            if l.startswith('=='): cur = l.split()[1].split('x')[0]; continue
+            if not l.startswith('['): continue
+            if sectioned and cur != sz: continue
+            w, kind, at, cut, k, sc, named = json.loads(l)[:7]
+            o[(w, kind, at, cut, k)] = named
+    return o
 for sz in (sys.argv[1:] or ['1368', '390', '912']):
     h = load(B + f'head-{sz}.jsonl'); b = load(B + f'base-{sz}.jsonl')
+    ov = overlay(sz)
+    for x in h:
+        key = (x['w'], x['kind'], x.get('at'), x.get('cut'), x['k'])
+        if key in ov: x['named'] = ov[key]; x['rechecked'] = 1
+    print(f'   (rechecked on the final build: {sum(1 for x in h if x.get("rechecked"))} inks)')
     if not h: print(f'== {sz}: no head file'); continue
     loads = sorted(x['l1'] for x in h if x['l1'] is not None)
     print(f'== {sz}: {len({x["w"] for x in h})} words on head (load {loads[0]} to {loads[-1]}); base short-middle file: {len({x["w"] for x in b})} words')

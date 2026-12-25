@@ -1,0 +1,9 @@
+START 2026-12-25T04:30:13Z tree /home/claude/wt/TO-60 head 6a43605 dist 3a2076bc9171 load 7.44 7.29 6.36 3/305 18874
+Running 5 tests using 1 worker, shard 1 of 3
+[1/5] [chromium] › tests/e2e/words.spec.ts:211:3 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 1: the first card is shown and spoken, Copy follows it, and words 1 and 2 are copied with the pen
+[2/5] [chromium] › tests/e2e/words.spec.ts:255:5 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 2: words 3 and 4 are copied with the pen
+[3/5] [chromium] › tests/e2e/words.spec.ts:255:5 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 3: words 5 and 6 are copied with the pen
+[4/5] [chromium] › tests/e2e/words.spec.ts:267:3 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 4: checks are graded, a wrong one names the answer and the pick, and words 1 and 2 are written from memory
+[5/5] [chromium] › tests/e2e/words.spec.ts:285:5 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 5: words 3 and 4 are written from memory
+  5 passed (3.2m)
+END 2026-12-25T04:33:25Z load 6.47 6.93 6.39 4/271 20317

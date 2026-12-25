@@ -1,0 +1,4 @@
+START 2026-12-25T05:59:35Z tree /home/claude/wt/TO-60 dist 3a2076bc9171 load 5.34 5.16 5.76 2/404 19135 grep: at 1368x912 R-87, R-90, R-91, IV&V F-1: لم at
+[1/1] [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: لم at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke
+  1 passed (45.6s)
+END 2026-12-25T06:00:22Z load 5.39 5.19 5.74 1/404 19459

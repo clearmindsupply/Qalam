@@ -1,0 +1,15 @@
+# 2026-12-25T04:54:16Z tree /tmp/ivv59 (b1e5473 clean) dist 5be32d581fffdd9f load 11.80 9.89 8.00 env []
+# npx playwright test tests/e2e/flow.spec.ts --workers=1 --reporter=list --output=/tmp/ivv59-out/head-flow-2-of-10 --shard=2/10
+Running 17 tests using 1 worker, shard 2 of 10
+  ✓   1 [chromium] › tests/e2e/flow.spec.ts:850:5 › at 1368x912 › AF-4, IV&V Probe M: ما written right, then the next word 0.6F to its left at once, with نعم possible: ما is set right at once (13.2s)
+  ✓   2 [chromium] › tests/e2e/flow.spec.ts:871:5 › at 1368x912 › AF-4, IV&V Probe H2: آلاف with the alif apart and a flat madda, a 1.5 s look before the ف dot, is not cut (24.9s)
+  ✓   3 [chromium] › tests/e2e/flow.spec.ts:906:7 › at 1368x912 › AF-4, IV&V Probe B3: لسلا letter by letter with 0.09F joins, a 1.5 s look before م: cut on Normal (TO-28's stated residual) (12.2s)
+  ✓   4 [chromium] › tests/e2e/flow.spec.ts:906:7 › at 1368x912 › AF-4, IV&V Probe B3: لسلا letter by letter with 0.09F joins, a 1.5 s look before م: kept on Long (18.6s)
+  ✘   5 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: لا at 0.75x, 1x and 1.3x is set right by the pause (under the floor: by the cued Check word) and by the next word's first stroke (1.8m)
+  ✘   6 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: ما at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke (1.3m)
+  ✘   7 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: لم at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke (22.0s)
+  ✓   8 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: أنا at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke (1.0m)
+  ✘   9 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: لقد at 0.75x, 1x and 1.3x is set right by the pause (under the floor: by the cued Check word) and by the next word's first stroke (25.0s)
+  ✓  10 [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: في at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke (1.2m)
+  ✓  11 [chromium] › tests/e2e/flow.spec.ts:1050:9 › at 1368x912 › TO-42A A, 40A-01: هذا with the dot after the alif, at 0.8x, 1x and 1.3x, is one word, right on the first try (1.2m)
+EXIT 124 at 2026-12-25T05:04:06Z load 7.74 8.49 8.29

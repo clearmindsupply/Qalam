@@ -263,5 +263,7 @@ for (const route of routes) {
     await leaveItem();
   }
 }
-appendLine(out, { kind: 'end', at: load(), errs: page.__errs.slice(0, 5) });
+// TO-57: an end line only when every route was walked within the time limit; a run cut by LIMIT_MIN writes 'stop', so a
+// resumed run carries on (items already written are skipped).
+appendLine(out, { kind: Date.now() - T0 > LIMIT ? 'stop' : 'end', at: load(), errs: page.__errs.slice(0, 5) });
 await browser.close();

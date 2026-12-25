@@ -1,0 +1,10 @@
+START 2026-12-25T05:51:15Z tree /home/claude/wt/TO-60 head 6a43605 dist 3a2076bc9171 load 5.74 6.19 6.46 3/423 16872
+Running 6 tests using 1 worker, shard 1 of 2
+[1/6] [chromium] › tests/e2e/wrote.spec.ts:163:1 › the word written for من is in the lesson scope of "أنا من مصر", and is not one of its targets
+[2/6] [chromium] › tests/e2e/wrote.spec.ts:190:5 › at 1368x912 › AF-9: a flow-writing miss written as another lesson word names it, and the item is decided as any miss
+[3/6] [chromium] › tests/e2e/wrote.spec.ts:243:5 › at 1368x912 › AF-9: a miss the recognizer is not sure of shows no row: a scribble, then a lesson word it cannot tell apart
+[4/6] [chromium] › tests/e2e/wrote.spec.ts:263:5 › at 1368x912 › AF-9: the row never names a target the ink was scored against (two targets for word 1)
+[5/6] [chromium] › tests/e2e/wrote.spec.ts:190:5 › at 390x844 › AF-9: a flow-writing miss written as another lesson word names it, and the item is decided as any miss
+[6/6] [chromium] › tests/e2e/wrote.spec.ts:243:5 › at 390x844 › AF-9: a miss the recognizer is not sure of shows no row: a scribble, then a lesson word it cannot tell apart
+  6 passed (54.7s)
+END 2026-12-25T05:52:11Z load 4.20 5.73 6.29 4/423 17177

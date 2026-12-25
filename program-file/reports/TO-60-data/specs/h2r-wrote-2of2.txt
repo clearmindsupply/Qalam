@@ -1,0 +1,5 @@
+START 2026-12-25T06:06:23Z tree /home/claude/wt/TO-60 head 6a43605 dist 3a2076bc9171 load 4.70 5.30 5.62 3/419 22178 (rerun of the failed tests in h2-wrote-2of2)
+Running 1 test using 1 worker
+[1/1] [chromium] › tests/e2e/wrote.spec.ts:331:3 › at 1368x912 › AF-9: a pen-down while the recognizer runs stops it at once; as Try again it clears the miss, and no row comes
+  1 passed (12.9s)
+END 2026-12-25T06:06:37Z load 4.58 5.26 5.61 1/424 22352

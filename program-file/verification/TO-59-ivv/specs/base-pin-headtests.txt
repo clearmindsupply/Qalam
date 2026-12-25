@@ -1,0 +1,95 @@
+# 2026-12-25T05:49:06Z tree /tmp/ivv59mixb (b1e5473 tests and src + d6b97e6 dist) dist 35f170152992b58c load 5.51 6.31 6.53 env []
+# npx playwright test tests/e2e/answers.spec.ts --workers=1 --reporter=list --output=/tmp/ivv59-out/base-pin-headtests -g TO-59:
+Running 3 tests using 1 worker
+  ✘  1 [chromium] › tests/e2e/answers.spec.ts:273:5 › TO-59: natural answers council 3 saw refused are set when written with the pen › course/ak1-c1/listen: أدرس اللغة العربية (22.0s)
+  ✘  2 [chromium] › tests/e2e/answers.spec.ts:273:5 › TO-59: natural answers council 3 saw refused are set when written with the pen › course/ak2-l3/listen: أفضل اللون الأحمر (21.2s)
+  ✘  3 [chromium] › tests/e2e/answers.spec.ts:273:5 › TO-59: natural answers council 3 saw refused are set when written with the pen › course/ak3-l5/listen: لم أجد عملا بعد (28.4s)
+  1) [chromium] › tests/e2e/answers.spec.ts:273:5 › TO-59: natural answers council 3 saw refused are set when written with the pen › course/ak1-c1/listen: أدرس اللغة العربية 
+    Error: أدرس اللغة العربية: word 2 اللغة
+    expect(locator).toHaveClass(expected) failed
+    Locator: locator('.answer-line:not(.answer-measure) .aword').nth(1)
+    Expected pattern: /is-set/
+    Received string:  "aword is-current  "
+    Timeout: 8000ms
+    Call log:
+      - أدرس اللغة العربية: word 2 اللغة locator('.answer-line:not(.answer-measure) .aword').nth(1) with timeout 8000ms
+      - waiting for locator('.answer-line:not(.answer-measure) .aword').nth(1)
+        19 × locator resolved to <li class="aword is-current  ">…</li>
+           - unexpected value "aword is-current  "
+      290 |       for (const [i, w] of words.entries()) {
+      291 |         await writeLineWord(page, c, w);
+    > 292 |         await expect(page.locator('.answer-line:not(.answer-measure) .aword').nth(i), `${form}: word ${i + 1} ${w}`).toHaveClass(/is-set/, {
+          |                                                                                                                      ^
+      293 |           timeout: 8000,
+      294 |         });
+      295 |         await expect(page.locator('.answer-line:not(.answer-measure) .aword').nth(i)).toHaveText(w);
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../ivv59-out/base-pin-headtests/answers-TO-59-natural-answ-b4847-1-listen-أدرس-اللغة-العربية-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../ivv59-out/base-pin-headtests/answers-TO-59-natural-answ-b4847-1-listen-أدرس-اللغة-العربية-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../ivv59-out/base-pin-headtests/answers-TO-59-natural-answ-b4847-1-listen-أدرس-اللغة-العربية-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../ivv59-out/base-pin-headtests/answers-TO-59-natural-answ-b4847-1-listen-أدرس-اللغة-العربية-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  2) [chromium] › tests/e2e/answers.spec.ts:273:5 › TO-59: natural answers council 3 saw refused are set when written with the pen › course/ak2-l3/listen: أفضل اللون الأحمر 
+    Error: أفضل اللون الأحمر: word 2 اللون
+    expect(locator).toHaveClass(expected) failed
+    Locator: locator('.answer-line:not(.answer-measure) .aword').nth(1)
+    Expected pattern: /is-set/
+    Received string:  "aword is-current  "
+    Timeout: 8000ms
+    Call log:
+      - أفضل اللون الأحمر: word 2 اللون locator('.answer-line:not(.answer-measure) .aword').nth(1) with timeout 8000ms
+      - waiting for locator('.answer-line:not(.answer-measure) .aword').nth(1)
+        19 × locator resolved to <li class="aword is-current  ">…</li>
+           - unexpected value "aword is-current  "
+      290 |       for (const [i, w] of words.entries()) {
+      291 |         await writeLineWord(page, c, w);
+    > 292 |         await expect(page.locator('.answer-line:not(.answer-measure) .aword').nth(i), `${form}: word ${i + 1} ${w}`).toHaveClass(/is-set/, {
+          |                                                                                                                      ^
+      293 |           timeout: 8000,
+      294 |         });
+      295 |         await expect(page.locator('.answer-line:not(.answer-measure) .aword').nth(i)).toHaveText(w);
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../ivv59-out/base-pin-headtests/answers-TO-59-natural-answ-3a10a-l3-listen-أفضل-اللون-الأحمر-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../ivv59-out/base-pin-headtests/answers-TO-59-natural-answ-3a10a-l3-listen-أفضل-اللون-الأحمر-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../ivv59-out/base-pin-headtests/answers-TO-59-natural-answ-3a10a-l3-listen-أفضل-اللون-الأحمر-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../ivv59-out/base-pin-headtests/answers-TO-59-natural-answ-3a10a-l3-listen-أفضل-اللون-الأحمر-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  3) [chromium] › tests/e2e/answers.spec.ts:273:5 › TO-59: natural answers council 3 saw refused are set when written with the pen › course/ak3-l5/listen: لم أجد عملا بعد 
+    Error: لم أجد عملا بعد: word 4 بعد
+    expect(locator).toHaveClass(expected) failed
+    Locator: locator('.answer-line:not(.answer-measure) .aword').nth(3)
+    Expected pattern: /is-set/
+    Received string:  "aword is-current  "
+    Timeout: 8000ms
+    Call log:
+      - لم أجد عملا بعد: word 4 بعد locator('.answer-line:not(.answer-measure) .aword').nth(3) with timeout 8000ms
+      - waiting for locator('.answer-line:not(.answer-measure) .aword').nth(3)
+        19 × locator resolved to <li class="aword is-current  ">…</li>
+           - unexpected value "aword is-current  "
+      290 |       for (const [i, w] of words.entries()) {
+      291 |         await writeLineWord(page, c, w);
+    > 292 |         await expect(page.locator('.answer-line:not(.answer-measure) .aword').nth(i), `${form}: word ${i + 1} ${w}`).toHaveClass(/is-set/, {
+          |                                                                                                                      ^
+      293 |           timeout: 8000,
+      294 |         });
+      295 |         await expect(page.locator('.answer-line:not(.answer-measure) .aword').nth(i)).toHaveText(w);
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../ivv59-out/base-pin-headtests/answers-TO-59-natural-answ-5da25-3-l5-listen-لم-أجد-عملا-بعد-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../ivv59-out/base-pin-headtests/answers-TO-59-natural-answ-5da25-3-l5-listen-لم-أجد-عملا-بعد-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../ivv59-out/base-pin-headtests/answers-TO-59-natural-answ-5da25-3-l5-listen-لم-أجد-عملا-بعد-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../ivv59-out/base-pin-headtests/answers-TO-59-natural-answ-5da25-3-l5-listen-لم-أجد-عملا-بعد-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  3 failed
+    [chromium] › tests/e2e/answers.spec.ts:273:5 › TO-59: natural answers council 3 saw refused are set when written with the pen › course/ak1-c1/listen: أدرس اللغة العربية 
+    [chromium] › tests/e2e/answers.spec.ts:273:5 › TO-59: natural answers council 3 saw refused are set when written with the pen › course/ak2-l3/listen: أفضل اللون الأحمر 
+    [chromium] › tests/e2e/answers.spec.ts:273:5 › TO-59: natural answers council 3 saw refused are set when written with the pen › course/ak3-l5/listen: لم أجد عملا بعد 
+EXIT 1 at 2026-12-25T05:50:27Z load 6.28 6.34 6.52

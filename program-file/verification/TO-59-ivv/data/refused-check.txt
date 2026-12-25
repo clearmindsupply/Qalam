@@ -1,0 +1,3 @@
+dictations (lesson Listen and write + asMode dictation): 1861 accepting anything but their own sentence: 0
+  of which lesson items: 276  asMode: 1585
+refused-for-meaning forms checked: 67 accepted: 0

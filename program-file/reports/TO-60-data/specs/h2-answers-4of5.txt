@@ -1,0 +1,7 @@
+START 2026-12-25T04:46:05Z tree /home/claude/wt/TO-60 head 6a43605 dist 3a2076bc9171 load 9.78 7.46 6.56 10/539 25260
+Running 1 test using 1 worker, shard 4 of 5
+[1/1] [chromium] › tests/e2e/answers.spec.ts:166:3 › TO-42A J: in ak2, every accepted answer of every item whose answers start with different words is taken word by word
+  Slow test file: [chromium] › tests/e2e/answers.spec.ts (7.8m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  1 passed (7.9m)
+END 2026-12-25T04:54:02Z load 12.29 9.88 7.96 17/534 27599

@@ -1,0 +1,21 @@
+   (rechecked on the final build: 34 inks)
+== 1368: 1166 words on head (load 3.37 to 17.06); base short-middle file: 527 words
+  complete words: 3498 inks, accepted 3498, named 0; lastInk (never used: the check refuses none) n 3399: min 0.00, p05 0.60, p25 1.00, median 1.00, p75 1.00, p95 1.00, max 1.00; 0 to 0.0: 22, 0.0005 to 0.3: 47, 0.3 to 0.7: 174, 0.7 to 1.0: 3156
+  drop-last: 3399 inks, accepted base 0 head 0, same score 3399; refused by the check (named on d6b97e6) 1423, still named on head 1423; lost 0 []; named on head only 0
+    lastInk over those 1423: n 1423: min 0.00, p05 0.00, p25 0.00, median 0.00, p75 0.00, p95 0.00, max 1.00; 0 to 0.0: 1422, 0.0005 to 0.3: 0, 0.3 to 0.7: 0, 0.7 to 1.0: 1
+  short-middle: 3768 inks on 527 words (a middle د, ذ, ر, ز or و cut by 0.35 or 0.6 of its width, three sizes of ink); with a base row 3768
+    accepted base 3631 head 3631; refused by the check, so named, on d6b97e6: 105; named on head: 6 (6 of them) [('إذا', 'ذ', 0.6, 0.7), ('إذا', 'ذ', 0.6, 1), ('ماذا', 'ذ', 0.6, 1.3), ('عدد', 'د', 0.6, 0.7), ('عدد', 'د', 0.6, 1), ('عدد', 'د', 0.6, 1.3)]
+    by cut (refused, named on head): {0.35: [13, 0], 0.6: [92, 6]}
+    lastInk over the 105 refused: n 105: min 0.00, p05 0.77, p25 1.00, median 1.00, p75 1.00, p95 1.00, max 1.00; 0 to 0.0: 4, 0.0005 to 0.3: 0, 0.3 to 0.7: 0, 0.7 to 1.0: 101
+   (rechecked on the final build: 142 inks)
+== 390: 1133 words on head (load 3.83 to 13.27); base short-middle file: 382 words
+  drop-last: 3399 inks, accepted base 0 head 0, same score 3399; refused by the check (named on d6b97e6) 1417, still named on head 1417; lost 0 []; named on head only 12
+  short-middle: 3768 inks on 527 words (a middle د, ذ, ر, ز or و cut by 0.35 or 0.6 of its width, three sizes of ink); with a base row 2706
+    accepted base 2592 head 2601; refused by the check, so named, on d6b97e6: 85; named on head: 5 (5 of them) [('إذا', 'ذ', 0.6, 0.7), ('ماذا', 'ذ', 0.6, 1.3), ('عدد', 'د', 0.6, 0.7), ('عدد', 'د', 0.6, 1), ('عدد', 'د', 0.6, 1.3)]
+    by cut (refused, named on head): {0.35: [14, 0], 0.6: [71, 5]}
+   (rechecked on the final build: 40 inks)
+== 912: 1133 words on head (load 5.01 to 17.06); base short-middle file: 0 words
+  drop-last: 3399 inks, accepted base 0 head 0, same score 3399; refused by the check (named on d6b97e6) 1418, still named on head 1418; lost 0 []; named on head only 0
+    lastInk over those 1418: n 1418: min 0.00, p05 0.00, p25 0.00, median 0.00, p75 0.00, p95 0.00, max 1.00; 0 to 0.0: 1417, 0.0005 to 0.3: 0, 0.3 to 0.7: 0, 0.7 to 1.0: 1
+  short-middle: 3768 inks on 527 words (a middle د, ذ, ر, ز or و cut by 0.35 or 0.6 of its width, three sizes of ink); with a base row 0
+    named on head: 6 [('إذا', 'ذ', 0.6, 0.7), ('إذا', 'ذ', 0.6, 1), ('ماذا', 'ذ', 0.6, 1.3), ('عدد', 'د', 0.6, 0.7), ('عدد', 'د', 0.6, 1), ('عدد', 'د', 0.6, 1.3)]

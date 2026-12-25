@@ -1,0 +1,8 @@
+START 2026-12-25T04:33:25Z tree /home/claude/wt/TO-60 head 6a43605 dist 3a2076bc9171 load 6.47 6.93 6.39 3/271 20327
+Running 4 tests using 1 worker, shard 2 of 3
+[1/4] [chromium] › tests/e2e/words.spec.ts:285:5 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 6: words 5 and 6 are written from memory
+[2/4] [chromium] › tests/e2e/words.spec.ts:297:3 › New words: each word is shown, spoken, and copied, checks are graded, every word is written from memory, and the part is marked done › part 7: the part is scored and marked done, a word passed with the pen counts, and Review holds its misses
+[3/4] [chromium] › tests/e2e/words.spec.ts:337:1 › a choose item works from the keyboard: number keys pick, Enter checks, Enter continues
+[4/4] [chromium] › tests/e2e/words.spec.ts:360:1 › a hearing item plays its word, and with no Arabic voice it asks by meaning instead
+  4 passed (1.2m)
+END 2026-12-25T04:34:38Z load 5.11 6.44 6.26 3/272 20995

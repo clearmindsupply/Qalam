@@ -6,10 +6,10 @@ OUT=/home/claude/qalam/program-file/reports/TO-60-data/specs
 L=$1; shift
 cd ${TREE:-/home/claude/wt/TO-60}
 for f in "$@"; do
-  b=$(basename $f .txt); name=${b#h1-}; spec=${name%-*}; i=$(echo $name | sed -E 's/.*-([0-9]+)of[0-9]+$/\1/')
+  b=$(basename $f .txt); pre=${b%%-*}; name=${b#*-}; spec=${name%-*}; i=$(echo $name | sed -E 's/.*-([0-9]+)of[0-9]+$/\1/')
   o=$OUT/$L-$name.txt
   if [ -s $o ] && grep -qE '^ *[0-9]+ (passed|failed)' $o && grep -q '^END' $o; then echo "skip $o"; continue; fi
-  dir=/tmp/to60/pw-h1-$spec-$i
+  dir=/tmp/to60/pw-$pre-$spec-$i
   [ -f $dir/.last-run.json ] || { echo "no last run for $f"; continue; }
   { echo "START $(date -u +%FT%TZ) tree $PWD head $(git rev-parse --short HEAD) dist $(sha256sum dist/index.html | cut -c1-12) load $(cat /proc/loadavg) (rerun of the failed tests in $b)"
     CHROME_PATH=/usr/bin/google-chrome timeout 590 npx playwright test tests/e2e/$spec.spec.ts --last-failed --workers=1 --reporter=line --output=$dir 2>&1 | grep -vE '^\s+at |^$' | tail -80

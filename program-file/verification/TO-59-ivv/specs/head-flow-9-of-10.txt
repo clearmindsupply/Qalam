@@ -1,0 +1,21 @@
+# 2026-12-25T05:36:46Z tree /tmp/ivv59 (b1e5473 clean) dist 5be32d581fffdd9f load 6.92 7.19 6.77 env []
+# npx playwright test tests/e2e/flow.spec.ts --workers=1 --reporter=list --output=/tmp/ivv59-out/head-flow-9-of-10 --shard=9/10
+Running 16 tests using 1 worker, shard 9 of 10
+  ✓   1 [chromium] › tests/e2e/flow.spec.ts:1929:5 › at 390x844 › TO-54 A: تخرجت then من at once, both at 0.7 of the line size: تخرجت is set right at من’s first pen-up (8.3s)
+  ✓   2 [chromium] › tests/e2e/flow.spec.ts:1956:5 › at 390x844 › TO-54 B: a wrong word that kept the next word’s strokes misses at once, alone, and the next word stays (9.9s)
+  ✓   3 [chromium] › tests/e2e/flow.spec.ts:1991:5 › at 390x844 › TO-54 C: بنك written for أبي, then مهندس at once: after Skip word مهندس is checked by itself and set (7.3s)
+  ✓   4 [chromium] › tests/e2e/flow.spec.ts:2012:5 › at 390x844 › TO-54 B: المطبخ written wide then أكبر at once: المطبخ is set right, its rest kept (8.1s)
+  ✓   5 [chromium] › tests/e2e/flow.spec.ts:2036:7 › at 390x844 › TO-54 IV&V F-1: سأسافر at 1.3, body first, is set right left to rest and before إلى written at once (15.7s)
+  ✓   6 [chromium] › tests/e2e/flow.spec.ts:2036:7 › at 390x844 › TO-54 IV&V F-1: أسافر at 1.3, body first, is set right left to rest and before إلى written at once (23.4s)
+  ✓   7 [chromium] › tests/e2e/flow.spec.ts:2036:7 › at 390x844 › TO-54 IV&V F-1: أشتاق at 1.3, body first, is set right left to rest and before إلى written at once (18.3s)
+  ✓   8 [chromium] › tests/e2e/flow.spec.ts:2069:7 › at 390x844 › TO-54 IV&V F-2: جامعة written for أنا is cut short, and after Skip word أكبر written at once is set (7.6s)
+  ✓   9 [chromium] › tests/e2e/flow.spec.ts:2069:7 › at 390x844 › TO-54 IV&V F-2: طالبة written for ابن is cut short, and after Skip word عمي written at once is set (8.7s)
+  ✓  10 [chromium] › tests/e2e/flow.spec.ts:2095:5 › at 390x844 › TO-54 C: after Skip word the next word written on is checked by itself (7.7s)
+  ✓  11 [chromium] › tests/e2e/flow.spec.ts:2121:5 › at 390x844 › TO-54 D: with Check words as I write off, Check word judges two words written on as two words (5.6s)
+  ✓  12 [chromium] › tests/e2e/flow.spec.ts:2140:5 › at 390x844 › TO-54 E: a longer wait for dots shows a dotted wait line and says why in the bar (9.8s)
+  ✓  13 [chromium] › tests/e2e/flow.spec.ts:2165:5 › at 390x844 › reduced motion: the print is drawn at once, with no sweep and no running animation (5.6s)
+  ✓  14 [chromium] › tests/e2e/flow.spec.ts:2179:1 › R-98: a stroke cancelled mid-word on a single word pad is erased and never scored; the strokes before it stay (7.7s)
+  ✓  15 [chromium] › tests/e2e/flow.spec.ts:2252:1 › AF-5: the two settings sit under Grading, persist, travel in the progress file, and come back with it (2.7s)
+  ✓  16 [chromium] › tests/e2e/flow.spec.ts:2304:1 › R-71 (5): the sentence answer line has no stray ruled line when it wraps at 390 px (1.8s)
+  16 passed (2.5m)
+EXIT 0 at 2026-12-25T05:39:19Z load 6.02 6.64 6.62

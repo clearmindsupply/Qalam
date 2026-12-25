@@ -1,0 +1,5 @@
+START 2026-12-25T06:01:46Z tree /home/claude/wt/TO-60 dist 3a2076bc9171 load 4.79 5.06 5.65 1/421 20151 grep: R-87, IV&V P3: m1-l5
+[1/2] [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 1368x912 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right
+[2/2] [chromium] › tests/e2e/flow.spec.ts:1202:5 › at 390x844 › R-87, IV&V P3: m1-l5 "Answer no: this is a book." with لا هذا كتاب written at once, each word set right
+  2 passed (22.3s)
+END 2026-12-25T06:02:09Z load 4.01 4.86 5.57 5/421 20346
