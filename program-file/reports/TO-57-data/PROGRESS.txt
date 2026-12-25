@@ -1,0 +1,10 @@
+TO-57 progress log (for resuming after a host restart)
+- A cause found (base d6b97e6): getRefInfo dot test bdiag < 0.24 fs; final/lone ك inner mark 0.226-0.26 em and hamza 0.23-0.27 em
+  straddle it; at small sizes the alpha>=110 bitmap trims a pixel so the mark reads as a dot. 3 run-together dots read as body <= 57 px.
+  Data: A/kprobe-base.json, A/fsprobe*-base*.json, A/models-base-*.jsonl (390: حالك يشارك الكعك الاستهلاك الأسلوب extra dot).
+- Plan A: ScriptConfig.dotCount(text) from letterDots (null with harakat or unknown chars); getRefInfo settles band pieces
+  (0.205-0.34 em) to the letters' count, fewest flips nearest 0.24 first; dotCount = letters' count.
+- Plan B: lastInk = ink credit over the last letter's skeleton (word skeleton minus joined shorter word) in the word's fit;
+  name the letter only when lastInk < threshold (to measure).
+- A committed 812f3e2 (dotCount + settleDots); head app = apps/head.html
+- B tools: myink57.mjs (padRaw, shortMid), lastink.mjs, runloop.sh; B threshold TBD
