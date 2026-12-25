@@ -1,0 +1,124 @@
+diff --git a/src/writing/scorer.ts b/src/writing/scorer.ts
+index 5c9ff34..b1ce00b 100644
+--- a/src/writing/scorer.ts
++++ b/src/writing/scorer.ts
+@@ -541,6 +541,16 @@ export interface LastLetterFit {
+   fit: number;
+   /** Whether the ink has the shorter word's dots */
+   dots: boolean;
++  /**
++   * How much of the last letter's place the ink covers in the word's own fit, 0 to 1 (TO-57, lastLetterInk). Worked out
++   * when the shorter word fits better, and always for the tuning hook.
++   */
++  lastInk?: number;
++  /** The same with recall's tolerance tightened to precision's (tuning hook only) */
++  lastInkTight?: number;
++  pr?: number[];
++  lastInkS?: number;
++  dev?: number[];
+ }
+ 
+ /**
+@@ -562,9 +572,71 @@ function lastLetterFit(strokes: Stroke[], inkBox: Box, inp: ScoreInput, full: Fi
+   const single = [...shorter.replace(/\s/g, '')].length === 1;
+   // The dots matter only when the shorter word fits better (allDots: always, for the tuning hook).
+   const dots = (!allDots && fit <= own) || !script.checkDots || checkDots(strokes, sf.ref, sf.T, single, inp.dotReach).ok;
+-  return { shorter, own, fit, dots };
++  return {
++    shorter,
++    own,
++    fit,
++    dots,
++    ...(allDots || (fit > own && dots) ? { lastInk: lastLetterInk(strokes, inp, full) } : {}),
++    ...(allDots
++      ? {
++          lastInkTight: lastLetterInk(strokes, inp, full, true),
++          pr: [full.ev.P, full.ev.R, sf.ev.P, sf.ev.R],
++          lastInkS: lastLetterInk(strokes, inp, { ...full, T: compose(toWord(inp, sf.ref.layout, shorter), sf.T) }),
++          dev: [Math.log((full.T.s * bh(inkBox)) / bh(full.ref.box)), Math.log((sf.T.s * bh(inkBox)) / bh(sf.ref.box))],
++        }
++      : {}),
++  };
++}
++
++/** Maps the shorter text's layout onto the word's: same font size as the word, its start on the word's start. */
++function toWord(inp: ScoreInput, Ls: LineLayout, shorter: string): Sim {
++  const { text, layout: L, script } = inp;
++  const r = L.fontSize / Ls.fontSize;
++  const side = script.dir === 'rtl' ? 1 : -1;
++  const startW = L.centerX + (side * textWidth(text, script, L.fontSize)) / 2;
++  const startS = Ls.centerX + (side * textWidth(shorter, script, Ls.fontSize)) / 2;
++  return { s: r, tx: startW - startS * r, ty: L.baseline - Ls.baseline * r };
++}
++
++/**
++ * Skeleton pixels further than this from the shorter word's own pixels, on the scorer's grid, are the last letter's
++ * place. One and a half pixels keeps the edge of the letter before out of it.
++ */
++const LAST_PLACE_PX = 1.5;
++
++/**
++ * How much of the last letter's place the ink covers, 0 to 1, once the ink is lined up with the whole word (TO-57). The
++ * place is the part of the word's skeleton that the word without its last letter, its letter before joined as in the
++ * word and its first letter on the word's, does not draw; each pixel of it counts as recall does in evaluate. Ink that
++ * stops one letter early leaves the place bare even when the fit stretches it over the word; ink with a middle letter
++ * written short, which can fit the shorter word better, still covers it (هذا with ذ cut short covers its alif).
++ */
++function lastLetterInk(strokes: Stroke[], inp: ScoreInput, full: Fit, tight = false): number {
++  const { text, layout: L, script } = inp;
++  const joined = script.withoutLastLetter(text, true);
++  if (!joined) return 0;
++  const rg = refGrid(text, L, script, full.G);
++  const shift = (textWidth(text, script, L.fontSize) - textWidth(joined, script, L.fontSize)) / 2;
++  const { ctx } = makeCanvas(N, N);
++  ctx.setTransform(full.G.s, 0, 0, full.G.s, full.G.tx, full.G.ty);
++  ctx.fillStyle = '#000';
++  drawText(ctx, joined, { ...L, centerX: L.centerX + (script.dir === 'rtl' ? shift : -shift) }, script);
++  const fromShorter = distanceTransform(readBitmap(ctx));
++  const place = rg.skel.filter((i) => fromShorter[i] > LAST_PLACE_PX);
++  if (!place.length) return 0;
++  const fromInk = distanceTransform(inkGrid(strokes, compose(full.G, full.T)));
++  const tol = tight ? 0.35 * rg.sw + 0.75 : 0.5 * rg.sw + 1.25;
++  return place.reduce((a, i) => a + credit(fromInk[i], tol), 0) / place.length;
+ }
+ 
++/**
++ * The last letter is named as missing only when the ink covers less of its place than this (TO-57). Measured on course
++ * words at the three pad sizes (reports/TO-57-data/B): ink without its last letter covers MEASURE_DROP; ink with a middle
++ * letter written short, MEASURE_SHORT. Between them, the miss gives the scorer's plain hint instead.
++ */
++const LAST_INK = 0.5;
++
+ /**
+  * The last letter the ink leaves out, or null (TO-56, R-147). A word written without its last letter often still
+  * passes: the free fit scales the ink up until it spans most of the model, and one letter is a small share of the
+@@ -575,7 +647,7 @@ function lastLetterFit(strokes: Stroke[], inkBox: Box, inp: ScoreInput, full: Fi
+  * and has that word's dots, it is that shorter word. Asked only for ink that
+  * passes, so it can only turn a pass into a miss.
+  */
+-function lastLetterMissing(strokes: Stroke[], inkBox: Box, inp: ScoreInput, full: Fit): string | null {
++function lastLetterMissing(strokes: Stroke[], inkBox: Box, inp: ScoreInput, full: Fit): { letter: string; named: boolean } | null {
+   const plain = inp.script.withoutLastLetter(inp.text);
+   if (!plain) return null;
+   // A trace may stop with the letter before in its joining form, as on the model, or ended as in the shorter word.
+@@ -583,7 +655,10 @@ function lastLetterMissing(strokes: Stroke[], inkBox: Box, inp: ScoreInput, full
+   for (const shorter of joined && joined !== plain ? [joined, plain] : [plain]) {
+     const f = lastLetterFit(strokes, inkBox, inp, full, shorter);
+     const need = [...shorter.replace(/[\s\u200D]/g, '')].length === 1 ? ONE_LETTER_MARGIN : 0;
+-    if (f.fit > f.own + need && f.dots) return inp.text.trim().slice(plain.length).trim() || null;
++    const letter = inp.text.trim().slice(plain.length).trim();
++    // Named only when its place is bare (TO-57): otherwise something else is short, and the hint must not say a
++    // letter the learner wrote is missing.
++    if (f.fit > f.own + need && f.dots && letter) return { letter, named: (f.lastInk ?? 0) < LAST_INK };
+   }
+   return null;
+ }
+@@ -657,7 +732,7 @@ export function scoreWriting(inp: ScoreInput): ScoreResult | null {
+   const lastLetterMs = score >= pass ? performance.now() - t0 : 0;
+   if (missingLast) {
+     score = Math.min(Math.round(score * 0.85), pass - 1);
+-    hints.push(`The last letter, ${missingLast}, is missing. Finish the word.`);
++    if (missingLast.named) hints.push(`The last letter, ${missingLast.letter}, is missing. Finish the word.`);
+   }
+ 
+   // Stroke direction and order.

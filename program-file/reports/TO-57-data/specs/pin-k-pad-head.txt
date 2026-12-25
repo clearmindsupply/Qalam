@@ -1,0 +1,7 @@
+
+Running 2 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/writing.spec.ts:109:3 › at 390x844, a word ending in ك has the dots its letters have › the model of حالك, يشارك, الاستهلاك, الكعك and الأسلوب on the pad has the letters’ dots, and the font’s ink passes (3.2s)
+  ✓  2 [chromium] › tests/e2e/writing.spec.ts:145:3 › at 390x844, a word ending in ك has the dots its letters have › on the الكعك Copy pad, the word written with the pen passes (17.6s)
+
+  2 passed (24.1s)

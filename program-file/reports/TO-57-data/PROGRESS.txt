@@ -8,3 +8,11 @@ TO-57 progress log (for resuming after a host restart)
   name the letter only when lastInk < threshold (to measure).
 - A committed 812f3e2 (dotCount + settleDots); head app = apps/head.html
 - B tools: myink57.mjs (padRaw, shortMid), lastink.mjs, runloop.sh; B threshold TBD
+- B run restarted with pr/cS/dev outputs (head.html = tuning build)
+- C sweeps chain started (tools/sweeps.sh, head-sweep.html sha 92c29eaa)
+- B measure v3 (per-stroke, asWord > 0.8 asShorter); tuning build head-tuning2.html; B run restarted
+- B v3 run restarted: by factors 0.7,0.8,0.9,1,1.1,1.25; LAST_AS_WORD=1 in tuning2 (sha above)
+- B final rule (per-stroke, margin 0.05, whole-letter path); head-final-b.html sha 60806bc7; tools/bchain.sh started
+- B committed b360a37 (dist differs from head-final-b only by fingerprint)
+- lane2.sh started (waits for sweeps.sh): trace, kpads, corpus, D2 on head-final-b
+- specq.sh started on /tmp/to57head (57d58a4)

@@ -24,6 +24,12 @@ The seat gets only the README, docs/ and the built dist/index.html at the pushed
 - SECURITY skims for: no new network calls beyond the Claude API path the app already has; the API key never written to backup, logs or dist; the mock of https://api.anthropic.com/v1/messages in every test.
 - The PM rules on each point, either accepting it or sending it to a fix order.
 
+## 2a. Council 3 fixes before test build 5 (R-152, R-153)
+
+- TO-57 (the ك dot at 390 and the last-letter hint), then TO-58 (sentence line engine), then TO-61 (grading feedback and the single-word slip).
+- TO-59 (natural answers and the XP docs) and TO-60 (security and settings) run alongside, on disjoint files.
+- Section 3 starts when all five have closed.
+
 ## 3. FINAL IV&V (fresh opus agent)
 
 - Audits the whole program against AF-1 to AF-10 and the AT criteria in CHARTER.md, every open ruling, and every stated limit (CHANGELOG Known limits; R-119, R-127, R-131, R-137 costs).
@@ -50,4 +56,5 @@ The seat gets only the README, docs/ and the built dist/index.html at the pushed
 - In the same engine order: the sentence line's settle after a miss found while writing (R-149: a gap over 0.6 s between strokes makes the next stroke Try again, the same on 580cb56) and N-2 (after B's cut shows a miss partway through the next word, hold its later strokes for the full pause; pin a next word written body first with a 0.8 s rest before its dots).
 - Host-limited timing tests for the R-89 order also include padgate.spec:416 and flow.spec:1202 (R-149).
 - In the same engine order: a cheaper fit for the shorter word in TO-56's last-letter check (R-151 MINOR-1, about 70 ms on the sentence line), measured on the Surface after Cal feels it.
+- A layout order from council 3 (R-153): D-F6 and D-F7 at 390, D-F13, D-F15 and U-12 (the portrait pad), Done as the primary button, and U-11 (Skip labels).
 - A content pass for R-132's held items: الرأيين, محاميا, قصيرا, and سنتين after قبل.

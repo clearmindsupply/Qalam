@@ -539,3 +539,10 @@
 2026-12-25 00:07 | COUNCIL-3 | SECURITY | REPORTED | PASS WITH FINDINGS | network, key and mock checks met; RT-01 to RT-05, RT-08 fixed; SK3-01 key in the field's value attribute, SK3-02 CI sink grep fails on main.test.ts:14, SK3-03 no default network block in tests | cross-review/security-skim-3.md
 2026-12-25 00:07 | COUNCIL-3 | PM | RULING | R-152: SK3-01 to SK3-03 and RT-07's path check to TO-58, cut after TO-57 merges with the council's fix items
 2026-12-25 00:28 | COUNCIL-3 | DESIGN | REPORTED | A accept after fixes (2 High), B accept with fixes; 0 Critical, 2 High, 5 Medium, 9 Low; F-1 a missing dot after Check the dots is taken as Try again; F-2 a narrow wrong word never checked by itself; AF-6 Hint wording differs from the charter | cross-review/council-3-design.md; ruling waits for the USER record
+2026-12-25 01:01 | LOOP | PM | HEARTBEAT | no restart since 22:00Z (up 3:02); TO-57 at eaa6f1b (ك dot fix 812f3e2 and its pins), sweeps running; USER council record drafting; Surface not connected; next heartbeat in 90 minutes
+2026-12-25 01:33 | COUNCIL-3 | USER | REPORTED | A and B PARTLY MET; 0 Critical, 5 High, 5 Medium, 3 Low; طالب dot cut off, short wrong word silent, 13 natural answers refused, أتحدث printed as ثلاث, dictation passes الحمس | cross-review/council-3-user.md
+2026-12-25 01:33 | COUNCIL-3 | PM | RULING | R-153: every High and the Mediums that hurt learning fixed before test build 5 in TO-58 (engine), TO-59 (answers), TO-60 (security, settings), TO-61 (feedback, slip); polish after build 5; AF-6 amended to the built Hint
+2026-12-25 01:33 | TO-59 | ENGINEERING | DISPATCHED | model=opus | brief=task-orders/TO-59.md | worktree /home/claude/wt/TO-59 at d6b97e6
+2026-12-25 01:33 | TO-60 | SECURITY | DISPATCHED | model=opus | brief=task-orders/TO-60.md | worktree /home/claude/wt/TO-60 at d6b97e6
+2026-12-25 01:33 | TO-58 | PM | WRITTEN | task-orders/TO-58.md, cut after TO-57 merges
+2026-12-25 01:33 | TO-61 | PM | WRITTEN | task-orders/TO-61.md, cut after TO-58 merges

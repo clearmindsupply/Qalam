@@ -1,0 +1,30 @@
+          "الكعك",
+    -     0,
+    +     1,
+        ],
+        Array [
+          "الأسلوب",
+    -     1,
+    +     2,
+        ],
+      ]
+      130 |       [Math.round(box.width), Math.round(box.height)],
+      131 |     );
+    > 132 |     expect(got.map((g) => [g.w, g.dots])).toEqual([
+          |                                           ^
+      133 |       ['حالك', 0],
+      134 |       ['يشارك', 5],
+      135 |       ['الاستهلاك', 2],
+        at /tmp/to57base/tests/e2e/writing.spec.ts:132:43
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../pw57-base-w/writing-at-390x844-a-word--abc44-s-and-the-font’s-ink-passes-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../pw57-base-w/writing-at-390x844-a-word--abc44-s-and-the-font’s-ink-passes-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../pw57-base-w/writing-at-390x844-a-word--abc44-s-and-the-font’s-ink-passes-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../pw57-base-w/writing-at-390x844-a-word--abc44-s-and-the-font’s-ink-passes-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  1 failed
+    [chromium] › tests/e2e/writing.spec.ts:109:3 › at 390x844, a word ending in ك has the dots its letters have › the model of حالك, يشارك, الاستهلاك, الكعك and الأسلوب on the pad has the letters’ dots, and the font’s ink passes 
+  1 passed (29.4s)

@@ -2,7 +2,7 @@
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
 
-export const OUTDIR = '/home/claude/qalam/program-file/verification/TO-56-ivv/d2';
+export const OUTDIR = '/home/claude/qalam/program-file/reports/TO-57-data/C/d2'; // TO-57: was TO-56 IV&V's verification/TO-56-ivv/d2
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export function load() {
   const s = fs.readFileSync('/proc/loadavg', 'utf8').trim().split(/\s+/);
