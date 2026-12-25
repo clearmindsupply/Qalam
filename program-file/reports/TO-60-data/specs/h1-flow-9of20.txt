@@ -1,0 +1,60 @@
+START 2026-12-25T03:05:27Z tree /home/claude/wt/TO-60 head b0dce5b dist 17f5e7949d81 load 9.41 9.48 10.07 6/647 20098
+Running 8 tests using 1 worker, shard 9 of 20
+[1/8] [chromium] › tests/e2e/flow.spec.ts:2069:7 › at 1368x912 › TO-54 IV&V F-2: طالبة written for ابن is cut short, and after Skip word عمي written at once is set
+  1) [chromium] › tests/e2e/flow.spec.ts:2069:7 › at 1368x912 › TO-54 IV&V F-2: طالبة written for ابن is cut short, and after Skip word عمي written at once is set 
+    Error: expect(received).toBeLessThan(expected)
+    Expected: < 152.2420168067227
+    Received:   288.61
+      2082 |         const cue = await page.locator('.flow-cue.is-miss').evaluate((e) => parseFloat((e as HTMLElement).style.width));
+      2083 |         const b = boxOf(first);
+    > 2084 |         expect(cue).toBeLessThan((2 / 3) * (b.x1 - b.x0));
+           |                     ^
+      2085 |         await bar(page).getByRole('button', { name: 'Skip word' }).click();
+      2086 |         await expect(page.locator('.aword').nth(0)).toHaveClass(/is-skipped/);
+      2087 |         const set = await nextSet(page, 1);
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../tmp/to60/pw-h1-flow-9/flow-at-1368x912-TO-54-IV--52c5b--عمي-written-at-once-is-set-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../../../../tmp/to60/pw-h1-flow-9/flow-at-1368x912-TO-54-IV--52c5b--عمي-written-at-once-is-set-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/to60/pw-h1-flow-9/flow-at-1368x912-TO-54-IV--52c5b--عمي-written-at-once-is-set-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../../../../tmp/to60/pw-h1-flow-9/flow-at-1368x912-TO-54-IV--52c5b--عمي-written-at-once-is-set-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+[2/8] [chromium] › tests/e2e/flow.spec.ts:2095:5 › at 1368x912 › TO-54 C: after Skip word the next word written on is checked by itself
+[3/8] [chromium] › tests/e2e/flow.spec.ts:2121:5 › at 1368x912 › TO-54 D: with Check words as I write off, Check word judges two words written on as two words
+[4/8] [chromium] › tests/e2e/flow.spec.ts:2140:5 › at 1368x912 › TO-54 E: a longer wait for dots shows a dotted wait line and says why in the bar
+  2) [chromium] › tests/e2e/flow.spec.ts:2140:5 › at 1368x912 › TO-54 E: a longer wait for dots shows a dotted wait line and says why in the bar 
+    Error: expect(locator).toBeAttached() failed
+    Locator: locator('.flow-set[data-word="تخرجت"]')
+    Expected: attached
+    Timeout: 4000ms
+    Error: element(s) not found
+    Call log:
+      - Expect "toBeAttached" locator('.flow-set[data-word="تخرجت"]') with timeout 4000ms
+      - waiting for locator('.flow-set[data-word="تخرجت"]')
+      2152 |       // The dots come: after the pause alone the word is set, and the note goes.
+      2153 |       await writePadPaths(page, c, word.dots);
+    > 2154 |       await expect(typedWord(page, 'تخرجت')).toBeAttached({ timeout: 4000 });
+           |                                              ^
+      2155 |       await expect(bar(page).locator('.flow-wait-note')).toHaveCount(0);
+      2156 |       // A word with every dot written waits the pause alone: a plain wait line and no note.
+      2157 |       const two = await lineInk(page, 'من', g.F, (await flowGeom(page)).nextRight, g.baseline, 1);
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../tmp/to60/pw-h1-flow-9/flow-at-1368x912-TO-54-E-a-8b37c-ine-and-says-why-in-the-bar-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../../../../tmp/to60/pw-h1-flow-9/flow-at-1368x912-TO-54-E-a-8b37c-ine-and-says-why-in-the-bar-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/to60/pw-h1-flow-9/flow-at-1368x912-TO-54-E-a-8b37c-ine-and-says-why-in-the-bar-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../../../../tmp/to60/pw-h1-flow-9/flow-at-1368x912-TO-54-E-a-8b37c-ine-and-says-why-in-the-bar-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+[5/8] [chromium] › tests/e2e/flow.spec.ts:2165:5 › at 1368x912 › reduced motion: the print is drawn at once, with no sweep and no running animation
+[6/8] [chromium] › tests/e2e/flow.spec.ts:461:5 › at 390x844 › AF-1, AF-2: a whole sentence is written with no Check press, typed in place, spoken, and set in the answer line
+[7/8] [chromium] › tests/e2e/flow.spec.ts:523:5 › at 390x844 › AF-1: a stroke started past the gap to the left sets the word at that stroke's pen-up, not after the pause
+[8/8] [chromium] › tests/e2e/flow.spec.ts:564:5 › at 390x844 › F-2 e: two words spaced like print (0.39F), written without a pause, are told apart at once
+  2 failed
+    [chromium] › tests/e2e/flow.spec.ts:2069:7 › at 1368x912 › TO-54 IV&V F-2: طالبة written for ابن is cut short, and after Skip word عمي written at once is set 
+    [chromium] › tests/e2e/flow.spec.ts:2140:5 › at 1368x912 › TO-54 E: a longer wait for dots shows a dotted wait line and says why in the bar 
+  6 passed (2.5m)
+END 2026-12-25T03:08:01Z load 9.19 9.53 10.01 10/650 20834

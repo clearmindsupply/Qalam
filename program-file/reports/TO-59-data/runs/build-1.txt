@@ -1,0 +1,10 @@
+START 2026-12-25T02:07:53Z load 9.82 9.98 9.19 13/687 32606
+rendering chunks...
+[plugin vite:singlefile] 
+
+[plugin vite:singlefile] Inlining: index-D36kzrXE.js
+[plugin vite:singlefile] Inlining: style-DVco8xLu.css
+computing gzip size...
+dist/index.html  1,042.73 kB │ gzip: 434.70 kB
+✓ built in 12.75s
+END 2026-12-25T02:09:12Z

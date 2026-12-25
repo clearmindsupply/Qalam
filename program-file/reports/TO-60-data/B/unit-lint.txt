@@ -1,0 +1,12 @@
+ ✓ src/main.test.ts (3 tests) 627ms
+   ✓ renders the app as before when it starts  475ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  20:37:08
+   Duration  2.58s (transform 311ms, setup 0ms, collect 98ms, tests 627ms, environment 1.14s, prepare 280ms)
+
+Checking formatting...
+[warn] tools/check-sinks.mjs
+[warn] Code style issues found in the above file. Run Prettier with --write to fix.
+lint rc=0

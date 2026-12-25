@@ -1,0 +1,162 @@
+lesson	part	at	audio	prompt	model	en	answers_written	answers_pool
+ab-u8	listen	5	كَيْفَ حالُك	Answer as a man: you are tired.	أنا تعبان	I'm tired. (a man speaking)	تعبان	
+ab-u9	listen	4	هَلِ البَيْتُ كَبِير؟	Answer yes, in a full sentence: the house is big.	نعم البيت كبير	Yes, the house is big.	البيت كبير | نعم هو كبير | هو كبير	
+ab-u10	listen	4	هَلْ هٰذا كِتابٌ جَدِيد؟	Answer yes, in a full sentence: this is a new book.	نعم هذا كتاب جديد	Yes, this is a new book.	هذا كتاب جديد | نعم هو كتاب جديد | هو كتاب جديد	
+m1-l1	listen	4	كَيْفَ حالُك	Answer that you are fine.	بخير الحمد لله	Fine, thank God.	بخير شكرا | بخير | أنا بخير | أنا بخير الحمد لله | أنا بخير شكرا | الحمد لله | الحمد لله بخير	
+m1-l1	listen	5	السَّلامُ عَلَيْكُم	Reply to the greeting: and upon you peace.	وعليكم السلام	Hello. (the reply)		
+m1-l1	together	4	بِخَيْر، الحَمْدُ لِلّه. وَأَنْتَ؟	Layla is fine and asks about you. Answer that you are fine too.	بخير شكرا	Fine, thanks.	بخير الحمد لله | بخير | أنا بخير | أنا بخير الحمد لله | أنا بخير شكرا | الحمد لله | الحمد لله بخير	
+m1-l2	listen	4	ما اسْمُكِ؟	Answer as Layla: your name is Layla.	اسمي ليلى	My name is Layla.	أنا ليلى | ليلى	
+m1-l2	listen	5	هَلْ أَنْتَ طالِب؟	Answer as a man, yes: you are a student.	نعم أنا طالب	Yes, I'm a student. (a man speaking)	نعم | أنا طالب | طالب | نعم طالب	
+m1-l2	together	3	مَرْحَبًا، كَيْفَ حالُك؟	Answer that you are fine. You can say hi first.	بخير شكرا	Fine, thanks.	بخير الحمد لله | بخير | أنا بخير | أنا بخير الحمد لله | أنا بخير شكرا | الحمد لله | الحمد لله بخير | مرحبا بخير الحمد لله | مرحبا بخير شكرا | مرحبا بخير | مرحبا أنا بخير | مرحبا أنا بخير الحمد لله | مرحبا أنا بخير شكرا | مرحبا الحمد لله | مرحبا الحمد لله بخير	
+m1-l3	listen	4	هَلْ تَفْهَمُ العَرَبِيَّة؟	Answer that you understand a little.	أفهم قليلا	I understand a little.	نعم قليلا | قليلا | أنا أفهم قليلا | نعم أفهم قليلا | أفهم العربية قليلا | نعم أفهم العربية قليلا | أنا أفهم العربية قليلا | نعم أنا أفهم قليلا | نعم أنا أفهم العربية قليلا	
+m1-l3	listen	5	هَلْ تَفْهَم؟	Answer in a full sentence: you don't understand.	لا أفهم	I don't understand.	عفوا لا أفهم | أنا لا أفهم | لا لا أفهم | عفوا أنا لا أفهم | لا أنا لا أفهم	
+m1-l3	together	3	السَّلامُ عَلَيْكُم. كَيْفَ حالُك؟	Answer that you are fine. You can return the greeting first.	بخير الحمد لله	Fine, thank God.	بخير شكرا | بخير | أنا بخير | أنا بخير الحمد لله | أنا بخير شكرا | الحمد لله | الحمد لله بخير | وعليكم السلام بخير الحمد لله | وعليكم السلام بخير شكرا | وعليكم السلام بخير | وعليكم السلام أنا بخير | وعليكم السلام أنا بخير الحمد لله | وعليكم السلام أنا بخير شكرا | وعليكم السلام الحمد لله | وعليكم السلام الحمد لله بخير	
+m1-l4	listen	4	مِنْ أَيْنَ أَنْتَ؟	Answer that you are from America.	أنا من أمريكا	I'm from America.	من أمريكا	
+m1-l4	listen	5	مِنْ أَيْنَ أَنْتِ يا لَيْلى؟	Answer as Layla: you are from Alexandria.	أنا من الإسكندرية	I'm from Alexandria.	من الإسكندرية	
+m1-l4	listen	6	هَلْ أَنْتِ مِنَ القاهِرَة؟	Answer as Layla, no: you are from Alexandria.	لا من الإسكندرية	No, from Alexandria.	لا أنا من الإسكندرية | أنا من الإسكندرية | من الإسكندرية	
+m1-l4	together	3	هَلْ تَتَكَلَّمُ العَرَبِيَّة؟	Answer yes: you speak Arabic a little.	نعم قليلا	Yes, a little.	أتكلم العربية قليلا | قليلا | نعم أتكلم العربية قليلا | أنا أتكلم العربية قليلا | أتكلم قليلا | نعم أتكلم قليلا | أنا أتكلم قليلا | نعم أنا أتكلم قليلا | نعم أنا أتكلم العربية قليلا	
+m1-l5	listen	4	هَلْ هٰذَا قَلَم؟	Answer no: this is a book.	لا هذا كتاب	No, this is a book.	هذا كتاب | كتاب | لا هو كتاب | هو كتاب	
+m1-l5	listen	5	هَلْ هٰذَا كِتَاب؟	Answer yes: this is a book.	نعم هذا كتاب	Yes, this is a book.	نعم | هذا كتاب | كتاب | نعم كتاب | نعم هو كتاب | هو كتاب	
+m1-l5	listen	6	ما هٰذَا؟	Answer that this is a door.	هذا باب	This is a door.	باب	
+m1-l5	together	3	مِنْ أَيْنَ أَنْتَ؟	Answer that you are from America.	أنا من أمريكا	I'm from America.	من أمريكا	
+ak1-c1	listen	5	مِنْ أَيْنَ أَنْتَ؟	Answer as a man: you are American.	أنا أمريكي	I'm American. (a man speaking)	أنا من أمريكا | من أمريكا | أمريكي	
+ak1-c1	listen	6	أَيْنَ تَسْكُن؟	Answer that you live in Washington.	أسكن في واشنطن	I live in Washington.	أنا أسكن في واشنطن | في واشنطن	
+ak1-c1	listen	7	مَاذا تَدْرُسِين؟	Answer as Mona: you study Arabic.	أدرس العربية	I study Arabic.	أنا أدرس العربية | العربية	
+ak1-c1	together	4	هَلْ أَنْتِ طالِبَة؟	Answer as Mona, yes: you are a student.	نعم أنا طالبة	Yes, I'm a student. (a woman speaking)	أنا طالبة | طالبة | نعم طالبة	
+ak1-c2	listen	5	هَلْ تَسْكُنُ مَعَ عائِلَتِك؟	Answer no: you live alone.	أسكن وحدي	I live alone.	أنا أسكن وحدي | لا أنا أسكن وحدي | وحدي | لا وحدي | أنا وحدي | لا أنا وحدي	
+ak1-c2	listen	6	أَيْنَ تَعْمَل؟	Answer that you work at a bank.	أعمل في بنك	I work at a bank.	أنا أعمل في بنك | في بنك	
+ak1-c2	listen	7	مَنْ يُنَظِّفُ البَيْت؟	Answer that you clean the house alone.	أنظف البيت وحدي	I clean the house alone.	أنظف البيت | أنا أنظف البيت وحدي | أنا أنظف البيت | أنا وحدي	
+ak1-c2	together	4	مَاذا تَعْمَلُ أُمُّك؟	Answer that your mother is a professor.	أمي أستاذة	My mother is a professor.	هي أستاذة | أستاذة	
+ak1-c3	listen	6	هَلْ عائِلَةُ أُمِّكَ كَبِيرَة؟	Answer no, in a full sentence: your mother's family is small.	عائلة أمي صغيرة	My mother's family is small.	لا عائلة أمي صغيرة | هي صغيرة | لا هي صغيرة	
+ak1-c3	listen	7	مَاذا يَعْمَلُ عَمُّك؟	Answer that your uncle is an engineer.	عمي مهندس	My uncle is an engineer.	هو مهندس | مهندس	
+ak1-c3	listen	8	هَلْ خالُكَ مُتَزَوِّج؟	Answer yes: your mother's brother is married.	خالي متزوج	My uncle (my mother's brother) is married.	نعم خالي متزوج | هو متزوج | نعم هو متزوج | متزوج | نعم متزوج	
+ak1-c3	together	4	أَيْنَ تَسْكُنُ عائِلَتُك؟	Answer that they live in California.	هم يسكنون في كاليفورنيا	They live in California.	يسكنون في كاليفورنيا | عائلتي في كاليفورنيا | عائلتي تسكن في كاليفورنيا | في كاليفورنيا	
+ak1-c4	listen	5	مَاذا تَشْرَب؟	Say what you drink: tea.	أشرب الشاي	I drink tea.	أنا أشرب الشاي | الشاي | شاي	
+ak1-c4	listen	6	هَلْ تَشْرَبُ القَهْوَة؟	Answer no, in a full sentence: you don't drink coffee.	لا أشرب القهوة	I don't drink coffee.	أنا لا أشرب القهوة | لا لا أشرب القهوة | لا أنا لا أشرب القهوة	
+ak1-c4	listen	7	مَاذا تَأْكُلِينَ عَلى الغَداء؟	Answer as Mona: you eat hummus with bread.	آكل الحمص مع الخبز	I eat hummus with bread.	آكل الحمص | أنا آكل الحمص مع الخبز | أنا آكل الحمص | الحمص مع الخبز	
+ak1-c4	together	4	هَلْ تُحِبُّ الأَكْلَ المِصْرِيّ؟	Answer yes, in a full sentence: you like Egyptian food.	أحب الأكل المصري	I like Egyptian food.	نعم أحب الأكل المصري | أنا أحب الأكل المصري | نعم أنا أحب الأكل المصري	
+ak1-c4	together	7	ما اسْمُه؟	Answer that his name is Sami.	اسمه سامي	His name is Sami.	سامي | هو سامي	
+ak1-c5	listen	7	كَيْفَ الجَوُّ اليَوْم؟	Answer that the weather is cold today.	الجو بارد اليوم	The weather is cold today.	الجو بارد | الجو اليوم بارد | اليوم الجو بارد | بارد	
+ak1-c5	listen	8	هَلْ تُحِبُّ الصَّيْف؟	Answer no, in a full sentence: you don't like summer.	لا أحب الصيف	I don't like summer.	أنا لا أحب الصيف | لا لا أحب الصيف | لا أنا لا أحب الصيف	
+ak1-c5	listen	9	هَلْ تُحِبُّ المَطَر؟	Answer no, in a full sentence: you don't like rain.	لا أحب المطر	I don't like rain.	أنا لا أحب المطر | لا لا أحب المطر | لا أنا لا أحب المطر	
+ak1-c5	together	4	ما دَرَجَةُ الحَرارَة؟	Answer that the temperature is thirty.	درجة الحرارة ثلاثون	The temperature is thirty.	ثلاثون	
+ak1-c5	together	6	ما دَرَجَةُ الحَرارَةِ اليَوْم؟	Answer that the temperature today is twenty-five.	درجة الحرارة اليوم خمس وعشرون	The temperature today is twenty-five.	خمس وعشرون | درجة الحرارة خمس وعشرون	
+ak1-c6	listen	5	مَاذا تُحِبُّ في وَقْتِ الفَراغ؟	Answer that you like reading.	أحب القراءة	I like reading.	أنا أحب القراءة | القراءة | أحب القراءة في وقت الفراغ | في وقت الفراغ أحب القراءة | أنا في وقت الفراغ أحب القراءة | أنا أحب القراءة في وقت الفراغ	
+ak1-c6	listen	6	مَاذا يَعْمَلُ ابْنُ عَمِّك؟	Answer that your cousin is a teaching assistant.	هو معيد	He is a teaching assistant.	ابن عمي معيد | معيد	
+ak1-c6	listen	7	لِماذا تَدْرُسُ العَرَبِيَّة؟	Answer that it is because you like travel.	لأني أحب السفر	Because I like travel.	أدرس العربية لأني أحب السفر | أنا أدرس العربية لأني أحب السفر	
+ak1-c6	together	4	كَمْ أُخْتًا عِنْدَك؟	Answer that you have two sisters.	عندي أختان	I have two sisters.	أختان	
+ak1-c7	listen	5	هَلْ أَنْتَ أَكْبَرُ إِخْوَتِك؟	Answer yes, in a full sentence: you are the oldest of your brothers and sisters.	أنا أكبر إخوتي	I'm the oldest of my brothers and sisters.	نعم أنا أكبر إخوتي	
+ak1-c7	listen	6	هَلْ تُذاكِرُ كُلَّ يَوْم؟	Answer yes: you study every day.	أذاكر كل يوم	I study every day.	نعم أذاكر كل يوم | أنا أذاكر كل يوم | نعم أنا أذاكر كل يوم | كل يوم | نعم كل يوم	
+ak1-c7	together	4	مَتى الامْتِحان؟	Answer that you have the final high school exam tomorrow.	عندي امتحان الثانوية العامة غدا	I have the final high school exam tomorrow.	عندي امتحان غدا | الامتحان غدا | غدا	
+ak1-c8	listen	5	مَاذا دَرَسْت؟	Answer in a full sentence: you studied business.	درست التجارة	I studied business.	أنا درست التجارة	
+ak1-c8	listen	6	هَلْ سافَرْتَ السَّنَةَ الماضِيَة؟	Answer no, in a full sentence: you didn't travel last year.	ما سافرت السنة الماضية	I didn't travel last year.	لا ما سافرت السنة الماضية | أنا ما سافرت السنة الماضية | لا أنا ما سافرت السنة الماضية	السنة الماضية ما سافرت
+ak1-c8	listen	7	ما تَخَصُّصُك؟	Answer that your major is economics.	تخصصي الاقتصاد	My major is economics.	الاقتصاد	
+ak1-c8	together	4	أَيْنَ عَمِلْت؟	Answer in a full sentence: you worked at a bank.	عملت في بنك	I worked at a bank.	أنا عملت في بنك	
+ak1-c9	listen	4	مَتى تَسْتَيْقِظ؟	Answer that you wake up at six.	أستيقظ الساعة السادسة	I wake up at six.	أنا أستيقظ الساعة السادسة | الساعة السادسة	
+ak1-c9	listen	5	مَتى تَذْهَبُ إِلى العَمَل؟	Answer that you go to work in the evening.	أذهب إلى العمل مساء	I go to work in the evening.	أنا أذهب إلى العمل مساء | مساء	
+ak1-c9	listen	6	مَتى تَعُودُ إِلى البَيْت؟	Answer that you come back home at seven.	أعود إلى البيت الساعة السابعة	I come back home at seven.	أنا أعود إلى البيت الساعة السابعة | أعود الساعة السابعة | أنا أعود الساعة السابعة | الساعة السابعة	
+ak1-c9	together	4	هَلْ هٰذا هُوَ الدَّرْسُ الأَوَّل؟	Answer no: this is the second lesson.	هذا هو الدرس الثاني	This is the second lesson.	لا هذا هو الدرس الثاني | هو الدرس الثاني | لا هو الدرس الثاني | الدرس الثاني | لا الدرس الثاني | الثاني | لا الثاني	
+ak1-c10	listen	4	مَاذا تُرِيدُ أَنْ تَفْعَلَ في الصَّيْف؟	Answer in a full sentence: you want to visit your family.	أريد أن أزور عائلتي	I want to visit my family.	أنا أريد أن أزور عائلتي | أريد أن أزور عائلتي في الصيف | أنا أريد أن أزور عائلتي في الصيف	
+ak1-c10	listen	5	أَيُّهُما أَسْهَل، العَرَبِيَّةُ أَمِ الفَرَنْسِيَّة؟	Answer in a full sentence: Arabic is easier than French.	العربية أسهل من الفرنسية	Arabic is easier than French.	العربية أسهل	
+ak1-c10	listen	6	هَلْ تُفَضِّلُ البَيْتَ أَمِ الشَّقَّة؟	Answer in a full sentence: you prefer to live in a house.	أفضل أن أسكن في بيت	I prefer to live in a house.	أنا أفضل أن أسكن في بيت | أفضل البيت | أنا أفضل البيت	
+ak1-c10	together	4	هَلْ هٰذا أَحْسَن؟	Answer yes: this is better.	نعم هذا أحسن	Yes, this is better.	هذا أحسن | أحسن | نعم أحسن	
+ak1-c11	listen	4	مَنْ هٰذِهِ؟	Answer that she is the student who lives with you.	هي الطالبة التي تسكن معي	She's the student who lives with me.	الطالبة التي تسكن معي | هذه هي الطالبة التي تسكن معي	
+ak1-c11	listen	5	مَاذا قالَتْ أُمُّك؟	Answer in a full sentence: your mother said thank you.	قالت أمي شكرا	My mother said thank you.	أمي قالت شكرا | قالت شكرا	
+ak1-c11	listen	6	هَلْ أَنْتَ خَجُول؟	Answer as a man: you are a little shy.	أنا خجول قليلا	I'm a little shy. (a man speaking)	نعم أنا خجول قليلا | قليلا | نعم قليلا | خجول قليلا | نعم خجول قليلا	
+ak1-c11	together	4	كَيْفَ تَشْعُر؟	Answer as a man: you feel happy sometimes.	أشعر بالسعادة أحيانا	I feel happy sometimes.	أنا أشعر بالسعادة أحيانا | أحيانا أشعر بالسعادة | أنا أحيانا أشعر بالسعادة | أشعر بالسعادة | أنا أشعر بالسعادة | سعيد أحيانا | أنا سعيد أحيانا | سعيد | أنا سعيد	
+ak1-c12	listen	4	مَاذا سَتَفْعَلُ السَّنَةَ القادِمَة؟	Answer in a full sentence: you will travel to Egypt.	سأسافر إلى مصر	I will travel to Egypt.	أنا سأسافر إلى مصر | سوف أسافر إلى مصر | سأسافر إلى مصر السنة القادمة | السنة القادمة سأسافر إلى مصر | أنا السنة القادمة سأسافر إلى مصر | أنا سوف أسافر إلى مصر | أنا سأسافر إلى مصر السنة القادمة | سوف أسافر إلى مصر السنة القادمة | السنة القادمة سوف أسافر إلى مصر | أنا السنة القادمة سوف أسافر إلى مصر | أنا سوف أسافر إلى مصر السنة القادمة	
+ak1-c12	listen	5	هَلْ سَتُسافِرُ في الصَّيْف؟	Answer no, in a full sentence: you won't travel in the summer.	لن أسافر في الصيف	I won't travel in the summer.	لا لن أسافر في الصيف | أنا لن أسافر في الصيف | لا أنا لن أسافر في الصيف | لن أسافر صيفا | أنا لن أسافر صيفا | لا لن أسافر صيفا | لا أنا لن أسافر صيفا	في الصيف لن أسافر
+ak1-c12	listen	6	حَصَلْتُ عَلى مِنْحَة!	Say congratulations, and that this is a big opportunity.	مبروك هذه فرصة كبيرة	Congratulations! This is a big opportunity.	هذه فرصة كبيرة | مبروك	
+ak1-c12	together	4	هَلِ القَرارُ سَهْل؟	Answer no: the decision is hard.	القرار صعب	The decision is hard.	لا القرار صعب | هو صعب | لا هو صعب | صعب	
+ak1-c13	listen	4	هَلْ سافَرْتَ إِلى مِصْر؟	Answer no with لم, in a full sentence: you didn't travel to Egypt.	لم أسافر إلى مصر	I didn't travel to Egypt.	لا لم أسافر إلى مصر | أنا لم أسافر إلى مصر | لا أنا لم أسافر إلى مصر	
+ak1-c13	listen	5	مَاذا قالَ عَنِ الجَوّ؟	Answer in a full sentence: he said that the weather is cold.	قال إن الجو بارد	He said that the weather is cold.	هو قال إن الجو بارد	
+ak1-c13	listen	6	هَلِ الحَياةُ هُنا صَعْبَة؟	Answer no, in a full sentence: you believe that life here is easy.	أعتقد أن الحياة هنا سهلة	I believe that life here is easy.	أنا أعتقد أن الحياة هنا سهلة | لا أنا أعتقد أن الحياة هنا سهلة	
+ak1-c13	together	4	مَاذا قَرَّرْت؟	Answer that you decided to stay here.	قررت أن أبقى هنا	I decided to stay here.	أنا قررت أن أبقى هنا | أن أبقى هنا	
+ak2-l1	listen	5	كَيْفَ الشَّقَّة؟	Answer that the apartment is spacious.	الشقة واسعة	The apartment is spacious.	واسعة	
+ak2-l1	listen	6	مَاذا تَتَمَنّى؟	Answer that you hope to find an apartment near the university.	أتمنى أن أجد شقة قريبة من الجامعة	I hope to find an apartment near the university.	أنا أتمنى أن أجد شقة قريبة من الجامعة | أن أجد شقة قريبة من الجامعة	
+ak2-l1	listen	7	هَلْ عِنْدَكَ سَيّارَة؟	Answer yes, in a full sentence: you have a car.	عندي سيارة	I have a car.	نعم عندي سيارة	
+ak2-l1	together	4	أَيْنَ اسْتَقْرَرْتُما بَعْدَ الزَّواج؟	Answer as Salma: you and your husband settled in this neighborhood after you married.	استقررنا في هذا الحي بعد الزواج	We settled in this neighborhood after we married.	نحن استقررنا في هذا الحي بعد الزواج | في هذا الحي	
+ak2-l2	listen	5	مِنْ أَيْنَ أَبُوك؟	Answer that your father is from Lebanon.	أبي من لبنان	My father is from Lebanon.	هو من لبنان | من لبنان	
+ak2-l2	listen	6	هَلْ تَتَكَلَّمُ العَرَبِيَّةَ في البَيْت؟	Answer yes, in a full sentence: you still speak Arabic with your mother.	ما زلت أتكلم العربية مع أمي	I still speak Arabic with my mother.	نعم ما زلت أتكلم العربية مع أمي | أنا ما زلت أتكلم العربية مع أمي | نعم أنا ما زلت أتكلم العربية مع أمي	
+ak2-l2	listen	7	كَمْ عُمْرُك؟	Answer that you are twenty years old.	عمري عشرون سنة	I'm twenty years old.	عشرون سنة | عشرون	
+ak2-l2	together	4	أَأَنْتِ عَرَبِيَّةٌ أَمْ أَمْرِيكِيَّة؟	Answer as Salma: you are Arab and American together.	أنا عربية وأمريكية معا	I'm Arab and American together. (a woman speaking)	عربية وأمريكية معا	
+ak2-l3	listen	5	مَاذا تُرِيدُ أَنْ تَشْتَرِي؟	Answer that you want to buy a gift for your mother.	أريد أن أشتري هدية لأمي	I want to buy a gift for my mother.	أنا أريد أن أشتري هدية لأمي | هدية لأمي	
+ak2-l3	listen	6	أَيَّ لَوْنٍ تُفَضِّل؟	Answer that you prefer red.	أفضل الأحمر	I prefer red.	أنا أفضل الأحمر | الأحمر	
+ak2-l3	listen	7	مَتى وَصَلْتَ إِلى السُّوق؟	Answer as a man, in a full sentence: you arrived at the market late today.	وصلت إلى السوق متأخرا اليوم	I arrived at the market late today.	أنا وصلت إلى السوق متأخرا اليوم	
+ak2-l3	together	4	كَيْفَ كانَ الطَّرِيق؟	Answer in a full sentence: the road was long.	كان الطريق طويلا	The road was long.	كان الطريق إلى السوق طويلا | الطريق كان طويلا | كان طويلا	
+ak2-l4	listen	5	مَتى العُرْس؟	Answer that the wedding is in June.	العرس في شهر يونيو	The wedding is in June.	في شهر يونيو | العرس في يونيو | في يونيو	
+ak2-l4	listen	6	كُلُّ عامٍ وَأَنْتَ بِخَيْر!	Answer the wish: wish him the same back.	وأنت بخير	Same to you! (to a man)		
+ak2-l4	listen	7	مَاذا تَضَعُونَ في الظُّرُوف؟	Answer for the group: we are putting the invitation cards in the envelopes.	نضع بطاقات الدعوة في الظروف	We put the invitation cards in the envelopes.	نحن نضع بطاقات الدعوة في الظروف | بطاقات الدعوة	
+ak2-l4	listen	8	هَلْ تَحْتاجُ إِلى مُساعَدَة؟	Answer yes, in a full sentence: you need help.	نعم أحتاج إلى مساعدة	Yes, I need help.	أحتاج إلى مساعدة | نعم أنا أحتاج إلى مساعدة | أنا أحتاج إلى مساعدة	
+ak2-l4	together	4	أَيْنَ الحَفْلَة؟	Answer that the party is in a big hall.	الحفلة في قاعة كبيرة	The party is in a big hall.	في قاعة كبيرة	
+ak2-l5	listen	4	ما رَأْيُكَ في الرَّسائِلِ القَصِيرَة؟	Answer that, in your opinion, talking is better than messages.	في رأيي الكلام أحسن من الرسائل	In my opinion, talking is better than messages.	الكلام أحسن من الرسائل	
+ak2-l5	listen	5	هَلْ رَدَّ صَدِيقُك؟	Answer no, in a full sentence: your friend did not reply.	لم يرد صديقي	My friend didn't reply.	لا لم يرد صديقي | صديقي لم يرد | لا صديقي لم يرد | لم يرد | لا لم يرد	
+ak2-l5	listen	6	كَيْفَ شَكْلُ أُخْتِه؟	Answer that she is tall.	هي طويلة	She is tall.	البنت طويلة | طويلة	
+ak2-l5	listen	7	هَلْ تَكَلَّمْتُما؟	Answer yes for the two of you, in a full sentence: we laughed a lot.	ضحكنا كثيرا	We laughed a lot.	نعم ضحكنا كثيرا | نحن ضحكنا كثيرا | نعم نحن ضحكنا كثيرا	
+ak2-l5	together	4	لِمَاذا هُوَ غاضِب؟	Answer that it is a simple misunderstanding.	هذا سوء تفاهم بسيط	This is a simple misunderstanding.	سوء تفاهم بسيط	
+ak2-l6	listen	4	لِماذا اخْتَرْتَ بُوسْطُن؟	Answer that you chose it because the university is excellent.	لأن الجامعة ممتازة	Because the university is excellent.	اخترت بوسطن لأن الجامعة ممتازة | أنا اخترت بوسطن لأن الجامعة ممتازة	
+ak2-l6	listen	5	هَلْ عِنْدَكَ جَوازُ سَفَر؟	Answer yes, in a full sentence: you have a passport.	عندي جواز سفر	I have a passport.	نعم عندي جواز سفر	
+ak2-l6	listen	6	هَلْ عِنْدَكَ تَأْشِيرَة؟	Answer yes, in a full sentence: you have a visa.	عندي تأشيرة	I have a visa.	نعم عندي تأشيرة	
+ak2-l6	listen	7	كَيْفَ الحَياةُ في الغُرْبَة؟	Answer that life away from home is hard.	الحياة في الغربة صعبة	Life away from home is hard.	الحياة صعبة | صعبة	
+ak2-l6	together	4	كَمْ عامًا عاشَ عَمُّكَ في كَنَدا؟	Answer that your uncle lived there for twenty years.	عاش عمي في كندا عشرين عاما	My uncle lived in Canada for twenty years.	عشرين عاما | عمي عاش في كندا عشرين عاما | عاش في كندا عشرين عاما	
+ak2-l7	listen	5	أَيْنَ وُلِدْتَ؟	Answer that you were born in Amman.	ولدت في عمان	I was born in Amman.	في عمان | أنا ولدت في عمان	
+ak2-l7	listen	6	كَمْ لُغَةً تَتَكَلَّم؟	Answer that you speak three languages.	أتكلم ثلاث لغات	I speak three languages.	ثلاث لغات | أنا أتكلم ثلاث لغات	
+ak2-l7	listen	7	أَيْنَ كُتِبَ الكِتاب؟	Answer that the book was written in Fez.	كتب الكتاب في فاس	The book was written in Fez.	في فاس | الكتاب كتب في فاس | كتب في فاس	
+ak2-l7	together	4	كَمْ مَدِينَةً زُرْتُم؟	Answer for the group: we visited four cities.	زرنا أربع مدن	We visited four cities.	نحن زرنا أربع مدن | أربع مدن	
+ak2-l8	listen	5	هَلْ أَنْتَ صائِم؟	Answer yes as a man, in a full sentence: you are fasting today.	أنا صائم اليوم	I'm fasting today. (a man speaking)	نعم أنا صائم | نعم أنا صائم اليوم | أنا صائم	
+ak2-l8	listen	6	إِلى أَيْنَ أَنْتَ ذاهِب؟	Answer as a man: you are going to the university.	أنا ذاهب إلى الجامعة	I'm going to the university. (a man speaking)	إلى الجامعة | ذاهب إلى الجامعة	
+ak2-l8	listen	7	عِيدٌ سَعِيد!	Answer the greeting: wish him happy holidays back.	كل عام وأنت بخير	Happy holidays! (to a man)	عيد سعيد	
+ak2-l8	together	4	مَتى رَأْسُ السَّنَةِ الأَمازِيغِيَّة؟	Answer that it is in January.	رأس السنة الأمازيغية في يناير	The Amazigh new year is in January.	في يناير	
+ak2-l9	listen	4	أَيْنَ تَقْرَأُ الأَخْبار؟	Answer that you read the news on your phone.	أقرأ الأخبار على هاتفي	I read the news on my phone.	أنا أقرأ الأخبار على هاتفي | على هاتفي	
+ak2-l9	listen	5	هَلْ هٰذا خَبَرٌ سِياسِيّ؟	Answer no, in a full sentence: it is not political news.	هذا ليس خبرا سياسيا	This is not political news.	لا ليس سياسيا | لا هذا ليس خبرا سياسيا | ليس خبرا سياسيا | لا ليس خبرا سياسيا | ليس سياسيا	
+ak2-l9	listen	6	هَلْ ما زالَ أَخُوكَ طالِبًا؟	Answer yes, in a full sentence: your brother is still a student.	ما زال أخي طالبا	My brother is still a student.	نعم ما زال أخي طالبا | أخي ما زال طالبا | نعم أخي ما زال طالبا | ما زال طالبا | نعم ما زال طالبا	
+ak2-l9	together	4	مَاذا تَدْرُسُ في الجامِعَة؟	Answer that you study media.	أدرس الإعلام في الجامعة	I study media at the university.	أدرس الإعلام | أنا أدرس الإعلام في الجامعة | أنا أدرس الإعلام | الإعلام	
+ak2-l10	listen	5	أَيْنَ قُبِلْتَ؟	Answer that you were accepted at Cairo University.	قبلت في جامعة القاهرة	I was accepted at Cairo University.	في جامعة القاهرة | أنا قبلت في جامعة القاهرة	
+ak2-l10	listen	6	مَتى تَنْتَهِي المُحاضَرات؟	Answer that classes end at four o'clock.	تنتهي المحاضرات الساعة الرابعة	Classes end at four.	الساعة الرابعة | المحاضرات تنتهي الساعة الرابعة | تنتهي الساعة الرابعة | في الساعة الرابعة | تنتهي المحاضرات في الساعة الرابعة | المحاضرات تنتهي في الساعة الرابعة | تنتهي في الساعة الرابعة	
+ak2-l10	listen	7	بِأَيِّ لُغَةٍ يُدَرَّسُ البَرْنامَج؟	Answer that the master's program is taught in Arabic.	يدرس برنامج الماجستير بالعربية	The master's program is taught in Arabic.	برنامج الماجستير يدرس بالعربية | يدرس بالعربية | بالعربية	
+ak2-l10	together	4	مَاذا تُرِيدُ أَنْ تَدْرُسَ بَعْدَ الماجِسْتِير؟	Answer that you want to study for a doctorate in Boston.	أريد أن أدرس الدكتوراه في بوسطن	I want to study for a doctorate in Boston.	أنا أريد أن أدرس الدكتوراه في بوسطن | الدكتوراه في بوسطن	
+ak3-l1	listen	5	مَنْ ضَيْفَةُ الحَلْقَة؟	Answer that the guest is a young novelist.	ضيفتنا روائية شابة	Our guest is a young novelist.	هي روائية شابة | روائية شابة	
+ak3-l1	listen	6	هَلْ قَرَأْتَ هٰذِهِ الرِّوايَة؟	Answer yes, in a full sentence: you have read it twice.	قد قرأت هذه الرواية مرتين	I have read this novel twice.	نعم قد قرأت هذه الرواية مرتين | قرأت هذه الرواية مرتين | نعم قرأت هذه الرواية مرتين | لقد قرأت هذه الرواية مرتين | نعم لقد قرأت هذه الرواية مرتين | قرأتها مرتين | نعم قرأتها مرتين	
+ak3-l1	listen	7	مَاذا سَتَكْتُبِينَ لِي؟	Answer as Rana: you will write a short summary of each novel.	سأكتب ملخصا قصيرا لكل رواية	I'll write a short summary of each novel.	أنا سأكتب ملخصا قصيرا لكل رواية | ملخصا قصيرا لكل رواية | سأكتب لك ملخصا قصيرا لكل رواية	
+ak3-l1	together	3	ما رَأْيُكَ في أُسْلُوبِها؟	Answer that the novel has an easy style.	الرواية سهلة الأسلوب	The novel has an easy style.	سهلة الأسلوب | أسلوبها سهل | أسلوب الرواية سهل	
+ak3-l2	listen	5	ما عَمَلُ أَبِيك؟	Answer that your father is a lawyer.	أبي محام	My father is a lawyer.	هو محام | محام	
+ak3-l2	listen	6	هَلِ النِّسْبَةُ واحِدَةٌ في كُلِّ الدُّوَل؟	Answer no, in a full sentence: the share differs from country to country.	النسبة تختلف من بلد إلى بلد	The share differs from country to country.	لا النسبة تختلف من بلد إلى بلد | تختلف النسبة من بلد إلى بلد | تختلف من بلد إلى بلد	
+ak3-l2	listen	7	مَاذا يَقُولُ المُحامِي عَنِ القَوانِين؟	Answer with the lawyer's view: some laws should change.	بعض القوانين يجب أن تتغير	Some laws should change.	يجب أن تتغير بعض القوانين | يرى أن بعض القوانين يجب أن تتغير	
+ak3-l2	together	4	مَنْ يُقَرِّرُ في النِّهايَة؟	Answer that the listeners decide for themselves.	المستمعون يقررون بأنفسهم	The listeners decide for themselves.	المستمعون	
+ak3-l3	listen	5	مَاذا حَدَثَ لِلْبِنْت؟	Answer that she became the hero of the village.	صارت البنت بطلة القرية	The girl became the hero of the village.	البنت صارت بطلة القرية | صارت بطلة القرية | أصبحت البنت بطلة القرية | البنت أصبحت بطلة القرية | أصبحت بطلة القرية	
+ak3-l3	listen	6	هَلْ ما زالَ الحَكَواتِيُّ مَوْجُودًا؟	Answer yes, in a full sentence: the storyteller is still around.	ما زال الحكواتي موجودا	The storyteller is still around.	نعم ما زال الحكواتي موجودا | الحكواتي ما زال موجودا | نعم الحكواتي ما زال موجودا | ما زال موجودا | نعم ما زال موجودا	
+ak3-l3	listen	7	ما الحِكْمَةُ مِنَ الحِكايَة؟	Answer in a full sentence: the mind is stronger than force.	العقل أقوى من القوة	The mind is stronger than force.		
+ak3-l3	together	4	مَتى كانَتْ جَدَّتُكِ تَحْكِي لَكُم؟	Answer as Rana, in a full sentence: she told the tale while we were in bed.	حكت الحكاية ونحن في الفراش	She told the tale while we were in bed.	كانت تحكي لنا حكاية ونحن في الفراش | كانت جدتي تحكي لنا حكاية ونحن في الفراش | كانت تحكي لنا ونحن في الفراش	
+ak3-l4	listen	5	مَاذا يُمَوِّلُ الوَقْف؟	Answer that the endowment funds schools and hospitals.	الوقف يمول المدارس والمستشفيات	The endowment funds schools and hospitals.	يمول الوقف المدارس والمستشفيات | يمول المدارس والمستشفيات | المدارس والمستشفيات	
+ak3-l4	listen	6	مَنْ أَسَّسَ الجامِعَة؟	Answer that a woman founded it.	أسست امرأة الجامعة	A woman founded the university.	أسستها امرأة | امرأة	
+ak3-l4	listen	7	هَلْ يَسْتَفِيدُ الطُّلّابُ مِنَ المَكْتَبَة؟	Answer yes, in a full sentence: the students benefit from the library.	يستفيد الطلاب من المكتبة	The students benefit from the library.	نعم يستفيد الطلاب من المكتبة | الطلاب يستفيدون من المكتبة | نعم الطلاب يستفيدون من المكتبة | يستفيدون من المكتبة | نعم يستفيدون من المكتبة	
+ak3-l4	together	4	هَلْ كُنْتَ تَعْرِفُ هٰذا؟	Answer no, in a full sentence: you didn't know all this.	لم أكن أعرف كل هذا	I didn't know all this.	لا لم أكن أعرف كل هذا | أنا لم أكن أعرف كل هذا | لا أنا لم أكن أعرف كل هذا	
+ak3-l5	listen	5	مَاذا يُقْلِقُ الشَّباب؟	Answer that unemployment worries young people.	تقلق البطالة الشباب	Unemployment worries young people.	البطالة تقلق الشباب | البطالة	
+ak3-l5	listen	6	هَلْ لِلشَّبابِ اليَوْمَ هُمُوم؟	Answer yes, in a full sentence: young people have many worries.	للشباب هموم كثيرة	Young people have many worries.	نعم للشباب هموم كثيرة	
+ak3-l5	listen	7	هَلْ وَجَدْتَ عَمَلًا؟	Answer no, in a full sentence: you haven't found a job yet.	لم أجد عملا حتى الآن	I haven't found a job yet.	لا لم أجد عملا حتى الآن | أنا لم أجد عملا حتى الآن | لا أنا لم أجد عملا حتى الآن	
+ak3-l5	listen	8	مَاذا تَفْعَلُ في وَقْتِ الفَراغ؟	Answer in a full sentence: you volunteer with your friends at a charity.	أتطوع مع أصدقائي في جمعية خيرية	I volunteer with my friends at a charity.	أنا أتطوع مع أصدقائي في جمعية خيرية	
+ak3-l5	together	4	مَاذا يَنْتَظِرُ الشَّباب؟	Answer as one of the young people: we are waiting for a better future.	ننتظر مستقبلا أحسن	We're waiting for a better future.	نحن ننتظر مستقبلا أحسن | مستقبلا أحسن | ننتظر مستقبلا أفضل | نحن ننتظر مستقبلا أفضل | مستقبلا أفضل	
+ak3-l6	listen	4	هَلْ سَتَمُوتُ الفُصْحى؟	Answer no, in a full sentence: standard Arabic will not die.	لن تموت الفصحى	Standard Arabic will not die.	لا لن تموت الفصحى | الفصحى لن تموت | لا الفصحى لن تموت | لن تموت | لا لن تموت	
+ak3-l6	listen	5	بِأَيِّ حُرُوفٍ يَكْتُبُ الشَّبابُ عَلى الإِنْتَرْنِت؟	Answer that young people write in Latin letters.	يكتب الشباب بحروف لاتينية	Young people write in Latin letters.	بحروف لاتينية | الشباب يكتبون بحروف لاتينية | يكتبون بحروف لاتينية	
+ak3-l6	listen	6	لِمَاذا يَجِبُ أَنْ نُشَجِّعَ الأَطْفالَ عَلى القِراءَة؟	Answer with the reason: so that they love standard Arabic.	كي يحبوا الفصحى	So that they love standard Arabic.		
+ak3-l6	listen	7	هَلْ تَخْتَلِفُ اللَّهَجاتُ كَثِيرًا؟	Answer yes, in a full sentence: the dialects differ a great deal.	تختلف اللهجات اختلافا كبيرا	The dialects differ a great deal.	نعم تختلف اللهجات اختلافا كبيرا | اللهجات تختلف اختلافا كبيرا | نعم اللهجات تختلف اختلافا كبيرا | تختلف اختلافا كبيرا | نعم تختلف اختلافا كبيرا	
+ak3-l6	together	4	أَنَحْتاجُ إِلى الفُصْحى أَمْ إِلى العامِّيَّة؟	Answer that we need standard Arabic and the colloquial together.	نحتاج إلى الفصحى والعامية معا	We need standard and colloquial Arabic together.	نحن نحتاج إلى الفصحى والعامية معا | إلى الفصحى والعامية معا	
+ak3-l7	listen	4	كَيْفَ يُخْتارُ النُّوّاب؟	Answer that members of parliament are chosen by election.	يختار النواب بالانتخاب	Members of parliament are chosen by election.	بالانتخاب	
+ak3-l7	listen	5	مَاذا يُقالُ عَنِ الشَّباب؟	Answer in a full sentence: it is said that young people are not interested in politics.	يقال إن الشباب لا يهتمون بالسياسة	It is said that young people are not interested in politics.		
+ak3-l7	listen	6	هَلِ المَوْضُوعُ سَهْل؟	Answer no, in a full sentence: the topic is not easy.	ليس الموضوع سهلا	The topic is not easy.	لا ليس الموضوع سهلا | الموضوع ليس سهلا | لا الموضوع ليس سهلا | ليس سهلا | لا ليس سهلا	
+ak3-l7	listen	7	ما عَمَلُكِ في هٰذا البَحْث؟	Answer as Lina: your job is to describe the positions.	عملي أن أصف المواقف	My job is to describe the positions.	أن أصف المواقف	
+ak3-l7	together	5	هَلْ يُصَوِّتُ كُلُّ الشَّباب؟	Answer no, in a full sentence: some young people don't vote.	بعض الشباب لا يصوتون	Some young people don't vote.	لا بعض الشباب لا يصوتون | بعضهم لا يصوتون | لا بعضهم لا يصوتون	
+ak3-l8	listen	4	مَاذا يَعْمَلُ أَخُوكِ؟	Answer as Lina: your brother works as a programmer at a foreign company.	يعمل أخي مبرمجا في شركة أجنبية	My brother works as a programmer at a foreign company.	هو مبرمج | أخي يعمل مبرمجا في شركة أجنبية | يعمل مبرمجا في شركة أجنبية | مبرمج	
+ak3-l8	listen	5	مَنْ يُسَيْطِرُ عَلى السُّوق؟	Answer that big companies control the market.	تسيطر الشركات الكبرى على السوق	Big companies control the market.	الشركات الكبرى | الشركات الكبرى تسيطر على السوق	
+ak3-l8	listen	6	مَاذا تَفْعَلِينَ في عَمَلِكِ؟	Answer as Lina, in a full sentence: you translate articles from French into Arabic.	أترجم مقالات من الفرنسية إلى العربية	I translate articles from French into Arabic.	أنا أترجم مقالات من الفرنسية إلى العربية	
+ak3-l8	listen	7	هَلْ لِلْعَوْلَمَةِ فَوائِد؟	Answer yes, in a full sentence: globalization has benefits and harms.	للعولمة فوائد وأضرار	Globalization has benefits and harms.	نعم للعولمة فوائد وأضرار	
+ak3-l8	together	4	هَلْ خَسِرَ العُمّالُ أَعْمالَهُم؟	Answer that some workers lost their jobs.	خسر بعض العمال أعمالهم	Some workers lost their jobs.	بعض العمال خسروا أعمالهم | بعض العمال	
+ak3-l9	listen	5	لِمَاذا شارَكْتِ في المُبادَرَة؟	Answer as Lina: you took part out of a wish to get to know people.	شاركت في المبادرة رغبة في التعارف	I took part in the initiative to get to know people.	رغبة في التعارف | أنا شاركت في المبادرة رغبة في التعارف	
+ak3-l9	listen	6	مَاذا بَدَأَ الجِيرانُ يَفْعَلُون؟	Answer in a full sentence: the neighbors began meeting every month.	بدأ الجيران يلتقون كل شهر	The neighbors began meeting every month.	أخذ الجيران يلتقون كل شهر | شرع الجيران يلتقون كل شهر	
+ak3-l9	listen	7	هَلْ هُناكَ فَرْقٌ بَيْنَ المُواطِنِينَ أَمامَ القانُون؟	Answer with لا: there is no difference between citizens before the law.	لا فرق بين المواطنين أمام القانون	There is no difference between citizens before the law.	لا فرق	
+ak3-l9	together	4	لِمَاذا تَدْفَعُونَ الضَّرائِب؟	Answer for the group: we pay them out of respect for the law.	ندفع الضرائب احتراما للقانون	We pay taxes out of respect for the law.	احتراما للقانون | نحن ندفع الضرائب احتراما للقانون	
+ak3-l10	listen	4	مَاذا تَفْعَلِينَ في البَيْتِ مِنْ أَجْلِ البِيئَة؟	Answer as Lina, in a full sentence: you sort the waste at home.	أفصل النفايات في البيت	I sort the waste at home.	أنا أفصل النفايات في البيت	
+ak3-l10	listen	5	كَيْفَ تَنْتَشِرُ الطّاقَةُ الشَّمْسِيَّة؟	Answer that it is spreading fast.	تنتشر الطاقة الشمسية انتشارا سريعا	Solar energy is spreading fast.	بسرعة | الطاقة الشمسية تنتشر انتشارا سريعا | تنتشر انتشارا سريعا | انتشارا سريعا | تنتشر الطاقة الشمسية بسرعة | الطاقة الشمسية تنتشر بسرعة | تنتشر بسرعة	
+ak3-l10	listen	6	لِمَاذا تَزْرَعُونَ الأَشْجار؟	Answer for the group: we plant them out of care for the environment.	نزرع الأشجار حرصا على البيئة	We plant trees out of care for the environment.	حرصا على البيئة | نحن نزرع الأشجار حرصا على البيئة	
+ak3-l10	listen	7	هَلِ المِياهُ كَثِيرَةٌ في المِنْطَقَة؟	Answer no, in a full sentence: water is scarce in the region.	المياه قليلة في المنطقة	Water is scarce in the region.	لا المياه قليلة في المنطقة	
+ak3-l10	together	3	مَاذا بَدَأْتُمْ تَفْعَلُونَ في الإِذاعَة؟	Answer for the group, in a full sentence: we started putting solar panels on the roof.	بدأنا نركب ألواحا شمسية على السطح	We started putting solar panels on the roof.	نحن بدأنا نركب ألواحا شمسية على السطح	

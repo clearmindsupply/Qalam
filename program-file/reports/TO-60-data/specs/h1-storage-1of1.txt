@@ -1,0 +1,13 @@
+START 2026-12-25T02:04:45Z tree /home/claude/wt/TO-60 head 759df1c dist 17f5e7949d81 load 8.85 9.99 9.00 8/568 30559
+Running 9 tests using 1 worker, shard 1 of 1
+[1/9] [chromium] › tests/e2e/storage.spec.ts:68:1 › the key is kept in memory only: no storage holds it, app routes keep it, and a reload drops it
+[2/9] [chromium] › tests/e2e/storage.spec.ts:168:1 › the typed key never reaches the field value attribute, the page HTML, or a saved copy of the page
+[3/9] [chromium] › tests/e2e/storage.spec.ts:198:1 › leaving Qalam and coming back, by a new open or by back, does not bring the key back
+[4/9] [chromium] › tests/e2e/storage.spec.ts:218:1 › a page that frames Qalam cannot read the key typed into it
+[5/9] [chromium] › tests/e2e/storage.spec.ts:249:1 › a key an earlier version saved is deleted on load, from either store
+[6/9] [chromium] › tests/e2e/storage.spec.ts:319:3 › no screen goes blank over hostile storage: wrong types
+[7/9] [chromium] › tests/e2e/storage.spec.ts:319:3 › no screen goes blank over hostile storage: unreadable JSON
+[8/9] [chromium] › tests/e2e/storage.spec.ts:337:1 › a second window does not turn Check words as I write back off when it saves another setting
+[9/9] [chromium] › tests/e2e/storage.spec.ts:365:1 › a key Claude refuses: Test connection says to check the key above, not "in Settings"
+  9 passed (1.4m)
+END 2026-12-25T02:06:12Z load 9.37 9.90 9.06 8/549 31516

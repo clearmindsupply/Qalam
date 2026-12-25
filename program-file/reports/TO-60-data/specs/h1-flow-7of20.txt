@@ -1,0 +1,12 @@
+START 2026-12-25T02:57:12Z tree /home/claude/wt/TO-60 head b0dce5b dist 17f5e7949d81 load 8.55 9.69 10.46 7/529 18480
+Running 8 tests using 1 worker, shard 7 of 20
+[1/8] [chromium] › tests/e2e/flow.spec.ts:1712:5 › at 1368x912 › AF-6: writing on past a full answer goes on to the longer one, which finishes by itself
+[2/8] [chromium] › tests/e2e/flow.spec.ts:1727:5 › at 1368x912 › AF-6: items that used to stop at a shorter answer wait for Done (m1-l5 نعم, m1-l1 بخير)
+[3/8] [chromium] › tests/e2e/flow.spec.ts:1751:5 › at 1368x912 › TO-53 D: Show me draws on every kind of writing item, Listen and answer included
+[4/8] [chromium] › tests/e2e/flow.spec.ts:1786:5 › at 1368x912 › TO-53 G: the Hint's Arabic word does not touch its speaker button
+[5/8] [chromium] › tests/e2e/flow.spec.ts:1817:5 › at 1368x912 › TO-53 H: on "I worked at a bank." the line highlights عملت and a miss on word 1 is explained against عملت
+[6/8] [chromium] › tests/e2e/flow.spec.ts:1838:5 › at 1368x912 › TO-53 F: skipping a dictation shows the sentence played and its meaning, then Continue moves on
+[7/8] [chromium] › tests/e2e/flow.spec.ts:1875:5 › at 1368x912 › TO-53 C: Listen and answer shows the Hint's answer length, and the short and long answers still count
+[8/8] [chromium] › tests/e2e/flow.spec.ts:1902:5 › at 1368x912 › AF-5: with "Check words as I write" off, nothing is checked by itself and Check word sets the word
+  8 passed (3.6m)
+END 2026-12-25T03:00:49Z load 9.94 9.80 10.34 9/652 19222

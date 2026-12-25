@@ -1,0 +1,20 @@
+head 6a43605, 2026-12-25T04:19:06Z, load 9.54 7.92 4.63
+== npm run check:sinks
+check:sinks: no HTML injection sinks in src/ (T-08).
+rc=0
+== npm run typecheck
+rc=0
+== npm run lint
+rc=0
+== npm run format:check
+Checking formatting...
+All matched files use Prettier code style!
+rc=0
+== npx vitest run
+ Test Files  65 passed (65)
+      Tests  859 passed (859)
+   Start at  23:21:48
+   Duration  163.56s (transform 5.66s, setup 355ms, collect 42.89s, tests 46.04s, environment 42.77s, prepare 10.19s)
+
+rc=0
+end 2026-12-25T04:24:32Z load 8.83 9.89 6.62

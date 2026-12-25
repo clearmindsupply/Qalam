@@ -16,3 +16,13 @@ TO-57 progress log (for resuming after a host restart)
 - B committed b360a37 (dist differs from head-final-b only by fingerprint)
 - lane2.sh started (waits for sweeps.sh): trace, kpads, corpus, D2 on head-final-b
 - specq.sh started on /tmp/to57head (57d58a4)
+- B rule v5 (tight-credit guard on whole-letter path); head-final-b.html replaced by v5; bchain restarted
+- tools/resume.sh restarts every queue after a host restart
+- sweeps.sh rewritten: 1368 now right,drop-last,cut-last (+fm stride 3); partial all-kinds 1368 moved to probe/
+- lane2 now waits for sweeps.sh and specq.sh (killed an early start; trace/head-390 partial kept, resumable)
+- bchain/bchain2 replaced by bchain3.sh (base: short-mid only; drop-last base naming from IV&V sweep 'last')
+- B rule v6 (left-over stroke path; trace: name if either variant bare); head-final-b.html = v6; bchain3 restarted fresh
+- specq stopped by PID (load 14-16); specq2.sh runs all slices on /tmp/to57final after the lanes
+- bpar.sh: second B lane (head-912, base short-mid x3)
+- host restart ~04:00Z; one lane: tools/laneOne.sh (resume.sh restarts it)
+- v7 gate committed 90afb08; head-final-b = v7; laneOne restarted (B head-390 fresh); to57final = 90afb08

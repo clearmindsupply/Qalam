@@ -1,0 +1,14 @@
+
+Running 9 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/storage.spec.ts:68:1 › the key is kept in memory only: no storage holds it, app routes keep it, and a reload drops it (11.0s)
+  ✓  2 [chromium] › tests/e2e/storage.spec.ts:168:1 › the typed key never reaches the field value attribute, the page HTML, or a saved copy of the page (6.5s)
+  ✓  3 [chromium] › tests/e2e/storage.spec.ts:197:1 › leaving Qalam and coming back, by a new open or by back, does not bring the key back (7.2s)
+  ✓  4 [chromium] › tests/e2e/storage.spec.ts:217:1 › a page that frames Qalam cannot read the key typed into it (3.9s)
+  ✓  5 [chromium] › tests/e2e/storage.spec.ts:248:1 › a key an earlier version saved is deleted on load, from either store (6.6s)
+  ✓  6 [chromium] › tests/e2e/storage.spec.ts:318:3 › no screen goes blank over hostile storage: wrong types (21.5s)
+  ✓  7 [chromium] › tests/e2e/storage.spec.ts:318:3 › no screen goes blank over hostile storage: unreadable JSON (20.5s)
+  ✓  8 [chromium] › tests/e2e/storage.spec.ts:336:1 › a second window does not turn Check words as I write back off when it saves another setting (10.6s)
+  ✓  9 [chromium] › tests/e2e/storage.spec.ts:364:1 › a key Claude refuses: Test connection says to check the key above, not "in Settings" (2.9s)
+
+  9 passed (1.6m)

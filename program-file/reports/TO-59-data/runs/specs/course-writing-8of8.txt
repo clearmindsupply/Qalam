@@ -1,0 +1,12 @@
+START 2026-12-25T04:13:00Z head b1e5473 dirty 0 dist 5be32d581fff load 6.16 4.88 2.48 8/412 11994
+Running 6 tests using 1 worker, shard 8 of 8
+[1/6] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: A greener future
+[2/6] [chromium] › tests/e2e/course-writing.spec.ts:139:1 › Show me draws every course word, starts it with a body and draws each hamza or madda straight after its body
+[3/6] [chromium] › tests/e2e/course-writing.spec.ts:179:1 › dots a little off their spot are not called misplaced
+[4/6] [chromium] › tests/e2e/course-writing.spec.ts:191:1 › a different word does not pass
+[5/6] [chromium] › tests/e2e/course-writing.spec.ts:256:3 › the answer line names the item's own sentence (TO-53 items B and C) › every Copy and Trace item that also takes another answer shows its own sentence, first word and label
+[6/6] [chromium] › tests/e2e/course-writing.spec.ts:273:3 › the answer line names the item's own sentence (TO-53 items B and C) › every Listen and answer item in a Listen and write part shows as many slots as the Hint's answer has words
+  Slow test file: [chromium] › tests/e2e/course-writing.spec.ts (9.8m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  6 passed (9.9m)
+END 2026-12-25T04:22:53Z load 12.34 10.47 6.42 9/501 15207

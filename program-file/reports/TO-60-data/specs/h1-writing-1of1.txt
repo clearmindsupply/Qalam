@@ -1,0 +1,22 @@
+START 2026-12-25T02:22:42Z tree /home/claude/wt/TO-60 head b0dce5b dist 17f5e7949d81 load 15.48 13.97 11.96 18/1043 6885
+Running 5 tests using 1 worker, shard 1 of 1
+[1/5] [chromium] › tests/e2e/writing.spec.ts:5:1 › tracing ب with the pen passes and shows the model
+[2/5] [chromium] › tests/e2e/writing.spec.ts:14:1 › copying ث as ت is flagged as a different letter
+[3/5] [chromium] › tests/e2e/writing.spec.ts:28:1 › Show me animates and the next stroke clears it
+[4/5] [chromium] › tests/e2e/writing.spec.ts:50:1 › pen check: eraser, undo, and palm rejection
+[5/5] [chromium] › tests/e2e/writing.spec.ts:86:1 › a Copy pad that takes another answer explains a miss against its own word (الشاي, not شاي)
+  1) [chromium] › tests/e2e/writing.spec.ts:86:1 › a Copy pad that takes another answer explains a miss against its own word (الشاي, not شاي) 
+    Test timeout of 30000ms exceeded.
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../tmp/to60/pw-h1-writing-1/writing-a-Copy-pad-that-ta-18b01-its-own-word-الشاي-not-شاي--chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../../../../tmp/to60/pw-h1-writing-1/writing-a-Copy-pad-that-ta-18b01-its-own-word-الشاي-not-شاي--chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/to60/pw-h1-writing-1/writing-a-Copy-pad-that-ta-18b01-its-own-word-الشاي-not-شاي--chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../../../../tmp/to60/pw-h1-writing-1/writing-a-Copy-pad-that-ta-18b01-its-own-word-الشاي-not-شاي--chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  1 failed
+    [chromium] › tests/e2e/writing.spec.ts:86:1 › a Copy pad that takes another answer explains a miss against its own word (الشاي, not شاي) 
+  4 passed (1.9m)
+END 2026-12-25T02:24:41Z load 17.42 15.20 12.65 14/952 8036

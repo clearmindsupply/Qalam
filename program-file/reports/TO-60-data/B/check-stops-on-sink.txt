@@ -1,0 +1,15 @@
+== npm run check with a planted sink (src/zz-sink-probe.ts, deleted after): stops at check:sinks, before typecheck
+
+> qalam@0.2.0 check
+> npm run check:sinks && npm run typecheck && npm run lint && npm run format:check && npm test && npm run build && npm run test:e2e
+
+
+> qalam@0.2.0 check:sinks
+> node tools/check-sinks.mjs
+
+src/zz-sink-probe.ts:2:  el.insertAdjacentHTML('beforeend', '<b>x</b>');
+check:sinks: 1 HTML injection sink found in src/ (T-08).
+npm run check rc=1
+== drift guard: CI pattern changed in a scratch copy (/tmp/to60base/.github)
+check:sinks: CI's T-08 step does not hold this script's pattern. Make tools/check-sinks.mjs match .github/workflows/ci.yml.
+rc=2

@@ -1,0 +1,12 @@
+== head (working tree, wt/TO-60) : node tools/check-sinks.mjs
+check:sinks: no HTML injection sinks in src/ (T-08).
+rc=0
+== BASE d6b97e6 src/ + .github (git archive in /tmp/to60base), same script
+src/main.test.ts:14:  document.body.innerHTML = '<div id="root"></div>';
+check:sinks: 1 HTML injection sink found in src/ (T-08).
+rc=1
+== CI's own grep, head
+grep rc=1 (1 = no match = CI step passes)
+== CI's own grep, BASE
+src/main.test.ts:14:  document.body.innerHTML = '<div id="root"></div>';
+grep rc=0 (0 = match = CI step fails)

@@ -1,0 +1,5 @@
+START 2026-12-25T04:04:37Z tree /home/claude/wt/TO-60 head 6a43605 dist 3a2076bc9171 load 0.30 0.07 0.02 3/281 9039 (rerun of the failed tests in h1-flow-10of20)
+Running 1 test using 1 worker
+[1/1] [chromium] › tests/e2e/flow.spec.ts:619:5 › at 390x844 › AF-4: never while the pen is down, never a dot alone, and dots added after the body are not cut off
+  1 passed (16.0s)
+END 2026-12-25T04:04:54Z load 0.46 0.11 0.04 3/289 9254

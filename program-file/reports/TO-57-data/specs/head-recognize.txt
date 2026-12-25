@@ -1,0 +1,70 @@
+# 2026-12-25T02:16:13Z tree /tmp/to57head (57d58a4) dist fdc94497614450ee load 14.38 12.34 10.66
+# npx playwright test tests/e2e/recognize.spec.ts --workers=1 --output=/tmp/to57-out-head-recognize
+Running 10 tests using 1 worker
+Lesson scopes: ab-u3 11 words, 11 models in 2942 ms; ab-u9 20 words, 20 models in 2486 ms; m1-l5 34 words, 28 models in 2783 ms; ak1-c6 41 words, 39 models in 4255 ms; ak1-c12 95 words, 73 models in 10258 ms; ak2-l5 148 words, 102 models in 13481 ms; ak3-l1 75 words, 58 models in 7087 ms; ak3-l7 52 words, 45 models in 5358 ms
+┌─────────┬───────────┬──────────────┬──────────────┬─────────────────┬──────────────┬──────┬──────┬──────┬─────────┐
+│ (index) │ lesson    │ ink          │ named        │ best            │ runnerUp     │ miss │ out  │ wall │ maxStep │
+├─────────┼───────────┼──────────────┼──────────────┼─────────────────┼──────────────┼──────┼──────┼──────┼─────────┤
+│ 0       │ 'ab-u3'   │ 'ح'          │ 'ح'          │ 'ح 100'         │ 'ج 59'       │ 31   │ null │ 484  │ 166     │
+│ 1       │ 'ab-u3'   │ 'حب'         │ 'حب'         │ 'حب 99'         │ 'حوت 59'     │ 59   │ null │ 444  │ 157     │
+│ 2       │ 'ab-u3'   │ 'خوخ'        │ 'خوخ'        │ 'خوخ 99'        │ 'تاج 59'     │ 59   │ null │ 476  │ 151     │
+│ 3       │ 'ab-u9'   │ 'البنت'      │ null         │ 'البنت 92'      │ 'البيت 59'   │ 59   │ null │ 585  │ 245     │
+│ 4       │ 'ab-u9'   │ 'الطالب'     │ 'الطالب'     │ 'الطالب 97'     │ 'القمر 59'   │ 59   │ null │ 909  │ 317     │
+│ 5       │ 'ab-u9'   │ 'هي'         │ 'هي'         │ 'هي 100'        │ 'أخي 59'     │ 55   │ null │ 480  │ 214     │
+│ 6       │ 'm1-l5'   │ 'مدينة'      │ 'مدينة'      │ 'مدينة 96'      │ 'جميلة 59'   │ 59   │ null │ 450  │ 149     │
+│ 7       │ 'm1-l5'   │ 'باب'        │ 'باب'        │ 'باب 97'        │ 'الطاولة 59' │ 59   │ null │ 405  │ 131     │
+│ 8       │ 'm1-l5'   │ 'نعم'        │ 'نعم'        │ 'نعم 98'        │ 'هو 59'      │ 59   │ null │ 520  │ 200     │
+│ 9       │ 'ak1-c6'  │ 'أقرأ'       │ 'أقرأ'       │ 'أقرأ 99'       │ 'كرة 59'     │ 54   │ null │ 595  │ 206     │
+│ 10      │ 'ak1-c6'  │ 'أنا'        │ 'أنا'        │ 'أنا 99'        │ 'أن 86'      │ 35   │ null │ 338  │ 118     │
+│ 11      │ 'ak1-c6'  │ 'معيد'       │ null         │ 'وقت 59'        │ 'المصري 59'  │ 59   │ null │ 475  │ 167     │
+│ 12      │ 'ak1-c12' │ 'لله'        │ null         │ 'لله 99'        │ 'الله 91'    │ 57   │ null │ 556  │ 257     │
+│ 13      │ 'ak1-c12' │ 'الإسكندرية' │ 'الإسكندرية' │ 'الإسكندرية 96' │ 'العربية 59' │ 59   │ null │ 613  │ 200     │
+│ 14      │ 'ak1-c12' │ 'عملي'       │ null         │ 'عملي 59'       │ 'ليلى 59'    │ 59   │ null │ 724  │ 270     │
+│ 15      │ 'ak2-l5'  │ 'أعرف'       │ 'أعرف'       │ 'أعرف 97'       │ 'أسكن 59'    │ 59   │ null │ 540  │ 179     │
+│ 16      │ 'ak2-l5'  │ 'يجب'        │ 'يجب'        │ 'يجب 99'        │ 'الصداقة 59' │ 59   │ null │ 449  │ 144     │
+│ 17      │ 'ak2-l5'  │ 'ما'         │ 'ما'         │ 'ما 100'        │ 'ه 82'       │ 48   │ null │ 537  │ 202     │
+│ 18      │ 'ak3-l1'  │ 'أنا'        │ 'أنا'        │ 'أنا 99'        │ 'إن 86'      │ 48   │ null │ 401  │ 135     │
+│ 19      │ 'ak3-l1'  │ 'طويلة'      │ 'طويلة'      │ 'طويلة 98'      │ 'القراءة 59' │ 59   │ null │ 590  │ 203     │
+│ 20      │ 'ak3-l1'  │ 'إن'         │ null         │ 'إن 95'         │ 'أنا 90'     │ 58   │ null │ 536  │ 175     │
+│ 21      │ 'ak3-l7'  │ 'الموضوع'    │ 'الموضوع'    │ 'الموضوع 97'    │ 'الصورة 59'  │ 59   │ null │ 1046 │ 359     │
+│ 22      │ 'ak3-l7'  │ 'المشاركة'   │ 'المشاركة'   │ 'المشاركة 98'   │ 'يختار 59'   │ 59   │ null │ 836  │ 268     │
+│ 23      │ 'ak3-l7'  │ 'كانت'       │ null         │ 'كانت 98'       │ 'اللغة 89'   │ 56   │ null │ 514  │ 170     │
+└─────────┴───────────┴──────────────┴──────────────┴─────────────────┴──────────────┴──────┴──────┴──────┴─────────┘
+Named 18 of 24 (75.0%), every one right.
+  ✓   1 [chromium] › tests/e2e/recognize.spec.ts:408:3 › recognizer on synthetic ink (AF-9) › ink of a lesson word, scored as a miss against a different target, names that word and no other (8.5s)
+Out of scope: 0 of 24 named (none).
+  ✓   2 [chromium] › tests/e2e/recognize.spec.ts:434:3 › recognizer on synthetic ink (AF-9) › ink of a word removed from the scope names nothing (22ms)
+  ✘   3 [chromium] › tests/e2e/recognize.spec.ts:442:3 › recognizer on synthetic ink (AF-9) › with exclude, the missed target is never named, even when its own ink is written (31.7s)
+  -   4 [chromium] › tests/e2e/recognize.spec.ts:490:3 › recognizer on synthetic ink (AF-9) › a run takes under 250 ms at lesson scope with a shortlist of 3, models built beforehand
+  -   5 [chromium] › tests/e2e/recognize.spec.ts:505:3 › recognizer on synthetic ink (AF-9) › the runner yields between scorer calls, cancels on pen down, and never accepts
+  -   6 [chromium] › tests/e2e/recognize.spec.ts:581:3 › recognizer on synthetic ink (AF-9) › the explain row names the written word only when the recognizer is confident
+  -   7 [chromium] › tests/e2e/recognize.spec.ts:621:3 › recognizer on synthetic ink (AF-9) › letters: ranking without the look-alike check names the same letters, in under 250 ms
+  -   8 [chromium] › tests/e2e/recognize.spec.ts:704:3 › recognizer on synthetic ink (AF-9) › with no models built, a run builds them one per macrotask and each step stays short
+  -   9 [chromium] › tests/e2e/recognize.spec.ts:743:3 › recognizer on synthetic ink (AF-9) › makes no network request: everything is read from the page itself
+  ✘  10 [chromium] › tests/e2e/recognize.spec.ts:758:1 › R-104 known failure: ink of ألعب, out of scope, is neither named nor accepted as أحب (12.3s)
+  1) [chromium] › tests/e2e/recognize.spec.ts:442:3 › recognizer on synthetic ink (AF-9) › with exclude, the missed target is never named, even when its own ink is written 
+    Test timeout of 30000ms exceeded.
+    Error: page.evaluate: Target page, context or browser has been closed
+      441 |
+      442 |   test('with exclude, the missed target is never named, even when its own ink is written', async () => {
+    > 443 |     const res = await page.evaluate(
+          |                            ^
+      444 |       async ({ list, PAD }) => {
+      445 |         // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      446 |         const q = (window as any).__qalam;
+        at /tmp/to57head/tests/e2e/recognize.spec.ts:443:28
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../to57-out-head-recognize/recognize-recognizer-on-sy-ea2b8-when-its-own-ink-is-written-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../to57-out-head-recognize/recognize-recognizer-on-sy-ea2b8-when-its-own-ink-is-written-chromium/error-context.md
+    Error Context: ../to57-out-head-recognize/recognize-recognizer-on-sy-ea2b8-when-its-own-ink-is-written-chromium/error-context.md
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../to57-out-head-recognize/recognize-recognizer-on-sy-ea2b8-when-its-own-ink-is-written-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../to57-out-head-recognize/recognize-recognizer-on-sy-ea2b8-when-its-own-ink-is-written-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  1 failed
+    [chromium] › tests/e2e/recognize.spec.ts:442:3 › recognizer on synthetic ink (AF-9) › with exclude, the missed target is never named, even when its own ink is written 
+  6 did not run
+  3 passed (2.9m)
+EXIT 1 at 2026-12-25T02:19:12Z load 13.75 13.07 11.25

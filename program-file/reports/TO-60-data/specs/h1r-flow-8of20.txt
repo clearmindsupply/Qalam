@@ -1,0 +1,28 @@
+START 2026-12-25T04:12:40Z tree /home/claude/wt/TO-60 head 6a43605 dist 3a2076bc9171 load 6.15 4.80 2.40 3/414 11765 (rerun of the failed tests in h1-flow-8of20)
+Running 2 tests using 1 worker
+[1/2] [chromium] › tests/e2e/flow.spec.ts:1929:5 › at 1368x912 › TO-54 A: تخرجت then من at once, both at 0.7 of the line size: تخرجت is set right at من’s first pen-up
+[2/2] [chromium] › tests/e2e/flow.spec.ts:1956:5 › at 1368x912 › TO-54 B: a wrong word that kept the next word’s strokes misses at once, alone, and the next word stays
+  1) [chromium] › tests/e2e/flow.spec.ts:1956:5 › at 1368x912 › TO-54 B: a wrong word that kept the next word’s strokes misses at once, alone, and the next word stays 
+    Error: expect(received).toBeLessThan(expected)
+    Expected: < 400
+    Received:   512.3999999999069
+      1974 |       const r = await rec(page);
+      1975 |       // Shown at the next word's last pen-up, long before a pause could end it.
+    > 1976 |       expect(shown - r.ups.at(-1)!).toBeLessThan(400);
+           |                                     ^
+      1977 |       await expect(bar(page)).toHaveAttribute('data-state', 'wrong');
+      1978 |       // The red line is under the wrong word only.
+      1979 |       const cue = await page.locator('.flow-cue.is-miss').evaluate((e) => ({ left: parseFloat((e as HTMLElement).style.left) }));
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../tmp/to60/pw-h1-flow-8/flow-at-1368x912-TO-54-B-a-2be33-one-and-the-next-word-stays-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../../../../tmp/to60/pw-h1-flow-8/flow-at-1368x912-TO-54-B-a-2be33-one-and-the-next-word-stays-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/to60/pw-h1-flow-8/flow-at-1368x912-TO-54-B-a-2be33-one-and-the-next-word-stays-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../../../../tmp/to60/pw-h1-flow-8/flow-at-1368x912-TO-54-B-a-2be33-one-and-the-next-word-stays-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  1 failed
+    [chromium] › tests/e2e/flow.spec.ts:1956:5 › at 1368x912 › TO-54 B: a wrong word that kept the next word’s strokes misses at once, alone, and the next word stays 
+  1 passed (28.8s)
+END 2026-12-25T04:13:10Z load 6.28 4.95 2.53 3/410 12159

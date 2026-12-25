@@ -1,0 +1,87 @@
+# 2026-12-25T02:43:22Z tree /tmp/to57base (d6b97e6 + tests/e2e flow.spec.ts and writing.spec.ts from bae48e8) dist 35f170152992b58c load 9.96 9.62 10.94
+# npx playwright test tests/e2e/flow.spec.ts --workers=1 --output=/tmp/to57-out-pins-base-flow -g ك has the dots|cut short is a miss
+Running 3 tests using 1 worker
+  ✘  1 [chromium] › tests/e2e/flow.spec.ts:2801:3 › at 390x844 on the line, a word ending in ك has the dots its letters have › ما اسمك: اسمك is set right (23.8s)
+  ✘  2 [chromium] › tests/e2e/flow.spec.ts:2834:3 › at 1368x912, هذا with ذ cut short is a miss that does not say its alif is missing (25.2s)
+  ✘  3 [chromium] › tests/e2e/flow.spec.ts:2834:3 › at 390x844, هذا with ذ cut short is a miss that does not say its alif is missing (21.4s)
+  1) [chromium] › tests/e2e/flow.spec.ts:2801:3 › at 390x844 on the line, a word ending in ك has the dots its letters have › ما اسمك: اسمك is set right 
+    TimeoutError: page.waitForFunction: Timeout 8000ms exceeded.
+       95 | /** Wait, within a frame, until the recorder has seen more than `n` typed words; returns the newest. */
+       96 | const nextSet = async (page: Page, n: number) => {
+    >  97 |   await page.waitForFunction((k) => (window as unknown as { __flow: Rec }).__flow.sets.length > k, n, { polling: 'raf', timeout: 8000 });
+          |              ^
+       98 |   return (await rec(page)).sets[n];
+       99 | };
+      100 | /** The print width of a word at F, as the line measures it (needsLift, 2.5). */
+        at nextSet (/tmp/to57base/tests/e2e/flow.spec.ts:97:14)
+        at /tmp/to57base/tests/e2e/flow.spec.ts:2823:19
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../to57-out-pins-base-flow/flow-at-390x844-on-the-lin-ff14b-e-ما-اسمك-اسمك-is-set-right-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../to57-out-pins-base-flow/flow-at-390x844-on-the-lin-ff14b-e-ما-اسمك-اسمك-is-set-right-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../to57-out-pins-base-flow/flow-at-390x844-on-the-lin-ff14b-e-ما-اسمك-اسمك-is-set-right-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../to57-out-pins-base-flow/flow-at-390x844-on-the-lin-ff14b-e-ما-اسمك-اسمك-is-set-right-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  2) [chromium] › tests/e2e/flow.spec.ts:2834:3 › at 1368x912, هذا with ذ cut short is a miss that does not say its alif is missing 
+    Error: expect(locator).not.toContainText(expected) failed
+    Locator: locator('.slip-row.is-why')
+    Expected substring: not "last letter"
+    Received string: "WhyThe last letter, ا, is missing. Finish the word."
+    Timeout: 5000ms
+    Call log:
+      - Expect "not toContainText" locator('.slip-row.is-why') with timeout 5000ms
+      - waiting for locator('.slip-row.is-why')
+        13 × locator resolved to <div class="slip-row is-why">…</div>
+           - unexpected value "WhyThe last letter, ا, is missing. Finish the word."
+      2851 |     await expect(bar(page)).toHaveAttribute('data-state', 'wrong', { timeout: 8000 });
+      2852 |     await expect(page.locator('.slip-row.is-answer')).toContainText('Word 2 is ');
+    > 2853 |     await expect(page.locator('.slip-row.is-why')).not.toContainText('last letter');
+           |                                                        ^
+      2854 |     await expect(page.locator('.slip-row.is-why')).toContainText('Compare');
+      2855 |   });
+      2856 |
+        at /tmp/to57base/tests/e2e/flow.spec.ts:2853:56
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../to57-out-pins-base-flow/flow-at-1368x912-هذا-with--66ca0-not-say-its-alif-is-missing-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../to57-out-pins-base-flow/flow-at-1368x912-هذا-with--66ca0-not-say-its-alif-is-missing-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../to57-out-pins-base-flow/flow-at-1368x912-هذا-with--66ca0-not-say-its-alif-is-missing-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../to57-out-pins-base-flow/flow-at-1368x912-هذا-with--66ca0-not-say-its-alif-is-missing-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  3) [chromium] › tests/e2e/flow.spec.ts:2834:3 › at 390x844, هذا with ذ cut short is a miss that does not say its alif is missing 
+    Error: expect(locator).not.toContainText(expected) failed
+    Locator: locator('.slip-row.is-why')
+    Expected substring: not "last letter"
+    Received string: "WhyThe last letter, ا, is missing. Finish the word."
+    Timeout: 5000ms
+    Call log:
+      - Expect "not toContainText" locator('.slip-row.is-why') with timeout 5000ms
+      - waiting for locator('.slip-row.is-why')
+        14 × locator resolved to <div class="slip-row is-why">…</div>
+           - unexpected value "WhyThe last letter, ا, is missing. Finish the word."
+      2851 |     await expect(bar(page)).toHaveAttribute('data-state', 'wrong', { timeout: 8000 });
+      2852 |     await expect(page.locator('.slip-row.is-answer')).toContainText('Word 2 is ');
+    > 2853 |     await expect(page.locator('.slip-row.is-why')).not.toContainText('last letter');
+           |                                                        ^
+      2854 |     await expect(page.locator('.slip-row.is-why')).toContainText('Compare');
+      2855 |   });
+      2856 |
+        at /tmp/to57base/tests/e2e/flow.spec.ts:2853:56
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../to57-out-pins-base-flow/flow-at-390x844-هذا-with-ذ-1bc93-not-say-its-alif-is-missing-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../to57-out-pins-base-flow/flow-at-390x844-هذا-with-ذ-1bc93-not-say-its-alif-is-missing-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../to57-out-pins-base-flow/flow-at-390x844-هذا-with-ذ-1bc93-not-say-its-alif-is-missing-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../to57-out-pins-base-flow/flow-at-390x844-هذا-with-ذ-1bc93-not-say-its-alif-is-missing-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  3 failed
+    [chromium] › tests/e2e/flow.spec.ts:2801:3 › at 390x844 on the line, a word ending in ك has the dots its letters have › ما اسمك: اسمك is set right 
+    [chromium] › tests/e2e/flow.spec.ts:2834:3 › at 1368x912, هذا with ذ cut short is a miss that does not say its alif is missing 
+    [chromium] › tests/e2e/flow.spec.ts:2834:3 › at 390x844, هذا with ذ cut short is a miss that does not say its alif is missing 
+EXIT 1 at 2026-12-25T02:44:51Z load 10.95 10.05 10.97

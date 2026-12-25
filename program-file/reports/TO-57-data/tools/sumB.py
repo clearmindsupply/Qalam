@@ -1,59 +1,62 @@
-# TO-57 B: the last-letter naming rule's measure (lastInk: ink over the last letter's place, as a share of the letter)
-# for complete words, drop-last inks and short-middle inks, and how many misses name the last letter, head beside base.
-# A miss "from the check" is one where the ink fits the word without its last letter better (by 0.05 for a shorter word
-# of one letter) and has its dots; head names the letter only then and only when lastInk < 0.3.
-# Usage: python3 sumB.py [size ...]    reads B/head-<size>.jsonl, B/head-<size>-right.jsonl, B/base-<size>.jsonl
+# TO-57 B and C.3: when a miss names the last letter, head beside d6b97e6.
+# d6b97e6 names the last letter on every miss from the last-letter check, so "named on d6b97e6" is "refused by the
+# check". For drop-last inks it comes from TO-56 IV&V's sweep rows (b7d97f6 = d6b97e6's code, the same ink and seeds as
+# lastink.mjs's pad(); `last` marks the hint); for short-middle inks from B/base-<size>.jsonl. lastInk (ink over the last
+# letter's place, as a share of the letter; the letter is named under 0.3) is in head files run with lastLetterFit.
+# Usage: python3 sumB.py [size ...]
 import json, sys, os
 B = '/home/claude/qalam/program-file/reports/TO-57-data/B/'
-def load(f):
+IV = '/home/claude/qalam/program-file/verification/TO-56-ivv/sweep/'
+def load(p):
     rows = []
-    if not os.path.exists(B + f): return rows
-    for l in open(B + f):
-        r = json.loads(l)
+    if not os.path.exists(p): return rows
+    for l in open(p):
+        try: r = json.loads(l)
+        except Exception: continue
         if 'w' in r:
             for x in r['rows']:
                 x['w'] = r['w']; x['l1'] = r.get('l1'); rows.append(x)
     return rows
 def q(v):
     v = sorted(v); n = len(v)
-    if not n: return 'n 0'
+    if not n: return 'none'
     return 'n %d: min %.2f, p05 %.2f, p25 %.2f, median %.2f, p75 %.2f, p95 %.2f, max %.2f' % (n, v[0], v[n//20], v[n//4], v[n//2], v[-1-n//4], v[-1-n//20], v[-1])
-def fired(x):
-    n1 = len([c for c in x['w'] if not '\u064b' <= c <= '\u0652']) - 1
-    return x.get('fit') is not None and x['fit'] > x['own'] + (0.05 if n1 == 1 else 0) and x['sdots'] == 1 and x['s'] < 60
-def hist(v):
-    bins = [0, 0.001, 0.1, 0.2, 0.3, 0.5, 0.7, 0.9, 1.0001]
-    out = []
-    for a, b in zip(bins, bins[1:]): out.append('%s-%s:%d' % (a, round(b, 2), sum(1 for t in v if a <= t < b)))
-    return ' '.join(out)
+def bins(v):
+    edges = [(0, 0.0005), (0.0005, 0.3), (0.3, 0.7), (0.7, 1.0001)]
+    return ', '.join('%s to %s: %d' % (a if a else 0, round(b, 2), sum(1 for t in v if a <= t < b)) for a, b in edges)
 for sz in (sys.argv[1:] or ['1368', '390', '912']):
-    h = load(f'head-{sz}.jsonl') + load(f'head-{sz}-right.jsonl'); b = load(f'base-{sz}.jsonl')
-    if not h: continue
-    words = len({x['w'] for x in h}); loads = sorted(x['l1'] for x in h if x['l1'] is not None)
-    print(f'== {sz}: {words} words on head, load {loads[0]} to {loads[-1]}')
-    for kind in ['right', 'drop-last', 'short-mid']:
-        xs = [x for x in h if x['kind'] == kind]
-        if not xs: continue
-        f = [x for x in xs if fired(x)]
-        print(f'  {kind}: {len(xs)} inks, accepted {sum(x["acc"] for x in xs)}, refused by the last-letter check {len(f)}, named on head {sum(x["named"] for x in xs)}')
+    h = load(B + f'head-{sz}.jsonl'); b = load(B + f'base-{sz}.jsonl')
+    if not h: print(f'== {sz}: no head file'); continue
+    loads = sorted(x['l1'] for x in h if x['l1'] is not None)
+    print(f'== {sz}: {len({x["w"] for x in h})} words on head (load {loads[0]} to {loads[-1]}); base short-middle file: {len({x["w"] for x in b})} words')
+    xs = [x for x in h if x['kind'] == 'right']
+    if xs:
         v = [x['lastInk'] for x in xs if x.get('lastInk') is not None]
-        print(f'    lastInk, all inks: {q(v)}')
-        print(f'      bins {hist(v)}')
-        v = [x['lastInk'] for x in f if x.get('lastInk') is not None]
-        print(f'    lastInk, refused by the check: {q(v)}')
-        print(f'      bins {hist(v)}')
-        if kind == 'drop-last':
-            nn = [x for x in f if not x['named']]
-            print(f'    refused by the check and not named on head: {len(nn)} {[(x["w"], x["k"], x["lastInk"]) for x in nn][:10]}')
-        if kind == 'short-mid':
-            nm = [x for x in xs if x['named']]
-            print(f'    named on head: {len(nm)} {[(x["w"], x["letter"], x["cut"], x["k"], x["lastInk"]) for x in nm][:12]}')
-    if b:
-        bi = {(x['w'], x['kind'], x.get('at'), x.get('cut'), x['k']): x for x in b}
-        for kind in ['drop-last', 'short-mid']:
-            hs = [x for x in h if x['kind'] == kind]
-            pairs = [(bi.get((x['w'], x['kind'], x.get('at'), x.get('cut'), x['k'])), x) for x in hs]
-            pairs = [(y, x) for y, x in pairs if y]
-            if not pairs: continue
-            lost = [(x['w'], x['k']) for y, x in pairs if y['named'] and not x['named']]
-            print(f'  {kind} on both builds: {len(pairs)} inks; named on base {sum(y["named"] for y, x in pairs)}, on head {sum(x["named"] for y, x in pairs)}; named on base, not on head: {len(lost)} {lost[:10]}; accepted base {sum(y["acc"] for y, x in pairs)}, head {sum(x["acc"] for y, x in pairs)}')
+        print(f'  complete words: {len(xs)} inks, accepted {sum(x["acc"] for x in xs)}, named {sum(x["named"] for x in xs)}; lastInk (never used: the check refuses none) {q(v)}; {bins(v)}')
+    iv = {}
+    for r in load(IV + f'head-{sz}.jsonl'):
+        if r['kind'] == 'drop-last': iv[(r['w'], r['k'])] = r
+    xs = [x for x in h if x['kind'] == 'drop-last' and (x['w'], x['k']) in iv]
+    nb = [x for x in xs if iv[(x['w'], x['k'])].get('last')]
+    lost = [(x['w'], x['k']) for x in nb if not x['named']]
+    extra = [(x['w'], x['k']) for x in xs if x['named'] and not iv[(x['w'], x['k'])].get('last')]
+    print(f'  drop-last: {len(xs)} inks, accepted base {sum(iv[(x["w"], x["k"])]["fin"] for x in xs)} head {sum(x["acc"] for x in xs)}, same score {sum(1 for x in xs if x["s"] == iv[(x["w"], x["k"])]["s"])}; refused by the check (named on d6b97e6) {len(nb)}, still named on head {len(nb) - len(lost)}; lost {len(lost)} {lost[:8]}; named on head only {len(extra)}')
+    v = [x['lastInk'] for x in nb if x.get('lastInk') is not None]
+    if v: print(f'    lastInk over those {len(nb)}: {q(v)}; {bins(v)}')
+    xs = [x for x in h if x['kind'] == 'short-mid']
+    bi = {(x['w'], x.get('at'), x.get('cut'), x['k']): x for x in b if x['kind'] == 'short-mid'}
+    pairs = [(bi.get((x['w'], x.get('at'), x.get('cut'), x['k'])), x) for x in xs]
+    pairs = [(y, x) for y, x in pairs if y]
+    words = {x['w'] for x in xs}
+    print(f'  short-middle: {len(xs)} inks on {len(words)} words (a middle د, ذ, ر, ز or و cut by 0.35 or 0.6 of its width, three sizes of ink); with a base row {len(pairs)}')
+    if pairs:
+        fired = [(y, x) for y, x in pairs if y['named']]
+        still = [(x['w'], x['letter'], x['cut'], x['k']) for y, x in fired if x['named']]
+        print(f'    accepted base {sum(y["acc"] for y, x in pairs)} head {sum(x["acc"] for y, x in pairs)}; refused by the check, so named, on d6b97e6: {len(fired)}; named on head: {sum(x["named"] for y, x in pairs)} ({len(still)} of them) {still}')
+        byc = {}
+        for y, x in fired: byc.setdefault(x['cut'], [0, 0]); byc[x['cut']][0] += 1; byc[x['cut']][1] += x['named']
+        print(f'    by cut (refused, named on head): {byc}')
+        v = [x['lastInk'] for y, x in fired if x.get('lastInk') is not None]
+        if v: print(f'    lastInk over the {len(fired)} refused: {q(v)}; {bins(v)}')
+    else:
+        print(f'    named on head: {sum(x["named"] for x in xs)} {[(x["w"], x["letter"], x["cut"], x["k"]) for x in xs if x["named"]][:12]}')

@@ -1,0 +1,26 @@
+START 2026-12-25T04:08:48Z tree /home/claude/wt/TO-60 head 6a43605 dist 3a2076bc9171 load 5.77 3.25 1.35 5/415 10475 (rerun of the failed tests in h1-flow-17of20)
+Running 1 test using 1 worker
+[1/1] [chromium] › tests/e2e/flow.spec.ts:1956:5 › at 390x844 › TO-54 B: a wrong word that kept the next word’s strokes misses at once, alone, and the next word stays
+  1) [chromium] › tests/e2e/flow.spec.ts:1956:5 › at 390x844 › TO-54 B: a wrong word that kept the next word’s strokes misses at once, alone, and the next word stays 
+    Error: expect(received).toBeLessThan(expected)
+    Expected: < 400
+    Received:   462.3999999999651
+      1974 |       const r = await rec(page);
+      1975 |       // Shown at the next word's last pen-up, long before a pause could end it.
+    > 1976 |       expect(shown - r.ups.at(-1)!).toBeLessThan(400);
+           |                                     ^
+      1977 |       await expect(bar(page)).toHaveAttribute('data-state', 'wrong');
+      1978 |       // The red line is under the wrong word only.
+      1979 |       const cue = await page.locator('.flow-cue.is-miss').evaluate((e) => ({ left: parseFloat((e as HTMLElement).style.left) }));
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../tmp/to60/pw-h1-flow-17/flow-at-390x844-TO-54-B-a--99de0-one-and-the-next-word-stays-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../../../../tmp/to60/pw-h1-flow-17/flow-at-390x844-TO-54-B-a--99de0-one-and-the-next-word-stays-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/to60/pw-h1-flow-17/flow-at-390x844-TO-54-B-a--99de0-one-and-the-next-word-stays-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../../../../tmp/to60/pw-h1-flow-17/flow-at-390x844-TO-54-B-a--99de0-one-and-the-next-word-stays-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  1 failed
+    [chromium] › tests/e2e/flow.spec.ts:1956:5 › at 390x844 › TO-54 B: a wrong word that kept the next word’s strokes misses at once, alone, and the next word stays 
+END 2026-12-25T04:09:03Z load 5.73 3.37 1.42 3/414 10641

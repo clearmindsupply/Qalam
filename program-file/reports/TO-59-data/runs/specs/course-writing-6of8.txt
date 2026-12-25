@@ -1,0 +1,10 @@
+START 2026-12-25T04:04:27Z head b1e5473 dirty 0 dist 5be32d581fff load 0.08 0.02 0.01 1/142 8869
+Running 6 tests using 1 worker, shard 6 of 8
+[1/6] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Two: Holidays and feasts
+[2/6] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Two: In the news
+[3/6] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Two: University today
+[4/6] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: Writers and their books
+[5/6] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: Women, work and the law
+[6/6] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part Three: Old tales today
+  6 passed (4.1m)
+END 2026-12-25T04:08:36Z load 5.70 3.11 1.27 6/420 10258

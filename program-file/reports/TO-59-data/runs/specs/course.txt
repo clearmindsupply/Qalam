@@ -1,0 +1,25 @@
+START 2026-12-25T03:10:43Z head b1e5473 dirty 0 dist 5be32d581fff load 11.94 10.41 10.25 12/779 22388
+Running 19 tests using 1 worker
+[1/19] [chromium] › tests/e2e/course.spec.ts:26:1 › home shows the course path by module, and a unit title opens its conversation and parts
+[2/19] [chromium] › tests/e2e/course.spec.ts:51:1 › each part row says what that part does, and counts its items as the item counter does (40A-14)
+[3/19] [chromium] › tests/e2e/course.spec.ts:87:1 › the top card starts at the first unfinished part
+[4/19] [chromium] › tests/e2e/course.spec.ts:101:1 › the practice tab has a button for every practice method
+[5/19] [chromium] › tests/e2e/course.spec.ts:122:1 › a practice drill runs a round from the chosen module, then offers a new round
+[6/19] [chromium] › tests/e2e/course.spec.ts:138:1 › arrow keys move between the home tabs
+[7/19] [chromium] › tests/e2e/course.spec.ts:146:1 › the conversation plays line by line in a man’s and a woman’s voice
+[8/19] [chromium] › tests/e2e/course.spec.ts:161:1 › transliteration and English can be hidden
+[9/19] [chromium] › tests/e2e/course.spec.ts:173:1 › a new word plays from its vowelled form
+[10/19] [chromium] › tests/e2e/course.spec.ts:179:1 › listen and write: the audio plays, the words stay hidden, and each word is set as it passes
+[11/19] [chromium] › tests/e2e/course.spec.ts:212:1 › listen and answer accepts any of the listed answers, word by word
+[12/19] [chromium] › tests/e2e/course.spec.ts:237:1 › a full sentence is written one word at a time: a wrong word is shown, retried, or filled in
+[13/19] [chromium] › tests/e2e/course.spec.ts:293:1 › missed items come back in review on both tabs
+[14/19] [chromium] › tests/e2e/course.spec.ts:318:1 › the review card says when the next review is
+[15/19] [chromium] › tests/e2e/course.spec.ts:330:1 › finishing a part marks it done on the lesson and on the path
+[16/19] [chromium] › tests/e2e/course.spec.ts:352:1 › All together leads to Write about it, and the last letters unit leads to the next lesson
+[17/19] [chromium] › tests/e2e/course.spec.ts:375:1 › the lesson page names its unit as its module does, and lists only the words the unit teaches (40B-14, 40A-14)
+[18/19] [chromium] › tests/e2e/course.spec.ts:400:1 › the lesson page says under its title what Write about it asks, in the same plain words (TO-49 D)
+[19/19] [chromium] › tests/e2e/course.spec.ts:427:1 › a part summary reads cleanly after a title that ends in "?", and the last part of a unit leads to the next unit (40A-27, 40B-14)
+  Slow test file: [chromium] › tests/e2e/course.spec.ts (5.1m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  19 passed (5.3m)
+END 2026-12-25T03:16:02Z load 13.33 13.39 11.75 12/646 24860

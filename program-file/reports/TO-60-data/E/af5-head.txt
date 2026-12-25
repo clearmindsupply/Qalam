@@ -1,0 +1,8 @@
+  ✓  4 [chromium] › tests/e2e/flow.spec.ts:1902:5 › at 1368x912 › AF-5: with "Check words as I write" off, nothing is checked by itself and Check word sets the word (11.0s)
+  ✓  5 [chromium] › tests/e2e/flow.spec.ts:598:7 › at 390x844 › AF-5: the short pause sets a word 700 ms after the pen-up, with the wait line from 40 percent (6.3s)
+  ✓  6 [chromium] › tests/e2e/flow.spec.ts:598:7 › at 390x844 › AF-5: the normal pause sets a word 1200 ms after the pen-up, with the wait line from 40 percent (7.4s)
+  ✓  7 [chromium] › tests/e2e/flow.spec.ts:598:7 › at 390x844 › AF-5: the long pause sets a word 2000 ms after the pen-up, with the wait line from 40 percent (7.5s)
+  ✓  8 [chromium] › tests/e2e/flow.spec.ts:1902:5 › at 390x844 › AF-5: with "Check words as I write" off, nothing is checked by itself and Check word sets the word (11.0s)
+  ✓  9 [chromium] › tests/e2e/flow.spec.ts:2252:1 › AF-5: the two settings sit under Grading, persist, travel in the progress file, and come back with it (6.9s)
+
+  9 passed (1.4m)

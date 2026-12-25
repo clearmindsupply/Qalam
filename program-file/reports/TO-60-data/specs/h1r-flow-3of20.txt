@@ -1,0 +1,29 @@
+START 2026-12-25T04:10:03Z tree /home/claude/wt/TO-60 head 6a43605 dist 3a2076bc9171 load 5.77 3.83 1.70 7/412 11198 (rerun of the failed tests in h1-flow-3of20)
+Running 2 tests using 1 worker
+[1/2] [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: لم at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke
+  1) [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: لم at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke 
+    Error: لم 1.3x by next
+    expect(received).toBeLessThan(expected)
+    Expected: < 400
+    Received:   406.70000000001164
+      1020 |               expect(set.word, at).toBe(s.w);
+      1021 |               // At the pen-up of the next word's first stroke, long before a pause, under the floor or not (R-90).
+    > 1022 |               expect(set.t - r.ups[n0 + one.length], at).toBeLessThan(400);
+           |                                                          ^
+      1023 |             }
+      1024 |             expect((await nextSet(page, 1)).word, at).toBe(s.next);
+      1025 |             await expect(page.locator('.aword').nth(0), at).toHaveClass(/is-set/);
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../tmp/to60/pw-h1-flow-3/flow-at-1368x912-R-87-R-90-e82e0-he-next-word-s-first-stroke-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../../../../tmp/to60/pw-h1-flow-3/flow-at-1368x912-R-87-R-90-e82e0-he-next-word-s-first-stroke-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/to60/pw-h1-flow-3/flow-at-1368x912-R-87-R-90-e82e0-he-next-word-s-first-stroke-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../../../../tmp/to60/pw-h1-flow-3/flow-at-1368x912-R-87-R-90-e82e0-he-next-word-s-first-stroke-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+[2/2] [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: لقد at 0.75x, 1x and 1.3x is set right by the pause (under the floor: by the cued Check word) and by the next word's first stroke
+  1 failed
+    [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: لم at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke 
+  1 passed (2.3m)
+END 2026-12-25T04:12:21Z load 6.23 4.71 2.32 3/414 11591

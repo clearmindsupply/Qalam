@@ -1,0 +1,12 @@
+# 2026-12-25T01:34:10Z tree /tmp/to57head (57d58a4) dist fdc94497614450ee load 7.62 6.35 5.91
+# npx playwright test tests/e2e/writing.spec.ts --workers=1 --output=/tmp/to57-out-head-writing
+Running 7 tests using 1 worker
+  ✓  1 [chromium] › tests/e2e/writing.spec.ts:5:1 › tracing ب with the pen passes and shows the model (11.2s)
+  ✓  2 [chromium] › tests/e2e/writing.spec.ts:14:1 › copying ث as ت is flagged as a different letter (10.4s)
+  ✓  3 [chromium] › tests/e2e/writing.spec.ts:28:1 › Show me animates and the next stroke clears it (6.4s)
+  ✓  4 [chromium] › tests/e2e/writing.spec.ts:50:1 › pen check: eraser, undo, and palm rejection (10.8s)
+  ✓  5 [chromium] › tests/e2e/writing.spec.ts:117:3 › at 390x844, a word ending in ك has the dots its letters have › the model of حالك, يشارك, الاستهلاك, الكعك and الأسلوب on the pad has the letters’ dots, and the font’s ink passes (7.1s)
+  ✓  6 [chromium] › tests/e2e/writing.spec.ts:153:3 › at 390x844, a word ending in ك has the dots its letters have › on the الكعك Copy pad, the word written with the pen passes (19.8s)
+  ✓  7 [chromium] › tests/e2e/writing.spec.ts:175:1 › a Copy pad that takes another answer explains a miss against its own word (الشاي, not شاي) (16.8s)
+  7 passed (1.5m)
+EXIT 0 at 2026-12-25T01:35:40Z load 8.49 6.98 6.18

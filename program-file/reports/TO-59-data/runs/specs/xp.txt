@@ -1,0 +1,21 @@
+START 2026-12-25T03:19:24Z head b1e5473 dirty 0 dist 5be32d581fff load 12.30 12.65 11.77 12/556 26004
+Running 17 tests using 1 worker
+[1/17] [chromium] › tests/e2e/xp.spec.ts:74:3 › at 1440, a right first answer pops its XP and opens the goal drawer, clear of the pad and the bar
+[2/17] [chromium] › tests/e2e/xp.spec.ts:74:3 › at 390, a right first answer pops its XP and opens the goal drawer, clear of the pad and the bar
+[3/17] [chromium] › tests/e2e/xp.spec.ts:148:3 › at 360x780, crossing the goal bursts inside the top bar and never widens the page
+[4/17] [chromium] › tests/e2e/xp.spec.ts:148:3 › at 390x844, crossing the goal bursts inside the top bar and never widens the page
+[5/17] [chromium] › tests/e2e/xp.spec.ts:148:3 › at 1440x960, crossing the goal bursts inside the top bar and never widens the page
+[6/17] [chromium] › tests/e2e/xp.spec.ts:221:1 › F-9: the complete screen XP earned equals the XP added to the stats
+[7/17] [chromium] › tests/e2e/xp.spec.ts:244:1 › F-10: in Keep writing a right first try adds its XP before Continue is pressed
+[8/17] [chromium] › tests/e2e/xp.spec.ts:299:1 › RT-16: match goes on after mistakes, offers Show answer from the second, and earns nothing
+[9/17] [chromium] › tests/e2e/xp.spec.ts:335:1 › RT-16: Show answer matches the pairs left for you
+[10/17] [chromium] › tests/e2e/xp.spec.ts:352:3 › with reduced motion from the OS setting, nothing runs 100 ms after a right answer
+[11/17] [chromium] › tests/e2e/xp.spec.ts:352:3 › with reduced motion from Settings, Motion, Reduced, nothing runs 100 ms after a right answer
+[12/17] [chromium] › tests/e2e/xp.spec.ts:385:3 › at 390x844 the goal drawer stops short of the item counter, which stays in view (40A-27)
+[13/17] [chromium] › tests/e2e/xp.spec.ts:385:3 › at 1368x912 the goal drawer stops short of the item counter, which stays in view (40A-27)
+[14/17] [chromium] › tests/e2e/xp.spec.ts:410:1 › at 390x844 the narrow goal drawer keeps its XP unit, below and past the goal, and fits (TO-42B F-3)
+[15/17] [chromium] › tests/e2e/xp.spec.ts:455:1 › past the goal the stats bar and the drawer show the day's XP without "of 60" (40B-15)
+[16/17] [chromium] › tests/e2e/xp.spec.ts:478:1 › the part summary says the goal as the stats bar does, past the goal and below it (R-100, TO-42A I)
+[17/17] [chromium] › tests/e2e/xp.spec.ts:509:1 › a part with every item skipped gets no praise and no XP; one answer brings them back
+  17 passed (4.5m)
+END 2026-12-25T03:23:53Z load 13.09 12.87 12.07 6/669 27040

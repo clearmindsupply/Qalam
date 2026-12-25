@@ -1,0 +1,62 @@
+== ON BASE d6b97e6 (vitest.config.ts without setupFiles), head's src/test-setup.test.ts only
+0
+
+ RUN  v3.2.7 /tmp/to60base-run
+
+ ❯ src/test-setup.test.ts (3 tests | 3 failed) 144ms
+   × an unmocked fetch rejects and never reaches the server 56ms
+     → promise resolved "Response { status: 200, statusText: 'OK', headers: Headers { 'access-control-allow-origin': '*', date: 'Fri, 25 Dec 2026 01:54:45 GMT', connection: 'keep-alive', 'keep-alive': 'timeout=5', 'content-length': '7' }, body: ReadableStream { locked: false, state: 'readable', supportsBYOB: true }, bodyUsed: false, ok: true, redirected: false, type: 'basic', url: 'http://127.0.0.1:35843/' }" instead of rejecting
+   × an unmocked XMLHttpRequest or WebSocket throws and never reaches the server 55ms
+     → expected 'sent, status 200' to match /XMLHttpRequest .* is not mocked/
+   × a test's own fetch stub still answers, and unstubbing puts the refusing fetch back 18ms
+     → promise resolved "Response { status: 200, statusText: 'OK', headers: Headers { 'access-control-allow-origin': '*', date: 'Fri, 25 Dec 2026 01:54:45 GMT', connection: 'keep-alive', 'keep-alive': 'timeout=5', 'content-length': '7' }, body: ReadableStream { locked: false, state: 'readable', supportsBYOB: true }, bodyUsed: false, ok: true, redirected: false, type: 'basic', url: 'http://127.0.0.1:35843/' }" instead of rejecting
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test-setup.test.ts > an unmocked fetch rejects and never reaches the server
+AssertionError: promise resolved "Response { status: 200, statusText: 'OK', headers: Headers { 'access-control-allow-origin': '*', date: 'Fri, 25 Dec 2026 01:54:45 GMT', connection: 'keep-alive', 'keep-alive': 'timeout=5', 'content-length': '7' }, body: ReadableStream { locked: false, state: 'readable', supportsBYOB: true }, bodyUsed: false, ok: true, redirected: false, type: 'basic', url: 'http://127.0.0.1:35843/' }" instead of rejecting
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- Error {[39m
+[32m-   "message": "rejected promise",[39m
+[31m+ Response {[39m
+[31m+   Symbol(state): {[39m
+[31m+     "aborted": false,[39m
+[31m+     "body": {[39m
+[31m+       "length": null,[39m
+[31m+       "source": null,[39m
+[31m+       "stream": ReadableStream {[39m
+[31m+         Symbol(kType): "ReadableStream",[39m
+[31m+         Symbol(kState): {[39m
+[31m+           "controller": ReadableByteStreamController {[39m
+[31m+             Symbol(kType): "ReadableByteStreamController",[39m
+[31m+             Symbol(kState): {[39m
+[31m+               "autoAllocateChunkSize": undefined,[39m
+[31m+               "byobRequest": null,[39m
+[31m+               "cancelAlgorithm": [Function anonymous],[39m
+[31m+               "closeRequested": false,[39m
+[31m+               "highWaterMark": 0,[39m
+[31m+               "pendingPullIntos": [],[39m
+[31m+               "pullAgain": false,[39m
+[31m+               "pullAlgorithm": [Function anonymous],[39m
+[31m+               "pulling": false,[39m
+[31m+               "queue": [],[39m
+[31m+               "queueTotalSize": 0,[39m
+[31m+               "started": true,[39m
+[31m+               "stream": [Circular],[39m
+[31m+             },[39m
+[31m+           },[39m
+[31m+           "disturbed": false,[39m
+[31m+           "reader": undefined,[39m
+[31m+           "state": "readable",[39m
+[31m+           "storedError": undefined,[39m
+[31m+           "transfer": {[39m
+[31m+             "port1": undefined,[39m
+[31m+             "port2": undefined,[39m
+[31m+             "promise": undefined,[39m
+[31m+             "writable": undefined,[39m
+[31m+           },[39m
+[31m+         },[39m
+[31m+         Symbol(nodejs.webstream.isClosedPromise): {[39m

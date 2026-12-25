@@ -546,3 +546,8 @@
 2026-12-25 01:33 | TO-60 | SECURITY | DISPATCHED | model=opus | brief=task-orders/TO-60.md | worktree /home/claude/wt/TO-60 at d6b97e6
 2026-12-25 01:33 | TO-58 | PM | WRITTEN | task-orders/TO-58.md, cut after TO-57 merges
 2026-12-25 01:33 | TO-61 | PM | WRITTEN | task-orders/TO-61.md, cut after TO-58 merges
+2026-12-25 02:32 | LOOP | PM | HEARTBEAT | no restart (up 4:33, load 13 with three seats); TO-57 at bae48e8 (6 commits), TO-59 at b1e5473 (3), TO-60 at b0dce5b (5); no reports yet; Surface not connected; next heartbeat in 90 minutes
+2026-12-25 04:04 | LOOP | PM | RESUMED | server stop about 03:55Z ended TO-57 (755c68f, 7 commits), TO-59 (b1e5473, draft report) and TO-60 (6a43605, draft report) without reports; host restarted 04:03Z; all three resumed to re-run only what is missing, one browser lane each; Surface not connected; next heartbeat in 90 minutes
+2026-12-25 04:26 | TO-59 | ENGINEERING | REPORTED | DONE WITH LIMITS | b1e5473 (3 commits); 25 council forms and 138 more accepted on 37 items plus 26 via the answer pool; 41 meaning-changing forms refused; 1,861 dictations unchanged; vitest 901; recognizer-touching specs not run
+2026-12-25 04:26 | TO-59 | PM | RULING | R-154: report accepted for IV&V; meaning review, pool spread onto Copy and Trace, and the recognizer impact to be settled by IV&V
+2026-12-25 04:26 | TO-59 | IVV | DISPATCHED | round 1 | model=opus | record due verification/TO-59-ivv.md

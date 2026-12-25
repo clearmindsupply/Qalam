@@ -1,0 +1,8 @@
+# 2026-12-25T02:46:01Z tree /tmp/to57final (bae48e8) dist c12b7a9aee1f4286 load 10.40 10.04 10.89
+# npx playwright test tests/e2e/flow.spec.ts --workers=1 --output=/tmp/to57-out-pins-final-flow -g ك has the dots|cut short is a miss
+Running 3 tests using 1 worker
+  ✓  1 [chromium] › tests/e2e/flow.spec.ts:2801:3 › at 390x844 on the line, a word ending in ك has the dots its letters have › ما اسمك: اسمك is set right (14.9s)
+  ✓  2 [chromium] › tests/e2e/flow.spec.ts:2834:3 › at 1368x912, هذا with ذ cut short is a miss that does not say its alif is missing (19.9s)
+  ✓  3 [chromium] › tests/e2e/flow.spec.ts:2834:3 › at 390x844, هذا with ذ cut short is a miss that does not say its alif is missing (15.6s)
+  3 passed (59.6s)
+EXIT 0 at 2026-12-25T02:47:02Z load 11.74 10.43 10.97

@@ -1,0 +1,9 @@
+START 2026-12-25T04:04:54Z tree /home/claude/wt/TO-60 head 6a43605 dist 3a2076bc9171 load 0.46 0.11 0.04 2/289 9267 (rerun of the failed tests in h1-flow-12of20)
+Running 5 tests using 1 worker
+[1/5] [chromium] › tests/e2e/flow.spec.ts:906:7 › at 390x844 › AF-4, IV&V Probe B3: لسلا letter by letter with 0.09F joins, a 1.5 s look before م: kept on Long
+[2/5] [chromium] › tests/e2e/flow.spec.ts:964:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: لا at 0.75x, 1x and 1.3x is set right by the pause (under the floor: by the cued Check word) and by the next word's first stroke
+[3/5] [chromium] › tests/e2e/flow.spec.ts:964:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: ما at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke
+[4/5] [chromium] › tests/e2e/flow.spec.ts:964:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: لم at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke
+[5/5] [chromium] › tests/e2e/flow.spec.ts:964:7 › at 390x844 › R-87, R-90, R-91, IV&V F-1: في at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke
+  5 passed (3.4m)
+END 2026-12-25T04:08:19Z load 5.90 3.01 1.21 3/412 9968

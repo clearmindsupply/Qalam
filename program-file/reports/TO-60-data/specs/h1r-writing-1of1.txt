@@ -1,0 +1,5 @@
+START 2026-12-25T04:14:15Z tree /home/claude/wt/TO-60 head 6a43605 dist 3a2076bc9171 load 7.33 5.45 2.87 3/526 12785 (rerun of the failed tests in h1-writing-1of1)
+Running 1 test using 1 worker
+[1/1] [chromium] › tests/e2e/writing.spec.ts:86:1 › a Copy pad that takes another answer explains a miss against its own word (الشاي, not شاي)
+  1 passed (17.3s)
+END 2026-12-25T04:14:34Z load 7.08 5.52 2.95 5/411 13000

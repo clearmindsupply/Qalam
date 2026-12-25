@@ -1,0 +1,12 @@
+TO-60 progress (SEAT 03 SECURITY). Worktree /home/claude/wt/TO-60, branch wt/TO-60, BASE d6b97e6.
+Plan: B (sink grep) -> E (pause times) -> A (uncontrolled key field) -> C (network block) -> D (launcher) -> spec slices.
+- started 2026-12-24 20:3x; load 7.6 on 2 cores (TO-57 sweeps running)
+- B committed 8c46f38: check:sinks, main.test.ts replaceChildren; fresh dist cd018005
+- E committed 3f588aa: pause labels from PAUSE_MS; AF-5 9 passed at head (E/af5-head.txt); dist 24581e2f
+- A committed e51a9e3: uncontrolled key field + storage.spec SK3-01 test (fails on BASE 13 assertions, passes head); dist 04da26da
+- C committed 759df1c: pw proxy 127.0.0.1:9 + network.spec; vitest setup + test-setup.test; vitest 859/859 at head; dist 17f5e794. NEXT: D launcher, then spec slices
+- specs lane 1 started (h1: storage freewrite compose retry words writing network flow:20), tools/specs.sh resumable
+- D committed b0dce5b: launcher HKLM->HKCU checked lookup; pwsh mock table D/launcher-check.txt; residual: by-name fallback re-reads App Paths
+- distcheck: all 5 commits EQUAL (distcheck.txt)
+- F committed 6a43605: nbsp in pause label (390 wrap), dist 3a2076bc; AF-5 settings test passed; lane h1 slices from flow-10 on use this dist
+- 2026-12-25T04:04:32Z host restarted (uptime 0); lane h1 killed during flow-20. Restart: reruns of failed (h1r), then flow-4/flow-20/words:3 (h1), then lane h2 (other specs)

@@ -1678,3 +1678,96 @@ The 154 candidates left are not accepted, by class:
 | m1-l5 | listen | نعم هذا كتاب | lead نعم | نعم نعم | E |
 | m1-l5 | listen | هذا باب | add أنا | أنا باب | A |
 | m1-l5 | listen | هذا باب | add أنا | أنا هذا باب | F |
+
+## Addendum, 2026-12-25 (TO-59): natural answers added on Listen and answer
+
+Order TO-59 under ruling R-153 U-3, from council 3 finding 3 (cross-review/council-3-user.md). Branch wt/TO-59, commit 156d6e8 (from d6b97e6). This addendum covers every Listen and answer item of the course, Parts Two and Three included (TO-29B's items), since the change is course-wide.
+
+What changed:
+- respond() now closes each item's accepted answers under rewrites (src/course/build.ts, naturalForms): each rewrite is applied to every answer the item already took, and again to what it makes, so a new form counts with or without the أنا, نعم or لا its item already took. No rewrite changes the model, so the Hint (the model's first word and length, AF-6 as amended) and the answer line's slots at the start are as before. A form longer than eight words is left out (three were). A rewrite never takes away an Arabic word the prompt names ("Answer no with لم").
+- Course-wide rewrites, as data in src/course/natural.ts: أتكلم to أتحدث; يلتقون to يجتمعون; أحسن to أفضل; حتى الآن to بعد at the end of an answer; لا فرق to لا يوجد فرق; العربية to اللغة العربية; الفرنسية to اللغة الفرنسية; بالعربية to باللغة العربية; الأحمر to اللون الأحمر.
+- Each item's own rewrites, passed with the item in its lesson file: a time or place word moved where the meaning holds, في before a clock time, and the council's one-off forms (والخبز, شراء, لهم, شاركت without في المبادرة).
+- Nine VOCAB entries: أتحدث, والخبز (vocab.ts); اللون, شراء (vocab-ak2a.ts); باللغة (vocab-ak2b.ts); بعد|yet, لهم (vocab-ak3a.ts); يجتمعون, يوجد (vocab-ak3b.ts). Glosses and vowelling are the seat's own.
+- Every form's English is the English of the answer it came from, so a drill keeps it where it says the item's English (R-70); three say something a little different and carry their own English: آكل الحمص والخبز ("I eat hummus and bread."), لهم هموم كثيرة ("They have many worries."), شاركت رغبة في التعارف ("I took part to get to know people.").
+- No accepted answer was removed, no model text, prompt or audio changed, and no review key changed. Dictation is unchanged: a digest of every dictation in lessons and every one asMode makes (1861) is pinned in src/course/natural.test.ts.
+
+Not accepted, on purpose: a form that changes the meaning (الشاي for القهوة, هو for هي, another city or color); a form that drops what the prompt asks for (وصلت متأخرا, وصلت إلى السوق متأخرا without اليوم, بدأ الجيران يجتمعون without كل شهر); ما سافرت where the prompt asks for لم (ak1-c13); a time phrase moved out of the clause it belongs to (كل شهر before بدأ in ak3-l9, في بوسطن before أريد in ak2-l10); a lone place complement put first (في واشنطن أسكن, في بنك أعمل, في عمان ولدت), which reads as contrastive focus rather than an everyday answer. Considered and left for a later content pass, since they are outside the order's three kinds and each needs a new word: a pronoun for a named noun beyond the council's لهم (لها فوائد وأضرار, ak3-l8), and a verbal noun for أن and a verb beyond the council's شراء (أريد زيارة عائلتي, أفضل السكن في بيت, أريد دراسة الدكتوراه).
+
+Tests: src/course/natural.test.ts (every council form accepted; every form in the table below accepted and nothing else added; the refused forms stay refused; every dictation unchanged and accepting only its sentence; Hints, Done and XP unchanged; the rule itself), and tests/e2e/answers.spec.ts (the course-wide replay takes every new form word by word; a pen pin writes أدرس اللغة العربية, أفضل اللون الأحمر and لم أجد عملا بعد in the app).
+
+### Forms added, by item (138 forms in 37 items)
+
+Item numbers count from 1 within the part. "own" is the item's own rewrite; "course-wide" names the rewrites from natural.ts that made forms in it. (A) marks a form of council 3's finding 3.
+
+| Item | Prompt | Rules | Forms added |
+|---|---|---|---|
+| m1-l3 listen 4 | Answer that you understand a little. | course-wide: العربية to اللغة العربية | أفهم اللغة العربية قليلا<br>نعم أفهم اللغة العربية قليلا<br>أنا أفهم اللغة العربية قليلا<br>نعم أنا أفهم اللغة العربية قليلا |
+| m1-l4 together 3 | Answer yes: you speak Arabic a little. | course-wide: أتكلم to أتحدث; العربية to اللغة العربية | أتحدث العربية قليلا<br>أتكلم اللغة العربية قليلا<br>نعم أتحدث العربية قليلا<br>نعم أتكلم اللغة العربية قليلا<br>أنا أتحدث العربية قليلا<br>أنا أتكلم اللغة العربية قليلا<br>أتحدث قليلا<br>نعم أتحدث قليلا<br>أنا أتحدث قليلا<br>نعم أنا أتحدث قليلا<br>نعم أنا أتحدث العربية قليلا<br>نعم أنا أتكلم اللغة العربية قليلا<br>أتحدث اللغة العربية قليلا<br>نعم أتحدث اللغة العربية قليلا<br>أنا أتحدث اللغة العربية قليلا<br>نعم أنا أتحدث اللغة العربية قليلا |
+| ak1-c1 listen 7 | Answer as Mona: you study Arabic. | course-wide: العربية to اللغة العربية | أدرس اللغة العربية<br>أنا أدرس اللغة العربية<br>اللغة العربية |
+| ak1-c4 listen 7 | Answer as Mona: you eat hummus with bread. | own: والخبز for مع الخبز (A) | آكل الحمص والخبز<br>أنا آكل الحمص والخبز<br>الحمص والخبز |
+| ak1-c5 together 6 | Answer that the temperature today is twenty-five. | own: اليوم to the front or the end | اليوم درجة الحرارة خمس وعشرون<br>درجة الحرارة خمس وعشرون اليوم |
+| ak1-c6 listen 7 | Answer that it is because you like travel. | course-wide: العربية to اللغة العربية | أدرس اللغة العربية لأني أحب السفر<br>أنا أدرس اللغة العربية لأني أحب السفر |
+| ak1-c7 listen 6 | Answer yes: you study every day. | own: كل يوم to the front | كل يوم أذاكر<br>نعم كل يوم أذاكر<br>كل يوم أنا أذاكر<br>نعم كل يوم أنا أذاكر |
+| ak1-c7 together 4 | Answer that you have the final high school exam tomorrow. | own: غدا to the front | غدا عندي امتحان الثانوية العامة<br>غدا عندي امتحان<br>غدا الامتحان |
+| ak1-c8 listen 6 | Answer no, in a full sentence: you didn't travel last year. | own: السنة الماضية to the front; لم أسافر for ما سافرت | لم أسافر السنة الماضية<br>لا السنة الماضية ما سافرت<br>لا لم أسافر السنة الماضية<br>السنة الماضية أنا ما سافرت<br>أنا لم أسافر السنة الماضية<br>لا السنة الماضية أنا ما سافرت<br>لا أنا لم أسافر السنة الماضية<br>السنة الماضية لم أسافر<br>لا السنة الماضية لم أسافر<br>السنة الماضية أنا لم أسافر<br>لا السنة الماضية أنا لم أسافر |
+| ak1-c9 listen 4 | Answer that you wake up at six. | own: في before الساعة السادسة | أستيقظ في الساعة السادسة<br>أنا أستيقظ في الساعة السادسة<br>في الساعة السادسة |
+| ak1-c9 listen 5 | Answer that you go to work in the evening. | own: مساء to the front | مساء أذهب إلى العمل<br>مساء أنا أذهب إلى العمل |
+| ak1-c9 listen 6 | Answer that you come back home at seven. | own: في before الساعة السابعة | أعود إلى البيت في الساعة السابعة<br>أنا أعود إلى البيت في الساعة السابعة<br>أعود في الساعة السابعة<br>أنا أعود في الساعة السابعة<br>في الساعة السابعة |
+| ak1-c10 listen 4 | Answer in a full sentence: you want to visit your family. | own: في الصيف to the front | في الصيف أريد أن أزور عائلتي<br>في الصيف أنا أريد أن أزور عائلتي |
+| ak1-c10 listen 5 | Answer in a full sentence: Arabic is easier than French. | course-wide: العربية to اللغة العربية; الفرنسية to اللغة الفرنسية | اللغة العربية أسهل من الفرنسية<br>العربية أسهل من اللغة الفرنسية<br>اللغة العربية أسهل<br>اللغة العربية أسهل من اللغة الفرنسية |
+| ak1-c10 together 4 | Answer yes: this is better. | course-wide: أحسن to أفضل | نعم هذا أفضل<br>هذا أفضل<br>أفضل<br>نعم أفضل |
+| ak1-c12 listen 5 | Answer no, in a full sentence: you won't travel in the summer. | own: في الصيف to the front | لا في الصيف لن أسافر<br>في الصيف أنا لن أسافر<br>لا في الصيف أنا لن أسافر |
+| ak2-l1 together 4 | Answer as Salma: you and your husband settled in this neighborhood after you married. | own: بعد الزواج to the front | بعد الزواج استقررنا في هذا الحي<br>بعد الزواج نحن استقررنا في هذا الحي |
+| ak2-l2 listen 6 | Answer yes, in a full sentence: you still speak Arabic with your mother. | course-wide: أتكلم to أتحدث; العربية to اللغة العربية | ما زلت أتحدث العربية مع أمي<br>ما زلت أتكلم اللغة العربية مع أمي<br>نعم ما زلت أتحدث العربية مع أمي<br>نعم ما زلت أتكلم اللغة العربية مع أمي<br>أنا ما زلت أتحدث العربية مع أمي<br>أنا ما زلت أتكلم اللغة العربية مع أمي<br>نعم أنا ما زلت أتحدث العربية مع أمي<br>ما زلت أتحدث اللغة العربية مع أمي<br>نعم ما زلت أتحدث اللغة العربية مع أمي<br>أنا ما زلت أتحدث اللغة العربية مع أمي |
+| ak2-l3 listen 5 | Answer that you want to buy a gift for your mother. | own: شراء for أن أشتري (A) | أريد شراء هدية لأمي<br>أنا أريد شراء هدية لأمي |
+| ak2-l3 listen 6 | Answer that you prefer red. | course-wide: الأحمر to اللون الأحمر | أفضل اللون الأحمر<br>أنا أفضل اللون الأحمر<br>اللون الأحمر |
+| ak2-l3 listen 7 | Answer as a man, in a full sentence: you arrived at the market late today. | own: اليوم before متأخرا, to the front, or after وصلت (A) | وصلت إلى السوق اليوم متأخرا<br>اليوم وصلت إلى السوق متأخرا<br>وصلت اليوم إلى السوق متأخرا<br>أنا وصلت إلى السوق اليوم متأخرا<br>اليوم أنا وصلت إلى السوق متأخرا<br>أنا وصلت اليوم إلى السوق متأخرا |
+| ak2-l5 listen 4 | Answer that, in your opinion, talking is better than messages. | course-wide: أحسن to أفضل | في رأيي الكلام أفضل من الرسائل<br>الكلام أفضل من الرسائل |
+| ak2-l6 together 4 | Answer that your uncle lived there for twenty years. | own: في كندا to the end | عاش عمي عشرين عاما في كندا<br>عمي عاش عشرين عاما في كندا<br>عاش عشرين عاما في كندا |
+| ak2-l7 listen 6 | Answer that you speak three languages. | course-wide: أتكلم to أتحدث | أتحدث ثلاث لغات<br>أنا أتحدث ثلاث لغات |
+| ak2-l8 listen 5 | Answer yes as a man, in a full sentence: you are fasting today. | own: اليوم to the front or after أنا | اليوم أنا صائم<br>أنا اليوم صائم<br>نعم اليوم أنا صائم<br>نعم أنا اليوم صائم |
+| ak2-l9 together 4 | Answer that you study media. | own: في الجامعة to the front | في الجامعة أدرس الإعلام<br>في الجامعة أنا أدرس الإعلام |
+| ak2-l10 listen 6 | Answer that classes end at four o'clock. | own: في الساعة الرابعة to the front | في الساعة الرابعة تنتهي المحاضرات<br>في الساعة الرابعة المحاضرات تنتهي<br>في الساعة الرابعة تنتهي |
+| ak2-l10 listen 7 | Answer that the master's program is taught in Arabic. | course-wide: العربية to اللغة العربية; بالعربية to باللغة العربية | يدرس برنامج الماجستير باللغة العربية<br>برنامج الماجستير يدرس باللغة العربية<br>يدرس باللغة العربية<br>باللغة العربية |
+| ak3-l5 listen 6 | Answer yes, in a full sentence: young people have many worries. | own: لهم for للشباب (A) | لهم هموم كثيرة<br>نعم لهم هموم كثيرة |
+| ak3-l5 listen 7 | Answer no, in a full sentence: you haven't found a job yet. | course-wide: حتى الآن to بعد | لم أجد عملا بعد<br>لا لم أجد عملا بعد<br>أنا لم أجد عملا بعد<br>لا أنا لم أجد عملا بعد |
+| ak3-l5 listen 8 | Answer in a full sentence: you volunteer with your friends at a charity. | own: في جمعية خيرية before مع (A) | أتطوع في جمعية خيرية مع أصدقائي<br>أنا أتطوع في جمعية خيرية مع أصدقائي |
+| ak3-l8 listen 6 | Answer as Lina, in a full sentence: you translate articles from French into Arabic. | course-wide: العربية to اللغة العربية; الفرنسية to اللغة الفرنسية | أترجم مقالات من الفرنسية إلى اللغة العربية<br>أترجم مقالات من اللغة الفرنسية إلى العربية<br>أنا أترجم مقالات من الفرنسية إلى اللغة العربية<br>أنا أترجم مقالات من اللغة الفرنسية إلى العربية<br>أترجم مقالات من اللغة الفرنسية إلى اللغة العربية |
+| ak3-l9 listen 5 | Answer as Lina: you took part out of a wish to get to know people. | own: شاركت without في المبادرة (A) | شاركت رغبة في التعارف<br>أنا شاركت رغبة في التعارف |
+| ak3-l9 listen 6 | Answer in a full sentence: the neighbors began meeting every month. | course-wide: يلتقون to يجتمعون | بدأ الجيران يجتمعون كل شهر<br>أخذ الجيران يجتمعون كل شهر<br>شرع الجيران يجتمعون كل شهر |
+| ak3-l9 listen 7 | Answer with لا: there is no difference between citizens before the law. | course-wide: لا فرق to لا يوجد فرق | لا يوجد فرق بين المواطنين أمام القانون<br>لا يوجد فرق |
+| ak3-l10 listen 4 | Answer as Lina, in a full sentence: you sort the waste at home. | own: في البيت to the front | في البيت أفصل النفايات<br>في البيت أنا أفصل النفايات |
+| ak3-l10 listen 7 | Answer no, in a full sentence: water is scarce in the region. | own: في المنطقة after المياه | المياه في المنطقة قليلة<br>لا المياه في المنطقة قليلة |
+
+### Other writing items that took the new forms (26)
+
+The answer pool (TO-44) gives every writing item that asks for a meaning every answer the course accepts for the same English, so these Copy, Trace and Write from memory items take the new forms that say their English. Drills, Today and Keep writing made from these sentences take them the same way (36 sentences). Dictation takes none.
+
+| Item | Kind | Sentence | Forms added |
+|---|---|---|---|
+| m1-l3 together 4 | recall | أتكلم العربية قليلا | أتحدث العربية قليلا<br>أتكلم اللغة العربية قليلا<br>أنا أتحدث العربية قليلا<br>أنا أتكلم اللغة العربية قليلا<br>أتحدث اللغة العربية قليلا<br>أنا أتحدث اللغة العربية قليلا |
+| ak1-c7 written 1 | trace | عندي امتحان غدا | غدا عندي امتحان |
+| ak1-c7 written 6 | copy | أذاكر كل يوم | كل يوم أذاكر<br>كل يوم أنا أذاكر |
+| ak1-c8 written 8 | recall | ما سافرت السنة الماضية | لم أسافر السنة الماضية<br>السنة الماضية أنا ما سافرت<br>أنا لم أسافر السنة الماضية<br>السنة الماضية لم أسافر<br>السنة الماضية أنا لم أسافر |
+| ak1-c9 written 1 | trace | أستيقظ الساعة السادسة | أستيقظ في الساعة السادسة<br>أنا أستيقظ في الساعة السادسة |
+| ak1-c9 written 5 | copy | أعود إلى البيت الساعة السابعة | أعود إلى البيت في الساعة السابعة<br>أنا أعود إلى البيت في الساعة السابعة |
+| ak1-c10 written 1 | trace | هذا أحسن | هذا أفضل |
+| ak1-c11 together 9 | recall | أستيقظ الساعة السادسة | أستيقظ في الساعة السادسة<br>أنا أستيقظ في الساعة السادسة |
+| ak1-c12 written 7 | recall | لن أسافر في الصيف | في الصيف أنا لن أسافر |
+| ak2-l2 written 4 | copy | ما زلت أتكلم العربية مع أمي | ما زلت أتحدث العربية مع أمي<br>ما زلت أتكلم اللغة العربية مع أمي<br>أنا ما زلت أتحدث العربية مع أمي<br>أنا ما زلت أتكلم اللغة العربية مع أمي<br>ما زلت أتحدث اللغة العربية مع أمي<br>أنا ما زلت أتحدث اللغة العربية مع أمي |
+| ak2-l3 written 1 | trace | أفضل الأحمر | أفضل اللون الأحمر<br>أنا أفضل اللون الأحمر |
+| ak2-l3 written 2 | copy | أريد أن أشتري هدية لأمي | أريد شراء هدية لأمي<br>أنا أريد شراء هدية لأمي |
+| ak2-l3 written 3 | copy | وصلت إلى السوق متأخرا اليوم | وصلت إلى السوق اليوم متأخرا<br>اليوم وصلت إلى السوق متأخرا<br>وصلت اليوم إلى السوق متأخرا<br>أنا وصلت إلى السوق اليوم متأخرا<br>اليوم أنا وصلت إلى السوق متأخرا<br>أنا وصلت اليوم إلى السوق متأخرا |
+| ak2-l4 together 7 | recall | أفضل الأحمر | أفضل اللون الأحمر<br>أنا أفضل اللون الأحمر |
+| ak2-l5 written 2 | copy | في رأيي الكلام أحسن من الرسائل | في رأيي الكلام أفضل من الرسائل |
+| ak2-l7 written 3 | copy | أتكلم ثلاث لغات | أتحدث ثلاث لغات<br>أنا أتحدث ثلاث لغات |
+| ak2-l8 written 1 | trace | أنا صائم اليوم | اليوم أنا صائم<br>أنا اليوم صائم |
+| ak2-l9 written 6 | recall | أدرس الإعلام في الجامعة | في الجامعة أدرس الإعلام<br>في الجامعة أنا أدرس الإعلام |
+| ak2-l10 written 5 | copy | تنتهي المحاضرات الساعة الرابعة | في الساعة الرابعة تنتهي المحاضرات<br>في الساعة الرابعة المحاضرات تنتهي |
+| ak3-l5 written 3 | copy | لم أجد عملا حتى الآن | لم أجد عملا بعد<br>أنا لم أجد عملا بعد |
+| ak3-l5 written 5 | copy | أتطوع مع أصدقائي في جمعية خيرية | أتطوع في جمعية خيرية مع أصدقائي<br>أنا أتطوع في جمعية خيرية مع أصدقائي |
+| ak3-l9 written 3 | copy | بدأ الجيران يلتقون كل شهر | بدأ الجيران يجتمعون كل شهر<br>أخذ الجيران يجتمعون كل شهر<br>شرع الجيران يجتمعون كل شهر |
+| ak3-l9 together 5 | recall | لا فرق بين المواطنين أمام القانون | لا يوجد فرق بين المواطنين أمام القانون |
+| ak3-l10 written 5 | copy | أفصل النفايات في البيت | في البيت أفصل النفايات<br>في البيت أنا أفصل النفايات |
+| ak3-l10 written 7 | recall | المياه قليلة في المنطقة | المياه في المنطقة قليلة |
+| ak3-l10 together 6 | recall | بدأ الجيران يلتقون كل شهر | بدأ الجيران يجتمعون كل شهر<br>أخذ الجيران يجتمعون كل شهر<br>شرع الجيران يجتمعون كل شهر |

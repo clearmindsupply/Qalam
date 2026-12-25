@@ -1,0 +1,8 @@
+START 2026-12-25T02:07:17Z tree /home/claude/wt/TO-60 head 759df1c dist 17f5e7949d81 load 10.32 10.12 9.20 13/568 32050
+Running 4 tests using 1 worker, shard 1 of 1
+[1/4] [chromium] › tests/e2e/compose.spec.ts:43:1 › without a key: write, compare with the lesson, mark each sentence, and the part is done
+[2/4] [chromium] › tests/e2e/compose.spec.ts:104:1 › the last part leads to the next lesson, and Write again starts a fresh page
+[3/4] [chromium] › tests/e2e/compose.spec.ts:177:1 › with a key: Claude reads the page with the free-write request, then the learner compares and finishes
+[4/4] [chromium] › tests/e2e/compose.spec.ts:219:1 › Write about it gives a plain task line, not the goal's grammar, and speaks nothing on opening (40B-13)
+  4 passed (1.4m)
+END 2026-12-25T02:08:44Z load 12.23 10.66 9.46 13/577 726

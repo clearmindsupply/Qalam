@@ -1,0 +1,12 @@
+# 2026-12-25T01:38:03Z tree /tmp/to57head (57d58a4) dist fdc94497614450ee load 8.40 7.33 6.42
+# npx playwright test tests/e2e/answers.spec.ts --workers=1 --output=/tmp/to57-out-head-answers
+Running 5 tests using 1 worker
+  ✓  1 [chromium] › tests/e2e/answers.spec.ts:166:3 › TO-42A J: in ab, every accepted answer of every item whose answers start with different words is taken word by word (34.5s)
+  ✓  2 [chromium] › tests/e2e/answers.spec.ts:166:3 › TO-42A J: in m1, every accepted answer of every item whose answers start with different words is taken word by word (3.1m)
+  ✓  3 [chromium] › tests/e2e/answers.spec.ts:166:3 › TO-42A J: in ak1, every accepted answer of every item whose answers start with different words is taken word by word (13.0m)
+  ✓  4 [chromium] › tests/e2e/answers.spec.ts:166:3 › TO-42A J: in ak2, every accepted answer of every item whose answers start with different words is taken word by word (8.7m)
+  ✓  5 [chromium] › tests/e2e/answers.spec.ts:166:3 › TO-42A J: in ak3, every accepted answer of every item whose answers start with different words is taken word by word (12.7m)
+  Slow test file: [chromium] › tests/e2e/answers.spec.ts (38.1m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  5 passed (38.2m)
+EXIT 0 at 2026-12-25T02:16:13Z load 14.38 12.34 10.66

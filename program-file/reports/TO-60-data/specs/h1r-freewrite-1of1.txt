@@ -1,0 +1,5 @@
+START 2026-12-25T04:13:48Z tree /home/claude/wt/TO-60 head 6a43605 dist 3a2076bc9171 load 6.30 5.14 2.70 3/409 12413 (rerun of the failed tests in h1-freewrite-1of1)
+Running 1 test using 1 worker
+[1/1] [chromium] › tests/e2e/freewrite.spec.ts:81:1 › a check sends a well-formed request and shows the review on the page
+  1 passed (25.2s)
+END 2026-12-25T04:14:15Z load 7.33 5.45 2.87 5/526 12772

@@ -1,0 +1,11 @@
+START 2026-12-25T03:27:35Z head b1e5473 dirty 0 dist 5be32d581fff load 12.00 12.26 11.99 16/652 28060
+Running 7 tests using 1 worker, shard 1 of 8
+[1/7] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Letters and sounds: Sounds, script, ا و ي
+[2/7] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Letters and sounds: ب ت ث
+[3/7] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Letters and sounds: ج ح خ
+[4/7] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Letters and sounds: Hamza, numbers, د ذ ر ز
+[5/7] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Letters and sounds: Shadda, س ش ص ض
+[6/7] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Letters and sounds: ة ط ظ ع غ
+[7/7] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Letters and sounds: ف ق ك ل
+  7 passed (2.4m)
+END 2026-12-25T03:30:04Z load 9.78 11.21 11.63 10/657 28624

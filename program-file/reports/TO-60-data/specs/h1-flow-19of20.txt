@@ -1,0 +1,14 @@
+START 2026-12-25T03:42:08Z tree /home/claude/wt/TO-60 head 6a43605 dist 3a2076bc9171 load 8.76 9.73 10.69 6/651 32298
+Running 8 tests using 1 worker, shard 19 of 20
+[1/8] [chromium] › tests/e2e/flow.spec.ts:2336:3 › at 1368x912 › TO-42A fix round 1, F-6: a done sentence with 1 of 2 words right on the first try shows 50 in the green of its bar
+[2/8] [chromium] › tests/e2e/flow.spec.ts:2371:5 › at 1368x912 › TO-42A fix round 2, N-1: الحديقة then صغيرة, the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves
+[3/8] [chromium] › tests/e2e/flow.spec.ts:2371:5 › at 1368x912 › TO-42A fix round 2, N-1: أنت then على, the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves
+[4/8] [chromium] › tests/e2e/flow.spec.ts:2371:5 › at 1368x912 › TO-42A fix round 2, N-1: أخذ then الشباب, the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves
+[5/8] [chromium] › tests/e2e/flow.spec.ts:2371:5 › at 1368x912 › TO-42A fix round 2, N-1: أنا then أمريكية, the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves
+[6/8] [chromium] › tests/e2e/flow.spec.ts:2419:5 › at 1368x912 › TO-42D A, R3-1: أنا then أفهم (other answers start with other words), the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves
+[7/8] [chromium] › tests/e2e/flow.spec.ts:2419:5 › at 1368x912 › TO-42D A, R3-1: الطالبة then طويلة (other answers start with other words), the first at 0.6 of its width and the next at once 0.26F or 0.3F away, are set as themselves
+[8/8] [chromium] › tests/e2e/flow.spec.ts:2455:3 › at 1368x912 › TO-42D A, R3-1: الساعة stretched to 1.2 of its width at 1.3x (أنا and أستيقظ also possible) is one word, right on the first try
+  Slow test file: [chromium] › tests/e2e/flow.spec.ts (6.1m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  8 passed (6.2m)
+END 2026-12-25T03:48:22Z load 9.16 9.51 10.29 7/651 1067

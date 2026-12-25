@@ -1,0 +1,58 @@
+START 2026-12-25T02:32:01Z tree /home/claude/wt/TO-60 head b0dce5b dist 17f5e7949d81 load 12.10 14.11 13.21 7/534 12136
+Running 9 tests using 1 worker, shard 3 of 20
+[1/9] [chromium] › tests/e2e/flow.spec.ts:871:5 › at 1368x912 › AF-4, IV&V Probe H2: آلاف with the alif apart and a flat madda, a 1.5 s look before the ف dot, is not cut
+[2/9] [chromium] › tests/e2e/flow.spec.ts:906:7 › at 1368x912 › AF-4, IV&V Probe B3: لسلا letter by letter with 0.09F joins, a 1.5 s look before م: cut on Normal (TO-28's stated residual)
+[3/9] [chromium] › tests/e2e/flow.spec.ts:906:7 › at 1368x912 › AF-4, IV&V Probe B3: لسلا letter by letter with 0.09F joins, a 1.5 s look before م: kept on Long
+[4/9] [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: لا at 0.75x, 1x and 1.3x is set right by the pause (under the floor: by the cued Check word) and by the next word's first stroke
+[5/9] [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: ما at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke
+[6/9] [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: لم at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke
+  1) [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: لم at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke 
+    Error: لم 1.3x by next
+    expect(received).toBeLessThan(expected)
+    Expected: < 400
+    Received:   420.40000000037253
+      1020 |               expect(set.word, at).toBe(s.w);
+      1021 |               // At the pen-up of the next word's first stroke, long before a pause, under the floor or not (R-90).
+    > 1022 |               expect(set.t - r.ups[n0 + one.length], at).toBeLessThan(400);
+           |                                                          ^
+      1023 |             }
+      1024 |             expect((await nextSet(page, 1)).word, at).toBe(s.next);
+      1025 |             await expect(page.locator('.aword').nth(0), at).toHaveClass(/is-set/);
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../tmp/to60/pw-h1-flow-3/flow-at-1368x912-R-87-R-90-e82e0-he-next-word-s-first-stroke-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../../../../tmp/to60/pw-h1-flow-3/flow-at-1368x912-R-87-R-90-e82e0-he-next-word-s-first-stroke-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/to60/pw-h1-flow-3/flow-at-1368x912-R-87-R-90-e82e0-he-next-word-s-first-stroke-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../../../../tmp/to60/pw-h1-flow-3/flow-at-1368x912-R-87-R-90-e82e0-he-next-word-s-first-stroke-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+[7/9] [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: أنا at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke
+[8/9] [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: لقد at 0.75x, 1x and 1.3x is set right by the pause (under the floor: by the cued Check word) and by the next word's first stroke
+  2) [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: لقد at 0.75x, 1x and 1.3x is set right by the pause (under the floor: by the cued Check word) and by the next word's first stroke 
+    Error: لقد 1x by next
+    expect(received).toBeLessThan(expected)
+    Expected: < 400
+    Received:   464.5
+      1020 |               expect(set.word, at).toBe(s.w);
+      1021 |               // At the pen-up of the next word's first stroke, long before a pause, under the floor or not (R-90).
+    > 1022 |               expect(set.t - r.ups[n0 + one.length], at).toBeLessThan(400);
+           |                                                          ^
+      1023 |             }
+      1024 |             expect((await nextSet(page, 1)).word, at).toBe(s.next);
+      1025 |             await expect(page.locator('.aword').nth(0), at).toHaveClass(/is-set/);
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../tmp/to60/pw-h1-flow-3/flow-at-1368x912-R-87-R-90-8cd11-he-next-word-s-first-stroke-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../../../../tmp/to60/pw-h1-flow-3/flow-at-1368x912-R-87-R-90-8cd11-he-next-word-s-first-stroke-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/to60/pw-h1-flow-3/flow-at-1368x912-R-87-R-90-8cd11-he-next-word-s-first-stroke-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../../../../tmp/to60/pw-h1-flow-3/flow-at-1368x912-R-87-R-90-8cd11-he-next-word-s-first-stroke-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+[9/9] [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: في at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke
+  2 failed
+    [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: لم at 0.75x, 1x and 1.3x is set right by the pause and by the next word's first stroke 
+    [chromium] › tests/e2e/flow.spec.ts:964:7 › at 1368x912 › R-87, R-90, R-91, IV&V F-1: لقد at 0.75x, 1x and 1.3x is set right by the pause (under the floor: by the cued Check word) and by the next word's first stroke 
+  7 passed (7.6m)
+END 2026-12-25T02:39:41Z load 8.78 9.74 11.35 5/530 13343

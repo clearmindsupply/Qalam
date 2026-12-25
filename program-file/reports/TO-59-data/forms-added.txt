@@ -1,0 +1,176 @@
+m1-l3 listen 4 | Answer that you understand a little. | +4
+    + أفهم اللغة العربية قليلا
+    + نعم أفهم اللغة العربية قليلا
+    + أنا أفهم اللغة العربية قليلا
+    + نعم أنا أفهم اللغة العربية قليلا
+m1-l4 together 3 | Answer yes: you speak Arabic a little. | +16
+    + أتحدث العربية قليلا
+    + أتكلم اللغة العربية قليلا
+    + نعم أتحدث العربية قليلا
+    + نعم أتكلم اللغة العربية قليلا
+    + أنا أتحدث العربية قليلا
+    + أنا أتكلم اللغة العربية قليلا
+    + أتحدث قليلا
+    + نعم أتحدث قليلا
+    + أنا أتحدث قليلا
+    + نعم أنا أتحدث قليلا
+    + نعم أنا أتحدث العربية قليلا
+    + نعم أنا أتكلم اللغة العربية قليلا
+    + أتحدث اللغة العربية قليلا
+    + نعم أتحدث اللغة العربية قليلا
+    + أنا أتحدث اللغة العربية قليلا
+    + نعم أنا أتحدث اللغة العربية قليلا
+ak1-c1 listen 7 | Answer as Mona: you study Arabic. | +3
+    + أدرس اللغة العربية
+    + أنا أدرس اللغة العربية
+    + اللغة العربية
+ak1-c4 listen 7 | Answer as Mona: you eat hummus with bread. | +3
+    + آكل الحمص والخبز
+    + أنا آكل الحمص والخبز
+    + الحمص والخبز
+ak1-c5 together 6 | Answer that the temperature today is twenty-five. | +2
+    + اليوم درجة الحرارة خمس وعشرون
+    + درجة الحرارة خمس وعشرون اليوم
+ak1-c6 listen 7 | Answer that it is because you like travel. | +2
+    + أدرس اللغة العربية لأني أحب السفر
+    + أنا أدرس اللغة العربية لأني أحب السفر
+ak1-c7 listen 6 | Answer yes: you study every day. | +4
+    + كل يوم أذاكر
+    + نعم كل يوم أذاكر
+    + كل يوم أنا أذاكر
+    + نعم كل يوم أنا أذاكر
+ak1-c7 together 4 | Answer that you have the final high school exam tomorrow. | +3
+    + غدا عندي امتحان الثانوية العامة
+    + غدا عندي امتحان
+    + غدا الامتحان
+ak1-c8 listen 6 | Answer no, in a full sentence: you didn't travel last year. | +11
+    + لم أسافر السنة الماضية
+    + لا السنة الماضية ما سافرت
+    + لا لم أسافر السنة الماضية
+    + السنة الماضية أنا ما سافرت
+    + أنا لم أسافر السنة الماضية
+    + لا السنة الماضية أنا ما سافرت
+    + لا أنا لم أسافر السنة الماضية
+    + السنة الماضية لم أسافر
+    + لا السنة الماضية لم أسافر
+    + السنة الماضية أنا لم أسافر
+    + لا السنة الماضية أنا لم أسافر
+ak1-c9 listen 4 | Answer that you wake up at six. | +3
+    + أستيقظ في الساعة السادسة
+    + أنا أستيقظ في الساعة السادسة
+    + في الساعة السادسة
+ak1-c9 listen 5 | Answer that you go to work in the evening. | +2
+    + مساء أذهب إلى العمل
+    + مساء أنا أذهب إلى العمل
+ak1-c9 listen 6 | Answer that you come back home at seven. | +5
+    + أعود إلى البيت في الساعة السابعة
+    + أنا أعود إلى البيت في الساعة السابعة
+    + أعود في الساعة السابعة
+    + أنا أعود في الساعة السابعة
+    + في الساعة السابعة
+ak1-c10 listen 4 | Answer in a full sentence: you want to visit your family. | +2
+    + في الصيف أريد أن أزور عائلتي
+    + في الصيف أنا أريد أن أزور عائلتي
+ak1-c10 listen 5 | Answer in a full sentence: Arabic is easier than French. | +4
+    + اللغة العربية أسهل من الفرنسية
+    + العربية أسهل من اللغة الفرنسية
+    + اللغة العربية أسهل
+    + اللغة العربية أسهل من اللغة الفرنسية
+ak1-c10 together 4 | Answer yes: this is better. | +4
+    + نعم هذا أفضل
+    + هذا أفضل
+    + أفضل
+    + نعم أفضل
+ak1-c12 listen 5 | Answer no, in a full sentence: you won't travel in the summer. | +3
+    + لا في الصيف لن أسافر
+    + في الصيف أنا لن أسافر
+    + لا في الصيف أنا لن أسافر
+ak2-l1 together 4 | Answer as Salma: you and your husband settled in this neighborhood after you married. | +2
+    + بعد الزواج استقررنا في هذا الحي
+    + بعد الزواج نحن استقررنا في هذا الحي
+ak2-l2 listen 6 | Answer yes, in a full sentence: you still speak Arabic with your mother. | +10
+    + ما زلت أتحدث العربية مع أمي
+    + ما زلت أتكلم اللغة العربية مع أمي
+    + نعم ما زلت أتحدث العربية مع أمي
+    + نعم ما زلت أتكلم اللغة العربية مع أمي
+    + أنا ما زلت أتحدث العربية مع أمي
+    + أنا ما زلت أتكلم اللغة العربية مع أمي
+    + نعم أنا ما زلت أتحدث العربية مع أمي
+    + ما زلت أتحدث اللغة العربية مع أمي
+    + نعم ما زلت أتحدث اللغة العربية مع أمي
+    + أنا ما زلت أتحدث اللغة العربية مع أمي
+ak2-l3 listen 5 | Answer that you want to buy a gift for your mother. | +2
+    + أريد شراء هدية لأمي
+    + أنا أريد شراء هدية لأمي
+ak2-l3 listen 6 | Answer that you prefer red. | +3
+    + أفضل اللون الأحمر
+    + أنا أفضل اللون الأحمر
+    + اللون الأحمر
+ak2-l3 listen 7 | Answer as a man, in a full sentence: you arrived at the market late today. | +6
+    + وصلت إلى السوق اليوم متأخرا
+    + اليوم وصلت إلى السوق متأخرا
+    + وصلت اليوم إلى السوق متأخرا
+    + أنا وصلت إلى السوق اليوم متأخرا
+    + اليوم أنا وصلت إلى السوق متأخرا
+    + أنا وصلت اليوم إلى السوق متأخرا
+ak2-l5 listen 4 | Answer that, in your opinion, talking is better than messages. | +2
+    + في رأيي الكلام أفضل من الرسائل
+    + الكلام أفضل من الرسائل
+ak2-l6 together 4 | Answer that your uncle lived there for twenty years. | +3
+    + عاش عمي عشرين عاما في كندا
+    + عمي عاش عشرين عاما في كندا
+    + عاش عشرين عاما في كندا
+ak2-l7 listen 6 | Answer that you speak three languages. | +2
+    + أتحدث ثلاث لغات
+    + أنا أتحدث ثلاث لغات
+ak2-l8 listen 5 | Answer yes as a man, in a full sentence: you are fasting today. | +4
+    + اليوم أنا صائم
+    + أنا اليوم صائم
+    + نعم اليوم أنا صائم
+    + نعم أنا اليوم صائم
+ak2-l9 together 4 | Answer that you study media. | +2
+    + في الجامعة أدرس الإعلام
+    + في الجامعة أنا أدرس الإعلام
+ak2-l10 listen 6 | Answer that classes end at four o'clock. | +3
+    + في الساعة الرابعة تنتهي المحاضرات
+    + في الساعة الرابعة المحاضرات تنتهي
+    + في الساعة الرابعة تنتهي
+ak2-l10 listen 7 | Answer that the master's program is taught in Arabic. | +4
+    + يدرس برنامج الماجستير باللغة العربية
+    + برنامج الماجستير يدرس باللغة العربية
+    + يدرس باللغة العربية
+    + باللغة العربية
+ak3-l5 listen 6 | Answer yes, in a full sentence: young people have many worries. | +2
+    + لهم هموم كثيرة
+    + نعم لهم هموم كثيرة
+ak3-l5 listen 7 | Answer no, in a full sentence: you haven't found a job yet. | +4
+    + لم أجد عملا بعد
+    + لا لم أجد عملا بعد
+    + أنا لم أجد عملا بعد
+    + لا أنا لم أجد عملا بعد
+ak3-l5 listen 8 | Answer in a full sentence: you volunteer with your friends at a charity. | +2
+    + أتطوع في جمعية خيرية مع أصدقائي
+    + أنا أتطوع في جمعية خيرية مع أصدقائي
+ak3-l8 listen 6 | Answer as Lina, in a full sentence: you translate articles from French into Arabic. | +5
+    + أترجم مقالات من الفرنسية إلى اللغة العربية
+    + أترجم مقالات من اللغة الفرنسية إلى العربية
+    + أنا أترجم مقالات من الفرنسية إلى اللغة العربية
+    + أنا أترجم مقالات من اللغة الفرنسية إلى العربية
+    + أترجم مقالات من اللغة الفرنسية إلى اللغة العربية
+ak3-l9 listen 5 | Answer as Lina: you took part out of a wish to get to know people. | +2
+    + شاركت رغبة في التعارف
+    + أنا شاركت رغبة في التعارف
+ak3-l9 listen 6 | Answer in a full sentence: the neighbors began meeting every month. | +3
+    + بدأ الجيران يجتمعون كل شهر
+    + أخذ الجيران يجتمعون كل شهر
+    + شرع الجيران يجتمعون كل شهر
+ak3-l9 listen 7 | Answer with لا: there is no difference between citizens before the law. | +2
+    + لا يوجد فرق بين المواطنين أمام القانون
+    + لا يوجد فرق
+ak3-l10 listen 4 | Answer as Lina, in a full sentence: you sort the waste at home. | +2
+    + في البيت أفصل النفايات
+    + في البيت أنا أفصل النفايات
+ak3-l10 listen 7 | Answer no, in a full sentence: water is scarce in the region. | +2
+    + المياه في المنطقة قليلة
+    + لا المياه في المنطقة قليلة
+TOTAL added 138 in 37 items

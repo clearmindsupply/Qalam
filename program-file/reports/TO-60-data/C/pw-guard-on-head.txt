@@ -1,0 +1,6 @@
+Running 2 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/network.spec.ts:33:1 › a request no spec mocks fails in the page and reaches nothing (3.6s)
+  ✓  2 [chromium] › tests/e2e/network.spec.ts:61:1 › a route mock of the Claude API still answers (3.3s)
+
+  2 passed (10.0s)

@@ -1,0 +1,42 @@
+== ON BASE d6b97e6: its playwright.config.ts (proxy lines: 0) and dist, head's tests/e2e/network.spec.ts
+
+Running 2 tests using 1 worker
+
+  ✘  1 [chromium] › tests/e2e/network.spec.ts:33:1 › a request no spec mocks fails in the page and reaches nothing (4.0s)
+  ✓  2 [chromium] › tests/e2e/network.spec.ts:61:1 › a route mock of the Claude API still answers (4.3s)
+
+
+  1) [chromium] › tests/e2e/network.spec.ts:33:1 › a request no spec mocks fails in the page and reaches nothing 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "cors: failed",
+    -   "no-cors: failed",
+    +   "cors: answered 200",
+    +   "no-cors: answered 0",
+        "ws: failed",
+      ]
+
+      53 |     return out;
+      54 |   }, url);
+    > 55 |   expect(tried).toEqual(['cors: failed', 'no-cors: failed', 'ws: failed']);
+         |                 ^
+      56 |   expect(hits).toBe(0);
+      57 |   // They failed at the blocking proxy, not because the server was down.
+      58 |   expect(failed).toEqual([`${url} net::ERR_PROXY_CONNECTION_FAILED`, `${url} net::ERR_PROXY_CONNECTION_FAILED`]);
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../to60-out-Cbase/network-a-request-no-spec--e579e-he-page-and-reaches-nothing-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../to60-out-Cbase/network-a-request-no-spec--e579e-he-page-and-reaches-nothing-chromium/error-context.md
+
+    Error Context: ../to60-out-Cbase/network-a-request-no-spec--e579e-he-page-and-reaches-nothing-chromium/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../to60-out-Cbase/network-a-request-no-spec--e579e-he-page-and-reaches-nothing-chromium/trace.zip
+playwright rc=1

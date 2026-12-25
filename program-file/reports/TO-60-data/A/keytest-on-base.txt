@@ -1,0 +1,18 @@
+== ON BASE: dist of d6b97e6 (sha256 35f170152992b58c), head's storage.spec.ts, -g 'never reaches', --workers=1
+✘  1 [chromium] › tests/e2e/storage.spec.ts:168:1 › the typed key never reaches the field value attribute, the page HTML, or a saved copy of the page (8.4s)
+Error: the value attribute holds the key, hidden
+Error: outerHTML holds the key, hidden
+Error: the page content holds the key, hidden
+Error: the MHTML snapshot holds the key, hidden
+Error: the value attribute holds the key, shown
+Error: outerHTML holds the key, shown
+Error: the page content holds the key, shown
+Error: the MHTML snapshot holds the key, shown
+Error: the value attribute holds the key, hidden
+Error: outerHTML holds the key, hidden
+Error: the page content holds the key, hidden
+Error: the MHTML snapshot holds the key, hidden
+Error: the value attribute holds the key, back on Settings
+../to60-out-Abase/storage-the-typed-key-neve-459ea-or-a-saved-copy-of-the-page-chromium/test-failed-1.png
+1 failed
+rc=1

@@ -1,0 +1,20 @@
+START 2026-12-25T02:06:12Z tree /home/claude/wt/TO-60 head 759df1c dist 17f5e7949d81 load 9.37 9.90 9.06 15/549 31527
+Running 3 tests using 1 worker, shard 1 of 1
+[1/3] [chromium] › tests/e2e/freewrite.spec.ts:75:1 › without a key, free write asks for one
+[2/3] [chromium] › tests/e2e/freewrite.spec.ts:81:1 › a check sends a well-formed request and shows the review on the page
+  1) [chromium] › tests/e2e/freewrite.spec.ts:81:1 › a check sends a well-formed request and shows the review on the page 
+    Test timeout of 30000ms exceeded.
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../tmp/to60/pw-h1-freewrite-1/freewrite-a-check-sends-a--be5b9-hows-the-review-on-the-page-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../../../../tmp/to60/pw-h1-freewrite-1/freewrite-a-check-sends-a--be5b9-hows-the-review-on-the-page-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/to60/pw-h1-freewrite-1/freewrite-a-check-sends-a--be5b9-hows-the-review-on-the-page-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../../../../tmp/to60/pw-h1-freewrite-1/freewrite-a-check-sends-a--be5b9-hows-the-review-on-the-page-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+[3/3] [chromium] › tests/e2e/freewrite.spec.ts:138:1 › a rejected key and a busy API show plain messages
+  1 failed
+    [chromium] › tests/e2e/freewrite.spec.ts:81:1 › a check sends a well-formed request and shows the review on the page 
+  2 passed (1.0m)
+END 2026-12-25T02:07:17Z load 10.32 10.12 9.20 5/568 32039

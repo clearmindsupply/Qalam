@@ -1,0 +1,16 @@
+# 2026-12-25T01:35:40Z tree /tmp/to57head (57d58a4) dist fdc94497614450ee load 8.49 6.98 6.18
+# npx playwright test tests/e2e/retry.spec.ts --workers=1 --output=/tmp/to57-out-head-retry
+Running 11 tests using 1 worker
+  ✓   1 [chromium] › tests/e2e/retry.spec.ts:51:1 › a wrong choice explains itself, the retry earns nothing, and the item still comes back (10.1s)
+  ✓   2 [chromium] › tests/e2e/retry.spec.ts:115:1 › a retry missed offers Show answer, which marks the answer and brings the Answer row back (5.9s)
+  ✓   3 [chromium] › tests/e2e/retry.spec.ts:146:1 › RT-15: a wrong answer through every state makes no request to the Claude API, with a key set (7.8s)
+  ✓   4 [chromium] › tests/e2e/retry.spec.ts:188:1 › a wrong pen answer shows Why, the retry clears the pad, and Show answer draws the model (7.7s)
+  ✓   5 [chromium] › tests/e2e/retry.spec.ts:218:1 › at the first miss a pen-down on the pad is Try again, and the stroke starts the retry (6.6s)
+  ✓   6 [chromium] › tests/e2e/retry.spec.ts:249:1 › RT-14: a sentence with a word fixed on its retry earns nothing, once, and comes back (23.3s)
+  ✓   7 [chromium] › tests/e2e/retry.spec.ts:323:3 › F-7 (R-71): a sentence word keeps the whole writing line in place in W1, W2 and S at 390x844 (21.9s)
+  ✓   8 [chromium] › tests/e2e/retry.spec.ts:323:3 › F-7 (R-71): a sentence word keeps the whole writing line in place in W1, W2 and S at 360x780 (25.9s)
+  ✓   9 [chromium] › tests/e2e/retry.spec.ts:384:1 › F-7: a single long word keeps 240 px of pad in W1, W2 and S at 390x844 (9.1s)
+  ✓  10 [chromium] › tests/e2e/retry.spec.ts:415:1 › RT-6: an item skipped before any answer counts one answer, a miss, and earns nothing (6.5s)
+  ✓  11 [chromium] › tests/e2e/retry.spec.ts:424:1 › RT-7: a re-queued appearance gets its own retry, and earns nothing either way (13.7s)
+  11 passed (2.4m)
+EXIT 0 at 2026-12-25T01:38:03Z load 8.40 7.33 6.42

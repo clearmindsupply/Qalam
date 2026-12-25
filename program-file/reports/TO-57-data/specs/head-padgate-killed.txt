@@ -1,0 +1,15 @@
+# 2026-12-25T02:25:07Z tree /tmp/to57head (57d58a4) dist fdc94497614450ee load 16.70 15.21 12.72
+# npx playwright test tests/e2e/padgate.spec.ts --workers=1 --output=/tmp/to57-out-head-padgate
+Running 24 tests using 1 worker
+  ✘   1 [chromium] › tests/e2e/padgate.spec.ts:266:5 › at 1368x912 › G1: ink of على on the pad for إلى passes the scorer and is refused as على, with the retry and no XP (39.5s)
+  ✓   2 [chromium] › tests/e2e/padgate.spec.ts:296:5 › at 1368x912 › TO-54 G: the first card of a New words part builds the word models, so its first check is gated (37.9s)
+  ✓   3 [chromium] › tests/e2e/padgate.spec.ts:327:5 › at 1368x912 › G1 live: the right word on the pad is accepted, with its XP (26.5s)
+  ✘   4 [chromium] › tests/e2e/padgate.spec.ts:343:7 › at 1368x912 › O-2: أسلوبها on "Write the word for: style" (أسلوب) is refused as أسلوبها, with no XP (1.4m)
+  ✓   5 [chromium] › tests/e2e/padgate.spec.ts:343:7 › at 1368x912 › O-2: أسلوب on "Write the word for: style" (أسلوب) is accepted, with its XP (60.0s)
+  ✘   6 [chromium] › tests/e2e/padgate.spec.ts:266:5 › at 390x844 › G1: ink of على on the pad for إلى passes the scorer and is refused as على, with the retry and no XP (21.9s)
+  ✓   7 [chromium] › tests/e2e/padgate.spec.ts:296:5 › at 390x844 › TO-54 G: the first card of a New words part builds the word models, so its first check is gated (17.8s)
+  ✓   8 [chromium] › tests/e2e/padgate.spec.ts:327:5 › at 390x844 › G1 live: the right word on the pad is accepted, with its XP (14.4s)
+  ✓   9 [chromium] › tests/e2e/padgate.spec.ts:343:7 › at 390x844 › O-2: أسلوبها on "Write the word for: style" (أسلوب) is refused as أسلوبها, with no XP (16.4s)
+  ✓  10 [chromium] › tests/e2e/padgate.spec.ts:343:7 › at 390x844 › O-2: أسلوب on "Write the word for: style" (أسلوب) is accepted, with its XP (12.9s)
+  ✓  11 [chromium] › tests/e2e/padgate.spec.ts:371:5 › F-1 at 1368x912 › أمي written as the font writes it, on "Copy the word for: my mother", is accepted (26.5s)
+EXIT 143 at 2026-12-25T02:31:44Z load 12.75 14.32 13.26

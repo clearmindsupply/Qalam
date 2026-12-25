@@ -1,0 +1,11 @@
+START 2026-12-25T03:30:04Z head b1e5473 dirty 0 dist 5be32d581fff load 9.78 11.21 11.63 9/657 28679
+Running 7 tests using 1 worker, shard 2 of 8
+[1/7] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Letters and sounds: م ن ه, more hamza
+[2/7] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Letters and sounds: The definite article
+[3/7] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Letters and sounds: ى, dagger alif, tanwīn
+[4/7] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › First conversations: Greetings
+[5/7] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › First conversations: Names
+[6/7] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › First conversations: Do you speak Arabic?
+[7/7] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › First conversations: Where are you from?
+  7 passed (3.1m)
+END 2026-12-25T03:33:11Z load 10.57 10.90 11.43 9/659 29687

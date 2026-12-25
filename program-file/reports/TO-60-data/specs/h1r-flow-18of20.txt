@@ -1,0 +1,5 @@
+START 2026-12-25T04:09:03Z tree /home/claude/wt/TO-60 head 6a43605 dist 3a2076bc9171 load 5.73 3.37 1.42 3/414 10654 (rerun of the failed tests in h1-flow-18of20)
+Running 1 test using 1 worker
+[1/1] [chromium] › tests/e2e/flow.spec.ts:2140:5 › at 390x844 › TO-54 E: a longer wait for dots shows a dotted wait line and says why in the bar
+  1 passed (17.8s)
+END 2026-12-25T04:09:22Z load 6.12 3.58 1.52 3/416 10804

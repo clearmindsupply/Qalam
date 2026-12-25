@@ -1,0 +1,85 @@
+# 2026-12-25T02:42:28Z tree /tmp/to57base (d6b97e6 + tests/e2e flow.spec.ts and writing.spec.ts from bae48e8) dist 35f170152992b58c load 8.99 9.38 10.93
+# npx playwright test tests/e2e/writing.spec.ts --workers=1 --output=/tmp/to57-out-pins-base-writing -g ending in ك
+Running 2 tests using 1 worker
+  ✘  1 [chromium] › tests/e2e/writing.spec.ts:117:3 › at 390x844, a word ending in ك has the dots its letters have › the model of حالك, يشارك, الاستهلاك, الكعك and الأسلوب on the pad has the letters’ dots, and the font’s ink passes (7.7s)
+  ✘  2 [chromium] › tests/e2e/writing.spec.ts:153:3 › at 390x844, a word ending in ك has the dots its letters have › on the الكعك Copy pad, the word written with the pen passes (34.3s)
+  1) [chromium] › tests/e2e/writing.spec.ts:117:3 › at 390x844, a word ending in ك has the dots its letters have › the model of حالك, يشارك, الاستهلاك, الكعك and الأسلوب on the pad has the letters’ dots, and the font’s ink passes 
+    Error: expect(received).toEqual(expected) // deep equality
+    - Expected  - 5
+    + Received  + 5
+      Array [
+        Array [
+          "حالك",
+    -     0,
+    +     1,
+        ],
+        Array [
+          "يشارك",
+    -     5,
+    +     6,
+        ],
+        Array [
+          "الاستهلاك",
+    -     2,
+    +     3,
+        ],
+        Array [
+          "الكعك",
+    -     0,
+    +     1,
+        ],
+        Array [
+          "الأسلوب",
+    -     1,
+    +     2,
+        ],
+      ]
+      138 |       [Math.round(box.width), Math.round(box.height)],
+      139 |     );
+    > 140 |     expect(got.map((g) => [g.w, g.dots])).toEqual([
+          |                                           ^
+      141 |       ['حالك', 0],
+      142 |       ['يشارك', 5],
+      143 |       ['الاستهلاك', 2],
+        at /tmp/to57base/tests/e2e/writing.spec.ts:140:43
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../to57-out-pins-base-writing/writing-at-390x844-a-word--abc44-s-and-the-font’s-ink-passes-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../to57-out-pins-base-writing/writing-at-390x844-a-word--abc44-s-and-the-font’s-ink-passes-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../to57-out-pins-base-writing/writing-at-390x844-a-word--abc44-s-and-the-font’s-ink-passes-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../to57-out-pins-base-writing/writing-at-390x844-a-word--abc44-s-and-the-font’s-ink-passes-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  2) [chromium] › tests/e2e/writing.spec.ts:153:3 › at 390x844, a word ending in ك has the dots its letters have › on the الكعك Copy pad, the word written with the pen passes 
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Locator:  locator('.checkbar')
+    Expected: "correct"
+    Received: "wrong"
+    Timeout:  5000ms
+    Call log:
+      - Expect "toHaveAttribute" locator('.checkbar') with timeout 5000ms
+      - waiting for locator('.checkbar')
+        14 × locator resolved to <footer data-state="wrong" class="checkbar is-explain">…</footer>
+           - unexpected value "wrong"
+      169 |     await writeLarge(page, c, 'الكعك');
+      170 |     await page.getByRole('button', { name: 'Check', exact: true }).click();
+    > 171 |     await expect(page.locator('.checkbar')).toHaveAttribute('data-state', 'correct');
+          |                                             ^
+      172 |   });
+      173 | });
+      174 |
+        at /tmp/to57base/tests/e2e/writing.spec.ts:171:45
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../to57-out-pins-base-writing/writing-at-390x844-a-word--dd48d-written-with-the-pen-passes-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../to57-out-pins-base-writing/writing-at-390x844-a-word--dd48d-written-with-the-pen-passes-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../to57-out-pins-base-writing/writing-at-390x844-a-word--dd48d-written-with-the-pen-passes-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../to57-out-pins-base-writing/writing-at-390x844-a-word--dd48d-written-with-the-pen-passes-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  2 failed
+    [chromium] › tests/e2e/writing.spec.ts:117:3 › at 390x844, a word ending in ك has the dots its letters have › the model of حالك, يشارك, الاستهلاك, الكعك and الأسلوب on the pad has the letters’ dots, and the font’s ink passes 
+    [chromium] › tests/e2e/writing.spec.ts:153:3 › at 390x844, a word ending in ك has the dots its letters have › on the الكعك Copy pad, the word written with the pen passes 
+EXIT 1 at 2026-12-25T02:43:22Z load 9.96 9.62 10.94

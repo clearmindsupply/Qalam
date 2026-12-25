@@ -1,0 +1,64 @@
+== AT HEAD: scratch tests/e2e/zz-unmocked-demo.spec.ts (deleted after)
+import { expect, test } from '@playwright/test';
+import { open } from './helpers';
+
+// Scratch (TO-60 C evidence, deleted after the run): a careless future spec that types a dummy key and clicks
+// Test connection without mocking the API.
+test('a careless spec: Test connection with a dummy key and no route', async ({ page }) => {
+  const failed: string[] = [];
+  page.on('requestfailed', (r) => failed.push(`${r.url()} ${r.failure()?.errorText}`));
+  await open(page, 'settings');
+  // Safety first: go on only if the default block is on. A loopback fetch to a closed port fails at the proxy,
+  // not with connection refused.
+  expect(await page.evaluate(() => fetch('http://127.0.0.1:59999/').then(() => 'answered', () => 'failed'))).toBe('failed');
+  expect(failed[0]).toBe('http://127.0.0.1:59999/ net::ERR_PROXY_CONNECTION_FAILED');
+  await page.getByPlaceholder('sk-ant-api…').fill('sk-ant-dummy-TO60-not-a-key');
+  await page.getByRole('button', { name: 'Test connection' }).click();
+  try {
+    await expect(page.getByRole('status')).toContainText('Connected', { timeout: 5000 });
+  } finally {
+    console.log(`requests that failed:\n${failed.join('\n')}\nstatus line: ${await page.getByRole('status').textContent()}`);
+  }
+});
+
+
+Running 1 test using 1 worker
+
+requests that failed:
+http://127.0.0.1:59999/ net::ERR_PROXY_CONNECTION_FAILED
+https://api.anthropic.com/v1/messages net::ERR_PROXY_CONNECTION_FAILED
+status line: Could not reach Claude. Check the internet connection and try again.
+  ✘  1 [chromium] › tests/e2e/zz-unmocked-demo.spec.ts:6:1 › a careless spec: Test connection with a dummy key and no route (9.9s)
+
+
+  1) [chromium] › tests/e2e/zz-unmocked-demo.spec.ts:6:1 › a careless spec: Test connection with a dummy key and no route 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('status')
+    Expected substring: "Connected"
+    Received string:    "Could not reach Claude. Check the internet connection and try again."
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('status') with timeout 5000ms
+      - waiting for getByRole('status')
+        14 × locator resolved to <small role="status" class="msg-bad">Could not reach Claude. Check the internet connec…</small>
+           - unexpected value "Could not reach Claude. Check the internet connection and try again."
+
+
+      15 |   await page.getByRole('button', { name: 'Test connection' }).click();
+      16 |   try {
+    > 17 |     await expect(page.getByRole('status')).toContainText('Connected', { timeout: 5000 });
+         |                                            ^
+      18 |   } finally {
+      19 |     console.log(`requests that failed:\n${failed.join('\n')}\nstatus line: ${await page.getByRole('status').textContent()}`);
+      20 |   }
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../tmp/to60-out-Cdemo/zz-unmocked-demo-a-careles-5e567-th-a-dummy-key-and-no-route-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../../tmp/to60-out-Cdemo/zz-unmocked-demo-a-careles-5e567-th-a-dummy-key-and-no-route-chromium/error-context.md
+
+playwright rc=1

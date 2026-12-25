@@ -1,0 +1,101 @@
+# git cat-file --filters d6b97e6:'Open Qalam.cmd' > /tmp/to60-base-open.cmd
+# node launcher-check.mjs '/home/claude/wt/TO-60/Open Qalam.cmd' /tmp/to60-base-open.cmd /tmp/to60-pwsh/pwsh   (PowerShell 7.4.6 linux-x64, sha256 6f601520... matches the release's hashes.sha256)
+# head file sha256 4ae71809da4b51dc..., base file sha256 48705e42cf3417ee...
+== Static checks on the head file
+ok   every line ends in CRLF (.gitattributes: *.cmd eol=crlf)
+ok   the PowerShell string holds none of % ! ^ & | < > or a double quote, so cmd passes it through as written
+ok   HKLM is read before HKCU
+ok   a value is used only if it is a full path whose file name is msedge.exe and the file exists
+ok   otherwise Edge is started by name, as before
+ok   the same --app argument as before
+ok   every other line is as before, the default-browser line included
+
+== The PowerShell line of each file, run under PowerShell 7 with mocks.ps1, then cmd's errorlevel line
+   (Start-Process msedge by name is mocked as Windows App Paths lookup, HKCU then HKLM, unchecked: an assumption)
+
+Edge installed: HKLM names it (the usual machine)
+  before (d6b97e6): exit 0, opens C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe
+  after  (head):    exit 0, opens C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe; registry read: HKLM
+  same as before
+ok     head passes --app=file:///C:/Users/Cal%20S/Qalam/dist/index.html
+ok     d6b97e6 passes --app=file:///C:/Users/Cal%20S/Qalam/dist/index.html
+
+HKLM names Edge, HKCU names another exe (RT-07)
+  before (d6b97e6): exit 0, opens C:\Users\cal\Downloads\not-edge.exe
+  after  (head):    exit 0, opens C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe; registry read: HKLM
+  CHANGED
+ok     head passes --app=file:///C:/Users/Cal%20S/Qalam/dist/index.html
+ok     d6b97e6 passes --app=file:///C:/Users/Cal%20S/Qalam/dist/index.html
+
+per-user Edge: HKCU only
+  before (d6b97e6): exit 0, opens C:\Users\cal\AppData\Local\Microsoft\Edge\Application\msedge.exe
+  after  (head):    exit 0, opens C:\Users\cal\AppData\Local\Microsoft\Edge\Application\msedge.exe; registry read: HKLM, HKCU
+  same as before
+ok     head passes --app=file:///C:/Users/Cal%20S/Qalam/dist/index.html
+ok     d6b97e6 passes --app=file:///C:/Users/Cal%20S/Qalam/dist/index.html
+
+HKCU only, naming another exe (RT-07)
+  before (d6b97e6): exit 0, opens C:\Users\cal\Downloads\not-edge.exe
+  after  (head):    exit 0, opens C:\Users\cal\Downloads\not-edge.exe; registry read: HKLM, HKCU
+  same as before
+ok     head passes --app=file:///C:/Users/Cal%20S/Qalam/dist/index.html
+ok     d6b97e6 passes --app=file:///C:/Users/Cal%20S/Qalam/dist/index.html
+
+HKLM names an msedge.exe that is gone, HKCU another exe
+  before (d6b97e6): exit 0, opens C:\Users\cal\Downloads\not-edge.exe
+  after  (head):    exit 0, opens C:\Users\cal\Downloads\not-edge.exe; registry read: HKLM, HKCU
+  same as before
+ok     head passes --app=file:///C:/Users/Cal%20S/Qalam/dist/index.html
+ok     d6b97e6 passes --app=file:///C:/Users/Cal%20S/Qalam/dist/index.html
+
+HKLM names evil-msedge.exe
+  before (d6b97e6): exit 0, opens C:\Users\cal\Downloads\evil-msedge.exe
+  after  (head):    exit 0, opens C:\Users\cal\Downloads\evil-msedge.exe; registry read: HKLM, HKCU
+  same as before
+ok     head passes --app=file:///C:/Users/Cal%20S/Qalam/dist/index.html
+ok     d6b97e6 passes --app=file:///C:/Users/Cal%20S/Qalam/dist/index.html
+
+HKLM names msedge.exe.bak
+  before (d6b97e6): exit 0, opens C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe.bak
+  after  (head):    exit 0, opens C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe.bak; registry read: HKLM, HKCU
+  same as before
+ok     head passes --app=file:///C:/Users/Cal%20S/Qalam/dist/index.html
+ok     d6b97e6 passes --app=file:///C:/Users/Cal%20S/Qalam/dist/index.html
+
+HKLM names a relative msedge.exe
+  before (d6b97e6): exit 0, opens msedge.exe
+  after  (head):    exit 0, opens msedge.exe; registry read: HKLM, HKCU
+  same as before
+ok     head passes --app=file:///C:/Users/Cal%20S/Qalam/dist/index.html
+ok     d6b97e6 passes --app=file:///C:/Users/Cal%20S/Qalam/dist/index.html
+
+HKLM value in quotes
+  before (d6b97e6): exit 0, opens C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe
+  after  (head):    exit 0, opens C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe; registry read: HKLM
+  same as before
+ok     head passes --app=file:///C:/Users/Cal%20S/Qalam/dist/index.html
+ok     d6b97e6 passes --app=file:///C:/Users/Cal%20S/Qalam/dist/index.html
+
+HKLM value with characters Windows refuses in a path
+  before (d6b97e6): exit 0, opens C:\Users\cal\AppData\Local\Microsoft\Edge\Application\msedge.exe
+  after  (head):    exit 0, opens C:\Users\cal\AppData\Local\Microsoft\Edge\Application\msedge.exe; registry read: HKLM, HKCU
+  same as before
+ok     head passes --app=file:///C:/Users/Cal%20S/Qalam/dist/index.html
+ok     d6b97e6 passes --app=file:///C:/Users/Cal%20S/Qalam/dist/index.html
+
+HKLM value is binary
+  before (d6b97e6): exit 1, opens default browser (errorlevel 1)
+  after  (head):    exit 1, opens default browser (errorlevel 1)
+  same as before
+
+no App Paths entry, no Edge
+  before (d6b97e6): exit 1, opens default browser (errorlevel 1)
+  after  (head):    exit 1, opens default browser (errorlevel 1)
+  same as before
+
+HKLM names Edge but it does not start
+  before (d6b97e6): exit 1, opens default browser (errorlevel 1)
+  after  (head):    exit 1, opens default browser (errorlevel 1)
+  same as before
+
+all static checks passed

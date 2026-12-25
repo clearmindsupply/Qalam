@@ -1,0 +1,41 @@
+{
+ "app": "/home/claude/wt/TO-60/dist/index.html",
+ "results": [
+  {
+   "state": "hidden",
+   "fieldType": "password",
+   "propertyHoldsKey": true,
+   "valueAttr": null,
+   "outerHTMLHasKey": false,
+   "pageContentHasKey": false,
+   "mhtmlBytes": 131183,
+   "mhtmlIsSettings": true,
+   "mhtmlHasKey": false,
+   "mhtmlHasSkAnt": false
+  },
+  {
+   "state": "shown",
+   "fieldType": "text",
+   "propertyHoldsKey": true,
+   "valueAttr": null,
+   "outerHTMLHasKey": false,
+   "pageContentHasKey": false,
+   "mhtmlBytes": 131179,
+   "mhtmlIsSettings": true,
+   "mhtmlHasKey": false,
+   "mhtmlHasSkAnt": false
+  },
+  {
+   "state": "hidden again",
+   "fieldType": "password",
+   "propertyHoldsKey": true,
+   "valueAttr": null,
+   "outerHTMLHasKey": false,
+   "pageContentHasKey": false,
+   "mhtmlBytes": 131183,
+   "mhtmlIsSettings": true,
+   "mhtmlHasKey": false,
+   "mhtmlHasSkAnt": false
+  }
+ ]
+}

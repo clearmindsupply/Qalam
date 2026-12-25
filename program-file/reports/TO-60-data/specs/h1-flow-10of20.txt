@@ -1,0 +1,39 @@
+START 2026-12-25T03:08:01Z tree /home/claude/wt/TO-60 head b0dce5b dist 17f5e7949d81 load 9.19 9.53 10.01 8/650 20844
+Running 8 tests using 1 worker, shard 10 of 20
+[1/8] [chromium] › tests/e2e/flow.spec.ts:581:5 › at 390x844 › R-77 F-11 (stated limit): a next word started less than 0.25F away joins the word and is checked with it at the pause
+[2/8] [chromium] › tests/e2e/flow.spec.ts:598:7 › at 390x844 › AF-5: the short pause sets a word 700 ms after the pen-up, with the wait line from 40 percent
+[3/8] [chromium] › tests/e2e/flow.spec.ts:598:7 › at 390x844 › AF-5: the normal pause sets a word 1200 ms after the pen-up, with the wait line from 40 percent
+[4/8] [chromium] › tests/e2e/flow.spec.ts:598:7 › at 390x844 › AF-5: the long pause sets a word 2000 ms after the pen-up, with the wait line from 40 percent
+[5/8] [chromium] › tests/e2e/flow.spec.ts:619:5 › at 390x844 › AF-4: never while the pen is down, never a dot alone, and dots added after the body are not cut off
+  1) [chromium] › tests/e2e/flow.spec.ts:619:5 › at 390x844 › AF-4: never while the pen is down, never a dot alone, and dots added after the body are not cut off 
+    Error: expect(locator).toBeAttached() failed
+    Locator: locator('.flow-set[data-word="من"]')
+    Expected: attached
+    Timeout: 4000ms
+    Error: element(s) not found
+    Call log:
+      - Expect "toBeAttached" locator('.flow-set[data-word="من"]') with timeout 4000ms
+      - waiting for locator('.flow-set[data-word="من"]')
+      650 |       await expect(page.locator('.flow-set')).toHaveCount(1);
+      651 |       await writePadPaths(page, c, ink.dots);
+    > 652 |       await expect(typedWord(page, 'من')).toBeAttached({ timeout: 4000 });
+          |                                           ^
+      653 |       await expect(page.locator('.aword').nth(1)).toHaveClass(/is-set/);
+      654 |       await expect(bar(page)).toHaveAttribute('data-state', 'idle');
+      655 |     });
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../tmp/to60/pw-h1-flow-10/flow-at-390x844-AF-4-never-dd61d-er-the-body-are-not-cut-off-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../../../../tmp/to60/pw-h1-flow-10/flow-at-390x844-AF-4-never-dd61d-er-the-body-are-not-cut-off-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/to60/pw-h1-flow-10/flow-at-390x844-AF-4-never-dd61d-er-the-body-are-not-cut-off-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../../../../tmp/to60/pw-h1-flow-10/flow-at-390x844-AF-4-never-dd61d-er-the-body-are-not-cut-off-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+[6/8] [chromium] › tests/e2e/flow.spec.ts:705:5 › at 390x844 › AF-4, TO-28 F-1 a: a part written letter by letter, then a 1.5 s look before the last part, is not cut
+[7/8] [chromium] › tests/e2e/flow.spec.ts:722:5 › at 390x844 › AF-4, TO-28 F-1 b and d: أفهم with نعم also possible, its dot 1.5 s after the body and hamza, is not cut
+[8/8] [chromium] › tests/e2e/flow.spec.ts:735:5 › at 390x844 › AF-4, TO-28 F-1 d: the hamza written last, after a 1.5 s look, is not cut off
+  1 failed
+    [chromium] › tests/e2e/flow.spec.ts:619:5 › at 390x844 › AF-4: never while the pen is down, never a dot alone, and dots added after the body are not cut off 
+  7 passed (1.8m)
+END 2026-12-25T03:09:50Z load 10.81 9.97 10.11 15/878 21792

@@ -16,7 +16,7 @@ def load(p):
 for sz in ['1368', '390', '912']:
     H, hc, hl = load(D + f'sweep-head-{sz}.jsonl'); B, bc, _ = load(V + f'head-{sz}.jsonl')
     Hf, hfc, _ = load(D + f'sweep-head-{sz}-fm.jsonl'); Bf, _, _ = load(V + f'head-{sz}-fm.jsonl')
-    if sz == '1368': Hf, Bf = H, B
+    if sz == '1368': Bf = B  # TO-56 IV&V swept drop-first and drop-mid on every word at 1368 in its main file
     if not H: print(f'== {sz}: no head sweep yet'); continue
     hl = sorted(hl)
     print(f'== {sz}: head words {len(H)} complete {hc}; base words {len(B)}; load while sweeping {hl[0]} to {hl[-1]} (median {hl[len(hl)//2]})')

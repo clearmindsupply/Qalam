@@ -1,0 +1,41 @@
+{
+ "app": "/tmp/to60-basedist/index.html",
+ "results": [
+  {
+   "state": "hidden",
+   "fieldType": "password",
+   "propertyHoldsKey": true,
+   "valueAttr": "sk-ant-dummy-TO60-0000000000000000",
+   "outerHTMLHasKey": true,
+   "pageContentHasKey": true,
+   "mhtmlBytes": 131126,
+   "mhtmlIsSettings": true,
+   "mhtmlHasKey": true,
+   "mhtmlHasSkAnt": true
+  },
+  {
+   "state": "shown",
+   "fieldType": "text",
+   "propertyHoldsKey": true,
+   "valueAttr": "sk-ant-dummy-TO60-0000000000000000",
+   "outerHTMLHasKey": true,
+   "pageContentHasKey": true,
+   "mhtmlBytes": 131122,
+   "mhtmlIsSettings": true,
+   "mhtmlHasKey": true,
+   "mhtmlHasSkAnt": true
+  },
+  {
+   "state": "hidden again",
+   "fieldType": "password",
+   "propertyHoldsKey": true,
+   "valueAttr": "sk-ant-dummy-TO60-0000000000000000",
+   "outerHTMLHasKey": true,
+   "pageContentHasKey": true,
+   "mhtmlBytes": 131126,
+   "mhtmlIsSettings": true,
+   "mhtmlHasKey": true,
+   "mhtmlHasSkAnt": true
+  }
+ ]
+}

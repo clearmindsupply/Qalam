@@ -1,0 +1,13 @@
+START 2026-12-25T03:33:11Z head b1e5473 dirty 0 dist 5be32d581fff load 10.57 10.90 11.43 9/659 29742
+Running 7 tests using 1 worker, shard 3 of 8
+[1/7] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › First conversations: What's this?
+[2/7] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part One: Who you are, where you live
+[3/7] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part One: On my own
+[4/7] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part One: My father's family
+[5/7] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part One: Food and drink
+[6/7] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part One: Hot summers, cold winters
+[7/7] [chromium] › tests/e2e/course-writing.spec.ts:124:5 › Al-Kitaab Part One: Free time
+  Slow test file: [chromium] › tests/e2e/course-writing.spec.ts (5.8m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  7 passed (5.8m)
+END 2026-12-25T03:39:03Z load 10.27 10.64 11.15 9/661 31464

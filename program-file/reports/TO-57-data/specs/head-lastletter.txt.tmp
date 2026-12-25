@@ -1,2 +1,0 @@
-# 2026-12-25T01:32:27Z tree /tmp/to57head (57d58a4) dist fdc94497614450ee load 6.36 5.74 5.69
-# npx playwright test tests/e2e/lastletter.spec.ts --workers=1 --output=/tmp/to57-out-head-lastletter

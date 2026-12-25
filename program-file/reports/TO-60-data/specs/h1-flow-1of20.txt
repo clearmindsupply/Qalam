@@ -1,0 +1,62 @@
+START 2026-12-25T02:24:55Z tree /home/claude/wt/TO-60 head b0dce5b dist 17f5e7949d81 load 17.12 15.24 12.70 11/846 8238
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../../../../tmp/to60/pw-h1-flow-1/flow-at-1368x912-AF-1-AF-2-59730--and-set-in-the-answer-line-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/to60/pw-h1-flow-1/flow-at-1368x912-AF-1-AF-2-59730--and-set-in-the-answer-line-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../../../../tmp/to60/pw-h1-flow-1/flow-at-1368x912-AF-1-AF-2-59730--and-set-in-the-answer-line-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+[2/9] [chromium] › tests/e2e/flow.spec.ts:523:5 › at 1368x912 › AF-1: a stroke started past the gap to the left sets the word at that stroke's pen-up, not after the pause
+  2) [chromium] › tests/e2e/flow.spec.ts:523:5 › at 1368x912 › AF-1: a stroke started past the gap to the left sets the word at that stroke's pen-up, not after the pause 
+    Error: expect(received).toBeLessThan(expected)
+    Expected: < 400
+    Received:   716.5
+      544 |       expect(set.word).toBe('أنا');
+      545 |       expect(r.downs.at(-1)! - r.ups.at(-2)!).toBeLessThan(PAUSE.long);
+    > 546 |       expect(set.t - r.ups.at(-1)!).toBeLessThan(400);
+          |                                     ^
+      547 |       await expect(page.locator('.aword').nth(0)).toHaveClass(/is-set/);
+      548 |       // The stroke is the start of word 2, which goes on as unchecked ink and is set in its turn.
+      549 |       await expect(page.getByRole('button', { name: 'Check word' })).toBeEnabled();
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../tmp/to60/pw-h1-flow-1/flow-at-1368x912-AF-1-a-st-7fd5f--pen-up-not-after-the-pause-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../../../../tmp/to60/pw-h1-flow-1/flow-at-1368x912-AF-1-a-st-7fd5f--pen-up-not-after-the-pause-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/to60/pw-h1-flow-1/flow-at-1368x912-AF-1-a-st-7fd5f--pen-up-not-after-the-pause-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../../../../tmp/to60/pw-h1-flow-1/flow-at-1368x912-AF-1-a-st-7fd5f--pen-up-not-after-the-pause-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+[3/9] [chromium] › tests/e2e/flow.spec.ts:564:5 › at 1368x912 › F-2 e: two words spaced like print (0.39F), written without a pause, are told apart at once
+  3) [chromium] › tests/e2e/flow.spec.ts:564:5 › at 1368x912 › F-2 e: two words spaced like print (0.39F), written without a pause, are told apart at once 
+    Error: expect(received).toBeLessThan(expected)
+    Expected: < 400
+    Received:   715.4000000003725
+      571 |       const a = await nextSet(page, 0);
+      572 |       expect(a.word).toBe('أنا');
+    > 573 |       expect(a.t - (await rec(page)).ups.at(-1)!).toBeLessThan(400);
+          |                                                   ^
+      574 |       await writePadPaths(page, c, [...two.bodies.slice(1), ...two.dots]);
+      575 |       const b = await nextSet(page, 1);
+      576 |       expect(b.word).toBe('من');
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../tmp/to60/pw-h1-flow-1/flow-at-1368x912-F-2-e-two-7e101-ause-are-told-apart-at-once-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: ../../../../tmp/to60/pw-h1-flow-1/flow-at-1368x912-F-2-e-two-7e101-ause-are-told-apart-at-once-chromium/error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../tmp/to60/pw-h1-flow-1/flow-at-1368x912-F-2-e-two-7e101-ause-are-told-apart-at-once-chromium/trace.zip
+    Usage:
+        npx playwright show-trace ../../../../tmp/to60/pw-h1-flow-1/flow-at-1368x912-F-2-e-two-7e101-ause-are-told-apart-at-once-chromium/trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+[4/9] [chromium] › tests/e2e/flow.spec.ts:581:5 › at 1368x912 › R-77 F-11 (stated limit): a next word started less than 0.25F away joins the word and is checked with it at the pause
+[5/9] [chromium] › tests/e2e/flow.spec.ts:598:7 › at 1368x912 › AF-5: the short pause sets a word 700 ms after the pen-up, with the wait line from 40 percent
+[6/9] [chromium] › tests/e2e/flow.spec.ts:598:7 › at 1368x912 › AF-5: the normal pause sets a word 1200 ms after the pen-up, with the wait line from 40 percent
+[7/9] [chromium] › tests/e2e/flow.spec.ts:598:7 › at 1368x912 › AF-5: the long pause sets a word 2000 ms after the pen-up, with the wait line from 40 percent
+[8/9] [chromium] › tests/e2e/flow.spec.ts:619:5 › at 1368x912 › AF-4: never while the pen is down, never a dot alone, and dots added after the body are not cut off
+[9/9] [chromium] › tests/e2e/flow.spec.ts:705:5 › at 1368x912 › AF-4, TO-28 F-1 a: a part written letter by letter, then a 1.5 s look before the last part, is not cut
+  3 failed
+    [chromium] › tests/e2e/flow.spec.ts:461:5 › at 1368x912 › AF-1, AF-2: a whole sentence is written with no Check press, typed in place, spoken, and set in the answer line 
+    [chromium] › tests/e2e/flow.spec.ts:523:5 › at 1368x912 › AF-1: a stroke started past the gap to the left sets the word at that stroke's pen-up, not after the pause 
+    [chromium] › tests/e2e/flow.spec.ts:564:5 › at 1368x912 › F-2 e: two words spaced like print (0.39F), written without a pause, are told apart at once 
+  6 passed (3.4m)
+END 2026-12-25T02:28:24Z load 14.53 15.01 13.14 9/702 10005

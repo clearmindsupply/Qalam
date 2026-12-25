@@ -1,0 +1,6 @@
+START 2026-12-25T02:24:41Z tree /home/claude/wt/TO-60 head b0dce5b dist 17f5e7949d81 load 17.42 15.20 12.65 15/952 8047
+Running 2 tests using 1 worker, shard 1 of 1
+[1/2] [chromium] › tests/e2e/network.spec.ts:33:1 › a request no spec mocks fails in the page and reaches nothing
+[2/2] [chromium] › tests/e2e/network.spec.ts:61:1 › a route mock of the Claude API still answers
+  2 passed (10.8s)
+END 2026-12-25T02:24:55Z load 17.12 15.24 12.70 11/846 8227

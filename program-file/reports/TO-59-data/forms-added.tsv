@@ -1,0 +1,139 @@
+item	prompt	rules	form	english
+m1-l3 listen 4	Answer that you understand a little.	course-wide: العربية to اللغة العربية	أفهم اللغة العربية قليلا	I understand Arabic a little.
+m1-l3 listen 4	Answer that you understand a little.	course-wide: العربية to اللغة العربية	نعم أفهم اللغة العربية قليلا	Yes, I understand Arabic a little.
+m1-l3 listen 4	Answer that you understand a little.	course-wide: العربية to اللغة العربية	أنا أفهم اللغة العربية قليلا	I understand Arabic a little.
+m1-l3 listen 4	Answer that you understand a little.	course-wide: العربية to اللغة العربية	نعم أنا أفهم اللغة العربية قليلا	Yes, I understand Arabic a little.
+m1-l4 together 3	Answer yes: you speak Arabic a little.	course-wide: أتكلم to أتحدث; العربية to اللغة العربية	أتحدث العربية قليلا	I speak Arabic a little.
+m1-l4 together 3	Answer yes: you speak Arabic a little.	course-wide: أتكلم to أتحدث; العربية to اللغة العربية	أتكلم اللغة العربية قليلا	I speak Arabic a little.
+m1-l4 together 3	Answer yes: you speak Arabic a little.	course-wide: أتكلم to أتحدث; العربية to اللغة العربية	نعم أتحدث العربية قليلا	Yes, I speak Arabic a little.
+m1-l4 together 3	Answer yes: you speak Arabic a little.	course-wide: أتكلم to أتحدث; العربية to اللغة العربية	نعم أتكلم اللغة العربية قليلا	Yes, I speak Arabic a little.
+m1-l4 together 3	Answer yes: you speak Arabic a little.	course-wide: أتكلم to أتحدث; العربية to اللغة العربية	أنا أتحدث العربية قليلا	I speak Arabic a little.
+m1-l4 together 3	Answer yes: you speak Arabic a little.	course-wide: أتكلم to أتحدث; العربية to اللغة العربية	أنا أتكلم اللغة العربية قليلا	I speak Arabic a little.
+m1-l4 together 3	Answer yes: you speak Arabic a little.	course-wide: أتكلم to أتحدث; العربية to اللغة العربية	أتحدث قليلا	I speak a little.
+m1-l4 together 3	Answer yes: you speak Arabic a little.	course-wide: أتكلم to أتحدث; العربية to اللغة العربية	نعم أتحدث قليلا	Yes, I speak a little.
+m1-l4 together 3	Answer yes: you speak Arabic a little.	course-wide: أتكلم to أتحدث; العربية to اللغة العربية	أنا أتحدث قليلا	I speak a little.
+m1-l4 together 3	Answer yes: you speak Arabic a little.	course-wide: أتكلم to أتحدث; العربية to اللغة العربية	نعم أنا أتحدث قليلا	Yes, I speak a little.
+m1-l4 together 3	Answer yes: you speak Arabic a little.	course-wide: أتكلم to أتحدث; العربية to اللغة العربية	نعم أنا أتحدث العربية قليلا	Yes, I speak Arabic a little.
+m1-l4 together 3	Answer yes: you speak Arabic a little.	course-wide: أتكلم to أتحدث; العربية to اللغة العربية	نعم أنا أتكلم اللغة العربية قليلا	Yes, I speak Arabic a little.
+m1-l4 together 3	Answer yes: you speak Arabic a little.	course-wide: أتكلم to أتحدث; العربية to اللغة العربية	أتحدث اللغة العربية قليلا	I speak Arabic a little.
+m1-l4 together 3	Answer yes: you speak Arabic a little.	course-wide: أتكلم to أتحدث; العربية to اللغة العربية	نعم أتحدث اللغة العربية قليلا	Yes, I speak Arabic a little.
+m1-l4 together 3	Answer yes: you speak Arabic a little.	course-wide: أتكلم to أتحدث; العربية to اللغة العربية	أنا أتحدث اللغة العربية قليلا	I speak Arabic a little.
+m1-l4 together 3	Answer yes: you speak Arabic a little.	course-wide: أتكلم to أتحدث; العربية to اللغة العربية	نعم أنا أتحدث اللغة العربية قليلا	Yes, I speak Arabic a little.
+ak1-c1 listen 7	Answer as Mona: you study Arabic.	course-wide: العربية to اللغة العربية	أدرس اللغة العربية	I study Arabic.
+ak1-c1 listen 7	Answer as Mona: you study Arabic.	course-wide: العربية to اللغة العربية	أنا أدرس اللغة العربية	I study Arabic.
+ak1-c1 listen 7	Answer as Mona: you study Arabic.	course-wide: العربية to اللغة العربية	اللغة العربية	Arabic.
+ak1-c4 listen 7	Answer as Mona: you eat hummus with bread.	own: والخبز for مع الخبز (A)	آكل الحمص والخبز	I eat hummus and bread.
+ak1-c4 listen 7	Answer as Mona: you eat hummus with bread.	own: والخبز for مع الخبز (A)	أنا آكل الحمص والخبز	I eat hummus and bread.
+ak1-c4 listen 7	Answer as Mona: you eat hummus with bread.	own: والخبز for مع الخبز (A)	الحمص والخبز	Hummus and bread.
+ak1-c5 together 6	Answer that the temperature today is twenty-five.	own: اليوم to the front or the end	اليوم درجة الحرارة خمس وعشرون	The temperature today is twenty-five.
+ak1-c5 together 6	Answer that the temperature today is twenty-five.	own: اليوم to the front or the end	درجة الحرارة خمس وعشرون اليوم	The temperature today is twenty-five.
+ak1-c6 listen 7	Answer that it is because you like travel.	course-wide: العربية to اللغة العربية	أدرس اللغة العربية لأني أحب السفر	I study Arabic because I like travel.
+ak1-c6 listen 7	Answer that it is because you like travel.	course-wide: العربية to اللغة العربية	أنا أدرس اللغة العربية لأني أحب السفر	I study Arabic because I like travel.
+ak1-c7 listen 6	Answer yes: you study every day.	own: كل يوم to the front	كل يوم أذاكر	I study every day.
+ak1-c7 listen 6	Answer yes: you study every day.	own: كل يوم to the front	نعم كل يوم أذاكر	Yes, I study every day.
+ak1-c7 listen 6	Answer yes: you study every day.	own: كل يوم to the front	كل يوم أنا أذاكر	I study every day.
+ak1-c7 listen 6	Answer yes: you study every day.	own: كل يوم to the front	نعم كل يوم أنا أذاكر	Yes, I study every day.
+ak1-c7 together 4	Answer that you have the final high school exam tomorrow.	own: غدا to the front	غدا عندي امتحان الثانوية العامة	I have the final high school exam tomorrow.
+ak1-c7 together 4	Answer that you have the final high school exam tomorrow.	own: غدا to the front	غدا عندي امتحان	I have an exam tomorrow.
+ak1-c7 together 4	Answer that you have the final high school exam tomorrow.	own: غدا to the front	غدا الامتحان	The exam is tomorrow.
+ak1-c8 listen 6	Answer no, in a full sentence: you didn't travel last year.	own: السنة الماضية to the front; لم أسافر for ما سافرت	لم أسافر السنة الماضية	I didn't travel last year.
+ak1-c8 listen 6	Answer no, in a full sentence: you didn't travel last year.	own: السنة الماضية to the front; لم أسافر for ما سافرت	لا السنة الماضية ما سافرت	No, I didn't travel last year.
+ak1-c8 listen 6	Answer no, in a full sentence: you didn't travel last year.	own: السنة الماضية to the front; لم أسافر for ما سافرت	لا لم أسافر السنة الماضية	No, I didn't travel last year.
+ak1-c8 listen 6	Answer no, in a full sentence: you didn't travel last year.	own: السنة الماضية to the front; لم أسافر for ما سافرت	السنة الماضية أنا ما سافرت	I didn't travel last year.
+ak1-c8 listen 6	Answer no, in a full sentence: you didn't travel last year.	own: السنة الماضية to the front; لم أسافر for ما سافرت	أنا لم أسافر السنة الماضية	I didn't travel last year.
+ak1-c8 listen 6	Answer no, in a full sentence: you didn't travel last year.	own: السنة الماضية to the front; لم أسافر for ما سافرت	لا السنة الماضية أنا ما سافرت	No, I didn't travel last year.
+ak1-c8 listen 6	Answer no, in a full sentence: you didn't travel last year.	own: السنة الماضية to the front; لم أسافر for ما سافرت	لا أنا لم أسافر السنة الماضية	No, I didn't travel last year.
+ak1-c8 listen 6	Answer no, in a full sentence: you didn't travel last year.	own: السنة الماضية to the front; لم أسافر for ما سافرت	السنة الماضية لم أسافر	I didn't travel last year.
+ak1-c8 listen 6	Answer no, in a full sentence: you didn't travel last year.	own: السنة الماضية to the front; لم أسافر for ما سافرت	لا السنة الماضية لم أسافر	No, I didn't travel last year.
+ak1-c8 listen 6	Answer no, in a full sentence: you didn't travel last year.	own: السنة الماضية to the front; لم أسافر for ما سافرت	السنة الماضية أنا لم أسافر	I didn't travel last year.
+ak1-c8 listen 6	Answer no, in a full sentence: you didn't travel last year.	own: السنة الماضية to the front; لم أسافر for ما سافرت	لا السنة الماضية أنا لم أسافر	No, I didn't travel last year.
+ak1-c9 listen 4	Answer that you wake up at six.	own: في before الساعة السادسة	أستيقظ في الساعة السادسة	I wake up at six.
+ak1-c9 listen 4	Answer that you wake up at six.	own: في before الساعة السادسة	أنا أستيقظ في الساعة السادسة	I wake up at six.
+ak1-c9 listen 4	Answer that you wake up at six.	own: في before الساعة السادسة	في الساعة السادسة	At six.
+ak1-c9 listen 5	Answer that you go to work in the evening.	own: مساء to the front	مساء أذهب إلى العمل	I go to work in the evening.
+ak1-c9 listen 5	Answer that you go to work in the evening.	own: مساء to the front	مساء أنا أذهب إلى العمل	I go to work in the evening.
+ak1-c9 listen 6	Answer that you come back home at seven.	own: في before الساعة السابعة	أعود إلى البيت في الساعة السابعة	I come back home at seven.
+ak1-c9 listen 6	Answer that you come back home at seven.	own: في before الساعة السابعة	أنا أعود إلى البيت في الساعة السابعة	I come back home at seven.
+ak1-c9 listen 6	Answer that you come back home at seven.	own: في before الساعة السابعة	أعود في الساعة السابعة	I come back at seven.
+ak1-c9 listen 6	Answer that you come back home at seven.	own: في before الساعة السابعة	أنا أعود في الساعة السابعة	I come back at seven.
+ak1-c9 listen 6	Answer that you come back home at seven.	own: في before الساعة السابعة	في الساعة السابعة	At seven.
+ak1-c10 listen 4	Answer in a full sentence: you want to visit your family.	own: في الصيف to the front	في الصيف أريد أن أزور عائلتي	I want to visit my family in the summer.
+ak1-c10 listen 4	Answer in a full sentence: you want to visit your family.	own: في الصيف to the front	في الصيف أنا أريد أن أزور عائلتي	I want to visit my family in the summer.
+ak1-c10 listen 5	Answer in a full sentence: Arabic is easier than French.	course-wide: العربية to اللغة العربية; الفرنسية to اللغة الفرنسية	اللغة العربية أسهل من الفرنسية	Arabic is easier than French.
+ak1-c10 listen 5	Answer in a full sentence: Arabic is easier than French.	course-wide: العربية to اللغة العربية; الفرنسية to اللغة الفرنسية	العربية أسهل من اللغة الفرنسية	Arabic is easier than French.
+ak1-c10 listen 5	Answer in a full sentence: Arabic is easier than French.	course-wide: العربية to اللغة العربية; الفرنسية to اللغة الفرنسية	اللغة العربية أسهل	Arabic is easier.
+ak1-c10 listen 5	Answer in a full sentence: Arabic is easier than French.	course-wide: العربية to اللغة العربية; الفرنسية to اللغة الفرنسية	اللغة العربية أسهل من اللغة الفرنسية	Arabic is easier than French.
+ak1-c10 together 4	Answer yes: this is better.	course-wide: أحسن to أفضل	نعم هذا أفضل	Yes, this is better.
+ak1-c10 together 4	Answer yes: this is better.	course-wide: أحسن to أفضل	هذا أفضل	This is better.
+ak1-c10 together 4	Answer yes: this is better.	course-wide: أحسن to أفضل	أفضل	Better.
+ak1-c10 together 4	Answer yes: this is better.	course-wide: أحسن to أفضل	نعم أفضل	Yes, better.
+ak1-c12 listen 5	Answer no, in a full sentence: you won't travel in the summer.	own: في الصيف to the front	لا في الصيف لن أسافر	No, I won't travel in the summer.
+ak1-c12 listen 5	Answer no, in a full sentence: you won't travel in the summer.	own: في الصيف to the front	في الصيف أنا لن أسافر	I won't travel in the summer.
+ak1-c12 listen 5	Answer no, in a full sentence: you won't travel in the summer.	own: في الصيف to the front	لا في الصيف أنا لن أسافر	No, I won't travel in the summer.
+ak2-l1 together 4	Answer as Salma: you and your husband settled in this neighborhood after you married.	own: بعد الزواج to the front	بعد الزواج استقررنا في هذا الحي	We settled in this neighborhood after we married.
+ak2-l1 together 4	Answer as Salma: you and your husband settled in this neighborhood after you married.	own: بعد الزواج to the front	بعد الزواج نحن استقررنا في هذا الحي	We settled in this neighborhood after we married.
+ak2-l2 listen 6	Answer yes, in a full sentence: you still speak Arabic with your mother.	course-wide: أتكلم to أتحدث; العربية to اللغة العربية	ما زلت أتحدث العربية مع أمي	I still speak Arabic with my mother.
+ak2-l2 listen 6	Answer yes, in a full sentence: you still speak Arabic with your mother.	course-wide: أتكلم to أتحدث; العربية to اللغة العربية	ما زلت أتكلم اللغة العربية مع أمي	I still speak Arabic with my mother.
+ak2-l2 listen 6	Answer yes, in a full sentence: you still speak Arabic with your mother.	course-wide: أتكلم to أتحدث; العربية to اللغة العربية	نعم ما زلت أتحدث العربية مع أمي	Yes, I still speak Arabic with my mother.
+ak2-l2 listen 6	Answer yes, in a full sentence: you still speak Arabic with your mother.	course-wide: أتكلم to أتحدث; العربية to اللغة العربية	نعم ما زلت أتكلم اللغة العربية مع أمي	Yes, I still speak Arabic with my mother.
+ak2-l2 listen 6	Answer yes, in a full sentence: you still speak Arabic with your mother.	course-wide: أتكلم to أتحدث; العربية to اللغة العربية	أنا ما زلت أتحدث العربية مع أمي	I still speak Arabic with my mother.
+ak2-l2 listen 6	Answer yes, in a full sentence: you still speak Arabic with your mother.	course-wide: أتكلم to أتحدث; العربية to اللغة العربية	أنا ما زلت أتكلم اللغة العربية مع أمي	I still speak Arabic with my mother.
+ak2-l2 listen 6	Answer yes, in a full sentence: you still speak Arabic with your mother.	course-wide: أتكلم to أتحدث; العربية to اللغة العربية	نعم أنا ما زلت أتحدث العربية مع أمي	Yes, I still speak Arabic with my mother.
+ak2-l2 listen 6	Answer yes, in a full sentence: you still speak Arabic with your mother.	course-wide: أتكلم to أتحدث; العربية to اللغة العربية	ما زلت أتحدث اللغة العربية مع أمي	I still speak Arabic with my mother.
+ak2-l2 listen 6	Answer yes, in a full sentence: you still speak Arabic with your mother.	course-wide: أتكلم to أتحدث; العربية to اللغة العربية	نعم ما زلت أتحدث اللغة العربية مع أمي	Yes, I still speak Arabic with my mother.
+ak2-l2 listen 6	Answer yes, in a full sentence: you still speak Arabic with your mother.	course-wide: أتكلم to أتحدث; العربية to اللغة العربية	أنا ما زلت أتحدث اللغة العربية مع أمي	I still speak Arabic with my mother.
+ak2-l3 listen 5	Answer that you want to buy a gift for your mother.	own: شراء for أن أشتري (A)	أريد شراء هدية لأمي	I want to buy a gift for my mother.
+ak2-l3 listen 5	Answer that you want to buy a gift for your mother.	own: شراء for أن أشتري (A)	أنا أريد شراء هدية لأمي	I want to buy a gift for my mother.
+ak2-l3 listen 6	Answer that you prefer red.	course-wide: الأحمر to اللون الأحمر	أفضل اللون الأحمر	I prefer red.
+ak2-l3 listen 6	Answer that you prefer red.	course-wide: الأحمر to اللون الأحمر	أنا أفضل اللون الأحمر	I prefer red.
+ak2-l3 listen 6	Answer that you prefer red.	course-wide: الأحمر to اللون الأحمر	اللون الأحمر	Red.
+ak2-l3 listen 7	Answer as a man, in a full sentence: you arrived at the market late today.	own: اليوم before متأخرا, to the front, or after وصلت (A)	وصلت إلى السوق اليوم متأخرا	I arrived at the market late today.
+ak2-l3 listen 7	Answer as a man, in a full sentence: you arrived at the market late today.	own: اليوم before متأخرا, to the front, or after وصلت (A)	اليوم وصلت إلى السوق متأخرا	I arrived at the market late today.
+ak2-l3 listen 7	Answer as a man, in a full sentence: you arrived at the market late today.	own: اليوم before متأخرا, to the front, or after وصلت (A)	وصلت اليوم إلى السوق متأخرا	I arrived at the market late today.
+ak2-l3 listen 7	Answer as a man, in a full sentence: you arrived at the market late today.	own: اليوم before متأخرا, to the front, or after وصلت (A)	أنا وصلت إلى السوق اليوم متأخرا	I arrived at the market late today.
+ak2-l3 listen 7	Answer as a man, in a full sentence: you arrived at the market late today.	own: اليوم before متأخرا, to the front, or after وصلت (A)	اليوم أنا وصلت إلى السوق متأخرا	I arrived at the market late today.
+ak2-l3 listen 7	Answer as a man, in a full sentence: you arrived at the market late today.	own: اليوم before متأخرا, to the front, or after وصلت (A)	أنا وصلت اليوم إلى السوق متأخرا	I arrived at the market late today.
+ak2-l5 listen 4	Answer that, in your opinion, talking is better than messages.	course-wide: أحسن to أفضل	في رأيي الكلام أفضل من الرسائل	In my opinion, talking is better than messages.
+ak2-l5 listen 4	Answer that, in your opinion, talking is better than messages.	course-wide: أحسن to أفضل	الكلام أفضل من الرسائل	Talking is better than messages.
+ak2-l6 together 4	Answer that your uncle lived there for twenty years.	own: في كندا to the end	عاش عمي عشرين عاما في كندا	My uncle lived in Canada for twenty years.
+ak2-l6 together 4	Answer that your uncle lived there for twenty years.	own: في كندا to the end	عمي عاش عشرين عاما في كندا	My uncle lived in Canada for twenty years.
+ak2-l6 together 4	Answer that your uncle lived there for twenty years.	own: في كندا to the end	عاش عشرين عاما في كندا	He lived in Canada for twenty years.
+ak2-l7 listen 6	Answer that you speak three languages.	course-wide: أتكلم to أتحدث	أتحدث ثلاث لغات	I speak three languages.
+ak2-l7 listen 6	Answer that you speak three languages.	course-wide: أتكلم to أتحدث	أنا أتحدث ثلاث لغات	I speak three languages.
+ak2-l8 listen 5	Answer yes as a man, in a full sentence: you are fasting today.	own: اليوم to the front or after أنا	اليوم أنا صائم	I'm fasting today. (a man speaking)
+ak2-l8 listen 5	Answer yes as a man, in a full sentence: you are fasting today.	own: اليوم to the front or after أنا	أنا اليوم صائم	I'm fasting today. (a man speaking)
+ak2-l8 listen 5	Answer yes as a man, in a full sentence: you are fasting today.	own: اليوم to the front or after أنا	نعم اليوم أنا صائم	Yes, I'm fasting today. (a man speaking)
+ak2-l8 listen 5	Answer yes as a man, in a full sentence: you are fasting today.	own: اليوم to the front or after أنا	نعم أنا اليوم صائم	Yes, I'm fasting today. (a man speaking)
+ak2-l9 together 4	Answer that you study media.	own: في الجامعة to the front	في الجامعة أدرس الإعلام	I study media at the university.
+ak2-l9 together 4	Answer that you study media.	own: في الجامعة to the front	في الجامعة أنا أدرس الإعلام	I study media at the university.
+ak2-l10 listen 6	Answer that classes end at four o'clock.	own: في الساعة الرابعة to the front	في الساعة الرابعة تنتهي المحاضرات	Classes end at four.
+ak2-l10 listen 6	Answer that classes end at four o'clock.	own: في الساعة الرابعة to the front	في الساعة الرابعة المحاضرات تنتهي	Classes end at four.
+ak2-l10 listen 6	Answer that classes end at four o'clock.	own: في الساعة الرابعة to the front	في الساعة الرابعة تنتهي	They end at four o'clock.
+ak2-l10 listen 7	Answer that the master's program is taught in Arabic.	course-wide: العربية to اللغة العربية; بالعربية to باللغة العربية	يدرس برنامج الماجستير باللغة العربية	The master's program is taught in Arabic.
+ak2-l10 listen 7	Answer that the master's program is taught in Arabic.	course-wide: العربية to اللغة العربية; بالعربية to باللغة العربية	برنامج الماجستير يدرس باللغة العربية	The master's program is taught in Arabic.
+ak2-l10 listen 7	Answer that the master's program is taught in Arabic.	course-wide: العربية to اللغة العربية; بالعربية to باللغة العربية	يدرس باللغة العربية	It is taught in Arabic.
+ak2-l10 listen 7	Answer that the master's program is taught in Arabic.	course-wide: العربية to اللغة العربية; بالعربية to باللغة العربية	باللغة العربية	In Arabic.
+ak3-l5 listen 6	Answer yes, in a full sentence: young people have many worries.	own: لهم for للشباب (A)	لهم هموم كثيرة	They have many worries.
+ak3-l5 listen 6	Answer yes, in a full sentence: young people have many worries.	own: لهم for للشباب (A)	نعم لهم هموم كثيرة	Yes, they have many worries.
+ak3-l5 listen 7	Answer no, in a full sentence: you haven't found a job yet.	course-wide: حتى الآن to بعد	لم أجد عملا بعد	I haven't found a job yet.
+ak3-l5 listen 7	Answer no, in a full sentence: you haven't found a job yet.	course-wide: حتى الآن to بعد	لا لم أجد عملا بعد	No, I haven't found a job yet.
+ak3-l5 listen 7	Answer no, in a full sentence: you haven't found a job yet.	course-wide: حتى الآن to بعد	أنا لم أجد عملا بعد	I haven't found a job yet.
+ak3-l5 listen 7	Answer no, in a full sentence: you haven't found a job yet.	course-wide: حتى الآن to بعد	لا أنا لم أجد عملا بعد	No, I haven't found a job yet.
+ak3-l5 listen 8	Answer in a full sentence: you volunteer with your friends at a charity.	own: في جمعية خيرية before مع (A)	أتطوع في جمعية خيرية مع أصدقائي	I volunteer with my friends at a charity.
+ak3-l5 listen 8	Answer in a full sentence: you volunteer with your friends at a charity.	own: في جمعية خيرية before مع (A)	أنا أتطوع في جمعية خيرية مع أصدقائي	I volunteer with my friends at a charity.
+ak3-l8 listen 6	Answer as Lina, in a full sentence: you translate articles from French into Arabic.	course-wide: العربية to اللغة العربية; الفرنسية to اللغة الفرنسية	أترجم مقالات من الفرنسية إلى اللغة العربية	I translate articles from French into Arabic.
+ak3-l8 listen 6	Answer as Lina, in a full sentence: you translate articles from French into Arabic.	course-wide: العربية to اللغة العربية; الفرنسية to اللغة الفرنسية	أترجم مقالات من اللغة الفرنسية إلى العربية	I translate articles from French into Arabic.
+ak3-l8 listen 6	Answer as Lina, in a full sentence: you translate articles from French into Arabic.	course-wide: العربية to اللغة العربية; الفرنسية to اللغة الفرنسية	أنا أترجم مقالات من الفرنسية إلى اللغة العربية	I translate articles from French into Arabic.
+ak3-l8 listen 6	Answer as Lina, in a full sentence: you translate articles from French into Arabic.	course-wide: العربية to اللغة العربية; الفرنسية to اللغة الفرنسية	أنا أترجم مقالات من اللغة الفرنسية إلى العربية	I translate articles from French into Arabic.
+ak3-l8 listen 6	Answer as Lina, in a full sentence: you translate articles from French into Arabic.	course-wide: العربية to اللغة العربية; الفرنسية to اللغة الفرنسية	أترجم مقالات من اللغة الفرنسية إلى اللغة العربية	I translate articles from French into Arabic.
+ak3-l9 listen 5	Answer as Lina: you took part out of a wish to get to know people.	own: شاركت without في المبادرة (A)	شاركت رغبة في التعارف	I took part to get to know people.
+ak3-l9 listen 5	Answer as Lina: you took part out of a wish to get to know people.	own: شاركت without في المبادرة (A)	أنا شاركت رغبة في التعارف	I took part to get to know people.
+ak3-l9 listen 6	Answer in a full sentence: the neighbors began meeting every month.	course-wide: يلتقون to يجتمعون	بدأ الجيران يجتمعون كل شهر	The neighbors began meeting every month.
+ak3-l9 listen 6	Answer in a full sentence: the neighbors began meeting every month.	course-wide: يلتقون to يجتمعون	أخذ الجيران يجتمعون كل شهر	The neighbors began meeting every month.
+ak3-l9 listen 6	Answer in a full sentence: the neighbors began meeting every month.	course-wide: يلتقون to يجتمعون	شرع الجيران يجتمعون كل شهر	The neighbors began meeting every month.
+ak3-l9 listen 7	Answer with لا: there is no difference between citizens before the law.	course-wide: لا فرق to لا يوجد فرق	لا يوجد فرق بين المواطنين أمام القانون	There is no difference between citizens before the law.
+ak3-l9 listen 7	Answer with لا: there is no difference between citizens before the law.	course-wide: لا فرق to لا يوجد فرق	لا يوجد فرق	No difference.
+ak3-l10 listen 4	Answer as Lina, in a full sentence: you sort the waste at home.	own: في البيت to the front	في البيت أفصل النفايات	I sort the waste at home.
+ak3-l10 listen 4	Answer as Lina, in a full sentence: you sort the waste at home.	own: في البيت to the front	في البيت أنا أفصل النفايات	I sort the waste at home.
+ak3-l10 listen 7	Answer no, in a full sentence: water is scarce in the region.	own: في المنطقة after المياه	المياه في المنطقة قليلة	Water is scarce in the region.
+ak3-l10 listen 7	Answer no, in a full sentence: water is scarce in the region.	own: في المنطقة after المياه	لا المياه في المنطقة قليلة	No, water is scarce in the region.

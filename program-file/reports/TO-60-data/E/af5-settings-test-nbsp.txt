@@ -1,0 +1,4 @@
+
+  ✓  1 [chromium] › tests/e2e/flow.spec.ts:2252:1 › AF-5: the two settings sit under Grading, persist, travel in the progress file, and come back with it (10.3s)
+
+  1 passed (17.0s)
