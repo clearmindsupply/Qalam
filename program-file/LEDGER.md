@@ -536,3 +536,5 @@
 2026-12-24 23:55 | COUNCIL-3 | DESIGN | DISPATCHED | model=opus | blind review of d6b97e6 (/home/claude/review3): A sentence line, B answers and grading | record due cross-review/council-3-design.md
 2026-12-24 23:55 | COUNCIL-3 | USER | DISPATCHED | model=opus | blind walk against AF-1 to AF-9 | record due cross-review/council-3-user.md
 2026-12-24 23:55 | COUNCIL-3 | SECURITY | DISPATCHED | model=opus | skim: network calls, API key handling, API mocks in tests, red-team follow-up | record due cross-review/security-skim-3.md
+2026-12-25 00:07 | COUNCIL-3 | SECURITY | REPORTED | PASS WITH FINDINGS | network, key and mock checks met; RT-01 to RT-05, RT-08 fixed; SK3-01 key in the field's value attribute, SK3-02 CI sink grep fails on main.test.ts:14, SK3-03 no default network block in tests | cross-review/security-skim-3.md
+2026-12-25 00:07 | COUNCIL-3 | PM | RULING | R-152: SK3-01 to SK3-03 and RT-07's path check to TO-58, cut after TO-57 merges with the council's fix items
